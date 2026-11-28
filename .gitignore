@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+*.env
+tools/audio/.cache/
+__pycache__/
+venv/
+art_src/_old/
