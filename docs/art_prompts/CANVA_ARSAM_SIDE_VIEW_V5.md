@@ -22,3 +22,9 @@ Painterly 2D character part sheet, soft watercolor shading, warm saturated color
 ```
 Painterly 2D character part sheet, soft watercolor shading, warm saturated colors, light from top-left, pure flat white background, no text. Hands of a 12-year-old boy with light-brown skin and a green trim sleeve cuff, drawn in SIDE VIEW facing right, each as a separate isolated piece on a neat grid with wide empty space: relaxed open hand, loose fist, tight fist, pointing finger, flat open palm reaching forward, hand gripping a thin vine, hand holding a bow handle, hand pinching a bowstring, spread fingers while falling, hand grabbing a ledge. Slightly oversized chunky hands, nothing cropped. Avoid: merged pieces, photorealism, 3D render.
 ```
+
+## S4 — شال نیم‌رخ
+**ذخیره با نام:** `art_in/ch01/characters/arsam_side_scarf_v5.png`
+```
+Painterly 2D character part sheet, soft watercolor shading, warm saturated colors, light from top-left, pure flat white background, no text. Golden yellow woven scarf with fringed ends, drawn as separate isolated pieces on a neat grid with wide empty space: a scarf knot wrapped around a neck seen from the side, then five trailing scarf segments of a chain (each segment a long soft rectangle with a gentle wave and slight overlap area at both ends, last segment with fringe), then the same scarf spread wide like a wing in three pieces, then a short loose hair tuft in profile, then a short strap piece. Nothing cropped, no merged pieces. Avoid: front view, photorealism, 3D render.
+```
