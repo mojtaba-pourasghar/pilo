@@ -1,0 +1,330 @@
+{
+ "who": "tikkit",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/tikkit/body.png",
+   "size": [
+    341,
+    425
+   ],
+   "pivot": [
+    170,
+    215
+   ],
+   "parent": null,
+   "at": [
+    0,
+    -300
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#02"
+  },
+  "tail": {
+   "file": "res://art/rig/tikkit/tail.png",
+   "size": [
+    134,
+    171
+   ],
+   "pivot": [
+    20,
+    160
+   ],
+   "parent": "body",
+   "at": [
+    70,
+    350
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#24"
+  },
+  "wing_l1": {
+   "file": "res://art/rig/tikkit/wing_l1.png",
+   "size": [
+    234,
+    209
+   ],
+   "pivot": [
+    212,
+    188
+   ],
+   "parent": "body",
+   "at": [
+    90,
+    170
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#00"
+  },
+  "wing_l2": {
+   "file": "res://art/rig/tikkit/wing_l2.png",
+   "size": [
+    225,
+    111
+   ],
+   "pivot": [
+    212,
+    38
+   ],
+   "parent": "body",
+   "at": [
+    95,
+    215
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#05"
+  },
+  "wing_l3": {
+   "file": "res://art/rig/tikkit/wing_l3.png",
+   "size": [
+    176,
+    88
+   ],
+   "pivot": [
+    165,
+    20
+   ],
+   "parent": "body",
+   "at": [
+    100,
+    255
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#08"
+  },
+  "wing_r1": {
+   "file": "res://art/rig/tikkit/wing_r1.png",
+   "size": [
+    232,
+    208
+   ],
+   "pivot": [
+    20,
+    188
+   ],
+   "parent": "body",
+   "at": [
+    250,
+    170
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#01"
+  },
+  "wing_r2": {
+   "file": "res://art/rig/tikkit/wing_r2.png",
+   "size": [
+    225,
+    112
+   ],
+   "pivot": [
+    14,
+    38
+   ],
+   "parent": "body",
+   "at": [
+    245,
+    215
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#06"
+  },
+  "wing_r3": {
+   "file": "res://art/rig/tikkit/wing_r3.png",
+   "size": [
+    175,
+    86
+   ],
+   "pivot": [
+    12,
+    20
+   ],
+   "parent": "body",
+   "at": [
+    240,
+    255
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#09"
+  },
+  "dial": {
+   "file": "res://art/rig/tikkit/dial.png",
+   "size": [
+    303,
+    307
+   ],
+   "pivot": [
+    151,
+    153
+   ],
+   "parent": "body",
+   "at": [
+    170,
+    262
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#03"
+  },
+  "hour_hand": {
+   "file": "res://art/rig/tikkit/hour_hand.png",
+   "size": [
+    59,
+    207
+   ],
+   "pivot": [
+    30,
+    185
+   ],
+   "parent": "dial",
+   "at": [
+    151,
+    153
+   ],
+   "z": 12,
+   "rest_rot": -0.5,
+   "source": "characters/tikkit_parts_v2#04"
+  },
+  "minute_hand": {
+   "file": "res://art/rig/tikkit/minute_hand.png",
+   "size": [
+    61,
+    140
+   ],
+   "pivot": [
+    30,
+    118
+   ],
+   "parent": "dial",
+   "at": [
+    151,
+    153
+   ],
+   "z": 13,
+   "rest_rot": 1.2,
+   "source": "characters/tikkit_parts_v2#07"
+  },
+  "eye_l": {
+   "file": "res://art/rig/tikkit/eye_l.png",
+   "size": [
+    147,
+    146
+   ],
+   "pivot": [
+    73,
+    73
+   ],
+   "parent": "body",
+   "at": [
+    115,
+    145
+   ],
+   "z": 14,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#16"
+  },
+  "eye_r": {
+   "file": "res://art/rig/tikkit/eye_r.png",
+   "size": [
+    147,
+    147
+   ],
+   "pivot": [
+    73,
+    73
+   ],
+   "parent": "body",
+   "at": [
+    240,
+    145
+   ],
+   "z": 14,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#17"
+  },
+  "brow_l": {
+   "file": "res://art/rig/tikkit/brow_l.png",
+   "size": [
+    65,
+    27
+   ],
+   "pivot": [
+    32,
+    14
+   ],
+   "parent": "body",
+   "at": [
+    115,
+    62
+   ],
+   "z": 15,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#10"
+  },
+  "brow_r": {
+   "file": "res://art/rig/tikkit/brow_r.png",
+   "size": [
+    65,
+    27
+   ],
+   "pivot": [
+    32,
+    14
+   ],
+   "parent": "body",
+   "at": [
+    240,
+    62
+   ],
+   "z": 15,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#11"
+  },
+  "paw_l": {
+   "file": "res://art/rig/tikkit/paw_l.png",
+   "size": [
+    157,
+    133
+   ],
+   "pivot": [
+    78,
+    12
+   ],
+   "parent": "body",
+   "at": [
+    110,
+    405
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#22"
+  },
+  "paw_r": {
+   "file": "res://art/rig/tikkit/paw_r.png",
+   "size": [
+    152,
+    132
+   ],
+   "pivot": [
+    76,
+    12
+   ],
+   "parent": "body",
+   "at": [
+    235,
+    405
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/tikkit_parts_v2#23"
+  }
+ }
+}

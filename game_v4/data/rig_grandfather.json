@@ -1,0 +1,311 @@
+{
+ "who": "grandfather",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "parts": {
+  "hips": {
+   "file": "res://art/rig/grandfather/hips.png",
+   "size": [
+    219,
+    205
+   ],
+   "pivot": [
+    110,
+    40
+   ],
+   "parent": null,
+   "at": [
+    0,
+    -640
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#05"
+  },
+  "thigh_b": {
+   "file": "res://art/rig/grandfather/thigh_b.png",
+   "size": [
+    134,
+    182
+   ],
+   "pivot": [
+    67,
+    12
+   ],
+   "parent": "hips",
+   "at": [
+    80,
+    130
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#19"
+  },
+  "boot_b": {
+   "file": "res://art/rig/grandfather/boot_b.png",
+   "size": [
+    116,
+    253
+   ],
+   "pivot": [
+    58,
+    18
+   ],
+   "parent": "thigh_b",
+   "at": [
+    67,
+    168
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#26"
+  },
+  "thigh_f": {
+   "file": "res://art/rig/grandfather/thigh_f.png",
+   "size": [
+    109,
+    184
+   ],
+   "pivot": [
+    55,
+    12
+   ],
+   "parent": "hips",
+   "at": [
+    140,
+    130
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#20"
+  },
+  "boot_f": {
+   "file": "res://art/rig/grandfather/boot_f.png",
+   "size": [
+    110,
+    253
+   ],
+   "pivot": [
+    55,
+    18
+   ],
+   "parent": "thigh_f",
+   "at": [
+    55,
+    170
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#27"
+  },
+  "cape_b": {
+   "file": "res://art/rig/grandfather/cape_b.png",
+   "size": [
+    193,
+    247
+   ],
+   "pivot": [
+    96,
+    8
+   ],
+   "parent": "torso",
+   "at": [
+    80,
+    40
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#06"
+  },
+  "cape_f": {
+   "file": "res://art/rig/grandfather/cape_f.png",
+   "size": [
+    191,
+    247
+   ],
+   "pivot": [
+    95,
+    8
+   ],
+   "parent": "torso",
+   "at": [
+    225,
+    40
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#07"
+  },
+  "torso": {
+   "file": "res://art/rig/grandfather/torso.png",
+   "size": [
+    304,
+    257
+   ],
+   "pivot": [
+    152,
+    235
+   ],
+   "parent": "hips",
+   "at": [
+    110,
+    40
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#04"
+  },
+  "head": {
+   "file": "res://art/rig/grandfather/head.png",
+   "size": [
+    132,
+    168
+   ],
+   "pivot": [
+    66,
+    150
+   ],
+   "parent": "torso",
+   "at": [
+    152,
+    45
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#00"
+  },
+  "hair": {
+   "file": "res://art/rig/grandfather/hair.png",
+   "size": [
+    158,
+    154
+   ],
+   "pivot": [
+    95,
+    100
+   ],
+   "parent": "head",
+   "at": [
+    62,
+    50
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#01"
+  },
+  "goggles": {
+   "file": "res://art/rig/grandfather/goggles.png",
+   "size": [
+    129,
+    37
+   ],
+   "pivot": [
+    64,
+    18
+   ],
+   "parent": "head",
+   "at": [
+    66,
+    36
+   ],
+   "z": 46,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#02"
+  },
+  "upper_b": {
+   "file": "res://art/rig/grandfather/upper_b.png",
+   "size": [
+    120,
+    175
+   ],
+   "pivot": [
+    60,
+    22
+   ],
+   "parent": "torso",
+   "at": [
+    32,
+    95
+   ],
+   "z": 18,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#10"
+  },
+  "fore_b": {
+   "file": "res://art/rig/grandfather/fore_b.png",
+   "size": [
+    120,
+    228
+   ],
+   "pivot": [
+    62,
+    12
+   ],
+   "parent": "upper_b",
+   "at": [
+    60,
+    160
+   ],
+   "z": 19,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#12"
+  },
+  "upper_f": {
+   "file": "res://art/rig/grandfather/upper_f.png",
+   "size": [
+    117,
+    175
+   ],
+   "pivot": [
+    55,
+    22
+   ],
+   "parent": "torso",
+   "at": [
+    272,
+    95
+   ],
+   "z": 50,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#08"
+  },
+  "fore_f": {
+   "file": "res://art/rig/grandfather/fore_f.png",
+   "size": [
+    118,
+    227
+   ],
+   "pivot": [
+    50,
+    12
+   ],
+   "parent": "upper_f",
+   "at": [
+    58,
+    160
+   ],
+   "z": 53,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#11"
+  },
+  "belt": {
+   "file": "res://art/rig/grandfather/belt.png",
+   "size": [
+    241,
+    217
+   ],
+   "pivot": [
+    120,
+    30
+   ],
+   "parent": "hips",
+   "at": [
+    110,
+    40
+   ],
+   "z": 33,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_young_parts_v2#30"
+  }
+ }
+}
