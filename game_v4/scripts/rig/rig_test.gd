@@ -5,7 +5,7 @@ extends Node2D
 ##   godot --path game_v4 res://scenes/rig_test.tscn --fixed-fps 60 -- --record=/tmp/frames --stills=/tmp/stills
 ## Without --record it just plays. --pivots shows the joints, --tpose holds the rest pose.
 
-const GROUND := 600.0
+var GROUND := 600.0
 const GRAVITY := 2300.0
 const RUN := 430.0
 const JUMP_V := -840.0
@@ -26,12 +26,17 @@ var frame := 0
 var stills: Array = []
 var label: Label
 var _target_speed := 0.0
+var vine := false
+var slide := false
+var zoom := 1.0
 
 ## The script of the test: [time, action]
 const TIMELINE := [
-	[0.0, "idle"], [1.4, "run"], [3.0, "jump"], [3.55, "glide"], [4.55, "release"], [5.9, "stop"],
-	[6.7, "left"], [7.0, "jump"], [8.1, "stop"], [8.9, "walk"], [10.2, "stop"],
+	[0.0, "idle"], [1.8, "run"], [3.4, "jump"], [3.95, "glide"], [4.95, "release"], [6.3, "stop"],
+	[7.2, "left"], [7.9, "jump"], [9.0, "stop"], [9.9, "walk"], [11.4, "stop"],
+	[12.2, "vine_on"], [13.6, "vine_off"], [14.6, "slide_on"], [15.9, "slide_off"], [16.4, "stop"],
 ]
+const END := 17.6
 
 
 func _ready() -> void:
@@ -41,7 +46,8 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("a9d3c2"))
 	rig = ArsamRig.new()
 	add_child(rig)
-	rig.set_base_scale(0.3)
+	zoom = float(args.get("zoom", "1"))
+	rig.set_base_scale(ArsamRig.BODY_SCALE * zoom)
 	rig.position = Vector2(560, GROUND)
 	rig.show_pivots = args.has("pivots")
 	rig.anticipation_done.connect(_launch)
@@ -53,7 +59,7 @@ func _ready() -> void:
 	if args.has("tpose"):
 		set_process(false)
 		rig.set_process(false)
-		rig.scale = Vector2(0.3, 0.3)
+		rig.scale = Vector2(1, 1) * ArsamRig.BODY_SCALE * zoom
 		rig.position = Vector2(560, GROUND)
 		for n in rig.bones:
 			rig.set_angle(n, 0.0)
@@ -97,6 +103,21 @@ func _act(a: String) -> void:
 			glide_held = true
 		"release":
 			glide_held = false
+		"vine_on":
+			vine = true
+			_target_speed = 0.0
+			vx = 0.0
+		"vine_off":
+			vine = false
+			on_floor = false
+			vy = -200.0
+		"slide_on":
+			if on_floor:
+				slide = true
+				vx = 330.0
+				_target_speed = 0.0
+		"slide_off":
+			slide = false
 
 
 func _process(delta: float) -> void:
@@ -112,7 +133,12 @@ func _process(delta: float) -> void:
 	vx = move_toward(vx, _target_speed * face, rate * delta)
 	# vertical
 	var was_air := not on_floor
-	if not on_floor:
+	if vine:
+		on_floor = false
+		pos_y = lerpf(pos_y, -140.0 * zoom, 0.12)
+		vy = 0.0
+		vx = 70.0 * sin(t * 2.6)
+	elif not on_floor:
 		var g := GRAVITY
 		vy += g * delta
 		if glide_held and vy > 0.0:
@@ -129,11 +155,13 @@ func _process(delta: float) -> void:
 	rig.vel = Vector2(vx, vy)
 	rig.on_floor = on_floor
 	rig.gliding = glide_held
+	rig.on_vine = vine
+	rig.sliding = slide
+	if slide:
+		vx = move_toward(vx, 0.0, 180.0 * delta)
 	rig.position = Vector2(560, GROUND + pos_y)
-	if args.has("debug") and frame % 30 == 0:
-		var lowf := rig.rig_point("boot_f", Vector2(80, 52.0 + ArsamRig.SOLE)).y
-		var lowb := rig.rig_point("boot_b", Vector2(80, 52.0 + ArsamRig.SOLE)).y
-		print("t=%.2f state=%s low f=%.1f b=%.1f hips=%s scale=%s boot_f_rot=%.2f" % [t, rig.state, lowf, lowb, rig.bones.hips.position, rig.scale, rig.bones.boot_f.rotation])
+	if rig.sliding:
+		rig.facing = 1.0
 	label.text = "%s   v=%d  vy=%d" % [rig.state, int(vx), int(vy)]
 	queue_redraw()
 	_record()
@@ -149,7 +177,7 @@ func _record() -> void:
 		get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [args.record, frame / 2])
 	if args.has("stills") and rig.state != (stills[-1] if stills.size() else "") and t > 0.2:
 		stills.append(rig.state)
-	if t > 11.0 and args.has("record"):
+	if t > END and args.has("record"):
 		get_tree().quit()
 
 
@@ -163,6 +191,8 @@ func _draw() -> void:
 		var tx := fposmod(i * 330.0 + scroll * 0.4, 1800.0) - 200.0
 		draw_rect(Rect2(tx, 330, 40, 270), Color(0.43, 0.56, 0.52, 0.7))
 		draw_circle(Vector2(tx + 20, 330), 90, Color(0.5, 0.66, 0.58, 0.7))
+	if vine:
+		draw_line(Vector2(580, 120), Vector2(560 + 70.0 * sin(t * 2.6) * 0.0, GROUND - 50), Color("4a8a3a"), 8.0)
 	# the shadow under the feet
 	var sh := clampf(1.0 + pos_y / 600.0, 0.4, 1.0)
 	draw_set_transform(Vector2(560, GROUND + 6), 0.0, Vector2(1.0, 0.18))

@@ -15,6 +15,9 @@ var rest := {}         ## name -> rest rotation of the picture (rad)
 var pivots := {}       ## name -> pivot (px)
 var base_pos := {}     ## name -> joint position (px) in its parent
 var show_pivots := false
+var scales := {}       ## name -> picture scale (Vector2; the manifest gives a number or [sx, sy])
+var variants := {}     ## name -> {variant name -> Sprite2D} for parts with swappable pictures
+var current := {}      ## name -> current variant
 
 
 func build(who_name: String) -> bool:
@@ -26,6 +29,9 @@ func build(who_name: String) -> bool:
 	rest.clear()
 	pivots.clear()
 	base_pos.clear()
+	scales.clear()
+	variants.clear()
+	current.clear()
 	who = who_name
 	var path := "res://data/rig_%s.json" % who
 	if not FileAccess.file_exists(path):
@@ -51,29 +57,63 @@ func build(who_name: String) -> bool:
 		var p: Dictionary = parts[n]
 		var bone := Node2D.new()
 		bone.name = n
+		var sraw: Variant = p.get("scale", 1.0)
+		var sc := Vector2(float(sraw[0]), float(sraw[1])) if sraw is Array else Vector2.ONE * float(sraw)
+		scales[n] = sc
 		var parent_pivot := Vector2.ZERO
 		if p.parent != null:
 			var pp: Dictionary = parts[p.parent]
 			parent_pivot = Vector2(pp.pivot[0], pp.pivot[1])
 			(bones[p.parent] as Node2D).add_child(bone)
-			bone.position = Vector2(p.at[0], p.at[1]) - parent_pivot
+			bone.position = (Vector2(p.at[0], p.at[1]) - parent_pivot) * (scales[p.parent] as Vector2)
 		else:
 			add_child(bone)
 			bone.position = Vector2(p.at[0], p.at[1])
 		rest[n] = float(p.rest_rot)
-		pivots[n] = Vector2(p.pivot[0], p.pivot[1])
+		pivots[n] = Vector2(p.pivot[0], p.pivot[1]) * sc          # in scaled pixels (the part's own frame)
 		base_pos[n] = bone.position
 		bone.rotation = rest[n]
 		bones[n] = bone
-		var sprite := Sprite2D.new()
-		sprite.centered = false
-		sprite.texture = load(String(p.file))
-		sprite.position = -pivots[n]
-		sprite.z_index = int(p.z)
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		bone.add_child(sprite)
-		sprites[n] = sprite
+		var tint: Variant = p.get("tint")
+		var col := Color.WHITE if tint == null else Color(tint[0], tint[1], tint[2], tint[3])
+		if p.has("variants"):
+			variants[n] = {}
+			for vn in p.variants:
+				var v: Dictionary = p.variants[vn]
+				var sp := _make_sprite(String(v.file), Vector2(v.pivot[0], v.pivot[1]) * sc, sc, int(p.z), col)
+				sp.visible = vn == p.default
+				bone.add_child(sp)
+				variants[n][vn] = sp
+			current[n] = p.default
+			sprites[n] = variants[n][p.default]
+			pivots[n] = Vector2(p.variants[p.default].pivot[0], p.variants[p.default].pivot[1]) * sc
+		else:
+			var sprite := _make_sprite(String(p.file), pivots[n], sc, int(p.z), col)
+			bone.add_child(sprite)
+			sprites[n] = sprite
 	return true
+
+
+func _make_sprite(file: String, pivot_px: Vector2, sc: Vector2, z: int, col: Color) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.centered = false
+	sprite.texture = load(file)
+	sprite.scale = sc
+	sprite.position = -pivot_px
+	sprite.z_index = z
+	sprite.modulate = col
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return sprite
+
+
+## Swaps the picture of a part with variants (eye, mouth, brow, hand).
+func set_variant(part: String, variant: String) -> void:
+	if not variants.has(part) or current.get(part) == variant or not variants[part].has(variant):
+		return
+	(variants[part][current[part]] as Sprite2D).visible = false
+	(variants[part][variant] as Sprite2D).visible = true
+	current[part] = variant
+	sprites[part] = variants[part][variant]
 
 
 func set_angle(part: String, angle: float) -> void:
@@ -87,7 +127,9 @@ func angle_of(part: String) -> float:
 
 ## Lowest point (rig space) of a point given in a part's own picture pixels.
 func rig_point(part: String, local_px: Vector2) -> Vector2:
-	return to_local((bones[part] as Node2D).to_global(local_px - pivots[part]))
+	## local_px is in the part's UNscaled picture pixels
+	var sc: Vector2 = scales[part]
+	return to_local((bones[part] as Node2D).to_global(local_px * sc - pivots[part]))
 
 
 func _draw() -> void:

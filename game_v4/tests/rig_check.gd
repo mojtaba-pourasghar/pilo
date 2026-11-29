@@ -1,9 +1,9 @@
 extends Node
-## Headless checks of the part rigs (TASK_01 step 2):
+## Headless checks of the part rigs (TASK_02, side-view Arsam):
 ##   godot --headless --path game_v4 res://tests/rig_check.tscn
 ## - every manifest builds and every part has its picture; parents exist; z are set
 ## - Arsam: idle -> run -> jump (anticipation fires) -> glide -> land -> idle, with no popping
-##   (no joint turns more than 0.35 rad in one 1/60 s step), feet planted, squash on landing, wings in a glide.
+##   (no joint turns more than 0.25 rad in one 1/60 s step), feet planted, squash on landing, blinking, profile only.
 
 var _fails := 0
 var _checks := 0
@@ -52,10 +52,10 @@ func _manifests() -> void:
 func _arsam() -> void:
 	var rig := ArsamRig.new()
 	add_child(rig)
-	rig.set_base_scale(0.3)
+	rig.set_base_scale(0.135)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 27 and rig.sprites.has("head"), "Arsam builds into 27 joints")
+	ok(rig.bones.size() == 26 and rig.sprites.has("head"), "Arsam builds into 26 joints")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""
@@ -68,9 +68,11 @@ func _arsam() -> void:
 	var jumped := false
 	var landed_sq := 0.0
 	var feet_idle := INF
-	var wing_alpha := 0.0
+	var blinks := 0
+	var was_closed := false
+	var front := []
 	var dt := 1.0 / 60.0
-	for step in 60 * 9:
+	for step in 60 * 12:
 		var t := step * dt
 		if t > 1.0 and t < 4.0:
 			vx = move_toward(vx, 430.0, 3200.0 * dt)
@@ -108,17 +110,53 @@ func _arsam() -> void:
 					worst_at = "%s at t=%.2f (%s)" % [n, t, rig.state]
 			prev[n] = a
 		if rig.state == "idle" and t < 0.9 and t > 0.4:
-			var low := maxf(rig.rig_point("boot_f", Vector2(80, 52.0 + ArsamRig.SOLE)).y, rig.rig_point("boot_b", Vector2(80, 52.0 + ArsamRig.SOLE)).y)
+			var low := maxf(rig.rig_point("boot_f", Vector2(80, ArsamRig.SOLE_Y)).y, rig.rig_point("boot_n", Vector2(80, ArsamRig.SOLE_Y)).y)
 			feet_idle = minf(feet_idle, absf(low))
 		if rig.state == "land":
 			landed_sq = maxf(landed_sq, absf(rig._sq))
-		if rig.state == "glide":
-			wing_alpha = maxf(wing_alpha, (rig.sprites["wing_f"] as Sprite2D).modulate.a)
+		var closed: bool = rig.current.get("eye") == "closed"
+		if closed and not was_closed and rig.state != "land":
+			blinks += 1
+		was_closed = closed
+		# profile only: the picture is never mirrored through a front view, nothing wider than the profile
+		for n in rig.variants:
+			if String(n).begins_with("front"):
+				front.append(n)
+		if absf(rig.scale.x) < 0.0:
+			front.append("flip")
 	for s in ["idle", "run", "anticipate", "jump", "fall", "glide", "land"]:
 		ok(states.has(s), "Arsam went through the state '%s'" % s)
 	ok(launched[0], "the anticipation crouch ends with the launch signal")
-	ok(worst < 0.35, "no joint pops: the biggest step is %.3f rad per frame (%s)" % [worst, worst_at])
+	ok(worst < 0.25, "no joint pops: the biggest step is %.3f rad per frame (%s)" % [worst, worst_at])
 	ok(feet_idle < 3.0, "feet stand on the ground in idle (%.2f px off)" % feet_idle)
 	ok(landed_sq > 0.08, "landing squashes the body (%.2f)" % landed_sq)
-	ok(wing_alpha > 0.9, "the scarf spreads as wings in a glide (alpha %.2f)" % wing_alpha)
+	ok(blinks >= 2, "Arsam blinks on his own (%d blinks in 12 s)" % blinks)
+	ok(front.is_empty(), "no front-facing parts or variants %s" % [front])
+	ok(rig.variants["eye"].has("closed") and rig.variants["hand_n"].size() >= 6, "eyes and hands are swappable pictures")
+	_poses(rig)
 	rig.queue_free()
+
+
+## The vine, slide and turn states: set them directly and let the rig settle; each must be reached.
+func _poses(rig: ArsamRig) -> void:
+	var dt := 1.0 / 60.0
+	rig.on_floor = false
+	rig.on_vine = true
+	var seen := {}
+	for i in 40:
+		rig._process(dt)
+		seen[rig.state] = true
+	ok(seen.has("vine"), "vine pose reached")
+	rig.on_vine = false
+	rig.on_floor = true
+	rig.sliding = true
+	for i in 40:
+		rig._process(dt)
+		seen[rig.state] = true
+	ok(seen.has("slide"), "slide pose reached")
+	rig.sliding = false
+	rig.facing = -1.0
+	for i in 6:
+		rig._process(dt)
+		seen[rig.state] = true
+	ok(seen.has("turn"), "changing direction goes through the soft turn state")
