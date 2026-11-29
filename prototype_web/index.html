@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>نگهبانان زمان — فصل ۱ · مرحلهٔ ۱ (بخش جدید) — نمونهٔ قابل‌بازی</title>
+<style>
+@font-face{font-family:V;src:url(assets/Vazirmatn-FD-Bold.ttf)}
+html,body{margin:0;height:100%;background:#0b1418;overflow:hidden;font-family:V,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;transform-origin:center center}
+canvas{position:absolute;inset:0;width:1280px;height:720px}
+.hud{position:absolute;top:14px;left:18px;display:flex;gap:10px;direction:ltr;z-index:5}
+.pill{display:flex;align-items:center;gap:8px;background:linear-gradient(#ffffffd9,#f1e3b8d9);border:3px solid #6b4a22;border-radius:26px;padding:3px 14px 3px 6px;color:#4a2f12;font-size:26px;box-shadow:0 3px 0 #4a2f1288}
+.pill img{height:38px}
+#sub{position:absolute;left:0;right:0;bottom:70px;text-align:center;z-index:6;pointer-events:none}
+#sub span{display:inline-block;background:#12201fcc;color:#fff6d6;border:2px solid #f0d58a;border-radius:18px;padding:8px 24px;font-size:28px;opacity:0;transition:opacity .25s}
+#sub span.on{opacity:1}
+#btnJ{position:absolute;right:40px;bottom:40px;width:130px;height:130px;border-radius:50%;z-index:7;background:radial-gradient(circle at 35% 30%,#fff8,#f5c85b 40%,#c98a22);border:5px solid #fff6d6;box-shadow:0 6px 0 #7a4f12,0 0 24px #ffd96a88;display:flex;align-items:center;justify-content:center;font-size:30px;color:#5a3a0e}
+#stick{direction:ltr;position:absolute;left:40px;bottom:40px;width:210px;height:130px;z-index:7;display:flex;gap:16px;align-items:center}
+.arr{flex:1;height:110px;border-radius:30px;background:linear-gradient(#ffffffcc,#d9e9e0aa);border:4px solid #fff6d6;box-shadow:0 6px 0 #3a5a52;display:flex;align-items:center;justify-content:center;font-size:54px;color:#2c4a42;direction:ltr}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:9;background:#0b1418cc;color:#fff6d6;text-align:center;font-size:30px;line-height:1.9}
+#msg b{font-size:44px;color:#f5c85b;display:block;margin-bottom:8px}
+#msg div{background:linear-gradient(#f5c85b,#c98a22);color:#4a2f12;border-radius:30px;padding:10px 40px;margin-top:20px;display:inline-block;border:4px solid #fff6d6}
+</style></head><body>
+<div id="wrap"><div id="stage">
+<canvas id="c" width="1280" height="720"></canvas>
+<div class="hud"><div class="pill"><img src="assets/item_coin_dew.png"><span id="nDew">0</span></div><div class="pill"><img src="assets/item_coin.png"><span id="nCoin">0</span></div><div class="pill" id="keyPill" style="opacity:.35"><img src="assets/item_key.png"></div></div>
+<div id="sub"><span id="subt"></span></div>
+<div id="stick"><div class="arr" id="bL">◀</div><div class="arr" id="bR">▶</div></div>
+<div id="btnJ">بپر</div>
+<div id="msg"><div style="background:none;border:none;color:inherit;padding:0;margin:0"><b>نگهبانان زمان</b>فصل ۱ · مرحلهٔ ۱ · بخش جدید (نمونهٔ قابل‌بازی با هنر واقعی)<br>کلیدهای ← → یا A D برای حرکت · فاصله یا ↑ برای پرش (دوبار = پرش دوم) · در هوا نگه‌دار = شناور<br>روی دشمن بپر تا آزاد شود · کلید زمان را پیدا کن و به دروازه برس<div id="go">شروع</div></div></div>
+</div></div>
+<script src="game.js"></script></body></html>
