@@ -1,0 +1,202 @@
+{
+ "who": "murkling",
+ "facing": "right",
+ "units": "assembled-picture px; ground y = 0",
+ "parts": {
+  "wisp_l": {
+   "file": "res://art/rig/murkling/wisp_l.png",
+   "size": [
+    93,
+    182
+   ],
+   "pivot": [
+    46,
+    163
+   ],
+   "parent": null,
+   "at": [
+    77.5,
+    -71.32
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "wisp_r": {
+   "file": "res://art/rig/murkling/wisp_r.png",
+   "size": [
+    74,
+    156
+   ],
+   "pivot": [
+    37,
+    140
+   ],
+   "parent": null,
+   "at": [
+    85.5,
+    -89.32
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "foot_l": {
+   "file": "res://art/rig/murkling/foot_l.png",
+   "size": [
+    81,
+    79
+   ],
+   "pivot": [
+    40,
+    15
+   ],
+   "parent": null,
+   "at": [
+    -77.5,
+    -179.32
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "foot_r": {
+   "file": "res://art/rig/murkling/foot_r.png",
+   "size": [
+    81,
+    78
+   ],
+   "pivot": [
+    40,
+    15
+   ],
+   "parent": null,
+   "at": [
+    -47.5,
+    -119.32
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "wing_l": {
+   "file": "res://art/rig/murkling/wing_l.png",
+   "size": [
+    130,
+    91
+   ],
+   "pivot": [
+    110,
+    27
+   ],
+   "parent": null,
+   "at": [
+    -104.5,
+    -162.32
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "wing_r": {
+   "file": "res://art/rig/murkling/wing_r.png",
+   "size": [
+    128,
+    90
+   ],
+   "pivot": [
+    19,
+    27
+   ],
+   "parent": null,
+   "at": [
+    111.5,
+    -162.32
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "body": {
+   "file": "res://art/rig/murkling/body.png",
+   "size": [
+    237,
+    287
+   ],
+   "pivot": [
+    118,
+    258
+   ],
+   "parent": null,
+   "at": [
+    3.5,
+    -42.31999999999999
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "eye_l": {
+   "file": "res://art/rig/murkling/eye_l.png",
+   "size": [
+    62,
+    67
+   ],
+   "pivot": [
+    31,
+    33
+   ],
+   "parent": null,
+   "at": [
+    -39.5,
+    -172.32
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "eye_r": {
+   "file": "res://art/rig/murkling/eye_r.png",
+   "size": [
+    61,
+    66
+   ],
+   "pivot": [
+    30,
+    33
+   ],
+   "parent": null,
+   "at": [
+    47.5,
+    -172.32
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "released": {
+   "file": "res://art/rig/murkling/released.png",
+   "size": [
+    352,
+    319
+   ],
+   "pivot": [
+    176,
+    309
+   ],
+   "parent": null,
+   "at": [
+    0,
+    0
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "extra": true
+  }
+ },
+ "size": [
+  333,
+  356
+ ],
+ "ground": 345.32
+}

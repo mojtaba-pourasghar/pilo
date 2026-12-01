@@ -43,7 +43,9 @@ const DEW_PATHS := [
 	[[[5960, 1050], [5960, 850], [5960, 650], [6060, 480]], 70],
 	[[[6600, 480], [6900, 430], [7200, 480], [7400, 470]], 70],
 ]
-const ENEMIES := [[1200, 860], [6700, 520], [7050, 520]]
+## Enemies (TASK_07): kind, x, y (the ground), patrol range. Level 1 has no lives: they only push the hero back.
+const ENEMIES := [["murkling", 1200, 900, 240], ["barkshield", 2150, 900, 150], ["murkmoth", 5450, 930, 260],
+		["murkling", 6700, 560, 200], ["spinroot", 7150, 560, 240]]
 const CAGES := [[2600, 330], [6420, 545], [5600, 1170]]
 const CHECKPOINTS := [[120, 880], [1700, 880], [3850, 700], [5000, 1160], [6150, 540]]
 const EXIT := Vector2(7600, 560)
@@ -124,10 +126,7 @@ func _ready() -> void:
 	for dp in DEW_PATHS:
 		_dew_path(PathParts.vecs(dp[0]), float(dp[1]))
 	for e in ENEMIES:
-		var m := Murk.new()
-		m.position = Vector2(e[0], e[1] - 120)
-		m.level = self
-		add_child(m)
+		add_child(Enemy.make(String(e[0]), Vector2(float(e[1]), float(e[2])), self, float(e[3])))
 	for c in CAGES:
 		var cage := Cage.new()
 		cage.position = Vector2(c[0], c[1])

@@ -1,0 +1,183 @@
+{
+ "who": "barkshield",
+ "facing": "right",
+ "units": "assembled-picture px; ground y = 0",
+ "parts": {
+  "leg_bl": {
+   "file": "res://art/rig/barkshield/leg_bl.png",
+   "size": [
+    133,
+    157
+   ],
+   "pivot": [
+    66,
+    12
+   ],
+   "parent": null,
+   "at": [
+    -95,
+    -62
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.5
+  },
+  "leg_br": {
+   "file": "res://art/rig/barkshield/leg_br.png",
+   "size": [
+    131,
+    158
+   ],
+   "pivot": [
+    65,
+    12
+   ],
+   "parent": null,
+   "at": [
+    -45,
+    -62
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.5
+  },
+  "belly": {
+   "file": "res://art/rig/barkshield/belly.png",
+   "size": [
+    410,
+    181
+   ],
+   "pivot": [
+    205,
+    90
+   ],
+   "parent": null,
+   "at": [
+    -5,
+    -62
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.6
+  },
+  "leg_fl": {
+   "file": "res://art/rig/barkshield/leg_fl.png",
+   "size": [
+    133,
+    162
+   ],
+   "pivot": [
+    66,
+    12
+   ],
+   "parent": null,
+   "at": [
+    50,
+    -62
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "scale": 0.5
+  },
+  "leg_fr": {
+   "file": "res://art/rig/barkshield/leg_fr.png",
+   "size": [
+    121,
+    157
+   ],
+   "pivot": [
+    60,
+    12
+   ],
+   "parent": null,
+   "at": [
+    98,
+    -62
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "scale": 0.5
+  },
+  "shell": {
+   "file": "res://art/rig/barkshield/shell.png",
+   "size": [
+    416,
+    289
+   ],
+   "pivot": [
+    208,
+    260
+   ],
+   "parent": null,
+   "at": [
+    -10,
+    -88
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "scale": 0.66
+  },
+  "head": {
+   "file": "res://art/rig/barkshield/head.png",
+   "size": [
+    238,
+    192
+   ],
+   "pivot": [
+    35,
+    153
+   ],
+   "parent": null,
+   "at": [
+    62,
+    -92
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.58
+  },
+  "shield": {
+   "file": "res://art/rig/barkshield/shield.png",
+   "size": [
+    157,
+    313
+   ],
+   "pivot": [
+    78,
+    156
+   ],
+   "parent": null,
+   "at": [
+    215,
+    -100
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "scale": 0.55
+  },
+  "released": {
+   "file": "res://art/rig/barkshield/released.png",
+   "size": [
+    399,
+    267
+   ],
+   "pivot": [
+    199,
+    258
+   ],
+   "parent": null,
+   "at": [
+    0,
+    0
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "extra": true
+  }
+ },
+ "size": [
+  397,
+  328
+ ],
+ "ground": 305.04
+}

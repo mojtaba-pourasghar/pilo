@@ -56,6 +56,9 @@ func _init() -> void:
 	ctl.set_process(false)
 	ctl.set_process_unhandled_input(false)
 	route = _route()
+	for e in root.get_tree().get_nodes_in_group("enemy"):
+		e.released_signal.connect(func(_e): freed_n += 1)
+		enemies_n += 1
 	last_x = hero.global_position.x
 	if rec_dir != "":
 		DirAccess.make_dir_recursive_absolute(rec_dir)
@@ -72,7 +75,18 @@ func _route() -> Array:
 	r.append({"name": "run into the trunk", "run": 1.0, "done": func(h): return h.state == "wallrun" or h.global_position.x > 1900.0, "timeout": 3.0})
 	r.append({"name": "up the trunk", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 400.0, "timeout": 4.0})
 	r.append({"name": "along the crown branch", "run": 1.0, "done": func(h): return h.global_position.x > 2540.0, "timeout": 5.0})
-	r.append({"name": "run off the branch into the first vine", "run": 1.0, "done": func(h): return h.state == "hang", "timeout": 3.0})
+	r.append({"name": "wait at the branch end for the first vine to swing near, then run off", "run": 0.0, "act": func(h, c, st):
+		var v = _vine_at(2900.0)
+		var near: bool = v != null and absf(v.angle) < 0.7 and (v.grip_point().x - h.global_position.x) > 250.0 and (v.grip_point().x - h.global_position.x) < 340.0 and v._vel > 0.3
+		if h.global_position.x < 2540.0:
+			c.run = 1.0
+		elif st > 0.0 and near or st > 9.0 or h.global_position.x > 2590.0:
+			c.run = 1.0
+			if not _dbg_done and h.global_position.x < 2580.0:
+				_dbg_done = true
+				print("   runs off the branch: vine angle %.2f vel %.2f grip %s hero %s" % [v.angle, v._vel, v.grip_point(), h.global_position])
+		else:
+			c.run = 0.0, "done": func(h): return h.state == "hang", "timeout": 14.0})
 	r.append({"name": "swing and let go to the next vine", "run": 1.0, "act": func(h, c, st):
 		c.run = 1.0
 		if h.vine != null and h.global_position.x > 2960.0 and h.velocity.x > 380.0:
@@ -103,6 +117,21 @@ func _route() -> Array:
 	return r
 
 
+func _vine_at(x: float):
+	for n in level.get_children():
+		if n is PathParts.Vine and absf(n.position.x - x) < 40.0:
+			return n
+	return null
+
+
+func _freed() -> int:
+	var n := 0
+	for e in root.get_tree().get_nodes_in_group("enemy"):
+		if e.released:
+			n += 1
+	return n
+
+
 func _phys() -> void:
 	if hero == null or step >= route.size():
 		return
@@ -120,6 +149,7 @@ func _phys() -> void:
 			ctl.leap_to = s.leap
 	if log_on and int(t * 4.0) != int((t - dt) * 4.0):
 		print("   t=%5.2f pos=(%5d,%5d) v=(%5d,%5d) %s" % [t, hero.global_position.x, hero.global_position.y, hero.velocity.x, hero.velocity.y, hero.state])
+	_auto_shoot(dt)
 	ctl.run = float(s.get("run", 0.0))
 	ctl.holding = bool(s.get("hold", false))
 	if s.has("act"):
@@ -151,10 +181,35 @@ func _phys() -> void:
 			print("   OFFSCREEN at t=%.1f screen (%d, %d)" % [o[0], o[1].x, o[1].y])
 		for b in blind:
 			print("   BLIND ", b)
+		print("shots fired: %d, creatures freed: %d of %d" % [shots_fired, freed_n, enemies_n])
 		print("rig states seen: ", states_seen.keys())
 		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
 		print("worst hair-curl jump: %.2f px, worst scarf jump: %.2f px (%s)" % [worst_hair, worst_scarf, worst_pt_at])
 		quit(1 if failures.size() > 0 or blind.size() > 0 or offscreen_frames > 0 else 0)
+
+
+var _dbg_done := false
+var prev_hero := Vector2.ZERO
+var shoot_cd := 0.0
+var freed_n := 0
+var enemies_n := 0
+var shots_fired := 0
+
+
+## The robot shoots the light bow at any creature that is awake and ahead of it (as a player taps on it).
+func _auto_shoot(dt: float) -> void:
+	shoot_cd = maxf(0.0, shoot_cd - dt)
+	if shoot_cd > 0.0:
+		return
+	for n in root.get_tree().get_nodes_in_group("strikeable"):
+		if not (n is Enemy):
+			continue
+		var d: Vector2 = n.global_position - hero.global_position
+		if d.x > 120.0 and d.x < 800.0 and absf(d.y) < 420.0 and hero.vine == null:
+			ctl.strike_at = n.hit_center()
+			shoot_cd = 1.1
+			shots_fired += 1
+			return
 
 
 func _camera_check() -> void:
@@ -163,6 +218,10 @@ func _camera_check() -> void:
 		return
 	var xf := Transform2D(0.0, Vector2(cam.zoom.x, cam.zoom.y), 0.0, Vector2(640.0, 360.0) - cam.global_position * cam.zoom)
 	var fl := hero.is_on_floor() or hero.vine != null
+	if hero.global_position.distance_to(prev_hero) > 400.0:
+		was_floor = true                       # a respawn is not a jump
+		down_seen = true
+	prev_hero = hero.global_position
 	if was_floor and not fl:
 		takeoffs += 1
 		down_seen = false

@@ -284,10 +284,12 @@ class Arrow extends Node2D:
 		var tip := global_position + Vector2.from_angle(rotation) * 22.0
 		var hit_something := false
 		if target != null and is_instance_valid(target):
-			hit_something = tip.distance_to(target.global_position + Vector2(0, -50)) < 70.0
+			var tc: Vector2 = target.call("hit_center") if target.has_method("hit_center") else target.global_position + Vector2(0, -50)
+			hit_something = tip.distance_to(tc) < 70.0
 		else:
 			for n in get_tree().get_nodes_in_group("strikeable"):
-				if tip.distance_to(n.global_position + Vector2(0, -50)) < 60.0:
+				var nc: Vector2 = n.call("hit_center") if n.has_method("hit_center") else n.global_position + Vector2(0, -50)
+				if tip.distance_to(nc) < 60.0:
 					target = n
 					hit_something = true
 					break
@@ -310,4 +312,4 @@ class Arrow extends Node2D:
 		rotation = 0.0
 		_burst.position = Vector2.ZERO
 		if target != null and is_instance_valid(target) and target.has_method("hit"):
-			target.hit(null)
+			target.hit(self)
