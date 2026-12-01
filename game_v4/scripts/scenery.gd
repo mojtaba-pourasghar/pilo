@@ -50,7 +50,7 @@ class MossTerrain extends Node2D:
 			var dy := q.y - _top_y(q.x)
 			cols.append(Color(1, 1, 1).lerp(Color(0.12, 0.2, 0.18), clampf((dy - 30.0) / 330.0, 0.0, 1.0)))
 		body.uv = uv
-		body.vertex_colors = cols
+		# no vertex colours: on a fan of long triangles they draw visible streaks; the Shade bands darken instead
 		add_child(body)
 		var shade := Shade.new()
 		shade.top = top
@@ -152,16 +152,19 @@ class MossTerrain extends Node2D:
 
 
 ## Darkness that grows under the mossy top (the deep rock goes almost black-green, like the hollows in the videos).
-class Shade extends Node2D:
+class Shade extends MeshInstance2D:
 	var top: PackedVector2Array
 	var max_d := 3000.0
 
-	func _draw() -> void:
+	## One mesh for the whole run (TASK_08 item 6: one draw call instead of three polygons per segment).
+	func _ready() -> void:
 		var dark := Color(0.06, 0.12, 0.1)
+		var bands := [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
+		var verts := PackedVector2Array()
+		var cols := PackedColorArray()
 		for i in top.size() - 1:
 			var a: Vector2 = top[i]
 			var b: Vector2 = top[i + 1]
-			var bands := [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
 			for k in bands.size() - 1:
 				var y0: float = minf(float(bands[k][0]), max_d)
 				var y1: float = minf(float(bands[k + 1][0]), max_d)
@@ -169,8 +172,18 @@ class Shade extends Node2D:
 					continue
 				var c0 := Color(dark, float(bands[k][1]))
 				var c1 := Color(dark, float(bands[k + 1][1]))
-				draw_polygon(PackedVector2Array([a + Vector2(0, y0), b + Vector2(0, y0), b + Vector2(0, y1), a + Vector2(0, y1)]),
-					PackedColorArray([c0, c0, c1, c1]))
+				var q := [a + Vector2(0, y0), b + Vector2(0, y0), b + Vector2(0, y1), a + Vector2(0, y1)]
+				var qc := [c0, c0, c1, c1]
+				for idx in [0, 1, 2, 0, 2, 3]:
+					verts.append(q[idx])
+					cols.append(qc[idx])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_COLOR] = cols
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh = m
 
 
 ## A background layer of the forest (drawn over a strip `width` wide, repeated by its ParallaxLayer).
