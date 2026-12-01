@@ -26,6 +26,18 @@ var worst_hair := 0.0
 var worst_scarf := 0.0
 var worst_pt_at := ""
 var states_seen := {}
+## camera checks (TASK_07): is the landing of every jump visible when he takes off, and is he always on screen?
+var was_floor := true
+var takeoff_xf := Transform2D.IDENTITY
+var takeoffs := 0
+var down_seen := true
+var glided := false
+var off_log := []
+var blind := []
+var offscreen_frames := 0
+var min_margin := 9999.0
+var hero_px := 0.0
+var hero_px_n := 0
 
 ## each step: {name, run, hold, jump(power, dir), leap(Vector2), done: Callable(hero)->bool, timeout}
 var route: Array = []
@@ -134,13 +146,51 @@ func _phys() -> void:
 	last_x = hero.global_position.x
 	if step >= route.size():
 		print("ROUTE DONE at t=%.1f  failures=%d" % [t, failures.size()])
+		print("camera zoom %.2f: hero ~%d px tall on screen; %d takeoffs, %d blind landings, %d frames with the hero off screen, tightest landing margin %d px" % [level.cam.zoom.x, hero_px / maxi(hero_px_n, 1), takeoffs, blind.size(), offscreen_frames, min_margin])
+		for o in off_log:
+			print("   OFFSCREEN at t=%.1f screen (%d, %d)" % [o[0], o[1].x, o[1].y])
+		for b in blind:
+			print("   BLIND ", b)
 		print("rig states seen: ", states_seen.keys())
 		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
 		print("worst hair-curl jump: %.2f px, worst scarf jump: %.2f px (%s)" % [worst_hair, worst_scarf, worst_pt_at])
-		quit(1 if failures.size() > 0 else 0)
+		quit(1 if failures.size() > 0 or blind.size() > 0 or offscreen_frames > 0 else 0)
+
+
+func _camera_check() -> void:
+	var cam: Camera2D = level.cam
+	if cam == null:
+		return
+	var xf := Transform2D(0.0, Vector2(cam.zoom.x, cam.zoom.y), 0.0, Vector2(640.0, 360.0) - cam.global_position * cam.zoom)
+	var fl := hero.is_on_floor() or hero.vine != null
+	if was_floor and not fl:
+		takeoffs += 1
+		down_seen = false
+	if not fl and not down_seen and hero.velocity.y > 0.0:
+		down_seen = true                      # the descent begins: this is the view he lands by
+		takeoff_xf = xf
+	if not fl and hero.gliding:
+		glided = true
+	if not was_floor and hero.is_on_floor() and glided:
+		glided = false           # a glide steers toward a wide landing: he sees where he is going as the camera follows
+	elif not was_floor and hero.is_on_floor():
+		var sp: Vector2 = takeoff_xf * hero.global_position
+		var m := minf(minf(sp.x, 1280.0 - sp.x), minf(sp.y, 720.0 - sp.y))
+		if sp.x < 30.0 or sp.x > 1250.0 or sp.y < 30.0 or sp.y > 690.0:
+			blind.append("landing at (%d, %d) not visible at takeoff, screen (%d, %d), t=%.1f" % [hero.global_position.x, hero.global_position.y, sp.x, sp.y, t])
+		min_margin = minf(min_margin, m)
+	was_floor = fl
+	var hp: Vector2 = xf * (hero.global_position + Vector2(0, -80))
+	if hp.x < 20.0 or hp.x > 1260.0 or hp.y < 20.0 or hp.y > 700.0:
+		offscreen_frames += 1
+		if off_log.size() < 6 and (off_log.is_empty() or t - float(off_log[-1][0]) > 0.5):
+			off_log.append([t, hp])
+	hero_px += 162.0 * cam.zoom.x
+	hero_px_n += 1
 
 
 func _measure() -> void:
+	_camera_check()
 	var view: HeroView = level.rig
 	if view == null or view.rig == null:
 		return

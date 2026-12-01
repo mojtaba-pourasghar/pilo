@@ -77,6 +77,7 @@ var _combo_label: Label
 var _fg: Node2D
 var _bar: Control
 var hud_dist: Label
+var hint_bar: HintBar
 
 
 func _ready() -> void:
@@ -571,13 +572,9 @@ func _build_hud() -> void:
 	layer.add_child(cage_icon)
 	hud_cages = _label("۰/" + _fa(CAGES.size()), 30)
 	hud_cages.position = Vector2(view.x - 126, 30)
-	var help := _label(Strings.t("v4_help"), 19)
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.custom_minimum_size = Vector2(900, 0)
-	help.size = Vector2(900, 90)
-	help.position = Vector2(190, 610)
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.create_tween().tween_property(help, "modulate:a", 0.0, 1.5).set_delay(9.0)
+	hint_bar = HintBar.new()
+	layer.add_child(hint_bar)
+	hint_bar.setup(hero)
 
 
 func _label(text: String, size: int) -> Label:

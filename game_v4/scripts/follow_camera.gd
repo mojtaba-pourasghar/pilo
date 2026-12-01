@@ -9,8 +9,17 @@ var _ground_y := 0.0
 var _shake := 0.0
 
 
+## The zoom (TASK_07): 0.85 shows Arsam ~140 px tall on a 720p screen (was 0.58 = ~94 px). The hero stands in the left
+## third (look-ahead 0.17 of the view) so about 1000 px of the way ahead is visible. CAM_ZOOM (env) is a test hook.
+const ZOOM := 0.85
+const AHEAD := 0.17                ## of the view width: the hero sits at 0.5 - AHEAD = 33% from the trailing side
+
+
 func _ready() -> void:
-	zoom = Vector2(0.58, 0.58)
+	var z := ZOOM
+	if OS.get_environment("CAM_ZOOM") != "":
+		z = float(OS.get_environment("CAM_ZOOM"))
+	zoom = Vector2(z, z)
 	position_smoothing_enabled = false
 	make_current()
 	snap()
@@ -36,7 +45,7 @@ func _process(delta: float) -> void:
 		return
 	var view := get_viewport_rect().size / zoom
 	# look ahead in the running direction: the hero ends up ~30% from the trailing side
-	var want := hero.facing * view.x * 0.2 if absf(hero.velocity.x) > 60.0 else _ahead * 0.98
+	var want := hero.facing * view.x * AHEAD if absf(hero.velocity.x) > 60.0 else _ahead * 0.98
 	_ahead = lerpf(_ahead, want, 1.0 - exp(-delta * 2.2))
 	# vertical: follow the ground the hero stands on; in the air only when he leaves the comfortable band
 	if hero.is_on_floor():
@@ -48,7 +57,12 @@ func _process(delta: float) -> void:
 			_ground_y += (hero.global_position.y - top) * (1.0 - exp(-delta * 6.0))
 		elif hero.global_position.y > bottom:
 			_ground_y += (hero.global_position.y - bottom) * (1.0 - exp(-delta * 8.0))
+	# falling fast: look down so the landing is seen; rising fast (a wind stream, a bounce): look up
+	if not hero.is_on_floor():
+		_ground_y += clampf(hero.velocity.y, -900.0, 1500.0) * delta * 0.55
 	var goal := _target()
 	global_position = global_position.lerp(goal, 1.0 - exp(-delta * 7.0))
+	# never lose him: the hero always stays inside the middle of the view (between 16% and 86% of its height)
+	global_position.y = clampf(global_position.y, hero.global_position.y - view.y * 0.36, hero.global_position.y + view.y * 0.34)
 	_shake = maxf(0.0, _shake - delta * 30.0)
 	offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
