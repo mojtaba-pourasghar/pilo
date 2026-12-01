@@ -376,6 +376,7 @@ func _ground(run: Array) -> void:
 	add_child(body)
 	var look := Scenery.MossTerrain.new()
 	look.top = top
+	look.era = ground_era(top[0].x)
 	look.depth = BOTTOM + 400.0
 	add_child(look)
 
@@ -438,6 +439,16 @@ func _dew_arc(a: Vector2, b: Vector2, h: float, n: int) -> void:
 		d.level = self
 		d.phase = i * 0.4
 		add_child(d)
+
+
+## Which painted ground a run uses: the coloured (old) moss where the colour has come back (envC), the grey new-era
+## ground elsewhere (TASK_08 item 2).
+func ground_era(x: float) -> String:
+	var env := String(ZONES[0][1])
+	for z in ZONES:
+		if x + 1.0 >= float(z[0]):
+			env = String(z[1])
+	return "old" if env in ["envC", "envA_old", "envD", "envE"] else "new"
 
 
 func _build_background() -> void:

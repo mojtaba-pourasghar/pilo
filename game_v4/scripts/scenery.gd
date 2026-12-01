@@ -19,12 +19,18 @@ class MossTerrain extends Node2D:
 	var top: PackedVector2Array
 	var depth := 1600.0
 
+	var era := "new"                     ## which painted ground (art/ground/<era>_rock/_lip.png, tools/build_ground.py)
+	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
+
+	func _painted() -> bool:
+		return ResourceLoader.exists("res://art/ground/%s_rock.png" % era)
+
 	func _ready() -> void:
-		var rock := Kit.ground("rock")
-		var lip_t := Kit.ground("lip")
-		if rock == null or lip_t == null:
+		if not _painted():
 			return
-		# the painted ground: the rock body repeats, darker deeper down; the mossy lip follows the curve
+		var rock: Texture2D = load("res://art/ground/%s_rock.png" % era)
+		var lip_t: Texture2D = load("res://art/ground/%s_lip.png" % era)
+		# the painted ground: the stone body (seamless both ways), darker deeper down; the mossy lip follows the curve
 		var poly := top.duplicate()
 		poly.append(Vector2(top[top.size() - 1].x, depth))
 		poly.append(Vector2(top[0].x, depth))
@@ -35,48 +41,44 @@ class MossTerrain extends Node2D:
 		var uv := PackedVector2Array()
 		var cols := PackedColorArray()
 		for q in poly:
-			uv.append(q / 1.1)
+			uv.append(q / 1.4)
 			var dy := q.y - _top_y(q.x)
-			cols.append(Color(1, 1, 1).lerp(Color(0.1, 0.17, 0.14), clampf((dy - 40.0) / 300.0, 0.0, 1.0)))
+			cols.append(Color(1, 1, 1).lerp(Color(0.12, 0.2, 0.18), clampf((dy - 30.0) / 330.0, 0.0, 1.0)))
 		body.uv = uv
 		body.vertex_colors = cols
 		add_child(body)
 		var shade := Shade.new()
 		shade.top = top
 		add_child(shade)
+		var lw: float = lip_t.get_height() * 1.45
 		var lip := Line2D.new()
 		var pts := PackedVector2Array()
 		for q in top:
-			pts.append(q + Vector2(0, 30))
+			pts.append(q + Vector2(0, lw * 0.5 - 22.0))
 		lip.points = pts
-		lip.width = 92.0
+		lip.width = lw
 		lip.texture = lip_t
 		lip.texture_mode = Line2D.LINE_TEXTURE_TILE
-		lip.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+		lip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		lip.joint_mode = Line2D.LINE_JOINT_ROUND
 		add_child(lip)
-		# plants along the top, some in front of the hero
-		var rng := RandomNumberGenerator.new()
-		rng.seed = int(top[0].x)
-		var x := top[0].x + 80.0
-		while x < top[top.size() - 1].x - 80.0:
-			var idx: int = [18, 19, 20, 25, 19, 18, 26][rng.randi() % 7]
-			var t := Kit.env(idx)
-			if t:
-				var s := Sprite2D.new()
-				s.texture = t
-				var h := rng.randf_range(60.0, 120.0) * (1.6 if idx == 18 else 1.0)
-				s.scale = Vector2.ONE * h / t.get_height() * (-1.0 if rng.randf() < 0.5 else 1.0) * Vector2(1, 1)
-				s.scale.y = absf(s.scale.y)
-				s.offset = Vector2(0, -t.get_height() * 0.5)
-				s.position = Vector2(x, _top_y(x) + 16.0)
-				s.z_index = 7 if rng.randf() < 0.25 else -1
-				s.modulate = Color(0.75, 0.82, 0.78) if s.z_index > 0 else Color.WHITE
-				add_child(s)
-			x += rng.randf_range(160.0, 380.0)
+		if caps:
+			# the cliff ends: the kit's tall mossy column at each end (it hides the straight cut of the body)
+			var col: Texture2D = load("res://art/kit/%s_04.png" % era) if ResourceLoader.exists("res://art/kit/%s_04.png" % era) else null
+			if col:
+				for side in [0, 1]:
+					var q: Vector2 = top[0] if side == 0 else top[top.size() - 1]
+					var sp := Sprite2D.new()
+					sp.texture = col
+					var sc := 1.45
+					sp.scale = Vector2(sc * (-1.0 if side == 0 else 1.0), sc)
+					sp.centered = false
+					sp.offset = Vector2(-col.get_width() * 0.62, -12.0 / sc)
+					sp.position = q
+					add_child(sp)
 
 	func _draw() -> void:
-		if Kit.ground("rock") != null and Kit.ground("lip") != null:
+		if _painted():
 			return
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(top[0].x * 7.0 + top[0].y)
