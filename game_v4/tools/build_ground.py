@@ -90,7 +90,7 @@ def make_lip(bands, width=1024, height=None):
     return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
 
 
-def make_rock(stones, size=512, n=260):
+def make_rock(stones, size=512, n=900):
     acc = np.zeros((size * 3, size * 3, 3), np.float32)
     wsum = np.zeros((size * 3, size * 3, 1), np.float32)
     placed = 0
@@ -99,7 +99,7 @@ def make_rock(stones, size=512, n=260):
             break
         st = stones[rng.integers(len(stones))]
         h, w = st.shape[:2]
-        ps = int(rng.integers(50, max(51, min(120, h, w))))
+        ps = int(rng.integers(36, max(37, min(110, h, w))))
         if ps > h or ps > w:
             continue
         y, x = int(rng.integers(0, h - ps + 1)), int(rng.integers(0, w - ps + 1))
@@ -120,10 +120,19 @@ def make_rock(stones, size=512, n=260):
                 acc[ty:ty + ps, tx:tx + ps] += patch * m[..., None]
                 wsum[ty:ty + ps, tx:tx + ps] += m[..., None]
     out = (acc / np.maximum(wsum, 1e-3))[size:2 * size, size:2 * size]
-    holes = wsum[size:2 * size, size:2 * size, 0] < 0.05
+    placed = n
+    cover = wsum[size:2 * size, size:2 * size, 0]
+    print("   rock coverage: min weight %.3f, %.1f%% under 0.05, %d patches placed" % (cover.min(), (cover < 0.05).mean() * 100, placed))
+    holes = cover < 0.25
     if holes.any():
-        _, idx = ndi.distance_transform_edt(holes, return_indices=True)
-        out = out[idx[0], idx[1]]
+        # thin spots: a soft blend of the neighbourhood (no stretched pixels, no streaks)
+        a3 = acc[size:2 * size, size:2 * size]
+        w3 = wsum[size:2 * size, size:2 * size]
+        ba = np.dstack([ndi.gaussian_filter(np.pad(a3[..., k], 40, mode="wrap"), 14)[40:-40, 40:-40] for k in range(3)])
+        bw = ndi.gaussian_filter(np.pad(w3[..., 0], 40, mode="wrap"), 14)[40:-40, 40:-40][..., None]
+        soft = ba / np.maximum(bw, 1e-4)
+        k = np.clip(cover / 0.25, 0, 1)[..., None]
+        out = out * k + soft * (1 - k)
     return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGB")
 
 

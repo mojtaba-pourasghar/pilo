@@ -205,6 +205,17 @@ func _ready() -> void:
 		egg.position = EGG
 		egg.level = self
 		add_child(egg)
+	# the level's ends: walls the hero cannot pass (no running off the world past the gate)
+	if data.has("bounds"):
+		for bx in data.bounds:
+			var wall := StaticBody2D.new()
+			var ws := CollisionShape2D.new()
+			var wr := RectangleShape2D.new()
+			wr.size = Vector2(60, 4000)
+			ws.shape = wr
+			wall.position = Vector2(float(bx), 0)
+			wall.add_child(ws)
+			add_child(wall)
 	for pd in PROPS:
 		var pn := Props.make(pd, self)
 		if pn:
@@ -251,6 +262,7 @@ func _ready() -> void:
 	add_child(cam)
 	control.camera = cam
 	world.cam = cam
+	cam.set("look_zones", data.get("camera_look", []))
 	world.ref_y = hero.global_position.y - 120.0
 	hero.landed.connect(_on_landed)
 	companion = Companion.new()

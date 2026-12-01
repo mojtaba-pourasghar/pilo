@@ -20,8 +20,18 @@ var _dive_t := 0.0
 var _happy := 0.0
 
 
+var _rig: PartRig
+
+
 func _ready() -> void:
 	z_index = 6
+	# the painted Tikkit (data/rig_tikkit.json, art/rig/tikkit): a real cut-out rig, the wings flap on their joints
+	var r := PartRig.new()
+	if r.build("tikkit"):
+		_rig = r
+		_rig.scale = Vector2.ONE * 0.16
+		_rig.position = Vector2(0, 30)
+		add_child(_rig)
 	if hero:
 		global_position = hero.global_position + Vector2(-80, -170)
 		hero.struck.connect(_on_struck)
@@ -83,7 +93,33 @@ func cheer() -> void:
 	_happy = 1.5
 
 
+func _animate_rig() -> void:
+	var face := -1.0 if _vel.x < -30.0 else 1.0
+	_rig.scale = Vector2(0.16 * face, 0.16)
+	_rig.rotation = clampf(_vel.x * 0.0005, -0.25, 0.25)
+	var flap := sin(_t * 18.0)
+	for n in _rig.bones:
+		var b: Node2D = _rig.bones[n]
+		var rr: float = _rig.rest.get(n, 0.0)
+		if String(n).begins_with("wing_l"):
+			b.rotation = rr + flap * 0.55
+		elif String(n).begins_with("wing_r"):
+			b.rotation = rr - flap * 0.55
+		elif n == "tail":
+			b.rotation = rr + sin(_t * 5.0) * 0.15
+		elif n == "minute_hand":
+			b.rotation = _t * 2.0
+		elif n == "hour_hand":
+			b.rotation = _t * 0.3
+	_rig.position = Vector2(0, 30 + sin(_t * 7.0) * 4.0)
+
+
 func _draw() -> void:
+	if _rig:
+		_animate_rig()
+		if _guide != null:
+			draw_circle(Vector2(0, -10), 46.0 + sin(_t * 8.0) * 6.0, Color(1, 0.9, 0.5, 0.35))
+		return
 	var face := -1.0 if _vel.x < -30.0 else 1.0
 	var bob := sin(_t * 7.0) * 3.0
 	var flap := sin(_t * 18.0)

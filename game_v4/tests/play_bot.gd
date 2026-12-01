@@ -55,7 +55,8 @@ func _init() -> void:
 	ctl = level.control
 	ctl.set_process(false)
 	ctl.set_process_unhandled_input(false)
-	route = _route_l1b() if level.level_id.begins_with("ch01_l1_b") else _route()
+	var lower := OS.get_cmdline_user_args().has("--route=lower")
+	route = (_route_l1b_lower() if lower else _route_l1b()) if level.level_id.begins_with("ch01_l1_b") else _route()
 	for e in root.get_tree().get_nodes_in_group("enemy"):
 		e.released_signal.connect(func(_e): freed_n += 1)
 		enemies_n += 1
@@ -128,7 +129,7 @@ func _route_l1b() -> Array:
 		# without the bridge: hop stump to stump (jumps at the bank's edge and on each stump)
 		if not bool(level.data.get("deeds", {}).get("root_bridge", true)) and h.is_on_floor() and h.global_position.x > 3930.0 and h.global_position.x < 4520.0:
 			c.jump_power = 0.8
-			c.jump_dir = 1.0, "done": func(h): return h.global_position.x > 5060.0, "timeout": 8.0})
+			c.jump_dir = 1.0, "done": func(h): return h.global_position.x > 5030.0, "timeout": 8.0})
 	r.append({"name": "jump over the cracked root", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 5450.0 and h.is_on_floor(), "timeout": 4.0})
 	r.append({"name": "to J1", "run": 1.0, "done": func(h): return h.global_position.x > 6420.0, "timeout": 6.0})
 	r.append({"name": "jump over the bounce mushroom", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 6760.0 and h.is_on_floor(), "timeout": 4.0})
@@ -147,6 +148,22 @@ func _route_l1b() -> Array:
 			var cg = _cage_near(17200.0)
 			return cg == null or cg.opened, "timeout": 3.0})
 	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 10.0})
+	return r
+
+
+## The lower route of CH01_LV01_B: off the ledge after J1 into the dark root cave, the dew pouch, the cave creature,
+## up the ramp, the step onto the valley ground at M1, then the main route to the gate.
+func _route_l1b_lower() -> Array:
+	var r := _route_l1b().slice(0, 7)          # to the ledge's end after J1
+	r.append({"name": "drop into the root cave", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 1300.0, "timeout": 5.0})
+	r.append({"name": "through the cave (the pouch, the creature)", "run": 1.0, "done": func(h): return h.global_position.x > 13300.0, "timeout": 16.0})
+	r.append({"name": "up the step onto the valley ground", "run": 1.0, "act": func(h, c, st):
+		if h.is_on_floor() and h.global_position.x > 13300.0 and h.global_position.y > 960.0:
+			c.jump_power = 1.0
+			c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 13560.0 and h.global_position.y < 960.0, "timeout": 5.0})
+	var main := _route_l1b()
+	r.append({"name": "into the valley", "run": 1.0, "done": func(h): return h.global_position.x > 16700.0, "timeout": 10.0})
+	r.append_array(main.slice(main.size() - 2))
 	return r
 
 
@@ -222,6 +239,7 @@ func _phys() -> void:
 		for b in blind:
 			print("   BLIND ", b)
 		print("shots fired: %d, creatures freed: %d of %d" % [shots_fired, freed_n, enemies_n])
+		print("frames per second (real, averaged): %.1f over %d frames" % [fps_sum / maxi(fps_n, 1), fps_n])
 		print("level %s: key %s (spot %d), cages freed %d, dew %d" % [level.level_id, level.has_key, level.key_spot, level.freed_cages, level.dew])
 		print("rig states seen: ", states_seen.keys())
 		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
@@ -325,9 +343,16 @@ func _measure() -> void:
 		prev_pt[k] = pts[k]
 
 
+var fps_sum := 0.0
+var fps_n := 0
+
+
 func _frame() -> void:
 	frame += 1
+	if t > 1.0:
+		fps_sum += Engine.get_frames_per_second()
+		fps_n += 1
 	_measure()
 	if rec_dir != "":
 		var img := root.get_viewport().get_texture().get_image()
-		img.save_png("%s/f%05d.png" % [rec_dir, frame])
+		img.save_jpg("%s/f%05d.jpg" % [rec_dir, frame], 0.92)

@@ -7,6 +7,10 @@ var hero: HeroBody
 var _ahead := 0.0
 var _ground_y := 0.0
 var _shake := 0.0
+## Level camera hints (TASK_08): [[x0, x1, look], ...] - inside, the view shifts by `look` px (down > 0) so a drop
+## or a cave below is seen before the hero goes there. Set by the level from its data ("camera_look").
+var look_zones: Array = []
+var _look := 0.0
 
 
 ## The zoom (TASK_07): 0.85 shows Arsam ~140 px tall on a 720p screen (was 0.58 = ~94 px). The hero stands in the left
@@ -37,7 +41,7 @@ func shake(px: float) -> void:
 
 func _target() -> Vector2:
 	var view := get_viewport_rect().size / zoom
-	return Vector2(hero.global_position.x + _ahead, _ground_y - view.y * 0.16)
+	return Vector2(hero.global_position.x + _ahead, _ground_y - view.y * 0.16 + _look)
 
 
 func _process(delta: float) -> void:
@@ -60,6 +64,11 @@ func _process(delta: float) -> void:
 	# falling fast: look down so the landing is seen; rising fast (a wind stream, a bounce): look up
 	if not hero.is_on_floor():
 		_ground_y += clampf(hero.velocity.y, -900.0, 1500.0) * delta * 0.55
+	var want_look := 0.0
+	for z in look_zones:
+		if hero.global_position.x >= float(z[0]) and hero.global_position.x <= float(z[1]):
+			want_look = float(z[2])
+	_look = lerpf(_look, want_look, 1.0 - exp(-delta * 3.0))
 	var goal := _target()
 	global_position = global_position.lerp(goal, 1.0 - exp(-delta * 7.0))
 	# never lose him: the hero always stays inside the middle of the view (between 16% and 86% of its height)

@@ -11,7 +11,7 @@ the roof, a vine, the high planks (cage 2 at 55,44), down to the log; hidden = b
 52% (cage 3), Tikkit's light points there (DECISION_QUEUE Q18: the doc's lens is out of the game).
 Environments: envA_new (the dead forest, open) -> envB (the root hall: dark, underground) -> envC (the valley where the
 colour comes back, open and bright). Q20.
-The time key lies in one of 3 places (seed). deeds.root_bridge=false -> two root stumps instead of the bridge (harder).
+The time key lies in one of 3 places (seed), all on the part every route shares (before J1 / after M1). deeds.root_bridge=false -> two root stumps instead of the bridge (harder).
   python3 game_v4/tools/levels/ch01_l1_b.py [--no-deed]
 """
 import json
@@ -46,9 +46,12 @@ ground = [
     {"pts": [[8250, 880], [8700, 870], [9200, 900], [9800, 920], [10600, 900], [11400, 930], [12000, 920], [12800, 930]], "depth": 200},
     # M1 onward: the valley, the cage, the gate
     [[13500, 920], [13900, 940], [14400, 960], [15000, 960], [16000, 940], [17000, 960], [18000, 940], [19500, 950], [20600, 950]],
+    # a root stump halfway down into the cave (the drop is seen before it is taken: no blind fall)
+    [[7110, 1120], [7200, 1110], [7290, 1125]],
+    [[7320, 1280], [7420, 1270], [7540, 1285]],
     # the root cave floor (lower route) with the ramp back up
     [[6150, FLOOR], [7000, FLOOR + 10], [8000, FLOOR + 20], [9000, FLOOR], [10000, FLOOR + 20], [11000, FLOOR + 10],
-     [11800, FLOOR + 20], [12600, FLOOR], [12950, FLOOR - 40], [13500, 1010]],
+     [11800, FLOOR + 20], [12500, FLOOR], [12900, FLOOR - 70], [13300, 1220], [13500, 1130]],
 ]
 if not DEED:
     # no deed: no bridge; two root stumps stand in the gap (harder jumps, never a dead end)
@@ -131,8 +134,11 @@ data = {
     "enemies": [["murkling", 15200, 960, 900], ["murkling", 9500, FLOOR, 500]],
     "cages": [[X(86), 960], [10800, 615], [10400, FLOOR + 10, "hidden"]],
     "checkpoints": [[X(5), 940], [X(20), 890], [X(30), 940], [X(72), 940], [X(85), 940]],
-    "key_spots": [[4760, 905], [7820, 860], [16400, 945]],
+    "key_spots": [[4760, 905], [14250, 955], [16400, 945]],
     "exit": [X(95), 945],
+    "bounds": [-300, 20450],
+    # the camera looks down where the way drops into the root cave and while the hero is in it (no blind fall)
+    "camera_look": [[6750, 7900, 230], [7900, 12700, 160]],
     "sections": [[X(5), "c1_l1b_s1"], [3800, "c1_l1b_s2"], [X(30), "c1_l1b_s3"], [12800, "c1_l1b_s4"], [16300, "c1_l1b_s5"], [18300, "c1_l1b_s6"]],
     "stars": [20, 35, 50],
     "story_events": [
