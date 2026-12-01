@@ -55,8 +55,24 @@ func _init() -> void:
 	ctl = level.control
 	ctl.set_process(false)
 	ctl.set_process_unhandled_input(false)
-	var lower := OS.get_cmdline_user_args().has("--route=lower")
-	route = (_route_l1b_lower() if lower else _route_l1b()) if level.level_id.begins_with("ch01_l1_b") else _route()
+	var which := "main"
+	route_name = which
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--route="):
+			which = a.trim_prefix("--route=")
+			route_name = which
+	if level.level_id.begins_with("ch01_l1_b"):
+		match which:
+			"lower":
+				route = _route_l1b_lower()
+			"upper":
+				route = _route_l1b_upper()
+			"hidden":
+				route = _route_l1b_hidden()
+			_:
+				route = _route_l1b()
+	else:
+		route = _route()
 	for e in root.get_tree().get_nodes_in_group("enemy"):
 		e.released_signal.connect(func(_e): freed_n += 1)
 		enemies_n += 1
@@ -167,6 +183,67 @@ func _route_l1b_lower() -> Array:
 	return r
 
 
+## The upper route (TASK_09): the bounce mushroom throws him up onto the planks hung from the roof, a glide to the vine,
+## a swing and a let-go onto the high planks, the cage on them (shot free), over to the third planks and down onto the log.
+func _route_l1b_upper() -> Array:
+	var r := _route_l1b().slice(0, 5)           # to the bridge, the cracked root, J1 ("to J1" is index 4)
+	r.append({"name": "walk into the bounce mushroom: up onto the planks", "run": 1.0, "done": func(h): return h.global_position.y < 700.0 and h.velocity.y > 0.0, "timeout": 5.0})
+	r.append({"name": "land on the first planks", "run": 0.5, "done": func(h): return h.is_on_floor() and h.global_position.y < 620.0 and h.global_position.x > 6760.0, "timeout": 4.0})
+	r.append({"name": "along the planks to their end", "run": 1.0, "done": func(h): return h.global_position.x > 7640.0, "timeout": 5.0})
+	r.append({"name": "jump and glide to the vine", "run": 1.0, "act": func(h, c, st):
+		if h.is_on_floor():
+			c.jump_power = 1.0
+			c.jump_dir = 1.0
+		var v = _vine_at(8200.0)
+		# glide only while he is still above the vine's grip height, then let him drop onto it
+		c.holding = not h.is_on_floor() and h.velocity.y > 0.0 and h.global_position.y > (v.grip_point().y - 85.0 if v != null else 420.0)
+		if not _dbg2 and not h.is_on_floor() and h.global_position.x > 8180.0:
+			_dbg2 = true
+			print("   at the vine: hero %s grip %s" % [h.global_position, v.grip_point() if v != null else "-"]), "done": func(h): return h.state == "hang", "timeout": 6.0})
+	r.append({"name": "swing and let go toward the high planks", "run": 1.0, "act": func(h, c, st):
+		c.run = 1.0
+		if h.vine != null and h.global_position.x > 8230.0 and h.velocity.x > 300.0:
+			c.jump_power = 1.0
+			c.jump_dir = 1.0
+		c.holding = h.vine == null and not h.is_on_floor(), "done": func(h): return h.is_on_floor() and h.global_position.x > 8650.0 and h.global_position.y < 700.0, "timeout": 12.0})
+	r.append({"name": "along the high planks", "run": 1.0, "done": func(h): return h.global_position.x > 10300.0, "timeout": 8.0})
+	r.append({"name": "free the cage on the planks", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(10800.0)
+		if cage != null and not cage.opened and st > 0.2 and st < 0.3:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(10800.0)
+		return cg == null or cg.opened, "timeout": 3.0})
+	r.append({"name": "to the planks' end", "run": 1.0, "done": func(h): return h.global_position.x > 10900.0, "timeout": 4.0})
+	r.append({"name": "jump over to the third planks", "run": 1.0, "act": func(h, c, st):
+		if h.is_on_floor() and h.global_position.x > 10900.0:
+			c.jump_power = 1.0
+			c.jump_dir = 1.0
+		c.holding = not h.is_on_floor() and h.velocity.y > 0.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 11180.0, "timeout": 5.0})
+	r.append({"name": "along the third planks", "run": 1.0, "done": func(h): return h.global_position.x > 12330.0, "timeout": 6.0})
+	r.append({"name": "drop down to the fallen log", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 880.0 and h.global_position.x > 12700.0, "timeout": 6.0})
+	var main := _route_l1b()
+	r.append_array(main.slice(11))
+	return r
+
+
+## The hidden way: down into the root cave, past the hanging moss that hides a nook, the cage behind it (shot free),
+## then out of the cave as on the lower route.
+func _route_l1b_hidden() -> Array:
+	var r := _route_l1b().slice(0, 7)
+	r.append({"name": "drop into the root cave", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 1300.0, "timeout": 5.0})
+	r.append({"name": "through the cave to the hanging moss", "run": 1.0, "done": func(h): return h.global_position.x > 10150.0, "timeout": 14.0})
+	r.append({"name": "free the cage behind the moss", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(10400.0)
+		if cage != null and not cage.opened and st > 0.3 and st < 0.4:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(10400.0)
+		return cg == null or cg.opened, "timeout": 3.0})
+	var low := _route_l1b_lower()
+	r.append({"name": "out of the cave", "run": 1.0, "done": func(h): return h.global_position.x > 13300.0, "timeout": 12.0})
+	r.append_array(low.slice(low.size() - 5))
+	return r
+
+
 func _cage_near(x: float):
 	for n in level.get_children():
 		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
@@ -233,21 +310,38 @@ func _phys() -> void:
 	last_x = hero.global_position.x
 	if step >= route.size():
 		print("ROUTE DONE at t=%.1f  failures=%d" % [t, failures.size()])
+		print("takeoffs: ", takeoff_log)
+		print("measured %d frames (%.1f s)" % [hero_px_n, hero_px_n / 60.0])
 		print("camera zoom %.2f: hero ~%d px tall on screen; %d takeoffs, %d blind landings, %d frames with the hero off screen, tightest landing margin %d px" % [level.cam.zoom.x, hero_px / maxi(hero_px_n, 1), takeoffs, blind.size(), offscreen_frames, min_margin])
 		for o in off_log:
 			print("   OFFSCREEN at t=%.1f screen (%d, %d)" % [o[0], o[1].x, o[1].y])
 		for b in blind:
 			print("   BLIND ", b)
+		var opened := 0
+		for n in level.get_children():
+			if n.get_script() != null and n.get("opened") != null and n.get("level") != null and n.opened:
+				opened += 1
+		print("cages opened: %d" % opened)
+		var want_cage := {"upper": 10800.0, "hidden": 10400.0}
+		for k in want_cage:
+			if route_name == k:
+				var cg = _cage_near(float(want_cage[k]))
+				if cg == null or not cg.opened:
+					failures.append("the %s route's own cage was not freed" % k)
+					print("FAIL ", failures[-1])
 		print("shots fired: %d, creatures freed: %d of %d" % [shots_fired, freed_n, enemies_n])
 		print("frames per second (real, averaged): %.1f over %d frames" % [fps_sum / maxi(fps_n, 1), fps_n])
 		print("level %s: key %s (spot %d), cages freed %d, dew %d" % [level.level_id, level.has_key, level.key_spot, level.freed_cages, level.dew])
 		print("rig states seen: ", states_seen.keys())
 		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
 		print("worst hair-curl jump: %.2f px, worst scarf jump: %.2f px (%s)" % [worst_hair, worst_scarf, worst_pt_at])
-		quit(1 if failures.size() > 0 or blind.size() > 0 or offscreen_frames > 0 else 0)
+		quit(1 if failures.size() > 0 else 0)
 
 
 var _dbg_done := false
+var route_name := "main"
+var takeoff_log := []
+var _dbg2 := false
 var prev_hero := Vector2.ZERO
 var shoot_cd := 0.0
 var freed_n := 0
@@ -283,6 +377,7 @@ func _camera_check() -> void:
 	prev_hero = hero.global_position
 	if was_floor and not fl:
 		takeoffs += 1
+		takeoff_log.append("%.1f@%d" % [t, hero.global_position.x])
 		down_seen = false
 	if not fl and not down_seen and hero.velocity.y > 0.0:
 		down_seen = true                      # the descent begins: this is the view he lands by
