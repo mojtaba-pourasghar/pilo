@@ -7,6 +7,7 @@ extends CharacterBody2D
 signal landed(speed: float)
 signal jumped
 signal struck(at: Vector2)
+signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
 const RUN_MAX := 560.0
 const ACCEL := 3200.0
@@ -25,6 +26,7 @@ const COYOTE := 0.12
 const BUFFER := 0.15
 const CUT := 0.45
 const STRIKE_REACH := 170.0
+const BOW_RANGE := 1000.0        ## how far the light arrow is asked to fly (a tap on a creature or cage within this range)
 const LAYER_ONEWAY := 2
 
 var control: TouchControl
@@ -33,6 +35,8 @@ var state := "idle"              ## idle, run, skid, jump, fall, glide, wall, st
 var gliding := false
 var on_wall := 0.0               ## -1 / 1: the wall side while sliding
 var strike_t := 0.0
+var ranged := true               ## Arsam: a tap on a creature shoots the light bow instead of a close strike
+var bow_busy := false            ## set by the view while a shot is under way
 var land_squash := 0.0
 
 var _coyote := 0.0
@@ -249,14 +253,29 @@ func _leap(target: Vector2, grounded: bool) -> void:
 
 ## Is there something to strike near this world point? (the touch control asks before leaping there)
 func strike_target(world: Vector2) -> bool:
+	var reach := BOW_RANGE if ranged else STRIKE_REACH * 2.2
 	for n in get_tree().get_nodes_in_group("strikeable"):
-		if n.global_position.distance_to(world) < 90.0 and n.global_position.distance_to(global_position + Vector2(0, -60)) < STRIKE_REACH * 2.2:
+		if n.global_position.distance_to(world) < 90.0 and n.global_position.distance_to(global_position + Vector2(0, -60)) < reach:
 			return true
 	return false
 
 
 func _strike(at: Vector2) -> void:
 	facing = signf(at.x - global_position.x) if absf(at.x - global_position.x) > 4.0 else facing
+	if ranged:
+		# the light bow: the nearest creature near the tapped point, within range
+		var tgt: Node2D = null
+		var bd := 140.0
+		for n in get_tree().get_nodes_in_group("strikeable"):
+			var d: float = n.global_position.distance_to(at)
+			if d < bd and n.global_position.distance_to(global_position + Vector2(0, -60)) < BOW_RANGE:
+				tgt = n
+				bd = d
+		var aim := at if tgt == null else tgt.global_position + Vector2(0, -50)
+		if tgt == null:
+			aim = global_position + Vector2(0, -90) + (at - global_position - Vector2(0, -90)).normalized() * 900.0
+		shot_requested.emit(aim, tgt)
+		return
 	strike_t = 0.32
 	struck.emit(at)
 	var best: Node2D = null

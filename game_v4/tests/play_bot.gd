@@ -1,0 +1,183 @@
+extends SceneTree
+## A test robot that plays the sample level with the same inputs the finger gives (run, a flick jump, a hold for the
+## glide, a tap to leap): it reads the hero and the level and sets the TouchControl values. Run it headless, as fast as
+## the machine can, to check the route (no sticking, every part reachable), or under xvfb with RECORD=dir to save frames.
+##   godot --headless --path game_v4 --fixed-fps 60 -s res://tests/play_bot.gd [-- --until=x --log]
+## The route is a list of steps; a step ends when its `done` test is true (or its time is out), and the bot goes on.
+
+var level: Node2D
+var hero: HeroBody
+var ctl: TouchControl
+var t := 0.0
+var step := 0
+var step_t := 0.0
+var rec_dir := ""
+var frame := 0
+var log_on := true
+var stuck_t := 0.0
+var last_x := 0.0
+var failures := []
+var fixed := 60.0
+var prev_ang := {}
+var worst_joint := 0.0
+var worst_joint_at := ""
+var prev_pt := {}
+var worst_hair := 0.0
+var worst_scarf := 0.0
+var worst_pt_at := ""
+var states_seen := {}
+
+## each step: {name, run, hold, jump(power, dir), leap(Vector2), done: Callable(hero)->bool, timeout}
+var route: Array = []
+
+
+func _init() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a == "--quiet":
+			log_on = false
+	rec_dir = OS.get_environment("RECORD")
+	level = load("res://scenes/main.tscn").instantiate()
+	root.add_child(level)
+	await process_frame
+	hero = level.hero
+	ctl = level.control
+	ctl.set_process(false)
+	ctl.set_process_unhandled_input(false)
+	route = _route()
+	last_x = hero.global_position.x
+	if rec_dir != "":
+		DirAccess.make_dir_recursive_absolute(rec_dir)
+	process_frame.connect(_frame)
+	physics_frame.connect(_phys)
+
+
+func _route() -> Array:
+	var r := []
+	r.append({"name": "run to the smoke creature", "run": 1.0, "done": func(h): return h.global_position.x > 1000.0, "timeout": 8.0})
+	r.append({"name": "jump over it", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 1250.0, "timeout": 4.0})
+	r.append({"name": "run to the mushroom", "run": 1.0, "done": func(h): return h.global_position.x > 1500.0 or h.state == "jump", "timeout": 6.0})
+	r.append({"name": "bounce up, drift right", "run": 0.6, "hold": false, "done": func(h): return h.is_on_floor() and h.global_position.y < 800.0, "timeout": 6.0})
+	r.append({"name": "run into the trunk", "run": 1.0, "done": func(h): return h.state == "wallrun" or h.global_position.x > 1900.0, "timeout": 3.0})
+	r.append({"name": "up the trunk", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 400.0, "timeout": 4.0})
+	r.append({"name": "along the crown branch", "run": 1.0, "done": func(h): return h.global_position.x > 2540.0, "timeout": 5.0})
+	r.append({"name": "run off the branch into the first vine", "run": 1.0, "done": func(h): return h.state == "hang", "timeout": 3.0})
+	r.append({"name": "swing and let go to the next vine", "run": 1.0, "act": func(h, c, st):
+		c.run = 1.0
+		if h.vine != null and h.global_position.x > 2960.0 and h.velocity.x > 380.0:
+			c.jump_power = 1.0
+			c.jump_dir = 1.0, "done": func(h): return h.state == "hang" and h.global_position.x > 3150.0, "timeout": 7.0})
+	r.append({"name": "vines: swing and let go, vine after vine, onto the bank", "run": 1.0, "act": func(h, c, st):
+		c.run = 1.0
+		if h.vine != null and h.velocity.x > 380.0 and h.global_position.x > 2960.0 + 0.0 * st:
+			var nx: float = h.global_position.x
+			if nx > 2960.0 and nx < 3330.0 or nx >= 3330.0 and nx < 3690.0 and nx > 3335.0 or nx >= 3690.0:
+				c.jump_power = 1.0
+				c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 3740.0, "timeout": 9.0})
+	r.append({"name": "slide down the bank and cross the pond on the leaves", "run": 1.0, "done": func(h): return h.global_position.x > 5780.0, "timeout": 12.0})
+	r.append({"name": "into the petal wind and glide up", "run": 0.35, "act": func(h, c, st):
+		c.holding = h.global_position.y < 1170.0 and not h.is_on_floor()
+		if h.is_on_floor() and h.global_position.x > 5880.0:
+			c.jump_power = 1.0
+			c.jump_dir = 0.0
+		if h.global_position.y < 500.0 and h.global_position.x > 5930.0:
+			c.run = 1.0               # above the ledge: out of the stream and onto it
+		elif h.global_position.x < 5940.0:
+			c.run = 0.8
+		elif h.global_position.x > 5990.0:
+			c.run = -0.5
+		else:
+			c.run = 0.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 700.0 and h.global_position.x > 6040.0, "timeout": 10.0})
+	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 12.0})
+	return r
+
+
+func _phys() -> void:
+	if hero == null or step >= route.size():
+		return
+	var dt := 1.0 / Engine.physics_ticks_per_second
+	t += dt
+	step_t += dt
+	var s: Dictionary = route[step]
+	if step_t == dt:
+		if log_on:
+			print("[%6.2f] step %d: %s  at (%d, %d)" % [t, step, s.name, hero.global_position.x, hero.global_position.y])
+		if s.has("jump"):
+			ctl.jump_power = float(s.jump[0])
+			ctl.jump_dir = float(s.jump[1])
+		if s.has("leap"):
+			ctl.leap_to = s.leap
+	if log_on and int(t * 4.0) != int((t - dt) * 4.0):
+		print("   t=%5.2f pos=(%5d,%5d) v=(%5d,%5d) %s" % [t, hero.global_position.x, hero.global_position.y, hero.velocity.x, hero.velocity.y, hero.state])
+	ctl.run = float(s.get("run", 0.0))
+	ctl.holding = bool(s.get("hold", false))
+	if s.has("act"):
+		(s.act as Callable).call(hero, ctl, step_t)
+	if s.has("hold_if"):
+		ctl.holding = bool((s.hold_if as Callable).call(hero))
+	if (s.done as Callable).call(hero):
+		step += 1
+		step_t = 0.0
+	elif step_t > float(s.get("timeout", 10.0)):
+		failures.append("step %d (%s) timed out at (%d, %d), state %s" % [step, s.name, hero.global_position.x, hero.global_position.y, hero.state])
+		print("FAIL ", failures[-1])
+		step += 1
+		step_t = 0.0
+	# stuck detector: a full second without moving while the step wants to move
+	if absf(hero.global_position.x - last_x) < 4.0 and absf(ctl.run) > 0.5 and hero.is_on_floor():
+		stuck_t += dt
+		if stuck_t > 1.2:
+			failures.append("stuck at (%d, %d) in step %d" % [hero.global_position.x, hero.global_position.y, step])
+			print("FAIL ", failures[-1])
+			stuck_t = 0.0
+	else:
+		stuck_t = 0.0
+	last_x = hero.global_position.x
+	if step >= route.size():
+		print("ROUTE DONE at t=%.1f  failures=%d" % [t, failures.size()])
+		print("rig states seen: ", states_seen.keys())
+		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
+		print("worst hair-curl jump: %.2f px, worst scarf jump: %.2f px (%s)" % [worst_hair, worst_scarf, worst_pt_at])
+		quit(1 if failures.size() > 0 else 0)
+
+
+func _measure() -> void:
+	var view: HeroView = level.rig
+	if view == null or view.rig == null:
+		return
+	var rig: ArsamRig = view.rig
+	states_seen[rig.state] = true
+	if t < 0.3:
+		return                       # the first frames: the puppet settles from its rest pose
+	for n in rig.bones:
+		var a: float = (rig.bones[n] as Node2D).rotation
+		if prev_ang.has(n):
+			var d := absf(wrapf(a - float(prev_ang[n]), -PI, PI))
+			if d > worst_joint and not rig.is_turning():
+				worst_joint = d
+				worst_joint_at = "%s t=%.2f %s" % [n, t, rig.state]
+		prev_ang[n] = a
+	var sc := absf(rig.scale.x)
+	var pts := {}
+	for i in 4:
+		var cn := "curl_%d" % (i + 1)
+		var cb: Node2D = rig.bones[cn]
+		pts[cn] = (rig.bones["head"] as Node2D).to_local(cb.to_global((rig.scales[cn] as Vector2) * Vector2(100.0, 40.0) - (rig.pivots[cn] as Vector2)))
+	for i in [2, 3, 4]:
+		pts["s%d" % i] = (rig.bones["neck"] as Node2D).to_local((rig.bones["scarf_%d" % i] as Node2D).global_position)
+	for k in pts:
+		if prev_pt.has(k) and not rig.is_turning():
+			var j: float = ((pts[k] as Vector2) - (prev_pt[k] as Vector2)).length() * sc
+			if String(k).begins_with("curl"):
+				worst_hair = maxf(worst_hair, j)
+			elif j > worst_scarf:
+				worst_scarf = j
+				worst_pt_at = "%s t=%.2f %s" % [k, t, rig.state]
+		prev_pt[k] = pts[k]
+
+
+func _frame() -> void:
+	frame += 1
+	_measure()
+	if rec_dir != "":
+		var img := root.get_viewport().get_texture().get_image()
+		img.save_png("%s/f%05d.png" % [rec_dir, frame])

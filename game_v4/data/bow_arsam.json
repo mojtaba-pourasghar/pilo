@@ -1,0 +1,96 @@
+{
+ "bows": {
+  "rest": {
+   "file": "res://art/bow/bow_rest.png",
+   "size": [
+    140,
+    533
+   ],
+   "top": [
+    12,
+    0
+   ],
+   "bottom": [
+    19,
+    532
+   ],
+   "grip": [
+    117,
+    266
+   ]
+  },
+  "pull": {
+   "file": "res://art/bow/bow_pull.png",
+   "size": [
+    148,
+    532
+   ],
+   "top": [
+    21,
+    0
+   ],
+   "bottom": [
+    29,
+    531
+   ],
+   "grip": [
+    125,
+    265
+   ]
+  },
+  "release": {
+   "file": "res://art/bow/bow_release.png",
+   "size": [
+    137,
+    532
+   ],
+   "top": [
+    13,
+    0
+   ],
+   "bottom": [
+    20,
+    531
+   ],
+   "grip": [
+    114,
+    265
+   ]
+  }
+ },
+ "arrow": {
+  "file": "res://art/bow/arrow.png",
+  "size": [
+   527,
+   90
+  ]
+ },
+ "flight": {
+  "file": "res://art/bow/flight.png",
+  "size": [
+   336,
+   108
+  ]
+ },
+ "flight2": {
+  "file": "res://art/bow/flight2.png",
+  "size": [
+   397,
+   160
+  ]
+ },
+ "hit": {
+  "file": "res://art/bow/hit.png",
+  "size": [
+   328,
+   298
+  ]
+ },
+ "fade": {
+  "file": "res://art/bow/fade.png",
+  "size": [
+   102,
+   67
+  ]
+ }
+}

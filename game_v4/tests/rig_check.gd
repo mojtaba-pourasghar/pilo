@@ -147,14 +147,14 @@ func _arsam() -> void:
 		var s1: Node2D = rig.bones["scarf_1"]
 		var expect: Vector2 = (rig.base_pos["scarf_1"] as Vector2)
 		pin_dev = maxf(pin_dev, (s1.position - expect).length() * sc_abs)
-		if rig.state != "turn":
+		if not rig.is_turning():
 			scarf1_max = maxf(scarf1_max, absf(rig.angle_of("scarf_1")))
 			for i in range(2, 5):
 				scarf_rest_max = maxf(scarf_rest_max, absf(rig.angle_of("scarf_%d" % i)))
 		for i in [2, 3, 4]:
 			tip["s%d" % i] = (rig.bones["neck"] as Node2D).to_local((rig.bones["scarf_%d" % i] as Node2D).global_position)
 		for k in tip:
-			if prev_pt.has(k) and rig.state != "turn" and t > 0.1:
+			if prev_pt.has(k) and not rig.is_turning() and t > 0.1:
 				var jump_px: float = ((tip[k] as Vector2) - (prev_pt[k] as Vector2)).length() * sc_abs
 				if String(k).begins_with("curl"):
 					if jump_px > worst_hair_jump:

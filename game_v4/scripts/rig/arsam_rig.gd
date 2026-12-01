@@ -26,6 +26,7 @@ const TURN_TIME := 0.2             ## s: profile -> 3/4 -> opposite profile
 const CURL_MAX := 0.105             ## rad (6 deg): the most a hair curl may turn
 const SCARF_LIM_FIRST := 0.436     ## rad (25 deg): the first scarf piece, from the knot
 const SCARF_LIM := 0.61            ## rad (35 deg): the other pieces
+const SCARF_TURN_RATE := 9.0       ## rad/s: the fastest a scarf piece moves into / out of the turn pose
 const SCARF_RATE := 1.1            ## rad/s: the fastest a scarf piece turns
 const SCARF_HANG := [-0.33, -0.25, -0.1, 0.0]    ## the scarf hanging straight down (the middle of a turn)
 const REST_AFTER := 5.0            ## s of standing still before the "rest" idle
@@ -69,6 +70,14 @@ var _land_face := 0.0
 var _still_t := 0.0                ## s standing still (idle) -> rest
 var _torso_lag := 0.0              ## the head follows the torso a little late
 var _tap := 0.0
+## the bow shot (bow_shot.gd drives these): w = how much the shooting pose is on (0..1), pull = how far the string
+## is drawn (0..1), aim = elevation of the shot above the horizon (rad, + = up), kick = the recoil after the release
+var bow_w := 0.0
+var bow_pull := 0.0
+var bow_aim := 0.0
+var bow_kick := 0.0
+var _since_turn := 9.0             ## s since the last turn ended (the scarf is still settling for a moment)
+var _scarf_o := {}                 ## the scarf pieces' final angles
 var _scarf_a := {}                 ## the scarf pieces' angles (rate limited)
 
 # one run cycle, 8 keys per leg: contact, down, passing, up, toe-off, swing, swing-pass, reach
@@ -95,6 +104,11 @@ func _init_springs() -> void:
 		(sprites["head34"] as Sprite2D).visible = false
 	for n in ["strap", "wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "curl_1", "curl_2", "curl_3", "curl_4", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
 		_spr[n] = [0.0, 0.0]
+
+
+## True while the soft turn runs (the pictures swap through the 3/4 view).
+func is_turning() -> bool:
+	return _turn_t < 1.0 or _since_turn < 0.3
 
 
 func begin_jump() -> void:
@@ -179,6 +193,8 @@ func _process(delta: float) -> void:
 
 
 func _state_name() -> String:
+	if bow_w > 0.5 and not on_vine:
+		return "shoot"
 	if on_vine:
 		return "vine"
 	if sliding:
@@ -306,6 +322,13 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	}
 	crouch["boot_n"] = -(crouch.thigh_n + crouch.shin_n)
 	crouch["boot_f"] = -(crouch.thigh_f + crouch.shin_f)
+	# ---- bow (the far arm holds the bow out toward the target, the near arm draws the string back to the cheek)
+	var bw := {
+		"sleeve_f": -1.45 - bow_aim, "forearm_f": -0.04,
+		"sleeve_n": lerpf(-0.9, 1.35, bow_pull) + 0.5 * bow_kick, "forearm_n": lerpf(-0.9, -2.85, bow_pull) + 0.9 * bow_kick,
+		"torso": lerpf(0.02, -0.1, bow_pull) + 0.16 * bow_kick - 0.25 * bow_aim * 0.3,
+		"head": lerpf(0.0, 0.1, bow_pull) - 0.1 * bow_aim,
+	}
 	var ground_w := 1.0 - w_air
 	var p := {}
 	for k in idle:
@@ -314,6 +337,8 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		v = lerpf(v, float(vine.get(k, v)), w_vine)
 		v = lerpf(v, float(slide.get(k, v)), w_slide)
 		v = lerpf(v, float(crouch.get(k, v)), w_crouch * ground_w * (1.0 - w_slide) * (1.0 - w_vine))
+		if bow_w > 0.001 and bw.has(k):
+			v = lerpf(v, float(bw[k]), bow_w)
 		p[k] = v
 	# inertia: lean into an acceleration, back when braking
 	var lean_in := clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
@@ -349,8 +374,11 @@ func _secondary(delta: float, sp: float) -> void:
 		var cur: float = _scarf_a.get(n, want)
 		cur += clampf(want - cur, -SCARF_RATE * delta, SCARF_RATE * delta)     # soft: no piece whips
 		_scarf_a[n] = cur
-		var a := lerpf(cur, SCARF_HANG[i], hang_w)
-		set_angle(n, a)
+		var tgt := lerpf(cur, SCARF_HANG[i], hang_w)
+		var out: float = _scarf_o.get(n, tgt)
+		out += clampf(tgt - out, -SCARF_TURN_RATE * delta, SCARF_TURN_RATE * delta)     # even into the hanging pose: no snap
+		_scarf_o[n] = out
+		set_angle(n, out)
 		(sprites[n] as Sprite2D).modulate.a = 1.0 - smoothstep(0.25, 0.7, w_glide)
 	_wing(delta)
 	var bounce := (0.05 + 0.08 * sp) * sin(phase * TAU * 2.0) * w_run
@@ -372,7 +400,7 @@ func _secondary(delta: float, sp: float) -> void:
 	for side in ["n", "f"]:
 		var fa: String = "forearm_" + side
 		var target_f: float = _smooth.get(fa, 0.0)
-		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_slide)
+		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_slide) * (1.0 - bow_w)
 		_spring(fa, 0.0, 60.0, 7.0, delta)       # the spring itself is the extra lag on top of the pose
 		set_angle(fa, target_f + _spr[fa][0] * slack)
 		var ha: String = "hand_" + side
@@ -515,6 +543,9 @@ func _hands() -> void:
 		"slide":
 			n = "spread"
 			f = "palm"
+	if bow_w > 0.35:
+		f = "bow"
+		n = "string" if bow_kick < 0.2 else "spread"
 	set_variant("hand_n", n)
 	set_variant("hand_f", f)
 
@@ -527,6 +558,9 @@ func _turn(delta: float) -> void:
 		_last_facing = facing
 	if _turn_t < 1.0:
 		_turn_t = minf(1.0, _turn_t + delta / TURN_TIME)
+		_since_turn = 0.0
+	else:
+		_since_turn += delta
 	# profile -> 3/4 (head and tunic pictures from torso_v7) -> the opposite profile; never squeezed
 	_face_x = _turn_from if _turn_t < 0.5 else facing
 	var mid := _turn_t > 0.22 and _turn_t < 0.78

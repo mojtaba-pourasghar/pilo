@@ -56,7 +56,7 @@ const EGG := Vector2(6520, 548)                       ## the time egg, hidden be
 const STARS := [50, 100, 150]                         ## dew for 1, 2, 3 stars
 
 var hero: HeroBody
-var rig: CutoutRig
+var rig: HeroView
 var control: TouchControl
 var cam: Camera2D
 var hud_dew: Label
@@ -180,7 +180,7 @@ func _ready() -> void:
 	hero.control = control
 	hero.z_index = 5
 	add_child(hero)
-	rig = CutoutRig.new()
+	rig = HeroView.new()          # Arsam's painted puppet (the body keeps all the movement)
 	rig.body = hero
 	hero.add_child(rig)
 	control.hero = hero

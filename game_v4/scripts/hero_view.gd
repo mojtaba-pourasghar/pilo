@@ -1,0 +1,50 @@
+class_name HeroView
+extends Node2D
+## Arsam's painted puppet (scripts/rig/arsam_rig.gd) on a HeroBody. The body keeps ALL the movement (physics, jumps,
+## gliding, vines); this only reads it every frame and turns it into the rig's inputs:
+##   idle / run / skid -> idle, walk, run      jump / fall -> jump, fall      glide -> glide (the scarf wing)
+##   hang -> vine      slide -> slide          wall / wallrun -> the air poses
+## Rig space: facing right, feet at the origin, the same as the body (origin between the feet).
+
+var body: HeroBody
+const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
+const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
+
+var rig: ArsamRig
+var bow: BowShot
+var _vine_off := 0.0
+
+
+func _ready() -> void:
+	rig = ArsamRig.new()
+	rig.set_base_scale(HERO_SCALE)
+	add_child(rig)
+	body.landed.connect(func(speed: float): rig.landed(speed))
+	bow = BowShot.new()
+	bow.rig = rig
+	bow.body = body
+	bow.level = body.get_parent()
+	rig.add_child(bow)           # under the rig: it is mirrored with the body when he faces left
+	body.shot_requested.connect(func(at: Vector2, target: Node2D): bow.fire(at, target))
+
+
+func _process(_delta: float) -> void:
+	if body == null or rig == null:
+		return
+	var st := body.state
+	rig.vel = body.velocity
+	rig.facing = body.facing
+	rig.on_vine = st == "hang"
+	rig.sliding = st == "slide"
+	rig.gliding = st == "glide"
+	rig.on_floor = body.is_on_floor() and st != "wallrun"
+	# on a vine the hands must be ON the vine: the grip point is a fixed height above the body origin, so the puppet
+	# slides along the body until its hand sits there (smoothly, no jump)
+	var want := 0.0
+	if st == "hang":
+		var up := rig.global_position.y - (rig.bones["hand_n"] as Node2D).global_position.y + _vine_off
+		want = up - VINE_HANDS
+	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
+	rig.position.y = _vine_off
+	if bow.active():
+		rig.facing = body.facing
