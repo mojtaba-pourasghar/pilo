@@ -5,11 +5,11 @@ extends Node2D
 ##   godot --path game_v4 res://scenes/rig_test.tscn --fixed-fps 60 -- --record=/tmp/frames --stills=/tmp/stills
 ## Without --record it just plays. --pivots shows the joints, --tpose holds the rest pose.
 
-var GROUND := 600.0
+var GROUND := 690.0
 const GRAVITY := 2300.0
 const RUN := 430.0
 const JUMP_V := -840.0
-const GLIDE_CAP := 150.0
+const GLIDE_CAP := 85.0
 
 var rig: ArsamRig
 var pos_y := 0.0           ## height above the ground (px, up is negative)
@@ -32,11 +32,11 @@ var zoom := 1.0
 
 ## The script of the test: [time, action]
 const TIMELINE := [
-	[0.0, "idle"], [1.8, "run"], [3.4, "jump"], [3.95, "glide"], [4.95, "release"], [6.3, "stop"],
-	[7.2, "left"], [7.9, "jump"], [9.0, "stop"], [9.9, "walk"], [11.4, "stop"],
-	[12.2, "vine_on"], [13.6, "vine_off"], [14.6, "slide_on"], [15.9, "slide_off"], [16.4, "stop"],
+	[0.0, "idle"], [1.8, "run"], [3.4, "jump"], [3.9, "glide"], [5.7, "release"], [6.9, "stop"],
+	[7.6, "left"], [8.3, "jump"], [9.4, "stop"], [10.0, "right"], [10.3, "walk"], [11.8, "stop"],
+	[12.6, "vine_on"], [14.4, "vine_off"], [15.2, "slide_on"], [16.6, "slide_off"], [17.1, "stop"],
 ]
-const END := 17.6
+const END := 24.0               ## the last 7 s stand still: idle, then the "rest" idle after 5 s
 
 
 func _ready() -> void:
@@ -63,6 +63,7 @@ func _ready() -> void:
 		rig.position = Vector2(560, GROUND)
 		for n in rig.bones:
 			rig.set_angle(n, 0.0)
+		rig._anchor(0.0)
 	if args.has("record"):
 		DirAccess.make_dir_recursive_absolute(String(args.record))
 	if args.has("stills"):
@@ -96,6 +97,9 @@ func _act(a: String) -> void:
 		"left":
 			face = -1.0
 			_target_speed = RUN
+		"right":
+			face = 1.0
+			_target_speed = 0.0
 		"jump":
 			if on_floor and not jump_pending:
 				rig.begin_jump()
@@ -135,7 +139,7 @@ func _process(delta: float) -> void:
 	var was_air := not on_floor
 	if vine:
 		on_floor = false
-		pos_y = lerpf(pos_y, -140.0 * zoom, 0.12)
+		pos_y = lerpf(pos_y, -90.0 * zoom, 0.12)
 		vy = 0.0
 		vx = 70.0 * sin(t * 2.6)
 	elif not on_floor:
@@ -172,9 +176,9 @@ var _done: Array = []
 
 func _record() -> void:
 	frame += 1
-	if args.has("record") and frame % 2 == 0:
+	if args.has("record"):
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [args.record, frame / 2])
+		get_viewport().get_texture().get_image().save_png("%s/f%04d.png" % [args.record, frame])
 	if args.has("stills") and rig.state != (stills[-1] if stills.size() else "") and t > 0.2:
 		stills.append(rig.state)
 	if t > END and args.has("record"):
@@ -192,7 +196,13 @@ func _draw() -> void:
 		draw_rect(Rect2(tx, 330, 40, 270), Color(0.43, 0.56, 0.52, 0.7))
 		draw_circle(Vector2(tx + 20, 330), 90, Color(0.5, 0.66, 0.58, 0.7))
 	if vine:
-		draw_line(Vector2(580, 120), Vector2(560 + 70.0 * sin(t * 2.6) * 0.0, GROUND - 50), Color("4a8a3a"), 8.0)
+		# the vine passes through both hands (stand-in for the level's vine)
+		var hn := to_local((rig.bones["hand_n"] as Node2D).global_position)
+		var hf := to_local((rig.bones["hand_f"] as Node2D).global_position)
+		var top := Vector2(hn.x + 40.0 * zoom, -20.0)
+		draw_line(top, hn, Color("4a8a3a"), 7.0 * zoom)
+		draw_line(hn, hf, Color("4a8a3a"), 7.0 * zoom)
+		draw_line(hf, hf + Vector2(-25.0, 150.0) * zoom, Color("4a8a3a"), 7.0 * zoom)
 	# the shadow under the feet
 	var sh := clampf(1.0 + pos_y / 600.0, 0.4, 1.0)
 	draw_set_transform(Vector2(560, GROUND + 6), 0.0, Vector2(1.0, 0.18))

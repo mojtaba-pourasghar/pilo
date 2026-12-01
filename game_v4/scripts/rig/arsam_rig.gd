@@ -1,10 +1,11 @@
 class_name ArsamRig
 extends PartRig
-## Arsam, SIDE VIEW (TASK_02): a profile cut-out rig built only from the v5 profile sheets.
+## Arsam, SIDE VIEW (TASK_03): a profile cut-out rig; body from the v6 sheets (knees, big boots, neck piece,
+## long scarf, three-piece glide wing), head / face / hands from the v5 profile sheets.
 ## He always faces right (the direction of motion); turning is a short soft turn of the whole body,
 ## never a swap to a front picture.
 ##
-## States: idle (breath, weight shift, glances, blinks), walk/run (8-key cycle: contact, down, passing,
+## States: idle (breath, weight shift, glances, blinks), rest (after 5 s still: looks around, taps a foot), walk/run (8-key cycle: contact, down, passing,
 ## up for each leg, slack swinging arms with springs), anticipation, jump, fall, land, glide, vine, slide.
 ## Poses come from art_in/ch01/characters/arsam_keyposes_v2.png. The face is alive: random blinks every
 ## 2-5 s, eyes / brows / mouth follow the state; hands change shape with the action (never one fixed fist).
@@ -15,8 +16,9 @@ signal anticipation_done
 const RUN_MAX := 480.0
 const ANTICIPATION := 0.09
 const MAX_TURN := 14.0             ## rad/s: no joint ever turns faster
-const SOLE_Y := 206.0              ## boot picture px: the sole
-const BODY_SCALE := 0.135          ## ~150 px tall on a 720p screen
+const SOLE_Y := 280.0              ## boot picture px (after the stub cut): the sole
+const BODY_SCALE := 0.234          ## ~190 px tall on a 720p screen (the rest pose is ~811 rig units)
+const REST_AFTER := 5.0            ## s of standing still before the "rest" idle
 
 var vel := Vector2.ZERO
 var on_floor := true
@@ -54,10 +56,13 @@ var _turn_from := 1.0
 var _turn_t := 1.0
 var _last_facing := 1.0
 var _land_face := 0.0
+var _still_t := 0.0                ## s standing still (idle) -> rest
+var _torso_lag := 0.0              ## the head follows the torso a little late
+var _tap := 0.0
 
 # one run cycle, 8 keys per leg: contact, down, passing, up, toe-off, swing, swing-pass, reach
-const K_THIGH := [-0.72, -0.42, 0.0, 0.42, 0.74, 0.18, -0.42, -0.74]
-const K_SHIN := [0.22, 0.55, 0.14, 0.2, 0.9, 1.75, 1.35, 0.5]
+const K_THIGH := [-0.8, -0.48, 0.0, 0.46, 0.82, 0.22, -0.46, -0.84]
+const K_SHIN := [0.2, 0.55, 0.14, 0.22, 1.0, 1.95, 1.45, 0.5]
 const K_FOOT := [-0.28, 0.0, 0.0, 0.18, 0.55, 0.45, 0.05, -0.22]    ## world angle of the foot, + = toe down
 
 
@@ -74,7 +79,7 @@ func setup(who_name := "arsam") -> void:
 
 func _init_springs() -> void:
 	_spr.clear()
-	for n in ["scarf_1", "scarf_2", "scarf_3", "scarf_4", "hair_front", "hair_back", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
+	for n in ["wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "hair_front", "hair_back", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
 		_spr[n] = [0.0, 0.0]
 
 
@@ -136,6 +141,10 @@ func _process(delta: float) -> void:
 		# cycles per second: a walk is slow, a full run is a 0.5 s cycle
 		phase += delta * lerpf(1.0, 2.0, sp) * w_run
 	var idle_w := maxf(0.0, 1.0 - w_run - w_air - w_vine - w_slide)
+	if on_floor and not sliding and not on_vine and sp_x < 15.0 and _anticipating <= 0.0 and _land_t <= 0.0:
+		_still_t += delta
+	else:
+		_still_t = 0.0
 	state = _state_name()
 	var pose := _compose(sp, idle_w)
 	for k in pose:
@@ -172,93 +181,114 @@ func _state_name() -> String:
 		return "turn"
 	if w_run > 0.5:
 		return "run" if absf(vel.x) > 300.0 else "walk"
-	return "idle"
+	return "rest" if _still_t > REST_AFTER else "idle"
 
 
 func _compose(sp: float, idle_w: float) -> Dictionary:
 	var breath := sin(t * 2.2)
+	var dt := get_process_delta_time()
 	# ---- idle: breath, weight shift, loose arms; a glance now and then (head only)
-	_look_timer -= get_process_delta_time()
+	var resting := smoothstep(REST_AFTER, REST_AFTER + 0.6, _still_t)
+	_look_timer -= dt
 	if _look_timer <= 0.0:
-		_look_target = randf_range(-0.12, 0.12) if randf() < 0.6 else 0.0
-		_look_timer = randf_range(1.5, 4.0)
-	_look = lerpf(_look, _look_target, 0.03)
+		var span := lerpf(0.12, 0.24, resting)
+		_look_target = randf_range(-span, span) if randf() < 0.6 + 0.3 * resting else 0.0
+		_look_timer = randf_range(1.5, 4.0) * lerpf(1.0, 0.6, resting)
+	_look = lerpf(_look, _look_target, 0.05)
 	var shift := sin(t * 0.7)
+	# rest (after 5 s still): weight on the back leg, hip out, one foot taps now and then
+	var tap_on := resting * maxf(0.0, sin(t * 0.9))
+	_tap = maxf(0.0, sin(t * 11.0)) * smoothstep(0.55, 0.85, tap_on)
 	var idle := {
-		"torso": 0.03 + 0.012 * breath + 0.01 * shift, "head": -0.03 + _look - 0.01 * breath,
-		"sleeve_n": 0.12 + 0.025 * breath, "forearm_n": -0.2, "sleeve_f": 0.02 - 0.02 * breath, "forearm_f": -0.18,
-		"thigh_n": -0.05 + 0.03 * shift, "shin_n": 0.06, "thigh_f": 0.08 - 0.03 * shift, "shin_f": 0.08,
+		"torso": 0.03 + 0.012 * breath + 0.012 * shift - 0.05 * resting, "head": -0.03 + _look - 0.012 * breath,
+		"sleeve_n": 0.1 + 0.03 * breath + 0.06 * resting, "forearm_n": -0.22 - 0.25 * resting,
+		"sleeve_f": 0.04 - 0.025 * breath + 0.1 * resting, "forearm_f": -0.18 - 0.2 * resting,
+		"thigh_n": -0.06 + 0.035 * shift - 0.12 * resting, "shin_n": 0.07 + 0.08 * resting,
+		"thigh_f": 0.08 - 0.035 * shift + 0.06 * resting, "shin_f": 0.08,
 		"hips_lift": 0.0,
 	}
-	idle["boot_n"] = -(idle.thigh_n + idle.shin_n)
+	idle["boot_n"] = -(idle.thigh_n + idle.shin_n) - 0.28 * _tap
 	idle["boot_f"] = -(idle.thigh_f + idle.shin_f)
 	# ---- run / walk from the 8-key cycle (near leg phase = phase, far leg half a cycle later)
-	var amp := 0.5 + 0.5 * sp                      # a walk uses half the swing
+	var amp := 0.55 + 0.6 * sp                     # a walk uses half the swing, a full run a long stride
 	var run := {}
 	for pair in [["n", phase], ["f", phase + 0.5]]:
 		var side: String = pair[0]
 		var ph: float = pair[1]
-		var thigh := cycle(K_THIGH, ph) * amp - 0.05
-		var shin := cycle(K_SHIN, ph) * (0.6 + 0.4 * sp)
+		var thigh := cycle(K_THIGH, ph) * amp - 0.08 * sp
+		var shin := cycle(K_SHIN, ph) * (0.55 + 0.45 * sp)
 		run["thigh_" + side] = thigh
 		run["shin_" + side] = shin
 		run["boot_" + side] = -(thigh + shin) + cycle(K_FOOT, ph) * (0.5 + 0.5 * sp)
-	# arms: opposite to the leg on the same side, a little late (follow-through); the elbows are bent and slack
-	var arm_n := -cycle(K_THIGH, phase - 0.07) * (0.55 + 0.35 * sp)
-	var arm_f := -cycle(K_THIGH, phase + 0.43) * (0.55 + 0.35 * sp)
-	run["sleeve_n"] = arm_n + 0.1
-	run["sleeve_f"] = arm_f + 0.05
-	run["forearm_n"] = -(0.7 + 0.55 * sp) - 0.35 * maxf(0.0, -arm_n)
-	run["forearm_f"] = -(0.7 + 0.55 * sp) - 0.35 * maxf(0.0, -arm_f)
-	run["torso"] = 0.08 + 0.2 * sp + 0.035 * sin(phase * TAU * 2.0 + 0.6)
-	run["head"] = -0.05 - 0.1 * sp - 0.03 * sin(phase * TAU * 2.0)
-	run["hips_lift"] = (6.0 + 22.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
-	# ---- air: rising = lead knee up, arms wide; falling = arms up and back, legs forward (keyposes 2 and 3)
+	# arms: opposite to the leg on the same side, a little late (follow-through). The forward arm bends at the
+	# elbow (fist up front), the back arm swings out loose and nearly straight, away from the body (keypose 1).
+	for pair in [["n", phase - 0.07], ["f", phase + 0.43]]:
+		var side: String = pair[0]
+		var arm := -cycle(K_THIGH, float(pair[1])) * (0.6 + 0.75 * sp)
+		var fwd := clampf(-arm / 0.9, 0.0, 1.0)
+		run["sleeve_" + side] = arm + 0.12 + 0.12 * sp
+		run["forearm_" + side] = -(0.3 + 0.2 * sp) - (0.5 + 0.85 * sp) * fwd
+	run["torso"] = 0.1 + 0.24 * sp + 0.035 * sin(phase * TAU * 2.0 + 0.6)      # 15-20 deg forward at full speed
+	run["head"] = -0.06 - 0.14 * sp - 0.03 * sin(phase * TAU * 2.0)
+	run["hips_lift"] = (6.0 + 30.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
+	# ---- air. Launch (fast rise): body stretched, arms thrown up-forward. Apex: both knees tucked up, arms wide
+	# (keypose 2). Fall: leaning back, arms up and open, legs apart and loose, scarf up (keypose 3).
 	var rise := clampf(-vel.y / 800.0, 0.0, 1.0)
-	var fall := clampf(vel.y / 800.0, 0.0, 1.0)
-	var air := {
-		"thigh_n": lerpf(-0.55, -1.15, rise) + 0.0, "shin_n": lerpf(0.7, 1.45, rise),
-		"thigh_f": lerpf(-0.15, 0.2, rise) - 0.55 * fall, "shin_f": lerpf(0.6, 1.3, rise) - 0.4 * fall,
-		"sleeve_n": lerpf(-1.55, -1.15, rise) + 1.0 * fall * 0.0, "forearm_n": lerpf(-0.2, -0.15, rise),
-		"sleeve_f": lerpf(1.45, 1.1, rise), "forearm_f": lerpf(-0.15, -0.2, rise),
-		"torso": lerpf(-0.05, 0.1, rise) - 0.22 * fall, "head": lerpf(0.0, -0.12, rise) + 0.1 * fall,
-		"hips_lift": 0.0,
+	var fall := clampf((vel.y - 60.0) / 420.0, 0.0, 1.0)
+	var apex := 1.0 - clampf(absf(vel.y) / 520.0, 0.0, 1.0)
+	var launch := {
+		"thigh_n": -0.75, "shin_n": 0.9, "thigh_f": 0.35, "shin_f": 0.55,
+		"sleeve_n": -2.3, "forearm_n": -0.35, "sleeve_f": 1.1, "forearm_f": -0.25,
+		"torso": 0.12, "head": -0.18,
 	}
-	# falling (keypose 3): near arm up and back, far arm forward-up, legs thrown forward
-	air["sleeve_n"] = lerpf(air.sleeve_n, 2.5, fall)
-	air["sleeve_f"] = lerpf(air.sleeve_f, -2.55, fall)
-	air["thigh_n"] = lerpf(air.thigh_n, -1.2, fall)
-	air["shin_n"] = lerpf(air.shin_n, 0.25, fall)
-	air["boot_n"] = -(air.thigh_n + air.shin_n) + 0.5
-	air["boot_f"] = -(air.thigh_f + air.shin_f) + 0.6
-	# ---- glide (keypose 4): body nearly flat, legs trailing, arms forward holding the cape
+	var tuck := {
+		"thigh_n": -1.45, "shin_n": 1.75, "thigh_f": -0.85, "shin_f": 1.9,
+		"sleeve_n": -1.35, "forearm_n": -0.25, "sleeve_f": 1.55, "forearm_f": -0.2,
+		"torso": 0.16, "head": -0.1,
+	}
+	var drop := {
+		"thigh_n": -1.5, "shin_n": 0.75, "thigh_f": -0.95, "shin_f": 1.15,
+		"sleeve_n": -2.7, "forearm_n": -0.35, "sleeve_f": 2.35, "forearm_f": -0.4,
+		"torso": -0.5, "head": 0.26,
+	}
+	var air := {"hips_lift": 0.0}
+	for k in launch:
+		var v: float = lerpf(float(launch[k]), float(tuck[k]), clampf(1.0 - rise + apex * 0.6, 0.0, 1.0))
+		air[k] = lerpf(v, float(drop[k]), fall)
+	# loose shins while falling
+	air["shin_n"] = float(air.shin_n) + 0.12 * sin(t * 9.0) * fall
+	air["shin_f"] = float(air.shin_f) + 0.12 * sin(t * 9.0 + 1.3) * fall
+	air["boot_n"] = -(float(air.thigh_n) + float(air.shin_n)) + 0.45
+	air["boot_f"] = -(float(air.thigh_f) + float(air.shin_f)) + 0.55
+	# ---- glide (keypose 4): body tilted forward, legs trailing, both arms up holding the scarf wing
 	var glide := {
-		"thigh_n": 1.05 + 0.04 * sin(t * 3.0), "shin_n": 0.35, "thigh_f": 1.2 + 0.04 * sin(t * 3.0 + 1.0), "shin_f": 0.45,
-		"sleeve_n": -2.25, "forearm_n": -0.25, "sleeve_f": -2.1, "forearm_f": -0.2,
-		"torso": 1.05 + 0.03 * sin(t * 2.4), "head": -0.5, "hips_lift": 0.0,
+		"thigh_n": 0.75 + 0.05 * sin(t * 3.0), "shin_n": 0.55, "thigh_f": 0.95 + 0.05 * sin(t * 3.0 + 1.0), "shin_f": 0.7,
+		"sleeve_n": -2.45, "forearm_n": -0.35, "sleeve_f": -2.95, "forearm_f": 0.2,
+		"torso": 0.85 + 0.03 * sin(t * 2.4), "head": -0.55, "hips_lift": 0.0,
 	}
 	glide["boot_n"] = -(glide.thigh_n + glide.shin_n) + 0.45
 	glide["boot_f"] = -(glide.thigh_f + glide.shin_f) + 0.45
-	# ---- vine (keypose 5): both hands up the vine, body hanging, legs trailing
+	# ---- vine (keypose 5): near hand high on the vine, far hand below it, legs hanging and swinging
+	var sw := sin(t * 2.6)
 	var vine := {
-		"thigh_n": 0.55, "shin_n": 0.95, "thigh_f": 0.2, "shin_f": 0.6,
-		"sleeve_n": -2.75, "forearm_n": -0.35, "sleeve_f": -2.55, "forearm_f": -0.3,
-		"torso": 0.04, "head": 0.1, "hips_lift": 0.0,
+		"thigh_n": -0.55 + 0.18 * sw, "shin_n": 1.0 - 0.12 * sw, "thigh_f": 0.35 + 0.15 * sw, "shin_f": 0.65,
+		"sleeve_n": -2.9, "forearm_n": -0.15, "sleeve_f": -2.2, "forearm_f": -0.75,
+		"torso": 0.12 + 0.05 * sw, "head": 0.05, "hips_lift": 0.0,
 	}
-	vine["boot_n"] = -(vine.thigh_n + vine.shin_n) + 0.7
+	vine["boot_n"] = -(vine.thigh_n + vine.shin_n) + 0.6
 	vine["boot_f"] = -(vine.thigh_f + vine.shin_f) + 0.6
-	# ---- slide (keypose 6): sitting back on the slope, legs out in front, hands behind
+	# ---- slide (keypose 6): sitting back, legs straight out in front, far hand behind on the ground, near arm out
 	var slide := {
-		"thigh_n": -1.35, "shin_n": 0.3, "thigh_f": -1.22, "shin_f": 0.4,
-		"sleeve_n": 0.55, "forearm_n": 0.35, "sleeve_f": 0.95, "forearm_f": 0.3,
-		"torso": -0.5 + 0.04 * sin(t * 6.0), "head": 0.35, "hips_lift": 0.0,
+		"thigh_n": -1.35, "shin_n": 0.3, "thigh_f": -1.2, "shin_f": 0.45,
+		"sleeve_n": -0.55, "forearm_n": -0.45, "sleeve_f": 1.25, "forearm_f": 0.15,
+		"torso": -0.9 + 0.04 * sin(t * 6.0), "head": 0.38, "hips_lift": 0.0,
 	}
 	slide["boot_n"] = -(slide.thigh_n + slide.shin_n) - 0.3
 	slide["boot_f"] = -(slide.thigh_f + slide.shin_f) - 0.2
-	# ---- crouch (anticipation and landing)
+	# ---- crouch (anticipation and landing): deep knees, arms back, chest forward
 	var crouch := {
-		"thigh_n": -1.0, "shin_n": 1.55, "thigh_f": -0.6, "shin_f": 1.25, "sleeve_n": 0.65, "forearm_n": -0.8,
-		"sleeve_f": 0.35, "forearm_f": -0.6, "torso": 0.42, "head": -0.3, "hips_lift": 0.0,
+		"thigh_n": -1.15, "shin_n": 1.85, "thigh_f": -0.75, "shin_f": 1.55, "sleeve_n": 0.85, "forearm_n": -0.6,
+		"sleeve_f": 0.6, "forearm_f": -0.5, "torso": 0.5, "head": -0.32, "hips_lift": 0.0,
 	}
 	crouch["boot_n"] = -(crouch.thigh_n + crouch.shin_n)
 	crouch["boot_f"] = -(crouch.thigh_f + crouch.shin_f)
@@ -285,17 +315,21 @@ func _secondary(delta: float, sp: float) -> void:
 	var fall := clampf(vy / 900.0, 0.0, 1.0)
 	var rise := clampf(-vy / 900.0, 0.0, 1.0)
 	# scarf trails back with speed (positive = back), lifts when falling, streams up in a glide, hangs on a vine
-	var wind := 0.22 + 0.95 * sp + 1.1 * fall - 0.3 * rise
-	wind = lerpf(wind, 1.9, w_glide)
+	# (the four pieces already continue each other's direction at rest: angle 0 = the scarf hangs down)
+	var wind := 0.5 + 0.06 * sin(t * 1.3) + 0.8 * sp + 1.5 * fall - 0.35 * rise     # at rest it drifts behind the back
 	wind = lerpf(wind, 1.2, w_vine)
-	wind = lerpf(wind, 1.7, w_slide)
-	wind += clampf(ax * 0.0005, -0.5, 0.7)
+	wind = lerpf(wind, 1.75, w_slide)
+	wind = lerpf(wind, 0.25, w_crouch * (1.0 - w_air))      # landing: the scarf gathers and drops
+	wind += clampf(ax * 0.0006, -0.5, 0.8)
 	for i in 4:
 		var n := "scarf_%d" % (i + 1)
-		var flutter := (0.06 + 0.2 * sp + 0.12 * w_glide) * sin(t * (6.0 + 3.0 * sp) - i * 1.1)
-		var target := wind / 4.0 * (0.8 + 0.12 * i) + flutter - (0.0 if i > 0 else 0.0)
-		_spring(n, target, 70.0 - 9.0 * i, 6.5, delta)
-		set_angle(n, _spr[n][0] + (0.0 if i > 0 else 0.0))
+		# a travelling wave: each piece later than the one before, bigger at the tail; the chain lags (springs)
+		var flutter := (0.08 + 0.26 * sp + 0.18 * fall) * sin(t * (5.0 + 4.0 * sp) - i * 1.25) * (0.7 + 0.25 * i)
+		var target := wind * (0.55 if i == 0 else 0.16) + flutter
+		_spring(n, target, 48.0 - 7.0 * i, 5.0 - 0.5 * i, delta)
+		set_angle(n, _spr[n][0])
+		(sprites[n] as Sprite2D).modulate.a = 1.0 - smoothstep(0.25, 0.7, w_glide)
+	_wing(delta)
 	var bounce := (0.05 + 0.08 * sp) * sin(phase * TAU * 2.0) * w_run
 	_spring("hair_front", clampf(ax * 0.0004 - vy * 0.00012, -0.4, 0.4) + bounce, 90.0, 6.0, delta)
 	_spring("hair_back", clampf(ax * 0.0003 - vy * 0.0001, -0.35, 0.35) - bounce * 0.7, 70.0, 5.0, delta)
@@ -313,9 +347,28 @@ func _secondary(delta: float, sp: float) -> void:
 		var ha: String = "hand_" + side
 		_spring(ha, clampf(ax * 0.0003, -0.3, 0.3) + (0.25 * sp) * sin(phase * TAU + 1.5) * w_run, 80.0, 6.0, delta)
 		set_angle(ha, _spr[ha][0] * slack)
-	# the head rides on the neck with a small lag
-	_spring("head", 0.0, 120.0, 9.0, delta)
-	set_angle("head", float(_smooth.get("head", 0.0)) + _spr["head"][0] * 0.0)
+	# the head rides on the neck with a small lag: it follows the torso's turn a moment later
+	var torso_a := float(_smooth.get("torso", 0.0))
+	_torso_lag = lerpf(_torso_lag, torso_a, 1.0 - exp(-9.0 * delta))
+	_spring("head", clampf(_torso_lag - torso_a, -0.25, 0.25), 140.0, 10.0, delta)
+	set_angle("head", float(_smooth.get("head", 0.0)) + _spr["head"][0])
+
+
+## Glide: the scarf opens as a three-piece wing over the back (keypose 4), held level whatever the body's tilt;
+## it unfolds as the glide starts, rises and falls slowly, the fringes tremble.
+func _wing(delta: float) -> void:
+	var open := smoothstep(0.2, 0.85, w_glide)
+	for n in ["wing_c", "wing_l", "wing_r"]:
+		(sprites[n] as Sprite2D).modulate.a = open
+	var bob := sin(t * 2.4)
+	set_angle("wing_c", -float(_smooth.get("torso", 0.0)) - 0.12 + 0.04 * bob)
+	_spring("wing_l", (1.0 - open) * -1.3 + 0.07 * bob - clampf(vel.y * 0.0004, -0.2, 0.2), 60.0, 6.0, delta)
+	_spring("wing_r", (1.0 - open) * 1.3 - 0.07 * bob + clampf(vel.y * 0.0004, -0.2, 0.2), 60.0, 6.0, delta)
+	set_angle("wing_l", _spr["wing_l"][0])
+	set_angle("wing_r", _spr["wing_r"][0])
+	var tremble := 1.0 + 0.025 * sin(t * 19.0) * open
+	for n in ["wing_l", "wing_r"]:
+		(sprites[n] as Sprite2D).scale.y = (scales[n] as Vector2).y * tremble
 
 
 func _spring(n: String, target: float, k: float, c: float, delta: float) -> void:
@@ -385,7 +438,7 @@ func _hands() -> void:
 		"run":
 			n = "fist"
 			f = "fist"
-		"walk":
+		"walk", "rest":
 			n = "relaxed"
 			f = "relaxed"
 		"anticipate", "land":
@@ -404,8 +457,8 @@ func _hands() -> void:
 			n = "vine"
 			f = "vine"
 		"slide":
-			n = "ledge"
-			f = "spread"
+			n = "spread"
+			f = "palm"
 	set_variant("hand_n", n)
 	set_variant("hand_f", f)
 
@@ -436,8 +489,8 @@ func _squash(delta: float, _idle_w: float) -> void:
 	# breathing in idle: the chest rises a little (torso picture only)
 	var breath := 1.0 + 0.012 * sin(t * 2.2) * (1.0 - w_run)
 	(sprites["torso"] as Sprite2D).scale.y = (scales["torso"] as Vector2).y * breath
-	# the turn passes through a narrow profile (0.3) so it reads as turning, not as a pop
-	var turn_narrow := lerpf(1.0, 0.3, sin(clampf(_turn_t, 0.0, 1.0) * PI)) if _turn_t < 1.0 else 1.0
+	# the turn passes through a narrow profile (0.55) so it reads as turning, not as a pop
+	var turn_narrow := lerpf(1.0, 0.55, sin(clampf(_turn_t, 0.0, 1.0) * PI)) if _turn_t < 1.0 else 1.0
 	scale = Vector2(_face_x * sx * BODY_SCALE_USED() * turn_narrow, sy * BODY_SCALE_USED())
 
 
@@ -461,8 +514,8 @@ func _anchor(lift: float) -> void:
 		return
 	var low := -INF
 	for n in ["boot_n", "boot_f"]:
-		var pt := rig_point(n, Vector2(70.0, SOLE_Y))
+		var pt := rig_point(n, Vector2(150.0, SOLE_Y))
 		low = maxf(low, pt.y)
 	if sliding:
-		low = maxf(low, rig_point("hips", Vector2(95.0, 200.0)).y)
+		low = maxf(low, rig_point("hips", Vector2(108.0, 150.0)).y)
 	hips.position.y = base.y - low - lift

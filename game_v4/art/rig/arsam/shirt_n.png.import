@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://msupsn4voqvk"
-path="res://.godot/imported/brow_up.png-90ba05a351ad9a5a59858d57921bc0ff.ctex"
+uid="uid://coh2prhmqdb6q"
+path="res://.godot/imported/shirt_n.png-2488aa145e29e19dcfdca928045144aa.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/rig/arsam/brow_up.png"
-dest_files=["res://.godot/imported/brow_up.png-90ba05a351ad9a5a59858d57921bc0ff.ctex"]
+source_file="res://art/rig/arsam/shirt_n.png"
+dest_files=["res://.godot/imported/shirt_n.png-2488aa145e29e19dcfdca928045144aa.ctex"]
 
 [params]
 

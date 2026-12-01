@@ -1,9 +1,10 @@
 extends Node
-## Headless checks of the part rigs (TASK_02, side-view Arsam):
+## Headless checks of the part rigs (TASK_03, side-view Arsam with the v6 body):
 ##   godot --headless --path game_v4 res://tests/rig_check.tscn
 ## - every manifest builds and every part has its picture; parents exist; z are set
 ## - Arsam: idle -> run -> jump (anticipation fires) -> glide -> land -> idle, with no popping
-##   (no joint turns more than 0.25 rad in one 1/60 s step), feet planted, squash on landing, blinking, profile only.
+##   (no joint turns more than 0.25 rad in one 1/60 s step), feet planted, squash on landing, blinking, profile only,
+##   the scarf wing opens in a glide, the "rest" idle after 5 s still.
 
 var _fails := 0
 var _checks := 0
@@ -52,10 +53,10 @@ func _manifests() -> void:
 func _arsam() -> void:
 	var rig := ArsamRig.new()
 	add_child(rig)
-	rig.set_base_scale(0.135)
+	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 26 and rig.sprites.has("head"), "Arsam builds into 26 joints")
+	ok(rig.bones.size() == 32 and rig.sprites.has("head") and rig.sprites.has("wing_c"), "Arsam builds into 32 joints (with neck, cloth sleeves, wing)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""
@@ -68,6 +69,8 @@ func _arsam() -> void:
 	var jumped := false
 	var landed_sq := 0.0
 	var feet_idle := INF
+	var wing_alpha := 0.0
+	var scarf_in_glide := 1.0
 	var blinks := 0
 	var was_closed := false
 	var front := []
@@ -114,6 +117,9 @@ func _arsam() -> void:
 			feet_idle = minf(feet_idle, absf(low))
 		if rig.state == "land":
 			landed_sq = maxf(landed_sq, absf(rig._sq))
+		if rig.state == "glide":
+			wing_alpha = maxf(wing_alpha, (rig.sprites["wing_l"] as Sprite2D).modulate.a)
+			scarf_in_glide = minf(scarf_in_glide, (rig.sprites["scarf_4"] as Sprite2D).modulate.a)
 		var closed: bool = rig.current.get("eye") == "closed"
 		if closed and not was_closed and rig.state != "land":
 			blinks += 1
@@ -124,12 +130,13 @@ func _arsam() -> void:
 				front.append(n)
 		if absf(rig.scale.x) < 0.0:
 			front.append("flip")
-	for s in ["idle", "run", "anticipate", "jump", "fall", "glide", "land"]:
+	for s in ["idle", "run", "anticipate", "jump", "fall", "glide", "land", "rest"]:
 		ok(states.has(s), "Arsam went through the state '%s'" % s)
 	ok(launched[0], "the anticipation crouch ends with the launch signal")
 	ok(worst < 0.25, "no joint pops: the biggest step is %.3f rad per frame (%s)" % [worst, worst_at])
 	ok(feet_idle < 3.0, "feet stand on the ground in idle (%.2f px off)" % feet_idle)
 	ok(landed_sq > 0.08, "landing squashes the body (%.2f)" % landed_sq)
+	ok(wing_alpha > 0.9 and scarf_in_glide < 0.2, "the scarf opens as a wing in a glide (wing %.2f, tail %.2f)" % [wing_alpha, scarf_in_glide])
 	ok(blinks >= 2, "Arsam blinks on his own (%d blinks in 12 s)" % blinks)
 	ok(front.is_empty(), "no front-facing parts or variants %s" % [front])
 	ok(rig.variants["eye"].has("closed") and rig.variants["hand_n"].size() >= 6, "eyes and hands are swappable pictures")

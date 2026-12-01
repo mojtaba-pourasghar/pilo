@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bg26heyt7b2pq"
-path="res://.godot/imported/brow_down.png-a7131b06b9be722887edf4573d2ccb82.ctex"
+uid="uid://4ka6ikdv75o6"
+path="res://.godot/imported/wing_l.png-e93ca10da9018dd2b2a63952f15e5772.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/rig/arsam/brow_down.png"
-dest_files=["res://.godot/imported/brow_down.png-a7131b06b9be722887edf4573d2ccb82.ctex"]
+source_file="res://art/rig/arsam/wing_l.png"
+dest_files=["res://.godot/imported/wing_l.png-e93ca10da9018dd2b2a63952f15e5772.ctex"]
 
 [params]
 
