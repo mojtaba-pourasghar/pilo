@@ -463,7 +463,7 @@ func _ground(run: Array, depth := 0.0) -> void:
 	add_child(body)
 	var look := Scenery.MossTerrain.new()
 	look.top = top
-	look.era = ground_era(top[0].x)
+	look.era = ground_era((top[0].x + top[top.size() - 1].x) * 0.5)        # the zone most of the run lies in
 	look.depth = BOTTOM + 400.0
 	look.ledge = depth
 	add_child(look)
