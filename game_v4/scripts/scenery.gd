@@ -167,7 +167,7 @@ class Shade extends MeshInstance2D:
 		var dark := fog
 		# the ground melts into a fog instead of standing as a dark wall: clear at the lip, thickening with depth to
 		# the fog colour of the environment (pale mist in the dead forest, deep violet in the root hall)
-		var bands := [[40.0, 0.0], [170.0, 0.32], [330.0, 0.74], [3000.0, 0.88]] if fog_soft else [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
+		var bands := ([[30.0, 0.0], [110.0, 0.5], [230.0, 0.9], [3000.0, 0.96]] if fog.v < 0.3 else [[40.0, 0.0], [170.0, 0.32], [330.0, 0.74], [3000.0, 0.88]]) if fog_soft else [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
 		var verts := PackedVector2Array()
 		var cols := PackedColorArray()
 		for i in top.size() - 1:

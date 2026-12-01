@@ -13,12 +13,26 @@ const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this
 var rig: ArsamRig
 var bow: BowShot
 var _vine_off := 0.0
+var _light: Sprite2D
+var _rim_mats: Array = []
+var _level: Node
 
 
 func _ready() -> void:
 	rig = ArsamRig.new()
 	rig.set_base_scale(HERO_SCALE)
 	add_child(rig)
+	_level = body.get_parent()
+	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
+	_light = Sprite2D.new()
+	_light.texture = BowShot._soft_dot()
+	_light.material = BowShot._add()
+	_light.modulate = Color(1.0, 0.86, 0.6, 0.0)
+	_light.scale = Vector2(3.0, 2.3)
+	_light.position = Vector2(0.0, -70.0)
+	_light.z_index = -1
+	add_child(_light)
+	call_deferred("_late_rim")
 	body.landed.connect(func(speed: float): rig.landed(speed))
 	bow = BowShot.new()
 	bow.rig = rig
@@ -26,6 +40,14 @@ func _ready() -> void:
 	bow.level = body.get_parent()
 	rig.add_child(bow)           # under the rig: it is mirrored with the body when he faces left
 	body.shot_requested.connect(func(at: Vector2, target: Node2D): bow.fire(at, target))
+
+
+func _late_rim() -> void:
+	var zoom := 0.85
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	if cam != null:
+		zoom = cam.zoom.x
+	_rim_mats = HeroLight.install_rim(rig, zoom)
 
 
 func _process(_delta: float) -> void:
@@ -38,6 +60,12 @@ func _process(_delta: float) -> void:
 	rig.sliding = st == "slide"
 	rig.gliding = st == "glide"
 	rig.on_floor = body.is_on_floor() and st != "wallrun"
+	var dark := 0.0
+	if _level != null and _level.get("world") != null:
+		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)
+	_light.modulate.a = lerpf(_light.modulate.a, 0.10 + 0.34 * dark, 0.1)
+	for m in _rim_mats:
+		(m as ShaderMaterial).set_shader_parameter("strength", dark * 0.9)
 	# on a vine the hands must be ON the vine: the grip point is a fixed height above the body origin, so the puppet
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0

@@ -1,0 +1,54 @@
+class_name HeroLight
+extends RefCounted
+## Keeps the hero readable against a busy or dark background (TASK_09 item 2), without redrawing him:
+##   - a soft warm light under and around him (Add blend) that grows with the darkness of the place,
+##   - a very fine rim light (<= 2 px on the screen) on every part of the puppet, from the upper left, in the dark.
+## The strength follows WorldLayers.darkness_at(x).
+
+const RIM := """shader_type canvas_item;
+uniform float strength = 0.0;
+uniform float reach = 12.0;          // texels that make ~1.5 screen px
+uniform vec3 rim_color = vec3(1.0, 0.93, 0.78);
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	vec2 d = TEXTURE_PIXEL_SIZE * reach;
+	float a_up = texture(TEXTURE, UV + vec2(0.0, -d.y)).a;
+	float a_left = texture(TEXTURE, UV + vec2(-d.x, 0.0)).a;
+	float a_ul = texture(TEXTURE, UV + vec2(-d.x, -d.y) * 0.7).a;
+	float edge = c.a * (1.0 - min(min(a_up, a_left), a_ul));
+	vec3 lit = mix(c.rgb, rim_color, clamp(edge * strength, 0.0, 0.85));
+	COLOR = vec4(lit, c.a) * COLOR;
+}
+"""
+
+static var _rim: Shader
+
+
+static func rim_shader() -> Shader:
+	if _rim == null:
+		_rim = Shader.new()
+		_rim.code = RIM
+	return _rim
+
+
+## Gives every sprite of the rig a rim material; returns them (the strength is set each frame).
+static func install_rim(rig: ArsamRig, zoom: float) -> Array:
+	var mats := []
+	var all: Array = []
+	for n in rig.sprites:
+		all.append(rig.sprites[n])
+	for n in rig.variants:
+		for v in rig.variants[n]:
+			all.append(rig.variants[n][v])
+	for sp in all:
+		var s := sp as Sprite2D
+		if s == null or s.texture == null:
+			continue
+		var m := ShaderMaterial.new()
+		m.shader = rim_shader()
+		# the sprite's size on the screen: rig scale * part scale * camera zoom -> texels per screen px
+		var scr: float = maxf(absf(s.scale.x * rig.BODY_SCALE_USED() * zoom), 0.01)
+		m.set_shader_parameter("reach", clampf(1.5 / scr, 2.0, 40.0))
+		s.material = m
+		mats.append(m)
+	return mats

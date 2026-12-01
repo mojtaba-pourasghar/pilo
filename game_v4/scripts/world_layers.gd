@@ -18,6 +18,9 @@ const LAYERS := {
 	"L6": [6, 1.15, 0.0, 1.12, 1.06],
 }
 const DARK := {"envB": 0.62}           ## vignette strength of dark environments
+## The far and middle layers of a dark environment are dimmed and desaturated so the hero stands out from them
+## (TASK_09 item 2): [brightness, desaturation]. The sky and the foreground keep their painting.
+const DIM := {"envB": [0.78, 0.30]}
 
 var zones: Array = []                  ## [[x from (world px), env name], ...] sorted by x
 var cam: Camera2D
@@ -49,6 +52,8 @@ func _ready() -> void:
 			s.cfg = LAYERS[key]
 			s.fore = key == "L6"
 			s.modulate.a = 0.0
+			if DIM.has(env) and (key == "L1" or key == "L3"):
+				s.dim = DIM[env]
 			canvases[key].add_child(s)
 			_strips[env][key] = s
 	var vl := CanvasLayer.new()
@@ -105,6 +110,7 @@ class Strip extends Node2D:
 	var tex: Texture2D
 	var cfg: Array
 	var fore := false
+	var dim: Array = []
 	var cam := Vector2.ZERO
 
 	func _ready() -> void:
@@ -112,6 +118,12 @@ class Strip extends Node2D:
 			var m := ShaderMaterial.new()
 			m.shader = WorldLayers.fore_shader()
 			material = m
+		elif not dim.is_empty():
+			var m2 := ShaderMaterial.new()
+			m2.shader = WorldLayers.dim_shader()
+			m2.set_shader_parameter("mul", float(dim[0]))
+			m2.set_shader_parameter("desat", float(dim[1]))
+			material = m2
 
 	func _draw() -> void:
 		if tex == null:
@@ -127,6 +139,36 @@ class Strip extends Node2D:
 			draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
 			x += w
 
+
+static var _dim_shader: Shader
+
+
+static func dim_shader() -> Shader:
+	if _dim_shader == null:
+		_dim_shader = Shader.new()
+		_dim_shader.code = """shader_type canvas_item;
+uniform float mul = 0.8;
+uniform float desat = 0.3;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float g = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	c.rgb = mix(c.rgb, vec3(g), desat) * mul;
+	COLOR = c * COLOR;
+}
+"""
+	return _dim_shader
+
+
+## How dark the place is at world x (0 open, 1 the root hall): the hero's own light and rim follow it.
+func darkness_at(x: float) -> float:
+	var w := weights_at(x)
+	var d := 0.0
+	for env in w:
+		d += float(w[env]) * float(DARK_FOR_HERO.get(env, 0.0))
+	return clampf(d, 0.0, 1.0)
+
+
+const DARK_FOR_HERO := {"envB": 1.0, "envA_new": 0.25}
 
 static var _fore_shader: Shader
 
