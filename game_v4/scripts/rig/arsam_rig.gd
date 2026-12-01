@@ -451,10 +451,8 @@ func _face(delta: float) -> void:
 			mouth = "grin" if absf(vel.x) > 380.0 else "smile"
 		"turn":
 			mouth = "smile"
-	set_variant("eye", eye)
-	set_variant("mouth", mouth)
-	# the head picture: calm profile, looking up while rising, looking down while falling / landing. The eyelids,
-	# mouths and curls are drawn for the calm head, so they are shown only with it.
+	# the head picture: calm profile, looking up while rising, looking down while falling / landing. Each picture has
+	# its own eyelids, brows and (calm, up) mouths drawn over its painted face; only the set of the shown head is visible.
 	var hv := "calm"
 	match state:
 		"jump":
@@ -462,9 +460,30 @@ func _face(delta: float) -> void:
 		"fall", "land":
 			hv = "down"
 	set_variant("head", hv)
-	var calm := hv == "calm"
-	for n in ["eye", "mouth", "curl_1", "curl_2", "curl_3", "curl_4"]:
-		(bones[n] as Node2D).visible = calm
+	var suffix: String = {"calm": "", "up": "_up", "down": "_dn"}[hv]
+	var brow := "normal"
+	match state:
+		"fall":
+			brow = "up"          # surprised
+		"anticipate", "land":
+			brow = "down"        # effort
+		"jump", "glide":
+			brow = "up"
+		"turn":
+			brow = "normal"
+	for h in ["", "_up", "_dn"]:
+		var on: bool = h == suffix
+		for n in ["eye", "brow", "mouth"]:
+			var part: String = n + h
+			if bones.has(part):
+				(bones[part] as Node2D).visible = on
+		if on:
+			set_variant("eye" + h, eye)
+			set_variant("brow" + h, brow)
+			if bones.has("mouth" + h):
+				set_variant("mouth" + h, mouth)
+	for n in ["curl_1", "curl_2", "curl_3", "curl_4"]:
+		(bones[n] as Node2D).visible = hv == "calm"
 
 
 ## Hands change with the action: loose fist while running, open falling, a grip on the vine.

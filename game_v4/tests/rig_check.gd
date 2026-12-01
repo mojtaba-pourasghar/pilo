@@ -56,7 +56,7 @@ func _arsam() -> void:
 	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 37 and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 37 joints (one-piece head, 4 curls, strap, 3/4 turn pictures)")
+	ok(rig.bones.size() == 43 and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 43 joints (one-piece head, 4 curls, strap, 3/4 turn pictures)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""

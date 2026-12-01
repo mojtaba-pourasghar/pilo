@@ -4,7 +4,7 @@ extends Node2D
 ## of prototype_web). It can record frames:
 ##   godot --path game_v4 res://scenes/rig_test.tscn --fixed-fps 60 -- --record=/tmp/frames --stills=/tmp/stills
 ## Without --record it just plays. --pivots shows the joints, --tpose holds the rest pose,
-## --tpose --face=open,smile,up --zoom=6 shows a face close-up.
+## --tpose --face=eye,mouth,brow[,head] --zoom=8 shows a face close-up (head = calm | up | down).
 
 var GROUND := 690.0
 const GRAVITY := 2300.0
@@ -70,9 +70,19 @@ func _ready() -> void:
 		rig._anchor(0.0)
 		if args.has("face"):          # --face=eye,mouth,brow : a close-up still of the face pictures
 			var f := String(args.face).split(",")
-			rig.set_variant("eye", f[0])
-			rig.set_variant("mouth", f[1])
-			rig.set_variant("brow", f[2])
+			var hv: String = f[3] if f.size() > 3 else "calm"
+			var sfx: String = {"calm": "", "up": "_up", "down": "_dn"}[hv]
+			rig.set_variant("head", hv)
+			for h in ["", "_up", "_dn"]:
+				for n in ["eye", "brow", "mouth"]:
+					if rig.bones.has(n + h):
+						(rig.bones[n + h] as Node2D).visible = h == sfx
+			for n in ["curl_1", "curl_2", "curl_3", "curl_4"]:
+				(rig.bones[n] as Node2D).visible = hv == "calm"
+			rig.set_variant("eye" + sfx, f[0])
+			rig.set_variant("brow" + sfx, f[2])
+			if rig.bones.has("mouth" + sfx):
+				rig.set_variant("mouth" + sfx, f[1])
 			rig.position = Vector2(560, 360.0 + 170.0 * zoom)
 			for n in ["wing_c", "wing_l", "wing_r", "torso34", "head34"]:
 				(rig.sprites[n] as Sprite2D).visible = false
