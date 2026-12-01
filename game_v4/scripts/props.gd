@@ -453,6 +453,10 @@ class Life extends Node2D:
 		_seed = float(int(global_position.x) % 97)
 		_t = _seed * 0.37
 		var kind := String(d.kind)
+		if Quality.low and kind != "glow_flower":
+			visible = false                  # low quality: only the cheap glow flowers stay
+			set_process(false)
+			return
 		if kind == "mist":
 			_mist = Living.Mist.new()
 			_mist.width = float(d.get("w", 1400.0))

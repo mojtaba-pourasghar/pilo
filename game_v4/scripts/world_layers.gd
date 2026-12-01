@@ -45,8 +45,8 @@ func _ready() -> void:
 		_strips[env] = {}
 		for key in LAYERS:
 			var path := DIR % [env, key]
-			if not ResourceLoader.exists(path):
-				continue
+			if not ResourceLoader.exists(path) or (Quality.low and key == "L6"):
+				continue                      # low quality: no foreground layer
 			var s := Strip.new()
 			s.tex = load(path)
 			s.cfg = LAYERS[key]

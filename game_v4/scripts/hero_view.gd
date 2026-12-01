@@ -47,7 +47,8 @@ func _late_rim() -> void:
 	var cam: Camera2D = get_viewport().get_camera_2d()
 	if cam != null:
 		zoom = cam.zoom.x
-	_rim_mats = HeroLight.install_rim(rig, zoom)
+	if not Quality.low:
+		_rim_mats = HeroLight.install_rim(rig, zoom)
 
 
 func _process(_delta: float) -> void:

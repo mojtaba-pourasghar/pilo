@@ -89,7 +89,7 @@ static func air(parent: Node, view: Vector2) -> void:
 	layer.layer = 4
 	parent.add_child(layer)
 	var pollen := CPUParticles2D.new()
-	pollen.amount = 70
+	pollen.amount = 22 if Quality.low else 70
 	pollen.lifetime = 9.0
 	pollen.preprocess = 9.0
 	pollen.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
