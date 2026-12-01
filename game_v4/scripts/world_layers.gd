@@ -1,0 +1,172 @@
+class_name WorldLayers
+extends Node
+## The painted world behind and in front of the path (TASK_08 item 1, docs/CHAPTER_01_ART_ANIMATION_VFX §1.2):
+##   L0 sky (almost still) -> L1 far forest (0.2) -> L3 middle scene (0.42) -> [the path, x1] -> L6 foreground (1.15)
+## Every environment of the level has its own four painted layers (art/world/<env>_L0/L1/L3/L6.png, built by
+## tools/build_world.py). Where the level passes from one environment to the next the layers cross-fade over FADE
+## px of camera travel (about 1.2 s at running speed). The layers repeat left/right seamlessly, so
+## no seam shows (cross-faded ends, see tools/build_world.py). The foreground only ever shows in the top and bottom bands of the screen: never over the path.
+## A dark environment (cave) also gets a vignette. Screen-space drawing: independent of the camera zoom.
+
+const FADE := 700.0
+const DIR := "res://art/world/%s_%s.png"
+## per layer: [canvas layer, x factor, y factor, scale (of the screen height), bottom (of the screen height)]
+const LAYERS := {
+	"L0": [-30, 0.04, 0.02, 1.08, 1.04],
+	"L1": [-29, 0.18, 0.10, 0.80, 0.80],
+	"L3": [-28, 0.42, 0.26, 0.98, 0.99],
+	"L6": [6, 1.15, 0.0, 1.12, 1.06],
+}
+const DARK := {"envB": 0.62}           ## vignette strength of dark environments
+
+var zones: Array = []                  ## [[x from (world px), env name], ...] sorted by x
+var cam: Camera2D
+var ref_y := 0.0                       ## camera y where the vertical offset is zero (the level's start)
+var _strips := {}                      ## env -> {layer: Strip}
+var _vignette: Vignette
+var weights := {}                      ## env -> 0..1 (also read by the level, e.g. for the ground tint)
+
+
+func _ready() -> void:
+	var envs: Array = []
+	for z in zones:
+		if not envs.has(String(z[1])):
+			envs.append(String(z[1]))
+	var canvases := {}
+	for key in LAYERS:
+		var cl := CanvasLayer.new()
+		cl.layer = int(LAYERS[key][0])
+		add_child(cl)
+		canvases[key] = cl
+	for env in envs:
+		_strips[env] = {}
+		for key in LAYERS:
+			var path := DIR % [env, key]
+			if not ResourceLoader.exists(path):
+				continue
+			var s := Strip.new()
+			s.tex = load(path)
+			s.cfg = LAYERS[key]
+			s.fore = key == "L6"
+			s.modulate.a = 0.0
+			canvases[key].add_child(s)
+			_strips[env][key] = s
+	var vl := CanvasLayer.new()
+	vl.layer = 5
+	add_child(vl)
+	_vignette = Vignette.new()
+	vl.add_child(_vignette)
+	_update()
+
+
+func _process(_delta: float) -> void:
+	_update()
+
+
+## Weight of each environment at world x: 1 inside its zone, cross-fading over FADE px around each border.
+func weights_at(x: float) -> Dictionary:
+	var w := {}
+	for z in zones:
+		w[String(z[1])] = 0.0
+	for i in zones.size():
+		var start: float = -INF if i == 0 else float(zones[i][0])
+		var stop: float = INF if i == zones.size() - 1 else float(zones[i + 1][0])
+		var a := 1.0
+		if start > -INF:
+			a = minf(a, smoothstep(start - FADE * 0.5, start + FADE * 0.5, x))
+		if stop < INF:
+			a = minf(a, 1.0 - smoothstep(stop - FADE * 0.5, stop + FADE * 0.5, x))
+		var e := String(zones[i][1])
+		w[e] = maxf(float(w[e]), a)
+	return w
+
+
+func _update() -> void:
+	if cam == null:
+		return
+	var cx := cam.get_screen_center_position().x
+	var cy := cam.get_screen_center_position().y - ref_y
+	weights = weights_at(cx)
+	var dark := 0.0
+	for env in _strips:
+		var w: float = weights.get(env, 0.0)
+		dark += w * float(DARK.get(env, 0.0))
+		for key in _strips[env]:
+			var s: Strip = _strips[env][key]
+			s.visible = w > 0.005
+			s.modulate.a = w
+			s.cam = Vector2(cx, cy)
+			s.queue_redraw()
+	_vignette.k = dark
+
+
+## One painted layer drawn across the screen, repeated with every second copy mirrored.
+class Strip extends Node2D:
+	var tex: Texture2D
+	var cfg: Array
+	var fore := false
+	var cam := Vector2.ZERO
+
+	func _ready() -> void:
+		if fore:
+			var m := ShaderMaterial.new()
+			m.shader = WorldLayers.fore_shader()
+			material = m
+
+	func _draw() -> void:
+		if tex == null:
+			return
+		var view := get_viewport_rect().size
+		var s: float = view.y * float(cfg[3]) / tex.get_height()
+		var w: float = tex.get_width() * s
+		var h: float = tex.get_height() * s
+		var bottom: float = view.y * float(cfg[4]) - cam.y * float(cfg[2])
+		# the pictures are made seamless left-right by tools/build_world.py (cross-faded ends): plain repeat
+		var x: float = -fposmod(cam.x * float(cfg[1]), w)
+		while x < view.x:
+			draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
+			x += w
+
+
+static var _fore_shader: Shader
+
+## The foreground shows only in the top 24% and the bottom 9% of the screen, a little lighter and softer than the
+## painting (it must frame the scene, not darken it or cover the path).
+static func fore_shader() -> Shader:
+	if _fore_shader == null:
+		_fore_shader = Shader.new()
+		_fore_shader.code = """shader_type canvas_item;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float y = SCREEN_UV.y;
+	float m = max(1.0 - smoothstep(0.14, 0.26, y), smoothstep(0.90, 0.97, y));
+	c.rgb = mix(c.rgb, vec3(0.16, 0.27, 0.24), 0.18) * 1.12;
+	COLOR = vec4(c.rgb, c.a * m * 0.92) * vec4(1.0, 1.0, 1.0, COLOR.a);
+}
+"""
+	return _fore_shader
+
+
+## Darkness toward the screen's edges in a dark environment (k = strength, cross-faded with the zones).
+class Vignette extends ColorRect:
+	var k := 0.0:
+		set(v):
+			k = v
+			if material:
+				(material as ShaderMaterial).set_shader_parameter("k", v)
+
+	func _ready() -> void:
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+uniform float k = 0.0;
+void fragment() {
+	vec2 p = (SCREEN_UV - vec2(0.42, 0.56)) * vec2(1.6, 1.0);
+	float d = smoothstep(0.25, 0.95, length(p));
+	COLOR = vec4(0.01, 0.04, 0.06, d * k);
+}
+"""
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		material = m

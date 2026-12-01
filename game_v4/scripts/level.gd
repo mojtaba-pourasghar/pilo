@@ -77,13 +77,15 @@ var egg_found := false
 var companion: Companion
 var _combo_label: Label
 var _fg: Node2D
+var world: WorldLayers
+## Environments along the level (TASK_08): [x from, env]; a level's data may override it.
+var ZONES: Array = [[-100000, "envA_new"], [3700, "envC"]]
 var _bar: Control
 var hud_dist: Label
 var hint_bar: HintBar
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(Color("9fd3f0"))
 	_build_background()
 	for run in GROUND:
 		_ground(run)
@@ -189,6 +191,8 @@ func _ready() -> void:
 	cam.set("hero", hero)
 	add_child(cam)
 	control.camera = cam
+	world.cam = cam
+	world.ref_y = hero.global_position.y - 120.0
 	hero.landed.connect(_on_landed)
 	companion = Companion.new()
 	companion.hero = hero
@@ -234,10 +238,6 @@ func _process(_delta: float) -> void:
 				_section = i
 				_banner(Strings.t(String(SECTIONS[i][1])))
 			break
-	if _fg and cam:
-		var fw: float = _fg.get_meta("w") if _fg.has_meta("w") else _fg.get("width")
-		_fg.position.x = -fposmod(cam.global_position.x * 1.35 * cam.zoom.x, fw)
-		_fg.position.y = get_viewport_rect().size.y - 760.0 + 110.0
 	if hud_dist:
 		hud_dist.text = _fa(maxi(0, int((hero.global_position.x - 120.0) / 100.0)))
 		_bar.set("k", clampf((hero.global_position.x - 120.0) / (EXIT.x - 120.0), 0.0, 1.0))
@@ -441,82 +441,11 @@ func _dew_arc(a: Vector2, b: Vector2, h: float, n: int) -> void:
 
 
 func _build_background() -> void:
-	RenderingServer.set_default_clear_color(Scenery.PAL.sky_low)
-	var pb := ParallaxBackground.new()
-	add_child(pb)
-	# [kind, motion x, motion y, painted file]
-	var layers := [["sky", 0.0, 0.0, "sky"], ["far", 0.15, 0.35, "far"], ["mid", 0.35, 0.55, "mid"], ["back", 0.7, 0.85, "near"], ["shafts", 0.5, 0.6, ""]]
-	for L in layers:
-		var pl := ParallaxLayer.new()
-		pl.motion_scale = Vector2(float(L[1]), float(L[2]))
-		pb.add_child(pl)
-		var path := "res://art/layers/%s_%s.png" % [ERA_ART, L[3]]
-		if L[3] != "" and ResourceLoader.exists(path):
-			# painted layer: [height, top y] in parallax space, so its foot sits where the placeholder's did
-			var fit: Array = {"sky": [1900.0, -750.0], "far": [1150.0, -150.0], "mid": [1450.0, -380.0], "near": [1050.0, 160.0]}[L[3]]
-			var spr := Sprite2D.new()
-			spr.texture = load(path)
-			spr.centered = false
-			var sc: float = float(fit[0]) / spr.texture.get_height()
-			spr.scale = Vector2(sc, sc)
-			spr.position = Vector2(0, float(fit[1]))
-			pl.motion_mirroring = Vector2(spr.texture.get_width() * sc, 0)
-			pl.add_child(spr)
-			# alive, not a photograph: the trees sway, mist drifts in front of each layer, birds cross the far forest
-			var mw: float = spr.texture.get_width() * sc
-			match String(L[3]):
-				"far":
-					Living.sway(spr, 2.0, 0.6)
-					var birds := Living.Birds.new()
-					birds.width = mw
-					pl.add_child(birds)
-					_add_mist(pl, mw, 520.0, Color(0.88, 0.97, 0.92, 0.2), 12.0)
-				"mid":
-					Living.sway(spr, 5.0, 0.8)
-					_add_mist(pl, mw, 760.0, Color(0.85, 0.96, 0.9, 0.16), 20.0)
-				"near":
-					Living.sway(spr, 3.0, 1.0)
-					_add_mist(pl, mw, 980.0, Color(0.8, 0.93, 0.86, 0.12), 28.0)
-			if L[3] == "sky":
-				var spr2 := Sprite2D.new()
-				spr2.texture = spr.texture
-				spr2.centered = false
-				spr2.scale = Vector2(-sc, sc)
-				spr2.position = Vector2(spr.texture.get_width() * sc * 2.0, float(fit[1]))
-				pl.add_child(spr2)
-				pl.motion_mirroring = Vector2(spr.texture.get_width() * sc * 2.0, 0)
-		else:
-			var f := Scenery.ForestLayer.new()
-			f.kind = String(L[0])
-			pl.add_child(f)
-			pl.motion_mirroring = Vector2(f.width, 0)
-	# the dark foreground at the frame's bottom edge, sliding faster than the path
-	var fg_layer := CanvasLayer.new()
-	fg_layer.layer = 5
-	add_child(fg_layer)
-	_fg = Scenery.Foreground.new()
-	fg_layer.add_child(_fg)
-	var front := "res://art/layers/%s_front.png" % ERA_ART
-	if ResourceLoader.exists(front):
-		# the painted foreground replaces the placeholder clumps (two copies side by side for the loop)
-		_fg.set_script(null)
-		_fg = Node2D.new()
-		fg_layer.add_child(_fg)
-		var tex: Texture2D = load(front)
-		var sc := 760.0 / tex.get_height()
-		for i in 2:
-			var spr := Sprite2D.new()
-			spr.texture = tex
-			spr.centered = false
-			spr.scale = Vector2(sc, sc)
-			spr.position = Vector2(i * tex.get_width() * sc, 0)
-			Living.sway(spr, 9.0, 1.3, 0.0)
-			_fg.add_child(spr)
-		_fg.set_meta("w", tex.get_width() * sc)
-	else:
-		var fg2 := Scenery.Foreground.new()
-		fg2.position.x = _fg.width
-		_fg.add_child(fg2)
+	# the painted world (TASK_08): sky, far, middle and foreground layers per environment, cross-faded between zones
+	RenderingServer.set_default_clear_color(Color("1d3a36"))
+	world = WorldLayers.new()
+	world.zones = ZONES
+	add_child(world)
 
 
 func _add_mist(pl: Node, width: float, y: float, col: Color, drift: float) -> void:
