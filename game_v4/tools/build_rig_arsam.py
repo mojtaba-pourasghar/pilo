@@ -313,7 +313,7 @@ ARSAM = {
              "mouth": mouth7},
     "tints": {"sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {
-        "head": HS8, "head34": HS8, "eye": HS8, "mouth": HS8 * 0.62, "curl_1": HS8 * 0.5, "curl_2": HS8 * 0.5, "curl_3": HS8 * 0.45, "curl_4": HS8 * 0.38,
+        "head": HS8, "head34": HS8, "eye": HS8, "mouth": HS8 * 0.62, "curl_1": HS8 * 0.27, "curl_2": HS8 * 0.27, "curl_3": HS8 * 0.25, "curl_4": HS8 * 0.2,
         "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
         "torso": [0.65, 0.64], "hips": [0.5, 0.45],
         "sleeve_n": [0.33, 0.31], "forearm_n": [0.32, 0.28], "sleeve_f": [0.33, 0.31], "forearm_f": [0.32, 0.28],
@@ -347,10 +347,10 @@ ARSAM = {
         "hourglass": (TORSO7, 7, None, (75, 30), "torso", (196, 34), 54, 0.0),
         # the whole head with its hair is ONE picture (hair is rigid with the skull); 3/4 head for the turn
         "head34": (HEADFULL, 1, None, (182, 392), "neck", (100, 62), 48, 0.0),
-        "curl_1": (HEADFULL, 6, None, (8, 118), "head", (125, 52), 41, 0.0),
-        "curl_2": (HEADFULL, 7, None, (8, 124), "head", (215, 34), 41, 0.0),
-        "curl_3": (HEADFULL, 9, None, (8, 124), "head", (300, 48), 41, 0.0),
-        "curl_4": (HEADFULL, 8, None, (14, 34), "head", (46, 96), 37, -0.35),
+        "curl_1": (HEADFULL, 6, None, (8, 118), "head", (118, 58), 41, 0.25),
+        "curl_2": (HEADFULL, 7, None, (8, 124), "head", (168, 50), 41, 0.2),
+        "curl_3": (HEADFULL, 9, None, (8, 124), "head", (262, 58), 41, 0.55),
+        "curl_4": (HEADFULL, 8, None, (14, 34), "head", (48, 100), 37, -0.1),
         "scarf_knot": (SCARF6, 0, (0, 0, 269, 205), (135, 105), "neck", (98, 100), 45, 0.0),
         # the scarf tail: four chained pieces (diagonal cuts mate), each rest angle continues its parent's direction
         "scarf_1": (SCARF6, 1, None, (19, 60), "scarf_knot", (42, 134), 3, 1.48),

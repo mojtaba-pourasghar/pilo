@@ -484,13 +484,13 @@
    ],
    "parent": "head",
    "at": [
-    125,
-    52
+    118,
+    58
    ],
    "z": 41,
-   "rest_rot": 0.0,
+   "rest_rot": 0.25,
    "source": "characters/arsam_side_headfull_v8#06",
-   "scale": 0.18
+   "scale": 0.09720000000000001
   },
   "curl_2": {
    "file": "res://art/rig/arsam/curl_2.png",
@@ -504,13 +504,13 @@
    ],
    "parent": "head",
    "at": [
-    215,
-    34
+    168,
+    50
    ],
    "z": 41,
-   "rest_rot": 0.0,
+   "rest_rot": 0.2,
    "source": "characters/arsam_side_headfull_v8#07",
-   "scale": 0.18
+   "scale": 0.09720000000000001
   },
   "curl_3": {
    "file": "res://art/rig/arsam/curl_3.png",
@@ -524,13 +524,13 @@
    ],
    "parent": "head",
    "at": [
-    300,
-    48
+    262,
+    58
    ],
    "z": 41,
-   "rest_rot": 0.0,
+   "rest_rot": 0.55,
    "source": "characters/arsam_side_headfull_v8#09",
-   "scale": 0.162
+   "scale": 0.09
   },
   "curl_4": {
    "file": "res://art/rig/arsam/curl_4.png",
@@ -544,13 +544,13 @@
    ],
    "parent": "head",
    "at": [
-    46,
-    96
+    48,
+    100
    ],
    "z": 37,
-   "rest_rot": -0.35,
+   "rest_rot": -0.1,
    "source": "characters/arsam_side_headfull_v8#08",
-   "scale": 0.1368
+   "scale": 0.072
   },
   "scarf_knot": {
    "file": "res://art/rig/arsam/scarf_knot.png",
