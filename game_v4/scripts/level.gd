@@ -466,6 +466,13 @@ func _ground(run: Array, depth := 0.0) -> void:
 	look.era = ground_era((top[0].x + top[top.size() - 1].x) * 0.5)        # the zone most of the run lies in
 	look.depth = BOTTOM + 400.0
 	look.ledge = depth
+	var env := zone_env((top[0].x + top[top.size() - 1].x) * 0.5)
+	if env == "envA_new":
+		look.fog = Color(0.52, 0.6, 0.7)
+		look.fog_soft = true
+	elif env == "envB":
+		look.fog = Color(0.09, 0.08, 0.16)
+		look.fog_soft = true
 	add_child(look)
 
 
@@ -531,6 +538,14 @@ func _dew_arc(a: Vector2, b: Vector2, h: float, n: int) -> void:
 
 ## Which painted ground a run uses: the coloured (old) moss where the colour has come back (envC), the grey new-era
 ## ground elsewhere (TASK_08 item 2).
+func zone_env(x: float) -> String:
+	var env := String(ZONES[0][1])
+	for z in ZONES:
+		if x + 1.0 >= float(z[0]):
+			env = String(z[1])
+	return env
+
+
 func ground_era(x: float) -> String:
 	var env := String(ZONES[0][1])
 	for z in ZONES:

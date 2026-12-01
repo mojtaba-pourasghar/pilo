@@ -22,6 +22,8 @@ class MossTerrain extends Node2D:
 	var era := "new"                     ## which painted ground (art/ground/<era>_rock/_lip.png, tools/build_ground.py)
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
+	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
+	var fog_soft := false
 
 	func _painted() -> bool:
 		return ResourceLoader.exists("res://art/ground/%s_rock.png" % era)
@@ -53,6 +55,8 @@ class MossTerrain extends Node2D:
 		# no vertex colours: on a fan of long triangles they draw visible streaks; the Shade bands darken instead
 		add_child(body)
 		var shade := Shade.new()
+		shade.fog = fog
+		shade.fog_soft = fog_soft
 		shade.top = top
 		shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
 		add_child(shade)
@@ -153,13 +157,17 @@ class MossTerrain extends Node2D:
 
 ## Darkness that grows under the mossy top (the deep rock goes almost black-green, like the hollows in the videos).
 class Shade extends MeshInstance2D:
+	var fog := Color(0.06, 0.12, 0.1)
+	var fog_soft := false
 	var top: PackedVector2Array
 	var max_d := 3000.0
 
 	## One mesh for the whole run (TASK_08 item 6: one draw call instead of three polygons per segment).
 	func _ready() -> void:
-		var dark := Color(0.06, 0.12, 0.1)
-		var bands := [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
+		var dark := fog
+		# the ground melts into a fog instead of standing as a dark wall: clear at the lip, thickening with depth to
+		# the fog colour of the environment (pale mist in the dead forest, deep violet in the root hall)
+		var bands := [[40.0, 0.0], [170.0, 0.32], [330.0, 0.74], [3000.0, 0.88]] if fog_soft else [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
 		var verts := PackedVector2Array()
 		var cols := PackedColorArray()
 		for i in top.size() - 1:

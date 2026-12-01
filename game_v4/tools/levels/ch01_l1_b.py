@@ -32,26 +32,44 @@ def Y(p):
 
 
 DEED = "--no-deed" not in sys.argv
+
+
+def _runs():
+    return [(r["pts"] if isinstance(r, dict) else r) for r in ground]
+
+
+def GY(x, near):
+    """The ground height at x (linear between the run points; the game smooths them a little): of the runs that cover x
+    the one whose height is closest to `near` (so the cave floor and the ledge above it are told apart)."""
+    best = None
+    for pts in _runs():
+        for (a, b) in zip(pts, pts[1:]):
+            if a[0] <= x <= b[0]:
+                y = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] or 1)
+                if best is None or abs(y - near) < abs(best - near):
+                    best = y
+    return round(best if best is not None else near)
 FLOOR = 1420      # the root cave's floor (lower route)
 
 ground = [
-    # S1-S2: the dead forest, small hills, a springing root to learn the jump
-    [[-400, 960], [1000, 960], [1600, 920], [2000, 930], [2600, 960], [3000, 900], [3400, 880], [3800, 900], [4000, 910]],
-    # after the bridge (P1): a short bank, then a cracked root over a narrow gap
-    [[4520, 910], [5000, 900], [5150, 930]],
-    [[5400, 930], [5800, 960], [6150, 960]],
+    # S1: the dead forest. A real hill (19 deg) up and down, a flat stretch (<800 px), a dip (13 deg) and the climb out of it
+    [[-400, 960], [900, 960], [1300, 820], [1900, 830], [2300, 960], [2700, 960], [2950, 960], [3250, 1030], [3500, 1030], [3800, 910], [4000, 910]],
+    # S2: after the bridge: a rock hill (20 deg) to a high cracked root, the way down (21 deg) to the ledge of J1
+    [[4520, 910], [4760, 910], [5030, 810], [5150, 810]],
+    [[5400, 815], [5650, 815], [5950, 930], [6150, 960]],
     # J1: a ledge of rock; the cave opens below it (lower route)
     {"pts": [[6150, 960], [6700, 960], [7050, 950]], "depth": 200},
-    # after the mushroom caps: the long ledge over the cave (main route)
-    {"pts": [[8250, 880], [8700, 870], [9200, 900], [9800, 920], [10600, 900], [11400, 930], [12000, 920], [12800, 930]], "depth": 200},
-    # M1 onward: the valley, the cage, the gate
-    [[13500, 920], [13900, 940], [14400, 960], [15000, 960], [16000, 940], [17000, 960], [18000, 940], [19500, 950], [20600, 950]],
+    # S4: the long ledge over the cave (main route): three hills and dips (15 deg), nowhere more than ~800 px flat
+    {"pts": [[8250, 880], [8650, 880], [8920, 955], [9500, 955], [9780, 880], [10300, 880], [10570, 955], [11100, 955], [11400, 880], [11900, 900], [12150, 925], [12800, 930]], "depth": 200},
+    # S5-S6: the valley: a hill, a long dip, a second hill, then the gate
+    [[13500, 920], [13800, 940], [14100, 960], [14400, 960], [14700, 960], [15050, 850], [15500, 850], [15850, 960], [16300, 960], [16700, 960],
+     [17000, 1040], [17500, 1040], [17800, 950], [18400, 950], [18700, 860], [19200, 860], [19500, 950], [20600, 950]],
     # a root stump halfway down into the cave (the drop is seen before it is taken: no blind fall)
     [[7110, 1120], [7200, 1110], [7290, 1125]],
     [[7320, 1280], [7420, 1270], [7540, 1285]],
-    # the root cave floor (lower route) with the ramp back up
-    [[6150, FLOOR], [7000, FLOOR + 10], [8000, FLOOR + 20], [9000, FLOOR], [10000, FLOOR + 20], [11000, FLOOR + 10],
-     [11800, FLOOR + 20], [12500, FLOOR], [12900, FLOOR - 70], [13300, 1220], [13500, 1130]],
+    # the root cave floor (lower route): it rises and falls under the ledge's hills and dips (the ceiling is 250+ px above it)
+    [[6150, FLOOR], [7000, FLOOR + 10], [7700, FLOOR + 10], [8000, 1345], [8650, 1345], [8950, 1435], [9500, 1435], [9800, 1350], [10300, 1350],
+     [10600, 1440], [11100, 1440], [11400, 1360], [11800, 1360], [12100, 1440], [12500, 1440], [12900, 1350], [13300, 1220], [13500, 1130]],
 ]
 if not DEED:
     # no deed: no bridge; two root stumps stand in the gap (harder jumps, never a dead end)
@@ -62,8 +80,8 @@ props = []
 if DEED:
     props.append({"type": "bridge", "x0": 4000, "x1": 4520, "y": 910})
 props += [
-    {"type": "root_pop", "x": 2400, "y": 945},
-    {"type": "crumble", "x": 5275, "y": 935, "w": 250},
+    {"type": "root_pop", "x": 2400, "y": GY(2400, 950)},
+    {"type": "crumble", "x": 5275, "y": 812, "w": 250},
     {"type": "spring", "x": 6620, "y": 960, "power": 1650},
     {"type": "walkway", "x0": 6800, "x1": 7700, "y": 560, "y1": 540},
     {"type": "mush", "x": 7380, "y": 930, "w": 260, "stem": 470},
@@ -71,8 +89,8 @@ props += [
     {"type": "walkway", "x0": 8700, "x1": 10950, "y": 630, "y1": 610},
     {"type": "walkway", "x0": 11150, "x1": 12350, "y": 740, "y1": 760},
     {"type": "log", "x0": 12780, "x1": 13560, "y": 930, "y1": 918},
-    {"type": "hide_moss", "x": 10400, "y": 1180, "h": 560},
-    {"type": "chest", "x": X(58), "y": FLOOR + 14, "drops": 5},
+    {"type": "hide_moss", "x": 10400, "y": 1180, "h": GY(10400, 1350) - 1180 + 40},
+    {"type": "chest", "x": X(58), "y": GY(X(58), FLOOR) + 14, "drops": 5},
 ]
 # painted decoration, every piece standing on something (contact shadow; no floating)
 deco = [
@@ -91,23 +109,57 @@ deco = [
     ("props/envA_old/p25", 19800, 950, 110, False),
 ]
 for art, x, y, h, flip in deco:
+    y = GY(x, y)
     props.append({"type": "deco", "art": art, "x": x, "y": y, "h": h, "flip": flip})
 # roots from the roof of the root hall (anchors and atmosphere)
 for x in (6350, 7200, 8050, 9900, 11450, 12500):
     props.append({"type": "hang_root", "x": x, "y": 640 + (x % 7) * 20, "h": 1100})
 
+def along(x0, x1, step, near, lift=90):
+    """A dew trail that follows the ground (so it is right on the hills and in the dips)."""
+    pts, x = [], x0
+    while x <= x1:
+        pts.append([x, GY(x, near) - lift])
+        x += step
+    return pts
+
+
+# the roof of the cave over a ledge point: the ledge's underside (its top + depth + the drawn hanging edge)
+def ROOF(x):
+    return GY(x, 900) + 232
+
+
+# living scenery (rule 14): >= 2 kinds in every environment
+for x in (1500, 4300, 5900):
+    props.append({"type": "life", "kind": "mist", "x": x, "y": GY(x, 930) - 10, "w": 1500, "thick": 110, "color": [0.84, 0.9, 0.97, 0.17]})
+for x in (2500, 3700, 5300):
+    props.append({"type": "life", "kind": "rays", "x": x, "y": 120, "h": 820, "w": 170, "color": [0.78, 0.88, 1.0]})
+for x in (8450, 9250, 9950, 10700, 11450, 12050):
+    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 900), "color": [0.62, 0.45, 1.0] if x % 2 else [0.35, 0.9, 0.85]})
+for x in (7500, 9100, 10950):
+    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 1420) + 4, "color": [0.9, 0.5, 0.95]})
+for x in (9150, 10000, 11000, 11900):
+    props.append({"type": "life", "kind": "drip", "x": x, "y": ROOF(x) - 4, "h": GY(x, 1420) - ROOF(x) + 4})
+for x, floor_y in ((8650, 1345), (9650, 1435), (11650, 1360)):
+    props.append({"type": "column", "x": x, "y": ROOF(x) - 20, "y1": GY(x, floor_y) + 10, "w": 150})
+for x in (15500, 18100):
+    props.append({"type": "life", "kind": "butterflies", "x": x, "y": GY(x, 900), "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]})
+for x in (16500, 19000):
+    props.append({"type": "life", "kind": "rays", "x": x, "y": 80, "h": 900, "w": 200, "color": [1.0, 0.92, 0.65]})
+props.append({"type": "life", "kind": "mist", "x": 17400, "y": GY(17400, 1040) - 10, "w": 1800, "thick": 100, "color": [0.92, 0.97, 1.0, 0.13]})
+
 dew_paths = [
-    # main route: 30
-    [[[1300, 880], [1700, 820], [2100, 850]], 80],
+    # main route: ~30; they follow the ground
+    [along(1100, 2300, 150, 900), 80],
     [[[4100, 840], [4300, 800], [4500, 840]], 100],
     [[[7150, 870], [7380, 820], [7600, 800], [7820, 770], [8050, 800]], 120],
-    [[[12900, 850], [13300, 830]], 100],
-    [[[16000, 890], [16300, 860], [16600, 880]], 100],
+    [along(12300, 13400, 150, 925), 100],
+    [along(14800, 16200, 170, 900), 100],
     # upper (skill): 10
     [[[7000, 480], [7600, 460]], 120],
     [[[9500, 540], [10300, 530]], 160],
     # lower (cave): 12 (+5 in the pouch)
-    [[[6600, FLOOR - 70], [8000, FLOOR - 60], [9000, FLOOR - 70]], 200],
+    [along(6600, 9200, 260, 1400, 70), 200],
 ]
 
 
@@ -131,11 +183,11 @@ data = {
     "props": props,
     "vines": [[8200, 80, 300, 0.35]],
     "dew_paths": dew_paths,
-    "enemies": [["murkling", 15200, 960, 900], ["murkling", 9500, FLOOR, 500]],
-    "cages": [[X(86), 960], [10800, 615], [10400, FLOOR + 10, "hidden"]],
-    "checkpoints": [[X(5), 940], [X(20), 890], [X(30), 940], [X(72), 940], [X(85), 940]],
-    "key_spots": [[4760, 905], [14250, 955], [16400, 945]],
-    "exit": [X(95), 945],
+    "enemies": [["murkling", 3350, GY(3350, 1030), 140], ["murkling", 15200, GY(15200, 850), 700], ["murkling", 9500, GY(9500, 1435), 500]],
+    "cages": [[X(86), GY(X(86), 1040)], [10800, 615], [10400, GY(10400, 1350) + 10, "hidden"]],
+    "checkpoints": [[X(5), GY(X(5), 960) - 20], [X(20), 890], [X(30), GY(X(30), 930) - 10], [X(72), GY(X(72), 960) - 20], [X(85), GY(X(85), 1040) - 20]],
+    "key_spots": [[4760, 905], [14250, GY(14250, 960) - 5], [16400, GY(16400, 960) - 15]],
+    "exit": [X(95), GY(X(95), 860) - 10],
     "bounds": [-300, 20450],
     # the camera looks down where the way drops into the root cave and while the hero is in it (no blind fall)
     "camera_look": [[6750, 7900, 230], [7900, 12700, 160]],

@@ -12,6 +12,8 @@ extends RefCounted
 ##   root_pop    {x, y}                                     OB01 a springing root: shrinks 0.8 s, pops up 0.5 s (jump it)
 ##   hide_moss   {x, y, h}                                  hanging moss in front of the camera that fades near the hero
 ##   chest       {x, y, drops}                              a dew pouch: touch it, the drops fly to the hero
+##   column      {x, y, y1, w}                              a rock column from the cave roof (y) to the floor (y1)
+##   life        {kind, x, y, ...}                          living scenery (rule 14): mist, rays, glow_flower, drip, butterflies
 ##   key         -                                          the time key, put by the level at one of its key spots
 ## Art: art/props/<sheet>/pNN.png (tools/cut_props.py), art/kit/<era>_NN.png (tools/build_ground.py).
 
@@ -64,6 +66,10 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = HideMoss.new()
 		"chest":
 			n = Chest.new()
+		"column":
+			n = Column.new()
+		"life":
+			n = Life.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -399,3 +405,123 @@ class Chest extends Area2D:
 		if not found:
 			draw_circle(Vector2(0, -50), 60.0 + sin(_t * 4.0) * 5.0, Color(0.96, 0.78, 0.36, 0.22))
 		Props.draw_at(self, Props.tex("props/items/p12"), Vector2(0, 8), 110.0, false, Color(1, 1, 1, 0.45) if found else Color.WHITE)
+
+
+## A rock column between the cave roof and the floor: tapered, with the ground's painted rock, dim and cool; its foot
+## fades into the floor's fog. Behind the hero (no collision).
+class Column extends Node2D:
+	var d: Dictionary
+	var level: Node
+
+	func _ready() -> void:
+		z_index = -3
+		var w := float(d.get("w", 150.0))
+		var y1 := float(d.get("y1", 400.0)) - global_position.y
+		var rock: Texture2D = load("res://art/ground/new_rock.png") if ResourceLoader.exists("res://art/ground/new_rock.png") else null
+		var poly := Polygon2D.new()
+		poly.polygon = PackedVector2Array([Vector2(-w * 0.75, 0), Vector2(w * 0.75, 0), Vector2(w * 0.36, y1 * 0.5), Vector2(w * 0.62, y1), Vector2(-w * 0.62, y1), Vector2(-w * 0.36, y1 * 0.5)])
+		poly.texture = rock
+		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		var uv := PackedVector2Array()
+		for q in poly.polygon:
+			uv.append((q + Vector2(global_position.x, 0.0)) / 1.4)
+		poly.uv = uv
+		poly.color = Color(0.46, 0.5, 0.62)
+		add_child(poly)
+		# the glow of the cave in its crevices
+		var fade := Polygon2D.new()
+		fade.polygon = PackedVector2Array([Vector2(-w * 0.8, y1 * 0.55), Vector2(w * 0.8, y1 * 0.55), Vector2(w * 0.7, y1 + 6.0), Vector2(-w * 0.7, y1 + 6.0)])
+		fade.vertex_colors = PackedColorArray([Color(0.05, 0.08, 0.12, 0.0), Color(0.05, 0.08, 0.12, 0.0), Color(0.05, 0.08, 0.12, 0.55), Color(0.05, 0.08, 0.12, 0.55)])
+		add_child(fade)
+
+
+## Living scenery (CLAUDE.md rule 14): nothing stands still.
+##   mist         low mist banks drifting along the ground          {x, y, w, color}
+##   rays         slanted light shafts that breathe                   {x, y, h, w, color}
+##   glow_flower  a pulsing bioluminescent bulb on a stem (Add light) {x, y, color}
+##   drip         a water drop falls from the roof, a ring on the floor {x, y, h}
+##   butterflies  a few that flutter in loops                          {x, y, r, n, color}
+class Life extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+	var _mist: Living.Mist
+	var _seed := 0.0
+	var _glow: Texture2D
+
+	func _ready() -> void:
+		_seed = float(int(global_position.x) % 97)
+		_t = _seed * 0.37
+		var kind := String(d.kind)
+		if kind == "mist":
+			_mist = Living.Mist.new()
+			_mist.width = float(d.get("w", 1400.0))
+			_mist.y = 0.0
+			_mist.thick = float(d.get("thick", 120.0))
+			_mist.color = Color(d.get("color", [0.8, 0.85, 0.9, 0.16])[0], d.get("color", [0.8, 0.85, 0.9, 0.16])[1], d.get("color", [0.8, 0.85, 0.9, 0.16])[2], d.get("color", [0.8, 0.85, 0.9, 0.16])[3])
+			_mist.drift = 22.0
+			_mist.position.x = -_mist.width * 0.5
+			add_child(_mist)
+			z_index = 8
+		elif kind == "glow_flower" or kind == "butterflies" or kind == "drip":
+			z_index = 3
+			var m := CanvasItemMaterial.new()
+			m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			material = m if kind != "drip" else null
+			_glow = BowShot._soft_dot()
+		elif kind == "rays":
+			z_index = -2
+			var m2 := CanvasItemMaterial.new()
+			m2.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			material = m2
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if String(d.kind) != "mist":
+			queue_redraw()
+
+	func _col(a := 1.0) -> Color:
+		var c: Array = d.get("color", [1.0, 0.9, 0.6])
+		return Color(c[0], c[1], c[2], a)
+
+	func _draw() -> void:
+		match String(d.kind):
+			"rays":
+				var h := float(d.get("h", 700.0))
+				var w := float(d.get("w", 160.0))
+				for i in 3:
+					var sway := sin(_t * 0.35 + i * 1.7 + _seed) * 18.0
+					var br := 0.45 + 0.35 * sin(_t * 0.5 + i * 2.1 + _seed)
+					var top_x := -60.0 + i * 70.0 + sway
+					var poly := PackedVector2Array([Vector2(top_x, 0), Vector2(top_x + w * 0.5, 0), Vector2(top_x + w * 0.5 + h * 0.45 + w * 0.3, h), Vector2(top_x + h * 0.45 - w * 0.2, h)])
+					var c0 := _col(0.12 * br)
+					var c1 := _col(0.0)
+					draw_polygon(poly, PackedColorArray([c0, c0, c1, c1]))
+			"glow_flower":
+				var pulse := 0.55 + 0.45 * sin(_t * 1.8 + _seed)
+				draw_line(Vector2.ZERO, Vector2(sin(_t * 0.8 + _seed) * 4.0, -64.0), Color(0.35, 0.6, 0.55, 0.9), 4.0)
+				var tip := Vector2(sin(_t * 0.8 + _seed) * 4.0, -68.0)
+				draw_set_transform(tip, 0.0, Vector2.ONE * (0.7 + 0.5 * pulse))
+				draw_texture(_glow, Vector2(-64, -64), _col(0.85 * pulse))
+				draw_set_transform(Vector2.ZERO)
+				draw_circle(tip, 7.0, _col(0.9))
+			"drip":
+				var h := float(d.get("h", 280.0))
+				var cyc := fposmod(_t * 0.5 + _seed * 0.11, 1.0)
+				if cyc < 0.7:
+					var y := h * (cyc / 0.7) * (cyc / 0.7) - 10.0
+					draw_circle(Vector2(0, y), 4.0, Color(0.7, 0.85, 1.0, 0.85))
+				else:
+					var k := (cyc - 0.7) / 0.3
+					draw_set_transform(Vector2(0, h), 0.0, Vector2(1.0, 0.28))
+					draw_arc(Vector2.ZERO, 6.0 + 38.0 * k, 0.0, TAU, 20, Color(0.75, 0.88, 1.0, 0.6 * (1.0 - k)), 3.0)
+					draw_set_transform(Vector2.ZERO)
+			"butterflies":
+				var r := float(d.get("r", 220.0))
+				for i in int(d.get("n", 3)):
+					var a := _t * (0.5 + 0.13 * i) + i * 2.3 + _seed
+					var p := Vector2(cos(a) * r, sin(a * 1.3) * r * 0.35 - 90.0 - i * 28.0)
+					var flap := absf(sin(_t * 14.0 + i * 1.9))
+					draw_set_transform(p, 0.0, Vector2(0.4 + 0.6 * flap, 1.0))
+					draw_texture(_glow, Vector2(-16, -16) * 0.8, _col(0.9))
+					draw_set_transform(Vector2.ZERO)
