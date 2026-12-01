@@ -3,7 +3,8 @@ extends Node2D
 ## physics model standing in for HeroBody (gravity 2300, run 430, jump -840, glide fall cap 150: the numbers
 ## of prototype_web). It can record frames:
 ##   godot --path game_v4 res://scenes/rig_test.tscn --fixed-fps 60 -- --record=/tmp/frames --stills=/tmp/stills
-## Without --record it just plays. --pivots shows the joints, --tpose holds the rest pose.
+## Without --record it just plays. --pivots shows the joints, --tpose holds the rest pose,
+## --tpose --face=open,smile,up --zoom=6 shows a face close-up.
 
 var GROUND := 690.0
 const GRAVITY := 2300.0
@@ -28,6 +29,9 @@ var label: Label
 var _target_speed := 0.0
 var vine := false
 var slide := false
+var slope_w := 0.0         ## 0..1: the test slope for the slide
+const SLOPE := 0.38        ## rad (~22 deg) downhill to the right
+var vine_tex: Texture2D = preload("res://art/props/vine_test.png")   ## kit vine (stand-in for the level vine)
 var zoom := 1.0
 
 ## The script of the test: [time, action]
@@ -64,6 +68,14 @@ func _ready() -> void:
 		for n in rig.bones:
 			rig.set_angle(n, 0.0)
 		rig._anchor(0.0)
+		if args.has("face"):          # --face=eye,mouth,brow : a close-up still of the face pictures
+			var f := String(args.face).split(",")
+			rig.set_variant("eye", f[0])
+			rig.set_variant("mouth", f[1])
+			rig.set_variant("brow", f[2])
+			rig.position = Vector2(560, 360.0 + 170.0 * zoom)
+			for n in ["wing_c", "wing_l", "wing_r", "torso34", "head34"]:
+				(rig.sprites[n] as Sprite2D).visible = false
 	if args.has("record"):
 		DirAccess.make_dir_recursive_absolute(String(args.record))
 	if args.has("stills"):
@@ -164,6 +176,8 @@ func _process(delta: float) -> void:
 	if slide:
 		vx = move_toward(vx, 0.0, 180.0 * delta)
 	rig.position = Vector2(560, GROUND + pos_y)
+	slope_w = move_toward(slope_w, 1.0 if slide else 0.0, delta * 5.0)
+	rig.rotation = SLOPE * smoothstep(0.0, 1.0, slope_w)
 	if rig.sliding:
 		rig.facing = 1.0
 	label.text = "%s   v=%d  vy=%d" % [rig.state, int(vx), int(vy)]
@@ -200,10 +214,32 @@ func _draw() -> void:
 		var hn := to_local((rig.bones["hand_n"] as Node2D).global_position)
 		var hf := to_local((rig.bones["hand_f"] as Node2D).global_position)
 		var top := Vector2(hn.x + 40.0 * zoom, -20.0)
-		draw_line(top, hn, Color("4a8a3a"), 7.0 * zoom)
-		draw_line(hn, hf, Color("4a8a3a"), 7.0 * zoom)
-		draw_line(hf, hf + Vector2(-25.0, 150.0) * zoom, Color("4a8a3a"), 7.0 * zoom)
+		_vine(top, hn)
+		_vine(hn, hf)
+		_vine(hf, hf + Vector2(-25.0, 150.0) * zoom)
+	if slope_w > 0.01:
+		# the test slope: the ground tilts under the slide (the rig is rotated by the same angle)
+		var a := SLOPE * smoothstep(0.0, 1.0, slope_w)
+		var d := Vector2(cos(a), sin(a))
+		var o := Vector2(560, GROUND)
+		var pts := PackedVector2Array([o - d * 900.0, o + d * 900.0, o + d * 900.0 + Vector2(0, 900), o - d * 900.0 + Vector2(0, 900)])
+		draw_colored_polygon(pts, Color(0.55, 0.42, 0.27, slope_w))
+		draw_line(o - d * 900.0, o + d * 900.0, Color(0.53, 0.66, 0.37, slope_w), 10.0)
 	# the shadow under the feet
 	var sh := clampf(1.0 + pos_y / 600.0, 0.4, 1.0)
 	draw_set_transform(Vector2(560, GROUND + 6), 0.0, Vector2(1.0, 0.18))
 	draw_circle(Vector2.ZERO, 70.0 * sh, Color(0, 0, 0, 0.25 * sh))
+
+
+func _vine(a: Vector2, b: Vector2) -> void:
+	var dir := b - a
+	var length := dir.length()
+	var w := 30.0 * zoom
+	var th := w * vine_tex.get_height() / vine_tex.get_width()
+	draw_set_transform(a, dir.angle() - PI / 2.0, Vector2.ONE)
+	var y := 0.0
+	while y < length:
+		var h := minf(th, length - y)
+		draw_texture_rect_region(vine_tex, Rect2(-w / 2.0, y, w, h), Rect2(0, 0, vine_tex.get_width(), vine_tex.get_height() * h / th))
+		y += th
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

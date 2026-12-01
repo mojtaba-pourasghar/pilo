@@ -130,6 +130,83 @@ def knot_fill(im):
     return Image.fromarray(a)
 
 
+def eye7(im):
+    """v7 eye patch: paint out its own brow (the brows are separate swappable pieces), then clean the edge."""
+    import numpy as np, cv2
+    from scipy import ndimage as ndi
+    a = np.asarray(im).copy()
+    lum = a[..., :3].astype(float).mean(2)
+    m = (lum < 120) & (a[..., 3] > 120)
+    m[int(a.shape[0] * 0.45):] = False
+    lab, n = ndi.label(m)
+    if n:
+        sz = ndi.sum(m, lab, range(1, n + 1))
+        m = lab == (int(np.argmax(sz)) + 1)
+        m = cv2.dilate(m.astype(np.uint8) * 255, np.ones((9, 9), np.uint8))
+        a[..., :3] = cv2.inpaint(np.ascontiguousarray(a[..., :3]), m, 9, cv2.INPAINT_TELEA)
+    return face7(Image.fromarray(a))
+
+
+def face7(im):
+    """v7 face patches have a fuzzy cream rim (the white-background removal): drop near-white pixels, erode 3 px,
+    feather, and tint the skin to the bald head's skin so no light ring stays."""
+    import numpy as np, cv2
+    a = np.asarray(im).copy().astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    a[..., 3] = np.where((r > 215) & (g > 195) & (b > 165), 0, a[..., 3])
+    head = np.asarray(Image.open(os.path.join(B.pieces(HEAD7, 4, 300), "00.png")).convert("RGBA")).astype(float)
+    def skin(px):
+        m = (px[..., 3] > 220) & (px[..., 0] > 170) & (px[..., 0] - px[..., 2] > 50) & (px[..., 1] > 110) & (px[..., 0] < 250)
+        return np.median(px[m][:, :3], axis=0) if m.sum() > 50 else None
+    sp, sh = skin(a), skin(head)
+    if sp is not None and sh is not None:
+        a[..., :3] = np.clip(a[..., :3] * (sh / sp), 0, 255)
+    al = (a[..., 3] > 100).astype(np.uint8) * 255
+    al = cv2.erode(al, np.ones((7, 7), np.uint8))           # 3 px each side
+    al = cv2.GaussianBlur(al, (0, 0), 5).astype(float)
+    al = np.clip((al - 40) * 1.2, 0, 255)                    # the fade stays inside the old rim
+    a[..., 3] = np.minimum(a[..., 3], al)
+    return Image.fromarray(a.astype(np.uint8))
+
+
+def mouth7(im):
+    """Mouth patch: only the lips area is needed (the bald head has its own nose, cheek and jaw); a soft ellipse
+    around the lips keeps the patch's own jaw line and cheek edge out (no double chin)."""
+    import numpy as np, cv2
+    im = face7(im)
+    a = np.asarray(im).copy()
+    h, w = a.shape[:2]
+    m = np.zeros((h, w), np.float32)
+    cv2.ellipse(m, (int(w * 0.66), int(h * 0.60)), (int(w * 0.34), int(h * 0.30)), -12, 0, 360, 1.0, -1)
+    m = cv2.GaussianBlur(m, (0, 0), 9)
+    a[..., 3] = (a[..., 3] * np.clip(m * 1.15, 0, 1)).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+def hair7_back(im):
+    """v7 back hair is a back view with both ears: drop the skin (ears, nape) and clear the part over the face."""
+    import numpy as np, cv2
+    im = hair_clean(im)
+    a = np.asarray(im).copy()
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    skin = (r > 150) & (r - b > 45) & (g > 85)
+    a[..., 3] = np.where(skin, 0, a[..., 3])
+    h, w = a.shape[:2]
+    m = np.zeros((h, w), np.float32)
+    cv2.ellipse(m, (int(w * 0.72), int(h * 0.88)), (int(w * 0.22), int(h * 0.27)), 0, 0, 360, 1.0, -1)
+    m = cv2.GaussianBlur(m, (0, 0), 9)
+    a[..., 3] = (a[..., 3] * (1 - m)).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+def pendant_side(im):
+    """The hourglass hangs on a chain loop drawn from the front: in profile keep one strand (the near one)."""
+    import numpy as np
+    a = np.asarray(im).copy()
+    a[:250, :70, 3] = 0
+    return Image.fromarray(a)
+
+
 def cut_top(y):
     """Boots carry a skin stub (a peg) above the bandage: cut it off."""
     return lambda im: im.crop((0, y, im.width, im.height))
@@ -151,6 +228,11 @@ def head_no_peg(im):
     return im.crop((0, 0, im.width, 300))
 
 
+HEAD7 = "characters/arsam_side_head_v7"
+TORSO7 = "characters/arsam_side_torso_v7"
+HS7 = 0.4                    # v7 head scale (the face is younger and a little smaller than the v5 head)
+FACE = 0.577                 # the v7 eye/mouth patches are painted ~1.73x the bald head's own features
+F7 = lambda idx, pivot: (HEAD7, idx, None, pivot)
 LEGS = "characters/arsam_side_legs_v6"
 TORSO = "characters/arsam_side_torso_v6"
 SCARF6 = "characters/arsam_side_scarf_v6"
@@ -158,22 +240,23 @@ TS, LS, HS = 0.55, 0.41, 0.47         # tunic / legs / head sheet scales: one bo
 
 ARSAM = {
     "sheet_dil": 4, "sheet_min": 500,
-    "post": {"scarf_knot": knot_fill, "torso": erase_back_sleeve, "hips": feather_bottom(150), "head": head_no_peg,
+    "post": {"scarf_knot": knot_fill, "hips": feather_bottom(150), "hourglass": pendant_side,
              "boot_n": cut_top(36), "boot_f": cut_top(36),
-             "hair_back": hair_back_clean, "hair_front": hair_clean, "eye": face_piece_at((213, 146)), "mouth": face_piece_at((193, 284))},
+             "hair_back": hair7_back, "hair_front": hair_clean, "eye": eye7, "mouth": mouth7},
     "tints": {"sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {
-        "head": HS, "hair_back": HS, "hair_front": HS, "eye": HS, "mouth": HS, "neck": 0.42,
-        "torso": [0.6, 0.56], "hips": [0.5, 0.45],
+        "head": HS7, "hair_back": HS7, "hair_front": HS7, "eye": HS7 * FACE, "mouth": HS7 * FACE, "brow": HS7 * 0.344,
+        "head34": HS7 * 0.97, "hair_back": HS7 * 0.9, "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
+        "torso": [0.65, 0.64], "hips": [0.5, 0.45],
         "sleeve_n": [0.33, 0.31], "forearm_n": [0.32, 0.28], "sleeve_f": [0.33, 0.31], "forearm_f": [0.32, 0.28],
-        "shirt_n": 0.4, "shirt_f": 0.4, "hand_n": 0.25, "hand_f": 0.25,
+        "shirt_n": 0.36, "shirt_f": 0.36, "hand_n": 0.25, "hand_f": 0.25,
         "thigh_n": [0.45, 0.37], "thigh_f": [0.45, 0.37], "shin_n": [0.44, 0.34], "shin_f": [0.44, 0.34], "boot_n": 0.47, "boot_f": 0.47,
-        "bag": 0.3, "hourglass": 0.22,
+        "bag": 0.27, "hourglass": 0.3,
         "scarf_knot": 0.36, "scarf_1": 0.34, "scarf_2": 0.34, "scarf_3": 0.34, "scarf_4": 0.34,
         "wing_c": 0.62, "wing_l": 0.72, "wing_r": 0.72,
     },
     "parts": {
-        "hips": (TORSO, 3, None, (108, 20), None, (0, -560), 20, 0.0),
+        "hips": (TORSO7, 2, None, (108, 20), None, (0, -560), 20, 0.0),
         # far leg (behind) ... near leg; the boot's bandage covers the ankle, so the boot sits above its shin
         "thigh_f": (LEGS, 1, None, (112, 50), "hips", (96, 92), 6, 0.0),
         "shin_f": (LEGS, 3, None, (102, 45), "thigh_f", (96, 405), 5, 0.0),
@@ -181,20 +264,23 @@ ARSAM = {
         "thigh_n": (LEGS, 0, None, (110, 50), "hips", (118, 92), 13, 0.0),
         "shin_n": (LEGS, 2, None, (106, 45), "thigh_n", (84, 405), 12, 0.0),
         "boot_n": (LEGS, 6, None, (95, 60), "shin_n", (79, 425), 14, 0.0),
-        "torso": (TORSO, 2, None, (140, 420), "hips", (108, 52), 30, 0.0),
-        "neck": (TORSO, 8, None, (100, 150), "torso", (146, 26), 35, 0.0),
+        "torso": (TORSO7, 0, None, (118, 368), "hips", (108, 52), 30, 0.0),
+        "torso34": (TORSO7, 1, None, (128, 368), "hips", (108, 52), 31, 0.0),
+        "neck": (TORSO, 8, None, (100, 150), "torso", (112, 26), 35, 0.0),
         # far arm (behind the torso) ... near arm (in front); sleeve_* is the upper arm, shirt_* its cloth sleeve
-        "sleeve_f": (TORSO, 6, None, (100, 40), "torso", (92, 112), 8, 0.0),
-        "shirt_f": (TORSO, 1, None, (85, 14), "sleeve_f", (100, 22), 10, 0.0),
+        "sleeve_f": (TORSO, 6, None, (100, 40), "torso", (128, 92), 8, 0.0),
+        "shirt_f": (TORSO7, 4, None, (96, 18), "sleeve_f", (100, 26), 10, 0.0),
         "forearm_f": (TORSO, 7, None, (65, 30), "sleeve_f", (105, 378), 7, 0.0),
-        "sleeve_n": (TORSO, 4, None, (88, 40), "torso", (106, 116), 50, 0.0),
-        "shirt_n": (TORSO, 0, None, (123, 14), "sleeve_n", (88, 22), 52, -0.1),
+        "sleeve_n": (TORSO, 4, None, (88, 40), "torso", (148, 92), 50, 0.0),
+        "shirt_n": (TORSO7, 3, None, (96, 18), "sleeve_n", (88, 26), 52, 0.0),
         "forearm_n": (TORSO, 5, None, (63, 30), "sleeve_n", (101, 378), 49, 0.0),
-        "bag": (BODY, 11, None, (100, 14), "torso", (70, 360), 47, 0.0),
-        "hourglass": (BODY, 13, None, (34, 6), "torso", (205, 110), 34, 0.0),
-        "head": (HEAD, 0, None, (130, 290), "neck", (100, 30), 40, 0.0),
-        "hair_back": (HEAD, 1, None, (150, 160), "head", (78, 150), 42, 0.0),
-        "hair_front": (HEAD, 2, None, (150, 110), "head", (140, 60), 46, 0.0),
+        "strap": (TORSO7, 6, None, (16, 14), "torso", (165, 70), 33, 0.93),
+        "bag": (TORSO7, 5, None, (186, 40), "strap", (232, 326), 47, -0.93),
+        "hourglass": (TORSO7, 7, None, (75, 30), "torso", (196, 34), 54, 0.0),
+        "head": (HEAD7, 0, None, (156, 362), "neck", (100, 62), 40, 0.0),
+        "head34": (TORSO7, 8, None, (175, 380), "neck", (100, 62), 48, 0.0),
+        "hair_back": (HEAD7, 1, None, (192, 200), "head", (112, 122), 42, 0.0),
+        "hair_front": (HEAD7, 2, None, (190, 140), "head", (168, 92), 46, 0.0),
         "scarf_knot": (SCARF6, 0, (0, 0, 269, 205), (135, 105), "neck", (98, 100), 45, 0.0),
         # the scarf tail: four chained pieces (diagonal cuts mate), each rest angle continues its parent's direction
         "scarf_1": (SCARF6, 1, None, (19, 60), "torso", (112, 34), 3, 1.5708 - 0.42),
@@ -207,12 +293,15 @@ ARSAM = {
         "wing_r": (SCARF6, 7, None, (45, 30), "wing_c", (235, 40), 1, 0.0),
     },
     "variants": {
-        "eye": {"variants": {"open": H(HEAD, 3, "center"), "half": H(HEAD, 4, "center"), "closed": H(HEAD, 5, "center"),
-                             "wide": H(HEAD, 6, "center"), "happy": H(HEAD, 7, "center")},
-                "parent": "head", "at": (213, 146), "z": 41},
-        "mouth": {"variants": {"smile": H(HEAD, 9, "center"), "grin": H(HEAD, 10, "center"), "oh": H(HEAD, 11, "center"),
-                               "shout": H(HEAD, 12, "center"), "firm": H(HEAD, 13, "center")},
-                  "parent": "head", "at": (193, 284), "z": 41},
+        # the eyes all pivot on the iris (the closed one on where its iris would be), the mouths on the nose tip
+        "eye": {"variants": {"open": F7(3, (125, 133)), "half": F7(4, (118, 136)), "closed": F7(5, (121, 125)),
+                             "wide": F7(6, (123, 144)), "wink": F7(7, (113, 133))},
+                "parent": "head", "at": (258, 182), "z": 41},
+        "brow": {"variants": {"up": F7(13, (104, 36)), "down": F7(14, (94, 36))},
+                 "parent": "head", "at": (253, 136), "z": 43},
+        "mouth": {"variants": {"smile": F7(8, (180, 58)), "grin": F7(9, (170, 90)), "oh": F7(10, (171, 52)),
+                               "shout": F7(11, (178, 47)), "firm": F7(12, (179, 46))},
+                  "parent": "head", "at": (315, 229), "z": 41},
         "hand_n": {"variants": {"relaxed": H(HANDS, 1), "fist": H(HANDS, 2), "fist_tight": H(HANDS, 3), "point": H(HANDS, 4),
                                 "palm": H(HANDS, 0), "vine": H(HANDS, 5), "bow": H(HANDS, 6), "string": H(HANDS, 7),
                                 "spread": H(HANDS, 8), "ledge": H(HANDS, 9)},

@@ -1,5 +1,5 @@
 extends Node
-## Headless checks of the part rigs (TASK_03, side-view Arsam with the v6 body):
+## Headless checks of the part rigs (TASK_04, side-view Arsam: v7 head and tunic, v6 body):
 ##   godot --headless --path game_v4 res://tests/rig_check.tscn
 ## - every manifest builds and every part has its picture; parents exist; z are set
 ## - Arsam: idle -> run -> jump (anticipation fires) -> glide -> land -> idle, with no popping
@@ -56,7 +56,7 @@ func _arsam() -> void:
 	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 32 and rig.sprites.has("head") and rig.sprites.has("wing_c"), "Arsam builds into 32 joints (with neck, cloth sleeves, wing)")
+	ok(rig.bones.size() == 36 and rig.sprites.has("head34") and rig.sprites.has("strap"), "Arsam builds into 36 joints (v7 head, brows, strap, 3/4 turn pictures)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""
@@ -139,7 +139,8 @@ func _arsam() -> void:
 	ok(wing_alpha > 0.9 and scarf_in_glide < 0.2, "the scarf opens as a wing in a glide (wing %.2f, tail %.2f)" % [wing_alpha, scarf_in_glide])
 	ok(blinks >= 2, "Arsam blinks on his own (%d blinks in 12 s)" % blinks)
 	ok(front.is_empty(), "no front-facing parts or variants %s" % [front])
-	ok(rig.variants["eye"].has("closed") and rig.variants["hand_n"].size() >= 6, "eyes and hands are swappable pictures")
+	ok(rig.variants["eye"].size() == 5 and rig.variants["mouth"].size() == 5 and rig.variants["brow"].size() == 2 and rig.variants["hand_n"].size() >= 6,
+		"5 eyes, 5 mouths, 2 brows and the hands are swappable pictures")
 	_poses(rig)
 	rig.queue_free()
 
@@ -163,7 +164,14 @@ func _poses(rig: ArsamRig) -> void:
 	ok(seen.has("slide"), "slide pose reached")
 	rig.sliding = false
 	rig.facing = -1.0
-	for i in 6:
+	var saw34 := false
+	var narrowest := INF
+	for i in 20:
 		rig._process(dt)
 		seen[rig.state] = true
-	ok(seen.has("turn"), "changing direction goes through the soft turn state")
+		saw34 = saw34 or (rig.sprites["head34"] as Sprite2D).visible and (rig.sprites["torso34"] as Sprite2D).visible
+		narrowest = minf(narrowest, absf(rig.scale.x) / ArsamRig.BODY_SCALE)
+	ok(seen.has("turn"), "changing direction goes through the turn state")
+	ok(saw34, "the turn shows the 3/4 head and tunic")
+	ok(narrowest > 0.85, "the turn never squeezes the picture (narrowest %.2f of the profile)" % narrowest)
+	ok(signf(rig.scale.x) < 0.0 and not (rig.sprites["head34"] as Sprite2D).visible, "after the turn: the opposite profile")

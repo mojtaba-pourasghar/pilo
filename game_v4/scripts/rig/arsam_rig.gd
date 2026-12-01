@@ -1,7 +1,8 @@
 class_name ArsamRig
 extends PartRig
-## Arsam, SIDE VIEW (TASK_03): a profile cut-out rig; body from the v6 sheets (knees, big boots, neck piece,
-## long scarf, three-piece glide wing), head / face / hands from the v5 profile sheets.
+## Arsam, SIDE VIEW (TASK_04): a profile cut-out rig. Head, face (5 eyes, 5 mouths, 2 brows) from head_v7;
+## tunic, shorts, sleeves, bag + strap, hourglass, and the 3/4 head and tunic of the turn from torso_v7;
+## arms, legs, boots, neck and scarf (long chain + three-piece glide wing) from the v6 sheets; hands from v5.
 ## He always faces right (the direction of motion); turning is a short soft turn of the whole body,
 ## never a swap to a front picture.
 ##
@@ -18,6 +19,7 @@ const ANTICIPATION := 0.09
 const MAX_TURN := 14.0             ## rad/s: no joint ever turns faster
 const SOLE_Y := 280.0              ## boot picture px (after the stub cut): the sole
 const BODY_SCALE := 0.234          ## ~190 px tall on a 720p screen (the rest pose is ~811 rig units)
+const TURN_TIME := 0.2             ## s: profile -> 3/4 -> opposite profile
 const REST_AFTER := 5.0            ## s of standing still before the "rest" idle
 
 var vel := Vector2.ZERO
@@ -51,7 +53,7 @@ var _blink_phase := -1.0
 var _look := 0.0
 var _look_target := 0.0
 var _look_timer := 2.0
-var _face_x := 1.0                 ## the visible facing: eases through the turn
+var _face_x := 1.0                 ## the visible facing (flips in the middle of the turn)
 var _turn_from := 1.0
 var _turn_t := 1.0
 var _last_facing := 1.0
@@ -79,7 +81,10 @@ func setup(who_name := "arsam") -> void:
 
 func _init_springs() -> void:
 	_spr.clear()
-	for n in ["wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "hair_front", "hair_back", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
+	if sprites.has("torso34"):
+		(sprites["torso34"] as Sprite2D).visible = false
+		(sprites["head34"] as Sprite2D).visible = false
+	for n in ["strap", "wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "hair_front", "hair_back", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
 		_spr[n] = [0.0, 0.0]
 
 
@@ -247,9 +252,9 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		"torso": 0.16, "head": -0.1,
 	}
 	var drop := {
-		"thigh_n": -1.5, "shin_n": 0.75, "thigh_f": -0.95, "shin_f": 1.15,
+		"thigh_n": -2.0, "shin_n": 1.05, "thigh_f": -1.55, "shin_f": 1.3,
 		"sleeve_n": -2.7, "forearm_n": -0.35, "sleeve_f": 2.35, "forearm_f": -0.4,
-		"torso": -0.5, "head": 0.26,
+		"torso": -0.55, "head": 0.22,
 	}
 	var air := {"hips_lift": 0.0}
 	for k in launch:
@@ -271,20 +276,20 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	# ---- vine (keypose 5): near hand high on the vine, far hand below it, legs hanging and swinging
 	var sw := sin(t * 2.6)
 	var vine := {
-		"thigh_n": -0.55 + 0.18 * sw, "shin_n": 1.0 - 0.12 * sw, "thigh_f": 0.35 + 0.15 * sw, "shin_f": 0.65,
-		"sleeve_n": -2.9, "forearm_n": -0.15, "sleeve_f": -2.2, "forearm_f": -0.75,
-		"torso": 0.12 + 0.05 * sw, "head": 0.05, "hips_lift": 0.0,
+		"thigh_n": -0.95 + 0.2 * sw, "shin_n": 1.35 - 0.15 * sw, "thigh_f": -0.35 + 0.18 * sw, "shin_f": 1.15,
+		"sleeve_n": -2.95, "forearm_n": -0.1, "sleeve_f": -2.0, "forearm_f": -0.9,
+		"torso": 0.3 + 0.06 * sw, "head": -0.1, "hips_lift": 0.0,
 	}
 	vine["boot_n"] = -(vine.thigh_n + vine.shin_n) + 0.6
 	vine["boot_f"] = -(vine.thigh_f + vine.shin_f) + 0.6
 	# ---- slide (keypose 6): sitting back, legs straight out in front, far hand behind on the ground, near arm out
 	var slide := {
-		"thigh_n": -1.35, "shin_n": 0.3, "thigh_f": -1.2, "shin_f": 0.45,
-		"sleeve_n": -0.55, "forearm_n": -0.45, "sleeve_f": 1.25, "forearm_f": 0.15,
-		"torso": -0.9 + 0.04 * sin(t * 6.0), "head": 0.38, "hips_lift": 0.0,
+		"thigh_n": -1.55, "shin_n": 0.18, "thigh_f": -1.45, "shin_f": 0.3,       # along the ground (the owner tilts the rig to the slope)
+		"sleeve_n": 0.95, "forearm_n": 0.1, "sleeve_f": 1.25, "forearm_f": 0.2,
+		"torso": -0.62 + 0.04 * sin(t * 6.0), "head": 0.12, "hips_lift": 0.0,
 	}
-	slide["boot_n"] = -(slide.thigh_n + slide.shin_n) - 0.3
-	slide["boot_f"] = -(slide.thigh_f + slide.shin_f) - 0.2
+	slide["boot_n"] = -(slide.thigh_n + slide.shin_n) - 0.55
+	slide["boot_f"] = -(slide.thigh_f + slide.shin_f) - 0.45
 	# ---- crouch (anticipation and landing): deep knees, arms back, chest forward
 	var crouch := {
 		"thigh_n": -1.15, "shin_n": 1.85, "thigh_f": -0.75, "shin_f": 1.55, "sleeve_n": 0.85, "forearm_n": -0.6,
@@ -333,7 +338,10 @@ func _secondary(delta: float, sp: float) -> void:
 	var bounce := (0.05 + 0.08 * sp) * sin(phase * TAU * 2.0) * w_run
 	_spring("hair_front", clampf(ax * 0.0004 - vy * 0.00012, -0.4, 0.4) + bounce, 90.0, 6.0, delta)
 	_spring("hair_back", clampf(ax * 0.0003 - vy * 0.0001, -0.35, 0.35) - bounce * 0.7, 70.0, 5.0, delta)
-	_spring("bag", clampf(0.06 + ax * 0.0005 - vy * 0.00015, -0.8, 0.8) + bounce * 1.5, 50.0, 3.6, delta)
+	# the strap swings a little from the shoulder, the bag swings on the strap (later and more)
+	_spring("strap", clampf(ax * 0.00015 - vy * 0.00005, -0.12, 0.12) + bounce * 0.3, 70.0, 6.0, delta)
+	set_angle("strap", _spr["strap"][0])
+	_spring("bag", clampf(0.04 + ax * 0.0005 - vy * 0.00015, -0.8, 0.8) + bounce * 1.6, 45.0, 3.4, delta)
 	_spring("hourglass", clampf(0.03 + ax * 0.0006 - vy * 0.0002, -0.9, 0.9) + bounce * 1.2, 60.0, 3.2, delta)
 	for n in ["hair_front", "hair_back", "bag", "hourglass"]:
 		set_angle(n, _spr[n][0])
@@ -418,12 +426,13 @@ func _face(delta: float) -> void:
 			mouth = "smile"
 		"slide":
 			mouth = "grin"
-			eye = "happy" if _blink_phase < 0.0 else eye
+			eye = "wink" if _blink_phase < 0.0 else eye
 		"run":
 			mouth = "grin" if absf(vel.x) > 380.0 else "smile"
 		"turn":
 			brow = "down"
 	set_variant("eye", eye)
+	set_variant("brow", brow)
 	set_variant("mouth", mouth)
 
 	# a glance: the eye shifts a little with the head's look direction
@@ -470,9 +479,14 @@ func _turn(delta: float) -> void:
 		_turn_t = 0.0
 		_last_facing = facing
 	if _turn_t < 1.0:
-		_turn_t = minf(1.0, _turn_t + delta / 0.16)
-	var e := smoothstep(0.0, 1.0, _turn_t)
-	_face_x = lerpf(_turn_from, facing, e)
+		_turn_t = minf(1.0, _turn_t + delta / TURN_TIME)
+	# profile -> 3/4 (head and tunic pictures from torso_v7) -> the opposite profile; never squeezed
+	_face_x = _turn_from if _turn_t < 0.5 else facing
+	var mid := _turn_t > 0.22 and _turn_t < 0.78
+	(sprites["torso"] as Sprite2D).visible = not mid
+	(sprites["torso34"] as Sprite2D).visible = mid
+	(bones["head"] as Node2D).visible = not mid
+	(sprites["head34"] as Sprite2D).visible = mid
 
 
 func _squash(delta: float, _idle_w: float) -> void:
@@ -488,10 +502,14 @@ func _squash(delta: float, _idle_w: float) -> void:
 	var sx := 1.0 + _sq * 0.8
 	# breathing in idle: the chest rises a little (torso picture only)
 	var breath := 1.0 + 0.012 * sin(t * 2.2) * (1.0 - w_run)
-	(sprites["torso"] as Sprite2D).scale.y = (scales["torso"] as Vector2).y * breath
+
 	# the turn passes through a narrow profile (0.55) so it reads as turning, not as a pop
-	var turn_narrow := lerpf(1.0, 0.55, sin(clampf(_turn_t, 0.0, 1.0) * PI)) if _turn_t < 1.0 else 1.0
-	scale = Vector2(_face_x * sx * BODY_SCALE_USED() * turn_narrow, sy * BODY_SCALE_USED())
+	scale = Vector2(_face_x * sx * BODY_SCALE_USED(), sy * BODY_SCALE_USED())
+	# the tunic is one cylinder: running bends and stretches it (+-8%) with the stride and the lean
+	var torso_spr := sprites["torso"] as Sprite2D
+	var st := 0.06 * cos(phase * TAU * 2.0) * w_run
+	torso_spr.scale = (scales["torso"] as Vector2) * Vector2(1.0 - st * 0.5, breath * (1.0 + st))
+	torso_spr.skew = -(0.08 + 0.06 * sin(phase * TAU * 2.0 + 0.6)) * w_run * clampf(absf(vel.x) / RUN_MAX, 0.0, 1.0)
 
 
 var _scale_base := 0.0
