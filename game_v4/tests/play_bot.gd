@@ -55,7 +55,7 @@ func _init() -> void:
 	ctl = level.control
 	ctl.set_process(false)
 	ctl.set_process_unhandled_input(false)
-	route = _route()
+	route = _route_l1b() if level.level_id.begins_with("ch01_l1_b") else _route()
 	for e in root.get_tree().get_nodes_in_group("enemy"):
 		e.released_signal.connect(func(_e): freed_n += 1)
 		enemies_n += 1
@@ -115,6 +115,46 @@ func _route() -> Array:
 			c.run = 0.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 700.0 and h.global_position.x > 6040.0, "timeout": 10.0})
 	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 12.0})
 	return r
+
+
+## CH01_LV01_B (TASK_08): the main route from the start to the gate - the springing root, the root bridge, the
+## cracked root, over the bounce mushroom at J1, the two mushroom caps, the long ledge, the fallen log, the valley, the
+## cage (shot free), the time key (wherever the seed put it: all three spots are on this route), the gate.
+func _route_l1b() -> Array:
+	var r := []
+	r.append({"name": "follow Tikkit through the dead forest", "run": 1.0, "done": func(h): return h.global_position.x > 2170.0, "timeout": 8.0})
+	r.append({"name": "jump the springing root", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 2560.0 and h.is_on_floor(), "timeout": 4.0})
+	r.append({"name": "over the root bridge (or the two root stumps without the deed)", "run": 1.0, "act": func(h, c, st):
+		# without the bridge: hop stump to stump (jumps at the bank's edge and on each stump)
+		if not bool(level.data.get("deeds", {}).get("root_bridge", true)) and h.is_on_floor() and h.global_position.x > 3930.0 and h.global_position.x < 4520.0:
+			c.jump_power = 0.8
+			c.jump_dir = 1.0, "done": func(h): return h.global_position.x > 5060.0, "timeout": 8.0})
+	r.append({"name": "jump over the cracked root", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 5450.0 and h.is_on_floor(), "timeout": 4.0})
+	r.append({"name": "to J1", "run": 1.0, "done": func(h): return h.global_position.x > 6420.0, "timeout": 6.0})
+	r.append({"name": "jump over the bounce mushroom", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 6760.0 and h.is_on_floor(), "timeout": 4.0})
+	r.append({"name": "to the ledge's end", "run": 1.0, "done": func(h): return h.global_position.x > 6990.0, "timeout": 4.0})
+	r.append({"name": "onto the first mushroom cap", "run": 1.0, "jump": [1.0, 1.0], "act": func(h, c, st):
+		c.run = 1.0 if h.global_position.x < 7330.0 or not h.is_on_floor() else 0.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 7250.0 and h.global_position.y < 940.0, "timeout": 4.0})
+	r.append({"name": "onto the second cap", "run": 1.0, "jump": [1.0, 1.0], "act": func(h, c, st):
+		c.run = 1.0 if h.global_position.x < 7800.0 or not h.is_on_floor() else 0.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 7700.0 and h.global_position.y < 870.0, "timeout": 4.0})
+	r.append({"name": "onto the long ledge", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.is_on_floor() and h.global_position.x > 8260.0, "timeout": 4.0})
+	r.append({"name": "along the ledge over the cave", "run": 1.0, "done": func(h): return h.global_position.x > 12700.0, "timeout": 12.0})
+	r.append({"name": "over the fallen log into the valley", "run": 1.0, "done": func(h): return h.global_position.x > 16700.0, "timeout": 10.0})
+	r.append({"name": "free the cage (light arrow on the violet knot)", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(17200.0)
+		if cage != null and not cage.opened and st > 0.2 and st < 0.3:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+			var cg = _cage_near(17200.0)
+			return cg == null or cg.opened, "timeout": 3.0})
+	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 10.0})
+	return r
+
+
+func _cage_near(x: float):
+	for n in level.get_children():
+		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
+			return n
+	return null
 
 
 func _vine_at(x: float):
@@ -182,6 +222,7 @@ func _phys() -> void:
 		for b in blind:
 			print("   BLIND ", b)
 		print("shots fired: %d, creatures freed: %d of %d" % [shots_fired, freed_n, enemies_n])
+		print("level %s: key %s (spot %d), cages freed %d, dew %d" % [level.level_id, level.has_key, level.key_spot, level.freed_cages, level.dew])
 		print("rig states seen: ", states_seen.keys())
 		print("worst joint step per frame: %.3f rad (%s)" % [worst_joint, worst_joint_at])
 		print("worst hair-curl jump: %.2f px, worst scarf jump: %.2f px (%s)" % [worst_hair, worst_scarf, worst_pt_at])

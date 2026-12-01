@@ -19,7 +19,7 @@ var blocked_shot := false
 func _init() -> void:
 	kind = OS.get_environment("KIND") if OS.get_environment("KIND") != "" else "murkling"
 	rec = OS.get_environment("RECORD")
-	level = load("res://scenes/main.tscn").instantiate()
+	level = _sample_level().instantiate()
 	root.add_child(level)
 	await process_frame
 	hero = level.hero
@@ -78,3 +78,10 @@ func _frame() -> void:
 	frame += 1
 	if rec != "":
 		root.get_viewport().get_texture().get_image().save_png("%s/f%05d.png" % [rec, frame])
+
+
+## This robot measures the sample level (its coordinates): it keeps it whatever the default level is (TASK_08).
+func _sample_level() -> PackedScene:
+	if OS.get_environment("LEVEL") == "":
+		OS.set_environment("LEVEL", "sample")
+	return load("res://scenes/main.tscn")

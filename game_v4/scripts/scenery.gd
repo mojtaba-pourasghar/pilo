@@ -21,6 +21,7 @@ class MossTerrain extends Node2D:
 
 	var era := "new"                     ## which painted ground (art/ground/<era>_rock/_lip.png, tools/build_ground.py)
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
+	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
 
 	func _painted() -> bool:
 		return ResourceLoader.exists("res://art/ground/%s_rock.png" % era)
@@ -32,8 +33,12 @@ class MossTerrain extends Node2D:
 		var lip_t: Texture2D = load("res://art/ground/%s_lip.png" % era)
 		# the painted ground: the stone body (seamless both ways), darker deeper down; the mossy lip follows the curve
 		var poly := top.duplicate()
-		poly.append(Vector2(top[top.size() - 1].x, depth))
-		poly.append(Vector2(top[0].x, depth))
+		if ledge > 0.0:
+			for i in range(top.size() - 1, -1, -1):
+				poly.append(top[i] + Vector2(0, ledge + 30.0 + 18.0 * sin(top[i].x * 0.02)))
+		else:
+			poly.append(Vector2(top[top.size() - 1].x, depth))
+			poly.append(Vector2(top[0].x, depth))
 		var body := Polygon2D.new()
 		body.polygon = poly
 		body.texture = rock
@@ -49,6 +54,7 @@ class MossTerrain extends Node2D:
 		add_child(body)
 		var shade := Shade.new()
 		shade.top = top
+		shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
 		add_child(shade)
 		var lw: float = lip_t.get_height() * 1.45
 		var lip := Line2D.new()
@@ -148,6 +154,7 @@ class MossTerrain extends Node2D:
 ## Darkness that grows under the mossy top (the deep rock goes almost black-green, like the hollows in the videos).
 class Shade extends Node2D:
 	var top: PackedVector2Array
+	var max_d := 3000.0
 
 	func _draw() -> void:
 		var dark := Color(0.06, 0.12, 0.1)
@@ -156,8 +163,10 @@ class Shade extends Node2D:
 			var b: Vector2 = top[i + 1]
 			var bands := [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
 			for k in bands.size() - 1:
-				var y0: float = bands[k][0]
-				var y1: float = bands[k + 1][0]
+				var y0: float = minf(float(bands[k][0]), max_d)
+				var y1: float = minf(float(bands[k + 1][0]), max_d)
+				if y1 <= y0:
+					continue
 				var c0 := Color(dark, float(bands[k][1]))
 				var c1 := Color(dark, float(bands[k + 1][1]))
 				draw_polygon(PackedVector2Array([a + Vector2(0, y0), b + Vector2(0, y0), b + Vector2(0, y1), a + Vector2(0, y1)]),

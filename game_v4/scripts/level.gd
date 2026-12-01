@@ -14,26 +14,26 @@ const ERA_ART := "forest_old"          ## which painted layers (art/layers/<ERA_
 ##  E  a petal wind stream up the cliff (glide in it); a hidden cage behind the leaves at the top
 ##  F  the last run, two creatures, the gate
 ## Ground runs (smooth curves; each a solid piece): the gaps are the ravine and the pond.
-const GROUND := [
+var GROUND: Array = [
 	[[-400, 900], [250, 900], [330, 880], [360, 800], [640, 790], [760, 820], [980, 830], [1010, 900], [1350, 900], [1420, 860], [1700, 900], [2300, 900], [2650, 880]],
 	[[3750, 760], [3950, 700], [4100, 700], [4350, 820], [4650, 1000], [4900, 1140], [5050, 1180]],
 	[[5750, 1180], [5900, 1180], [6050, 1180]],
 	[[6050, 560], [6400, 540], [6800, 580], [7200, 560], [7800, 560]],
 ]
-const TRUNKS := [[1850, 300, 900, 130]]                                   ## x, top, bottom, width
-const BRANCHES := [
+var TRUNKS: Array = [[1850, 300, 900, 130]]                                   ## x, top, bottom, width
+var BRANCHES: Array = [
 	[[1915, 640], [2100, 620], [2280, 640]],
 	[[1785, 470], [1600, 450], [1480, 470]],
 	[[1915, 360], [2150, 330], [2400, 350], [2620, 330]],
 ]
-const VINES := [[2900, 240, 290, 0.5], [3250, 220, 300, -0.4], [3600, 250, 280, 0.3]]    ## x, y, length, start angle
-const MUSHROOMS := [[1550, 900]]
-const PONDS := [[5050, 1190, 700]]
-const LEAVES := [[5180, 1180], [5390, 1175], [5600, 1180]]
-const WINDS := [[5960, 1180, 170, 760]]                                    ## x, bottom, width, height
-const BUSHES := [[6420, 520]]
+var VINES: Array = [[2900, 240, 290, 0.5], [3250, 220, 300, -0.4], [3600, 250, 280, 0.3]]    ## x, y, length, start angle
+var MUSHROOMS: Array = [[1550, 900]]
+var PONDS: Array = [[5050, 1190, 700]]
+var LEAVES: Array = [[5180, 1180], [5390, 1175], [5600, 1180]]
+var WINDS: Array = [[5960, 1180, 170, 760]]                                    ## x, bottom, width, height
+var BUSHES: Array = [[6420, 520]]
 ## Dew ribbons: smooth paths the drops follow (they show the way, like a trail): [points], spacing
-const DEW_PATHS := [
+var DEW_PATHS: Array = [
 	[[[300, 820], [600, 770], [900, 820], [1200, 810]], 60],
 	[[[1480, 820], [1520, 600], [1580, 420]], 60],
 	[[[1960, 290], [2200, 260], [2450, 280], [2620, 270]], 70],
@@ -44,18 +44,18 @@ const DEW_PATHS := [
 	[[[6600, 480], [6900, 430], [7200, 480], [7400, 470]], 70],
 ]
 ## Enemies (TASK_07): kind, x, y (the ground), patrol range. Level 1 has no lives: they only push the hero back.
-const ENEMIES := [["murkling", 1200, 900, 240], ["barkshield", 2150, 900, 150], ["murkmoth", 5450, 930, 260],
+var ENEMIES: Array = [["murkling", 1200, 900, 240], ["barkshield", 2150, 900, 150], ["murkmoth", 5450, 930, 260],
 		["murkling", 6700, 560, 200], ["spinroot", 7150, 560, 240]]
-const CAGES := [[2600, 330], [6420, 545], [5600, 1170]]
-const CHECKPOINTS := [[120, 880], [1700, 880], [3850, 700], [5000, 1160], [6150, 540]]
-const EXIT := Vector2(7600, 560)
+var CAGES: Array = [[2600, 330], [6420, 545], [5600, 1170]]
+var CHECKPOINTS: Array = [[120, 880], [1700, 880], [3850, 700], [5000, 1160], [6150, 540]]
+var EXIT: Vector2 = Vector2(7600, 560)
 ## The story on the path (docs/47 section 2): a short goal banner when the hero enters each chunk.
-const SECTIONS := [[0, "v4_s1"], [1700, "v4_s2"], [2750, "v4_s3"], [3900, "v4_s4"], [5750, "v4_s5"], [6600, "v4_s6"]]
-const GOLD_DEW := [[3250, 440]]                       ## big golden dew: 8 s of double dew
-const TREASURES := [[6480, 470, 8], [2400, 200, 6]]   ## hidden dew caches: x, y, drops (the companion guides there)
-const BURIED := [[1250, 900], [4200, 700]]            ## sparkles in the ground: strike to dig out drops
-const EGG := Vector2(6520, 548)                       ## the time egg, hidden behind the leaves
-const STARS := [50, 100, 150]                         ## dew for 1, 2, 3 stars
+var SECTIONS: Array = [[0, "v4_s1"], [1700, "v4_s2"], [2750, "v4_s3"], [3900, "v4_s4"], [5750, "v4_s5"], [6600, "v4_s6"]]
+var GOLD_DEW: Array = [[3250, 440]]                       ## big golden dew: 8 s of double dew
+var TREASURES: Array = [[6480, 470, 8], [2400, 200, 6]]   ## hidden dew caches: x, y, drops (the companion guides there)
+var BURIED: Array = [[1250, 900], [4200, 700]]            ## sparkles in the ground: strike to dig out drops
+var EGG: Vector2 = Vector2(6520, 548)                       ## the time egg, hidden behind the leaves
+var STARS: Array = [50, 100, 150]                         ## dew for 1, 2, 3 stars
 
 var hero: HeroBody
 var rig: HeroView
@@ -77,6 +77,17 @@ var egg_found := false
 var companion: Companion
 var _combo_label: Label
 var _fg: Node2D
+## Level data (TASK_08): data/levels/<id>.json overrides the sample layout above. LEVEL=<id> (env) picks another; "sample"
+## keeps the built-in sample level. Default: the real level 1, new part (CH01_LV01_B).
+const DEFAULT_LEVEL := "ch01_l1_b"
+var level_id := "sample"
+var data: Dictionary = {}
+var PROPS: Array = []
+var KEY_SPOTS: Array = []
+var key_spot := -1
+var has_key := false
+var key_node: Node2D
+var gate_node: Node2D
 var world: WorldLayers
 ## Environments along the level (TASK_08): [x from, env]; a level's data may override it.
 var ZONES: Array = [[-100000, "envA_new"], [3700, "envC"]]
@@ -85,10 +96,46 @@ var hud_dist: Label
 var hint_bar: HintBar
 
 
+func _load_level() -> void:
+	var id := OS.get_environment("LEVEL")
+	if id == "":
+		id = DEFAULT_LEVEL
+	if id == "sample":
+		return
+	var f := FileAccess.open("res://data/levels/%s.json" % id, FileAccess.READ)
+	if f == null:
+		push_warning("level data missing: " + id)
+		return
+	data = JSON.parse_string(f.get_as_text())
+	level_id = id
+	var arr := {"ground": "GROUND", "trunks": "TRUNKS", "branches": "BRANCHES", "vines": "VINES", "mushrooms": "MUSHROOMS",
+		"ponds": "PONDS", "leaves": "LEAVES", "winds": "WINDS", "bushes": "BUSHES", "dew_paths": "DEW_PATHS",
+		"enemies": "ENEMIES", "cages": "CAGES", "checkpoints": "CHECKPOINTS", "sections": "SECTIONS", "gold_dew": "GOLD_DEW",
+		"treasures": "TREASURES", "buried": "BURIED", "stars": "STARS", "zones": "ZONES", "props": "PROPS", "key_spots": "KEY_SPOTS"}
+	for k in arr:
+		set(arr[k], data.get(k, []) if k != "stars" else data.get(k, STARS))
+	EXIT = Vector2(data.exit[0], data.exit[1])
+	EGG = Vector2.INF
+	# the time key: one of its possible spots, chosen by the seed (KEY_SEED env for tests; else random each play)
+	if not KEY_SPOTS.is_empty():
+		var seed_s := OS.get_environment("KEY_SEED")
+		var rng := RandomNumberGenerator.new()
+		if seed_s != "":
+			rng.seed = int(seed_s)
+		else:
+			rng.randomize()
+		key_spot = rng.randi() % KEY_SPOTS.size()
+
+
 func _ready() -> void:
+	_load_level()
+	Props.preload_all()
 	_build_background()
 	for run in GROUND:
-		_ground(run)
+		if run is Dictionary:
+			_ground(run.pts, float(run.get("depth", 0.0)))
+		else:
+			_ground(run)
 	for t in TRUNKS:
 		var trunk := PathParts.Trunk.new()
 		trunk.position = Vector2(t[0], 0)
@@ -133,7 +180,7 @@ func _ready() -> void:
 		var cage := Cage.new()
 		cage.position = Vector2(c[0], c[1])
 		cage.level = self
-		if int(c[0]) == 6420:
+		if int(c[0]) == 6420 and level_id == "sample" or c.size() > 2 and String(c[2]) == "hidden":
 			cage.add_to_group("hidden")
 		add_child(cage)
 	for g in GOLD_DEW:
@@ -153,19 +200,31 @@ func _ready() -> void:
 		spot.position = Vector2(bd[0], bd[1])
 		spot.level = self
 		add_child(spot)
-	var egg := TimeEgg.new()
-	egg.position = EGG
-	egg.level = self
-	add_child(egg)
+	if EGG != Vector2.INF:
+		var egg := TimeEgg.new()
+		egg.position = EGG
+		egg.level = self
+		add_child(egg)
+	for pd in PROPS:
+		var pn := Props.make(pd, self)
+		if pn:
+			add_child(pn)
+	if key_spot >= 0:
+		key_node = TimeKey.new()
+		key_node.position = Vector2(KEY_SPOTS[key_spot][0], KEY_SPOTS[key_spot][1])
+		key_node.set("level", self)
+		add_child(key_node)
 	var gate := ExitGate.new()
 	gate.position = EXIT
 	gate.level = self
+	gate.locked = key_spot >= 0
 	add_child(gate)
+	gate_node = gate
 	for cp in CHECKPOINTS.slice(1):
 		var lantern := Sprite2D.new()
-		lantern.texture = Kit.item(19)
+		lantern.texture = Props.tex("props/items/p14")
 		if lantern.texture:
-			lantern.scale = Vector2.ONE * 90.0 / lantern.texture.get_height()
+			lantern.scale = Vector2.ONE * 120.0 / lantern.texture.get_height()
 			lantern.offset = Vector2(0, -lantern.texture.get_height() * 0.5)
 			lantern.position = Vector2(float(cp[0]) - 40.0, float(cp[1]) + 22.0)
 			add_child(lantern)
@@ -178,7 +237,7 @@ func _ready() -> void:
 	control = TouchControl.new()
 	add_child(control)
 	hero = HeroBody.new()
-	hero.position = Vector2(120, 880)
+	hero.position = Vector2(CHECKPOINTS[0][0], CHECKPOINTS[0][1])
 	hero.control = control
 	hero.z_index = 5
 	add_child(hero)
@@ -284,6 +343,16 @@ func add_dew(n := 1) -> void:
 		_combo_label.add_theme_color_override("font_color", Color("ffd34d") if golden_t > 0.0 else Color("fff6dc"))
 
 
+## Drops burst out of something (a pouch) and fly to the hero.
+func burst_dew(at: Vector2, n: int, to: Node2D) -> void:
+	for i in n:
+		var d := Dew.new()
+		d.level = self
+		d.position = at + Vector2.from_angle(-PI * 0.5 + (i - n * 0.5) * 0.4) * 40.0
+		add_child(d)
+		d.attract(to)
+
+
 func golden() -> void:
 	golden_t = 8.0
 	_banner(Strings.t("v4_golden"))
@@ -364,11 +433,17 @@ func _smooth(points: Array) -> PackedVector2Array:
 	return out
 
 
-func _ground(run: Array) -> void:
+func _ground(run: Array, depth := 0.0) -> void:
 	var top := _smooth(run)
 	var poly := top.duplicate()
-	poly.append(Vector2(top[top.size() - 1].x, BOTTOM + 400.0))
-	poly.append(Vector2(top[0].x, BOTTOM + 400.0))
+	var bottom := BOTTOM + 400.0
+	if depth > 0.0:
+		# a ledge: its underside follows the top `depth` lower (the lower route runs beneath it)
+		for i in range(top.size() - 1, -1, -1):
+			poly.append(top[i] + Vector2(0, depth))
+	else:
+		poly.append(Vector2(top[top.size() - 1].x, bottom))
+		poly.append(Vector2(top[0].x, bottom))
 	var body := StaticBody2D.new()
 	var col := CollisionPolygon2D.new()
 	col.polygon = poly
@@ -378,6 +453,7 @@ func _ground(run: Array) -> void:
 	look.top = top
 	look.era = ground_era(top[0].x)
 	look.depth = BOTTOM + 400.0
+	look.ledge = depth
 	add_child(look)
 
 
@@ -682,6 +758,13 @@ class Dew extends Area2D:
 	func _draw() -> void:
 		var bob := sin(_t * 3.0 + phase) * 4.0
 		var c := Vector2(0, bob)
+		var drop := Props.tex("props/items/p00")
+		if drop:
+			var gl: bool = level != null and level.get("golden_t") > 0.0
+			var sz := (44.0 if not big else 88.0) * (1.0 + sin(_t * 4.0 + phase) * 0.05)
+			draw_circle(c + Vector2(0, -2), sz * 0.55, Color(1, 0.8, 0.35, 0.28) if gl else Color(0.6, 0.9, 1.0, 0.2))
+			Props.draw_at(self, drop, c + Vector2(0, sz * 0.5), sz, false, Color(1.3, 0.95, 0.6) if gl else Color.WHITE)
+			return
 		var ft := Kit.item((6 + int(_t * 8.0) % 4) if big else int(_t * 10.0 + phase * 3.0) % 3)
 		if ft:
 			var gold: bool = level != null and level.get("golden_t") > 0.0
@@ -793,6 +876,19 @@ class Cage extends Area2D:
 
 	func _draw() -> void:
 		var c := Vector2(0, -60)
+		var cage := Props.tex("props/setpieces/p43" if not opened else "props/setpieces/p45")
+		if cage:
+			if not icon:
+				Props.contact(self, Vector2(0, 4), 120.0)
+			if not opened:
+				draw_circle(Vector2(0, -90), 70.0 + sin(_t * 3.0) * 5.0, Color(0.45, 0.32, 0.55, 0.25))
+			Props.draw_at(self, cage, Vector2(0, 10), 190.0 if not icon else 190.0)
+			if opened:
+				var fly := minf(_t, 3.0) * 90.0
+				var sp := Vector2(sin(_t * 3.0) * 8.0, -120.0 - fly)
+				draw_circle(sp, 22.0, Color(1, 0.92, 0.6, 0.5 * clampf(3.0 - _t, 0.0, 1.0)))
+				draw_circle(sp, 10.0, Color(1, 1, 0.9, clampf(3.0 - _t, 0.0, 1.0)))
+			return
 		var ct := Kit.item(16 if not opened else 18)
 		if ct:
 			Kit.draw_at(self, ct, Vector2(0, 10), 150.0 if not icon else 150.0, sin(_t * 1.5) * 0.04)
@@ -820,6 +916,7 @@ class Cage extends Area2D:
 
 class ExitGate extends Area2D:
 	var level: Node
+	var locked := false
 	var _t := 0.0
 
 	func _ready() -> void:
@@ -833,13 +930,23 @@ class ExitGate extends Area2D:
 		add_child(s)
 		body_entered.connect(func(b):
 			if b is HeroBody:
-				level.finish())
+				if locked:
+					level.call("_banner", Strings.t("v4_need_key"))
+				else:
+					level.finish())
 
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
 
 	func _draw() -> void:
+		var door := Props.tex("props/items/p27" if locked else "props/items/p28")
+		if door:
+			Props.contact(self, Vector2(0, 4), 260.0)
+			if not locked:
+				draw_circle(Vector2(0, -130), 90.0 + sin(_t * 3.0) * 8.0, Color(1, 0.9, 0.5, 0.25))
+			Props.draw_at(self, door, Vector2(0, 12), 300.0)
+			return
 		var arch := Kit.env(17)
 		if arch:
 			draw_circle(Vector2(0, -110), 70.0 + sin(_t * 3.0) * 6.0, Color(1, 0.9, 0.5, 0.3))
@@ -1053,3 +1160,39 @@ class ResultPanel extends Control:
 		draw_string(font, c + Vector2(110, 30), "%d/%d" % [cages, cages_total], HORIZONTAL_ALIGNMENT_LEFT, 200, 46, Color.WHITE)
 		if egg:
 			Kit.draw_at(self, Kit.tex("tikkit_parts", 9), c + Vector2(240, 50), 70.0)
+
+
+## The time key (CLAUDE.md rule 3): in one of three places each play (seed); it opens the gate.
+class TimeKey extends Area2D:
+	var level: Node
+	var _t := 0.0
+	var _taken := false
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var c := CircleShape2D.new()
+		c.radius = 60.0
+		sh.shape = c
+		sh.position = Vector2(0, -60)
+		add_child(sh)
+		body_entered.connect(func(b):
+			if b is HeroBody and not _taken:
+				_taken = true
+				level.has_key = true
+				level.gate_node.set("locked", false)
+				level.call("_banner", Strings.t("v4_key"))
+				var tw := create_tween()
+				tw.tween_property(self, "position:y", position.y - 140.0, 0.5).set_ease(Tween.EASE_OUT)
+				tw.parallel().tween_property(self, "modulate:a", 0.0, 0.5)
+				tw.tween_callback(queue_free))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := Vector2(0, -70 + sin(_t * 2.5) * 8.0)
+		draw_circle(c, 54.0 + sin(_t * 4.0) * 5.0, Color(1, 0.85, 0.4, 0.28))
+		Props.draw_at(self, Props.tex("props/items/p09"), c + Vector2(0, 55), 110.0, false, Color.WHITE, sin(_t * 1.7) * 0.12)

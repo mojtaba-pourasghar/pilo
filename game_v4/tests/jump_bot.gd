@@ -28,7 +28,7 @@ var done_case := false
 
 
 func _init() -> void:
-	level = load("res://scenes/main.tscn").instantiate()
+	level = _sample_level().instantiate()
 	root.add_child(level)
 	await process_frame
 	hero = level.hero
@@ -106,3 +106,10 @@ func _next() -> void:
 		quit(0)
 		return
 	_start_case()
+
+
+## This robot measures the sample level (its coordinates): it keeps it whatever the default level is (TASK_08).
+func _sample_level() -> PackedScene:
+	if OS.get_environment("LEVEL") == "":
+		OS.set_environment("LEVEL", "sample")
+	return load("res://scenes/main.tscn")
