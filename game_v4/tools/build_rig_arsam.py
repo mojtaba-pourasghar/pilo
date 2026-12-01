@@ -10,6 +10,7 @@ Each part may carry a `scale`
 the scale applies to the picture only, `at` coordinates stay in the parent's own pixels). Face parts, brows
 and hands have VARIANTS (swappable pictures) chosen by the animation. Far-side limbs are tinted."""
 import os, sys
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_rig as B  # noqa: E402
@@ -130,6 +131,71 @@ def knot_fill(im):
     return Image.fromarray(a)
 
 
+HEADFULL = "characters/arsam_side_headfull_v8"
+EYE_BOX = (246, 203, 306, 262)       # the painted eye on the calm head (head picture px)
+
+
+def headfull_clean(im):
+    """headfull_v8: the white-background removal left white flecks on the hair rim: drop them and soften the edge."""
+    import numpy as np, cv2
+    a = np.asarray(im).copy()
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    white = (r > 190) & (g > 180) & (b > 165) & (r - b < 60)      # cream/white, not skin (skin has r - b > 60)
+    outside = a[..., 3] < 30
+    near = cv2.dilate(outside.astype(np.uint8), np.ones((23, 23), np.uint8)) > 0     # only flecks on the rim: the eye whites stay
+    white = white | ((r > 165) & (g > 150) & (b > 135) & (r - b < 55))
+    a[..., 3] = np.where(white & near, 0, a[..., 3])
+    al = a[..., 3].copy()
+    al = cv2.erode(al, np.ones((3, 3), np.uint8))
+    a[..., 3] = cv2.GaussianBlur(al, (0, 0), 0.8)
+    return Image.fromarray(a)
+
+
+def _calm_head():
+    return np.asarray(Image.open(os.path.join(B.pieces(HEADFULL, 4, 300), "00.png")).convert("RGBA")).copy()
+
+
+def _eye_mask(a):
+    """The painted eye (sclera, iris, lashes), not the brow above: dark or white-ish pixels inside EYE_BOX."""
+    import numpy as np, cv2
+    x0, y0, x1, y1 = EYE_BOX
+    sub = a[y0:y1, x0:x1].astype(float)
+    lum = sub[..., :3].mean(2)
+    sat = sub[..., :3].max(2) - sub[..., :3].min(2)
+    m = ((lum < 125) | ((sat < 70) & (lum > 165))) & (sub[..., 3] > 200)
+    full = np.zeros(a.shape[:2], np.uint8)
+    full[y0:y1, x0:x1] = m.astype(np.uint8) * 255
+    return cv2.dilate(full, np.ones((7, 7), np.uint8))
+
+
+def lid_patch(kind):
+    """Eyelid pictures made from the head itself: the painted eye is inpainted with the skin around it, then a lash
+    line is drawn (closed, half, or a happy wink arc). Same skin, same light: no ring, no style mismatch."""
+    def fn():
+        import cv2
+        a = _calm_head()
+        eye = _eye_mask(a)
+        if kind == "half":
+            eye = eye.copy(); eye[:228, :] = 0           # only the lower part is covered: the upper lid comes down
+        rgb = cv2.inpaint(np.ascontiguousarray(a[..., :3]), eye, 11, cv2.INPAINT_TELEA)
+        al = cv2.GaussianBlur(eye.astype(np.float32), (0, 0), 2.2)
+        al = np.clip(al * 1.4 / 255.0, 0, 1)
+        out = np.dstack([rgb, (al * 255).astype(np.uint8)])
+        lash = (46, 28, 20)
+        pts = {"closed": [(258, 226), (270, 233), (284, 235), (296, 229)],
+               "half": [(258, 228), (270, 231), (284, 231), (296, 226)],
+               "wink": [(258, 236), (270, 224), (284, 221), (296, 229)]}[kind]
+        img = np.ascontiguousarray(out)
+        cv2.polylines(img, [np.array(pts, np.int32).reshape(-1, 1, 2)], False, lash + (255,), 3, cv2.LINE_AA)
+        x0, y0, x1, y1 = 238, 190, 312, 268
+        return Image.fromarray(img[y0:y1, x0:x1])
+    return fn
+
+
+def blank_patch():
+    return Image.new("RGBA", (6, 6), (0, 0, 0, 0))
+
+
 def eye7(im):
     """v7 eye patch: paint out its own brow (the brows are separate swappable pieces), then clean the edge."""
     import numpy as np, cv2
@@ -154,7 +220,7 @@ def face7(im):
     a = np.asarray(im).copy().astype(float)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     a[..., 3] = np.where((r > 215) & (g > 195) & (b > 165), 0, a[..., 3])
-    head = np.asarray(Image.open(os.path.join(B.pieces(HEAD7, 4, 300), "00.png")).convert("RGBA")).astype(float)
+    head = _calm_head().astype(float)
     def skin(px):
         m = (px[..., 3] > 220) & (px[..., 0] > 170) & (px[..., 0] - px[..., 2] > 50) & (px[..., 1] > 110) & (px[..., 0] < 250)
         return np.median(px[m][:, :3], axis=0) if m.sum() > 50 else None
@@ -230,6 +296,7 @@ def head_no_peg(im):
 
 HEAD7 = "characters/arsam_side_head_v7"
 TORSO7 = "characters/arsam_side_torso_v7"
+HS8 = 0.36                   # headfull_v8 scale
 HS7 = 0.4                    # v7 head scale (the face is younger and a little smaller than the v5 head)
 FACE = 0.577                 # the v7 eye/mouth patches are painted ~1.73x the bald head's own features
 F7 = lambda idx, pivot: (HEAD7, idx, None, pivot)
@@ -241,12 +308,13 @@ TS, LS, HS = 0.55, 0.41, 0.47         # tunic / legs / head sheet scales: one bo
 ARSAM = {
     "sheet_dil": 4, "sheet_min": 500,
     "post": {"scarf_knot": knot_fill, "hips": feather_bottom(150), "hourglass": pendant_side,
+             "head": headfull_clean, "head34": headfull_clean, "curl_1": headfull_clean, "curl_2": headfull_clean, "curl_3": headfull_clean, "curl_4": headfull_clean,
              "boot_n": cut_top(36), "boot_f": cut_top(36),
-             "hair_back": hair7_back, "hair_front": hair_clean, "eye": eye7, "mouth": mouth7},
+             "mouth": mouth7},
     "tints": {"sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {
-        "head": HS7, "hair_back": HS7, "hair_front": HS7, "eye": HS7 * FACE, "mouth": HS7 * FACE, "brow": HS7 * 0.344,
-        "head34": HS7 * 0.97, "hair_back": HS7 * 0.9, "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
+        "head": HS8, "head34": HS8, "eye": HS8, "mouth": HS8 * 0.62, "curl_1": HS8 * 0.5, "curl_2": HS8 * 0.5, "curl_3": HS8 * 0.45, "curl_4": HS8 * 0.38,
+        "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
         "torso": [0.65, 0.64], "hips": [0.5, 0.45],
         "sleeve_n": [0.33, 0.31], "forearm_n": [0.32, 0.28], "sleeve_f": [0.33, 0.31], "forearm_f": [0.32, 0.28],
         "shirt_n": 0.36, "shirt_f": 0.36, "hand_n": 0.25, "hand_f": 0.25,
@@ -277,13 +345,15 @@ ARSAM = {
         "strap": (TORSO7, 6, None, (16, 14), "torso", (165, 70), 33, 0.93),
         "bag": (TORSO7, 5, None, (186, 40), "strap", (232, 326), 47, -0.93),
         "hourglass": (TORSO7, 7, None, (75, 30), "torso", (196, 34), 54, 0.0),
-        "head": (HEAD7, 0, None, (156, 362), "neck", (100, 62), 40, 0.0),
-        "head34": (TORSO7, 8, None, (175, 380), "neck", (100, 62), 48, 0.0),
-        "hair_back": (HEAD7, 1, None, (192, 200), "head", (112, 122), 42, 0.0),
-        "hair_front": (HEAD7, 2, None, (190, 140), "head", (168, 92), 46, 0.0),
+        # the whole head with its hair is ONE picture (hair is rigid with the skull); 3/4 head for the turn
+        "head34": (HEADFULL, 1, None, (182, 392), "neck", (100, 62), 48, 0.0),
+        "curl_1": (HEADFULL, 6, None, (8, 118), "head", (125, 52), 41, 0.0),
+        "curl_2": (HEADFULL, 7, None, (8, 124), "head", (215, 34), 41, 0.0),
+        "curl_3": (HEADFULL, 9, None, (8, 124), "head", (300, 48), 41, 0.0),
+        "curl_4": (HEADFULL, 8, None, (14, 34), "head", (46, 96), 37, -0.35),
         "scarf_knot": (SCARF6, 0, (0, 0, 269, 205), (135, 105), "neck", (98, 100), 45, 0.0),
         # the scarf tail: four chained pieces (diagonal cuts mate), each rest angle continues its parent's direction
-        "scarf_1": (SCARF6, 1, None, (19, 60), "torso", (112, 34), 3, 1.5708 - 0.42),
+        "scarf_1": (SCARF6, 1, None, (19, 60), "scarf_knot", (42, 134), 3, 1.48),
         "scarf_2": (SCARF6, 2, None, (19, 61), "scarf_1", (380, 220), 3, 0.32),
         "scarf_3": (SCARF6, 3, None, (15, 122), "scarf_2", (282, 87), 3, 0.08),
         "scarf_4": (SCARF6, 4, None, (19, 113), "scarf_3", (287, 128), 3, -0.04),
@@ -293,15 +363,19 @@ ARSAM = {
         "wing_r": (SCARF6, 7, None, (45, 30), "wing_c", (235, 40), 1, 0.0),
     },
     "variants": {
-        # the eyes all pivot on the iris (the closed one on where its iris would be), the mouths on the nose tip
-        "eye": {"variants": {"open": F7(3, (125, 133)), "half": F7(4, (118, 136)), "closed": F7(5, (121, 125)),
-                             "wide": F7(6, (123, 144)), "wink": F7(7, (113, 133))},
-                "parent": "head", "at": (258, 182), "z": 41},
-        "brow": {"variants": {"up": F7(13, (104, 36)), "down": F7(14, (94, 36))},
-                 "parent": "head", "at": (253, 136), "z": 43},
-        "mouth": {"variants": {"smile": F7(8, (180, 58)), "grin": F7(9, (170, 90)), "oh": F7(10, (171, 52)),
+        # the painted face of the head is the base ("open" eye, "smile" mouth = nothing drawn on top). Over it: eyelids
+        # made from the head's own skin (closed / half / wink) and the v7 mouths (aligned on the nose tip).
+        "eye": {"variants": {"open": (blank_patch, 0, None, (3, 3)), "wide": (blank_patch, 0, None, (3, 3)),
+                             "half": (lid_patch("half"), 0, None, "center"), "closed": (lid_patch("closed"), 0, None, "center"),
+                             "wink": (lid_patch("wink"), 0, None, "center")},
+                "parent": "head", "at": (275, 229), "z": 44},
+        "mouth": {"variants": {"smile": (blank_patch, 0, None, (3, 3)), "grin": F7(9, (170, 90)), "oh": F7(10, (171, 52)),
                                "shout": F7(11, (178, 47)), "firm": F7(12, (179, 46))},
-                  "parent": "head", "at": (315, 229), "z": 41},
+                  "parent": "head", "at": (334, 268), "z": 44},
+        "head": {"variants": {"calm": (HEADFULL, 0, None, (182, 379)), "up": (HEADFULL, 2, None, (216, 386)),
+                              "down": (HEADFULL, 3, None, (105, 336)), "down2": (HEADFULL, 4, None, (112, 331)),
+                              "down3": (HEADFULL, 5, None, (101, 335))},
+                 "parent": "neck", "at": (100, 62), "z": 40},
         "hand_n": {"variants": {"relaxed": H(HANDS, 1), "fist": H(HANDS, 2), "fist_tight": H(HANDS, 3), "point": H(HANDS, 4),
                                 "palm": H(HANDS, 0), "vine": H(HANDS, 5), "bow": H(HANDS, 6), "string": H(HANDS, 7),
                                 "spread": H(HANDS, 8), "ledge": H(HANDS, 9)},

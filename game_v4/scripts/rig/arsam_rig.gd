@@ -1,7 +1,10 @@
 class_name ArsamRig
 extends PartRig
-## Arsam, SIDE VIEW (TASK_04): a profile cut-out rig. Head, face (5 eyes, 5 mouths, 2 brows) from head_v7;
-## tunic, shorts, sleeves, bag + strap, hourglass, and the 3/4 head and tunic of the turn from torso_v7;
+## Arsam, SIDE VIEW (TASK_05): a profile cut-out rig. The head is ONE picture with its hair (headfull_v8: calm,
+## looking up, looking down; 3/4 head for the turn); only four small curls move (<= 6 deg, delayed). The painted face
+## is the base; eyelids (closed/half/wink) and the v7 mouths are put on top of it. The scarf knot is pinned to the neck,
+## the chain is pinned to the knot (first piece +-25 deg, the rest +-35 deg, springs). Tunic, shorts, sleeves, bag + strap,
+## hourglass and the 3/4 tunic of the turn from torso_v7;
 ## arms, legs, boots, neck and scarf (long chain + three-piece glide wing) from the v6 sheets; hands from v5.
 ## He always faces right (the direction of motion); turning is a short soft turn of the whole body,
 ## never a swap to a front picture.
@@ -9,7 +12,7 @@ extends PartRig
 ## States: idle (breath, weight shift, glances, blinks), rest (after 5 s still: looks around, taps a foot), walk/run (8-key cycle: contact, down, passing,
 ## up for each leg, slack swinging arms with springs), anticipation, jump, fall, land, glide, vine, slide.
 ## Poses come from art_in/ch01/characters/arsam_keyposes_v2.png. The face is alive: random blinks every
-## 2-5 s, eyes / brows / mouth follow the state; hands change shape with the action (never one fixed fist).
+## 2-5 s, eyes / mouth follow the state; hands change shape with the action (never one fixed fist).
 ## The owner feeds motion (vel, on_floor, facing, gliding, vine, sliding) and calls begin_jump() / landed().
 
 signal anticipation_done
@@ -20,6 +23,11 @@ const MAX_TURN := 14.0             ## rad/s: no joint ever turns faster
 const SOLE_Y := 280.0              ## boot picture px (after the stub cut): the sole
 const BODY_SCALE := 0.234          ## ~190 px tall on a 720p screen (the rest pose is ~811 rig units)
 const TURN_TIME := 0.2             ## s: profile -> 3/4 -> opposite profile
+const CURL_MAX := 0.105             ## rad (6 deg): the most a hair curl may turn
+const SCARF_LIM_FIRST := 0.436     ## rad (25 deg): the first scarf piece, from the knot
+const SCARF_LIM := 0.61            ## rad (35 deg): the other pieces
+const SCARF_RATE := 1.1            ## rad/s: the fastest a scarf piece turns
+const SCARF_HANG := [-0.33, -0.25, -0.1, 0.0]    ## the scarf hanging straight down (the middle of a turn)
 const REST_AFTER := 5.0            ## s of standing still before the "rest" idle
 
 var vel := Vector2.ZERO
@@ -61,6 +69,7 @@ var _land_face := 0.0
 var _still_t := 0.0                ## s standing still (idle) -> rest
 var _torso_lag := 0.0              ## the head follows the torso a little late
 var _tap := 0.0
+var _scarf_a := {}                 ## the scarf pieces' angles (rate limited)
 
 # one run cycle, 8 keys per leg: contact, down, passing, up, toe-off, swing, swing-pass, reach
 const K_THIGH := [-0.8, -0.48, 0.0, 0.46, 0.82, 0.22, -0.46, -0.84]
@@ -84,7 +93,7 @@ func _init_springs() -> void:
 	if sprites.has("torso34"):
 		(sprites["torso34"] as Sprite2D).visible = false
 		(sprites["head34"] as Sprite2D).visible = false
-	for n in ["strap", "wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "hair_front", "hair_back", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
+	for n in ["strap", "wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "curl_1", "curl_2", "curl_3", "curl_4", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
 		_spr[n] = [0.0, 0.0]
 
 
@@ -319,32 +328,46 @@ func _secondary(delta: float, sp: float) -> void:
 	var vy := vel.y
 	var fall := clampf(vy / 900.0, 0.0, 1.0)
 	var rise := clampf(-vy / 900.0, 0.0, 1.0)
-	# scarf trails back with speed (positive = back), lifts when falling, streams up in a glide, hangs on a vine
-	# (the four pieces already continue each other's direction at rest: angle 0 = the scarf hangs down)
-	var wind := 0.5 + 0.06 * sin(t * 1.3) + 0.8 * sp + 1.5 * fall - 0.35 * rise     # at rest it drifts behind the back
-	wind = lerpf(wind, 1.2, w_vine)
-	wind = lerpf(wind, 1.75, w_slide)
-	wind = lerpf(wind, 0.25, w_crouch * (1.0 - w_air))      # landing: the scarf gathers and drops
-	wind += clampf(ax * 0.0006, -0.5, 0.8)
+	# The scarf chain is pinned to the knot (a fixed point of the neck). Its first piece may turn +-25 deg from the knot,
+	# the others +-35 deg each, driven by springs: it streams back with speed, lifts when falling, hangs on a vine; it
+	# can never come away from the neck. a = 0 is the rest direction (down and a little back).
+	var wind := 0.1 + 0.05 * sin(t * 1.3) + 1.6 * sp + 2.4 * fall - 0.5 * rise
+	wind = lerpf(wind, 1.5, w_vine)
+	wind = lerpf(wind, 2.0, w_slide)
+	wind = lerpf(wind, 0.0, w_crouch * (1.0 - w_air))      # landing: the scarf gathers and drops
+	wind += clampf(ax * 0.0006, -0.4, 0.6)
+	var turn_k := sin(clampf(_turn_t, 0.0, 1.0) * PI) if _turn_t < 1.0 else 0.0
+	var hang_w := smoothstep(0.55, 0.95, turn_k)            # in the middle of a turn the scarf hangs straight down
 	for i in 4:
 		var n := "scarf_%d" % (i + 1)
 		# a travelling wave: each piece later than the one before, bigger at the tail; the chain lags (springs)
-		var flutter := (0.08 + 0.26 * sp + 0.18 * fall) * sin(t * (5.0 + 4.0 * sp) - i * 1.25) * (0.7 + 0.25 * i)
-		var target := wind * (0.55 if i == 0 else 0.16) + flutter
+		var flutter := (0.04 + 0.11 * sp + 0.08 * fall) * sin(t * (4.0 + 3.0 * sp) - i * 1.25) * (0.7 + 0.25 * i)
+		var target := wind * 0.3 + flutter + (-0.1 if i == 0 else 0.0)
 		_spring(n, target, 48.0 - 7.0 * i, 5.0 - 0.5 * i, delta)
-		set_angle(n, _spr[n][0])
+		var lim := SCARF_LIM_FIRST if i == 0 else SCARF_LIM
+		var want := clampf(_spr[n][0], -lim, lim)
+		var cur: float = _scarf_a.get(n, want)
+		cur += clampf(want - cur, -SCARF_RATE * delta, SCARF_RATE * delta)     # soft: no piece whips
+		_scarf_a[n] = cur
+		var a := lerpf(cur, SCARF_HANG[i], hang_w)
+		set_angle(n, a)
 		(sprites[n] as Sprite2D).modulate.a = 1.0 - smoothstep(0.25, 0.7, w_glide)
 	_wing(delta)
 	var bounce := (0.05 + 0.08 * sp) * sin(phase * TAU * 2.0) * w_run
-	_spring("hair_front", clampf(ax * 0.0004 - vy * 0.00012, -0.4, 0.4) + bounce, 90.0, 6.0, delta)
-	_spring("hair_back", clampf(ax * 0.0003 - vy * 0.0001, -0.35, 0.35) - bounce * 0.7, 70.0, 5.0, delta)
+	# four small curls on the hair line: the only moving hair (<= 6 deg, 2-3 frames late, a little different each)
+	for i in 4:
+		var cn := "curl_%d" % (i + 1)
+		var drive := clampf(ax * 0.00012 - vy * 0.00004, -CURL_MAX, CURL_MAX) * (1.0 + 0.2 * i) + bounce * 0.5 * (1.0 if i % 2 == 0 else -1.0)
+		_spring(cn, clampf(drive, -CURL_MAX, CURL_MAX), 220.0 - 25.0 * i, 16.0, delta)
 	# the strap swings a little from the shoulder, the bag swings on the strap (later and more)
 	_spring("strap", clampf(ax * 0.00015 - vy * 0.00005, -0.12, 0.12) + bounce * 0.3, 70.0, 6.0, delta)
 	set_angle("strap", _spr["strap"][0])
 	_spring("bag", clampf(0.04 + ax * 0.0005 - vy * 0.00015, -0.8, 0.8) + bounce * 1.6, 45.0, 3.4, delta)
 	_spring("hourglass", clampf(0.03 + ax * 0.0006 - vy * 0.0002, -0.9, 0.9) + bounce * 1.2, 60.0, 3.2, delta)
-	for n in ["hair_front", "hair_back", "bag", "hourglass"]:
+	for n in ["bag", "hourglass"]:
 		set_angle(n, _spr[n][0])
+	for i in 4:
+		set_angle("curl_%d" % (i + 1), clampf(_spr["curl_%d" % (i + 1)][0], -CURL_MAX, CURL_MAX))
 	# slack arms: the elbow and the wrist follow the swing with a lag and a little overshoot (no stiff arms)
 	for side in ["n", "f"]:
 		var fa: String = "forearm_" + side
@@ -406,7 +429,6 @@ func _face(delta: float) -> void:
 		else:
 			_blink_phase = -1.0
 	var mouth := "smile"
-	var brow := "up"
 	match state:
 		"jump":
 			mouth = "grin"
@@ -415,11 +437,9 @@ func _face(delta: float) -> void:
 			mouth = "oh"
 		"land":
 			eye = "closed" if _land_face > 0.0 else eye
-			brow = "down"
 		"anticipate":
 			eye = "half"
 			mouth = "firm"
-			brow = "down"
 		"glide":
 			mouth = "grin"
 		"vine":
@@ -430,13 +450,21 @@ func _face(delta: float) -> void:
 		"run":
 			mouth = "grin" if absf(vel.x) > 380.0 else "smile"
 		"turn":
-			brow = "down"
+			mouth = "smile"
 	set_variant("eye", eye)
-	set_variant("brow", brow)
 	set_variant("mouth", mouth)
-
-	# a glance: the eye shifts a little with the head's look direction
-	(bones["eye"] as Node2D).position.x = (base_pos["eye"] as Vector2).x + _look * 25.0
+	# the head picture: calm profile, looking up while rising, looking down while falling / landing. The eyelids,
+	# mouths and curls are drawn for the calm head, so they are shown only with it.
+	var hv := "calm"
+	match state:
+		"jump":
+			hv = "up" if vel.y < -120.0 else "calm"
+		"fall", "land":
+			hv = "down"
+	set_variant("head", hv)
+	var calm := hv == "calm"
+	for n in ["eye", "mouth", "curl_1", "curl_2", "curl_3", "curl_4"]:
+		(bones[n] as Node2D).visible = calm
 
 
 ## Hands change with the action: loose fist while running, open falling, a grip on the vine.

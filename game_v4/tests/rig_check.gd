@@ -1,5 +1,5 @@
 extends Node
-## Headless checks of the part rigs (TASK_04, side-view Arsam: v7 head and tunic, v6 body):
+## Headless checks of the part rigs (TASK_05, side-view Arsam: one-piece v8 head, pinned scarf, v7 tunic, v6 body):
 ##   godot --headless --path game_v4 res://tests/rig_check.tscn
 ## - every manifest builds and every part has its picture; parents exist; z are set
 ## - Arsam: idle -> run -> jump (anticipation fires) -> glide -> land -> idle, with no popping
@@ -56,7 +56,7 @@ func _arsam() -> void:
 	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 36 and rig.sprites.has("head34") and rig.sprites.has("strap"), "Arsam builds into 36 joints (v7 head, brows, strap, 3/4 turn pictures)")
+	ok(rig.bones.size() == 37 and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 37 joints (one-piece head, 4 curls, strap, 3/4 turn pictures)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""
@@ -71,6 +71,17 @@ func _arsam() -> void:
 	var feet_idle := INF
 	var wing_alpha := 0.0
 	var scarf_in_glide := 1.0
+	var curl_ref := {}
+	var curl_dev := 0.0
+	var pin_dev := 0.0
+	var worst_hair_jump := 0.0
+	var worst_scarf_jump := 0.0
+	var worst_hair_at := ""
+	var worst_scarf_at := ""
+	var prev_pt := {}
+	var scarf1_max := 0.0
+	var scarf_rest_max := 0.0
+	var curl_max := 0.0
 	var blinks := 0
 	var was_closed := false
 	var front := []
@@ -120,6 +131,40 @@ func _arsam() -> void:
 		if rig.state == "glide":
 			wing_alpha = maxf(wing_alpha, (rig.sprites["wing_l"] as Sprite2D).modulate.a)
 			scarf_in_glide = minf(scarf_in_glide, (rig.sprites["scarf_4"] as Sprite2D).modulate.a)
+		# TASK_05: the hair is rigid with the head; the scarf is pinned to the knot
+		var sc_abs: float = absf(rig.scale.x)
+		var tip := {}
+		for i in 4:
+			var cn := "curl_%d" % (i + 1)
+			var cb: Node2D = rig.bones[cn]
+			var in_head: Vector2 = (rig.bones["head"] as Node2D).to_local(cb.global_position)
+			if not curl_ref.has(cn):
+				curl_ref[cn] = in_head
+			curl_dev = maxf(curl_dev, (in_head - (curl_ref[cn] as Vector2)).length() * sc_abs)
+			curl_max = maxf(curl_max, absf(rig.angle_of(cn)))
+			tip[cn] = (rig.bones["head"] as Node2D).to_local((cb.to_global((rig.scales[cn] as Vector2) * Vector2(100.0, 40.0) - (rig.pivots[cn] as Vector2))))
+		var knot: Node2D = rig.bones["scarf_knot"]
+		var s1: Node2D = rig.bones["scarf_1"]
+		var expect: Vector2 = (rig.base_pos["scarf_1"] as Vector2)
+		pin_dev = maxf(pin_dev, (s1.position - expect).length() * sc_abs)
+		if rig.state != "turn":
+			scarf1_max = maxf(scarf1_max, absf(rig.angle_of("scarf_1")))
+			for i in range(2, 5):
+				scarf_rest_max = maxf(scarf_rest_max, absf(rig.angle_of("scarf_%d" % i)))
+		for i in [2, 3, 4]:
+			tip["s%d" % i] = (rig.bones["neck"] as Node2D).to_local((rig.bones["scarf_%d" % i] as Node2D).global_position)
+		for k in tip:
+			if prev_pt.has(k) and rig.state != "turn" and t > 0.1:
+				var jump_px: float = ((tip[k] as Vector2) - (prev_pt[k] as Vector2)).length() * sc_abs
+				if String(k).begins_with("curl"):
+					if jump_px > worst_hair_jump:
+						worst_hair_jump = jump_px
+						worst_hair_at = "%s t=%.2f %s" % [k, t, rig.state]
+				else:
+					if jump_px > worst_scarf_jump:
+						worst_scarf_jump = jump_px
+						worst_scarf_at = "%s t=%.2f %s" % [k, t, rig.state]
+			prev_pt[k] = tip[k]
 		var closed: bool = rig.current.get("eye") == "closed"
 		if closed and not was_closed and rig.state != "land":
 			blinks += 1
@@ -137,10 +182,18 @@ func _arsam() -> void:
 	ok(feet_idle < 3.0, "feet stand on the ground in idle (%.2f px off)" % feet_idle)
 	ok(landed_sq > 0.08, "landing squashes the body (%.2f)" % landed_sq)
 	ok(wing_alpha > 0.9 and scarf_in_glide < 0.2, "the scarf opens as a wing in a glide (wing %.2f, tail %.2f)" % [wing_alpha, scarf_in_glide])
+	ok(curl_dev <= 2.0, "the hair curls keep their place on the head in every frame (%.2f px)" % curl_dev)
+	ok(curl_max <= ArsamRig.CURL_MAX + 0.001, "a hair curl turns at most %.1f deg" % rad_to_deg(curl_max))
+	ok(pin_dev <= 2.0 and rig.bones["scarf_1"].get_parent().name == "scarf_knot" and rig.bones["scarf_knot"].get_parent().name == "neck",
+		"the scarf is pinned: chain -> knot -> neck, the join never moves (%.2f px)" % pin_dev)
+	ok(scarf1_max <= ArsamRig.SCARF_LIM_FIRST + 0.001 and scarf_rest_max <= ArsamRig.SCARF_LIM + 0.001,
+		"scarf pieces stay in range: first %.0f deg (max 25), others %.0f deg (max 35)" % [rad_to_deg(scarf1_max), rad_to_deg(scarf_rest_max)])
+	ok(worst_hair_jump <= 3.0 and worst_scarf_jump <= 3.0, "no hair or scarf jump between frames: curls %.2f px (%s), scarf %.2f px (%s) (max 3, turn frames excluded)" % [worst_hair_jump, worst_hair_at, worst_scarf_jump, worst_scarf_at])
 	ok(blinks >= 2, "Arsam blinks on his own (%d blinks in 12 s)" % blinks)
 	ok(front.is_empty(), "no front-facing parts or variants %s" % [front])
-	ok(rig.variants["eye"].size() == 5 and rig.variants["mouth"].size() == 5 and rig.variants["brow"].size() == 2 and rig.variants["hand_n"].size() >= 6,
-		"5 eyes, 5 mouths, 2 brows and the hands are swappable pictures")
+	ok(rig.variants["eye"].size() == 5 and rig.variants["mouth"].size() == 5 and rig.variants["head"].size() >= 3 and rig.variants["hand_n"].size() >= 6,
+		"5 eyes, 5 mouths, the head pictures and the hands are swappable")
+	ok(not rig.bones.has("hair_back") and not rig.bones.has("hair_front"), "no loose hair pieces: the hair is part of the head picture")
 	_poses(rig)
 	rig.queue_free()
 

@@ -96,7 +96,11 @@ def build_variant_part(name, e, out_dir, manifest, spec):
     """A part with swappable pictures (eyes, mouths, brows, hands): e = {variants: {vname: (sheet, idx, crop, pivot)}, parent, at, z, rest, scale}."""
     variants = {}
     for vname, (sheet, idx, crop, pivot) in e["variants"].items():
-        im = Image.open(os.path.join(pieces(sheet, spec.get("sheet_dil", 10), spec.get("sheet_min", 900)), "%02d.png" % idx)).convert("RGBA")
+        if callable(sheet):          # a picture made by code from other pieces (eyelids, blanks)
+            im = sheet().convert("RGBA")
+            sheet, idx = "generated", 0
+        else:
+            im = Image.open(os.path.join(pieces(sheet, spec.get("sheet_dil", 10), spec.get("sheet_min", 900)), "%02d.png" % idx)).convert("RGBA")
         if crop:
             im = im.crop(crop)
         im = spec.get("post", {}).get(name, lambda x: x)(im)
