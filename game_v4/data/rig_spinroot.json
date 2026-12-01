@@ -1,0 +1,69 @@
+{
+ "who": "spinroot",
+ "facing": "right",
+ "units": "assembled-picture px; ground y = 0",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/spinroot/body.png",
+   "size": [
+    362,
+    335
+   ],
+   "pivot": [
+    181,
+    167
+   ],
+   "parent": null,
+   "at": [
+    0.0,
+    -157.95
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "released": {
+   "file": "res://art/rig/spinroot/released.png",
+   "size": [
+    319,
+    326
+   ],
+   "pivot": [
+    159,
+    316
+   ],
+   "parent": null,
+   "at": [
+    0,
+    0
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "extra": true
+  },
+  "curl": {
+   "file": "res://art/rig/spinroot/curl.png",
+   "size": [
+    347,
+    316
+   ],
+   "pivot": [
+    173,
+    306
+   ],
+   "parent": null,
+   "at": [
+    0,
+    0
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "extra": true
+  }
+ },
+ "size": [
+  362,
+  335
+ ],
+ "ground": 324.95
+}
