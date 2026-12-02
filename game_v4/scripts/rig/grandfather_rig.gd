@@ -22,7 +22,7 @@ const HAIR_MAX := 0.105              ## rad (6 deg): ponytail and strands
 const BOOT_W := 218.0
 const BOOT_H := 357.0
 const SOLE_X := 0.5
-const CAPE_ORDER := ["hang", "c2", "c3", "c4", "wind1", "wind2", "wind3"]
+const CAPE_ORDER := ["hang", "c2", "c3", "wind1", "wind2", "wind3"]
 
 var vel := Vector2.ZERO
 var on_floor := true
@@ -275,6 +275,26 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	return p
 
 
+## Cross-fade between two neighbouring cape pictures: the lower one stays opaque, the upper one fades in over it
+## (no instant switch). `pos` is a continuous index into CAPE_ORDER.
+func _cape_blend(pos: float) -> void:
+	var lo := clampi(int(floor(pos)), 0, CAPE_ORDER.size() - 1)
+	var hi := mini(lo + 1, CAPE_ORDER.size() - 1)
+	var f := clampf(pos - float(lo), 0.0, 1.0)
+	f = f * f * (3.0 - 2.0 * f)
+	for i in CAPE_ORDER.size():
+		var sp: Sprite2D = variants["cape"][CAPE_ORDER[i]]
+		if i == lo:
+			sp.visible = true
+			sp.modulate.a = 1.0
+		elif i == hi and f > 0.001:
+			sp.visible = true
+			sp.modulate.a = f
+		else:
+			sp.visible = false
+	_cape_pick = lo
+
+
 func _secondary(delta: float, sp: float) -> void:
 	var fall := clampf(vel.y / 900.0, 0.0, 1.0)
 	var rise := clampf(-vel.y / 900.0, 0.0, 1.0)
@@ -284,11 +304,8 @@ func _secondary(delta: float, sp: float) -> void:
 	wind = lerpf(wind, 0.15, w_crouch * (1.0 - w_air))
 	wind = lerpf(wind, 0.5, w_slide)
 	wind = clampf(wind, 0.0, 1.0)
-	_cape_i = lerpf(_cape_i, wind, 1.0 - exp(-5.0 * delta))
-	var pick := clampi(int(round(_cape_i * float(CAPE_ORDER.size() - 1))), 0, CAPE_ORDER.size() - 1)
-	if pick != _cape_pick and absf(_cape_i * float(CAPE_ORDER.size() - 1) - float(pick)) < 0.35:
-		_cape_pick = pick                  # a little hysteresis: no flicker between two pictures
-	set_variant("cape", CAPE_ORDER[_cape_pick])
+	_cape_i = lerpf(_cape_i, wind, 1.0 - exp(-7.0 * delta))   # ~0.15 s to follow a change of wind
+	_cape_blend(_cape_i * float(CAPE_ORDER.size() - 1))
 	var target := -0.05 + wind * 0.2 + sin(t * (3.0 + 3.0 * sp)) * (0.03 + 0.05 * sp)
 	_spring("cape", target, 40.0, 5.5, delta)
 	set_angle("cape", clampf(_spr["cape"][0], -CAPE_LIM, CAPE_LIM))

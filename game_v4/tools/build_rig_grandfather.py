@@ -20,7 +20,7 @@ FAR = [0.62, 0.58, 0.55, 1.0]
 K = 0.565                                  # body pieces -> rig units
 HS = 0.41                                 # head picture scale
 HDS = 0.41                                # hand picture scale
-CS = 0.59                                 # cape scale
+CS = 0.80                                 # cape scale
 
 
 def P(sheet, idx, dil=4):
@@ -145,6 +145,18 @@ def hand_variants(parent, at, z, tint=None):
     return {"variants": v, "parent": parent, "at": at, "z": z, "rest": 1.5708, "tint": tint}
 
 
+def largest_piece(im):
+    """keep only the biggest connected piece (the crops carry slivers of the neighbouring capes)"""
+    from scipy import ndimage
+    a = np.array(im.convert('RGBA'))
+    lab, n = ndimage.label(a[:, :, 3] > 20, structure=np.ones((3, 3)))
+    if n > 1:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = 1 + int(np.argmax(sizes))
+        a[lab != keep, 3] = 0
+    return Image.fromarray(a)
+
+
 def cape_pic(src):
     kind, idx, crop = src
     def fn():
@@ -152,11 +164,15 @@ def cape_pic(src):
         if crop:
             im = im.crop(crop)
         # the cape pictures are drawn streaming to the right: for a figure facing right the cape trails LEFT: mirror
-        return edge(im, 2, 1.2).transpose(Image.FLIP_LEFT_RIGHT)
+        im = largest_piece(im)
+        if idx == 1:   # the stiff collar flap that sticks out backwards at the top of the hanging cape
+            a = np.array(im); a[:150, :88, 3] = 0; im = Image.fromarray(a); im = largest_piece(im)
+        im = edge(im, 4 if idx == 4 else 2, 2.5 if idx == 4 else 1.2)
+        return im.transpose(Image.FLIP_LEFT_RIGHT)
     return fn
 
 
-CAPES = {"hang": ("c", 1, (0, 0, 298, 435)), "c2": ("c", 2, None), "c3": ("c", 3, None), "c4": ("c", 4, None),
+CAPES = {"hang": ("c", 2, None), "c2": ("c", 3, None), "c3": ("c", 4, None),
          "wind1": ("c", 5, None), "wind2": ("c", 6, None), "wind3": ("c", 7, None)}
 
 NECK = {i: neck_pivot(i) for i in range(5)}
@@ -199,7 +215,7 @@ SPEC = {
 }
 SPEC["variants"]["head"] = {"variants": {n: (head_pic(i), 0, None, NECK[i]) for n, i in (("calm", 0), ("tq", 1), ("up", 2), ("down", 3), ("gog", 4))},
                             "parent": "torso", "at": (112, 24), "z": 40}
-SPEC["variants"]["cape"] = {"variants": {n: (cape_pic(s), 0, None, (cape_pic(s)().width - 34, 24)) for n, s in CAPES.items()}, "parent": "torso", "at": (88, 58), "z": 2}
+SPEC["variants"]["cape"] = {"variants": {n: (cape_pic(s), 0, None, (cape_pic(s)().width - 34, 24)) for n, s in CAPES.items()}, "parent": "torso", "at": (96, 56), "z": 2}
 SPEC["variants"]["hand_n"] = hand_variants("forearm_n", (54, 176), 53)
 SPEC["variants"]["hand_f"] = hand_variants("forearm_f", (54, 176), 9, FAR)
 for k, v in SPEC["variants"].items():

@@ -391,7 +391,7 @@
    "z": 3,
    "rest_rot": 0.0,
    "source": "characters/grandfather_side_cape_v6#00",
-   "scale": 0.59
+   "scale": 0.8
   },
   "head": {
    "file": "res://art/rig/grandfather/head_calm.png",
@@ -479,35 +479,23 @@
   "cape": {
    "file": "res://art/rig/grandfather/cape_hang.png",
    "size": [
-    298,
-    435
+    321,
+    359
    ],
    "pivot": [
-    264,
+    287,
     24
    ],
    "parent": "torso",
    "at": [
-    88,
-    58
+    96,
+    56
    ],
    "z": 2,
    "rest_rot": 0.0,
    "variants": {
     "hang": {
      "file": "res://art/rig/grandfather/cape_hang.png",
-     "size": [
-      298,
-      435
-     ],
-     "pivot": [
-      264,
-      24
-     ],
-     "source": "generated#00"
-    },
-    "c2": {
-     "file": "res://art/rig/grandfather/cape_c2.png",
      "size": [
       321,
       359
@@ -518,8 +506,8 @@
      ],
      "source": "generated#00"
     },
-    "c3": {
-     "file": "res://art/rig/grandfather/cape_c3.png",
+    "c2": {
+     "file": "res://art/rig/grandfather/cape_c2.png",
      "size": [
       297,
       364
@@ -530,8 +518,8 @@
      ],
      "source": "generated#00"
     },
-    "c4": {
-     "file": "res://art/rig/grandfather/cape_c4.png",
+    "c3": {
+     "file": "res://art/rig/grandfather/cape_c3.png",
      "size": [
       295,
       373
@@ -581,7 +569,7 @@
    },
    "default": "hang",
    "tint": null,
-   "scale": 0.59
+   "scale": 0.8
   },
   "hand_n": {
    "file": "res://art/rig/grandfather/hand_n_relaxed.png",

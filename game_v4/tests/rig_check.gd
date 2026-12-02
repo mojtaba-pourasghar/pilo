@@ -299,7 +299,7 @@ func _grandfather() -> void:
 		rig._process(dt)
 		states[rig.state] = true
 		heads[rig.current["head"]] = true
-		cape_pics[rig.current["cape"]] = true
+		cape_pics[rig._cape_pick] = true
 		for n in rig.bones:
 			var a: float = (rig.bones[n] as Node2D).rotation
 			if prev.has(n):
