@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""CH01_LV02_B «پل حافظه» (TASK_13) -> game_v4/data/levels/ch01_l2_b.json (and _nodeed). The NEW world: Arsam + Tikkit
-cross the unsteady memory bridge. Source: docs/CHAPTER_01_ROUTE_DESIGN.md §2 (CH01_LV02_B). L = 20000 px; the same
-skeleton and coordinates as CH01_LV01_B (the routes, the cave under the ledge, the planks, the vine and the valley are the same
-proven ground), with the level's own content:
-  the bridge (7050-8250, over the cave): with deeds.bridge_wedges the wedges of the old part keep it whole (one plank);
-  without it the bridge is three shaky logs (OB03: they shake 0.6 s, fall, grow back) - harder, never a dead end, and
-  the cave below (the lower way) and the planks above (the upper way) are open either way.
-  the rotten log before the fallen log (12700-12950, shaky) and the sound log that Tikkit lights (glow);
-  EN02 Barkshield on the flat of the valley (14400): arrows are stopped by the shield, free it from behind or when it
-  is tired; the clock piece at the gate (95 %).
-Environments: envA_new (the dead forest, open) -> envB (under the bridge: dark, underground) -> envD (the far bank, open).
+"""CH01_LV02_B «پل حافظه» (TASK_13 / 13b) -> game_v4/data/levels/ch01_l2_b.json (and _nodeed). The NEW world: Arsam +
+Tikkit cross the unsteady memory bridge. Source: docs/CHAPTER_01_ROUTE_DESIGN.md §2 (CH01_LV02_B). It has its OWN map
+(not the skeleton of CH01_LV01_B): L = 18000 px.
+  P0 5 start (900) · P1 20 the root bridge's bank (3600) · cracked root (OB03, 4925) · P2 42 J1 (6000-6900: the
+  ledge, the spring) · THE MEMORY BRIDGE 6900-8340 over the gorge · P3 the chest in the cave under the bridge (9000) ·
+  the far ledge 8340-11300 · the rotten and the sound log 11300-11900 · P4 EN02 Barkshield on the far bank (13700)
+  · P5 92 the clock piece (16500) · gate 95 (17100).
+Ways (4): lower = through the bridge (drop) into the gorge cave: the dew pouch/chest, a cave creature, the ramp up to the
+far bank; main = the ledge, the bridge, the far ledge, the logs, the valley; upper = the spring at J1 throws him onto
+three runs of hanging planks over the bridge (gaps of 240 px: jump and glide), a cage on the third, down onto the far
+ledge; hidden = behind the hanging moss in the cave (9400): Tikkit's light points there (DECISION_QUEUE Q18, no lens).
+The deed bridge_wedges (old part): with it the wedges keep the bridge whole (one rope bridge); without it the bridge is
+six shaky logs (OB03: each shakes 0.6 s, falls, grows back) - harder, never a dead end (cave and planks are open either way).
+Environments: envA_new (the dead forest, open) -> envB (the gorge under the bridge: dark, underground, 5900-11300) ->
+envD (the far bank, open). The time key lies in one of 3 places (seed), on the part all ways share.
   python3 game_v4/tools/levels/ch01_l2_b.py [--no-deed]
 """
 import json
@@ -17,104 +21,100 @@ import math
 import os
 import sys
 
-L = 20000.0
-G = 960.0
-
-
-def X(p):
-    return round(L * p / 100.0)
-
-
-def Y(p):
-    return round(G + (p - 74.0) * 13.0)
-
-
 DEED = "--no-deed" not in sys.argv
+FLOOR = 1430
 
-
-def _runs():
-    return [(r["pts"] if isinstance(r, dict) else r) for r in ground]
+ground = [
+    # S1 the dead forest: a hill (13 deg), a flat, a dip, the climb out
+    [[-400, 960], [900, 960], [1250, 880], [1700, 880], [2000, 960], [2500, 960], [2800, 1030], [3200, 1030], [3500, 950], [4100, 950], [4400, 880], [4800, 880]],
+    # S2 after the cracked root (a shaky log in the gap 4800-5050): the climb down to the ledge of J1
+    [[5050, 880], [5400, 880], [5700, 960], [6000, 960]],
+    # J1 the ledge over the gorge (the cave opens below)
+    {"pts": [[6000, 960], [6500, 960], [6900, 950]], "depth": 200},
+    # the far ledge after the bridge: hills and dips (13-15 deg)
+    {"pts": [[8340, 940], [8800, 940], [9100, 860], [9700, 860], [10000, 950], [10500, 950], [10800, 880], [11300, 880]], "depth": 200},
+    # S5 the far bank (valley): a hill, a dip, a hill, a long climb
+    [[11900, 950], [12300, 950], [12600, 880], [13100, 880], [13400, 960], [13900, 960], [14200, 1030], [14600, 1030], [14900, 950], [15600, 950],
+     [15900, 870], [16400, 870], [16700, 950], [17300, 950], [17600, 880], [18400, 880]],
+    # the gorge cave floor (lower way): waves under the ledges (the roof is 220+ px above it), the ramp up at the far bank
+    [[6000, FLOOR], [6900, FLOOR + 10], [7500, FLOOR + 10], [7800, 1400], [8400, 1400], [8700, 1440], [9300, 1440], [9600, 1380], [10100, 1380],
+     [10400, 1440], [10900, 1440], [11200, 1400], [11600, 1280], [11900, 1130]],
+    # two root stumps halfway down into the gorge (the drop is seen before it is taken)
+    [[6960, 1130], [7040, 1120], [7120, 1135]],
+]
 
 
 def GY(x, near):
-    """The ground height at x (linear between the run points; the game smooths them a little): of the runs that cover x
-    the one whose height is closest to `near` (so the cave floor and the ledge above it are told apart)."""
     best = None
-    for pts in _runs():
-        for (a, b) in zip(pts, pts[1:]):
+    for r in ground:
+        pts = r["pts"] if isinstance(r, dict) else r
+        for a, b in zip(pts, pts[1:]):
             if a[0] <= x <= b[0]:
                 y = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] or 1)
                 if best is None or abs(y - near) < abs(best - near):
                     best = y
     return round(best if best is not None else near)
-FLOOR = 1420      # the root cave's floor (lower route)
 
-ground = [
-    # S1: the dead forest. A real hill (19 deg) up and down, a flat stretch (<800 px), a dip (13 deg) and the climb out of it
-    [[-400, 960], [900, 960], [1300, 820], [1900, 830], [2300, 960], [2700, 960], [2950, 960], [3250, 1030], [3500, 1030], [3800, 910], [4000, 910], [4520, 910]],
-    # S2: after the bridge: a rock hill (20 deg) to a high cracked root, the way down (21 deg) to the ledge of J1
-    [[4520, 910], [4760, 910], [5030, 810], [5150, 810]],
-    [[5400, 815], [5650, 815], [5950, 930], [6150, 960]],
-    # J1: a ledge of rock; the cave opens below it (lower route)
-    {"pts": [[6150, 960], [6700, 960], [7050, 950]], "depth": 200},
-    # S4: the long ledge over the cave (main route): three hills and dips (15 deg), nowhere more than ~800 px flat
-    {"pts": [[8250, 880], [8650, 880], [8920, 955], [9500, 955], [9780, 880], [10300, 880], [10570, 955], [11100, 955], [11400, 880], [11900, 900], [12150, 925], [12800, 930]], "depth": 200},
-    # S5-S6: the valley: a hill, a long dip, a second hill, then the gate
-    [[13500, 920], [13800, 940], [14100, 960], [14400, 960], [14700, 960], [15050, 850], [15500, 850], [15850, 960], [16300, 960], [16700, 960],
-     [17000, 1040], [17500, 1040], [17800, 950], [18400, 950], [18700, 860], [19200, 860], [19500, 950], [20600, 950]],
-    # a root stump halfway down into the cave (the drop is seen before it is taken: no blind fall)
-    [[7110, 1120], [7200, 1110], [7290, 1125]],
-    [[7320, 1280], [7420, 1270], [7540, 1285]],
-    # the root cave floor (lower route): it rises and falls under the ledge's hills and dips (the ceiling is 250+ px above it)
-    [[6150, FLOOR], [7000, FLOOR + 10], [7700, FLOOR + 10], [8000, 1345], [8650, 1345], [8950, 1435], [9500, 1435], [9800, 1350], [10300, 1350],
-     [10600, 1440], [11100, 1440], [11400, 1360], [11800, 1360], [12100, 1440], [12500, 1440], [12900, 1350], [13300, 1220], [13500, 1130]],
-]
-props = []
-props += [
-    {"type": "root_pop", "x": 2400, "y": GY(2400, 950)},
-    {"type": "crumble", "x": 5275, "y": 812, "w": 250},
-    {"type": "spring", "x": 6620, "y": 960, "power": 1650},
-    {"type": "walkway", "x0": 6800, "x1": 7700, "y": 560, "y1": 540},
+
+def ROOF(x):
+    return GY(x, 900) + 232
+
+
+props = [
+    {"type": "crumble", "x": 4925, "y": 880, "w": 250},                                   # the cracked root (OB03)
+    {"type": "spring", "x": 6400, "y": 960, "power": 1650},
+    {"type": "walkway", "x0": 6600, "x1": 7460, "y": 570, "y1": 560},
+    {"type": "walkway", "x0": 7700, "x1": 8860, "y": 590, "y1": 600},
+    {"type": "walkway", "x0": 9100, "x1": 10900, "y": 640, "y1": 620},
 ]
 if DEED:
-    # the wedges hold the bridge: one whole plank over the gap
-    props.append({"type": "bridge", "x0": 7050, "x1": 8250, "y": 955, "y1": 880})
+    props.append({"type": "bridge", "x0": 6900, "x1": 8340, "y": 950, "y1": 940, "mark": True})
 else:
-    # without them: three shaky logs, each 0.6 s after a step it falls, then it grows back (OB03)
-    props += [{"type": "crumble", "x": 7240, "y": 950, "w": 340}, {"type": "crumble", "x": 7650, "y": 925, "w": 340}, {"type": "crumble", "x": 8040, "y": 895, "w": 340}]
+    # six shaky logs, each 240 px: it shakes 0.6 s after a step, falls, grows back (never a dead end)
+    for i in range(6):
+        cx = 6900 + 120 + 240 * i
+        props.append({"type": "crumble", "x": cx, "y": round(950 - 10 * (i + 0.5) / 6), "w": 240})
 props += [
-    {"type": "walkway", "x0": 8700, "x1": 10950, "y": 630, "y1": 610},
-    {"type": "walkway", "x0": 11150, "x1": 12350, "y": 740, "y1": 760},
-    {"type": "crumble", "x": 12830, "y": 930, "w": 250},                                  # the rotten log
-    {"type": "log", "x0": 12950, "x1": 13560, "y": 925, "y1": 918, "glow": True},         # the sound log (Tikkit lights it)
-    {"type": "hide_moss", "x": 10400, "y": 1180, "h": GY(10400, 1350) - 1180 + 40},
-    {"type": "chest", "x": X(58), "y": GY(X(58), FLOOR) + 14, "drops": 5},
+    {"type": "crumble", "x": 11380, "y": 880, "w": 250},                                  # the rotten log
+    {"type": "log", "x0": 11500, "x1": 11900, "y": 880, "y1": 950, "glow": True},         # the sound log (Tikkit lights it)
+    {"type": "hide_moss", "x": 9400, "y": 1180, "h": GY(9400, FLOOR) - 1180 + 40},
+    {"type": "chest", "x": 9000, "y": GY(9000, FLOOR) + 14, "drops": 5},
 ]
-# painted decoration, every piece standing on something (contact shadow; no floating)
 deco = [
-    ("props/envA_new/p12", 700, 960, 170, False), ("props/envA_new/p19", 1250, 950, 150, True),
-    ("props/envA_new/p24", 2050, 930, 130, False), ("props/envA_new/p26", 2750, 950, 110, True),
-    ("props/envA_new/p11", 3250, 885, 260, False), ("props/envA_new/p18", 3650, 885, 90, False),
-    ("props/envA_new/p17", 4800, 905, 120, False), ("props/envA_new/p20", 5650, 950, 120, True),
-    ("props/envB/p18", 6250, 960, 170, False), ("props/envB/p19", 6900, FLOOR + 6, 180, False),
-    ("props/envB/p21", 10650, FLOOR + 6, 300, False), ("props/envB/p11", 12150, FLOOR + 10, 420, True),
-    ("props/envB/p15", 9050, FLOOR + 6, 230, False), ("props/envB/p18", 11700, 935, 150, True),
-    ("props/envB/p19", 9600, 915, 120, True),
-    ("props/envA_old/p18", 14100, 955, 200, False), ("props/envA_old/p24", 14700, 960, 150, False),
-    ("props/envA_old/p30", 15300, 960, 130, False), ("props/envA_old/p12", 15800, 945, 120, True),
-    ("props/envC/p05", 16350, 945, 220, False), ("props/envA_old/p27", 17600, 958, 110, False),
-    ("props/envA_old/p14", 18300, 940, 110, True), ("props/envA_old/p31", 18700, 945, 120, False),
-    ("props/envA_old/p25", 19800, 950, 110, False),
+    ("props/envA_new/p12", 700, 960, 170, False), ("props/envA_new/p19", 1500, 880, 150, True), ("props/envA_new/p24", 2300, 960, 130, False),
+    ("props/envA_new/p26", 2650, 960, 110, True), ("props/envA_new/p11", 3000, 1030, 260, False), ("props/envA_new/p18", 3800, 950, 90, False),
+    ("props/envA_new/p17", 4300, 920, 120, False), ("props/envA_new/p20", 5500, 880, 120, True), ("props/envB/p18", 6150, 960, 170, False),
+    ("props/envB/p19", 6700, FLOOR + 6, 180, False), ("props/envB/p21", 8900, FLOOR + 6, 300, False), ("props/envB/p11", 10200, 1380, 420, True),
+    ("props/envB/p15", 7700, 1400, 230, False), ("props/envB/p18", 10600, 950, 150, True), ("props/envB/p19", 9500, 860, 120, True),
+    ("props/envA_old/p18", 12100, 950, 200, False), ("props/envA_old/p24", 12800, 880, 150, False), ("props/envA_old/p30", 13200, 880, 130, False),
+    ("props/envA_old/p12", 13700, 960, 120, True), ("props/envC/p05", 14400, 1030, 220, False), ("props/envA_old/p27", 15300, 950, 110, False),
+    ("props/envA_old/p14", 16000, 870, 110, True), ("props/envA_old/p31", 16900, 950, 120, False), ("props/envA_old/p25", 17800, 880, 110, False),
 ]
 for art, x, y, h, flip in deco:
-    y = GY(x, y)
-    props.append({"type": "deco", "art": art, "x": x, "y": y, "h": h, "flip": flip})
-# roots from the roof of the root hall (anchors and atmosphere)
-for x in (6350, 7200, 8050, 9900, 11450, 12500):
+    props.append({"type": "deco", "art": art, "x": x, "y": GY(x, y), "h": h, "flip": flip})
+for x in (6200, 7000, 7900, 9200, 10500, 11000):
     props.append({"type": "hang_root", "x": x, "y": 640 + (x % 7) * 20, "h": 1100})
+# living scenery (rule 14): >= 2 kinds in every environment
+for x in (1500, 4300, 5500):
+    props.append({"type": "life", "kind": "mist", "x": x, "y": GY(x, 930) - 10, "w": 1500, "thick": 110, "color": [0.84, 0.9, 0.97, 0.17]})
+for x in (2400, 3700, 5000):
+    props.append({"type": "life", "kind": "rays", "x": x, "y": 120, "h": 820, "w": 170, "color": [0.78, 0.88, 1.0]})
+for x in (8450, 9250, 9950, 10700, 11200):
+    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 900), "color": [0.62, 0.45, 1.0] if x % 2 else [0.35, 0.9, 0.85]})
+for x in (7500, 8900, 10300):
+    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, FLOOR) + 4, "color": [0.9, 0.5, 0.95]})
+for x in (8800, 9700, 10600):
+    props.append({"type": "life", "kind": "drip", "x": x, "y": ROOF(x) - 4, "h": GY(x, FLOOR) - ROOF(x) + 4})
+for x, floor_y in ((8700, 1440), (9600, 1380), (10900, 1440)):
+    props.append({"type": "column", "x": x, "y": ROOF(x) - 20, "y1": GY(x, floor_y) + 10, "w": 150})
+for x in (13000, 16300):
+    props.append({"type": "life", "kind": "butterflies", "x": x, "y": GY(x, 900), "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]})
+for x in (12400, 14800, 17000):
+    props.append({"type": "life", "kind": "rays", "x": x, "y": 80, "h": 900, "w": 200, "color": [1.0, 0.92, 0.65]})
+props.append({"type": "life", "kind": "mist", "x": 14400, "y": GY(14400, 1030) - 10, "w": 1800, "thick": 100, "color": [0.92, 0.97, 1.0, 0.13]})
+
 
 def along(x0, x1, step, near, lift=90):
-    """A dew trail that follows the ground (so it is right on the hills and in the dips)."""
     pts, x = [], x0
     while x <= x1:
         pts.append([x, GY(x, near) - lift])
@@ -122,48 +122,9 @@ def along(x0, x1, step, near, lift=90):
     return pts
 
 
-# the roof of the cave over a ledge point: the ledge's underside (its top + depth + the drawn hanging edge)
-def ROOF(x):
-    return GY(x, 900) + 232
-
-
-# living scenery (rule 14): >= 2 kinds in every environment
-for x in (1500, 4300, 5900):
-    props.append({"type": "life", "kind": "mist", "x": x, "y": GY(x, 930) - 10, "w": 1500, "thick": 110, "color": [0.84, 0.9, 0.97, 0.17]})
-for x in (2500, 3700, 5300):
-    props.append({"type": "life", "kind": "rays", "x": x, "y": 120, "h": 820, "w": 170, "color": [0.78, 0.88, 1.0]})
-for x in (8450, 9250, 9950, 10700, 11450, 12050):
-    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 900), "color": [0.62, 0.45, 1.0] if x % 2 else [0.35, 0.9, 0.85]})
-for x in (7500, 9100, 10950):
-    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 1420) + 4, "color": [0.9, 0.5, 0.95]})
-for x in (9150, 10000, 11000, 11900):
-    props.append({"type": "life", "kind": "drip", "x": x, "y": ROOF(x) - 4, "h": GY(x, 1420) - ROOF(x) + 4})
-for x, floor_y in ((8650, 1345), (9650, 1435), (11650, 1360)):
-    props.append({"type": "column", "x": x, "y": ROOF(x) - 20, "y1": GY(x, floor_y) + 10, "w": 150})
-for x in (15500, 18100):
-    props.append({"type": "life", "kind": "butterflies", "x": x, "y": GY(x, 900), "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]})
-for x in (16500, 19000):
-    props.append({"type": "life", "kind": "rays", "x": x, "y": 80, "h": 900, "w": 200, "color": [1.0, 0.92, 0.65]})
-props.append({"type": "life", "kind": "mist", "x": 17400, "y": GY(17400, 1040) - 10, "w": 1800, "thick": 100, "color": [0.92, 0.97, 1.0, 0.13]})
-
-dew_paths = [
-    # main route: ~30; they follow the ground
-    [along(1100, 2300, 150, 900), 80],
-    [[[4100, 840], [4300, 800], [4500, 840]], 100],
-    [[[7150, 870], [7380, 820], [7600, 800], [7820, 770], [8050, 800]], 120],
-    [along(12300, 13400, 150, 925), 100],
-    [along(14800, 16200, 170, 900), 100],
-    # upper (skill): 10
-    [[[7000, 480], [7600, 460]], 120],
-    [[[9500, 540], [10300, 530]], 160],
-    # lower (cave): 12 (+5 in the pouch)
-    [along(6600, 9200, 260, 1400, 70), 200],
-]
-
-
 def count(path, sp):
     n, acc = 0, sp
-    for (a, b) in zip(path, path[1:]):
+    for a, b in zip(path, path[1:]):
         seg = math.dist(a, b)
         while acc <= seg:
             n += 1
@@ -172,41 +133,42 @@ def count(path, sp):
     return n
 
 
+dew_paths = [
+    [along(1000, 2300, 150, 900), 80],
+    [along(3400, 4700, 160, 900), 90],
+    [[[6950, 860], [7300, 810], [7650, 790], [8000, 810], [8350, 850]], 130],          # the arc over the bridge
+    [along(8450, 11200, 220, 900), 130],
+    [along(12000, 13300, 160, 900), 90],
+    [along(14800, 16300, 170, 900), 100],
+    [[[6800, 500], [7400, 490]], 120],                                                # upper (skill): the planks
+    [[[9150, 560], [10800, 550]], 160],
+    [along(7000, 11000, 300, 1400, 70), 200],                                         # lower: the gorge
+]
 data = {
     "id": "CH01_LV02_B", "chapter_id": 1, "level_id": 2, "era": "new", "hero_id": "arsam", "companion_id": "tikkit",
     "objective": "c1_l2b_goal", "duration_target": 90, "difficulty": 3,
     "deeds": {"bridge_wedges": DEED},
-    "zones": [[-100000, "envA_new"], [6300, "envB"], [14600, "envD"]],
-    "ground": ground,
-    "props": props,
-    "vines": [[8200, 80, 300, 0.35]],
-    "dew_paths": dew_paths,
-    "enemies": [["murkling", 3350, GY(3350, 1030), 140], ["barkshield", 14400, GY(14400, 960), 250], ["murkling", 9500, GY(9500, 1435), 500]],
-    "cages": [[X(86), GY(X(86), 1040)], [10800, 615], [10400, GY(10400, 1350) + 10, "hidden"]],
-    "checkpoints": [[X(5), GY(X(5), 960) - 20], [X(20), 890], [X(30), GY(X(30), 930) - 10], [X(72), GY(X(72), 960) - 20], [X(85), GY(X(85), 1040) - 20]],
-    "key_spots": [[4760, 905], [14250, GY(14250, 960) - 5], [16400, GY(16400, 960) - 15]],
-    "exit": [X(95), GY(X(95), 860) - 10],
-    "bounds": [-300, 20450],
-    # the camera looks down where the way drops into the root cave and while the hero is in it (no blind fall)
-    "camera_look": [[2150, 2900, 70], [6750, 7900, 230], [7900, 12700, 160]],
-    "sections": [[X(5), "c1_l2b_s1"], [3800, "c1_l2b_s2"], [X(30), "c1_l2b_s3"], [12800, "c1_l2b_s4"], [16300, "c1_l2b_s5"], [18300, "c1_l2b_s6"]],
+    "zones": [[-100000, "envA_new"], [5900, "envB"], [11300, "envD"]],
+    "ground": ground, "props": props,
+    "vines": [], "dew_paths": dew_paths,
+    "enemies": [["murkling", 3000, GY(3000, 1030), 140], ["murkling", 10500, GY(10500, 1440), 420], ["barkshield", 13650, GY(13650, 960), 220]],
+    "cages": [[16500, GY(16500, 870)], [9800, 631], [9400, GY(9400, FLOOR) + 10, "hidden"]],
+    "checkpoints": [[900, GY(900, 960) - 20], [3600, GY(3600, 950) - 20], [6000, GY(6000, 960) - 10], [11950, GY(11950, 950) - 20], [14000, GY(14000, 960) - 20]],
+    "key_spots": [[2200, GY(2200, 960) - 5], [5300, GY(5300, 880) - 5], [12500, GY(12500, 940) - 5]],
+    "exit": [17100, GY(17100, 950) - 10],
+    "bounds": [-300, 18450],
+    # the camera looks down where the way drops into the gorge and while the hero is in it (no blind fall)
+    "camera_look": [[2150, 2900, 70], [6600, 8400, 470], [8400, 11300, 160]],
+    "sections": [[900, "c1_l2b_s1"], [5000, "c1_l2b_s2"], [6000, "c1_l2b_s3"], [12900, "c1_l2b_s4"], [16300, "c1_l2b_s5"]],
     "stars": [20, 35, 50],
-    "story_events": [
-        {"at": X(5), "who": "tikkit", "line": "c1_l2b_tikkit_1"},
-        {"at": X(95), "who": "tikkit", "line": "c1_l2b_tikkit_2"},
-    ],
+    "story_events": [{"at": 900, "who": "tikkit", "line": "c1_l2b_tikkit_1"}, {"at": 17100, "who": "tikkit", "line": "c1_l2b_tikkit_2"}],
     "paths": {
-        "main": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "gate"],
-        "lower": ["P2", "cave", "pouch", "ramp", "P6"],
-        "upper": ["P2", "spring", "planks", "vine", "planks_high", "cage2", "log", "P6"],
-        "hidden": ["cave", "moss", "cage3", "cave"],
+        "main": ["P0", "P1", "P2", "bridge", "far_ledge", "logs", "P4", "P5", "gate"],
+        "lower": ["P2", "gorge", "chest", "ramp", "P4"],
+        "upper": ["P2", "spring", "planks1", "planks2", "planks3", "cage2", "far_ledge"],
+        "hidden": ["gorge", "moss", "cage3", "gorge"],
     },
 }
-out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "levels",
-                   "ch01_l2_b.json" if DEED else "ch01_l2_b_nodeed.json")
-os.makedirs(os.path.dirname(out), exist_ok=True)
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "levels", "ch01_l2_b.json" if DEED else "ch01_l2_b_nodeed.json")
 json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-m = sum(count(p, s) for p, s in dew_paths[:5])
-u = sum(count(p, s) for p, s in dew_paths[5:7])
-lo = count(*dew_paths[7])
-print("wrote", out, "deed" if DEED else "no deed", "| dew main %d, upper %d, lower %d (+5 pouch)" % (m, u, lo))
+print("wrote", out, "deed" if DEED else "no deed", "| dew", sum(count(p, s) for p, s in dew_paths))
