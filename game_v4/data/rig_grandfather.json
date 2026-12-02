@@ -1,223 +1,878 @@
 {
  "who": "grandfather",
  "facing": "right",
- "units": "figure px of the profile view; ground y = 0, up is negative",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
  "parts": {
-  "torso": {
-   "file": "res://art/rig/grandfather/torso.png",
+  "hips": {
+   "file": "res://art/rig/grandfather/hips.png",
    "size": [
-    188,
-    335
+    201,
+    269
    ],
    "pivot": [
-    117,
-    295
+    100,
+    40
    ],
    "parent": null,
    "at": [
     0,
-    -381
+    -560
    ],
-   "z": 30,
+   "z": 20,
    "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
-  },
-  "head": {
-   "file": "res://art/rig/grandfather/head.png",
-   "size": [
-    140,
-    122
-   ],
-   "pivot": [
-    63,
-    120
-   ],
-   "parent": "torso",
-   "at": [
-    102,
-    -2
-   ],
-   "z": 40,
-   "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
-  },
-  "arm_f": {
-   "file": "res://art/rig/grandfather/arm_f.png",
-   "size": [
-    111,
-    303
-   ],
-   "pivot": [
-    40,
-    17
-   ],
-   "parent": "torso",
-   "at": [
-    112,
-    62
-   ],
-   "z": 8,
-   "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": [
-    0.62,
-    0.58,
-    0.55,
-    1.0
-   ]
-  },
-  "arm_n": {
-   "file": "res://art/rig/grandfather/arm_n.png",
-   "size": [
-    111,
-    303
-   ],
-   "pivot": [
-    40,
-    17
-   ],
-   "parent": "torso",
-   "at": [
-    112,
-    62
-   ],
-   "z": 50,
-   "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
-  },
-  "cloak_tail": {
-   "file": "res://art/rig/grandfather/cloak_tail.png",
-   "size": [
-    221,
-    254
-   ],
-   "pivot": [
-    101,
-    13
-   ],
-   "parent": "torso",
-   "at": [
-    67,
-    295
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
+   "source": "characters/grandfather_side_body_v6#02",
+   "scale": 0.565
   },
   "thigh_f": {
    "file": "res://art/rig/grandfather/thigh_f.png",
    "size": [
-    107,
-    231
+    172,
+    343
    ],
    "pivot": [
-    53,
-    8
+    92,
+    48
    ],
-   "parent": "torso",
+   "parent": "hips",
    "at": [
-    117,
-    298
+    92,
+    168
    ],
    "z": 6,
    "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
+   "source": "characters/grandfather_side_body_v6#09",
    "tint": [
     0.62,
     0.58,
     0.55,
     1.0
-   ]
+   ],
+   "scale": 0.565
   },
   "shin_f": {
    "file": "res://art/rig/grandfather/shin_f.png",
    "size": [
-    142,
-    177
+    133,
+    346
    ],
    "pivot": [
-    63,
-    8
+    66,
+    36
    ],
    "parent": "thigh_f",
    "at": [
-    46,
-    224
+    86,
+    300
    ],
    "z": 5,
    "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
+   "source": "characters/grandfather_side_body_v6#10",
    "tint": [
     0.62,
     0.58,
     0.55,
     1.0
-   ]
+   ],
+   "scale": 0.565
+  },
+  "boot_f": {
+   "file": "res://art/rig/grandfather/boot_f.png",
+   "size": [
+    215,
+    353
+   ],
+   "pivot": [
+    100,
+    38
+   ],
+   "parent": "shin_f",
+   "at": [
+    60,
+    200
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#12",
+   "tint": [
+    0.62,
+    0.58,
+    0.55,
+    1.0
+   ],
+   "scale": 0.565
   },
   "thigh_n": {
    "file": "res://art/rig/grandfather/thigh_n.png",
    "size": [
-    107,
-    231
+    180,
+    329
    ],
    "pivot": [
-    53,
-    8
+    92,
+    48
    ],
-   "parent": "torso",
+   "parent": "hips",
    "at": [
-    117,
-    298
+    108,
+    168
    ],
-   "z": 12,
+   "z": 13,
    "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
+   "source": "characters/grandfather_side_body_v6#07",
+   "scale": 0.565
   },
   "shin_n": {
    "file": "res://art/rig/grandfather/shin_n.png",
    "size": [
-    142,
-    177
+    145,
+    338
    ],
    "pivot": [
-    63,
-    8
+    72,
+    36
    ],
    "parent": "thigh_n",
    "at": [
-    46,
-    224
+    94,
+    300
    ],
-   "z": 11,
+   "z": 12,
    "rest_rot": 0.0,
-   "source": "grandfather_young_model_v2 (profile view)",
-   "tint": null
+   "source": "characters/grandfather_side_body_v6#08",
+   "scale": 0.565
   },
-  "hammer": {
-   "file": "res://art/rig/grandfather/hammer.png",
+  "boot_n": {
+   "file": "res://art/rig/grandfather/boot_n.png",
    "size": [
-    104,
-    215
+    218,
+    357
    ],
    "pivot": [
-    52,
-    197
+    104,
+    36
+   ],
+   "parent": "shin_n",
+   "at": [
+    66,
+    200
+   ],
+   "z": 14,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#11",
+   "scale": 0.565
+  },
+  "torso": {
+   "file": "res://art/rig/grandfather/torso.png",
+   "size": [
+    224,
+    380
+   ],
+   "pivot": [
+    118,
+    336
+   ],
+   "parent": "hips",
+   "at": [
+    100,
+    62
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#01",
+   "scale": 0.565
+  },
+  "arm_f": {
+   "file": "res://art/rig/grandfather/arm_f.png",
+   "size": [
+    124,
+    344
+   ],
+   "pivot": [
+    60,
+    34
+   ],
+   "parent": "torso",
+   "at": [
+    112,
+    100
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#05",
+   "tint": [
+    0.62,
+    0.58,
+    0.55,
+    1.0
+   ],
+   "scale": 0.565
+  },
+  "forearm_f": {
+   "file": "res://art/rig/grandfather/forearm_f.png",
+   "size": [
+    108,
+    189
+   ],
+   "pivot": [
+    54,
+    18
+   ],
+   "parent": "arm_f",
+   "at": [
+    62,
+    312
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#06",
+   "tint": [
+    0.62,
+    0.58,
+    0.55,
+    1.0
+   ],
+   "scale": 0.565
+  },
+  "arm_n": {
+   "file": "res://art/rig/grandfather/arm_n.png",
+   "size": [
+    148,
+    337
+   ],
+   "pivot": [
+    76,
+    36
+   ],
+   "parent": "torso",
+   "at": [
+    80,
+    100
+   ],
+   "z": 50,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_body_v6#03",
+   "scale": 0.565
+  },
+  "forearm_n": {
+   "file": "res://art/rig/grandfather/forearm_n.png",
+   "size": [
+    108,
+    189
+   ],
+   "pivot": [
+    54,
+    18
    ],
    "parent": "arm_n",
    "at": [
-    95,
-    275
+    74,
+    312
    ],
-   "z": 52,
+   "z": 49,
    "rest_rot": 0.0,
-   "scale": 0.8,
-   "source": "grandfather_young_parts_v2#31",
-   "tint": null
+   "source": "characters/grandfather_side_body_v6#06",
+   "scale": 0.565
+  },
+  "pony": {
+   "file": "res://art/rig/grandfather/pony.png",
+   "size": [
+    142,
+    236
+   ],
+   "pivot": [
+    130,
+    22
+   ],
+   "parent": "head",
+   "at": [
+    76,
+    240
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_headfull_v6#09",
+   "scale": 0.38949999999999996
+  },
+  "strand_1": {
+   "file": "res://art/rig/grandfather/strand_1.png",
+   "size": [
+    66,
+    245
+   ],
+   "pivot": [
+    33,
+    6
+   ],
+   "parent": "head",
+   "at": [
+    96,
+    120
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_headfull_v6#05",
+   "scale": 0.328
+  },
+  "strand_2": {
+   "file": "res://art/rig/grandfather/strand_2.png",
+   "size": [
+    58,
+    172
+   ],
+   "pivot": [
+    29,
+    6
+   ],
+   "parent": "head",
+   "at": [
+    86,
+    150
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_headfull_v6#06",
+   "scale": 0.328
+  },
+  "strand_3": {
+   "file": "res://art/rig/grandfather/strand_3.png",
+   "size": [
+    60,
+    225
+   ],
+   "pivot": [
+    30,
+    6
+   ],
+   "parent": "head",
+   "at": [
+    112,
+    90
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_headfull_v6#07",
+   "scale": 0.328
+  },
+  "strand_4": {
+   "file": "res://art/rig/grandfather/strand_4.png",
+   "size": [
+    46,
+    180
+   ],
+   "pivot": [
+    23,
+    6
+   ],
+   "parent": "head",
+   "at": [
+    100,
+    190
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_headfull_v6#08",
+   "scale": 0.328
+  },
+  "hood": {
+   "file": "res://art/rig/grandfather/hood.png",
+   "size": [
+    247,
+    331
+   ],
+   "pivot": [
+    170,
+    100
+   ],
+   "parent": "torso",
+   "at": [
+    92,
+    40
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "characters/grandfather_side_cape_v6#00",
+   "scale": 0.59
+  },
+  "head": {
+   "file": "res://art/rig/grandfather/head_calm.png",
+   "size": [
+    394,
+    430
+   ],
+   "pivot": [
+    227,
+    410
+   ],
+   "parent": "torso",
+   "at": [
+    112,
+    24
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "variants": {
+    "calm": {
+     "file": "res://art/rig/grandfather/head_calm.png",
+     "size": [
+      394,
+      430
+     ],
+     "pivot": [
+      227,
+      410
+     ],
+     "source": "generated#00"
+    },
+    "tq": {
+     "file": "res://art/rig/grandfather/head_tq.png",
+     "size": [
+      394,
+      438
+     ],
+     "pivot": [
+      213,
+      418
+     ],
+     "source": "generated#00"
+    },
+    "up": {
+     "file": "res://art/rig/grandfather/head_up.png",
+     "size": [
+      393,
+      450
+     ],
+     "pivot": [
+      241,
+      430
+     ],
+     "source": "generated#00"
+    },
+    "down": {
+     "file": "res://art/rig/grandfather/head_down.png",
+     "size": [
+      433,
+      403
+     ],
+     "pivot": [
+      174,
+      383
+     ],
+     "source": "generated#00"
+    },
+    "gog": {
+     "file": "res://art/rig/grandfather/head_gog.png",
+     "size": [
+      401,
+      419
+     ],
+     "pivot": [
+      225,
+      399
+     ],
+     "source": "generated#00"
+    }
+   },
+   "default": "calm",
+   "tint": null,
+   "scale": 0.41
+  },
+  "cape": {
+   "file": "res://art/rig/grandfather/cape_hang.png",
+   "size": [
+    298,
+    435
+   ],
+   "pivot": [
+    264,
+    24
+   ],
+   "parent": "torso",
+   "at": [
+    88,
+    58
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "variants": {
+    "hang": {
+     "file": "res://art/rig/grandfather/cape_hang.png",
+     "size": [
+      298,
+      435
+     ],
+     "pivot": [
+      264,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "c2": {
+     "file": "res://art/rig/grandfather/cape_c2.png",
+     "size": [
+      321,
+      359
+     ],
+     "pivot": [
+      287,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "c3": {
+     "file": "res://art/rig/grandfather/cape_c3.png",
+     "size": [
+      297,
+      364
+     ],
+     "pivot": [
+      263,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "c4": {
+     "file": "res://art/rig/grandfather/cape_c4.png",
+     "size": [
+      295,
+      373
+     ],
+     "pivot": [
+      261,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "wind1": {
+     "file": "res://art/rig/grandfather/cape_wind1.png",
+     "size": [
+      471,
+      379
+     ],
+     "pivot": [
+      437,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "wind2": {
+     "file": "res://art/rig/grandfather/cape_wind2.png",
+     "size": [
+      420,
+      296
+     ],
+     "pivot": [
+      386,
+      24
+     ],
+     "source": "generated#00"
+    },
+    "wind3": {
+     "file": "res://art/rig/grandfather/cape_wind3.png",
+     "size": [
+      406,
+      313
+     ],
+     "pivot": [
+      372,
+      24
+     ],
+     "source": "generated#00"
+    }
+   },
+   "default": "hang",
+   "tint": null,
+   "scale": 0.59
+  },
+  "hand_n": {
+   "file": "res://art/rig/grandfather/hand_n_relaxed.png",
+   "size": [
+    458,
+    181
+   ],
+   "pivot": [
+    26,
+    80
+   ],
+   "parent": "forearm_n",
+   "at": [
+    54,
+    176
+   ],
+   "z": 53,
+   "rest_rot": 1.5708,
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig/grandfather/hand_n_relaxed.png",
+     "size": [
+      458,
+      181
+     ],
+     "pivot": [
+      26,
+      80
+     ],
+     "source": "generated#00"
+    },
+    "fist": {
+     "file": "res://art/rig/grandfather/hand_n_fist.png",
+     "size": [
+      371,
+      175
+     ],
+     "pivot": [
+      27,
+      75
+     ],
+     "source": "generated#00"
+    },
+    "fist_tight": {
+     "file": "res://art/rig/grandfather/hand_n_fist_tight.png",
+     "size": [
+      386,
+      174
+     ],
+     "pivot": [
+      26,
+      73
+     ],
+     "source": "generated#00"
+    },
+    "point": {
+     "file": "res://art/rig/grandfather/hand_n_point.png",
+     "size": [
+      477,
+      168
+     ],
+     "pivot": [
+      27,
+      63
+     ],
+     "source": "generated#00"
+    },
+    "palm": {
+     "file": "res://art/rig/grandfather/hand_n_palm.png",
+     "size": [
+      492,
+      220
+     ],
+     "pivot": [
+      26,
+      110
+     ],
+     "source": "generated#00"
+    },
+    "hammer": {
+     "file": "res://art/rig/grandfather/hand_n_hammer.png",
+     "size": [
+      553,
+      223
+     ],
+     "pivot": [
+      26,
+      113
+     ],
+     "source": "generated#00"
+    },
+    "vine": {
+     "file": "res://art/rig/grandfather/hand_n_vine.png",
+     "size": [
+      387,
+      335
+     ],
+     "pivot": [
+      25,
+      157
+     ],
+     "source": "generated#00"
+    },
+    "spread": {
+     "file": "res://art/rig/grandfather/hand_n_spread.png",
+     "size": [
+      445,
+      269
+     ],
+     "pivot": [
+      26,
+      116
+     ],
+     "source": "generated#00"
+    },
+    "ledge": {
+     "file": "res://art/rig/grandfather/hand_n_ledge.png",
+     "size": [
+      537,
+      212
+     ],
+     "pivot": [
+      26,
+      70
+     ],
+     "source": "generated#00"
+    },
+    "tool": {
+     "file": "res://art/rig/grandfather/hand_n_tool.png",
+     "size": [
+      497,
+      175
+     ],
+     "pivot": [
+      26,
+      74
+     ],
+     "source": "generated#00"
+    }
+   },
+   "default": "relaxed",
+   "tint": null,
+   "scale": 0.41
+  },
+  "hand_f": {
+   "file": "res://art/rig/grandfather/hand_f_relaxed.png",
+   "size": [
+    458,
+    181
+   ],
+   "pivot": [
+    26,
+    80
+   ],
+   "parent": "forearm_f",
+   "at": [
+    54,
+    176
+   ],
+   "z": 9,
+   "rest_rot": 1.5708,
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig/grandfather/hand_f_relaxed.png",
+     "size": [
+      458,
+      181
+     ],
+     "pivot": [
+      26,
+      80
+     ],
+     "source": "generated#00"
+    },
+    "fist": {
+     "file": "res://art/rig/grandfather/hand_f_fist.png",
+     "size": [
+      371,
+      175
+     ],
+     "pivot": [
+      27,
+      75
+     ],
+     "source": "generated#00"
+    },
+    "fist_tight": {
+     "file": "res://art/rig/grandfather/hand_f_fist_tight.png",
+     "size": [
+      386,
+      174
+     ],
+     "pivot": [
+      26,
+      73
+     ],
+     "source": "generated#00"
+    },
+    "point": {
+     "file": "res://art/rig/grandfather/hand_f_point.png",
+     "size": [
+      477,
+      168
+     ],
+     "pivot": [
+      27,
+      63
+     ],
+     "source": "generated#00"
+    },
+    "palm": {
+     "file": "res://art/rig/grandfather/hand_f_palm.png",
+     "size": [
+      492,
+      220
+     ],
+     "pivot": [
+      26,
+      110
+     ],
+     "source": "generated#00"
+    },
+    "hammer": {
+     "file": "res://art/rig/grandfather/hand_f_hammer.png",
+     "size": [
+      553,
+      223
+     ],
+     "pivot": [
+      26,
+      113
+     ],
+     "source": "generated#00"
+    },
+    "vine": {
+     "file": "res://art/rig/grandfather/hand_f_vine.png",
+     "size": [
+      387,
+      335
+     ],
+     "pivot": [
+      25,
+      157
+     ],
+     "source": "generated#00"
+    },
+    "spread": {
+     "file": "res://art/rig/grandfather/hand_f_spread.png",
+     "size": [
+      445,
+      269
+     ],
+     "pivot": [
+      26,
+      116
+     ],
+     "source": "generated#00"
+    },
+    "ledge": {
+     "file": "res://art/rig/grandfather/hand_f_ledge.png",
+     "size": [
+      537,
+      212
+     ],
+     "pivot": [
+      26,
+      70
+     ],
+     "source": "generated#00"
+    },
+    "tool": {
+     "file": "res://art/rig/grandfather/hand_f_tool.png",
+     "size": [
+      497,
+      175
+     ],
+     "pivot": [
+      26,
+      74
+     ],
+     "source": "generated#00"
+    }
+   },
+   "default": "relaxed",
+   "tint": [
+    0.62,
+    0.58,
+    0.55,
+    1.0
+   ],
+   "scale": 0.41
   }
  }
 }

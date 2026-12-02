@@ -1,12 +1,14 @@
 class_name GrandfatherRig
 extends PartRig
-## The young grandfather, SIDE VIEW (TASK_10): a cut-out of the profile figure of his model sheet (torso with hood, head,
-## arm, the long cloak behind the legs, thigh + boot for each leg; far side darker), built by
-## tools/build_rig_grandfather.py. Same interface as ArsamRig (vel, on_floor, facing, gliding, on_vine, sliding,
-## begin_jump(), landed(), set_base_scale()) so HeroView drives either one; his tool replaces Arsam's bow: `work`
-## (0..1) raises the hammer and swings it (the deed work, see WorkSpot).
+## The young grandfather, SIDE VIEW (TASK_11): built from the four v6 profile sheets (tools/build_rig_grandfather.py).
+##   head   ONE rigid picture with hair, headband and goggles (calm / up / down / goggles-over-the-eyes; a 3/4 head in the
+##          middle of a turn). Only the ponytail and 4 strands move, each <= 6 deg, a little late.
+##   cape   the hood is pinned to the neck; the cape (7 drape pictures: hanging .. blown) hangs from a fixed pin on the
+##          torso, its angle <= 25 deg, it follows the body with a spring and never comes off the shoulder.
+##   arms   sleeve + arm, a bare forearm cut at the wrist, a gloved hand (10 pictures) chosen by what he does.
+## The same interface as ArsamRig (vel, on_floor, facing, gliding, on_vine, sliding, begin_jump(), landed(), set_base_scale())
+## plus his tool: `work` (0..1) the hammer work, `work_swing`, `measure` (0..1) the brass tool.
 ## Angles: limbs hang down at rest, negative = forward (right), positive = backward; torso lean forward = positive.
-## He always faces right; a change of direction is a short soft turn.
 
 signal anticipation_done
 
@@ -14,8 +16,13 @@ const RUN_MAX := 480.0
 const ANTICIPATION := 0.09
 const MAX_TURN := 14.0
 const BODY_SCALE := 0.2
-const SOLE_X := 0.62                  ## the boot's sole point: this fraction across the shin picture, at its bottom
-const TURN_TIME := 0.16
+const TURN_TIME := 0.2
+const CAPE_LIM := 0.436              ## rad (25 deg): the cape's swing about its pin
+const HAIR_MAX := 0.105              ## rad (6 deg): ponytail and strands
+const BOOT_W := 218.0
+const BOOT_H := 357.0
+const SOLE_X := 0.5
+const CAPE_ORDER := ["hang", "c2", "c3", "c4", "wind1", "wind2", "wind3"]
 
 var vel := Vector2.ZERO
 var on_floor := true
@@ -23,8 +30,9 @@ var facing := 1.0
 var gliding := false
 var on_vine := false
 var sliding := false
-var work := 0.0                       ## 0..1: the work pose with the hammer (the owner of the spot sets it)
-var work_swing := 0.0                 ## radians of the hammer's swing, driven by the work spot
+var work := 0.0
+var work_swing := 0.0
+var measure := 0.0
 
 var t := 0.0
 var phase := 0.0
@@ -36,6 +44,7 @@ var w_vine := 0.0
 var w_slide := 0.0
 var w_crouch := 0.0
 var w_work := 0.0
+var w_measure := 0.0
 var _crouch_target := 0.0
 var _anticipating := 0.0
 var _land_t := 0.0
@@ -54,6 +63,12 @@ var _look := 0.0
 var _look_target := 0.0
 var _look_timer := 2.0
 var _still_t := 0.0
+var _since_turn := 9.0
+var _cape_i := 0.0
+var _cape_pick := 0
+var _head_off := {}
+var _hair_base := {}
+var _head_now := "calm"
 
 
 func _ready() -> void:
@@ -64,10 +79,13 @@ func _ready() -> void:
 
 func _init_springs() -> void:
 	_spr.clear()
-	for n in ["cloak_tail", "head", "arm_n", "arm_f"]:
+	for n in ["cape", "pony", "strand_1", "strand_2", "strand_3", "strand_4", "arm_n", "arm_f", "head"]:
 		_spr[n] = [0.0, 0.0]
-	if bones.has("hammer"):
-		(bones["hammer"] as Node2D).visible = false
+	var f := FileAccess.open("res://data/rig_grandfather_head_offsets.json", FileAccess.READ)
+	if f != null:
+		_head_off = JSON.parse_string(f.get_as_text())
+	for n in ["pony", "strand_1", "strand_2", "strand_3", "strand_4"]:
+		_hair_base[n] = base_pos[n]
 
 
 func set_base_scale(s: float) -> void:
@@ -79,7 +97,7 @@ func BODY_SCALE_USED() -> float:
 
 
 func is_turning() -> bool:
-	return _turn_t < 1.0
+	return _turn_t < 1.0 or _since_turn < 0.3
 
 
 func begin_jump() -> void:
@@ -120,8 +138,13 @@ func _process(delta: float) -> void:
 	w_slide = lerpf(w_slide, 1.0 if sliding else 0.0, 1.0 - exp(-12.0 * delta))
 	w_crouch = lerpf(w_crouch, _crouch_target, 1.0 - exp(-24.0 * delta))
 	w_work = lerpf(w_work, work, 1.0 - exp(-14.0 * delta))
+	w_measure = lerpf(w_measure, measure, 1.0 - exp(-12.0 * delta))
 	if on_floor and not sliding:
 		phase += delta * lerpf(1.0, 2.0, sp) * w_run
+	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1 and w_measure < 0.1:
+		_still_t += delta
+	else:
+		_still_t = 0.0
 	var idle_w := maxf(0.0, 1.0 - w_run - w_air - w_vine - w_slide)
 	state = _state_name()
 	var pose := _compose(sp, idle_w)
@@ -133,8 +156,8 @@ func _process(delta: float) -> void:
 		if k != "lift":
 			set_angle(String(k), cur)
 	_secondary(delta, sp)
-	(bones["hammer"] as Node2D).visible = w_work > 0.05
 	_turn(delta)
+	_look_pictures()
 	_squash(delta)
 	_anchor(float(_smooth.get("lift", 0.0)))
 
@@ -142,6 +165,8 @@ func _process(delta: float) -> void:
 func _state_name() -> String:
 	if w_work > 0.5 and on_floor:
 		return "work"
+	if w_measure > 0.5 and on_floor:
+		return "measure"
 	if on_vine:
 		return "vine"
 	if sliding:
@@ -163,43 +188,78 @@ func _state_name() -> String:
 
 func _compose(sp: float, idle_w: float) -> Dictionary:
 	var breath := sin(t * 2.0)
-	_look_timer -= get_process_delta_time()
+	var dt := get_process_delta_time()
+	_look_timer -= dt
 	if _look_timer <= 0.0:
 		_look_target = randf_range(-0.1, 0.1) if randf() < 0.6 else 0.0
 		_look_timer = randf_range(1.5, 4.0)
 	_look = lerpf(_look, _look_target, 0.05)
-	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1:
-		_still_t += get_process_delta_time()
-	else:
-		_still_t = 0.0
+	var rest := smoothstep(5.0, 5.6, _still_t)
 	var shift := sin(t * 0.7)
-	var idle := {"torso": 0.02 + 0.012 * breath, "head": -0.02 + _look - 0.01 * breath, "arm_n": 0.05 + 0.025 * breath, "arm_f": 0.0,
-		"thigh_n": -0.05 + 0.03 * shift, "shin_n": 0.05, "thigh_f": 0.06 - 0.03 * shift, "shin_f": 0.06, "lift": 0.0}
-	# run: legs from the shared 8-key tables; the arm swings opposite its leg, a little late
+	var idle := {"torso": 0.02 + 0.012 * breath - 0.04 * rest, "head": -0.02 + _look - 0.01 * breath, "arm_n": 0.07 + 0.025 * breath, "forearm_n": -0.2,
+		"arm_f": 0.0, "forearm_f": -0.18, "thigh_n": -0.05 + 0.03 * shift - 0.1 * rest, "shin_n": 0.05 + 0.06 * rest, "thigh_f": 0.06 - 0.03 * shift, "shin_f": 0.06,
+		"lift": 0.0}
+	idle["boot_n"] = -(idle.thigh_n + idle.shin_n)
+	idle["boot_f"] = -(idle.thigh_f + idle.shin_f)
 	var amp := 0.55 + 0.6 * sp
 	var run := {}
 	for pair in [["n", phase], ["f", phase + 0.5]]:
 		var side: String = pair[0]
 		var ph: float = pair[1]
-		run["thigh_" + side] = ArsamRig.cycle(ArsamRig.K_THIGH, ph) * amp - 0.08 * sp
-		run["shin_" + side] = ArsamRig.cycle(ArsamRig.K_SHIN, ph) * (0.55 + 0.45 * sp)
-	run["arm_n"] = -ArsamRig.cycle(ArsamRig.K_THIGH, phase - 0.07) * (0.55 + 0.6 * sp) - 0.1
-	run["arm_f"] = -ArsamRig.cycle(ArsamRig.K_THIGH, phase + 0.43) * (0.55 + 0.6 * sp) - 0.1
-	run["torso"] = 0.06 + 0.16 * sp + 0.03 * sin(phase * TAU * 2.0 + 0.6)
-	run["head"] = -0.04 - 0.1 * sp
-	run["lift"] = (5.0 + 26.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
-	# air: rising = lead knee up, arms out; falling = leaning back, arms up, legs forward
+		var thigh := ArsamRig.cycle(ArsamRig.K_THIGH, ph) * amp - 0.08 * sp
+		var shin := ArsamRig.cycle(ArsamRig.K_SHIN, ph) * (0.55 + 0.45 * sp)
+		run["thigh_" + side] = thigh
+		run["shin_" + side] = shin
+		run["boot_" + side] = -(thigh + shin) + ArsamRig.cycle(ArsamRig.K_FOOT, ph) * (0.5 + 0.5 * sp)
+	for pair in [["n", phase - 0.07], ["f", phase + 0.43]]:
+		var side: String = pair[0]
+		var arm := -ArsamRig.cycle(ArsamRig.K_THIGH, float(pair[1])) * (0.6 + 0.75 * sp)
+		var fwd := clampf(-arm / 0.9, 0.0, 1.0)
+		run["arm_" + side] = arm + 0.12 + 0.1 * sp
+		run["forearm_" + side] = -(0.3 + 0.2 * sp) - (0.5 + 0.8 * sp) * fwd
+	run["torso"] = 0.1 + 0.22 * sp + 0.03 * sin(phase * TAU * 2.0 + 0.6)
+	run["head"] = -0.06 - 0.12 * sp
+	run["lift"] = (6.0 + 28.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
 	var rise := clampf(-vel.y / 800.0, 0.0, 1.0)
 	var fall := clampf((vel.y - 60.0) / 420.0, 0.0, 1.0)
-	var air := {"thigh_n": lerpf(-1.3, -0.8, rise) - 0.5 * fall, "shin_n": lerpf(1.5, 0.9, rise), "thigh_f": lerpf(-0.6, 0.3, rise) - 0.5 * fall,
-		"shin_f": lerpf(1.6, 0.6, rise), "arm_n": lerpf(-1.3, -2.2, rise) - 0.5 * fall, "arm_f": lerpf(1.4, 0.9, rise) + 0.9 * fall,
-		"torso": lerpf(0.1, 0.12, rise) - 0.3 * fall, "head": -0.1 + 0.2 * fall, "lift": 0.0}
-	var glide := {"thigh_n": 0.7, "shin_n": 0.5, "thigh_f": 0.9, "shin_f": 0.6, "arm_n": -2.5, "arm_f": -2.7, "torso": 0.7, "head": -0.5, "lift": 0.0}
-	var vine := {"thigh_n": -0.8, "shin_n": 1.2, "thigh_f": -0.3, "shin_f": 1.0, "arm_n": -2.9, "arm_f": -2.2, "torso": 0.15, "head": -0.1, "lift": 0.0}
-	var slide := {"thigh_n": -1.45, "shin_n": 0.2, "thigh_f": -1.3, "shin_f": 0.3, "arm_n": 0.9, "arm_f": 1.2, "torso": -0.62, "head": 0.1, "lift": 0.0}
-	var crouch := {"thigh_n": -1.1, "shin_n": 1.8, "thigh_f": -0.7, "shin_f": 1.5, "arm_n": 0.6, "arm_f": 0.5, "torso": 0.5, "head": -0.3, "lift": 0.0}
-	# work: the hammer arm raised and swinging, the body leaning into it
-	var wk := {"torso": 0.2, "arm_n": -2.15 + work_swing, "arm_f": -0.9, "head": 0.12, "thigh_n": -0.35, "shin_n": 0.4, "thigh_f": 0.25, "shin_f": 0.3, "lift": 0.0}
+	var apex := 1.0 - clampf(absf(vel.y) / 520.0, 0.0, 1.0)
+	var launch := {"thigh_n": -0.75, "shin_n": 0.9, "thigh_f": 0.35, "shin_f": 0.55, "arm_n": -2.3, "forearm_n": -0.35, "arm_f": 1.1, "forearm_f": -0.25, "torso": 0.12, "head": -0.18}
+	var tuck := {"thigh_n": -1.45, "shin_n": 1.75, "thigh_f": -0.85, "shin_f": 1.9, "arm_n": -1.35, "forearm_n": -0.25, "arm_f": 1.55, "forearm_f": -0.2, "torso": 0.16, "head": -0.1}
+	var drop := {"thigh_n": -2.0, "shin_n": 1.05, "thigh_f": -1.55, "shin_f": 1.3, "arm_n": -2.7, "forearm_n": -0.35, "arm_f": 2.35, "forearm_f": -0.4, "torso": -0.5, "head": 0.2}
+	var air := {"lift": 0.0}
+	for k in launch:
+		var v: float = lerpf(float(launch[k]), float(tuck[k]), clampf(1.0 - rise + apex * 0.6, 0.0, 1.0))
+		air[k] = lerpf(v, float(drop[k]), fall)
+	air["shin_n"] = float(air.shin_n) + 0.12 * sin(t * 9.0) * fall
+	air["shin_f"] = float(air.shin_f) + 0.12 * sin(t * 9.0 + 1.3) * fall
+	air["boot_n"] = -(float(air.thigh_n) + float(air.shin_n)) + 0.45
+	air["boot_f"] = -(float(air.thigh_f) + float(air.shin_f)) + 0.55
+	var glide := {"thigh_n": 0.7, "shin_n": 0.5, "thigh_f": 0.9, "shin_f": 0.6, "arm_n": -2.45, "forearm_n": -0.3, "arm_f": -2.7, "forearm_f": 0.2, "torso": 0.7, "head": -0.5, "lift": 0.0}
+	glide["boot_n"] = -(glide.thigh_n + glide.shin_n) + 0.45
+	glide["boot_f"] = -(glide.thigh_f + glide.shin_f) + 0.45
+	var sw := sin(t * 2.6)
+	var vine := {"thigh_n": -0.95 + 0.2 * sw, "shin_n": 1.35 - 0.15 * sw, "thigh_f": -0.35 + 0.18 * sw, "shin_f": 1.15, "arm_n": -2.95, "forearm_n": -0.1, "arm_f": -2.0, "forearm_f": -0.9,
+		"torso": 0.25 + 0.06 * sw, "head": -0.1, "lift": 0.0}
+	vine["boot_n"] = -(vine.thigh_n + vine.shin_n) + 0.6
+	vine["boot_f"] = -(vine.thigh_f + vine.shin_f) + 0.6
+	# slide: sitting back (the torso 35 deg behind the vertical, no stretching), legs out in front along the slope, hands behind
+	var slide := {"thigh_n": -1.4, "shin_n": 0.15, "thigh_f": -1.25, "shin_f": 0.3, "arm_n": 1.1, "forearm_n": 0.1, "arm_f": 1.35, "forearm_f": 0.2,
+		"torso": -0.62 + 0.03 * sin(t * 6.0), "head": 0.2, "lift": 0.0}
+	slide["boot_n"] = -(slide.thigh_n + slide.shin_n) - 0.55
+	slide["boot_f"] = -(slide.thigh_f + slide.shin_f) - 0.45
+	var crouch := {"thigh_n": -1.15, "shin_n": 1.85, "thigh_f": -0.75, "shin_f": 1.55, "arm_n": 0.85, "forearm_n": -0.6, "arm_f": 0.6, "forearm_f": -0.5, "torso": 0.5, "head": -0.3, "lift": 0.0}
+	crouch["boot_n"] = -(crouch.thigh_n + crouch.shin_n)
+	crouch["boot_f"] = -(crouch.thigh_f + crouch.shin_f)
+	# work: the hammer arm raised and swinging, the body leaning into it, feet planted
+	var wk := {"torso": 0.2, "arm_n": -2.0 + 0.3 * work_swing, "forearm_n": -0.5 + 0.9 * work_swing, "arm_f": -0.8, "forearm_f": -0.9, "head": 0.18,
+		"thigh_n": -0.35, "shin_n": 0.4, "thigh_f": 0.25, "shin_f": 0.3, "lift": 0.0}
+	wk["boot_n"] = -(wk.thigh_n + wk.shin_n)
+	wk["boot_f"] = -(wk.thigh_f + wk.shin_f)
+	# measure: the brass tool held out in front at the height of the chest, the other hand open under it
+	var ms := {"torso": 0.14, "arm_n": -1.25, "forearm_n": -0.75, "arm_f": -0.7, "forearm_f": -1.2, "head": 0.1,
+		"thigh_n": -0.12, "shin_n": 0.1, "thigh_f": 0.1, "shin_f": 0.1, "lift": 0.0}
+	ms["boot_n"] = -(ms.thigh_n + ms.shin_n)
+	ms["boot_f"] = -(ms.thigh_f + ms.shin_f)
 	var ground_w := 1.0 - w_air
 	var p := {}
 	for k in idle:
@@ -209,6 +269,7 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		v = lerpf(v, float(slide.get(k, v)), w_slide)
 		v = lerpf(v, float(crouch.get(k, v)), w_crouch * ground_w * (1.0 - w_slide) * (1.0 - w_vine))
 		v = lerpf(v, float(wk.get(k, v)), w_work * ground_w)
+		v = lerpf(v, float(ms.get(k, v)), w_measure * ground_w)
 		p[k] = v
 	p["torso"] = float(p["torso"]) + clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
 	return p
@@ -217,20 +278,36 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 func _secondary(delta: float, sp: float) -> void:
 	var fall := clampf(vel.y / 900.0, 0.0, 1.0)
 	var rise := clampf(-vel.y / 900.0, 0.0, 1.0)
-	# the cloak trails back with speed (positive = back), lifts when falling, flares in a glide
-	var wind := 0.05 + 0.22 * sp + 0.35 * fall - 0.1 * rise + 0.3 * w_glide + clampf(_acc.x * 0.0002, -0.1, 0.2)
-	wind = lerpf(wind, 0.1, w_crouch * (1.0 - w_air))
-	_spring("cloak_tail", wind + sin(t * (4.0 + 3.0 * sp)) * (0.02 + 0.03 * sp), 50.0, 5.0, delta)
-	set_angle("cloak_tail", clampf(_spr["cloak_tail"][0], -0.15, 0.5))
-	# the head rides on the neck a moment late
-	var torso_a := float(_smooth.get("torso", 0.0))
-	_spring("head", 0.0, 120.0, 10.0, delta)
-	set_angle("head", float(_smooth.get("head", 0.0)) + clampf(_spr["head"][0], -0.2, 0.2) - 0.25 * (torso_a - float(_smooth.get("torso", 0.0))))
-	# the arms follow with a little lag (a slack swing)
+	var ax := _acc.x
+	# ---- the cape: pinned at the shoulder; its picture follows the wind (hang .. blown), its swing is limited to 25 deg
+	var wind := 0.05 + 0.6 * sp + 0.55 * fall - 0.15 * rise + 0.5 * w_glide + clampf(ax * 0.0004, -0.1, 0.25)
+	wind = lerpf(wind, 0.15, w_crouch * (1.0 - w_air))
+	wind = lerpf(wind, 0.5, w_slide)
+	wind = clampf(wind, 0.0, 1.0)
+	_cape_i = lerpf(_cape_i, wind, 1.0 - exp(-5.0 * delta))
+	var pick := clampi(int(round(_cape_i * float(CAPE_ORDER.size() - 1))), 0, CAPE_ORDER.size() - 1)
+	if pick != _cape_pick and absf(_cape_i * float(CAPE_ORDER.size() - 1) - float(pick)) < 0.35:
+		_cape_pick = pick                  # a little hysteresis: no flicker between two pictures
+	set_variant("cape", CAPE_ORDER[_cape_pick])
+	var target := -0.05 + wind * 0.2 + sin(t * (3.0 + 3.0 * sp)) * (0.03 + 0.05 * sp)
+	_spring("cape", target, 40.0, 5.5, delta)
+	set_angle("cape", clampf(_spr["cape"][0], -CAPE_LIM, CAPE_LIM))
+	set_angle("hood", 0.0)
+	# ---- ponytail and strands: <= 6 deg, a little late (the head itself is rigid)
+	var bounce := (0.03 + 0.05 * sp) * sin(phase * TAU * 2.0) * w_run
+	for n in ["pony", "strand_1", "strand_2", "strand_3", "strand_4"]:
+		var i := ["pony", "strand_1", "strand_2", "strand_3", "strand_4"].find(n)
+		var drive := clampf(ax * 0.00012 - vel.y * 0.00004, -HAIR_MAX, HAIR_MAX) * (1.0 + 0.15 * i) + bounce * (1.0 if i % 2 == 0 else -1.0)
+		_spring(n, clampf(drive, -HAIR_MAX, HAIR_MAX), 200.0 - 20.0 * i, 15.0, delta)
+		set_angle(n, clampf(_spr[n][0], -HAIR_MAX, HAIR_MAX))
+	# ---- the arms follow with a little lag (a slack swing); the head rides on the neck a moment late
 	for n in ["arm_n", "arm_f"]:
-		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_work)
+		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_work) * (1.0 - w_measure)
 		_spring(n, 0.0, 70.0, 8.0, delta)
 		set_angle(n, float(_smooth.get(n, 0.0)) + clampf(_spr[n][0], -0.4, 0.4) * slack)
+	_spring("head", 0.0, 120.0, 10.0, delta)
+	set_angle("head", float(_smooth.get("head", 0.0)) + clampf(_spr["head"][0], -0.2, 0.2))
+	set_angle("forearm_n", float(_smooth.get("forearm_n", 0.0)))
 
 
 func _spring(n: String, target: float, k: float, c: float, delta: float) -> void:
@@ -249,7 +326,66 @@ func _turn(delta: float) -> void:
 		_last_facing = facing
 	if _turn_t < 1.0:
 		_turn_t = minf(1.0, _turn_t + delta / TURN_TIME)
+		_since_turn = 0.0
+	else:
+		_since_turn += delta
 	_face_x = _turn_from if _turn_t < 0.5 else facing
+
+
+## Which pictures show: the head (calm / up / down / goggles / 3/4 in a turn), the hands by what he does.
+func _look_pictures() -> void:
+	var head := "calm"
+	var mid := _turn_t > 0.22 and _turn_t < 0.78
+	if mid:
+		head = "tq"
+	else:
+		match state:
+			"jump":
+				head = "up" if vel.y < -120.0 else "calm"
+			"fall", "land":
+				head = "down"
+			"work", "anticipate":
+				head = "gog"
+	_head_now = head
+	set_variant("head", head)
+	# the ponytail and strands sit differently on each head picture; in the 3/4 head the ponytail is part of the picture
+	var off: Dictionary = _head_off.get(head, {"x": 0, "y": 0})
+	for n in _hair_base:
+		var b := bones[n] as Node2D
+		b.position = (_hair_base[n] as Vector2) + Vector2(float(off.x), float(off.y)) * (scales["head"] as Vector2)
+		b.visible = head != "tq"
+	var hn := "relaxed"
+	var hf := "relaxed"
+	match state:
+		"run":
+			hn = "fist"
+			hf = "fist"
+		"anticipate", "land":
+			hn = "fist_tight"
+			hf = "fist"
+		"jump":
+			hn = "spread"
+			hf = "spread"
+		"fall":
+			hn = "spread"
+			hf = "palm"
+		"glide":
+			hn = "fist_tight"
+			hf = "fist_tight"
+		"vine":
+			hn = "vine"
+			hf = "vine"
+		"slide":
+			hn = "palm"
+			hf = "palm"
+		"work":
+			hn = "hammer"
+			hf = "fist"
+		"measure":
+			hn = "tool"
+			hf = "palm"
+	set_variant("hand_n", hn)
+	set_variant("hand_f", hf)
 
 
 func _squash(delta: float) -> void:
@@ -261,22 +397,19 @@ func _squash(delta: float) -> void:
 		_sq_v += (-300.0 * (_sq - target) - 19.0 * _sq_v) * h
 		_sq += _sq_v * h
 	_sq = clampf(_sq, -0.12, 0.12)
-	# a turn passes through a narrower body (there is no 3/4 view of him yet: art request)
-	var narrow := lerpf(1.0, 0.62, sin(clampf(_turn_t, 0.0, 1.0) * PI)) if _turn_t < 1.0 else 1.0
-	scale = Vector2(_face_x * (1.0 + _sq * 0.8) * BODY_SCALE_USED() * narrow, (1.0 - _sq) * BODY_SCALE_USED())
+	scale = Vector2(_face_x * (1.0 + _sq * 0.8) * BODY_SCALE_USED(), (1.0 - _sq) * BODY_SCALE_USED())
 
 
 ## The lowest sole rests on the ground (in a slide, the seat).
 func _anchor(lift: float) -> void:
-	var hips: Node2D = bones["torso"]
-	var base: Vector2 = base_pos["torso"]
+	var hips: Node2D = bones["hips"]
+	var base: Vector2 = base_pos["hips"]
 	hips.position = base
 	if not on_floor and not sliding:
 		return
 	var low := -INF
-	for n in ["shin_n", "shin_f"]:
-		var szv: Vector2 = Vector2((sprites[n] as Sprite2D).texture.get_size())
-		low = maxf(low, rig_point(n, Vector2(szv.x * SOLE_X, szv.y)).y)
+	for n in ["boot_n", "boot_f"]:
+		low = maxf(low, rig_point(n, Vector2(BOOT_W * SOLE_X, BOOT_H)).y)
 	if sliding:
-		low = maxf(low, rig_point("torso", Vector2(120.0, 330.0)).y)
+		low = maxf(low, rig_point("hips", Vector2(100.0, 250.0)).y)
 	hips.position.y = base.y - low - lift

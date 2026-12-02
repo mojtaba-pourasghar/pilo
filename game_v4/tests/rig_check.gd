@@ -47,7 +47,7 @@ func _manifests() -> void:
 	add_child(rig)
 	ok(rig.build("tikkit") and rig.bones.size() == 17, "Tikkit builds into 17 joints")
 	rig.build("grandfather")
-	ok(rig.bones.size() == 10, "the grandfather (profile rig) builds into 10 joints")
+	ok(rig.bones.size() == 22 and rig.variants.has("cape") and rig.variants["head"].size() == 5 and rig.variants["hand_n"].size() == 10, "the grandfather (v6 profile rig) builds into 22 joints: 5 heads, 10 hands, a cape")
 	rig.queue_free()
 
 
@@ -231,18 +231,24 @@ func _poses(rig: ArsamRig) -> void:
 	ok(signf(rig.scale.x) < 0.0 and not (rig.sprites["head34"] as Sprite2D).visible, "after the turn: the opposite profile")
 
 
-## The young grandfather (TASK_10): profile only, no joint pops, feet on the ground, the states idle/run/jump/fall/land/work.
+## The young grandfather (TASK_11, the v6 profile sheets): profile only, no joint pops, feet on the ground, the hair and the
+## cape stay where they are pinned, every state is reached (also slide, work and measure).
 func _grandfather() -> void:
 	var rig := GrandfatherRig.new()
 	add_child(rig)
 	rig.set_base_scale(0.2)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rig_grandfather.json"))
-	ok(data.facing == "right" and data.parts.size() >= 10, "grandfather: a right-facing profile manifest with %d parts" % data.parts.size())
-	var front := []
+	ok(data.facing == "right" and data.parts.size() == 22, "grandfather: a right-facing profile manifest with %d parts" % data.parts.size())
+	var bad := []
 	for n in data.parts:
-		if String(data.parts[n].get("source", "")).contains("parts_v2#") and n != "hammer":
-			front.append(n)
-	ok(front.is_empty(), "grandfather: no part comes from the front-facing parts sheet (only the hammer) %s" % [front])
+		var p: Dictionary = data.parts[n]
+		var srcs: Array = [String(p.get("source", ""))]
+		for vn in p.get("variants", {}):
+			srcs.append(String(p.variants[vn].get("source", "")))
+		for src in srcs:
+			if src != "" and not (src.contains("grandfather_side_") or src.contains("generated")):
+				bad.append("%s:%s" % [n, src])
+	ok(bad.is_empty(), "grandfather: every picture comes from the v6 profile sheets (no front-facing parts) %s" % [bad])
 	var dt := 1.0 / 60.0
 	var prev := {}
 	var worst := 0.0
@@ -256,7 +262,14 @@ func _grandfather() -> void:
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
 	var jumped := false
-	for step in 60 * 10:
+	var hair_dev := 0.0
+	var hair_max := 0.0
+	var cape_dev := 0.0
+	var cape_max := 0.0
+	var pin: Vector2 = rig.base_pos["cape"]
+	var heads := {}
+	var cape_pics := {}
+	for step in 60 * 16:
 		var t := step * dt
 		if t > 1.0 and t < 4.0:
 			vx = move_toward(vx, 430.0, 3200.0 * dt)
@@ -278,25 +291,37 @@ func _grandfather() -> void:
 				rig.landed(900.0)
 		rig.work = 1.0 if t > 7.0 and t < 9.0 else 0.0
 		rig.work_swing = sin(t * 9.0) * 0.35
-		rig.vel = Vector2(vx, vy)
+		rig.measure = 1.0 if t > 9.5 and t < 11.0 else 0.0
+		rig.sliding = t > 11.5 and t < 13.0
+		rig.facing = -1.0 if t > 13.5 else 1.0
+		rig.vel = Vector2(vx, vy) if not rig.sliding else Vector2(380, 0)
 		rig.on_floor = on_floor
 		rig._process(dt)
 		states[rig.state] = true
+		heads[rig.current["head"]] = true
+		cape_pics[rig.current["cape"]] = true
 		for n in rig.bones:
 			var a: float = (rig.bones[n] as Node2D).rotation
 			if prev.has(n):
 				var d := absf(wrapf(a - float(prev[n]), -PI, PI))
-				if d > worst and not rig.is_turning():
+				if d > worst and not rig.is_turning() and n != "cape":
 					worst = d
 					worst_at = "%s t=%.2f (%s)" % [n, t, rig.state]
 			prev[n] = a
+		for n in ["pony", "strand_1", "strand_2", "strand_3", "strand_4"]:
+			hair_max = maxf(hair_max, absf(rig.angle_of(n)))
+		cape_max = maxf(cape_max, absf(rig.angle_of("cape")))
+		cape_dev = maxf(cape_dev, ((rig.bones["cape"] as Node2D).position - pin).length() * 0.2)
+		# the head is rigid: the ponytail's place on it changes only with the head picture (a fixed offset), never by itself
 		if rig.state == "idle" and t < 0.9 and t > 0.4:
-			for sh in ["shin_n", "shin_f"]:
-				var szv := Vector2((rig.sprites[sh] as Sprite2D).texture.get_size())
-				feet = minf(feet, absf(rig.rig_point(sh, Vector2(szv.x * GrandfatherRig.SOLE_X, szv.y)).y))
-	for s2 in ["idle", "run", "anticipate", "jump", "fall", "land", "work"]:
+			for sh in ["boot_n", "boot_f"]:
+				feet = minf(feet, absf(rig.rig_point(sh, Vector2(GrandfatherRig.BOOT_W * GrandfatherRig.SOLE_X, GrandfatherRig.BOOT_H)).y))
+	for s2 in ["idle", "run", "anticipate", "jump", "fall", "land", "work", "measure", "slide", "turn"]:
 		ok(states.has(s2), "grandfather went through the state '%s'" % s2)
 	ok(worst < 0.25, "grandfather: no joint pops, the biggest step is %.3f rad per frame (%s)" % [worst, worst_at])
 	ok(feet < 3.0, "grandfather: feet stand on the ground in idle (%.2f px off)" % feet)
-	ok(not rig.bones.has("head34") and not rig.variants.has("front"), "grandfather: nothing front-facing in the rig")
+	ok(hair_max <= GrandfatherRig.HAIR_MAX + 0.001, "grandfather: the ponytail and strands turn at most %.1f deg (max 6)" % rad_to_deg(hair_max))
+	ok(cape_max <= GrandfatherRig.CAPE_LIM + 0.001 and cape_dev <= 2.0, "grandfather: the cape swings at most %.0f deg (max 25) and its pin never moves (%.2f px)" % [rad_to_deg(cape_max), cape_dev])
+	ok(heads.size() >= 4 and cape_pics.size() >= 4, "grandfather: heads %s and cape pictures %d were used" % [str(heads.keys()), cape_pics.size()])
+	ok(not rig.bones.has("head34"), "grandfather: nothing front-facing in the rig")
 	rig.queue_free()

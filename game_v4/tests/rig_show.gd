@@ -7,13 +7,13 @@ func _init() -> void:
 		if a.begins_with("--who="): who = a.trim_prefix("--who=")
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 	RenderingServer.set_default_clear_color(Color("a9d3c2"))
-	var poses := ["idle", "run", "jump", "fall", "glide", "work"]
+	var poses := ["idle", "run", "jump", "fall", "glide", "slide", "work", "measure"]
 	var rigs := []
 	for i in poses.size():
 		var r: PartRig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
-		r.position = Vector2(110 + i * 200, 560)
+		r.position = Vector2(90 + i * 150, 560)
 		root.add_child(r)
-		r.call("set_base_scale", 0.4)
+		r.call("set_base_scale", 0.3)
 		rigs.append(r)
 	await process_frame
 	for i in poses.size():
@@ -31,6 +31,13 @@ func _init() -> void:
 				r.vel = Vector2(300, 100)
 				r.on_floor = false
 				r.gliding = true
+			"slide":
+				r.on_floor = true
+				r.sliding = true
+				r.vel = Vector2(400, 0)
+			"measure":
+				if who == "grandfather":
+					r.measure = 1.0
 			"work":
 				if who == "grandfather":
 					r.work = 1.0

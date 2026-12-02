@@ -1,145 +1,217 @@
 #!/usr/bin/env python3
-"""TASK_10: the young grandfather's SIDE-VIEW rig (facing right), cut from the profile figure of
-art_proc/ch01/characters/grandfather_young_model_v2.png (the 3rd of five turn-around views) because the painted parts
-sheet (grandfather_young_parts_v2) is drawn from the FRONT (the style the owner rejected for Arsam). Hand-drawn cut
-polygons (figure pixels), holes left by the cut-out arm and legs are filled from the cloth around them:
-    torso (root, with hood and the upper cloak)   head (hair, goggles)   arm_n / arm_f (sleeve, forearm, watch glove)
-    cloak_tail (the long cloak behind the legs)   thigh_n / shin_n and the far pair thigh_f / shin_f (darker)
-    hammer (the work tool, from the parts sheet)
-    python3 game_v4/tools/build_rig_grandfather.py"""
+"""TASK_11: the young grandfather's SIDE-VIEW rig (facing right) from the four v6 profile sheets
+(art_proc/ch01/characters/grandfather_side_{body,headfull,hands,cape}_v6.png). Replaces the single-figure cut of TASK_10.
+  body     vest+shirt (torso, the painted near sleeve replaced by vest cloth), belt+hips, near arm (rolled sleeve + arm), far arm,
+           forearms (cut at the wrist: the glove with its cuff and watch comes from the hands sheet), thighs, shins, boots
+  head     ONE rigid picture with hair, headband and goggles (profile / 3/4 for the turn / up / down / goggles over the eyes);
+           the baked ponytail is erased and replaced by the separate ponytail piece (it swings); 4 strands peek out behind
+  hands    10 gloved hands with watch: relaxed, loose fist, tight fist, point, palm, hammer, vine, spread, ledge, brass tool
+  cape     hood+collar (pinned at the neck) and the cape in 7 drape/wind pictures (hang .. strongly blown)
+    python3 game_v4/tools/build_rig_grandfather.py
+Units: rig units like Arsam's (~811 tall at BODY_SCALE 0.2); all pieces scaled by K so the figure has Arsam's size."""
 import json, os, sys
 import numpy as np, cv2
 from PIL import Image
+from scipy import ndimage as ndi
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import build_rig as B  # noqa: E402
-SRC = os.path.join(HERE, "..", "..", "art_proc", "ch01", "characters")
-OUT = os.path.join(HERE, "..", "art", "rig", "grandfather"); os.makedirs(OUT, exist_ok=True)
-DATA = os.path.join(HERE, "..", "data")
-BOX = (690, 30, 960, 900)         # the profile figure inside the model sheet
-GROUND_Y = 826                    # figure y of the soles
-CX = 165                          # figure x that stands on the rig's origin
-
-fig = Image.open(os.path.join(SRC, "grandfather_young_model_v2.png")).convert("RGBA").crop(BOX)
-A = np.asarray(fig).copy()
-H, W = A.shape[:2]
+BODY, HEAD, HANDS, CAPE = ["characters/grandfather_side_%s_v6" % n for n in ("body", "headfull", "hands", "cape")]
+FAR = [0.62, 0.58, 0.55, 1.0]
+K = 0.565                                  # body pieces -> rig units
+HS = 0.41                                 # head picture scale
+HDS = 0.41                                # hand picture scale
+CS = 0.59                                 # cape scale
 
 
-def poly_mask(pts):
+def P(sheet, idx, dil=4):
+    return Image.open(os.path.join(B.pieces(sheet, dil, 300), "%02d.png" % idx)).convert("RGBA")
+
+
+def edge(im, erode=3, feather=1.6):
+    """Skin / cloth pieces have a cream fringe from the white-background removal: erode 2-4 px and feather."""
+    a = np.asarray(im).copy()
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    outside = a[..., 3] < 30
+    near = cv2.dilate(outside.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0     # only a rim: cream cloth inside stays
+    fr = (r > 242) & (g > 236) & (b > 222) & near
+    a[..., 3] = np.where(fr, 0, a[..., 3])
+    al = (a[..., 3] > 90).astype(np.uint8) * 255
+    al = cv2.erode(al, np.ones((erode * 2 + 1, erode * 2 + 1), np.uint8))
+    al = cv2.GaussianBlur(al, (0, 0), feather).astype(float)
+    a[..., 3] = np.minimum(a[..., 3], np.clip((al - 30) * 1.25, 0, 255)).astype(np.uint8)
+    return Image.fromarray(a)
+
+
+def hair_edge(im):
+    """Hair rim: drop the white flecks (only within a few px of the outside) and soften."""
+    a = np.asarray(im).copy()
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    outside = a[..., 3] < 30
+    near = cv2.dilate(outside.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+    white = ((r > 165) & (g > 150) & (b > 135) & (r - b < 60)) | ((r > 215) & (g > 205) & (b > 185))
+    a[..., 3] = np.where(white & near, 0, a[..., 3])
+    al = cv2.erode(a[..., 3], np.ones((3, 3), np.uint8))
+    a[..., 3] = cv2.GaussianBlur(al, (0, 0), 0.8)
+    return Image.fromarray(a)
+
+
+def torso_fix(im):
+    """The vest picture has the near sleeve painted on it: cover it with vest cloth copied from the vest and cut the
+    outline back to the vest's own back line, so the separate arm turns without a ghost sleeve."""
+    a = np.asarray(im).copy()
+    H, W = a.shape[:2]
+    src = a.copy()
     m = np.zeros((H, W), np.uint8)
-    cv2.fillPoly(m, [np.array(pts, np.int32)], 255)
-    return m > 0
+    cv2.fillPoly(m, [np.array([(66, 62), (118, 66), (138, 130), (140, 262), (62, 272), (52, 200), (50, 110)], np.int32)], 255)
+    blue = np.asarray(Image.fromarray(src).crop((150, 150, 210, 260)))[..., :3]
+    ys, xs = np.where(m > 0)
+    for y, x in zip(ys, xs):
+        a[y, x, :3] = blue[(y - 150) % blue.shape[0], (x * 3 // 2) % blue.shape[1]]
+        a[y, x, 3] = 255
+    # anything of the sleeve left outside the back line goes
+    cream = (src[..., 0] > 205) & (src[..., 1] > 180) & (src[..., 2] > 130) & (src[..., 2] < 215)
+    cream[:60] = False
+    a[..., 3] = np.where(cream & (m == 0) & (np.arange(W)[None, :] < 150), 0, a[..., 3])
+    soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 3)[..., None] / 255.0
+    a[..., :3] = (src[..., :3] * (1 - soft) + a[..., :3] * soft).astype(np.uint8)
+    return edge(Image.fromarray(a), 2, 1.2)
 
 
-alpha = A[..., 3] > 40
-# a thin cream fringe of the white-background removal on the outline: drop it
-rgb = A[..., :3].astype(int)
-fringe = (rgb[..., 0] > 225) & (rgb[..., 1] > 225) & (rgb[..., 2] > 215) & (A[..., 3] > 0)
-alpha &= ~fringe
-
-yy, xx = np.mgrid[0:H, 0:W]
-M_head = alpha & (yy < 150) & (xx > 70)
-M_arm = alpha & poly_mask([(124, 200), (196, 195), (204, 262), (200, 330), (196, 360), (215, 400), (230, 440), (228, 490), (190, 497), (166, 472),
-                           (158, 412), (150, 346), (128, 300), (120, 245)])
-M_thigh = alpha & poly_mask([(116, 440), (214, 440), (218, 520), (213, 600), (206, 640), (199, 664), (150, 670), (112, 662), (114, 600), (118, 520)]) & ~M_arm
-M_shin = alpha & (yy >= 656) & (xx >= 92) & (xx <= 285)
-M_torso = alpha & ~M_head & ~M_arm & ~M_thigh & ~M_shin & ((yy < 445) | ((xx < 118) & (yy < 485)))
-M_cloak = alpha & ~M_head & ~M_arm & ~M_thigh & ~M_shin & (yy >= 432) & ~(M_torso & (yy < 432))
+def forearm_cut(im):
+    """The bare forearm stops under the cuff of the glove picture: keep its top 55 %, fade the cut."""
+    a = np.asarray(edge(im, 2, 1.4)).copy()
+    h = a.shape[0]
+    cut = int(h * 0.56)
+    a = a[:cut + 14].copy()
+    for k in range(14):
+        a[cut + k, :, 3] = (a[cut + k, :, 3] * (1 - k / 14.0)).astype(np.uint8)
+    return Image.fromarray(a)
 
 
-def fill_holes(img_rgba, mask_keep, hole):
-    """Inside `hole` the picture shows what the cut-out piece covered: paint it from the cloth around (Telea)."""
-    rgb = np.ascontiguousarray(img_rgba[..., :3])
-    h8 = (hole & ~mask_keep).astype(np.uint8) * 255
-    h8 = cv2.dilate(h8, np.ones((3, 3), np.uint8))
-    return cv2.inpaint(rgb, h8, 7, cv2.INPAINT_TELEA)
+def cuff_pivot(im):
+    """Where the hand picture turns: the wrist of the cuff (its left, cream part)."""
+    a = np.asarray(im).astype(int)
+    cream = (a[..., 0] > 215) & (a[..., 1] > 200) & (a[..., 2] > 150) & (a[..., 3] > 150)
+    cream[:, 130:] = False
+    ys, xs = np.where(cream)
+    if len(xs) < 20:
+        return (40, im.height // 2)
+    return (int(xs.mean() * 0.45), int(ys.mean()))
 
 
-def piece(mask, name, fill=None):
-    """Crop `mask` out of the figure; returns (Image, (x0, y0))."""
-    pic = A.copy()
-    if fill is not None:
-        pic[..., :3] = fill
-    ys, xs = np.where(mask)
-    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    a = (mask.astype(np.uint8) * 255)
-    a = cv2.GaussianBlur(a, (0, 0), 0.6)
-    pic[..., 3] = np.where(mask, np.maximum(A[..., 3], 200), a * 0)
-    out = Image.fromarray(pic[y0:y1, x0:x1])
-    out.save(os.path.join(OUT, name + ".png"))
-    return out, (int(x0), int(y0))
+# ---- head pictures: profile 0, 3/4 1, up 2, down 3, goggles over the eyes 4. The baked ponytail is erased; its tie ring
+# stays on the head. tie = where the ponytail's band sits on the picture.
+TIE = {0: (76, 240), 1: (76, 238), 2: (72, 293), 3: (86, 182), 4: (82, 226)}
 
 
-# the torso behind the arm: fill the arm's hole with vest / shirt cloth from around it
-# the torso behind the arm: no picture of it exists. A flat vest / shirt colouring, softly blurred, with the belt line kept
-torso_fill = np.ascontiguousarray(A[..., :3]).copy()
-_hole = M_arm & (yy < 445)
-_vest = np.array([44, 66, 60], float); _shirt = np.array([232, 214, 176], float)
-_col = np.where((yy[..., None] < 250), _shirt, _vest) * np.ones((H, W, 3))
-_soft = cv2.GaussianBlur(np.where(_hole[..., None], _col, torso_fill.astype(float)).astype(np.float32), (0, 0), 7)
-torso_fill = np.where(_hole[..., None], _soft, torso_fill).astype(np.uint8)
-cloak_hole = (yy >= 440) & (yy < 668) & (xx >= 112) & (xx <= 220)
-cloak_fill = np.ascontiguousarray(A[..., :3]).copy()
-cloak_fill[cloak_hole & ~alpha | (cloak_hole & M_thigh)] = (70, 40, 22)
-cloak_fill = cv2.inpaint(cloak_fill, (cloak_hole & M_thigh).astype(np.uint8) * 255, 9, cv2.INPAINT_TELEA)
-M_cloak_full = M_cloak | (M_thigh & (yy < 664))          # behind the legs: cloak cloth (never outside the figure)
-M_torso_full = M_torso | (M_arm & ~alpha & False)
-M_torso_full = M_torso | (M_arm & (yy < 445))                    # the arm's place on the torso is filled (see torso_fill)
+def head_pic(idx, erase_pony=True):
+    def fn():
+        im = hair_edge(P(HEAD, idx))
+        a = np.asarray(im).copy()
+        if erase_pony and idx != 1:
+            tx, ty = TIE[idx]
+            m = np.zeros(a.shape[:2], np.uint8)
+            cv2.fillPoly(m, [np.array([(0, ty - 22), (tx - 6, ty - 22), (tx - 6, ty + 150), (0, ty + 150)], np.int32)], 255)
+            a[..., 3] = np.where(m > 0, 0, a[..., 3])
+        return Image.fromarray(a)
+    return fn
 
-parts = {}
-specs = [
-    # name, mask, fill, parent, joint (figure px), z, tint
-    ("torso", M_torso_full, torso_fill, None, (CX, 445), 30, None),
-    ("head", M_head, None, "torso", (150, 148), 40, None),
-    ("arm_f", M_arm, None, "torso", (160, 212), 8, [0.62, 0.58, 0.55, 1.0]),
-    ("arm_n", M_arm, None, "torso", (160, 212), 50, None),
-    ("cloak_tail", M_cloak_full, cloak_fill, "torso", (115, 445), 4, None),
-    ("thigh_f", M_thigh, None, "torso", (165, 448), 6, [0.62, 0.58, 0.55, 1.0]),
-    ("shin_f", M_shin, None, "thigh_f", (158, 664), 5, [0.62, 0.58, 0.55, 1.0]),
-    ("thigh_n", M_thigh, None, "torso", (165, 448), 12, None),
-    ("shin_n", M_shin, None, "thigh_n", (158, 664), 11, None),
-]
-offs = {}
-imgs = {}
-for name, mask, fill, parent, joint, z, tint in specs:
-    im, off = piece(mask, name, fill)
-    offs[name] = off
-    imgs[name] = im
-# the hammer from the parts sheet (the work tool), upright, handle at the bottom
-hammer_idx = None
-d = B.pieces("characters/grandfather_young_parts_v2", 4, 300)
-best = None
-for i in range(60):
-    p = os.path.join(d, "%02d.png" % i)
-    if not os.path.exists(p):
-        break
-    im = Image.open(p).convert("RGBA")
-    if 40 < im.width < 130 and 160 < im.height < 330:
-        a = np.asarray(im)[..., :3].astype(int)
-        gold = ((a[..., 0] > 150) & (a[..., 1] > 110) & (a[..., 2] < 90)).mean()
-        if best is None or gold > best[0]:
-            best = (gold, i, im)
-print("hammer piece", best[1] if best else None, "gold %.2f" % best[0] if best else "")
-if best:
-    hm = B.drop_strays(best[2]); hm.save(os.path.join(OUT, "hammer.png")); imgs["hammer"] = hm
 
-man = {"who": "grandfather", "facing": "right", "units": "figure px of the profile view; ground y = 0, up is negative", "parts": {}}
-for name, mask, fill, parent, joint, z, tint in specs:
-    ox, oy = offs[name]
-    im = imgs[name]
-    if parent is None:
-        at = [joint[0] - CX, joint[1] - GROUND_Y]
-        pivot = [joint[0] - ox, joint[1] - oy]
-    else:
-        pox, poy = offs[parent]
-        at = [joint[0] - pox, joint[1] - poy]
-        pivot = [joint[0] - ox, joint[1] - oy]
-    man["parts"][name] = {"file": "res://art/rig/grandfather/%s.png" % name, "size": list(im.size), "pivot": pivot, "parent": parent, "at": at,
-                          "z": z, "rest_rot": 0.0, "source": "grandfather_young_model_v2 (profile view)", "tint": tint}
-if "hammer" in imgs:
-    hm = imgs["hammer"]
-    man["parts"]["hammer"] = {"file": "res://art/rig/grandfather/hammer.png", "size": list(hm.size), "pivot": [hm.width // 2, int(hm.height * 0.92)],
-                              "parent": "arm_n", "at": [215 - offs["arm_n"][0], 470 - offs["arm_n"][1]], "z": 52, "rest_rot": 0.0, "scale": 0.8,
-                              "source": "grandfather_young_parts_v2#%02d" % best[1], "tint": None}
-with open(os.path.join(DATA, "rig_grandfather.json"), "w", encoding="utf-8") as f:
-    json.dump(man, f, ensure_ascii=False, indent=1)
-print("grandfather", len(man["parts"]), "parts")
+def neck_pivot(idx):
+    im = head_pic(idx)()
+    a = np.asarray(im)[..., 3] > 100
+    ys = np.where(a.any(1))[0]
+    y1 = int(ys.max())
+    xs = np.where(a[y1 - 12])[0]
+    return (int((xs.min() + xs.max()) / 2), y1 - 14)
+
+
+def ponytail(im):
+    return hair_edge(im)
+
+
+def strand(im):
+    return hair_edge(im)
+
+
+HAND_NAMES = ["relaxed", "fist", "fist_tight", "point", "palm", "hammer", "vine", "spread", "ledge", "tool"]
+
+
+def hand_variants(parent, at, z, tint=None):
+    v = {}
+    for i, n in enumerate(HAND_NAMES):
+        im = edge(P(HANDS, i), 2, 1.2)
+        v[n] = ((lambda im=im: im), 0, None, cuff_pivot(im))
+    return {"variants": v, "parent": parent, "at": at, "z": z, "rest": 1.5708, "tint": tint}
+
+
+def cape_pic(src):
+    kind, idx, crop = src
+    def fn():
+        im = P(CAPE, idx, 1)
+        if crop:
+            im = im.crop(crop)
+        # the cape pictures are drawn streaming to the right: for a figure facing right the cape trails LEFT: mirror
+        return edge(im, 2, 1.2).transpose(Image.FLIP_LEFT_RIGHT)
+    return fn
+
+
+CAPES = {"hang": ("c", 1, (0, 0, 298, 435)), "c2": ("c", 2, None), "c3": ("c", 3, None), "c4": ("c", 4, None),
+         "wind1": ("c", 5, None), "wind2": ("c", 6, None), "wind3": ("c", 7, None)}
+
+NECK = {i: neck_pivot(i) for i in range(5)}
+GROUND_AT = (0, -560)
+SPEC = {
+    "sheet_dil": 4, "sheet_min": 300,
+    "post": {"torso": torso_fix, "hips": lambda im: edge(im, 2, 1.2), "arm_n": lambda im: edge(im, 2, 1.2), "arm_f": lambda im: edge(im, 2, 1.2),
+             "forearm_n": forearm_cut, "forearm_f": forearm_cut, "thigh_n": lambda im: edge(im, 2, 1.2), "thigh_f": lambda im: edge(im, 2, 1.2),
+             "shin_n": lambda im: edge(im, 2, 1.2), "shin_f": lambda im: edge(im, 2, 1.2), "boot_n": lambda im: edge(im, 2, 1.2),
+             "boot_f": lambda im: edge(im, 2, 1.2), "pony": ponytail, "strand_1": strand, "strand_2": strand, "strand_3": strand, "strand_4": strand},
+    "tints": {"arm_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
+    "scales": {"hips": K, "torso": K, "arm_n": K, "arm_f": K, "forearm_n": K, "forearm_f": K, "thigh_n": K, "thigh_f": K, "shin_n": K, "shin_f": K,
+               "boot_n": K, "boot_f": K, "head": HS, "hand_n": HDS, "hand_f": HDS, "pony": HS * 0.95, "strand_1": HS * 0.8, "strand_2": HS * 0.8,
+               "strand_3": HS * 0.8, "strand_4": HS * 0.8, "hood": CS, "cape": CS},
+    "parts": {
+        # root: the hips (belt, pouch); the far leg behind, the near leg in front
+        "hips": (BODY, 2, None, (100, 40), None, GROUND_AT, 20, 0.0),
+        "thigh_f": (BODY, 9, None, (92, 48), "hips", (92, 168), 6, 0.0),
+        "shin_f": (BODY, 10, None, (66, 36), "thigh_f", (86, 300), 5, 0.0),
+        "boot_f": (BODY, 12, None, (100, 38), "shin_f", (60, 200), 4, 0.0),
+        "thigh_n": (BODY, 7, None, (92, 48), "hips", (108, 168), 13, 0.0),
+        "shin_n": (BODY, 8, None, (72, 36), "thigh_n", (94, 300), 12, 0.0),
+        "boot_n": (BODY, 11, None, (104, 36), "shin_n", (66, 200), 14, 0.0),
+        "torso": (BODY, 1, None, (118, 336), "hips", (100, 62), 30, 0.0),
+        # arms: upper arm (sleeve), forearm cut at the wrist, the glove from the hands sheet
+        "arm_f": (BODY, 5, None, (60, 34), "torso", (112, 100), 8, 0.0),
+        "forearm_f": (BODY, 6, None, (54, 18), "arm_f", (62, 312), 7, 0.0),
+        "arm_n": (BODY, 3, None, (76, 36), "torso", (80, 100), 50, 0.0),
+        "forearm_n": (BODY, 6, None, (54, 18), "arm_n", (74, 312), 49, 0.0),
+        # the head: rigid picture; the ponytail and the strands are the only hair that moves
+        "pony": (HEAD, 9, None, (130, 22), "head", TIE[0], 41, 0.0),
+        "strand_1": (HEAD, 5, None, (33, 6), "head", (96, 120), 39, 0.0),
+        "strand_2": (HEAD, 6, None, (29, 6), "head", (86, 150), 39, 0.0),
+        "strand_3": (HEAD, 7, None, (30, 6), "head", (112, 90), 39, 0.0),
+        "strand_4": (HEAD, 8, None, (23, 6), "head", (100, 190), 39, 0.0),
+        # the cape, pinned at the neck: the hood+collar behind the head, the cape behind the body
+        "hood": (CAPE, 0, None, (170, 100), "torso", (92, 40), 3, 0.0),
+    },
+    "variants": {},
+}
+SPEC["variants"]["head"] = {"variants": {n: (head_pic(i), 0, None, NECK[i]) for n, i in (("calm", 0), ("tq", 1), ("up", 2), ("down", 3), ("gog", 4))},
+                            "parent": "torso", "at": (112, 24), "z": 40}
+SPEC["variants"]["cape"] = {"variants": {n: (cape_pic(s), 0, None, (cape_pic(s)().width - 34, 24)) for n, s in CAPES.items()}, "parent": "torso", "at": (88, 58), "z": 2}
+SPEC["variants"]["hand_n"] = hand_variants("forearm_n", (54, 176), 53)
+SPEC["variants"]["hand_f"] = hand_variants("forearm_f", (54, 176), 9, FAR)
+for k, v in SPEC["variants"].items():
+    SPEC["parts"][k] = v
+
+if __name__ == "__main__":
+    # the old single-figure cut's pictures are replaced
+    out = os.path.join(HERE, "..", "art", "rig", "grandfather")
+    for f in os.listdir(out):
+        os.remove(os.path.join(out, f))
+    B.build("grandfather", SPEC)
+    # where the ponytail and strands sit for each head picture, relative to the profile head (the rig moves them with the variant)
+    names = ["calm", "tq", "up", "down", "gog"]
+    off = {n: {"x": (TIE[i][0] - TIE[0][0]) - (NECK[i][0] - NECK[0][0]), "y": (TIE[i][1] - TIE[0][1]) - (NECK[i][1] - NECK[0][1])} for i, n in enumerate(names)}
+    json.dump(off, open(os.path.join(HERE, "..", "data", "rig_grandfather_head_offsets.json"), "w"))
