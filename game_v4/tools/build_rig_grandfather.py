@@ -175,6 +175,40 @@ def cape_pic(src):
 CAPES = {"hang": ("c", 2, None), "c2": ("c", 3, None), "c3": ("c", 4, None),
          "wind1": ("c", 5, None), "wind2": ("c", 6, None), "wind3": ("c", 7, None)}
 
+EYE_POLY = np.array([(302, 193), (308, 185), (316, 179), (326, 175), (335, 172), (341, 171), (339, 178), (335, 192), (332, 203), (324, 203), (313, 200), (305, 197)], np.int32)
+EYE_PATCH = (294, 166, 350, 208)           # the rectangle the lid pictures cover (calm head picture px)
+
+
+def eye_patch(kind):
+    """Eyelids made from the head's own skin (TASK_12-4): the painted eye is inpainted away with the skin around it
+    (soft edge), then a lash line is drawn: closed, or half (only the upper half of the eye is covered)."""
+    def fn():
+        a = np.array(head_pic(0)())
+        hole = np.zeros(a.shape[:2], np.uint8)
+        cv2.fillPoly(hole, [EYE_POLY], 255)
+        if kind == "half":
+            hole[190:, :] = 0
+        hole = cv2.dilate(hole, np.ones((3, 3), np.uint8))
+        rgb3 = np.ascontiguousarray(a[..., :3])
+        inp = cv2.GaussianBlur(cv2.inpaint(rgb3, hole, 6, cv2.INPAINT_TELEA), (0, 0), 1.0)
+        rgb = np.where((hole > 0)[..., None], inp, rgb3)
+        al = np.clip(cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 1.6) * 1.5 / 255.0, 0, 1)
+        img = np.ascontiguousarray(np.dstack([rgb, (al * 255).astype(np.uint8)]))
+        col = (46, 28, 20, 255)
+        if kind == "closed":
+            cv2.polylines(img, [np.array([(304, 193), (312, 198), (322, 200), (332, 199)], np.int32).reshape(-1, 1, 2)], False, col, 2, cv2.LINE_AA)
+            cv2.polylines(img, [np.array([(332, 199), (337, 197), (341, 194)], np.int32).reshape(-1, 1, 2)], False, col, 1, cv2.LINE_AA)
+        else:
+            cv2.polylines(img, [np.array([(304, 191), (314, 191), (326, 188), (337, 184), (342, 180)], np.int32).reshape(-1, 1, 2)], False, col, 2, cv2.LINE_AA)
+        x0, y0, x1, y1 = EYE_PATCH
+        return Image.fromarray(img[y0:y1, x0:x1])
+    return fn
+
+
+def blank_eye():
+    return Image.new("RGBA", (4, 4), (0, 0, 0, 0))
+
+
 NECK = {i: neck_pivot(i) for i in range(5)}
 GROUND_AT = (0, -560)
 SPEC = {
@@ -186,7 +220,7 @@ SPEC = {
     "tints": {"arm_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {"hips": K, "torso": K, "arm_n": K, "arm_f": K, "forearm_n": K, "forearm_f": K, "thigh_n": K, "thigh_f": K, "shin_n": K, "shin_f": K,
                "boot_n": K, "boot_f": K, "head": HS, "hand_n": HDS, "hand_f": HDS, "pony": HS * 0.95, "strand_1": HS * 0.8, "strand_2": HS * 0.8,
-               "strand_3": HS * 0.8, "strand_4": HS * 0.8, "hood": CS, "cape": CS},
+               "strand_3": HS * 0.8, "strand_4": HS * 0.8, "hood": CS, "cape": CS, "eye": HS},
     "parts": {
         # root: the hips (belt, pouch); the far leg behind, the near leg in front
         "hips": (BODY, 2, None, (100, 40), None, GROUND_AT, 20, 0.0),
@@ -215,6 +249,8 @@ SPEC = {
 }
 SPEC["variants"]["head"] = {"variants": {n: (head_pic(i), 0, None, NECK[i]) for n, i in (("calm", 0), ("tq", 1), ("up", 2), ("down", 3), ("gog", 4))},
                             "parent": "torso", "at": (112, 24), "z": 40}
+SPEC["variants"]["eye"] = {"variants": {"open": (blank_eye, 0, None, (2, 2)), "half": (eye_patch("half"), 0, None, "center"), "closed": (eye_patch("closed"), 0, None, "center")},
+                          "parent": "head", "at": ((EYE_PATCH[0] + EYE_PATCH[2]) // 2, (EYE_PATCH[1] + EYE_PATCH[3]) // 2), "z": 44}
 SPEC["variants"]["cape"] = {"variants": {n: (cape_pic(s), 0, None, (cape_pic(s)().width - 34, 24)) for n, s in CAPES.items()}, "parent": "torso", "at": (96, 56), "z": 2}
 SPEC["variants"]["hand_n"] = hand_variants("forearm_n", (54, 176), 53)
 SPEC["variants"]["hand_f"] = hand_variants("forearm_f", (54, 176), 9, FAR)

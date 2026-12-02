@@ -476,6 +476,65 @@
    "tint": null,
    "scale": 0.41
   },
+  "eye": {
+   "file": "res://art/rig/grandfather/eye_open.png",
+   "size": [
+    4,
+    4
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "parent": "head",
+   "at": [
+    322,
+    187
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "variants": {
+    "open": {
+     "file": "res://art/rig/grandfather/eye_open.png",
+     "size": [
+      4,
+      4
+     ],
+     "pivot": [
+      2,
+      2
+     ],
+     "source": "generated#00"
+    },
+    "half": {
+     "file": "res://art/rig/grandfather/eye_half.png",
+     "size": [
+      56,
+      42
+     ],
+     "pivot": [
+      28,
+      21
+     ],
+     "source": "generated#00"
+    },
+    "closed": {
+     "file": "res://art/rig/grandfather/eye_closed.png",
+     "size": [
+      56,
+      42
+     ],
+     "pivot": [
+      28,
+      21
+     ],
+     "source": "generated#00"
+    }
+   },
+   "default": "open",
+   "tint": null,
+   "scale": 0.41
+  },
   "cape": {
    "file": "res://art/rig/grandfather/cape_hang.png",
    "size": [

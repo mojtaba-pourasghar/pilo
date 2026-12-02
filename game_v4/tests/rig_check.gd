@@ -47,7 +47,7 @@ func _manifests() -> void:
 	add_child(rig)
 	ok(rig.build("tikkit") and rig.bones.size() == 17, "Tikkit builds into 17 joints")
 	rig.build("grandfather")
-	ok(rig.bones.size() == 22 and rig.variants.has("cape") and rig.variants["head"].size() == 5 and rig.variants["hand_n"].size() == 10, "the grandfather (v6 profile rig) builds into 22 joints: 5 heads, 10 hands, a cape")
+	ok(rig.bones.size() == 23 and rig.variants.has("eye") and rig.variants.has("cape") and rig.variants["head"].size() == 5 and rig.variants["hand_n"].size() == 10, "the grandfather (v6 profile rig) builds into 23 joints (with the eyelids): 5 heads, 10 hands, a cape")
 	rig.queue_free()
 
 
@@ -238,7 +238,7 @@ func _grandfather() -> void:
 	add_child(rig)
 	rig.set_base_scale(0.2)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rig_grandfather.json"))
-	ok(data.facing == "right" and data.parts.size() == 22, "grandfather: a right-facing profile manifest with %d parts" % data.parts.size())
+	ok(data.facing == "right" and data.parts.size() == 23, "grandfather: a right-facing profile manifest with %d parts" % data.parts.size())
 	var bad := []
 	for n in data.parts:
 		var p: Dictionary = data.parts[n]
@@ -269,6 +269,7 @@ func _grandfather() -> void:
 	var pin: Vector2 = rig.base_pos["cape"]
 	var heads := {}
 	var cape_pics := {}
+	var lids := {}
 	for step in 60 * 16:
 		var t := step * dt
 		if t > 1.0 and t < 4.0:
@@ -300,6 +301,7 @@ func _grandfather() -> void:
 		states[rig.state] = true
 		heads[rig.current["head"]] = true
 		cape_pics[rig._cape_pick] = true
+		lids[rig.current["eye"]] = true
 		for n in rig.bones:
 			var a: float = (rig.bones[n] as Node2D).rotation
 			if prev.has(n):
@@ -322,6 +324,7 @@ func _grandfather() -> void:
 	ok(feet < 3.0, "grandfather: feet stand on the ground in idle (%.2f px off)" % feet)
 	ok(hair_max <= GrandfatherRig.HAIR_MAX + 0.001, "grandfather: the ponytail and strands turn at most %.1f deg (max 6)" % rad_to_deg(hair_max))
 	ok(cape_max <= GrandfatherRig.CAPE_LIM + 0.001 and cape_dev <= 2.0, "grandfather: the cape swings at most %.0f deg (max 25) and its pin never moves (%.2f px)" % [rad_to_deg(cape_max), cape_dev])
+	ok(lids.has("open") and lids.has("closed"), "grandfather: blinks (eyelids %s)" % str(lids.keys()))
 	ok(heads.size() >= 4 and cape_pics.size() >= 4, "grandfather: heads %s and cape pictures %d were used" % [str(heads.keys()), cape_pics.size()])
 	ok(not rig.bones.has("head34"), "grandfather: nothing front-facing in the rig")
 	rig.queue_free()

@@ -69,6 +69,8 @@ var _cape_pick := 0
 var _head_off := {}
 var _hair_base := {}
 var _head_now := "calm"
+var _blink_in := 2.5          ## seconds to the next blink
+var _blink_t := -1.0          ## < 0: eyes open; else seconds into the blink
 
 
 func _ready() -> void:
@@ -379,6 +381,23 @@ func _look_pictures() -> void:
 				head = "gog"
 	_head_now = head
 	set_variant("head", head)
+	# blinking: the lids are made from the head's own skin and exist only for the calm head (every 2-5 s; half - closed - half)
+	var dt := get_process_delta_time()
+	if _blink_t < 0.0:
+		_blink_in -= dt
+		if _blink_in <= 0.0:
+			_blink_t = 0.0
+	else:
+		_blink_t += dt
+		if _blink_t > 0.2:
+			_blink_t = -1.0
+			_blink_in = randf_range(2.0, 5.0)
+	var lid := "open"
+	if _blink_t >= 0.0:
+		lid = "half" if (_blink_t < 0.05 or _blink_t > 0.15) else "closed"
+	if head != "calm":
+		lid = "open"
+	set_variant("eye", lid)
 	# the ponytail and strands sit differently on each head picture; in the 3/4 head the ponytail is part of the picture
 	var off: Dictionary = _head_off.get(head, {"x": 0, "y": 0})
 	for n in _hair_base:
