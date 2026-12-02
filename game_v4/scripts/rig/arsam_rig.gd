@@ -183,14 +183,15 @@ func _process(delta: float) -> void:
 		_smooth[k] = cur
 		if k != "hips_lift" and k != "lean_y":
 			set_angle(String(k), cur)
-	limit_joints()
-	limit_boots()
 	_secondary(delta, sp)
 	_face(delta)
 	_hands()
 	_turn(delta)
 	_squash(delta, idle_w)
+	limit_joints()
+	limit_boots()
 	_anchor(float(_smooth.get("hips_lift", 0.0)))
+	update_skins()
 	queue_redraw()
 
 

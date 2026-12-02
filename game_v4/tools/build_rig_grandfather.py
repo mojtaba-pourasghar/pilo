@@ -256,18 +256,7 @@ SPEC = {
     },
     "variants": {},
 }
-_base_post = dict(SPEC["post"])
-def _rounded(name, cx, cy, rx, ry, keep):
-    f0 = _base_post.get(name, lambda im: im)
-    SPEC["post"][name] = lambda im: B.round_end(f0(im), cx, cy, rx, ry, keep)
-for _s, _x in (("n", 95), ("f", 86.5)):
-    _rounded("thigh_" + _s, _x, 300, 42, 5, "below")
-for _s, _x in (("n", 72), ("f", 67)):
-    _rounded("shin_" + _s, _x, 36, 61, 61, "above")
-_rounded("arm_n", 108, 298, 24, 5, "below")
-_rounded("arm_f", 82, 298, 26, 5, "below")
-for _s in ("n", "f"):
-    _rounded("forearm_" + _s, 55, 18, 25, 25, "above")
+SPEC["skins"] = [("leg_n", "thigh_n", "shin_n"), ("leg_f", "thigh_f", "shin_f"), ("arm_n", "arm_n", "forearm_n"), ("arm_f", "arm_f", "forearm_f")]
 SPEC["variants"]["head"] = {"variants": {n: (head_pic(i), 0, None, NECK[i]) for n, i in (("calm", 0), ("tq", 1), ("up", 2), ("down", 3), ("gog", 4))},
                             "parent": "torso", "at": (112, 24), "z": 40}
 SPEC["variants"]["eye"] = {"variants": {"open": (blank_eye, 0, None, (2, 2)), "half": (eye_patch("half"), 0, None, "center"), "closed": (eye_patch("closed"), 0, None, "center")},

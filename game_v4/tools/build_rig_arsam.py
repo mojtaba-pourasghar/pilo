@@ -505,10 +505,7 @@ ARSAM = {
                    "parent": "forearm_f", "at": (69, 412), "z": 9, "rest": 1.5708, "tint": FAR},
     },
 }
-# ball-joint end of the thighs: only a shallow dome stays below the knee centre (fix_joints)
-for _s, _x in (("n", 78.5), ("f", 93.5)):
-    _f0 = ARSAM["post"].get("thigh_" + _s, lambda im: im)
-    ARSAM["post"]["thigh_" + _s] = (lambda f0, x: (lambda im: B.round_end(f0(im), x, 405, 56, 22, "below")))(_f0, _x)
+ARSAM["skins"] = [("leg_n", "thigh_n", "shin_n"), ("leg_f", "thigh_f", "shin_f"), ("arm_n", "sleeve_n", "forearm_n"), ("arm_f", "sleeve_f", "forearm_f")]
 # variant parts are listed in `parts` order-independent: merged here
 for k, v in ARSAM["variants"].items():
     ARSAM["parts"][k] = v

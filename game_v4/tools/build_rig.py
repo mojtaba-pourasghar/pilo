@@ -156,6 +156,9 @@ def build(who, spec):
             manifest["parts"][name]["tint"] = spec["tints"][name]
     for n, sc in spec.get("scales", {}).items():
         manifest["parts"][n]["scale"] = sc
+    manifest["skins"] = {}
+    for key, upper, lower in spec.get("skins", []):
+        manifest["skins"][key] = make_skin(who, manifest, key, upper, lower, out_dir)
     with open(os.path.join(OUT_DATA, "rig_%s.json" % who), "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     contact(who, manifest)
@@ -205,3 +208,90 @@ def round_end(im, cx, cy, rx, ry, keep):
     m = np.where(beyond, m, 1.0)
     a[..., 3] = (a[..., 3].astype(np.float32) * m).astype(np.uint8)
     return Image.fromarray(a)
+
+
+def _sc(p):
+    sc = p.get("scale", 1.0)
+    return (float(sc[0]), float(sc[1])) if isinstance(sc, list) else (float(sc), float(sc))
+
+
+def make_skin(who, manifest, key, upper, lower, out_dir, band=26.0):
+    """ONE continuous picture + mesh for two limb pieces (thigh+shin, arm+forearm) drawn side by side in the straight
+    pose, joined by a cross-fade over +-band rig px around the joint; at run time the mesh is bent at the joint by two
+    bones with soft weights (PartRig.update_skins). Colours of the lower piece are matched to the upper one."""
+    import numpy as np, cv2
+    P = manifest["parts"]
+    pu, pl = P[upper], P[lower]
+    sux, suy = _sc(pu)
+    slx, sly = _sc(pl)
+    U = Image.open(os.path.join(out_dir, upper + ".png")).convert("RGBA")
+    L = Image.open(os.path.join(out_dir, lower + ".png")).convert("RGBA")
+    fx, fy = slx / sux, sly / suy
+    L = L.resize((max(1, round(L.width * fx)), max(1, round(L.height * fy))), Image.LANCZOS)
+    jx, jy = pu and pl["at"]                       # the joint in the upper picture's px
+    lpx, lpy = pl["pivot"][0] * fx, pl["pivot"][1] * fy
+    ox0, oy0 = jx - lpx, jy - lpy                   # lower picture's top-left in upper px
+    x0 = int(np.floor(min(0, ox0))); y0 = int(np.floor(min(0, oy0)))
+    x1 = int(np.ceil(max(U.width, ox0 + L.width))); y1 = int(np.ceil(max(U.height, oy0 + L.height)))
+    W, H = x1 - x0, y1 - y0
+    A = np.zeros((H, W, 4), np.float32); B_ = np.zeros((H, W, 4), np.float32)
+    A[-y0:-y0 + U.height, -x0:-x0 + U.width] = np.array(U, np.float32)
+    lx, ly = int(round(ox0 - x0)), int(round(oy0 - y0))
+    B_[ly:ly + L.height, lx:lx + L.width] = np.array(L, np.float32)
+    # colour match of the lower piece to the upper one around the joint (central columns)
+    Jx, Jy = jx - x0, jy - y0
+    def med(arr, ya, yb):
+        sub = arr[int(max(ya, 0)):int(yb)]
+        r, g, b_ = sub[..., 0], sub[..., 1], sub[..., 2]
+        m = (sub[..., 3] > 200) & (r > 150) & (r - b_ > 60) & (g > 90)       # bare skin only (no cloth, no leather)
+        return np.median(sub[m][:, :3], axis=0) if m.sum() > 200 else None
+    mu = med(A, Jy - 0.45 * U.height, Jy + 10)
+    ml = med(B_, 0, H)
+    if mu is not None and ml is not None:
+        gain = np.clip(mu / np.maximum(ml, 1.0), 0.8, 1.3)
+        B_[..., :3] = np.clip(B_[..., :3] * gain, 0, 255)
+        print("  skin %s: lower piece colour gain %s" % (key, np.round(gain, 2)))
+    bpx = band / suy
+    yy = (np.arange(H, dtype=np.float32) - Jy)[:, None]
+    t = np.clip((yy + bpx) / (2 * bpx), 0, 1)
+    a = (t * t * (3 - 2 * t))
+    a = np.repeat(a, W, axis=1)[..., None]
+    au, alw = A[..., 3:4] / 255.0, B_[..., 3:4] / 255.0
+    wu = au * (1 - a) + 1e-3 * au
+    wl = alw * a + 1e-3 * alw
+    rgb = (A[..., :3] * wu + B_[..., :3] * wl) / np.maximum(wu + wl, 1e-6)
+    al = np.maximum(A[..., 3:4], B_[..., 3:4])
+    out = np.dstack([np.clip(rgb, 0, 255), al]).astype(np.uint8)
+    Image.fromarray(out).save(os.path.join(out_dir, "skin_%s.png" % key))
+    alpha = out[..., 3]
+    # the mesh: columns every ~12 rig px; rows every 6 rig px near the joint, every 30 farther away
+    pvx, pvy = pu["pivot"]
+    cols = list(np.arange(0, W, 12.0 / sux)) + [W]
+    rows = []
+    y = 0.0
+    while y < H:
+        dy = abs((y - Jy) * suy)
+        rows.append(y)
+        y += (4.0 if dy < band + 10 else 30.0) / suy
+    rows.append(H)
+    cols = sorted(set(float(c) for c in cols)); rows = sorted(set(float(r) for r in rows))
+    verts, idx = [], {}
+    def vid(ci, ri):
+        k = (ci, ri)
+        if k not in idx:
+            cx, cy = cols[ci], rows[ri]
+            idx[k] = len(verts)
+            verts.append([round(((cx + x0) - pvx) * sux, 2), round(((cy + y0) - pvy) * suy, 2), round(cx, 1), round(cy, 1)])
+        return idx[k]
+    tris = []
+    for ri in range(len(rows) - 1):
+        for ci in range(len(cols) - 1):
+            ya, yb = int(rows[ri]), int(min(H, np.ceil(rows[ri + 1])))
+            xa, xb = int(cols[ci]), int(min(W, np.ceil(cols[ci + 1])))
+            if alpha[max(ya - 1, 0):yb + 1, max(xa - 1, 0):xb + 1].max() < 8:
+                continue
+            a0, b0, c0, d0 = vid(ci, ri), vid(ci + 1, ri), vid(ci, ri + 1), vid(ci + 1, ri + 1)
+            tris += [[a0, b0, c0], [b0, d0, c0]]
+    joint = [round((jx - pvx) * sux, 2), round((jy - pvy) * suy, 2)]
+    return {"upper": upper, "lower": lower, "file": "res://art/rig/%s/skin_%s.png" % (who, key), "size": [W, H],
+            "verts": verts, "tris": tris, "joint": joint, "band": band, "scale": [sux, suy]}

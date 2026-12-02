@@ -33,32 +33,34 @@ var _bo := {}
 var _bp := {}
 
 
-var _jg := {}
-var _jp := {}
-
-
+var _jf := {}
+var _jh := {}
+var _jl := {}
+var _jr := {}
 var _jn := 0
 
 
 func _joint_track(rig: PartRig) -> void:
-	_jn += 1
-	if _jn % 40 != 0:
-		return
 	var w := String(rig.who)
-	var up_arm := "arm" if w == "grandfather" else "sleeve"
-	for pair in [["thigh_n", "shin_n", 12.0], ["thigh_f", "shin_f", 12.0], [up_arm + "_n", "forearm_n", 8.0], [up_arm + "_f", "forearm_f", 8.0]]:
-		var f: Vector2 = rig.joint_fit(pair[0], pair[1], pair[2])
-		var key := w + ":" + String(pair[1]).split("_")[0]
-		_jg[key] = maxf(float(_jg.get(key, 0.0)), f.x)
-		_jp[key] = maxf(float(_jp.get(key, 0.0)), f.y)
+	# the angle ranges: knee 0..130 deg, elbow 0..140 deg, one direction only
+	for side in ["n", "f"]:
+		var kn: float = rig.angle_of("shin_" + side)
+		var el: float = -rig.angle_of("forearm_" + side)
+		_jr[w] = maxf(float(_jr.get(w, 0.0)), maxf(maxf(-kn, kn - deg_to_rad(130.0)), maxf(-el, el - deg_to_rad(140.0))))
+	_jn += 1
+	if _jn % 4 != 0:
+		return
+	var st: Vector3 = rig.skin_stats()
+	_jf[w] = maxf(float(_jf.get(w, 0.0)), st.x)
+	_jh[w] = maxf(float(_jh.get(w, 1.0)), st.y)
+	_jl[w] = minf(float(_jl.get(w, 1.0)), st.z)
 
 
-func _joint_report(w: String) -> void:
-	for j in ["shin", "forearm"]:
-		var k: String = w + ":" + j
-		var name := "knee" if j == "shin" else "elbow"
-		ok(float(_jg.get(k, 99.0)) <= 2.0, "%s %s: no seam, the biggest hole between the two pieces is %.0f px in every pose (<= 2)" % [w, name, float(_jg.get(k, 99.0))])
-		ok(float(_jp.get(k, 99.0)) <= 2.0, "%s %s: the upper piece never sticks out past the joint (worst %.1f px thick, <= 2)" % [w, name, float(_jp.get(k, 99.0))])
+func _joint_report(w: String, rig: PartRig) -> void:
+	ok(rig.skins.size() == 4 and rig.skin_nodes.size() == 4, "%s: knee and elbow of both sides are ONE skinned mesh each (%d meshes)" % [w, rig.skins.size()])
+	ok(float(_jr.get(w, 9.0)) <= 0.0001, "%s: knee 0..130 deg and elbow 0..140 deg, one direction only, in every frame" % w)
+	ok(float(_jf.get(w, 9.0)) <= 0.05, "%s: only the inside of the deepest bends creases: folded triangles at most %.1f%% (<= 5%%)" % [w, 100.0 * float(_jf.get(w, 9.0))])
+	ok(float(_jh.get(w, 9.0)) <= 3.0, "%s: the meshes stay whole: the largest edge stretch is x%.2f (<= 3), the strongest squeeze x%.2f (inside of a deep bend)" % [w, float(_jh.get(w, 9.0)), float(_jl.get(w, 0.0))])
 
 
 func _boot_track(rig: PartRig) -> void:
@@ -247,7 +249,7 @@ func _arsam() -> void:
 	ok(not rig.bones.has("hair_back") and not rig.bones.has("hair_front"), "no loose hair pieces: the hair is part of the head picture")
 	_poses(rig)
 	_boot_report("arsam")
-	_joint_report("arsam")
+	_joint_report("arsam", rig)
 	rig.queue_free()
 
 
@@ -384,5 +386,5 @@ func _grandfather() -> void:
 	ok(heads.size() >= 4 and cape_pics.size() >= 4, "grandfather: heads %s and cape pictures %d were used" % [str(heads.keys()), cape_pics.size()])
 	ok(not rig.bones.has("head34"), "grandfather: nothing front-facing in the rig")
 	_boot_report("grandfather")
-	_joint_report("grandfather")
+	_joint_report("grandfather", rig)
 	rig.queue_free()

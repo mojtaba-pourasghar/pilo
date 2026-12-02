@@ -157,13 +157,14 @@ func _process(delta: float) -> void:
 		_smooth[k] = cur
 		if k != "lift":
 			set_angle(String(k), cur)
-	limit_joints()
-	limit_boots()
 	_secondary(delta, sp)
 	_turn(delta)
 	_look_pictures()
 	_squash(delta)
+	limit_joints()
+	limit_boots()
 	_anchor(float(_smooth.get("lift", 0.0)))
+	update_skins()
 
 
 func _state_name() -> String:

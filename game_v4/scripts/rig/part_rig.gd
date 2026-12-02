@@ -15,6 +15,8 @@ var rest := {}         ## name -> rest rotation of the picture (rad)
 var pivots := {}       ## name -> pivot (px)
 var base_pos := {}     ## name -> joint position (px) in its parent
 var show_pivots := false
+var skins := {}        ## key -> {poly, rest, idx, wt, lower, joint}: a limb drawn as ONE bendable mesh (knee, elbow)
+var skin_nodes: Array = []
 var scales := {}       ## name -> picture scale (Vector2; the manifest gives a number or [sx, sy])
 var variants := {}     ## name -> {variant name -> Sprite2D} for parts with swappable pictures
 var current := {}      ## name -> current variant
@@ -91,7 +93,68 @@ func build(who_name: String) -> bool:
 			var sprite := _make_sprite(String(p.file), pivots[n], sc, int(p.z), col)
 			bone.add_child(sprite)
 			sprites[n] = sprite
+	_build_skins()
 	return true
+
+
+## Knee and elbow: the two limb pieces are ONE continuous picture on a mesh (Polygon2D) that is bent at the joint by the
+## two bones with soft weights (+-band rig px): no two stiff cylinders. The pieces' own sprites stay (hidden): other code
+## reads their pictures, and the boot / hand still hang from the lower bone.
+func _build_skins() -> void:
+	skins.clear()
+	skin_nodes.clear()
+	if not data.has("skins"):
+		return
+	for key in data.skins:
+		var d: Dictionary = data.skins[key]
+		var upper: String = d.upper
+		var lower: String = d.lower
+		var verts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		for v in d.verts:
+			verts.append(Vector2(v[0], v[1]))
+			uvs.append(Vector2(v[2], v[3]))
+		var tris: Array = []
+		for t in d.tris:
+			tris.append(PackedInt32Array([int(t[0]), int(t[1]), int(t[2])]))
+		var poly := Polygon2D.new()
+		poly.texture = load(String(d.file))
+		poly.polygon = verts
+		poly.uv = uvs
+		poly.polygons = tris
+		var tint: Variant = data.parts[upper].get("tint")
+		poly.color = Color.WHITE if tint == null else Color(tint[0], tint[1], tint[2], tint[3])
+		poly.z_index = maxi(int(data.parts[upper].z), int(data.parts[lower].z))
+		poly.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		(bones[upper] as Node2D).add_child(poly)
+		(sprites[upper] as Sprite2D).visible = false
+		(sprites[lower] as Sprite2D).visible = false
+		var joint := Vector2(d.joint[0], d.joint[1])
+		var band := float(d.band)
+		var wt := PackedFloat32Array()
+		var idx := PackedInt32Array()
+		for i in verts.size():
+			var t := clampf((verts[i].y - joint.y + band) / (2.0 * band), 0.0, 1.0)
+			var w := t * t * (3.0 - 2.0 * t)
+			wt.append(w)
+			if w > 0.0:
+				idx.append(i)
+		skins[key] = {"poly": poly, "rest": verts, "idx": idx, "wt": wt, "lower": bones[lower], "joint": joint}
+		skin_nodes.append({"node": poly, "scale": Vector2(d.scale[0], d.scale[1])})
+
+
+## Bends every skinned limb to the current joint angle (call once per frame after the angles are set).
+func update_skins() -> void:
+	for key in skins:
+		var k: Dictionary = skins[key]
+		var xf: Transform2D = (k.lower as Node2D).transform
+		var rest: PackedVector2Array = k.rest
+		var wt: PackedFloat32Array = k.wt
+		var joint: Vector2 = k.joint
+		var out := rest.duplicate()
+		for i in k.idx:
+			out[i] = rest[i].lerp(xf * (rest[i] - joint), wt[i])
+		(k.poly as Polygon2D).polygon = out
 
 
 func _make_sprite(file: String, pivot_px: Vector2, sc: Vector2, z: int, col: Color) -> Sprite2D:
@@ -211,57 +274,33 @@ func boot_fit(side: String) -> Vector3:
 	return Vector3(dist, depth_px, out_px)
 
 
-func _covered(part: String, p_rig: Vector2) -> bool:
-	var im: Image = _opaque_rows(part)[5]
-	var q: Vector2 = ((bones[part] as Node2D).to_local(to_global(p_rig)) + pivots[part]) / (scales[part] as Vector2)
-	var x := int(floor(q.x))
-	var y := int(floor(q.y))
-	if x < 0 or y < 0 or x >= im.get_width() or y >= im.get_height():
-		return false
-	return im.get_pixel(x, y).a > 0.4
-
-
-## A joint of two limb pieces (knee: thigh/shin, elbow: arm/forearm): Vector2(gap, protrusion) in rig px.
-##  gap        the longest hole, seen along rays out of the joint centre, that the two pieces together leave inside a disc
-##             of radius r (a hole = uncovered, then covered again farther out): the seam you see between two cylinders.
-##  protrusion how thick (area / chord) the part of the upper piece that lies past the joint is outside the lower piece.
-func joint_fit(upper: String, lower: String, r: float) -> Vector2:
-	var lp := Vector2(float(data.parts[lower].pivot[0]), float(data.parts[lower].pivot[1]))
-	var centre := rig_point(lower, lp)
-	var gap := 0
-	for k in 24:
-		var dir := Vector2.from_angle(TAU * float(k) / 24.0)
-		var hole := 0
-		var seen_cover := false
-		var run := 0
-		for d in range(0, int(r) + 1):
-			var pt := centre + dir * float(d)
-			if _covered(upper, pt) or _covered(lower, pt):
-				if run > 0 and seen_cover:
-					hole = maxi(hole, run)
-				run = 0
-				seen_cover = true
-			else:
-				run += 1
-		gap = maxi(gap, hole)
-	# the upper piece past the joint: its own pixels below the joint row that the lower piece does not cover
-	var at := Vector2(float(data.parts[lower].at[0]), float(data.parts[lower].at[1]))
-	var ujoint := rig_point(upper, at)
-	var uncovered := 0
-	var total := 0
-	for ix in range(-int(r * 2), int(r * 2) + 1, 2):
-		for iy in range(-int(r * 2), int(r * 2) + 1, 2):
-			var pt := ujoint + Vector2(ix, iy)
-			if not _covered(upper, pt):
-				continue
-			# "past the joint": below the joint row in the upper piece's own frame
-			var q: Vector2 = ((bones[upper] as Node2D).to_local(to_global(pt)) + pivots[upper]) / (scales[upper] as Vector2)
-			if q.y <= at.y + 1.0:
-				continue
-			total += 1
-			if not _covered(lower, pt):
-				uncovered += 1
-	return Vector2(float(gap), float(uncovered) * 4.0 / (2.0 * r))
+## Quality of the bent meshes: [share of folded triangles, the largest edge stretch, the strongest edge squeeze] over all skinned
+## limbs against the straight pose (a hinge between two boxes would show up as folds or as extreme stretch/squeeze).
+func skin_stats() -> Vector3:
+	var folds := 0.0
+	var total := 0.0
+	var hi := 1.0
+	var lo := 1.0
+	for key in skins:
+		var k: Dictionary = skins[key]
+		var rest: PackedVector2Array = k.rest
+		var cur: PackedVector2Array = (k.poly as Polygon2D).polygon
+		for t in (k.poly as Polygon2D).polygons:
+			var a: int = t[0]
+			var b: int = t[1]
+			var c: int = t[2]
+			total += 1.0
+			var a0 := (rest[b] - rest[a]).cross(rest[c] - rest[a])
+			var a1 := (cur[b] - cur[a]).cross(cur[c] - cur[a])
+			if a0 * a1 < 0.0:
+				folds += 1.0
+			for e in [[a, b], [b, c], [c, a]]:
+				var l0 := rest[e[0]].distance_to(rest[e[1]])
+				if l0 > 2.0:
+					var r := cur[e[0]].distance_to(cur[e[1]]) / l0
+					hi = maxf(hi, r)
+					lo = minf(lo, r)
+	return Vector3(folds / maxf(total, 1.0), hi, lo)
 
 
 ## Lowest point (rig space) of a point given in a part's own picture pixels.

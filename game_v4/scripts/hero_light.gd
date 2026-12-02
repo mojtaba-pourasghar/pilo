@@ -44,6 +44,14 @@ static func install_rim(rig: PartRig, zoom: float, lift := 1.0, head_lift := 1.0
 			all.append(rig.variants[n][v])
 			if n == "head":
 				head_set[rig.variants[n][v]] = true
+	for sk in rig.skin_nodes:
+		var pm := ShaderMaterial.new()
+		pm.shader = rim_shader()
+		var pscr: float = maxf(absf((sk.scale as Vector2).x * float(rig.call("BODY_SCALE_USED")) * zoom), 0.01)
+		pm.set_shader_parameter("reach", clampf(1.5 / pscr, 2.0, 40.0))
+		pm.set_shader_parameter("lift", lift)
+		(sk.node as Polygon2D).material = pm
+		mats.append(pm)
 	for sp in all:
 		var s := sp as Sprite2D
 		if s == null or s.texture == null:
