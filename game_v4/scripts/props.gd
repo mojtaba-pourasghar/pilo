@@ -14,6 +14,7 @@ extends RefCounted
 ##   chest       {x, y, drops}                              a dew pouch: touch it, the drops fly to the hero
 ##   column      {x, y, y1, w}                              a rock column from the cave roof (y) to the floor (y1)
 ##   life        {kind, x, y, ...}                          living scenery (rule 14): mist, rays, glow_flower, drip, butterflies
+##   work        {x, y, deed, kind (roots|pod), hold}        a work spot: stand on it and hold a finger (the hammer); sets a deed
 ##   key         -                                          the time key, put by the level at one of its key spots
 ## Art: art/props/<sheet>/pNN.png (tools/cut_props.py), art/kit/<era>_NN.png (tools/build_ground.py).
 
@@ -68,6 +69,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Chest.new()
 		"column":
 			n = Column.new()
+		"work":
+			n = WorkSpot.new()
 		"life":
 			n = Life.new()
 		_:
@@ -529,3 +532,108 @@ class Life extends Node2D:
 					draw_set_transform(p, 0.0, Vector2(0.4 + 0.6 * flap, 1.0))
 					draw_texture(_glow, Vector2(-16, -16) * 0.8, _col(0.9))
 					draw_set_transform(Vector2.ZERO)
+
+
+## A work spot of the young grandfather (TASK_10): stand on it and keep a finger down for `hold` seconds: he works with
+## the hammer (the rig's work pose) and a ring fills. When it is full the deed is stored (Deeds) and shown. Never required
+## to get through the level (the new part has a way without it): the spot only gives the short way / a reward.
+##   roots  binds the roots across the gap (deed root_bridge: the new part gets its root bridge)
+##   pod    opens the seed pod of the egg at the nest (deed egg_opened)
+class WorkSpot extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var progress := 0.0
+	var done := false
+	var _t := 0.0
+	var _hero_in := false
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(240, 260)
+		sh.shape = r
+		sh.position = Vector2(0, -130)
+		add_child(sh)
+		add_to_group("workspot")
+		z_index = 4
+		if Deeds.has(String(d.deed)):
+			pass            # done in an earlier play: it can be done again (nothing changes)
+
+	func hold_time() -> float:
+		return float(d.get("hold", 1.2))
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		var hero: HeroBody = level.hero
+		var ctl: TouchControl = hero.control if hero != null else null
+		var inside := false
+		for b in get_overlapping_bodies():
+			if b == hero:
+				inside = true
+		var working: bool = inside and not done and hero.is_on_floor() and absf(hero.velocity.x) < 60.0 and ctl != null and ctl.holding
+		if hero != null:
+			if working:
+				hero.set_meta("working", true)
+			elif hero.get_meta("working", false) and inside_owner(hero):
+				hero.set_meta("working", false)
+		if working:
+			progress += delta
+			if progress >= hold_time():
+				_complete()
+		else:
+			progress = maxf(0.0, progress - delta * 1.5)
+		_hero_in = inside
+		queue_redraw()
+
+	func inside_owner(hero: HeroBody) -> bool:
+		return true
+
+	func _complete() -> void:
+		done = true
+		var hero: HeroBody = level.hero
+		hero.set_meta("working", false)
+		Deeds.set_done(String(d.deed))
+		level.call("_banner", Strings.t("deed_" + String(d.deed)))
+		level.call("add_dew", 5)
+		var c: Companion = level.companion
+		if c != null:
+			c.cheer()
+		if level.has_method("deed_done"):
+			level.call("deed_done", String(d.deed))
+
+	func _draw() -> void:
+		var kind := String(d.get("kind", "roots"))
+		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+		Props.contact(self, Vector2(0, 2), 150.0)
+		if kind == "roots":
+			# two roots reaching toward each other across the gap; when the deed is done they are knotted into a bridge
+			var tie := 1.0 if done else progress / hold_time()
+			for side in [-1.0, 1.0]:
+				var a := Vector2(side * 90.0, 0)
+				var b := Vector2(side * lerpf(90.0, 8.0, tie), -30.0 - 34.0 * tie)
+				draw_polyline(PackedVector2Array([a, a.lerp(b, 0.5) + Vector2(0, -26), b]), Color(0.36, 0.26, 0.16), 14.0)
+				draw_polyline(PackedVector2Array([a, a.lerp(b, 0.5) + Vector2(0, -26), b]), Color(0.52, 0.38, 0.22), 7.0)
+			if done:
+				draw_circle(Vector2(0, -66), 12.0, Color(1.0, 0.85, 0.4, 0.8))
+		else:
+			# the seed pod of the egg: a pale husk that splits as the work fills, golden light inside
+			var split := 1.0 if done else progress / hold_time()
+			draw_set_transform(Vector2(0, -60), 0.0, Vector2(0.8, 1.0))
+			draw_circle(Vector2.ZERO, 58.0 + 6.0 * pulse * (1.0 - split) + 14.0 * split, Color(1.0, 0.82, 0.35, 0.18 + 0.4 * split))
+			draw_set_transform(Vector2.ZERO)
+			draw_set_transform(Vector2(0, -60), 0.0, Vector2(0.8, 1.0))
+			draw_circle(Vector2.ZERO, 42.0, Color(0.78, 0.7, 0.52))
+			draw_circle(Vector2.ZERO, 36.0, Color(0.9, 0.84, 0.66) if not done else Color(1.0, 0.9, 0.55))
+			draw_set_transform(Vector2.ZERO)
+			if split > 0.0:
+				draw_line(Vector2(-10, -90), Vector2(4, -62), Color(0.25, 0.18, 0.1), 3.0)
+				draw_line(Vector2(4, -62), Vector2(-6, -40), Color(0.25, 0.18, 0.1), 3.0)
+		# the ring that shows the work (appears when the hero stands on the spot)
+		if _hero_in or progress > 0.0:
+			var k := 1.0 if done else progress / hold_time()
+			draw_arc(Vector2(0, -190), 34.0, -PI * 0.5, -PI * 0.5 + TAU, 40, Color(0, 0, 0, 0.35), 10.0)
+			draw_arc(Vector2(0, -190), 34.0, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(1.0, 0.85, 0.4), 8.0)
+		elif not done:
+			draw_arc(Vector2(0, -190), 22.0 + 4.0 * pulse, 0.0, TAU, 32, Color(1.0, 0.9, 0.55, 0.5), 4.0)

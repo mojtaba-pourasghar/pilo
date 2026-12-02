@@ -65,6 +65,13 @@ func _process(_delta: float) -> void:
 	rig.sliding = st == "slide"
 	rig.gliding = st == "glide"
 	rig.on_floor = body.is_on_floor() and st != "wallrun"
+	if who == "grandfather":
+		# the work with the hammer: a work spot sets the "working" mark (it needs a held finger); a strike swings it once
+		var g: GrandfatherRig = rig as GrandfatherRig
+		var working := bool(body.get_meta("working", false))
+		var striking := st == "strike"
+		g.work = 1.0 if (working or striking) else 0.0
+		g.work_swing = sin(Time.get_ticks_msec() * 0.011) * 0.4 if working else (-0.9 + 1.4 * smoothstep(0.32, 0.0, body.strike_t) if striking else 0.0)
 	var dark := 0.0
 	if _level != null and _level.get("world") != null:
 		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)

@@ -94,6 +94,11 @@ var ZONES: Array = [[-100000, "envA_new"], [3700, "envC"]]
 var _bar: Control
 var hud_dist: Label
 var hint_bar: HintBar
+var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
+
+
+func deed_done(key: String) -> void:
+	deed_flags[key] = true
 
 
 func _load_level() -> void:
@@ -102,7 +107,11 @@ func _load_level() -> void:
 		id = DEFAULT_LEVEL
 	if id == "sample":
 		return
-	var f := FileAccess.open("res://data/levels/%s.json" % id, FileAccess.READ)
+	var file := id
+	# the new part of level 1 shows the root bridge only if the old part's deed was done (Deeds, TASK_10)
+	if id == "ch01_l1_b" and not Deeds.has("root_bridge"):
+		file = "ch01_l1_b_nodeed"
+	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)
 		return
@@ -266,10 +275,11 @@ func _ready() -> void:
 	cam.set("look_zones", data.get("camera_look", []))
 	world.ref_y = hero.global_position.y - 120.0
 	hero.landed.connect(_on_landed)
-	companion = Companion.new()
-	companion.hero = hero
-	companion.level = self
-	add_child(companion)
+	if String(data.get("companion_id", "tikkit")) != "":
+		companion = Companion.new()
+		companion.hero = hero
+		companion.level = self
+		add_child(companion)
 	Living.air(self, get_viewport_rect().size)
 	hero.jumped.connect(func(): _puff(hero.global_position, 6))
 	_dust = CPUParticles2D.new()

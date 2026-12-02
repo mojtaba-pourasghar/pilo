@@ -83,12 +83,16 @@ func _process(delta: float) -> void:
 		if not _shot:
 			for n in get_tree().get_nodes_in_group("strikeable"):
 				if n.global_position.distance_to(h.global_position) < 700.0 and absf(h.velocity.x) < 400.0:
-					_show("shoot")
+					_show("shoot" if h.ranged else "strike")
 					break
+		for w in get_tree().get_nodes_in_group("workspot"):
+			if not w.done and absf(w.global_position.x - h.global_position.x) < 450.0 and absf(w.global_position.y - h.global_position.y) < 300.0:
+				_show("work")
+				break
 	else:
 		_t += delta
 		var gone := _t > 5.0 or (_current == "move" and moved) or (_current == "jump" and _idle_t < 0.1) \
-				or (_current == "glide" and h.gliding) or (_current == "shoot" and _shot)
+				or (_current == "glide" and h.gliding) or ((_current == "shoot" or _current == "strike") and _shot) or (_current == "work" and bool(h.get_meta("working", false)))
 		if gone:
 			_current = ""
 			_idle_t = 0.0
