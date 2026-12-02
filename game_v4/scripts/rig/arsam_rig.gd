@@ -194,7 +194,7 @@ func _process(delta: float) -> void:
 	# the elbow caps cover the crease of a deep bend: invisible below 60 deg, fully there from 80 deg
 	for side in ["n", "f"]:
 		if sprites.has("elbow_cap_" + side):
-			(sprites["elbow_cap_" + side] as Sprite2D).modulate.a = smoothstep(deg_to_rad(60.0), deg_to_rad(80.0), -angle_of("forearm_" + side))
+			(sprites["elbow_cap_" + side] as Sprite2D).modulate.a = smoothstep(deg_to_rad(60.0), deg_to_rad(80.0), -angle_of("forearm_" + side)) * (1.0 - 0.7 * clampf(bow_w, 0.0, 1.0))
 	update_skins()
 	queue_redraw()
 

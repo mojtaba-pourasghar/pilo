@@ -409,19 +409,39 @@ ARM_LO = {k: (v[0], v[1] + ELBOW_Y - ELBOW_PAD, v[0] + v[2], v[1] + ARM_END) for
 ARM_S = [0.272, 0.272]
 
 
+def widen_rows(offset, gain=0.09, y0=470, y1=530, y2=700, y3=770):
+    """The forearm (elbow row .. wristband) 9 % wider, ramped in/out so nothing else changes: `offset` is the row of the
+    piece's top inside the v7 arm picture. The cloth sleeve above and the wristband (rows ~780..850) stay as drawn."""
+    import cv2
+    def fn(im):
+        a = np.array(im.convert("RGBA"))
+        h, w = a.shape[:2]
+        ys = np.arange(h, dtype=np.float32) + offset
+        ramp = np.clip((ys - y0) / (y1 - y0), 0, 1) * np.clip((y3 - ys) / (y3 - y2), 0, 1)
+        f = (1.0 + gain * ramp).astype(np.float32)
+        al = a[..., 3] > 128
+        cx = np.array([(np.where(r)[0].min() + np.where(r)[0].max()) / 2.0 if r.any() else w / 2.0 for r in al], np.float32)
+        xs = np.arange(w, dtype=np.float32)[None, :].repeat(h, 0)
+        mapx = cx[:, None] + (xs - cx[:, None]) / f[:, None]
+        mapy = np.arange(h, dtype=np.float32)[:, None].repeat(w, 1)
+        out = cv2.remap(a, mapx, mapy, cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+        return Image.fromarray(out)
+    return fn
+
+
 def cap_fix(im):
     """The elbow cap: colour matched to the v7 arm's bare skin, edge eroded and feathered so it melts into the arm."""
     import cv2
     from PIL import Image as _I
-    ref = np.array(_I.open(os.path.join(B.SRC, ARMS7 + ".png")).convert("RGBA").crop((54, 157 + 600, 54 + 217, 157 + 800)))
+    ref = np.array(_I.open(os.path.join(B.SRC, ARMS7 + ".png")).convert("RGBA").crop((54, 157 + 500, 54 + 217, 157 + 770)))
     m = (ref[..., 3] > 200) & (ref[..., 0] > 150) & (ref[..., 0] - ref[..., 2] > 60)
     a = np.array(im.convert("RGBA")).astype(np.float32)
     cm = (a[..., 3] > 200) & (a[..., 0] > 150)
     if m.sum() > 100 and cm.sum() > 100:
-        gain = np.clip(np.median(ref[m][:, :3], axis=0) / np.maximum(np.median(a[cm][:, :3], axis=0), 1), 0.7, 1.2)
+        gain = np.clip(np.median(ref[m][:, :3], axis=0) / np.maximum(np.median(a[cm][:, :3], axis=0), 1), 0.6, 1.3)
         a[..., :3] = np.clip(a[..., :3] * gain, 0, 255)
-    al = cv2.erode((a[..., 3] > 128).astype(np.uint8) * 255, np.ones((9, 9), np.uint8))
-    a[..., 3] = cv2.GaussianBlur(al.astype(np.float32), (0, 0), 5.0)
+    al = cv2.erode((a[..., 3] > 128).astype(np.uint8) * 255, np.ones((15, 15), np.uint8))
+    a[..., 3] = cv2.GaussianBlur(al.astype(np.float32), (0, 0), 9.0)
     return _I.fromarray(a.astype(np.uint8))
 SCARF6 = "characters/arsam_side_scarf_v6"
 TS, LS, HS = 0.55, 0.41, 0.47         # tunic / legs / head sheet scales: one body (~190 px tall at BODY_SCALE)
@@ -463,14 +483,14 @@ ARSAM = {
     "post": {"scarf_knot": knot_fill, "hips": feather_bottom(150), "hourglass": pendant_side,
              "head": headfull_clean, "head34": headfull_clean, "curl_1": headfull_clean, "curl_2": headfull_clean, "curl_3": headfull_clean, "curl_4": headfull_clean,
              "boot_n": cut_top(36), "boot_f": cut_top(36),
-             "mouth": mouth7, "mouth_up": mouth7, "elbow_cap_n": cap_fix, "elbow_cap_f": cap_fix, "shirt_n": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0)), "shirt_f": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0))},
+             "mouth": mouth7, "mouth_up": mouth7, "elbow_cap_n": cap_fix, "elbow_cap_f": cap_fix, "sleeve_n": widen_rows(0), "sleeve_f": widen_rows(0), "forearm_n": widen_rows(ELBOW_Y - ELBOW_PAD), "forearm_f": widen_rows(ELBOW_Y - ELBOW_PAD), "shirt_n": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0)), "shirt_f": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0))},
     "tints": {"elbow_cap_f": FAR, "sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {
         "head": HS8, "head34": HS8, "eye": HS8, "brow": HS8, "eye_up": HS8, "brow_up": HS8, "eye_dn": HS8, "brow_dn": HS8, "mouth": HS8 * 0.62, "mouth_up": HS8 * 0.62, "curl_1": HS8 * 0.27, "curl_2": HS8 * 0.27, "curl_3": HS8 * 0.25, "curl_4": HS8 * 0.2,
         "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
         "torso": [0.65, 0.64], "hips": [0.5, 0.45],
         "sleeve_n": ARM_S, "forearm_n": ARM_S, "sleeve_f": ARM_S, "forearm_f": ARM_S,
-        "shirt_n": 0.36, "shirt_f": 0.36, "elbow_cap_n": 0.15, "elbow_cap_f": 0.15, "hand_n": 0.25, "hand_f": 0.25,
+        "shirt_n": 0.36, "shirt_f": 0.36, "elbow_cap_n": 0.113, "elbow_cap_f": 0.113, "hand_n": 0.25, "hand_f": 0.25,
         "thigh_n": [0.45, 0.37], "thigh_f": [0.45, 0.37], "shin_n": [0.44, 0.34], "shin_f": [0.44, 0.34], "boot_n": 0.47, "boot_f": 0.47,
         "bag": 0.27, "hourglass": 0.3,
         "scarf_knot": 0.36, "scarf_1": 0.34, "scarf_2": 0.34, "scarf_3": 0.34, "scarf_4": 0.34,
