@@ -32,7 +32,7 @@ static func rim_shader() -> Shader:
 
 
 ## Gives every sprite of the rig a rim material; returns them (the strength is set each frame).
-static func install_rim(rig: ArsamRig, zoom: float) -> Array:
+static func install_rim(rig: PartRig, zoom: float) -> Array:
 	var mats := []
 	var all: Array = []
 	for n in rig.sprites:
@@ -47,7 +47,7 @@ static func install_rim(rig: ArsamRig, zoom: float) -> Array:
 		var m := ShaderMaterial.new()
 		m.shader = rim_shader()
 		# the sprite's size on the screen: rig scale * part scale * camera zoom -> texels per screen px
-		var scr: float = maxf(absf(s.scale.x * rig.BODY_SCALE_USED() * zoom), 0.01)
+		var scr: float = maxf(absf(s.scale.x * float(rig.call("BODY_SCALE_USED")) * zoom), 0.01)
 		m.set_shader_parameter("reach", clampf(1.5 / scr, 2.0, 40.0))
 		s.material = m
 		mats.append(m)

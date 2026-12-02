@@ -14,6 +14,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_manifests()
 	await _arsam()
+	await _grandfather()
 	print("\n%d checks, %d failed" % [_checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -46,7 +47,7 @@ func _manifests() -> void:
 	add_child(rig)
 	ok(rig.build("tikkit") and rig.bones.size() == 17, "Tikkit builds into 17 joints")
 	rig.build("grandfather")
-	ok(rig.bones.size() == 16, "the grandfather builds into 16 joints")
+	ok(rig.bones.size() == 10, "the grandfather (profile rig) builds into 10 joints")
 	rig.queue_free()
 
 
@@ -228,3 +229,74 @@ func _poses(rig: ArsamRig) -> void:
 	ok(saw34, "the turn shows the 3/4 head and tunic")
 	ok(narrowest > 0.85, "the turn never squeezes the picture (narrowest %.2f of the profile)" % narrowest)
 	ok(signf(rig.scale.x) < 0.0 and not (rig.sprites["head34"] as Sprite2D).visible, "after the turn: the opposite profile")
+
+
+## The young grandfather (TASK_10): profile only, no joint pops, feet on the ground, the states idle/run/jump/fall/land/work.
+func _grandfather() -> void:
+	var rig := GrandfatherRig.new()
+	add_child(rig)
+	rig.set_base_scale(0.2)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rig_grandfather.json"))
+	ok(data.facing == "right" and data.parts.size() >= 10, "grandfather: a right-facing profile manifest with %d parts" % data.parts.size())
+	var front := []
+	for n in data.parts:
+		if String(data.parts[n].get("source", "")).contains("parts_v2#") and n != "hammer":
+			front.append(n)
+	ok(front.is_empty(), "grandfather: no part comes from the front-facing parts sheet (only the hammer) %s" % [front])
+	var dt := 1.0 / 60.0
+	var prev := {}
+	var worst := 0.0
+	var worst_at := ""
+	var states := {}
+	var vx := 0.0
+	var vy := 0.0
+	var height := 0.0
+	var on_floor := true
+	var feet := INF
+	var launched := [false]
+	rig.anticipation_done.connect(func(): launched[0] = true)
+	var jumped := false
+	for step in 60 * 10:
+		var t := step * dt
+		if t > 1.0 and t < 4.0:
+			vx = move_toward(vx, 430.0, 3200.0 * dt)
+		elif t >= 4.0 and t < 7.0:
+			vx = move_toward(vx, 0.0, 2800.0 * dt)
+		if step == 120:
+			rig.begin_jump()
+		if launched[0] and not jumped:
+			jumped = true
+			vy = -840.0
+			on_floor = false
+		if not on_floor:
+			vy += 2300.0 * dt
+			height += vy * dt
+			if height >= 0.0:
+				height = 0.0
+				vy = 0.0
+				on_floor = true
+				rig.landed(900.0)
+		rig.work = 1.0 if t > 7.0 and t < 9.0 else 0.0
+		rig.work_swing = sin(t * 9.0) * 0.35
+		rig.vel = Vector2(vx, vy)
+		rig.on_floor = on_floor
+		rig._process(dt)
+		states[rig.state] = true
+		for n in rig.bones:
+			var a: float = (rig.bones[n] as Node2D).rotation
+			if prev.has(n):
+				var d := absf(wrapf(a - float(prev[n]), -PI, PI))
+				if d > worst and not rig.is_turning():
+					worst = d
+					worst_at = "%s t=%.2f (%s)" % [n, t, rig.state]
+			prev[n] = a
+		if rig.state == "idle" and t < 0.9 and t > 0.4:
+			for sh in ["shin_n", "shin_f"]:
+				var szv := Vector2((rig.sprites[sh] as Sprite2D).texture.get_size())
+				feet = minf(feet, absf(rig.rig_point(sh, Vector2(szv.x * GrandfatherRig.SOLE_X, szv.y)).y))
+	for s2 in ["idle", "run", "anticipate", "jump", "fall", "land", "work"]:
+		ok(states.has(s2), "grandfather went through the state '%s'" % s2)
+	ok(worst < 0.25, "grandfather: no joint pops, the biggest step is %.3f rad per frame (%s)" % [worst, worst_at])
+	ok(feet < 3.0, "grandfather: feet stand on the ground in idle (%.2f px off)" % feet)
+	ok(not rig.bones.has("head34") and not rig.variants.has("front"), "grandfather: nothing front-facing in the rig")
+	rig.queue_free()

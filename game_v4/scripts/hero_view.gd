@@ -10,7 +10,8 @@ var body: HeroBody
 const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
-var rig: ArsamRig
+var who := "arsam"                  ## "arsam" (the bow) or "grandfather" (the hammer): which puppet this body wears
+var rig: PartRig
 var bow: BowShot
 var _vine_off := 0.0
 var _light: Sprite2D
@@ -19,8 +20,8 @@ var _level: Node
 
 
 func _ready() -> void:
-	rig = ArsamRig.new()
-	rig.set_base_scale(HERO_SCALE)
+	rig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
+	rig.call("set_base_scale", HERO_SCALE)
 	add_child(rig)
 	_level = body.get_parent()
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
@@ -33,13 +34,16 @@ func _ready() -> void:
 	_light.z_index = -1
 	add_child(_light)
 	call_deferred("_late_rim")
-	body.landed.connect(func(speed: float): rig.landed(speed))
-	bow = BowShot.new()
-	bow.rig = rig
-	bow.body = body
-	bow.level = body.get_parent()
-	rig.add_child(bow)           # under the rig: it is mirrored with the body when he faces left
-	body.shot_requested.connect(func(at: Vector2, target: Node2D): bow.fire(at, target))
+	body.landed.connect(func(speed: float): rig.call("landed", speed))
+	if who == "arsam":
+		bow = BowShot.new()
+		bow.rig = rig
+		bow.body = body
+		bow.level = body.get_parent()
+		rig.add_child(bow)           # under the rig: it is mirrored with the body when he faces left
+		body.shot_requested.connect(func(at: Vector2, target: Node2D): bow.fire(at, target))
+	else:
+		body.ranged = false          # the grandfather has no bow: a tap on a creature is a close strike
 
 
 func _late_rim() -> void:
@@ -71,9 +75,17 @@ func _process(_delta: float) -> void:
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0
 	if st == "hang":
-		var up := rig.global_position.y - (rig.bones["hand_n"] as Node2D).global_position.y + _vine_off
+		var up := rig.global_position.y - _hand_global_y() + _vine_off
 		want = up - VINE_HANDS
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
 	rig.position.y = _vine_off
-	if bow.active():
+	if bow != null and bow.active():
 		rig.facing = body.facing
+
+
+## The world y of the near hand (where the vine is held).
+func _hand_global_y() -> float:
+	if rig.bones.has("hand_n"):
+		return (rig.bones["hand_n"] as Node2D).global_position.y
+	var sz: Vector2 = Vector2((rig.sprites["arm_n"] as Sprite2D).texture.get_size())
+	return rig.to_global(rig.rig_point("arm_n", Vector2(sz.x * 0.62, sz.y * 0.96))).y

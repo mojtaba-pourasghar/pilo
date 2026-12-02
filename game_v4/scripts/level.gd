@@ -252,7 +252,8 @@ func _ready() -> void:
 	hero.control = control
 	hero.z_index = 5
 	add_child(hero)
-	rig = HeroView.new()          # Arsam's painted puppet (the body keeps all the movement)
+	rig = HeroView.new()          # the hero's painted puppet (the body keeps all the movement)
+	rig.who = String(data.get("hero_id", "arsam"))
 	rig.body = hero
 	hero.add_child(rig)
 	control.hero = hero
