@@ -64,7 +64,7 @@
     86,
     300
    ],
-   "z": 5,
+   "z": 4,
    "rest_rot": 0.0,
    "source": "characters/grandfather_side_body_v6#10",
    "tint": [
@@ -82,15 +82,15 @@
     353
    ],
    "pivot": [
-    100,
+    64,
     38
    ],
    "parent": "shin_f",
    "at": [
-    60,
+    62,
     200
    ],
-   "z": 4,
+   "z": 5,
    "rest_rot": 0.0,
    "source": "characters/grandfather_side_body_v6#12",
    "tint": [
@@ -148,12 +148,12 @@
     357
    ],
    "pivot": [
-    104,
+    64,
     36
    ],
    "parent": "shin_n",
    "at": [
-    66,
+    62,
     200
    ],
    "z": 14,

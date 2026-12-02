@@ -28,6 +28,26 @@ func ok(cond: bool, what: String) -> void:
 		print("FAIL " + what)
 
 
+var _bd := {}
+var _bo := {}
+var _bp := {}
+
+
+func _boot_track(rig: PartRig) -> void:
+	var w := String(rig.who)
+	for side in ["n", "f"]:
+		var f: Vector3 = rig.boot_fit(side)
+		_bp[w] = maxf(float(_bp.get(w, 0.0)), f.z)
+		_bd[w] = maxf(float(_bd.get(w, 0.0)), f.x)
+		_bo[w] = minf(float(_bo.get(w, 999.0)), f.y)
+
+
+func _boot_report(w: String) -> void:
+	ok(float(_bd.get(w, 99.0)) <= 1.0, "%s: the shin's ankle and the boot's pivot are one point in every pose (worst %.2f px, <= 1)" % [w, float(_bd.get(w, 99.0))])
+	ok(float(_bo.get(w, -1.0)) >= 8.0, "%s: the boot mouth covers the end of the trouser leg in every pose (least overlap %.1f px, >= 8)" % [w, float(_bo.get(w, -1.0))])
+	ok(float(_bp.get(w, 99.0)) <= 3.0, "%s: the trouser leg never sticks out of the boot mouth sideways (worst %.1f px, <= 3)" % [w, float(_bp.get(w, 99.0))])
+
+
 func _manifests() -> void:
 	for who in ["arsam", "grandfather", "tikkit"]:
 		var path := "res://data/rig_%s.json" % who
@@ -115,6 +135,7 @@ func _arsam() -> void:
 		rig.on_floor = on_floor
 		rig.gliding = glide
 		rig._process(dt)
+		_boot_track(rig)
 		states[rig.state] = true
 		for n in rig.bones:
 			var a: float = (rig.bones[n] as Node2D).rotation
@@ -196,6 +217,7 @@ func _arsam() -> void:
 		"5 eyes, 5 mouths, the head pictures and the hands are swappable")
 	ok(not rig.bones.has("hair_back") and not rig.bones.has("hair_front"), "no loose hair pieces: the hair is part of the head picture")
 	_poses(rig)
+	_boot_report("arsam")
 	rig.queue_free()
 
 
@@ -207,6 +229,7 @@ func _poses(rig: ArsamRig) -> void:
 	var seen := {}
 	for i in 40:
 		rig._process(dt)
+		_boot_track(rig)
 		seen[rig.state] = true
 	ok(seen.has("vine"), "vine pose reached")
 	rig.on_vine = false
@@ -214,6 +237,7 @@ func _poses(rig: ArsamRig) -> void:
 	rig.sliding = true
 	for i in 40:
 		rig._process(dt)
+		_boot_track(rig)
 		seen[rig.state] = true
 	ok(seen.has("slide"), "slide pose reached")
 	rig.sliding = false
@@ -222,6 +246,7 @@ func _poses(rig: ArsamRig) -> void:
 	var narrowest := INF
 	for i in 20:
 		rig._process(dt)
+		_boot_track(rig)
 		seen[rig.state] = true
 		saw34 = saw34 or (rig.sprites["head34"] as Sprite2D).visible and (rig.sprites["torso34"] as Sprite2D).visible
 		narrowest = minf(narrowest, absf(rig.scale.x) / ArsamRig.BODY_SCALE)
@@ -298,6 +323,7 @@ func _grandfather() -> void:
 		rig.vel = Vector2(vx, vy) if not rig.sliding else Vector2(380, 0)
 		rig.on_floor = on_floor
 		rig._process(dt)
+		_boot_track(rig)
 		states[rig.state] = true
 		heads[rig.current["head"]] = true
 		cape_pics[rig._cape_pick] = true
@@ -327,4 +353,5 @@ func _grandfather() -> void:
 	ok(lids.has("open") and lids.has("closed"), "grandfather: blinks (eyelids %s)" % str(lids.keys()))
 	ok(heads.size() >= 4 and cape_pics.size() >= 4, "grandfather: heads %s and cape pictures %d were used" % [str(heads.keys()), cape_pics.size()])
 	ok(not rig.bones.has("head34"), "grandfather: nothing front-facing in the rig")
+	_boot_report("grandfather")
 	rig.queue_free()

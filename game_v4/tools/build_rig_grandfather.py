@@ -157,6 +157,15 @@ def largest_piece(im):
     return Image.fromarray(a)
 
 
+ANKLE_Y = 200                              # the boot hangs from here (its pivot) on the shin picture
+def shin_cut(im):
+    """The trouser leg ends 30 px below the ankle joint, inside the boot mouth (the boot is drawn over it): nothing of
+    the trouser leg can show outside the boot whatever the boot's angle."""
+    im = edge(im, 2, 1.2)
+    a = np.array(im); a[ANKLE_Y + 30:, :, 3] = 0
+    return Image.fromarray(a)
+
+
 def cape_pic(src):
     kind, idx, crop = src
     def fn():
@@ -215,7 +224,7 @@ SPEC = {
     "sheet_dil": 4, "sheet_min": 300,
     "post": {"torso": torso_fix, "hips": lambda im: edge(im, 2, 1.2), "arm_n": lambda im: edge(im, 2, 1.2), "arm_f": lambda im: edge(im, 2, 1.2),
              "forearm_n": forearm_cut, "forearm_f": forearm_cut, "thigh_n": lambda im: edge(im, 2, 1.2), "thigh_f": lambda im: edge(im, 2, 1.2),
-             "shin_n": lambda im: edge(im, 2, 1.2), "shin_f": lambda im: edge(im, 2, 1.2), "boot_n": lambda im: edge(im, 2, 1.2),
+             "shin_n": shin_cut, "shin_f": shin_cut, "boot_n": lambda im: edge(im, 2, 1.2),
              "boot_f": lambda im: edge(im, 2, 1.2), "pony": ponytail, "strand_1": strand, "strand_2": strand, "strand_3": strand, "strand_4": strand},
     "tints": {"arm_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {"hips": K, "torso": K, "arm_n": K, "arm_f": K, "forearm_n": K, "forearm_f": K, "thigh_n": K, "thigh_f": K, "shin_n": K, "shin_f": K,
@@ -225,11 +234,11 @@ SPEC = {
         # root: the hips (belt, pouch); the far leg behind, the near leg in front
         "hips": (BODY, 2, None, (100, 40), None, GROUND_AT, 20, 0.0),
         "thigh_f": (BODY, 9, None, (92, 48), "hips", (92, 168), 6, 0.0),
-        "shin_f": (BODY, 10, None, (66, 36), "thigh_f", (86, 300), 5, 0.0),
-        "boot_f": (BODY, 12, None, (100, 38), "shin_f", (60, 200), 4, 0.0),
+        "shin_f": (BODY, 10, None, (66, 36), "thigh_f", (86, 300), 4, 0.0),
+        "boot_f": (BODY, 12, None, (64, 38), "shin_f", (62, ANKLE_Y), 5, 0.0),
         "thigh_n": (BODY, 7, None, (92, 48), "hips", (108, 168), 13, 0.0),
         "shin_n": (BODY, 8, None, (72, 36), "thigh_n", (94, 300), 12, 0.0),
-        "boot_n": (BODY, 11, None, (104, 36), "shin_n", (66, 200), 14, 0.0),
+        "boot_n": (BODY, 11, None, (64, 36), "shin_n", (62, ANKLE_Y), 14, 0.0),
         "torso": (BODY, 1, None, (118, 336), "hips", (100, 62), 30, 0.0),
         # arms: upper arm (sleeve), forearm cut at the wrist, the glove from the hands sheet
         "arm_f": (BODY, 5, None, (60, 34), "torso", (112, 100), 8, 0.0),

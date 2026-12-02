@@ -183,6 +183,7 @@ func _process(delta: float) -> void:
 		_smooth[k] = cur
 		if k != "hips_lift" and k != "lean_y":
 			set_angle(String(k), cur)
+	limit_boots()
 	_secondary(delta, sp)
 	_face(delta)
 	_hands()

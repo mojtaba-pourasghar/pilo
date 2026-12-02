@@ -125,6 +125,79 @@ func angle_of(part: String) -> float:
 	return (bones[part] as Node2D).rotation - float(rest[part])
 
 
+## The boot never turns more than BOOT_LIM against the shin (its mouth must keep covering the end of the trouser leg).
+const BOOT_LIM := 0.436            ## 25 deg
+
+
+func limit_boots() -> void:
+	for n in ["boot_n", "boot_f"]:
+		if bones.has(n):
+			set_angle(n, clampf(angle_of(n), -BOOT_LIM, BOOT_LIM))
+
+
+var _img_cache := {}
+
+
+func _opaque_rows(part: String) -> Array:
+	## [first opaque row, last opaque row, x of the middle of the last rows] of the part's current picture (picture px)
+	var sp: Sprite2D = sprites[part]
+	if not _img_cache.has(sp):
+		var im: Image = sp.texture.get_image()
+		var w := im.get_width()
+		var h := im.get_height()
+		var first := -1
+		var last := -1
+		for y in h:
+			for x in w:
+				if im.get_pixel(x, y).a > 0.6:
+					if first < 0:
+						first = y
+					last = y
+					break
+		var xs := []
+		for x in w:
+			if im.get_pixel(x, maxi(last - 3, 0)).a > 0.6:
+				xs.append(x)
+		var cx := float(xs[0] + xs[-1]) * 0.5 if xs.size() > 0 else w * 0.5
+		var xl := float(xs[0]) if xs.size() > 0 else 0.0
+		var xr := float(xs[-1]) if xs.size() > 0 else float(w)
+		_img_cache[sp] = [first, last, cx, xl, xr, im]
+	return _img_cache[sp]
+
+
+## How the boot (side "n"/"f") fits the shin: [distance between the shin's ankle joint and the boot's pivot (rig px),
+## how far the end of the trouser leg reaches below the edge of the boot mouth (rig px)].
+func boot_fit(side: String) -> Vector3:
+	var shin := "shin_" + side
+	var boot := "boot_" + side
+	var at := Vector2(float(data.parts[boot].at[0]), float(data.parts[boot].at[1]))
+	var bp := Vector2(float(data.parts[boot].pivot[0]), float(data.parts[boot].pivot[1]))
+	var dist := rig_point(shin, at).distance_to(rig_point(boot, bp))
+	var sh := _opaque_rows(shin)
+	var bt := _opaque_rows(boot)
+	var end_pt := Vector2(float(sh[2]), float(sh[1]))
+	var g: Vector2 = (bones[shin] as Node2D).to_global(end_pt * (scales[shin] as Vector2) - pivots[shin])
+	var q: Vector2 = ((bones[boot] as Node2D).to_local(g) + pivots[boot]) / (scales[boot] as Vector2)   # boot picture px
+	var depth_px: float = (q.y - float(bt[0])) * (scales[boot] as Vector2).y
+	# the two corners of the trouser leg's end must lie inside the boot's silhouette (how far outside, rig px)
+	var out_px := 0.0
+	var bim: Image = bt[5]
+	for cx in [float(sh[3]), float(sh[4])]:
+		var gp: Vector2 = (bones[shin] as Node2D).to_global(Vector2(cx, float(sh[1]) - 3.0) * (scales[shin] as Vector2) - pivots[shin])
+		var qq: Vector2 = ((bones[boot] as Node2D).to_local(gp) + pivots[boot]) / (scales[boot] as Vector2)
+		var row := clampi(int(qq.y), 0, bim.get_height() - 1)
+		var x0 := -1
+		var x1 := -1
+		for x in bim.get_width():
+			if bim.get_pixel(x, row).a > 0.6:
+				if x0 < 0:
+					x0 = x
+				x1 = x
+		if x0 >= 0:
+			out_px = maxf(out_px, maxf(float(x0) - qq.x, qq.x - float(x1)) * (scales[boot] as Vector2).x)
+	return Vector3(dist, depth_px, out_px)
+
+
 ## Lowest point (rig space) of a point given in a part's own picture pixels.
 func rig_point(part: String, local_px: Vector2) -> Vector2:
 	## local_px is in the part's UNscaled picture pixels
