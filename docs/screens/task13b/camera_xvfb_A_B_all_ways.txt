@@ -1,0 +1,8 @@
+A main: ROUTE DONE at t=25.9  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 5 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 73 px 
+A lower: ROUTE DONE at t=26.4  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 4 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 46 px 
+A upper: ROUTE DONE at t=26.1  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 5 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 73 px 
+A hidden: ROUTE DONE at t=26.6  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 5 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 46 px 
+B main: ROUTE DONE at t=29.8  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 6 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 229 px 
+B lower: ROUTE DONE at t=30.9  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 7 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 46 px 
+B upper: ROUTE DONE at t=30.1  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 7 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 164 px 
+B hidden: ROUTE DONE at t=30.7  failures=0 camera zoom 0.85: hero ~137 px tall on screen; 5 takeoffs, 0 blind landings, 0 frames with the hero off screen, tightest landing margin 46 px 
