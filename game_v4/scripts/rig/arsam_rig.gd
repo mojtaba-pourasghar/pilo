@@ -191,6 +191,10 @@ func _process(delta: float) -> void:
 	limit_joints()
 	limit_boots()
 	_anchor(float(_smooth.get("hips_lift", 0.0)))
+	# the elbow caps cover the crease of a deep bend: invisible below 60 deg, fully there from 80 deg
+	for side in ["n", "f"]:
+		if sprites.has("elbow_cap_" + side):
+			(sprites["elbow_cap_" + side] as Sprite2D).modulate.a = smoothstep(deg_to_rad(60.0), deg_to_rad(80.0), -angle_of("forearm_" + side))
 	update_skins()
 	queue_redraw()
 

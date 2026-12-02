@@ -38,6 +38,8 @@ var _jh := {}
 var _jl := {}
 var _jr := {}
 var _jn := 0
+var _cap_bad := 0
+var _cap_seen := 0.0
 
 
 func _joint_track(rig: PartRig) -> void:
@@ -47,6 +49,12 @@ func _joint_track(rig: PartRig) -> void:
 		var kn: float = rig.angle_of("shin_" + side)
 		var el: float = -rig.angle_of("forearm_" + side)
 		_jr[w] = maxf(float(_jr.get(w, 0.0)), maxf(maxf(-kn, kn - deg_to_rad(130.0)), maxf(-el, el - deg_to_rad(140.0))))
+	if w == "arsam" and rig.sprites.has("elbow_cap_n"):
+		var bend: float = -rig.angle_of("forearm_n")
+		var ca: float = (rig.sprites["elbow_cap_n"] as Sprite2D).modulate.a
+		if (bend < deg_to_rad(58.0) and ca > 0.02) or (bend > deg_to_rad(82.0) and ca < 0.98):
+			_cap_bad += 1
+		_cap_seen = maxf(_cap_seen, ca)
 	_jn += 1
 	if _jn % 4 != 0:
 		return
@@ -56,7 +64,14 @@ func _joint_track(rig: PartRig) -> void:
 	_jl[w] = minf(float(_jl.get(w, 1.0)), st.z)
 
 
+func _caps_check(_rig: PartRig) -> void:
+	# the elbow cap is invisible below 60 deg and fully there above 80 deg, in every frame of the scripted run
+	ok(_cap_bad == 0 and _cap_seen > 0.5, "arsam: the elbow cap fades in between 60 and 80 deg of bend in every frame (%d wrong frames, most visible %.2f)" % [_cap_bad, _cap_seen])
+
+
 func _joint_report(w: String, rig: PartRig) -> void:
+	if w == "arsam":
+		_caps_check(rig)
 	ok(rig.skins.size() == 4 and rig.skin_nodes.size() == 4, "%s: knee and elbow of both sides are ONE skinned mesh each (%d meshes)" % [w, rig.skins.size()])
 	ok(float(_jr.get(w, 9.0)) <= 0.0001, "%s: knee 0..130 deg and elbow 0..140 deg, one direction only, in every frame" % w)
 	ok(float(_jf.get(w, 9.0)) <= 0.05, "%s: only the inside of the deepest bends creases: folded triangles at most %.1f%% (<= 5%%)" % [w, 100.0 * float(_jf.get(w, 9.0))])
@@ -108,7 +123,7 @@ func _arsam() -> void:
 	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 43 and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 43 joints (one-piece head, 4 curls, strap, 3/4 turn pictures)")
+	ok(rig.bones.size() == 45 and rig.sprites.has("elbow_cap_n") and rig.sprites.has("elbow_cap_f") and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 45 joints (v7 arms + elbow caps, one-piece head, 4 curls, strap, 3/4 turn pictures)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""

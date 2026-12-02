@@ -396,6 +396,33 @@ FACE = 0.577                 # the v7 eye/mouth patches are painted ~1.73x the b
 F7 = lambda idx, pivot: (HEAD7, idx, None, pivot)
 LEGS = "characters/arsam_side_legs_v6"
 TORSO = "characters/arsam_side_torso_v6"
+ARMS7 = "characters/arsam_side_arms_v7"
+ELBOWS7 = "characters/arsam_side_elbow_v7"
+# the v7 arms in the sheet: piece boxes (sheet px), the elbow row / wrist row inside a piece, joint and wrist columns
+ARM_BOX = {"a": (54, 157, 217), "b": (365, 158, 213)}
+ELBOW_Y, ELBOW_PAD, WRIST_Y, ARM_END = 455, 100, 838, 852
+ARM_JX = {"a": 109, "b": 119}
+ARM_WX = {"a": 135, "b": 138}
+ARM_PIV = {"a": 117, "b": 109}
+ARM_UP = {k: (v[0], v[1], v[0] + v[2], v[1] + ELBOW_Y + ELBOW_PAD) for k, v in ARM_BOX.items()}
+ARM_LO = {k: (v[0], v[1] + ELBOW_Y - ELBOW_PAD, v[0] + v[2], v[1] + ARM_END) for k, v in ARM_BOX.items()}
+ARM_S = [0.272, 0.272]
+
+
+def cap_fix(im):
+    """The elbow cap: colour matched to the v7 arm's bare skin, edge eroded and feathered so it melts into the arm."""
+    import cv2
+    from PIL import Image as _I
+    ref = np.array(_I.open(os.path.join(B.SRC, ARMS7 + ".png")).convert("RGBA").crop((54, 157 + 600, 54 + 217, 157 + 800)))
+    m = (ref[..., 3] > 200) & (ref[..., 0] > 150) & (ref[..., 0] - ref[..., 2] > 60)
+    a = np.array(im.convert("RGBA")).astype(np.float32)
+    cm = (a[..., 3] > 200) & (a[..., 0] > 150)
+    if m.sum() > 100 and cm.sum() > 100:
+        gain = np.clip(np.median(ref[m][:, :3], axis=0) / np.maximum(np.median(a[cm][:, :3], axis=0), 1), 0.7, 1.2)
+        a[..., :3] = np.clip(a[..., :3] * gain, 0, 255)
+    al = cv2.erode((a[..., 3] > 128).astype(np.uint8) * 255, np.ones((9, 9), np.uint8))
+    a[..., 3] = cv2.GaussianBlur(al.astype(np.float32), (0, 0), 5.0)
+    return _I.fromarray(a.astype(np.uint8))
 SCARF6 = "characters/arsam_side_scarf_v6"
 TS, LS, HS = 0.55, 0.41, 0.47         # tunic / legs / head sheet scales: one body (~190 px tall at BODY_SCALE)
 
@@ -436,14 +463,14 @@ ARSAM = {
     "post": {"scarf_knot": knot_fill, "hips": feather_bottom(150), "hourglass": pendant_side,
              "head": headfull_clean, "head34": headfull_clean, "curl_1": headfull_clean, "curl_2": headfull_clean, "curl_3": headfull_clean, "curl_4": headfull_clean,
              "boot_n": cut_top(36), "boot_f": cut_top(36),
-             "mouth": mouth7, "mouth_up": mouth7},
-    "tints": {"sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
+             "mouth": mouth7, "mouth_up": mouth7, "elbow_cap_n": cap_fix, "elbow_cap_f": cap_fix, "shirt_n": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0)), "shirt_f": lambda im: Image.new("RGBA", (4, 4), (0, 0, 0, 0))},
+    "tints": {"elbow_cap_f": FAR, "sleeve_f": FAR, "shirt_f": FAR, "forearm_f": FAR, "thigh_f": FAR, "shin_f": FAR, "boot_f": FAR},
     "scales": {
         "head": HS8, "head34": HS8, "eye": HS8, "brow": HS8, "eye_up": HS8, "brow_up": HS8, "eye_dn": HS8, "brow_dn": HS8, "mouth": HS8 * 0.62, "mouth_up": HS8 * 0.62, "curl_1": HS8 * 0.27, "curl_2": HS8 * 0.27, "curl_3": HS8 * 0.25, "curl_4": HS8 * 0.2,
         "neck": 0.42, "torso34": [0.62, 0.64], "strap": 0.47,
         "torso": [0.65, 0.64], "hips": [0.5, 0.45],
-        "sleeve_n": [0.33, 0.31], "forearm_n": [0.32, 0.28], "sleeve_f": [0.33, 0.31], "forearm_f": [0.32, 0.28],
-        "shirt_n": 0.36, "shirt_f": 0.36, "hand_n": 0.25, "hand_f": 0.25,
+        "sleeve_n": ARM_S, "forearm_n": ARM_S, "sleeve_f": ARM_S, "forearm_f": ARM_S,
+        "shirt_n": 0.36, "shirt_f": 0.36, "elbow_cap_n": 0.15, "elbow_cap_f": 0.15, "hand_n": 0.25, "hand_f": 0.25,
         "thigh_n": [0.45, 0.37], "thigh_f": [0.45, 0.37], "shin_n": [0.44, 0.34], "shin_f": [0.44, 0.34], "boot_n": 0.47, "boot_f": 0.47,
         "bag": 0.27, "hourglass": 0.3,
         "scarf_knot": 0.36, "scarf_1": 0.34, "scarf_2": 0.34, "scarf_3": 0.34, "scarf_4": 0.34,
@@ -462,12 +489,17 @@ ARSAM = {
         "torso34": (TORSO7, 1, None, (128, 368), "hips", (108, 52), 31, 0.0),
         "neck": (TORSO, 8, None, (100, 150), "torso", (112, 26), 35, 0.0),
         # far arm (behind the torso) ... near arm (in front); sleeve_* is the upper arm, shirt_* its cloth sleeve
-        "sleeve_f": (TORSO, 6, None, (100, 40), "torso", (128, 92), 8, 0.0),
-        "shirt_f": (TORSO7, 4, None, (96, 18), "sleeve_f", (100, 26), 10, 0.0),
-        "forearm_f": (TORSO, 7, None, (65, 30), "sleeve_f", (105, 378), 7, 0.0),
-        "sleeve_n": (TORSO, 4, None, (88, 40), "torso", (148, 92), 50, 0.0),
+        # TASK_14: the arms are the v7 straight arms (cloth sleeve, arm, wristband in ONE picture), cut at the elbow row with
+        # an overlap, so the two bones of the mesh bend a continuous picture (the old cloth sleeve parts are blank)
+        "sleeve_f": (ARMS7, None, ARM_UP["b"], (ARM_PIV["b"], 70), "torso", (128, 92), 10, 0.0),
+        "shirt_f": (TORSO7, 4, None, (96, 18), "sleeve_f", (100, 26), 9, 0.0),
+        "forearm_f": (ARMS7, None, ARM_LO["b"], (ARM_JX["b"], ELBOW_PAD), "sleeve_f", (ARM_JX["b"], ELBOW_Y), 10, 0.0),
+        "sleeve_n": (ARMS7, None, ARM_UP["a"], (ARM_PIV["a"], 70), "torso", (148, 92), 53, 0.0),
         "shirt_n": (TORSO7, 3, None, (96, 18), "sleeve_n", (88, 26), 52, 0.0),
-        "forearm_n": (TORSO, 5, None, (63, 30), "sleeve_n", (101, 378), 49, 0.0),
+        "forearm_n": (ARMS7, None, ARM_LO["a"], (ARM_JX["a"], ELBOW_PAD), "sleeve_n", (ARM_JX["a"], ELBOW_Y), 53, 0.0),
+        # the elbow caps (children of the upper bone): shown only in deep bends (> 60 deg, cross-fade to 80)
+        "elbow_cap_n": (ELBOWS7, None, (38, 302, 38 + 172, 302 + 223), (86, 111), "sleeve_n", (ARM_JX["a"] - 18, ELBOW_Y + 12), 54, 0.0),
+        "elbow_cap_f": (ELBOWS7, None, (284, 303, 284 + 172, 303 + 223), (86, 111), "sleeve_f", (ARM_JX["b"] - 18, ELBOW_Y + 12), 11, 0.0),
         "strap": (TORSO7, 6, None, (16, 14), "torso", (165, 70), 33, 0.93),
         "bag": (TORSO7, 5, None, (186, 40), "strap", (232, 326), 47, -0.93),
         "hourglass": (TORSO7, 7, None, (75, 30), "torso", (196, 34), 54, 0.0),
@@ -498,11 +530,11 @@ ARSAM = {
         "hand_n": {"variants": {"relaxed": H(HANDS, 1), "fist": H(HANDS, 2), "fist_tight": H(HANDS, 3), "point": H(HANDS, 4),
                                 "palm": H(HANDS, 0), "vine": H(HANDS, 5), "bow": H(HANDS, 6), "string": H(HANDS, 7),
                                 "spread": H(HANDS, 8), "ledge": H(HANDS, 9)},
-                   "parent": "forearm_n", "at": (67, 398), "z": 53, "rest": 1.5708},
+                   "parent": "forearm_n", "at": (ARM_WX["a"], WRIST_Y - ELBOW_Y + ELBOW_PAD), "z": 52, "rest": 1.5708},
         "hand_f": {"variants": {"relaxed": H(HANDS, 1), "fist": H(HANDS, 2), "fist_tight": H(HANDS, 3), "point": H(HANDS, 4),
                                 "palm": H(HANDS, 0), "vine": H(HANDS, 5), "bow": H(HANDS, 6), "string": H(HANDS, 7),
                                 "spread": H(HANDS, 8), "ledge": H(HANDS, 9)},
-                   "parent": "forearm_f", "at": (69, 412), "z": 9, "rest": 1.5708, "tint": FAR},
+                   "parent": "forearm_f", "at": (ARM_WX["b"], WRIST_Y - ELBOW_Y + ELBOW_PAD), "z": 9, "rest": 1.5708, "tint": FAR},
     },
 }
 ARSAM["skins"] = [("leg_n", "thigh_n", "shin_n"), ("leg_f", "thigh_f", "shin_f"), ("arm_n", "sleeve_n", "forearm_n"), ("arm_f", "sleeve_f", "forearm_f")]
