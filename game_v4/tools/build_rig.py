@@ -188,3 +188,20 @@ if __name__ == "__main__":
     for who, spec in (("grandfather", GRANDFATHER), ("tikkit", TIKKIT)):
         if len(sys.argv) < 2 or who in sys.argv[1:]:
             build(who, spec)
+
+
+def round_end(im, cx, cy, rx, ry, keep):
+    """A ball-joint end (fix_joints): beyond the joint row `cy` only the pixels inside the ellipse (cx, cy, rx, ry) stay
+    (keep='below': the lower end of a limb piece, 'above': the upper end), with a soft 1.5 px edge. Two such ends that
+    share the joint point never open a gap, whatever the bend, and no square corner can stick out."""
+    import numpy as np, cv2
+    a = np.array(im.convert("RGBA"))
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    inside = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) <= 1.0
+    beyond = (yy > cy) if keep == "below" else (yy < cy)
+    m = np.where(beyond & ~inside, 0.0, 1.0).astype(np.float32)
+    m = cv2.GaussianBlur(m, (0, 0), 1.2)
+    m = np.where(beyond, m, 1.0)
+    a[..., 3] = (a[..., 3].astype(np.float32) * m).astype(np.uint8)
+    return Image.fromarray(a)

@@ -430,6 +430,7 @@ def _face_parts():
 
 FACE_PARTS = _face_parts()
 
+
 ARSAM = {
     "sheet_dil": 4, "sheet_min": 500,
     "post": {"scarf_knot": knot_fill, "hips": feather_bottom(150), "hourglass": pendant_side,
@@ -451,10 +452,10 @@ ARSAM = {
     "parts": {
         "hips": (TORSO7, 2, None, (108, 20), None, (0, -560), 20, 0.0),
         # far leg (behind) ... near leg; the boot's bandage covers the ankle, so the boot sits above its shin
-        "thigh_f": (LEGS, 1, None, (112, 50), "hips", (96, 92), 6, 0.0),
+        "thigh_f": (LEGS, 1, None, (112, 50), "hips", (96, 92), 3, 0.0),
         "shin_f": (LEGS, 3, None, (102, 45), "thigh_f", (96, 405), 5, 0.0),
         "boot_f": (LEGS, 7, None, (92, 60), "shin_f", (74, 425), 7, 0.0),
-        "thigh_n": (LEGS, 0, None, (110, 50), "hips", (118, 92), 13, 0.0),
+        "thigh_n": (LEGS, 0, None, (110, 50), "hips", (118, 92), 11, 0.0),
         "shin_n": (LEGS, 2, None, (106, 45), "thigh_n", (84, 405), 12, 0.0),
         "boot_n": (LEGS, 6, None, (95, 60), "shin_n", (79, 425), 14, 0.0),
         "torso": (TORSO7, 0, None, (118, 368), "hips", (108, 52), 30, 0.0),
@@ -504,6 +505,10 @@ ARSAM = {
                    "parent": "forearm_f", "at": (69, 412), "z": 9, "rest": 1.5708, "tint": FAR},
     },
 }
+# ball-joint end of the thighs: only a shallow dome stays below the knee centre (fix_joints)
+for _s, _x in (("n", 78.5), ("f", 93.5)):
+    _f0 = ARSAM["post"].get("thigh_" + _s, lambda im: im)
+    ARSAM["post"]["thigh_" + _s] = (lambda f0, x: (lambda im: B.round_end(f0(im), x, 405, 56, 22, "below")))(_f0, _x)
 # variant parts are listed in `parts` order-independent: merged here
 for k, v in ARSAM["variants"].items():
     ARSAM["parts"][k] = v

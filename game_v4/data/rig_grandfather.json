@@ -38,7 +38,7 @@
     92,
     168
    ],
-   "z": 6,
+   "z": 3,
    "rest_rot": 0.0,
    "source": "characters/grandfather_side_body_v6#09",
    "tint": [
@@ -116,7 +116,7 @@
     108,
     168
    ],
-   "z": 13,
+   "z": 11,
    "rest_rot": 0.0,
    "source": "characters/grandfather_side_body_v6#07",
    "scale": 0.565
@@ -219,8 +219,8 @@
    ],
    "parent": "arm_f",
    "at": [
-    62,
-    312
+    82,
+    298
    ],
    "z": 7,
    "rest_rot": 0.0,
@@ -265,8 +265,8 @@
    ],
    "parent": "arm_n",
    "at": [
-    74,
-    312
+    108,
+    298
    ],
    "z": 49,
    "rest_rot": 0.0,

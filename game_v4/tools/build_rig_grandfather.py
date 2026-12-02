@@ -233,18 +233,18 @@ SPEC = {
     "parts": {
         # root: the hips (belt, pouch); the far leg behind, the near leg in front
         "hips": (BODY, 2, None, (100, 40), None, GROUND_AT, 20, 0.0),
-        "thigh_f": (BODY, 9, None, (92, 48), "hips", (92, 168), 6, 0.0),
+        "thigh_f": (BODY, 9, None, (92, 48), "hips", (92, 168), 3, 0.0),
         "shin_f": (BODY, 10, None, (66, 36), "thigh_f", (86, 300), 4, 0.0),
         "boot_f": (BODY, 12, None, (64, 38), "shin_f", (62, ANKLE_Y), 5, 0.0),
-        "thigh_n": (BODY, 7, None, (92, 48), "hips", (108, 168), 13, 0.0),
+        "thigh_n": (BODY, 7, None, (92, 48), "hips", (108, 168), 11, 0.0),
         "shin_n": (BODY, 8, None, (72, 36), "thigh_n", (94, 300), 12, 0.0),
         "boot_n": (BODY, 11, None, (64, 36), "shin_n", (62, ANKLE_Y), 14, 0.0),
         "torso": (BODY, 1, None, (118, 336), "hips", (100, 62), 30, 0.0),
         # arms: upper arm (sleeve), forearm cut at the wrist, the glove from the hands sheet
         "arm_f": (BODY, 5, None, (60, 34), "torso", (112, 100), 8, 0.0),
-        "forearm_f": (BODY, 6, None, (54, 18), "arm_f", (62, 312), 7, 0.0),
+        "forearm_f": (BODY, 6, None, (54, 18), "arm_f", (82, 298), 7, 0.0),
         "arm_n": (BODY, 3, None, (76, 36), "torso", (80, 100), 50, 0.0),
-        "forearm_n": (BODY, 6, None, (54, 18), "arm_n", (74, 312), 49, 0.0),
+        "forearm_n": (BODY, 6, None, (54, 18), "arm_n", (108, 298), 49, 0.0),
         # the head: rigid picture; the ponytail and the strands are the only hair that moves
         "pony": (HEAD, 9, None, (130, 22), "head", TIE[0], 41, 0.0),
         "strand_1": (HEAD, 5, None, (33, 6), "head", (96, 120), 39, 0.0),
@@ -256,6 +256,18 @@ SPEC = {
     },
     "variants": {},
 }
+_base_post = dict(SPEC["post"])
+def _rounded(name, cx, cy, rx, ry, keep):
+    f0 = _base_post.get(name, lambda im: im)
+    SPEC["post"][name] = lambda im: B.round_end(f0(im), cx, cy, rx, ry, keep)
+for _s, _x in (("n", 95), ("f", 86.5)):
+    _rounded("thigh_" + _s, _x, 300, 42, 5, "below")
+for _s, _x in (("n", 72), ("f", 67)):
+    _rounded("shin_" + _s, _x, 36, 61, 61, "above")
+_rounded("arm_n", 108, 298, 24, 5, "below")
+_rounded("arm_f", 82, 298, 26, 5, "below")
+for _s in ("n", "f"):
+    _rounded("forearm_" + _s, 55, 18, 25, 25, "above")
 SPEC["variants"]["head"] = {"variants": {n: (head_pic(i), 0, None, NECK[i]) for n, i in (("calm", 0), ("tq", 1), ("up", 2), ("down", 3), ("gog", 4))},
                             "parent": "torso", "at": (112, 24), "z": 40}
 SPEC["variants"]["eye"] = {"variants": {"open": (blank_eye, 0, None, (2, 2)), "half": (eye_patch("half"), 0, None, "center"), "closed": (eye_patch("closed"), 0, None, "center")},

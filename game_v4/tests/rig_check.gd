@@ -33,7 +33,36 @@ var _bo := {}
 var _bp := {}
 
 
+var _jg := {}
+var _jp := {}
+
+
+var _jn := 0
+
+
+func _joint_track(rig: PartRig) -> void:
+	_jn += 1
+	if _jn % 40 != 0:
+		return
+	var w := String(rig.who)
+	var up_arm := "arm" if w == "grandfather" else "sleeve"
+	for pair in [["thigh_n", "shin_n", 12.0], ["thigh_f", "shin_f", 12.0], [up_arm + "_n", "forearm_n", 8.0], [up_arm + "_f", "forearm_f", 8.0]]:
+		var f: Vector2 = rig.joint_fit(pair[0], pair[1], pair[2])
+		var key := w + ":" + String(pair[1]).split("_")[0]
+		_jg[key] = maxf(float(_jg.get(key, 0.0)), f.x)
+		_jp[key] = maxf(float(_jp.get(key, 0.0)), f.y)
+
+
+func _joint_report(w: String) -> void:
+	for j in ["shin", "forearm"]:
+		var k: String = w + ":" + j
+		var name := "knee" if j == "shin" else "elbow"
+		ok(float(_jg.get(k, 99.0)) <= 2.0, "%s %s: no seam, the biggest hole between the two pieces is %.0f px in every pose (<= 2)" % [w, name, float(_jg.get(k, 99.0))])
+		ok(float(_jp.get(k, 99.0)) <= 2.0, "%s %s: the upper piece never sticks out past the joint (worst %.1f px thick, <= 2)" % [w, name, float(_jp.get(k, 99.0))])
+
+
 func _boot_track(rig: PartRig) -> void:
+	_joint_track(rig)
 	var w := String(rig.who)
 	for side in ["n", "f"]:
 		var f: Vector3 = rig.boot_fit(side)
@@ -218,6 +247,7 @@ func _arsam() -> void:
 	ok(not rig.bones.has("hair_back") and not rig.bones.has("hair_front"), "no loose hair pieces: the hair is part of the head picture")
 	_poses(rig)
 	_boot_report("arsam")
+	_joint_report("arsam")
 	rig.queue_free()
 
 
@@ -354,4 +384,5 @@ func _grandfather() -> void:
 	ok(heads.size() >= 4 and cape_pics.size() >= 4, "grandfather: heads %s and cape pictures %d were used" % [str(heads.keys()), cape_pics.size()])
 	ok(not rig.bones.has("head34"), "grandfather: nothing front-facing in the rig")
 	_boot_report("grandfather")
+	_joint_report("grandfather")
 	rig.queue_free()

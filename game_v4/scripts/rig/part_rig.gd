@@ -129,6 +129,19 @@ func angle_of(part: String) -> float:
 const BOOT_LIM := 0.436            ## 25 deg
 
 
+## Natural ranges of the knee (0 .. 130 deg, bending backwards only) and of the elbow (0 .. 140 deg, bending forward only).
+const KNEE_MAX := 2.27
+const ELBOW_MAX := 2.44
+
+
+func limit_joints() -> void:
+	for side in ["n", "f"]:
+		if bones.has("shin_" + side):
+			set_angle("shin_" + side, clampf(angle_of("shin_" + side), 0.0, KNEE_MAX))
+		if bones.has("forearm_" + side):
+			set_angle("forearm_" + side, clampf(angle_of("forearm_" + side), -ELBOW_MAX, 0.0))
+
+
 func limit_boots() -> void:
 	for n in ["boot_n", "boot_f"]:
 		if bones.has(n):
@@ -196,6 +209,59 @@ func boot_fit(side: String) -> Vector3:
 		if x0 >= 0:
 			out_px = maxf(out_px, maxf(float(x0) - qq.x, qq.x - float(x1)) * (scales[boot] as Vector2).x)
 	return Vector3(dist, depth_px, out_px)
+
+
+func _covered(part: String, p_rig: Vector2) -> bool:
+	var im: Image = _opaque_rows(part)[5]
+	var q: Vector2 = ((bones[part] as Node2D).to_local(to_global(p_rig)) + pivots[part]) / (scales[part] as Vector2)
+	var x := int(floor(q.x))
+	var y := int(floor(q.y))
+	if x < 0 or y < 0 or x >= im.get_width() or y >= im.get_height():
+		return false
+	return im.get_pixel(x, y).a > 0.4
+
+
+## A joint of two limb pieces (knee: thigh/shin, elbow: arm/forearm): Vector2(gap, protrusion) in rig px.
+##  gap        the longest hole, seen along rays out of the joint centre, that the two pieces together leave inside a disc
+##             of radius r (a hole = uncovered, then covered again farther out): the seam you see between two cylinders.
+##  protrusion how thick (area / chord) the part of the upper piece that lies past the joint is outside the lower piece.
+func joint_fit(upper: String, lower: String, r: float) -> Vector2:
+	var lp := Vector2(float(data.parts[lower].pivot[0]), float(data.parts[lower].pivot[1]))
+	var centre := rig_point(lower, lp)
+	var gap := 0
+	for k in 24:
+		var dir := Vector2.from_angle(TAU * float(k) / 24.0)
+		var hole := 0
+		var seen_cover := false
+		var run := 0
+		for d in range(0, int(r) + 1):
+			var pt := centre + dir * float(d)
+			if _covered(upper, pt) or _covered(lower, pt):
+				if run > 0 and seen_cover:
+					hole = maxi(hole, run)
+				run = 0
+				seen_cover = true
+			else:
+				run += 1
+		gap = maxi(gap, hole)
+	# the upper piece past the joint: its own pixels below the joint row that the lower piece does not cover
+	var at := Vector2(float(data.parts[lower].at[0]), float(data.parts[lower].at[1]))
+	var ujoint := rig_point(upper, at)
+	var uncovered := 0
+	var total := 0
+	for ix in range(-int(r * 2), int(r * 2) + 1, 2):
+		for iy in range(-int(r * 2), int(r * 2) + 1, 2):
+			var pt := ujoint + Vector2(ix, iy)
+			if not _covered(upper, pt):
+				continue
+			# "past the joint": below the joint row in the upper piece's own frame
+			var q: Vector2 = ((bones[upper] as Node2D).to_local(to_global(pt)) + pivots[upper]) / (scales[upper] as Vector2)
+			if q.y <= at.y + 1.0:
+				continue
+			total += 1
+			if not _covered(lower, pt):
+				uncovered += 1
+	return Vector2(float(gap), float(uncovered) * 4.0 / (2.0 * r))
 
 
 ## Lowest point (rig space) of a point given in a part's own picture pixels.
