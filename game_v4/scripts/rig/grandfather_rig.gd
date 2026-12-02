@@ -272,7 +272,21 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		v = lerpf(v, float(ms.get(k, v)), w_measure * ground_w)
 		p[k] = v
 	p["torso"] = float(p["torso"]) + clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
+	# turn: no T-pose, whatever the run/idle blend was: the arms hang bent beside the body, a small step of the legs
+	var tb := _turn_bump() * ground_w
+	if tb > 0.0:
+		var tp := {"arm_n": 0.18, "forearm_n": -0.5, "arm_f": 0.05, "forearm_f": -0.45, "torso": 0.05, "head": 0.0,
+			"thigh_n": -0.14, "shin_n": 0.12, "thigh_f": 0.12, "shin_f": 0.1, "lift": 0.0}
+		tp["boot_n"] = -(tp.thigh_n + tp.shin_n)
+		tp["boot_f"] = -(tp.thigh_f + tp.shin_f)
+		for k in tp:
+			p[k] = lerpf(float(p[k]), float(tp[k]), tb)
 	return p
+
+
+## 0 .. 1 .. 0 over a turn (the middle is the 3/4 view, where the pelvis is turned most).
+func _turn_bump() -> float:
+	return sin(PI * _turn_t) if _turn_t < 1.0 else 0.0
 
 
 ## Cross-fade between two neighbouring cape pictures: the lower one stays opaque, the upper one fades in over it
@@ -414,7 +428,8 @@ func _squash(delta: float) -> void:
 		_sq_v += (-300.0 * (_sq - target) - 19.0 * _sq_v) * h
 		_sq += _sq_v * h
 	_sq = clampf(_sq, -0.12, 0.12)
-	scale = Vector2(_face_x * (1.0 + _sq * 0.8) * BODY_SCALE_USED(), (1.0 - _sq) * BODY_SCALE_USED())
+	var pelvis := 1.0 - 0.14 * _turn_bump()     # the pelvis turns: the figure narrows to ~86% at the middle of a turn, never flat
+	scale = Vector2(_face_x * (1.0 + _sq * 0.8) * BODY_SCALE_USED() * pelvis, (1.0 - _sq) * BODY_SCALE_USED())
 
 
 ## The lowest sole rests on the ground (in a slide, the seat).
