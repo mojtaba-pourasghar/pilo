@@ -64,6 +64,11 @@ func _init() -> void:
 	if level.level_id == "ch01_l1_a":
 		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
 		route = _route_l1a(which)
+	elif level.level_id == "ch01_l2_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l2a(which)
+	elif level.level_id.begins_with("ch01_l2_b"):
+		route = _route_l2b(which)
 	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":
@@ -321,6 +326,136 @@ func _route_l1a(which: String) -> Array:
 	return r
 
 
+## CH01_LV02_A «بستن دو کرانه» (TASK_13): the grandfather; two wedges (work spots at the two piers), shaky logs (OB03)
+## over the gaps, the cave under the bridge, the high planks, a Barkshield (the hammer).
+func _spot_done(part: int) -> bool:
+	for n in root.get_tree().get_nodes_in_group("workspot"):
+		if int(n.d.get("part", 1)) == part:
+			return n.done
+	return false
+
+
+func _route_l2a(which: String) -> Array:
+	var r := []
+	r.append({"name": "run through the meadow", "run": 1.0, "done": func(h): return h.global_position.x > 2700.0, "timeout": 10.0})
+	r.append({"name": "over the log across the pit", "run": 1.0, "done": func(h): return h.global_position.x > 3700.0, "timeout": 8.0})
+	r.append({"name": "to the left pier (wedge 1)", "run": 1.0, "done": func(h): return h.global_position.x > 4470.0, "timeout": 6.0})
+	if do_deed:
+		r.append({"name": "work: drive wedge 1 (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(1), "timeout": 4.0})
+	if which == "lower" or which == "hidden":
+		r.append({"name": "onto the first shaky log, then drop into the cave under the bridge", "run": 1.0, "act": func(h, c, st):
+			c.run = 1.0
+			if h.is_on_floor() and h.global_position.x > 4700.0:
+				c.drop = true, "done": func(h): return h.is_on_floor() and h.global_position.y > 1300.0, "timeout": 6.0})
+		if which == "hidden":
+			r.append({"name": "to the moss", "run": 1.0, "done": func(h): return h.global_position.x > 6780.0, "timeout": 12.0})
+			r.append({"name": "free the hidden clock behind the moss (hammer)", "run": 0.0, "act": func(h, c, st):
+				var cage = _cage_near(6900.0)
+				if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+					c.run = 1.0
+				elif cage != null and not cage.opened and st > 0.2:
+					c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+				var cg = _cage_near(6900.0)
+				return cg == null or cg.opened, "timeout": 5.0})
+		r.append({"name": "through the cave", "run": 1.0, "done": func(h): return h.global_position.x > 9400.0, "timeout": 16.0})
+		r.append({"name": "up the step onto the far bank", "run": 1.0, "act": func(h, c, st):
+			if h.is_on_floor() and h.global_position.y > 960.0:
+				c.jump_power = 1.0
+				c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 9560.0 and h.global_position.y < 960.0, "timeout": 6.0})
+	else:
+		r.append({"name": "over the two shaky logs (hops at their ends)", "run": 1.0, "act": func(h, c, st):
+			c.run = 1.0
+			if h.is_on_floor() and (absf(h.global_position.x - 4905.0) < 30.0 or absf(h.global_position.x - 5185.0) < 30.0 or absf(h.global_position.x - 4660.0) < 12.0):
+				c.jump_power = 0.8
+				c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 5300.0 and h.global_position.y < 930.0, "timeout": 6.0})
+		if which == "upper":
+			r.append({"name": "run into the spring: up onto the branch", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 620.0 and h.global_position.x > 5640.0, "timeout": 6.0})
+			r.append({"name": "free clock 1 on the branch (hammer)", "run": 0.0, "act": func(h, c, st):
+				var cage = _cage_near(6100.0)
+				if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+					c.run = 1.0
+				elif cage != null and not cage.opened and st > 0.2:
+					c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+				var cg = _cage_near(6100.0)
+				return cg == null or cg.opened, "timeout": 6.0})
+			r.append({"name": "off the branch's end onto the ledge", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 900.0 and h.global_position.x > 6500.0, "timeout": 6.0})
+		r.append({"name": "along the ledge to the second gap", "run": 1.0, "done": func(h): return h.global_position.x > 6860.0, "timeout": 10.0})
+		r.append({"name": "over the two shaky logs of the second gap", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 7320.0, "timeout": 5.0})
+		r.append({"name": "along the ledge and the carved log", "run": 1.0, "done": func(h): return h.global_position.x > 9560.0, "timeout": 20.0})
+	r.append({"name": "to the right pier (wedge 2)", "run": 1.0, "done": func(h): return h.global_position.x > 9670.0, "timeout": 4.0})
+	if do_deed:
+		r.append({"name": "work: drive wedge 2 (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(2), "timeout": 4.0})
+	r.append({"name": "Barkshield: a hammer strike when close", "run": 1.0, "act": func(h, c, st):
+		var e = _enemy_near(10300.0)
+		c.run = 1.0
+		if e != null and absf(e.global_position.x - h.global_position.x) < 150.0 and h.is_on_floor() and shoot_cd <= 0.0:
+			c.strike_at = e.hit_center()
+			shoot_cd = 0.5
+			shots_fired += 1, "done": func(h): return h.global_position.x > 11000.0, "timeout": 16.0})
+	r.append({"name": "free the clock in the dip (hammer)", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(11500.0)
+		if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+			c.run = 1.0
+		elif cage != null and not cage.opened and st > 0.2:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(11500.0)
+		return cg == null or cg.opened, "timeout": 8.0})
+	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 14.0})
+	return r
+
+
+## CH01_LV02_B «پل حافظه» (TASK_13): the LV1B skeleton with the memory bridge over the gap (whole with the deed, three
+## shaky logs without it), the rotten and the sound log, Barkshield in the valley.
+func _route_l2b(which: String) -> Array:
+	var r := _route_l1b().slice(0, 7)          # to the ledge's end after J1 (x > 6990)
+	if which == "lower" or which == "hidden":
+		r.append({"name": "onto the bridge, then drop through it into the cave", "run": 1.0, "act": func(h, c, st):
+			c.run = 1.0
+			if h.is_on_floor() and h.global_position.x > 7100.0:
+				c.drop = true, "done": func(h): return h.is_on_floor() and h.global_position.y > 1300.0, "timeout": 6.0})
+		if which == "hidden":
+			r.append({"name": "through the cave to the hanging moss", "run": 1.0, "done": func(h): return h.global_position.x > 10150.0, "timeout": 14.0})
+			r.append({"name": "free the cage behind the moss", "run": 0.0, "act": func(h, c, st):
+				var cage = _cage_near(10400.0)
+				if cage != null and not cage.opened and st > 0.3 and st < 0.4:
+					c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+				var cg = _cage_near(10400.0)
+				return cg == null or cg.opened, "timeout": 3.0})
+		r.append({"name": "through the cave", "run": 1.0, "done": func(h): return h.global_position.x > 13300.0, "timeout": 16.0})
+		r.append({"name": "up the step onto the valley ground", "run": 1.0, "act": func(h, c, st):
+			if h.is_on_floor() and h.global_position.x > 13300.0 and h.global_position.y > 960.0:
+				c.jump_power = 1.0
+				c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 13560.0 and h.global_position.y < 960.0, "timeout": 5.0})
+	elif which == "upper":
+		var up := _route_l1b_upper()
+		r = up.slice(0, up.size() - 3)             # the whole upper way, down onto the log (the same planks and vine)
+		return _l2b_finish(r)
+	else:
+		r.append({"name": "over the memory bridge (hops over the gaps between the shaky logs)", "run": 1.0, "act": func(h, c, st):
+			c.run = 1.0
+			if h.is_on_floor() and h.global_position.x > 7000.0 and h.global_position.x < 8250.0 and not bool(level.data.get("deeds", {}).get("bridge_wedges", true)):
+				# without the wedges: a short hop at the end of each log
+				for gx in [7410.0, 7820.0]:
+					if absf(h.global_position.x - gx) < 25.0:
+						c.jump_power = 0.7
+						c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 8260.0, "timeout": 8.0})
+		r.append({"name": "along the ledge over the cave", "run": 1.0, "done": func(h): return h.global_position.x > 12500.0, "timeout": 14.0})
+		r.append({"name": "over the rotten log and the sound log", "run": 1.0, "done": func(h): return h.global_position.x > 13560.0 and h.is_on_floor(), "timeout": 8.0})
+	return _l2b_finish(r)
+
+
+func _l2b_finish(r: Array) -> Array:
+	r.append({"name": "into the valley; Barkshield: arrows when it is tired", "run": 1.0, "done": func(h): return h.global_position.x > 16700.0, "timeout": 16.0})
+	r.append({"name": "free the cage (light arrow on the violet knot)", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(17200.0)
+		if cage != null and not cage.opened and st > 0.2 and st < 0.3:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(17200.0)
+		return cg == null or cg.opened, "timeout": 3.0})
+	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 10.0})
+	return r
+
+
 func _cage_near(x: float):
 	for n in level.get_children():
 		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
@@ -400,7 +535,7 @@ func _phys() -> void:
 				opened += 1
 		print("cages opened: %d" % opened)
 		var want_cage := {"upper": 10800.0, "hidden": 10400.0}
-		if level.level_id == "ch01_l1_a":
+		if level.level_id == "ch01_l1_a" or level.level_id == "ch01_l2_a":
 			want_cage = {"upper": 6100.0, "hidden": 6900.0}
 		for k in want_cage:
 			if route_name == k:
@@ -408,16 +543,20 @@ func _phys() -> void:
 				if cg == null or not cg.opened:
 					failures.append("the %s route's own cage was not freed" % k)
 					print("FAIL ", failures[-1])
-		if level.level_id == "ch01_l1_a" and freed_n < enemies_n:
+		if (level.level_id == "ch01_l1_a" or level.level_id == "ch01_l2_a") and freed_n < enemies_n:
 			failures.append("the Murkling was not freed")
+			print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l2_a" and do_deed and not level.deed_flags.has("bridge_wedges"):
+			failures.append("the wedge deed was not done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
 		if level.level_id == "ch01_l1_a" and do_deed and not (level.deed_flags.has("root_bridge") and level.deed_flags.has("egg_opened")):
 			failures.append("the deeds were not both done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
-		if level.level_id.begins_with("ch01_l1_b") and OS.get_environment("EXPECT_DEED") != "":
+		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b")) and OS.get_environment("EXPECT_DEED") != "":
 			var want := OS.get_environment("EXPECT_DEED") == "1"
-			var has_bridge := bool(level.data.get("deeds", {}).get("root_bridge", true))
-			print("deed root_bridge: expected %s, the level shows the bridge: %s" % [str(want), str(has_bridge)])
+			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else "root_bridge"
+			var has_bridge := bool(level.data.get("deeds", {}).get(dkey, true))
+			print("deed %s: expected %s, the level shows the bridge: %s" % [dkey, str(want), str(has_bridge)])
 			if want != has_bridge:
 				failures.append("B does not show the deed's effect")
 				print("FAIL ", failures[-1])

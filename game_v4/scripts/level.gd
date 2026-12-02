@@ -80,6 +80,10 @@ var _fg: Node2D
 ## Level data (TASK_08): data/levels/<id>.json overrides the sample layout above. LEVEL=<id> (env) picks another; "sample"
 ## keeps the built-in sample level. Default: the real level 1, new part (CH01_LV01_B).
 const DEFAULT_LEVEL := "ch01_l1_b"
+## Lives (CLAUDE.md rule 6): levels after the first cost lives. The economy layer is not in this repository, so this only
+## HOLDS the number (a tunable constant); nothing is taken and nothing is sold here. Continuing after the last life
+## (a purchase or a rewarded ad) is next, in the economy layer.
+const LIVES := 3
 var level_id := "sample"
 var data: Dictionary = {}
 var PROPS: Array = []
@@ -111,6 +115,9 @@ func _load_level() -> void:
 	# the new part of level 1 shows the root bridge only if the old part's deed was done (Deeds, TASK_10)
 	if id == "ch01_l1_b" and not Deeds.has("root_bridge"):
 		file = "ch01_l1_b_nodeed"
+	# level 2: the memory bridge stands whole only if the old part's wedges are in (deed bridge_wedges)
+	if id == "ch01_l2_b" and not Deeds.has("bridge_wedges"):
+		file = "ch01_l2_b_nodeed"
 	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)

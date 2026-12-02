@@ -265,6 +265,21 @@ class Plank extends Node2D:
 		else:
 			draw_texture_rect(t, Rect2(-24, -thick * top, plen + 48, thick), false)
 		draw_set_transform(Vector2.ZERO)
+		var t_ms := Time.get_ticks_msec() * 0.001
+		if d.get("glow", false):
+			# Tikkit lights the sound log: a warm pulse along it
+			var pa := 0.18 + 0.1 * sin(t_ms * 3.0)
+			draw_line(Vector2(0, -thick * top * 0.9), Vector2(x1, y1 - thick * top * 0.9), Color(1.0, 0.85, 0.45, pa), 14.0)
+		if d.get("mark", false) and (Deeds.has("bridge_wedges") or level.get("deed_flags").has("bridge_wedges")):
+			# the sign the wedges leave on the bridge (deed bridge_wedges), cut into the middle of the plank
+			var mid := Vector2(x1 * 0.5, y1 * 0.5 - 30.0)
+			draw_arc(mid, 26.0, 0.0, TAU, 28, Color(1.0, 0.85, 0.4, 0.85), 4.0)
+			draw_line(mid + Vector2(-16, 12), mid + Vector2(0, -18), Color(1.0, 0.85, 0.4, 0.85), 4.0)
+			draw_line(mid + Vector2(0, -18), mid + Vector2(16, 12), Color(1.0, 0.85, 0.4, 0.85), 4.0)
+
+	func _process(_delta: float) -> void:
+		if d.get("glow", false) or d.get("mark", false):
+			queue_redraw()
 
 
 ## OB03 a cracked root over a gap: after a step it shakes 0.6 s (cracks), falls, and grows back after 3 s.
@@ -594,20 +609,48 @@ class WorkSpot extends Area2D:
 		done = true
 		var hero: HeroBody = level.hero
 		hero.set_meta("working", false)
-		Deeds.set_done(String(d.deed))
-		level.call("_banner", Strings.t("deed_" + String(d.deed)))
-		level.call("add_dew", 5)
+		var key := String(d.deed)
+		var parts := int(d.get("parts", 1))
+		if parts > 1:
+			# a deed of several work spots (the two wedges of level 2): each spot keeps its own mark, the deed is done
+			# when all of them are
+			Deeds.set_done("%s_%d" % [key, int(d.get("part", 1))])
+			level.call("add_dew", 5)
+			for i in range(1, parts + 1):
+				if not Deeds.has("%s_%d" % [key, i]):
+					level.call("_banner", Strings.t("deed_" + key + "_part"))
+					return
+		Deeds.set_done(key)
+		level.call("_banner", Strings.t("deed_" + key))
+		if parts <= 1:
+			level.call("add_dew", 5)
 		var c: Companion = level.companion
 		if c != null:
 			c.cheer()
 		if level.has_method("deed_done"):
-			level.call("deed_done", String(d.deed))
+			level.call("deed_done", key)
 
 	func _draw() -> void:
 		var kind := String(d.get("kind", "roots"))
 		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
 		Props.contact(self, Vector2(0, 2), 150.0)
-		if kind == "roots":
+		if kind == "wedge":
+			# a wedge of dry oak and a mallet at the foot of the bridge's pier: driven in, the pier is locked
+			var drive := 1.0 if done else progress / hold_time()
+			draw_rect(Rect2(-70, -150, 36, 150), Color(0.42, 0.3, 0.2))
+			draw_rect(Rect2(-70, -150, 12, 150), Color(0.55, 0.4, 0.26))
+			var wy := -34.0 - 70.0 * (1.0 - drive)
+			draw_colored_polygon(PackedVector2Array([Vector2(-34, wy), Vector2(44, wy + 40), Vector2(-34, wy + 40)]), Color(0.78, 0.6, 0.36))
+			draw_polyline(PackedVector2Array([Vector2(-34, wy), Vector2(44, wy + 40), Vector2(-34, wy + 40), Vector2(-34, wy)]), Color(0.3, 0.2, 0.12), 3.0)
+			if not done:
+				var swing := sin(_t * 6.0) * 0.5 if progress > 0.0 else 0.0
+				draw_set_transform(Vector2(30, wy - 40), swing, Vector2.ONE)
+				draw_line(Vector2(0, 0), Vector2(0, 46), Color(0.4, 0.28, 0.16), 6.0)
+				draw_rect(Rect2(-18, -12, 36, 22), Color(0.5, 0.36, 0.22))
+				draw_set_transform(Vector2.ZERO)
+			else:
+				draw_circle(Vector2(-10, -90), 12.0, Color(1.0, 0.85, 0.4, 0.8))
+		elif kind == "roots":
 			# two roots reaching toward each other across the gap; when the deed is done they are knotted into a bridge
 			var tie := 1.0 if done else progress / hold_time()
 			for side in [-1.0, 1.0]:

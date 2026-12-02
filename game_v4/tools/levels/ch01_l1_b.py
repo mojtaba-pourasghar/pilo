@@ -190,7 +190,7 @@ data = {
     "exit": [X(95), GY(X(95), 860) - 10],
     "bounds": [-300, 20450],
     # the camera looks down where the way drops into the root cave and while the hero is in it (no blind fall)
-    "camera_look": [[6750, 7900, 230], [7900, 12700, 160]],
+    "camera_look": [[2150, 2900, 70], [6750, 7900, 230], [7900, 12700, 160]],
     "sections": [[X(5), "c1_l1b_s1"], [3800, "c1_l1b_s2"], [X(30), "c1_l1b_s3"], [12800, "c1_l1b_s4"], [16300, "c1_l1b_s5"], [18300, "c1_l1b_s6"]],
     "stars": [20, 35, 50],
     "story_events": [
