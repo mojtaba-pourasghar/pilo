@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 			_idle_t = 0.0
 		if h.is_on_floor():
 			_fall_from = h.global_position.y
-		elif h.velocity.y > 900.0 and not h.gliding and h.global_position.y - _fall_from > 260.0:
+		elif h.ranged and h.velocity.y > 900.0 and not h.gliding and h.global_position.y - _fall_from > 260.0:       # the cloak glide is Arsam's (the grandfather, h.ranged == false, has none: no hint)
 			_show("glide")
 		if not _shot:
 			for n in get_tree().get_nodes_in_group("strikeable"):
