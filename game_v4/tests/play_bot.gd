@@ -61,7 +61,10 @@ func _init() -> void:
 		if a.begins_with("--route="):
 			which = a.trim_prefix("--route=")
 			route_name = which
-	if level.level_id.begins_with("ch01_l1_b"):
+	if level.level_id == "ch01_l1_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l1a(which)
+	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":
 				route = _route_l1b_lower()
@@ -244,6 +247,80 @@ func _route_l1b_hidden() -> Array:
 	return r
 
 
+## The nearest enemy that is still awake, or null.
+func _enemy_near(x: float):
+	for e in root.get_tree().get_nodes_in_group("enemy"):
+		if not e.released and absf(e.global_position.x - x) < 700.0:
+			return e
+	return null
+
+
+## CH01_LV01_A (TASK_10): the grandfather (no bow: a hammer strike at close range, a stomp, or the work spots).
+## route: main | lower | upper | hidden; do_deed (--deed=0 skips both work spots: the level must still be finished).
+func _route_l1a(which: String) -> Array:
+	var r := []
+	r.append({"name": "run through the meadow to the springing root", "run": 1.0, "done": func(h): return h.global_position.x > 1800.0, "timeout": 8.0})
+	r.append({"name": "jump the springing root", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 2150.0 and h.is_on_floor(), "timeout": 4.0})
+	r.append({"name": "to the work spot before the log", "run": 1.0, "done": func(h): return h.global_position.x > 2590.0, "timeout": 4.0})
+	if do_deed:
+		r.append({"name": "work: bind the roots (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return Deeds.has("root_bridge") or level.deed_flags.has("root_bridge"), "timeout": 4.0})
+	r.append({"name": "over the log across the pit", "run": 1.0, "done": func(h): return h.global_position.x > 3700.0, "timeout": 8.0})
+	r.append({"name": "to J1", "run": 1.0, "done": func(h): return h.global_position.x > 4560.0, "timeout": 5.0})
+	if which == "lower" or which == "hidden":
+		r.append({"name": "drop into the root cave", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 1300.0, "timeout": 6.0})
+		if which == "hidden":
+			r.append({"name": "to the moss", "run": 1.0, "done": func(h): return h.global_position.x > 6780.0, "timeout": 12.0})
+			r.append({"name": "free the hidden clock behind the moss (hammer)", "run": 0.0, "act": func(h, c, st):
+				var cage = _cage_near(6900.0)
+				if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+					c.run = 1.0
+				elif cage != null and not cage.opened and st > 0.2:
+					c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+				var cg = _cage_near(6900.0)
+				return cg == null or cg.opened, "timeout": 5.0})
+		r.append({"name": "through the cave", "run": 1.0, "done": func(h): return h.global_position.x > 9400.0, "timeout": 16.0})
+		r.append({"name": "up the step onto the nest", "run": 1.0, "act": func(h, c, st):
+			if h.is_on_floor() and h.global_position.y > 960.0:
+				c.jump_power = 1.0
+				c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 9560.0 and h.global_position.y < 960.0, "timeout": 6.0})
+	else:
+		r.append({"name": "onto the mushroom cap", "run": 1.0, "jump": [1.0, 1.0], "act": func(h, c, st):
+			c.run = 1.0 if h.global_position.x < 5000.0 or not h.is_on_floor() else 0.0, "done": func(h): return h.is_on_floor() and h.global_position.x > 4850.0 and h.global_position.y < 930.0, "timeout": 4.0})
+		r.append({"name": "onto the ledge", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.is_on_floor() and h.global_position.x > 5250.0, "timeout": 4.0})
+		if which == "upper":
+			r.append({"name": "run into the spring: up onto the branch", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y < 620.0 and h.global_position.x > 5640.0, "timeout": 6.0})
+			r.append({"name": "free clock 1 on the branch (hammer)", "run": 0.0, "act": func(h, c, st):
+				var cage = _cage_near(6100.0)
+				if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+					c.run = 1.0
+				elif cage != null and not cage.opened and st > 0.2:
+					c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+				var cg = _cage_near(6100.0)
+				return cg == null or cg.opened, "timeout": 6.0})
+			r.append({"name": "off the branch's end onto the ledge", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 900.0 and h.global_position.x > 6500.0, "timeout": 6.0})
+		r.append({"name": "along the ledge and the log to the nest", "run": 1.0, "done": func(h): return h.global_position.x > 9560.0, "timeout": 20.0})
+	r.append({"name": "Murkling: a hammer strike when close", "run": 1.0, "act": func(h, c, st):
+		var e = _enemy_near(10400.0)
+		c.run = 1.0
+		if e != null and absf(e.global_position.x - h.global_position.x) < 150.0 and h.is_on_floor() and shoot_cd <= 0.0:
+			c.strike_at = e.hit_center()
+			shoot_cd = 0.5
+			shots_fired += 1, "done": func(h): return h.global_position.x > 11000.0, "timeout": 16.0})
+	r.append({"name": "free the clock in the dip (hammer)", "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(11500.0)
+		if cage != null and not cage.opened and h.global_position.distance_to(cage.global_position) > 130.0:
+			c.run = 1.0
+		elif cage != null and not cage.opened and st > 0.2:
+			c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(11500.0)
+		return cg == null or cg.opened, "timeout": 8.0})
+	r.append({"name": "to the nest", "run": 1.0, "done": func(h): return h.global_position.x > 12560.0, "timeout": 8.0})
+	if do_deed:
+		r.append({"name": "work: open the seed pod (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return Deeds.has("egg_opened") or level.deed_flags.has("egg_opened"), "timeout": 4.0})
+	r.append({"name": "run to the gate", "run": 1.0, "done": func(h): return h.control == null, "timeout": 12.0})
+	return r
+
+
 func _cage_near(x: float):
 	for n in level.get_children():
 		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
@@ -323,12 +400,27 @@ func _phys() -> void:
 				opened += 1
 		print("cages opened: %d" % opened)
 		var want_cage := {"upper": 10800.0, "hidden": 10400.0}
+		if level.level_id == "ch01_l1_a":
+			want_cage = {"upper": 6100.0, "hidden": 6900.0}
 		for k in want_cage:
 			if route_name == k:
 				var cg = _cage_near(float(want_cage[k]))
 				if cg == null or not cg.opened:
 					failures.append("the %s route's own cage was not freed" % k)
 					print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l1_a" and freed_n < enemies_n:
+			failures.append("the Murkling was not freed")
+			print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l1_a" and do_deed and not (level.deed_flags.has("root_bridge") and level.deed_flags.has("egg_opened")):
+			failures.append("the deeds were not both done: %s" % str(level.deed_flags))
+			print("FAIL ", failures[-1])
+		if level.level_id.begins_with("ch01_l1_b") and OS.get_environment("EXPECT_DEED") != "":
+			var want := OS.get_environment("EXPECT_DEED") == "1"
+			var has_bridge := bool(level.data.get("deeds", {}).get("root_bridge", true))
+			print("deed root_bridge: expected %s, the level shows the bridge: %s" % [str(want), str(has_bridge)])
+			if want != has_bridge:
+				failures.append("B does not show the deed's effect")
+				print("FAIL ", failures[-1])
 		print("shots fired: %d, creatures freed: %d of %d" % [shots_fired, freed_n, enemies_n])
 		print("frames per second (real, averaged): %.1f over %d frames" % [fps_sum / maxi(fps_n, 1), fps_n])
 		print("level %s: key %s (spot %d), cages freed %d, dew %d" % [level.level_id, level.has_key, level.key_spot, level.freed_cages, level.dew])
@@ -340,6 +432,7 @@ func _phys() -> void:
 
 var _dbg_done := false
 var route_name := "main"
+var do_deed := true
 var takeoff_log := []
 var _dbg2 := false
 var prev_hero := Vector2.ZERO
@@ -352,8 +445,8 @@ var shots_fired := 0
 ## The robot shoots the light bow at any creature that is awake and ahead of it (as a player taps on it).
 func _auto_shoot(dt: float) -> void:
 	shoot_cd = maxf(0.0, shoot_cd - dt)
-	if shoot_cd > 0.0:
-		return
+	if shoot_cd > 0.0 or not hero.ranged:
+		return                              # (the grandfather has no bow: the route steps strike by hand)
 	for n in root.get_tree().get_nodes_in_group("strikeable"):
 		if not (n is Enemy):
 			continue
@@ -407,7 +500,7 @@ func _measure() -> void:
 	var view: HeroView = level.rig
 	if view == null or view.rig == null:
 		return
-	var rig: ArsamRig = view.rig
+	var rig = view.rig
 	states_seen[rig.state] = true
 	if t < 0.3:
 		return                       # the first frames: the puppet settles from its rest pose
@@ -420,6 +513,8 @@ func _measure() -> void:
 				worst_joint_at = "%s t=%.2f %s" % [n, t, rig.state]
 		prev_ang[n] = a
 	var sc := absf(rig.scale.x)
+	if not rig.bones.has("curl_1"):
+		return                              # the grandfather: only the joint steps are measured
 	var pts := {}
 	for i in 4:
 		var cn := "curl_%d" % (i + 1)
