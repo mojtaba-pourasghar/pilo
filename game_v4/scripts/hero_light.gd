@@ -7,6 +7,7 @@ extends RefCounted
 
 const RIM := """shader_type canvas_item;
 uniform float strength = 0.0;
+uniform float lift = 1.0;           // a gentle brightening of the whole picture (the grandfather's dark browns)
 uniform float reach = 12.0;          // texels that make ~1.5 screen px
 uniform vec3 rim_color = vec3(1.0, 0.93, 0.78);
 void fragment() {
@@ -17,7 +18,7 @@ void fragment() {
 	float a_ul = texture(TEXTURE, UV + vec2(-d.x, -d.y) * 0.7).a;
 	float edge = c.a * (1.0 - min(min(a_up, a_left), a_ul));
 	vec3 lit = mix(c.rgb, rim_color, clamp(edge * strength, 0.0, 0.85));
-	COLOR = vec4(lit, c.a) * COLOR;
+	COLOR = vec4(min(lit * lift, vec3(1.0)), c.a) * COLOR;
 }
 """
 
@@ -32,14 +33,17 @@ static func rim_shader() -> Shader:
 
 
 ## Gives every sprite of the rig a rim material; returns them (the strength is set each frame).
-static func install_rim(rig: PartRig, zoom: float) -> Array:
+static func install_rim(rig: PartRig, zoom: float, lift := 1.0, head_lift := 1.0) -> Array:
 	var mats := []
 	var all: Array = []
 	for n in rig.sprites:
 		all.append(rig.sprites[n])
+	var head_set := {}
 	for n in rig.variants:
 		for v in rig.variants[n]:
 			all.append(rig.variants[n][v])
+			if n == "head":
+				head_set[rig.variants[n][v]] = true
 	for sp in all:
 		var s := sp as Sprite2D
 		if s == null or s.texture == null:
@@ -49,6 +53,7 @@ static func install_rim(rig: PartRig, zoom: float) -> Array:
 		# the sprite's size on the screen: rig scale * part scale * camera zoom -> texels per screen px
 		var scr: float = maxf(absf(s.scale.x * float(rig.call("BODY_SCALE_USED")) * zoom), 0.01)
 		m.set_shader_parameter("reach", clampf(1.5 / scr, 2.0, 40.0))
+		m.set_shader_parameter("lift", head_lift if head_set.has(s) else lift)
 		s.material = m
 		mats.append(m)
 	return mats

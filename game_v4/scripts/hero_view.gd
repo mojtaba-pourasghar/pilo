@@ -10,6 +10,7 @@ var body: HeroBody
 const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
+const GF_SCALE := 1.07             ## the grandfather is a little taller on the screen (~174 px): his face and goggles must be readable
 var who := "arsam"                  ## "arsam" (the bow) or "grandfather" (the hammer): which puppet this body wears
 var rig: PartRig
 var bow: BowShot
@@ -21,7 +22,7 @@ var _level: Node
 
 func _ready() -> void:
 	rig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
-	rig.call("set_base_scale", HERO_SCALE)
+	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else 1.0))
 	add_child(rig)
 	_level = body.get_parent()
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
@@ -52,7 +53,7 @@ func _late_rim() -> void:
 	if cam != null:
 		zoom = cam.zoom.x
 	if not Quality.low:
-		_rim_mats = HeroLight.install_rim(rig, zoom)
+		_rim_mats = HeroLight.install_rim(rig, zoom, 1.12, 1.28) if who == "grandfather" else HeroLight.install_rim(rig, zoom)
 
 
 func _process(_delta: float) -> void:
@@ -77,7 +78,7 @@ func _process(_delta: float) -> void:
 		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)
 	_light.modulate.a = lerpf(_light.modulate.a, 0.10 + 0.34 * dark, 0.1)
 	for m in _rim_mats:
-		(m as ShaderMaterial).set_shader_parameter("strength", dark * 0.9)
+		(m as ShaderMaterial).set_shader_parameter("strength", (0.3 if who == "grandfather" else 0.0) + dark * 0.9)
 	# on a vine the hands must be ON the vine: the grip point is a fixed height above the body origin, so the puppet
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0
