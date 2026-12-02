@@ -1,0 +1,8 @@
+A(deed=1) -> B(main): ROUTE DONE at t=25.9  failures=0 | ROUTE DONE at t=33.3  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true  | save: {"bridge_wedges":true,"bridge_wedges_1":true,"bridge_wedges_2":true}
+A(deed=1) -> B(lower): ROUTE DONE at t=25.9  failures=0 | ROUTE DONE at t=33.6  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true  | save: {"bridge_wedges":true,"bridge_wedges_1":true,"bridge_wedges_2":true}
+A(deed=1) -> B(upper): ROUTE DONE at t=25.9  failures=0 | ROUTE DONE at t=34.0  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true  | save: {"bridge_wedges":true,"bridge_wedges_1":true,"bridge_wedges_2":true}
+A(deed=1) -> B(hidden): ROUTE DONE at t=25.9  failures=0 | ROUTE DONE at t=34.3  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true  | save: {"bridge_wedges":true,"bridge_wedges_1":true,"bridge_wedges_2":true}
+A(deed=0) -> B(main): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=33.5  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(lower): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=33.6  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(upper): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=34.0  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(hidden): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=34.3  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false  | save: 
