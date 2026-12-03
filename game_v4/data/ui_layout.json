@@ -1,0 +1,204 @@
+{
+ "main_menu": {
+  "size": [
+   2720,
+   1536
+  ],
+  "pieces": {
+   "btn_1": {
+    "rect": [
+     0.7272058823529411,
+     0.20703125,
+     0.23676470588235293,
+     0.15885416666666666
+    ],
+    "file": "res://assets/art/p9_ui/cut/main_menu_btn_1.png"
+   },
+   "btn_2": {
+    "rect": [
+     0.7272058823529411,
+     0.3997395833333333,
+     0.23676470588235293,
+     0.16145833333333334
+    ],
+    "file": "res://assets/art/p9_ui/cut/main_menu_btn_2.png"
+   },
+   "btn_3": {
+    "rect": [
+     0.7272058823529411,
+     0.59375,
+     0.23676470588235293,
+     0.15885416666666666
+    ],
+    "file": "res://assets/art/p9_ui/cut/main_menu_btn_3.png"
+   }
+  },
+  "areas": {
+   "logo": [
+    0.3088235294117647,
+    0.026041666666666668,
+    0.38235294117647056,
+    0.1171875
+   ]
+  },
+  "design": "res://assets/art/p9_ui/sheet_screen_main_menu_v1.png"
+ },
+ "pause": {
+  "size": [
+   2720,
+   1536
+  ],
+  "pieces": {
+   "btn_play": {
+    "rect": [
+     0.1375,
+     0.2630208333333333,
+     0.2161764705882353,
+     0.12890625
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_btn_play.png"
+   },
+   "btn_restart": {
+    "rect": [
+     0.1375,
+     0.40625,
+     0.2161764705882353,
+     0.13151041666666666
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_btn_restart.png"
+   },
+   "btn_settings": {
+    "rect": [
+     0.1375,
+     0.546875,
+     0.2161764705882353,
+     0.13411458333333334
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_btn_settings.png"
+   },
+   "btn_exit": {
+    "rect": [
+     0.1375,
+     0.6927083333333334,
+     0.2161764705882353,
+     0.13151041666666666
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_btn_exit.png"
+   },
+   "track_sound": {
+    "rect": [
+     0.5507352941176471,
+     0.24348958333333334,
+     0.34338235294117647,
+     0.052083333333333336
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_track_sound.png"
+   },
+   "track_music": {
+    "rect": [
+     0.5507352941176471,
+     0.3502604166666667,
+     0.34338235294117647,
+     0.0546875
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_track_music.png"
+   },
+   "track_light": {
+    "rect": [
+     0.5507352941176471,
+     0.4544270833333333,
+     0.34338235294117647,
+     0.0546875
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_track_light.png"
+   },
+   "knob": {
+    "rect": [
+     0.7507352941176471,
+     0.234375,
+     0.039705882352941174,
+     0.0703125
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_knob.png"
+   },
+   "knob_m": {
+    "rect": [
+     0.6897058823529412,
+     0.3424479166666667,
+     0.039705882352941174,
+     0.0703125
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_knob_m.png"
+   },
+   "knob_l": {
+    "rect": [
+     0.7948529411764705,
+     0.4466145833333333,
+     0.039705882352941174,
+     0.0703125
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_knob_l.png"
+   },
+   "toggle_vib": {
+    "rect": [
+     0.5102941176470588,
+     0.5729166666666666,
+     0.1801470588235294,
+     0.109375
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_toggle_vib.png"
+   },
+   "toggle_bell": {
+    "rect": [
+     0.7154411764705882,
+     0.5729166666666666,
+     0.17794117647058824,
+     0.109375
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_toggle_bell.png"
+   },
+   "knob_on": {
+    "rect": [
+     0.6294117647058823,
+     0.58984375,
+     0.04264705882352941,
+     0.07552083333333333
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_knob_on.png"
+   },
+   "knob_off": {
+    "rect": [
+     0.8330882352941177,
+     0.58984375,
+     0.04264705882352941,
+     0.07552083333333333
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_knob_off.png"
+   },
+   "lang": {
+    "rect": [
+     0.5088235294117647,
+     0.71875,
+     0.3845588235294118,
+     0.10286458333333333
+    ],
+    "file": "res://assets/art/p9_ui/cut/pause_lang.png",
+    "content": [
+     0.5735294117647058,
+     0.7291666666666666,
+     0.25735294117647056,
+     0.08072916666666667
+    ]
+   }
+  },
+  "areas": {
+   "ribbon": [
+    0.11029411764705882,
+    0.078125,
+    0.27205882352941174,
+    0.09114583333333333
+   ]
+  },
+  "design": "res://assets/art/p9_ui/screen_pause_settings_v1.png"
+ }
+}
