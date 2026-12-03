@@ -57,5 +57,15 @@
  "c1_l2b_tikkit_1": "نگاه کن؛ این کنده‌ها نشان دارند.",
  "c1_l2b_tikkit_2": "قطعهٔ ساعت! بردار.",
  "deed_bridge_wedges": "هر دو گوه جا خورد؛ پل فردا می‌ماند",
- "deed_bridge_wedges_part": "یک گوه جا خورد؛ یکی مانده"
+ "deed_bridge_wedges_part": "یک گوه جا خورد؛ یکی مانده",
+ "ui_game_title": "نگهبانان زمان",
+ "ui_play": "بازی",
+ "ui_settings": "تنظیمات",
+ "ui_story": "داستان",
+ "ui_pause": "مکث",
+ "ui_soon": "به‌زودی",
+ "ui_language_fa": "فارسی",
+ "ui_old_first": "اول مرحلهٔ قدیم (برگ) را تمام کن.",
+ "ui_prev_first": "اول مرحلهٔ قبلی را تمام کن.",
+ "ui_well_done": "آفرین!"
 }

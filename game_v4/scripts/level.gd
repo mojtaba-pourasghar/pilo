@@ -106,7 +106,7 @@ func deed_done(key: String) -> void:
 
 
 func _load_level() -> void:
-	var id := OS.get_environment("LEVEL")
+	var id := Flow.level if Flow.level != "" else OS.get_environment("LEVEL")
 	if id == "":
 		id = DEFAULT_LEVEL
 	if id == "sample":
@@ -428,6 +428,20 @@ func finish() -> void:
 	_finished = true
 	hero.control = null
 	hero.velocity.x = 0.0
+	if Flow.level != "":
+		# started from the menus: keep the progress and show the designed result screen
+		var got := 1
+		for n in range(1, STARS.size()):
+			if dew >= int(STARS[n]):
+				got = n + 1
+		Flow.complete(level_id, got, dew)
+		await get_tree().create_timer(0.8).timeout
+		var screen := ResultScreen.new()
+		screen.level_id = level_id
+		screen.stars = got
+		screen.dew = dew
+		add_child(screen)
+		return
 	var view := get_viewport_rect().size
 	var panel := ResultPanel.new()
 	panel.dew = dew
@@ -617,7 +631,9 @@ func _build_hud() -> void:
 	var pause := RoundButton.new()
 	pause.kind = "pause"
 	pause.position = Vector2(view.x - 54, 50)
-	pause.pressed.connect(func(): get_tree().paused = not get_tree().paused)
+	pause.pressed.connect(func():
+		if not _finished and not get_tree().paused:
+			add_child(PauseMenu.new()))
 	layer.add_child(pause)
 	var drop_icon := Dew.new()
 	drop_icon.position = Vector2(view.x - 250, 52)
