@@ -148,7 +148,7 @@ data = {
     "id": "CH01_LV02_B", "chapter_id": 1, "level_id": 2, "era": "new", "hero_id": "arsam", "companion_id": "tikkit",
     "objective": "c1_l2b_goal", "duration_target": 90, "difficulty": 3,
     "deeds": {"bridge_wedges": DEED},
-    "zones": [[-100000, "envA_new"], [5900, "envB"], [11300, "envD"]],
+    "zones": [[-100000, "envA_new"], [5900, "envB"], [11150, "envD"]],
     "ground": ground, "props": props,
     "vines": [], "dew_paths": dew_paths,
     "enemies": [["murkling", 3000, GY(3000, 1030), 140], ["murkling", 10500, GY(10500, 1440), 420], ["barkshield", 13650, GY(13650, 960), 220]],

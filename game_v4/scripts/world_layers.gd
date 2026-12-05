@@ -8,7 +8,7 @@ extends Node
 ## no seam shows (cross-faded ends, see tools/build_world.py). The foreground only ever shows in the top and bottom bands of the screen: never over the path.
 ## A dark environment (cave) also gets a vignette. Screen-space drawing: independent of the camera zoom.
 
-const FADE := 700.0
+const FADE := 480.0                   ## ~1.1 s at running speed: the change happens behind a zone mouth (ZoneMouth) and the dark dip
 const DIR := "res://art/world/%s_%s.png"
 ## per layer: [canvas layer, x factor, y factor, scale (of the screen height), bottom (of the screen height)]
 const LAYERS := {
@@ -27,6 +27,7 @@ var cam: Camera2D
 var ref_y := 0.0                       ## camera y where the vertical offset is zero (the level's start)
 var _strips := {}                      ## env -> {layer: Strip}
 var _vignette: Vignette
+var _dip: ColorRect
 var weights := {}                      ## env -> 0..1 (also read by the level, e.g. for the ground tint)
 
 
@@ -61,6 +62,15 @@ func _ready() -> void:
 	add_child(vl)
 	_vignette = Vignette.new()
 	vl.add_child(_vignette)
+	# the dip: while the world behind changes (a border of two zones) it goes dark, and light again on the other side
+	var dl := CanvasLayer.new()
+	dl.layer = -20
+	add_child(dl)
+	_dip = ColorRect.new()
+	_dip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_dip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dip.color = Color(0.01, 0.02, 0.04, 0.0)
+	dl.add_child(_dip)
 	_update()
 
 
@@ -103,6 +113,11 @@ func _update() -> void:
 			s.cam = Vector2(cx, cy)
 			s.queue_redraw()
 	_vignette.k = dark
+	var dip := 0.0
+	for i in range(1, zones.size()):
+		var d := absf(cx - float(zones[i][0])) / (FADE * 0.5)
+		dip = maxf(dip, 1.0 - smoothstep(0.0, 1.0, d))
+	_dip.color.a = dip * 0.96
 
 
 ## One painted layer drawn across the screen, repeated with every second copy mirrored.
