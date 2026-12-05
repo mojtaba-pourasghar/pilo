@@ -82,13 +82,47 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 	return n
 
 
-## Draws `t` with its bottom-centre at `at`, `h` px tall.
+static var _pad_cache := {}
+static var audit_on := false        ## tools/props_ground_audit.gd: record every picture put on the ground
+static var audit := {}
+static var legacy_no_pad := false   ## the audit's 'before': draw the picture's bottom edge like the old code
+
+
+## The transparent rows at the bottom of a picture (px of the picture): the painted pieces have padding, so drawing
+## the picture's bottom edge on the ground leaves the object hanging in the air (owner feedback 5 Dec: TASK_16 item A).
+static func bottom_pad(t: Texture2D) -> int:
+	if t == null:
+		return 0
+	var id := t.get_instance_id()
+	if not _pad_cache.has(id):
+		var im: Image = t.get_image()
+		var pad := 0
+		if im != null:
+			var w := im.get_width()
+			var y := im.get_height() - 1
+			var found := false
+			while y >= 0 and not found:
+				for x in range(0, w, 2):
+					if im.get_pixel(x, y).a > 0.16:
+						found = true
+						break
+				if not found:
+					y -= 1
+			pad = im.get_height() - 1 - maxi(y, 0)
+		_pad_cache[id] = pad
+	return _pad_cache[id]
+
+
+## Draws `t` with its lowest OPAQUE pixel at `at` (and `h` px tall for the whole picture).
 static func draw_at(ci: CanvasItem, t: Texture2D, at: Vector2, h: float, flip := false, mod := Color.WHITE, rot := 0.0) -> void:
 	if t == null:
 		return
 	var s := h / float(t.get_height())
+	var pad := 0.0 if legacy_no_pad else float(bottom_pad(t))
+	if audit_on:
+		audit[str(ci.get_instance_id()) + t.resource_path + str(at)] = {"ci": ci, "at": at, "s": s, "pad": float(bottom_pad(t)), "drawn_pad": pad, "art": t.resource_path}
 	ci.draw_set_transform(at, rot, Vector2(-s if flip else s, s))
-	ci.draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height()), mod)
+	ci.draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height() + pad), mod)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
@@ -173,6 +207,7 @@ class Spring extends Area2D:
 	func _ready() -> void:
 		collision_layer = 0
 		collision_mask = 1
+		add_to_group("spring")
 		var s := CollisionShape2D.new()
 		var r := RectangleShape2D.new()
 		r.size = Vector2(150, 34)
@@ -198,7 +233,7 @@ class Spring extends Area2D:
 		if t:
 			var s := 200.0 / t.get_height()
 			draw_set_transform(Vector2(0, 8), 0.0, Vector2(s * (1.0 + sq) * pulse, s * (1.0 - sq)))
-			draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height()))
+			draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t))))
 			draw_set_transform(Vector2.ZERO)
 
 

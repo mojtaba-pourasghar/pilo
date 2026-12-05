@@ -39,8 +39,11 @@ static func draw_at(ci: CanvasItem, t: Texture2D, at: Vector2, h: float, rot := 
 	if t == null:
 		return
 	var s := h / float(t.get_height())
+	var pad := 0.0 if Props.legacy_no_pad else float(Props.bottom_pad(t))
+	if Props.audit_on:
+		Props.audit[str(ci.get_instance_id()) + t.resource_path + str(at)] = {"ci": ci, "at": at, "s": s, "pad": float(Props.bottom_pad(t)), "drawn_pad": pad, "art": t.resource_path}
 	ci.draw_set_transform(at, rot, Vector2(-s if flip else s, s))
-	ci.draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height()), mod)
+	ci.draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height() + pad), mod)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
