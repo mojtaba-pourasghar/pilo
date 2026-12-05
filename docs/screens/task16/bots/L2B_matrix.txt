@@ -1,0 +1,24 @@
+B route=main deed=1 seed=0: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=main deed=1 seed=1: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=main deed=1 seed=2: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=lower deed=1 seed=0: ROUTE DONE at t=30.9  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=lower deed=1 seed=1: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=lower deed=1 seed=2: ROUTE DONE at t=30.9  failures=0 deed bridge_wedges: expected true, the level shows the bridge: false FAIL B does not show the deed's effect 
+B route=upper deed=1 seed=0: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=upper deed=1 seed=1: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=upper deed=1 seed=2: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=hidden deed=1 seed=0: ROUTE DONE at t=31.4  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=hidden deed=1 seed=1: ROUTE DONE at t=31.6  failures=0 deed bridge_wedges: expected true, the level shows the bridge: true 
+B route=hidden deed=1 seed=2: ROUTE DONE at t=30.7  failures=0 deed bridge_wedges: expected true, the level shows the bridge: false FAIL B does not show the deed's effect 
+B route=main deed=0 seed=0: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=main deed=0 seed=1: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=main deed=0 seed=2: ROUTE DONE at t=29.8  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=lower deed=0 seed=0: ROUTE DONE at t=30.9  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=lower deed=0 seed=1: ROUTE DONE at t=30.9  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=lower deed=0 seed=2: ROUTE DONE at t=30.9  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=upper deed=0 seed=0: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=upper deed=0 seed=1: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=upper deed=0 seed=2: ROUTE DONE at t=30.1  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=hidden deed=0 seed=0: ROUTE DONE at t=30.7  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=hidden deed=0 seed=1: ROUTE DONE at t=30.7  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 
+B route=hidden deed=0 seed=2: ROUTE DONE at t=30.7  failures=0 deed bridge_wedges: expected false, the level shows the bridge: false 

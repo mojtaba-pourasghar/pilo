@@ -1,0 +1,8 @@
+A(deed=1) -> B(main): ROUTE DONE at t=25.8  failures=0 | ROUTE DONE at t=33.3  failures=0 deed root_bridge: expected true, the level shows the bridge: true  | save: {"egg_opened":true,"root_bridge":true}
+A(deed=1) -> B(lower): ROUTE DONE at t=25.8  failures=0 | ROUTE DONE at t=33.7  failures=0 deed root_bridge: expected true, the level shows the bridge: true  | save: {"egg_opened":true,"root_bridge":true}
+A(deed=1) -> B(upper): ROUTE DONE at t=25.8  failures=0 | ROUTE DONE at t=34.0  failures=0 deed root_bridge: expected true, the level shows the bridge: true  | save: {"egg_opened":true,"root_bridge":true}
+A(deed=1) -> B(hidden): ROUTE DONE at t=25.8  failures=0 | ROUTE DONE at t=34.3  failures=0 deed root_bridge: expected true, the level shows the bridge: true  | save: {"egg_opened":true,"root_bridge":true}
+A(deed=0) -> B(main): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=33.3  failures=0 deed root_bridge: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(lower): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=33.7  failures=0 deed root_bridge: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(upper): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=34.0  failures=0 deed root_bridge: expected false, the level shows the bridge: false  | save: 
+A(deed=0) -> B(hidden): ROUTE DONE at t=23.1  failures=0 | ROUTE DONE at t=34.3  failures=0 deed root_bridge: expected false, the level shows the bridge: false  | save: 
