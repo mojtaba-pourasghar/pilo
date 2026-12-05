@@ -1,0 +1,15 @@
+LEVEL ch01_l1_a now: 22 ok, 2 in the air (not audited), 1 BAD
+  p43            x=  6900  embed  +10.2 px  (too deep)
+LEVEL ch01_l1_b now: 25 ok, 2 in the air (not audited), 3 BAD
+  p43            x= 17200  embed   -4.1 px  (floats)
+  p43            x= 10400  embed  +22.2 px  (too deep)
+  p27            x= 19000  embed   +8.9 px  (too deep)
+LEVEL ch01_l2_a now: 22 ok, 2 in the air (not audited), 1 BAD
+  p43            x=  6900  embed  +10.2 px  (too deep)
+LEVEL ch01_l2_b now: 24 ok, 2 in the air (not audited), 5 BAD
+  p43            x= 16500  embed  +10.6 px  (too deep)
+  p43            x=  9400  embed  +10.2 px  (too deep)
+  p24            x=  2300  embed   +2.0 px  (floats)
+  p27            x= 17100  embed  -10.4 px  (floats)
+  p28            x= 17100  embed  -10.4 px  (floats)
+done
