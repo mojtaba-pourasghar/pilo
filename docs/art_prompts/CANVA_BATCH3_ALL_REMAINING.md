@@ -44,3 +44,21 @@
 ```
 ## ترتیب ساخت پیشنهادی
 ۱) فوری برای گام‌های Claude Code: روباه F1–F4، P1، P2. ۲) برای مرحله‌های ۳ تا ۸: P3 تا P8. ۳) زنده‌بودن: P9، P10.
+
+---
+# اصلاحیه پس از بررسی تصویرها (۵ دسامبر ۲۰۲۶)
+خوب و قابل‌استفاده: P1 جمع‌شدنی‌ها، P2 تخم، P4 تونل ریشه، P5 درخت، P6 قارچ، P7 باغ، P9 جانوران.
+**دوباره بسازید (مشکل: نمای ایزومتریک/از بالا؛ بازی نمای جانبی است):**
+## P3b — آبشار: فقط قطعات نمای جانبی → `art_in/ch01/items/setpiece_waterfall_side_v1.png`
+```
+[PREFIX] Strict flat SIDE VIEW (orthographic, no top-down, no isometric, no 3/4 angle) game pieces on a grid: a wooden lever on a short stone base in two states (up and down), a straight stone water channel section seen from the side dry and another filled with flowing water, a wooden sluice gate seen from the side in two states (closed and raised), a slippery wet mossy slope ramp seen from the side, a flat stone ledge platform with moss.
+```
+## P8b — لانهٔ نگهبان: نمای جانبی → `setpiece_guardian_lair_side_v1.png`
+```
+[PREFIX] Strict flat SIDE VIEW (no top-down, no isometric) arena pieces on a grid: a wide flat stone arena floor strip with glowing carvings seen from the side, a tall song-stone crystal pillar in three glow states (dim, humming, bright), five standing rune stones in a row, a thorny vine wall barrier in two states (closed, open), a heart-shaped stone socket in two states (empty, filled with green light), floating light-note sparkles in three frames.
+```
+## P10b — موانع (باقی‌ماندهٔ P10؛ باران و باد و ابر آمد) → `weather_hazards_b_v1.png`
+```
+[PREFIX] Strict flat SIDE VIEW hazard pieces on a grid: a rolling round stone in four rotation frames, a floor spike trap in two states (hidden and raised), a sticky mud puddle, a hanging cobweb strand, a crumbling wooden bridge plank in two states (whole and cracked falling), a thin ice patch on the ground, a dense fog bank strip.
+```
+## روباه F1 تا F4 ← **هنوز نیامده؛ مهم‌ترین مورد.**
