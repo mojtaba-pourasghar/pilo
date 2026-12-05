@@ -1,0 +1,24 @@
+A route=main deed=1 seed=0: ROUTE DONE at t=25.9  failures=0 
+A route=main deed=1 seed=1: ROUTE DONE at t=25.9  failures=0 FAIL the wedge deed was not done: {  } 
+A route=main deed=1 seed=2: ROUTE DONE at t=25.9  failures=0 
+A route=lower deed=1 seed=0: ROUTE DONE at t=26.4  failures=0 
+A route=lower deed=1 seed=1: ROUTE DONE at t=26.4  failures=0 FAIL the wedge deed was not done: {  } 
+A route=lower deed=1 seed=2: ROUTE DONE at t=26.4  failures=0 
+A route=upper deed=1 seed=0: ROUTE DONE at t=26.1  failures=0 FAIL the wedge deed was not done: {  } 
+A route=upper deed=1 seed=1: ROUTE DONE at t=26.1  failures=0 
+A route=upper deed=1 seed=2: ROUTE DONE at t=26.1  failures=0 
+A route=hidden deed=1 seed=0: ROUTE DONE at t=26.6  failures=0 
+A route=hidden deed=1 seed=1: ROUTE DONE at t=26.6  failures=0 FAIL the wedge deed was not done: {  } 
+A route=hidden deed=1 seed=2: ROUTE DONE at t=26.6  failures=0 
+A route=main deed=0 seed=0: ROUTE DONE at t=23.1  failures=0 
+A route=main deed=0 seed=1: ROUTE DONE at t=23.1  failures=0 
+A route=main deed=0 seed=2: ROUTE DONE at t=23.1  failures=0 
+A route=lower deed=0 seed=0: ROUTE DONE at t=23.5  failures=0 
+A route=lower deed=0 seed=1: ROUTE DONE at t=23.5  failures=0 
+A route=lower deed=0 seed=2: ROUTE DONE at t=23.5  failures=0 
+A route=upper deed=0 seed=0: ROUTE DONE at t=23.3  failures=0 
+A route=upper deed=0 seed=1: ROUTE DONE at t=23.3  failures=0 
+A route=upper deed=0 seed=2: ROUTE DONE at t=23.3  failures=0 
+A route=hidden deed=0 seed=0: ROUTE DONE at t=23.7  failures=0 
+A route=hidden deed=0 seed=1: ROUTE DONE at t=23.7  failures=0 
+A route=hidden deed=0 seed=2: ROUTE DONE at t=23.7  failures=0 
