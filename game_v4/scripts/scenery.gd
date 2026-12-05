@@ -21,6 +21,8 @@ class MossTerrain extends Node2D:
 
 	var era := "new"                     ## which painted ground (art/ground/<era>_rock/_lip.png, tools/build_ground.py)
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
+	var cap_l := true                    ## ... the left one (not where another run continues this one)
+	var cap_r := true
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
@@ -63,8 +65,21 @@ class MossTerrain extends Node2D:
 		var lw: float = lip_t.get_height() * 1.45
 		var lip := Line2D.new()
 		var pts := PackedVector2Array()
+		# the lip picture has transparent rows on top: put its first opaque row 4 px under the surface the hero walks on
+		var first_row := 0
+		var lim: Image = lip_t.get_image()
+		if lim != null:
+			for yy in lim.get_height():
+				var cnt := 0
+				for xx in range(0, lim.get_width(), 8):
+					if lim.get_pixel(xx, yy).a > 0.5:
+						cnt += 1
+				if cnt > lim.get_width() / 8 / 2:
+					first_row = yy
+					break
+		var lip_dy: float = 4.0 - float(first_row) * 1.45 + lw * 0.5
 		for q in top:
-			pts.append(q + Vector2(0, lw * 0.5 - 22.0))
+			pts.append(q + Vector2(0, lip_dy))
 		lip.points = pts
 		lip.width = lw
 		lip.texture = lip_t
@@ -77,6 +92,8 @@ class MossTerrain extends Node2D:
 			var col: Texture2D = load("res://art/kit/%s_04.png" % era) if ResourceLoader.exists("res://art/kit/%s_04.png" % era) else null
 			if col:
 				for side in [0, 1]:
+					if (side == 0 and not cap_l) or (side == 1 and not cap_r):
+						continue
 					var q: Vector2 = top[0] if side == 0 else top[top.size() - 1]
 					var sp := Sprite2D.new()
 					sp.texture = col

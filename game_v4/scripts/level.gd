@@ -152,6 +152,23 @@ func _ready() -> void:
 			_ground(run.pts, float(run.get("depth", 0.0)))
 		else:
 			_ground(run)
+	for lg in _ledges:
+		_cave_fill(lg[0], float(lg[1]))
+	for zi in range(1, ZONES.size()):
+		var bx := float(ZONES[zi][0])
+		var gyv := INF
+		for run in _smooth_runs:
+			for i in run.size() - 1:
+				var a: Vector2 = run[i]
+				var b: Vector2 = run[i + 1]
+				if a.x <= bx and bx <= b.x:
+					gyv = minf(gyv, a.y + (b.y - a.y) * (bx - a.x) / maxf(b.x - a.x, 0.001))
+		if gyv < INF:
+			var mouth := ZoneMouth.new()
+			mouth.bx = bx
+			mouth.gy = gyv
+			mouth.dark = String(ZONES[zi][1]) == "envB"
+			add_child(mouth)
 	for t in TRUNKS:
 		var trunk := PathParts.Trunk.new()
 		trunk.position = Vector2(t[0], 0)
@@ -194,7 +211,7 @@ func _ready() -> void:
 		add_child(Enemy.make(String(e[0]), Vector2(float(e[1]), float(e[2])), self, float(e[3])))
 	for c in CAGES:
 		var cage := Cage.new()
-		cage.position = Vector2(c[0], c[1])
+		cage.position = Vector2(c[0], snap_y(float(c[0]), float(c[1])))
 		cage.level = self
 		if int(c[0]) == 6420 and level_id == "sample" or c.size() > 2 and String(c[2]) == "hidden":
 			cage.add_to_group("hidden")
@@ -235,6 +252,8 @@ func _ready() -> void:
 	for pd in PROPS:
 		var pn := Props.make(pd, self)
 		if pn:
+			if String(pd.type) in ["deco", "spring", "chest", "work"]:
+				pn.position.y = snap_y(pn.position.x, pn.position.y)
 			add_child(pn)
 	if key_spot >= 0:
 		key_node = TimeKey.new()
@@ -242,7 +261,7 @@ func _ready() -> void:
 		key_node.set("level", self)
 		add_child(key_node)
 	var gate := ExitGate.new()
-	gate.position = EXIT
+	gate.position = Vector2(EXIT.x, snap_y(EXIT.x, EXIT.y))
 	gate.level = self
 	gate.locked = key_spot >= 0
 	add_child(gate)
@@ -252,8 +271,8 @@ func _ready() -> void:
 		lantern.texture = Props.tex("props/items/p14")
 		if lantern.texture:
 			lantern.scale = Vector2.ONE * 120.0 / lantern.texture.get_height()
-			lantern.offset = Vector2(0, -lantern.texture.get_height() * 0.5)
-			lantern.position = Vector2(float(cp[0]) - 40.0, float(cp[1]) + 22.0)
+			lantern.offset = Vector2(0, -lantern.texture.get_height() * 0.5 + float(Props.bottom_pad(lantern.texture)))
+			lantern.position = Vector2(float(cp[0]) - 40.0, snap_y(float(cp[0]) - 40.0, float(cp[1]) + 22.0) + 2.0)
 			add_child(lantern)
 	for bu in BUSHES:
 		var bush := PathParts.Bush.new()
@@ -479,6 +498,9 @@ func _smooth(points: Array) -> PackedVector2Array:
 
 func _ground(run: Array, depth := 0.0) -> void:
 	var top := _smooth(run)
+	_smooth_runs.append(top)
+	if depth > 0.0:
+		_ledges.append([top, depth])
 	var poly := top.duplicate()
 	var bottom := BOTTOM + 400.0
 	if depth > 0.0:
@@ -495,6 +517,9 @@ func _ground(run: Array, depth := 0.0) -> void:
 	add_child(body)
 	var look := Scenery.MossTerrain.new()
 	look.top = top
+	# the cliff-end columns only where the run really ends (not where the next run continues it)
+	look.cap_l = not _run_continues(top[0], true, depth)
+	look.cap_r = not _run_continues(top[top.size() - 1], false, depth)
 	look.era = ground_era((top[0].x + top[top.size() - 1].x) * 0.5)        # the zone most of the run lies in
 	look.depth = BOTTOM + 400.0
 	look.ledge = depth
@@ -506,6 +531,99 @@ func _ground(run: Array, depth := 0.0) -> void:
 		look.fog = Color(0.09, 0.08, 0.16)
 		look.fog_soft = true
 	add_child(look)
+
+
+## Does another run of the ground start/end at (about) this end of a run? (then no cliff column is drawn there)
+func _run_continues(end: Vector2, is_start: bool, depth := 0.0) -> bool:
+	for run in GROUND:
+		var pts: Array = run.pts if run is Dictionary else run
+		var nd: float = float(run.get("depth", 0.0)) if run is Dictionary else 0.0
+		if (nd > 0.0) != (depth > 0.0):
+			continue                       # a ledge beside plain ground is a different body: it keeps its cliff column
+		var q: Array = pts[pts.size() - 1] if is_start else pts[0]
+		if absf(float(q[0]) - end.x) < 30.0 and absf(float(q[1]) - end.y) < 30.0 and not (absf(float(pts[0][0]) - end.x) < 1.0 and is_start):
+			return true
+	return false
+
+
+## The smoothed ground surface nearest to `y_near` at x (the polyline the data was written on is only an approximation of
+## the curve the ground really has): things that stand on the ground are snapped to it (TASK_16 item A).
+func snap_y(x: float, y_near: float) -> float:
+	var best := y_near
+	var bd := 70.0
+	for run in _smooth_runs:
+		for i in run.size() - 1:
+			var a: Vector2 = run[i]
+			var b: Vector2 = run[i + 1]
+			if a.x <= x and x <= b.x:
+				var y := a.y + (b.y - a.y) * (x - a.x) / maxf(b.x - a.x, 0.001)
+				if absf(y - y_near) < bd:
+					bd = absf(y - y_near)
+					best = y
+	return best
+
+
+## The ground (smoothed surface y) of the nearest run BELOW `y_from` at x, or INF.
+func floor_below(x: float, y_from: float) -> float:
+	var best := INF
+	for run in _smooth_runs:
+		for i in run.size() - 1:
+			var a: Vector2 = run[i]
+			var b: Vector2 = run[i + 1]
+			if a.x <= x and x <= b.x:
+				var y := a.y + (b.y - a.y) * (x - a.x) / maxf(b.x - a.x, 0.001)
+				if y > y_from and y < best:
+					best = y
+	return best
+
+
+var _smooth_runs: Array = []
+var _ledges: Array = []
+
+
+## A ledge over a cave: the dark painted cavity between its underside and the floor below, so the (bright) painted
+## world behind never shows through under the ledge (TASK_16 item B).
+func _cave_fill(top: PackedVector2Array, depth: float) -> void:
+	var xs := []
+	var x := top[0].x
+	while x < top[top.size() - 1].x:
+		xs.append(x)
+		x += 40.0
+	xs.append(top[top.size() - 1].x)
+	var upper := PackedVector2Array()
+	var lower := PackedVector2Array()
+	var cols_u := PackedColorArray()
+	var cols_l := PackedColorArray()
+	for xx in xs:
+		var ty := _y_on(top, xx)
+		var under := ty + depth + 24.0
+		var fl := floor_below(xx, under + 60.0)
+		if fl == INF:
+			continue
+		upper.append(Vector2(xx, under))
+		lower.append(Vector2(xx, fl + 70.0))
+	if upper.size() < 2:
+		return
+	var poly := PackedVector2Array()
+	var cols := PackedColorArray()
+	for i in upper.size():
+		poly.append(upper[i])
+		cols.append(Color(0.03, 0.04, 0.09, 0.94))
+	for i in range(lower.size() - 1, -1, -1):
+		poly.append(lower[i])
+		cols.append(Color(0.04, 0.05, 0.1, 0.78))
+	var mesh := Polygon2D.new()
+	mesh.polygon = poly
+	mesh.vertex_colors = cols
+	mesh.z_index = -3
+	add_child(mesh)
+
+
+func _y_on(top: PackedVector2Array, x: float) -> float:
+	for i in top.size() - 1:
+		if top[i].x <= x and x <= top[i + 1].x:
+			return top[i].y + (top[i + 1].y - top[i].y) * (x - top[i].x) / maxf(top[i + 1].x - top[i].x, 0.001)
+	return top[top.size() - 1].y
 
 
 func _ledge(at: Vector2, w: float) -> void:
@@ -651,6 +769,9 @@ func _build_hud() -> void:
 	hint_bar = HintBar.new()
 	layer.add_child(hint_bar)
 	hint_bar.setup(hero)
+	var guide := Guidance.new()
+	guide.level = self
+	layer.add_child(guide)
 
 
 func _label(text: String, size: int) -> Label:
@@ -943,7 +1064,7 @@ class Cage extends Area2D:
 				Props.contact(self, Vector2(0, 4), 120.0)
 			if not opened:
 				draw_circle(Vector2(0, -90), 70.0 + sin(_t * 3.0) * 5.0, Color(0.45, 0.32, 0.55, 0.25))
-			Props.draw_at(self, cage, Vector2(0, 10), 190.0 if not icon else 190.0)
+			Props.draw_at(self, cage, Vector2(0, 6), 190.0 if not icon else 190.0)
 			if opened:
 				var fly := minf(_t, 3.0) * 90.0
 				var sp := Vector2(sin(_t * 3.0) * 8.0, -120.0 - fly)
@@ -1006,7 +1127,7 @@ class ExitGate extends Area2D:
 			Props.contact(self, Vector2(0, 4), 260.0)
 			if not locked:
 				draw_circle(Vector2(0, -130), 90.0 + sin(_t * 3.0) * 8.0, Color(1, 0.9, 0.5, 0.25))
-			Props.draw_at(self, door, Vector2(0, 12), 300.0)
+			Props.draw_at(self, door, Vector2(0, 6), 300.0)
 			return
 		var arch := Kit.env(17)
 		if arch:
@@ -1014,7 +1135,7 @@ class ExitGate extends Area2D:
 			for i in 3:
 				var st := _t * (1.5 + i * 0.4) + i * 2.0
 				draw_arc(Vector2(0, -105), 16.0 + i * 14.0, st, st + 3.5, 20, Color(1, 0.95, 0.75, 0.85 - i * 0.2), 5.0)
-			Kit.draw_at(self, arch, Vector2(0, 16), 250.0)
+			Kit.draw_at(self, arch, Vector2(0, 8), 250.0)
 			return
 		for side in [-1.0, 1.0]:
 			draw_rect(Rect2(side * 70 - 18, -230, 36, 230), Color("3b2416"))
