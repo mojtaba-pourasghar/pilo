@@ -32,6 +32,7 @@ var jump_dir := 0.0
 var leap_to := Vector2.INF
 var drop := false
 var strike_at := Vector2.INF
+var fire := false                    ## the fire button of the HUD (HudV4): one shot / one strike toward the facing side
 
 var _finger := -1
 var _start := Vector2.ZERO
@@ -148,11 +149,12 @@ func _process(delta: float) -> void:
 
 ## Takes the one-shot requests (the hero calls this once per physics step).
 func consume() -> Dictionary:
-	var out := {"jump": jump_power, "jump_dir": jump_dir, "leap": leap_to, "drop": drop, "strike": strike_at}
+	var out := {"jump": jump_power, "jump_dir": jump_dir, "leap": leap_to, "drop": drop, "strike": strike_at, "fire": fire}
 	jump_power = 0.0
 	leap_to = Vector2.INF
 	drop = false
 	strike_at = Vector2.INF
+	fire = false
 	return out
 
 

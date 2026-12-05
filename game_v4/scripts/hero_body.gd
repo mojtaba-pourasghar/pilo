@@ -6,6 +6,7 @@ extends CharacterBody2D
 
 signal landed(speed: float)
 signal jumped
+signal ammo_empty
 signal struck(at: Vector2)
 signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
@@ -36,6 +37,9 @@ var gliding := false
 var on_wall := 0.0               ## -1 / 1: the wall side while sliding
 var strike_t := 0.0
 var ranged := true               ## Arsam: a tap on a creature shoots the light bow instead of a close strike
+const AMMO_MAX := 5.0
+const AMMO_RECHARGE := 1.2          ## seconds for one more light arrow
+var ammo := AMMO_MAX
 var bow_busy := false            ## set by the view while a shot is under way
 var land_squash := 0.0
 
@@ -75,7 +79,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var req: Dictionary = control.consume() if control else {"jump": 0.0, "jump_dir": 0.0, "leap": Vector2.INF, "drop": false, "strike": Vector2.INF}
+	var req: Dictionary = control.consume() if control else {"jump": 0.0, "jump_dir": 0.0, "leap": Vector2.INF, "drop": false, "strike": Vector2.INF, "fire": false}
 	var run: float = control.run if control else 0.0
 	var hold: bool = control.holding if control else false
 	var grounded := is_on_floor()
@@ -104,8 +108,11 @@ func _physics_process(delta: float) -> void:
 			position.y += 2.0
 		else:
 			velocity.y = maxf(velocity.y, 900.0)
+	ammo = minf(AMMO_MAX, ammo + delta / AMMO_RECHARGE)
 	if req.strike != Vector2.INF:
 		_strike(req.strike)
+	elif bool(req.fire):
+		_fire()
 	_vine_cool = maxf(0.0, _vine_cool - delta)
 
 	# hanging on a vine: the vine swings him; a flick / tap lets go with the swing's speed (and a boost)
@@ -260,9 +267,38 @@ func strike_target(world: Vector2) -> bool:
 	return false
 
 
+## The fire button: the nearest creature or cage ahead (the facing side, up to the bow's range) is the target; with none the
+## arrow flies straight ahead (Arsam) / the hammer swings once (the grandfather).
+func _fire() -> void:
+	var best: Node2D = null
+	var bd := INF
+	var reach := BOW_RANGE if ranged else STRIKE_REACH * 1.4
+	for n in get_tree().get_nodes_in_group("strikeable"):
+		if n is Enemy and n.released:
+			continue
+		var d: Vector2 = n.global_position - global_position
+		if d.x * facing < -60.0 or absf(d.y) > 460.0 or d.length() > reach:
+			continue
+		if d.length() < bd:
+			bd = d.length()
+			best = n
+	if best != null:
+		_strike(best.hit_center() if best.has_method("hit_center") else best.global_position + Vector2(0, -60))
+	elif ranged:
+		_strike(global_position + Vector2(facing * 700.0, -80.0))
+	else:
+		strike_t = 0.32
+		struck.emit(global_position + Vector2(facing * 90.0, -60.0))
+
+
 func _strike(at: Vector2) -> void:
 	facing = signf(at.x - global_position.x) if absf(at.x - global_position.x) > 4.0 else facing
 	if ranged:
+		if ammo < 1.0 or bow_busy:
+			if ammo < 1.0:
+				ammo_empty.emit()
+			return
+		ammo -= 1.0
 		# the light bow: the nearest creature near the tapped point, within range
 		var tgt: Node2D = null
 		var bd := 140.0

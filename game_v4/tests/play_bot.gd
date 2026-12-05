@@ -308,7 +308,7 @@ func _route_l1a(which: String) -> Array:
 		var e = _enemy_near(10400.0)
 		c.run = 1.0
 		if e != null and absf(e.global_position.x - h.global_position.x) < 150.0 and h.is_on_floor() and shoot_cd <= 0.0:
-			c.strike_at = e.hit_center()
+			c.fire = true
 			shoot_cd = 0.5
 			shots_fired += 1, "done": func(h): return h.global_position.x > 11000.0, "timeout": 16.0})
 	r.append({"name": "free the clock in the dip (hammer)", "run": 0.0, "act": func(h, c, st):
@@ -389,7 +389,7 @@ func _route_l2a(which: String) -> Array:
 		var e = _enemy_near(10300.0)
 		c.run = 1.0
 		if e != null and absf(e.global_position.x - h.global_position.x) < 150.0 and h.is_on_floor() and shoot_cd <= 0.0:
-			c.strike_at = e.hit_center()
+			c.fire = true
 			shoot_cd = 0.5
 			shots_fired += 1, "done": func(h): return h.global_position.x > 11000.0, "timeout": 16.0})
 	r.append({"name": "free the clock in the dip (hammer)", "run": 0.0, "act": func(h, c, st):
@@ -610,7 +610,7 @@ func _auto_shoot(dt: float) -> void:
 			continue
 		var d: Vector2 = n.global_position - hero.global_position
 		if d.x > 120.0 and d.x < 800.0 and absf(d.y) < 420.0 and hero.vine == null:
-			ctl.strike_at = n.hit_center()
+			ctl.fire = true                      # the fire button of the HUD (HudV4): the nearest creature ahead
 			shoot_cd = 1.1
 			shots_fired += 1
 			return

@@ -1,0 +1,251 @@
+class_name HudV4
+extends Control
+## The HUD of the approved design art_in/ui_v4/hud_v4.png (TASK_18). The pieces are cut from the design (tools/cut_hud.py ->
+## art/ui/hud/*.png, positions in data/ui_hud.json, design size 1680x944); the game draws what changes: hearts, the progress
+## fill and marker, the keys, the arrows (ammo), the numbers, the cooldown rings and the icon of the fire button.
+##   top left   pause + 5 hearts          top centre  progress + the two time keys (blue, orange)   top right  coins, dew
+##   bottom left  the companion button + the ammo bar     bottom right  fire (the bow / the hammer), jump, skill
+## The fire / jump / skill / companion buttons are touch rects handled here BEFORE the finger control (a finger on a button
+## never moves the hero; the other finger keeps moving him). No joystick. Texts only from strings_fa.json.
+
+var level: Node2D
+var hero: HeroBody
+var k := 0.0:                         ## the progress 0..1 (the level sets it)
+	set(v):
+		k = v
+var hud_dew: Label
+var hud_coins: Label
+var s := 1.0
+var _tex := {}
+var _lay := {}
+var _rects := {}                      ## button name -> Rect2 (screen)
+var _skill_cd := 0.0
+var _comp_cd := 0.0
+var _press := {}                      ## button name -> seconds of the press flash
+var _empty_t := 0.0
+var _fingers := {}                    ## touch index -> button name
+const SKILL_CD := 8.0
+const COMP_CD := 4.0
+const BASE := {"heart": Vector2(158, 28), "key_blue": Vector2(708, 74), "key_orange": Vector2(708, 74), "arrow": Vector2(228, 770),
+	"fire_icon_bow": Vector2(1414, 668), "progress_marker": Vector2(578, 26)}
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var view := get_viewport_rect().size
+	size = view
+	var f := FileAccess.open("res://data/ui_hud.json", FileAccess.READ)
+	var d: Dictionary = JSON.parse_string(f.get_as_text())
+	s = view.x / float(d.design[0])
+	_lay = d.pieces
+	for n in _lay:
+		_tex[n] = load("res://art/ui/hud/%s.png" % n)
+	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
+		_rects[n] = _rect(n).grow(6.0)
+	hud_dew = _num_label("coin_frame" if false else "dew_frame")
+	hud_coins = _num_label("coin_frame")
+	hero = level.hero
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _origin(n: String) -> Vector2:
+	var p: Array = _lay[n]
+	return (Vector2(p[0], p[1]) + BASE.get(n, Vector2.ZERO)) * s
+
+
+func _rect(n: String) -> Rect2:
+	var p: Array = _lay[n]
+	return Rect2(_origin(n), Vector2(p[2], p[3]) * s)
+
+
+func _num_label(frame: String) -> Label:
+	var r := _rect(frame)
+	var l := Label.new()
+	l.text = "۰"
+	l.add_theme_font_size_override("font_size", int(34.0 * s / 0.762))
+	l.add_theme_color_override("font_color", Color("fff6dc"))
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", Color("1a2a55"))
+	l.position = r.position + Vector2(r.size.x * 0.34, r.size.y * 0.12)
+	l.size = Vector2(r.size.x * 0.58, r.size.y * 0.76)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	return l
+
+
+func _blit(n: String, mod := Color.WHITE, at := Vector2.INF, scale := 1.0) -> void:
+	var t: Texture2D = _tex[n]
+	var r := _rect(n)
+	if at != Vector2.INF:
+		r.position = at
+	var c := r.get_center()
+	r.size *= scale
+	r.position = c - r.size * 0.5
+	draw_texture_rect(t, r, false, mod)
+
+
+func _process(delta: float) -> void:
+	_skill_cd = maxf(0.0, _skill_cd - delta)
+	_comp_cd = maxf(0.0, _comp_cd - delta)
+	_empty_t = maxf(0.0, _empty_t - delta)
+	for n in _press.keys():
+		_press[n] = maxf(0.0, float(_press[n]) - delta)
+	queue_redraw()
+
+
+func _draw() -> void:
+	var dark := Color(0.5, 0.5, 0.55, 0.8)
+	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
+	_blit("hearts_frame")
+	for i in 5:
+		var hp := (Vector2(186.0 + 58.0 * float(i), 32.0)) * s
+		draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false)
+	# the progress: a gold fill and the marker
+	var pr := _rect("progress_frame")
+	_blit("progress_frame")
+	var inner := Rect2(pr.position + Vector2(18.0, 11.0) * s, Vector2(pr.size.x - 36.0 * s, pr.size.y - 22.0 * s))
+	var fill := Rect2(inner.position, Vector2(inner.size.x * clampf(k, 0.0, 1.0), inner.size.y))
+	if fill.size.x > 1.0:
+		draw_rect(fill, Color("e8b830"))
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x, fill.size.y * 0.4)), Color(1, 0.95, 0.6, 0.55))
+	var mk := _rect("progress_marker")
+	mk.position = Vector2(fill.end.x - mk.size.x * 0.5, pr.get_center().y - mk.size.y * 0.5)
+	draw_texture_rect(_tex["progress_marker"], mk, false)
+	# the two time keys
+	_blit("keys_pill")
+	var has: bool = level.has_key
+	draw_texture_rect(_tex["key_blue"], _rect("key_blue"), false, Color.WHITE if has else Color(0.45, 0.5, 0.65, 0.55))
+	draw_texture_rect(_tex["key_orange"], _rect("key_orange"), false, Color(0.45, 0.5, 0.65, 0.55))
+	_blit("coin_frame")
+	_blit("dew_frame")
+	# bottom left: the companion button (dim without a companion) with its cooldown, the ammo bar
+	var cm: Color = Color.WHITE if level.companion != null else dark
+	_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
+	_ring("companion_btn", _comp_cd / COMP_CD)
+	_blit("ammo_frame")
+	var ammo: float = hero.ammo if hero != null else 5.0
+	for i in 5:
+		var full := clampf(ammo - float(i), 0.0, 1.0)
+		var ar := _rect("arrow")
+		ar.position = Vector2(228.0 + 40.0 + 51.0 * float(i) - 34.0, 770.0 + 16.0 - 1.0) * s
+		var wob := Vector2(0, -3.0 * s) if _empty_t > 0.0 else Vector2.ZERO
+		draw_texture_rect(_tex["arrow"], Rect2(ar.position + wob, ar.size * 0.8), false, Color(1, 1, 1, 0.25 + 0.75 * full) if full < 1.0 else Color.WHITE)
+	# bottom right: fire, jump, skill
+	var fire_scale := 1.0 - 0.08 * float(_press.get("fire_btn", 0.0)) * 4.0
+	_blit("fire_btn", Color.WHITE, Vector2.INF, fire_scale)
+	var fr := _rect("fire_btn")
+	if hero != null and hero.ranged:
+		var ic := _rect("fire_icon_bow")
+		draw_texture_rect(_tex["fire_icon_bow"], Rect2(ic.get_center() - ic.size * 0.5 * fire_scale, ic.size * fire_scale), false, Color.WHITE if (hero.ammo >= 1.0) else Color(1, 1, 1, 0.45))
+	else:
+		_hammer(fr.get_center(), fr.size.x * 0.5 * fire_scale)
+	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
+	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
+	_ring("skill_btn", _skill_cd / SKILL_CD)
+
+
+func _ring(n: String, frac: float) -> void:
+	if frac <= 0.0:
+		return
+	var r := _rect(n)
+	draw_circle(r.get_center(), r.size.x * 0.42, Color(0, 0, 0, 0.35))
+	draw_arc(r.get_center(), r.size.x * 0.46, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - frac), 40, Color(1, 0.9, 0.5, 0.9), 5.0)
+
+
+## The hammer on the fire button (the grandfather has no bow): a dark disc over the painted bow, a hammer drawn on it.
+func _hammer(c: Vector2, r: float) -> void:
+	draw_circle(c, r * 0.58, Color(0.78, 0.3, 0.06))
+	draw_circle(c, r * 0.58, Color(0.95, 0.5, 0.1, 0.0))
+	var a := -0.7
+	var dir := Vector2.from_angle(a)
+	var perp := dir.orthogonal()
+	var handle := PackedVector2Array([c - dir * r * 0.38 + perp * r * 0.05, c + dir * r * 0.38 + perp * r * 0.05, c + dir * r * 0.38 - perp * r * 0.05, c - dir * r * 0.38 - perp * r * 0.05])
+	draw_colored_polygon(handle, Color(0.96, 0.82, 0.45))
+	var head := PackedVector2Array([c + dir * r * 0.22 + perp * r * 0.3, c + dir * r * 0.5 + perp * r * 0.3, c + dir * r * 0.5 - perp * r * 0.3, c + dir * r * 0.22 - perp * r * 0.3])
+	draw_colored_polygon(head, Color(1.0, 0.9, 0.55))
+	draw_polyline(PackedVector2Array([head[0], head[1], head[2], head[3], head[0]]), Color(0.55, 0.3, 0.05), 3.0)
+
+
+# ---------------------------------------------------------------- input
+func _input(event: InputEvent) -> void:
+	if get_tree().paused or level == null or level.get("_finished"):
+		return
+	var pos := Vector2.ZERO
+	var idx := -1
+	var down := false
+	var up := false
+	if event is InputEventScreenTouch:
+		pos = event.position
+		idx = event.index
+		down = event.pressed
+		up = not event.pressed
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
+		pos = event.position
+		idx = 99
+		down = event.pressed
+		up = not event.pressed
+	else:
+		return
+	if down:
+		for n in _rects:
+			if (_rects[n] as Rect2).has_point(pos):
+				_fingers[idx] = n
+				_press[n] = 0.25
+				_trigger(n)
+				get_viewport().set_input_as_handled()
+				return
+	elif up and _fingers.has(idx):
+		_fingers.erase(idx)
+		get_viewport().set_input_as_handled()
+
+
+func _trigger(n: String) -> void:
+	var ctl: TouchControl = level.control
+	match n:
+		"fire_btn":
+			ctl.fire = true
+		"jump_btn":
+			ctl.jump_power = 1.0
+			ctl.jump_dir = 0.0
+		"skill_btn":
+			use_skill()
+		"companion_btn":
+			call_companion()
+		"pause":
+			level.add_child(PauseMenu.new())
+
+
+## The skill (for now a simple call): a ring of light around the hero; Tikkit (if there is one) shows the way and a
+## hidden thing nearby makes it glow. 8 s to recharge.
+func use_skill() -> bool:
+	if _skill_cd > 0.0 or hero == null:
+		return false
+	_skill_cd = SKILL_CD
+	var ring := Sprite2D.new()
+	ring.texture = BowShot._soft_dot()
+	ring.material = BowShot._add()
+	ring.modulate = Color(1, 0.9, 0.5, 0.8)
+	ring.scale = Vector2(0.5, 0.5)
+	ring.global_position = hero.global_position + Vector2(0, -70)
+	ring.z_index = 30
+	level.add_child(ring)
+	var tw := ring.create_tween()
+	tw.tween_property(ring, "scale", Vector2(5.0, 5.0), 0.6)
+	tw.parallel().tween_property(ring, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(ring.queue_free)
+	if level.companion != null:
+		level.companion.set("mood", "hidden")
+		level.companion.set("_mood_t", 3.0)
+	return true
+
+
+## Call the companion: it flies to the hero's goal (the key, then the gate) for 3.5 s. Without a companion nothing happens.
+func call_companion() -> bool:
+	if _comp_cd > 0.0 or level.companion == null:
+		return false
+	_comp_cd = COMP_CD
+	level.companion.set("mood", "point")
+	level.companion.set("_mood_t", 3.5)
+	return true

@@ -97,6 +97,7 @@ var world: WorldLayers
 var ZONES: Array = [[-100000, "envA_new"], [3700, "envC"]]
 var _bar: Control
 var hud_dist: Label
+var hud: HudV4
 var hint_bar: HintBar
 var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
 
@@ -734,38 +735,20 @@ func _build_hud() -> void:
 	_trail.end_cap_mode = Line2D.LINE_CAP_ROUND
 	layer.add_child(_trail)
 	var view := get_viewport_rect().size
-	hud_dist = _label("۰", 40)
-	hud_dist.position = Vector2(view.x * 0.5 - 150, 10)
-	hud_dist.size = Vector2(110, 50)
-	hud_dist.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_bar = HudBar.new()
-	_bar.position = Vector2(view.x * 0.5 - 30, 24)
-	layer.add_child(_bar)
-	var retry := RoundButton.new()
-	retry.kind = "retry"
-	retry.position = Vector2(54, 50)
-	retry.pressed.connect(func(): get_tree().reload_current_scene())
-	layer.add_child(retry)
-	var pause := RoundButton.new()
-	pause.kind = "pause"
-	pause.position = Vector2(view.x - 54, 50)
-	pause.pressed.connect(func():
-		if not _finished and not get_tree().paused:
-			add_child(PauseMenu.new()))
-	layer.add_child(pause)
-	var drop_icon := Dew.new()
-	drop_icon.position = Vector2(view.x - 250, 52)
-	drop_icon.icon = true
-	layer.add_child(drop_icon)
-	hud_dew = _label("۰", 30)
-	hud_dew.position = Vector2(view.x - 228, 30)
+	# the HUD of the approved design (HudV4): pause + hearts, progress + keys, coins + dew, companion + ammo, fire/jump/skill
+	hud = HudV4.new()
+	hud.level = self
+	layer.add_child(hud)
+	hud_dist = Label.new()                 # (kept for the code that reads it; the distance is not shown in the new design)
+	_bar = hud
+	hud_dew = hud.hud_dew
 	var cage_icon := Cage.new()
 	cage_icon.icon = true
-	cage_icon.position = Vector2(view.x - 150, 70)
-	cage_icon.scale = Vector2(0.32, 0.32)
+	cage_icon.position = Vector2(view.x - 190, 108)
+	cage_icon.scale = Vector2(0.3, 0.3)
 	layer.add_child(cage_icon)
-	hud_cages = _label("۰/" + _fa(CAGES.size()), 30)
-	hud_cages.position = Vector2(view.x - 126, 30)
+	hud_cages = _label("۰/" + _fa(CAGES.size()), 26)
+	hud_cages.position = Vector2(view.x - 166, 88)
 	hint_bar = HintBar.new()
 	layer.add_child(hint_bar)
 	hint_bar.setup(hero)

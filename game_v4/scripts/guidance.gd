@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 	_goal_label.text = _goal_text()
 	_goal.visible = _goal_label.text != "" and not (_story != null and _story.visible)
 	_goal.reset_size()
-	_goal.position = Vector2(view.x * 0.5 - _goal.size.x * 0.5, 74.0)
+	_goal.position = Vector2(view.x * 0.5 - _goal.size.x * 0.5, 100.0)
 	_update_card(delta)
 	_update_arrow(delta)
 	_update_tutorial(delta)

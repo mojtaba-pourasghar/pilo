@@ -42,7 +42,9 @@ func _ready() -> void:
 		bow.body = body
 		bow.level = body.get_parent()
 		rig.add_child(bow)           # under the rig: it is mirrored with the body when he faces left
-		body.shot_requested.connect(func(at: Vector2, target: Node2D): bow.fire(at, target))
+		body.shot_requested.connect(func(at: Vector2, target: Node2D):
+			if not bow.fire(at, target):
+				body.ammo = minf(HeroBody.AMMO_MAX, body.ammo + 1.0))
 	else:
 		body.ranged = false          # the grandfather has no bow: a tap on a creature is a close strike
 
