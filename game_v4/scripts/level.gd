@@ -827,6 +827,7 @@ func _label(text: String, size: int) -> Label:
 	l.add_theme_color_override("font_color", Color("fff6dc"))
 	l.add_theme_constant_override("outline_size", 8)
 	l.add_theme_color_override("font_outline_color", Color("3b2416"))
+	GameFont.style(l, "title")
 	var layer: CanvasLayer = null
 	for c in get_children():
 		if c is CanvasLayer and c.layer == 20:

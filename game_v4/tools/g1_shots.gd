@@ -46,6 +46,25 @@ func _init() -> void:
 			level.finish()
 			await create_timer(2.4, true, false, true).timeout
 			await _shot(c)
+	elif c == "goal" or c == "pause":
+		Flow.level = "ch01_l2_a"
+		var lv: Node2D = load("res://scenes/main.tscn").instantiate()
+		root.add_child(lv)
+		for i in 25:
+			await process_frame
+		if c == "pause":
+			var pm := PauseMenu.new()
+			pm.level_id = "ch01_l2_a"
+			lv.add_child(pm)
+		await _shot(c)
+	elif c == "name" or c == "pause_menu":
+		var m: Node = load("res://scenes/menu.tscn").instantiate()
+		root.add_child(m)
+		for i in 5:
+			await process_frame
+		if c == "name":
+			_press_at(Vector2(1082, 206))
+		await _shot(c)
 	elif c == "hearts_map" or c == "gate":
 		var map: Node = load("res://scenes/map.tscn").instantiate()
 		root.add_child(map)

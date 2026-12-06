@@ -16,7 +16,13 @@ func _ready() -> void:
 	UI.picture(s, UI.tex("main_menu_bg"), Rect2(Vector2.ZERO, SIZE))
 	UI.text(s, Strings.t("ui_game_title"), UI.piece_rect("main_menu", "logo", SIZE).grow_individual(60, 20, 60, 20), 70, Color("ffd76a"), 16)
 	var items := [
-		["btn_1", "ui_play", func(): get_tree().change_scene_to_file(Flow.MAP)],
+		["btn_1", "ui_play", func():
+			if Profile.has_name():
+				get_tree().change_scene_to_file(Flow.MAP)
+			else:
+				var ne := NameEntry.new()
+				ne.done.connect(func(): get_tree().change_scene_to_file(Flow.MAP))
+				add_child(ne)],
 		["btn_2", "ui_settings", func():
 			var p := PauseMenu.new()
 			p.settings_only = true

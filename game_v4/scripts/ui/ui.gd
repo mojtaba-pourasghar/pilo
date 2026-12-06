@@ -64,6 +64,7 @@ static func text(parent: Control, value: String, r: Rect2, size := 30, color := 
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_constant_override("outline_size", outline)
 	l.add_theme_color_override("font_outline_color", Color("1a1030"))
+	GameFont.style(l, "title" if size >= 34 else "body")
 	l.position = r.position
 	l.size = r.size
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -101,3 +102,25 @@ static func fa(n: int) -> String:
 	for ch in str(n):
 		out += "۰۱۲۳۴۵۶۷۸۹"[int(ch)] if ch >= "0" and ch <= "9" else ch
 	return out
+
+
+## The top bar the g2 designs share (painted in the background): the coin and diamond plates get their numbers.
+static func topbar(s: Control) -> void:
+	text(s, fa(Economy.coins()), Rect2(1112, 40, 116, 64), 34, Color("fff3d0"), 0)
+	text(s, fa(Economy.diamonds()), Rect2(1346, 40, 116, 64), 34, Color("fff3d0"), 0)
+
+
+## A round soft-white press mark / selection ring over a painted button.
+static func ring(s: Control, c: Vector2, r: float, color := Color(1, 0.9, 0.4, 0.95), width := 6, fill := Color(0, 0, 0, 0)) -> Panel:
+	var p := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = color
+	sb.set_border_width_all(width)
+	sb.set_corner_radius_all(int(r))
+	p.add_theme_stylebox_override("panel", sb)
+	p.position = c - Vector2(r, r)
+	p.size = Vector2(r, r) * 2.0
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(p)
+	return p

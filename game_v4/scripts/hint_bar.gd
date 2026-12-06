@@ -36,6 +36,7 @@ func setup(hero: HeroBody) -> void:
 	_label.add_theme_color_override("font_color", Color("fff6dc"))
 	_label.add_theme_constant_override("outline_size", 5)
 	_label.add_theme_color_override("font_outline_color", Color("2a1d12"))
+	GameFont.style(_label, "body")
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_label)
 	modulate.a = 0.0

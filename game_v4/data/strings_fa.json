@@ -112,9 +112,16 @@
  "ho_need_coins": "سکه کافی نیست",
  "ho_need_diamonds": "الماس کافی نیست",
  "ho_got": "یک قلب گرفتی!",
- "pg_question": "{a} × {b} = {x}",
+ "pg_question": "{a} × {b} + {c} = {x}",
  "pg_wrong": "نادرست؛ دوباره",
  "pg_ok": "تأیید شد",
  "ui_erase": "پاک",
- "ui_clear": "همه"
+ "ui_clear": "همه",
+ "set_sound": "صدا",
+ "set_music": "موسیقی",
+ "set_vibration": "لرزش",
+ "name_opt_1": "آرسام",
+ "name_opt_2": "بامداد",
+ "name_opt_3": "سورنا",
+ "goal_default": "کلید زمان را پیدا کن و به دروازه برسان"
 }

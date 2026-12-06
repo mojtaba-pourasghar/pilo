@@ -1,7 +1,7 @@
 class_name ParentGate
 extends CanvasLayer
 ## The simple parent gate before a purchase (CLAUDE.md rule 7), exactly art_in/ui_v4/parent_gate_v4.png: the owl with the key, a
-## plate with the question (a multiplication a parent solves quickly), 12 round keys (digits, erase, clear), a gold check and a blue
+## plate with the question (a two-step sum a parent solves quickly: a x b + c), 12 round keys (digits, erase, clear), a gold check and a blue
 ## X. The design has no text; everything written comes from strings_fa.json. Right answer -> `confirmed`; X -> just closes.
 ## Usage: ParentGate.ask(host_node, func(): ...)  (payments/ads themselves are still "soon").
 
@@ -14,6 +14,7 @@ const KEY_R := 47.0
 
 var _a := 7
 var _b := 8
+var _c := 9
 var _typed := ""
 var _q: Label
 var _s: Control
@@ -32,6 +33,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_a = randi_range(6, 9)
 	_b = randi_range(6, 9)
+	_c = randi_range(2, 9)
 	_s = UI.stage(self, SIZE)
 	_s.get_parent().mouse_filter = Control.MOUSE_FILTER_STOP
 	UI.picture(_s, load("res://art/ui/g1/parent_gate_bg.png"), Rect2(Vector2.ZERO, SIZE))
@@ -73,7 +75,7 @@ func _blink(p: Panel) -> void:
 
 
 func _refresh() -> void:
-	_q.text = Strings.t("pg_question").replace("{a}", UI.fa(_a)).replace("{b}", UI.fa(_b)).replace("{x}", UI.fa(int(_typed)) if _typed != "" else "؟")
+	_q.text = Strings.t("pg_question").replace("{a}", UI.fa(_a)).replace("{b}", UI.fa(_b)).replace("{c}", UI.fa(_c)).replace("{x}", UI.fa(int(_typed)) if _typed != "" else "؟")
 
 
 func _key(i: int, flash: Panel, lbl: Label) -> void:
@@ -96,7 +98,7 @@ func _check(flash: Panel) -> void:
 	if _busy:
 		return
 	_blink(flash)
-	if _typed != "" and int(_typed) == _a * _b:
+	if _typed != "" and int(_typed) == _a * _b + _c:
 		_busy = true
 		UI.toast(_s, Strings.t("pg_ok"))
 		var tw := create_tween()
@@ -109,4 +111,5 @@ func _check(flash: Panel) -> void:
 		_typed = ""
 		_a = randi_range(6, 9)
 		_b = randi_range(6, 9)
+		_c = randi_range(2, 9)
 		_refresh()

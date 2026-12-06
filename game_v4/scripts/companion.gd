@@ -123,6 +123,7 @@ func say(text: String, secs := 3.5) -> void:
 		_bubble_l.add_theme_color_override("font_color", Color("fff6dc"))
 		_bubble_l.add_theme_constant_override("outline_size", 5)
 		_bubble_l.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_bubble_l, "body")
 		_bubble.add_child(_bubble_l)
 		_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var layer: CanvasLayer = null

@@ -13,7 +13,7 @@ var hero: HeroBody
 var _t := 0.0
 var _frames := 0
 var _bot := false
-var _card: Control
+var _card: Node
 var _card_t := 0.0
 var _goal: PanelContainer
 var _goal_label: Label
@@ -64,6 +64,7 @@ func _lbl(size: int) -> Label:
 	l.add_theme_color_override("font_color", Color("fff6dc"))
 	l.add_theme_constant_override("outline_size", 5)
 	l.add_theme_color_override("font_outline_color", Color("2a1d12"))
+	GameFont.style(l, "body")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -165,46 +166,18 @@ func _open_intro() -> void:
 func _open_card() -> void:
 	if OS.get_environment("NO_CARD") != "":
 		return
-	_card = Control.new()
-	_card.size = get_viewport_rect().size
-	_card.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_card)
-	var view := get_viewport_rect().size
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", _style(0.62))
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
-	panel.add_child(box)
-	var name_l := _lbl(40)
-	name_l.text = Strings.t("lvname_" + String(level.level_id))
-	box.add_child(name_l)
-	var sub := _lbl(20)
-	sub.text = Strings.t("lvsub_" + String(level.level_id))
-	sub.add_theme_color_override("font_color", Color(1, 0.92, 0.7, 0.85))
-	box.add_child(sub)
-	var goal := _lbl(24)
-	goal.text = Strings.t("card_goal")
-	box.add_child(goal)
-	var icons := CardIcons.new()
-	icons.custom_minimum_size = Vector2(300, 70)
-	box.add_child(icons)
-	var tap := _lbl(17)
-	tap.text = Strings.t("card_tap")
-	tap.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
-	box.add_child(tap)
-	_card.add_child(panel)
-	panel.reset_size()
-	panel.position = Vector2(view.x * 0.5 - 250.0, view.y * 0.5 - 130.0)
-	panel.custom_minimum_size = Vector2(500, 0)
-	_card_t = 0.0
-	_card.modulate.a = 0.0
-	_card.gui_input.connect(func(ev):
-		if ev is InputEventMouseButton or ev is InputEventScreenTouch:
-			_card_t = 99.0)
+	# TASK_21 group 2: the designed goal card (GoalCard) before the level; the level is paused until its play button
+	var gc := GoalCard.new()
+	gc.level_id = String(level.level_id)
+	if _bot:
+		gc.auto_close = 3.0                      # recorded robot runs
+	gc.started.connect(func(): _card = null)
+	_card = gc
+	add_child(gc)
 
 
 func _update_card(delta: float) -> void:
-	if _card == null:
+	if _card == null or _card is GoalCard:
 		return
 	_card_t += delta
 	var fade_in := clampf(_card_t / 0.3, 0.0, 1.0)
@@ -412,6 +385,7 @@ class StoryIntro extends Control:
 		_text.add_theme_color_override("font_color", Color("fff6dc"))
 		_text.add_theme_constant_override("outline_size", 6)
 		_text.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_text, "body")
 		_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_text.custom_minimum_size = Vector2(760, 0)
@@ -467,6 +441,7 @@ class BirthScene extends Control:
 		_line.add_theme_color_override("font_color", Color("fff6dc"))
 		_line.add_theme_constant_override("outline_size", 6)
 		_line.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_line, "body")
 		_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_line.size = Vector2(size.x, 50)
 		_line.position = Vector2(0, size.y - 120)

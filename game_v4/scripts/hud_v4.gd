@@ -66,6 +66,7 @@ func _num_label(frame: String) -> Label:
 	l.add_theme_color_override("font_color", Color("fff6dc"))
 	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color("1a2a55"))
+	GameFont.style(l, "title")
 	l.position = r.position + Vector2(r.size.x * 0.34, r.size.y * 0.12)
 	l.size = Vector2(r.size.x * 0.58, r.size.y * 0.76)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -234,7 +235,9 @@ func _trigger(n: String) -> void:
 		"companion_btn":
 			call_companion()
 		"pause":
-			level.add_child(PauseMenu.new())
+			var pm := PauseMenu.new()
+			pm.level_id = String(level.level_id)
+			level.add_child(pm)
 
 
 ## The skill (for now a simple call): a ring of light around the hero; Tikkit (if there is one) shows the way and a
