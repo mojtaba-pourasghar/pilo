@@ -133,6 +133,12 @@ func _load_level() -> void:
 	# level 5: the grown branch reaches the cliff only if the old part's sapling was watered (deed sapling_grown)
 	if id == "ch01_l5_b" and not Deeds.has("sapling_grown"):
 		file = "ch01_l5_b_nodeed"
+	# level 6: the grown mushrooms build the high platforms only if the old part's seed was planted (deed seed_planted)
+	if id == "ch01_l6_b" and not Deeds.has("seed_planted"):
+		file = "ch01_l6_b_nodeed"
+	# level 7: the notes stay carved on the trunks only if the old part's lullaby was played (deed lullaby_notes)
+	if id == "ch01_l7_b" and not Deeds.has("lullaby_notes"):
+		file = "ch01_l7_b_nodeed"
 	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)
@@ -393,18 +399,74 @@ func _puff(at: Vector2, n: int) -> void:
 	_dust.emitting = true
 
 
-func respawn() -> void:
-	if Flow.level != "" or OS.get_environment("ECON_TEST") != "":
-		var may_continue := Economy.on_death(level_id)
-		if not may_continue and Economy.hearts() == 0 and Flow.level != "":
-			_show_hearts_out()
+## TASK_25 damage: hearts taken in this play (tests read them). Level 1 of both parts is free of lives (CLAUDE.md rule 6): nothing is counted there.
+var lives_lost := 0                  ## hearts lost: hits + falls
+var hits_by := {}                    ## {kind: n} of the hurts (enemy id, "drip", "pit", "water")
+
+
+func lives_on() -> bool:
+	return not (Economy.cfg.free_levels as Array).has(level_id)
+
+
+func _econ_on() -> bool:
+	return Flow.level != "" or OS.get_environment("ECON_TEST") != ""
+
+
+## A dangerous touch (an enemy's attack, a drip, a thorn pit): one heart, a short knock-back away from `from_x`, then 1.5 s of blinking safety
+## (no second hurt meanwhile). No blood: a small "ouch" and the blink. Returns true when it hurt.
+func hurt(from_x: float, kind: String) -> bool:
+	if not lives_on() or hero == null or hero.invuln > 0.0:
+		return false
+	lives_lost += 1
+	hits_by[kind] = int(hits_by.get(kind, 0)) + 1
+	hero.invuln = 1.5
+	hero.hurt_knock(signf(hero.global_position.x - from_x) if absf(hero.global_position.x - from_x) > 4.0 else -hero.facing)
+	cam.call("shake", 5.0)
+	_banner_ouch()
+	if _econ_on():
+		if Economy.on_hit(level_id) <= 0:
+			_hero_down()
+	return true
+
+
+func _banner_ouch() -> void:
+	var l := _label(Strings.t("ouch"), 44)
+	l.add_theme_color_override("font_color", Color("ffe9a8"))
+	var sp: Vector2 = cam.get_canvas_transform() * (hero.global_position + Vector2(-20, -230))
+	l.position = sp
+	var tw := create_tween()
+	tw.tween_property(l, "position:y", sp.y - 60.0, 0.7)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(l.queue_free)
+
+
+## The last heart is gone: back to the checkpoint, and the out-of-hearts screen (Economy: buy, ad, or wait).
+func _hero_down() -> void:
+	_to_checkpoint()
+	if Flow.level != "":
+		_show_hearts_out()
+
+
+func _to_checkpoint() -> void:
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
 	hero.velocity = Vector2.ZERO
+	hero.invuln = 1.5
 	if hero.vine:
 		hero.vine.call("let_go")
 		hero.vine = null
 	cam.call("snap")
+
+
+func respawn() -> void:
+	if lives_on():
+		lives_lost += 1
+		hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
+	if _econ_on():
+		var may_continue := Economy.on_death(level_id)
+		if not may_continue and Economy.hearts() == 0 and Flow.level != "":
+			_show_hearts_out()
+	_to_checkpoint()
 
 
 ## No heart left after a fall: the designed "out of hearts" screen over the paused level; closing without a heart leaves to the map.

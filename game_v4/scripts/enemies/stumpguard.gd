@@ -48,7 +48,7 @@ func _touch_hero() -> void:
 	# it blocks: a body in the way pushes the hero back (it does not hurt); jumping over it (feet above the top) is fine
 	var dx := hero.global_position.x - global_position.x
 	if absf(dx) < body_w * 0.5 + 30.0 and hero.global_position.y > global_position.y - body_h + 10.0 and hero.global_position.y < global_position.y + 30.0:
-		push_hero(signf(dx) if absf(dx) > 4.0 else 1.0, 420.0)
+		push_hero(signf(dx) if absf(dx) > 4.0 else 1.0, 420.0, false)
 
 
 ## An arrow (or the fox) wakes it: it never gets freed, it steps aside toward the side the hero is NOT on.

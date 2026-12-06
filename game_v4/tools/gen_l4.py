@@ -69,6 +69,7 @@ def make_b(deed: bool):
         P({"type": "glyph", "x": x, "y": L.gy(x), "group": "b4", "order": order, "total": 3, "deed": "", "show_order": deed})
     for i, x in enumerate((X1 + 170, X1 + 450, X1 + 730)):
         P({"type": "pulse_root", "x": x, "y": 940, "w": 200, "period": 3.0, "phase": i * 1.0})
+    P({"type": "pit_hurt", "x0": X1, "x1": X1 + 400, "y": 1230})                      # the pit floor under the roots / leaves: thorn roots (a heart)
     P({"type": "wetrock", "x0": J + 1250, "x1": J + 1650, "y": 1040})
     P({"type": "drip_hazard", "x": J + 1500, "y": 1040, "period": 2.6})
     P({"type": "mud", "x0": X1 + 1500, "x1": X1 + 1850, "y": 940, "kind": "mud"})

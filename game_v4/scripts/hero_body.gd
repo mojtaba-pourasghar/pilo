@@ -10,6 +10,8 @@ signal ammo_empty
 signal struck(at: Vector2)
 signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
+var invuln := 0.0                 ## seconds of blinking safety after a hurt (TASK_25)
+var hurt_t := 0.0                 ## seconds the control is locked after a hurt (the short knock-back)
 var mud := 0.0                    ## > 0 while in soft mud / pollen (a Mud sets it every physics frame): 0.65 speed
 var slip := 0.0                   ## > 0 while on a wet rock (a WetRock sets it every physics frame)
 const RUN_MAX := 560.0
@@ -88,6 +90,12 @@ func _physics_process(delta: float) -> void:
 	_coyote = COYOTE if grounded else maxf(0.0, _coyote - delta)
 	_buffer = maxf(0.0, _buffer - delta)
 	_wall_lock = maxf(0.0, _wall_lock - delta)
+	hurt_t = maxf(0.0, hurt_t - delta)
+	if invuln > 0.0:
+		invuln = maxf(0.0, invuln - delta)
+		modulate.a = 0.35 + 0.65 * absf(sin(invuln * 18.0)) if invuln > 0.0 else 1.0
+	elif modulate.a < 1.0:
+		modulate.a = 1.0
 	strike_t = maxf(0.0, strike_t - delta)
 	land_squash = maxf(0.0, land_squash - delta * 4.0)
 	if _drop_t > 0.0:
@@ -159,7 +167,7 @@ func _physics_process(delta: float) -> void:
 			rate = AIR_ACCEL if absf(run) > 0.05 else AIR_ACCEL * 0.25
 		if grounded and slip > 0.0:
 			rate *= 0.3                     # wet rock (OB09): quick to start, slow to stop: he slides on
-		if _wall_lock <= 0.0:
+		if _wall_lock <= 0.0 and hurt_t <= 0.0:
 			velocity.x = move_toward(velocity.x, target, rate * delta)
 	slip = 0.0
 	mud = 0.0
@@ -370,3 +378,12 @@ func _update_state(run: float) -> void:
 		state = "jump"
 	else:
 		state = "fall"
+
+
+## The reaction to a hurt (no blood, ages 8-15): a short knock-back away from the danger, the control locked for 0.3 s, then 1.5 s of
+## blinking safety (set by Level.hurt).
+func hurt_knock(dir_x: float) -> void:
+	velocity = Vector2(dir_x * 430.0, -380.0)
+	hurt_t = 0.3
+	_leap_vx = INF
+

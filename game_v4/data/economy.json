@@ -11,6 +11,7 @@
  "entry_hearts": 1,
  "entry_coins_alternative": 10,
  "death_hearts": 1,
+ "hit_hearts": 1,
  "continue_max": 3,
  "continue_cost_hearts": 1,
  "star3_refund_hearts": 1,

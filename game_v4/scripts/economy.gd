@@ -12,7 +12,10 @@ static var on_result: Array = []
 
 
 static func _emit(list: Array, arg = null) -> void:
-	for c in list:
+	for c in list.duplicate():
+		if not (c as Callable).is_valid():
+			list.erase(c)                     # its level/HUD was freed (TASK_25: a dead listener raised a script error)
+			continue
 		if arg == null:
 			(c as Callable).call()
 		else:
@@ -23,6 +26,7 @@ static var state: Dictionary = {}
 static var _ready_done := false
 static var _deaths := 0                 ## deaths in the running level
 static var _continues := 0
+static var _hits := 0                   ## hurts in the running level (TASK_25)
 static var _entered := ""
 
 
@@ -169,6 +173,7 @@ static func can_enter(level_id: String) -> bool:
 
 static func on_enter(level_id: String) -> bool:
 	_ensure()
+	_hits = 0
 	_deaths = 0
 	_continues = 0
 	_entered = level_id
@@ -202,6 +207,27 @@ static func on_death(level_id: String) -> bool:
 	_emit(listeners)
 	_continues += 1
 	return _continues <= int(cfg.continue_max) and (int(state.hearts) > 0)
+
+
+## TASK_25: a hit by an enemy or a dangerous obstacle takes one heart (level 1 of both parts takes none). Returns the hearts left.
+## It is NOT a death (`deaths` and the continue counter are the falls); at 0 hearts the level sends the hero back to the checkpoint and
+## shows the out-of-hearts screen.
+static func on_hit(level_id: String) -> int:
+	_ensure()
+	_hits += 1
+	if (cfg.free_levels as Array).has(level_id):
+		return hearts()
+	state.hearts = maxi(0, int(state.hearts) - int(cfg.hit_hearts))
+	if float(state.regen_at) <= 0.0:
+		state.regen_at = _now()
+	_save()
+	_emit(on_heart_lost)
+	_emit(listeners)
+	return int(state.hearts)
+
+
+static func hits() -> int:
+	return _hits
 
 
 static func deaths() -> int:

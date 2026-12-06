@@ -47,6 +47,12 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--quiet":
 			log_on = false
+		if a == "--fall-test":
+			fall_test = true
+		if a == "--naive-roots":
+			naive_roots = true
+		if a.begins_with("--max-lives="):
+			max_lives = int(a.trim_prefix("--max-lives="))
 	rec_dir = OS.get_environment("RECORD")
 	level = load("res://scenes/main.tscn").instantiate()
 	root.add_child(level)
@@ -84,6 +90,16 @@ func _init() -> void:
 		route = _route_l5a(which)
 	elif level.level_id.begins_with("ch01_l5_b"):
 		route = _route_l5b(which)
+	elif level.level_id == "ch01_l6_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l6a(which)
+	elif level.level_id.begins_with("ch01_l6_b"):
+		route = _route_l6b(which)
+	elif level.level_id == "ch01_l7_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l7a(which)
+	elif level.level_id.begins_with("ch01_l7_b"):
+		route = _route_l7b(which)
 	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":
@@ -650,6 +666,51 @@ func _skip_glyph(gx: float) -> Dictionary:
 			c.jump_dir = 1.0, "done": func(h): return h.is_on_floor() and h.global_position.x > gx + 160.0, "timeout": 8.0}
 
 
+## The platforms across a cliff gap / pit (moving roots, falling leaves), left to right.
+func _gap_plats(X1: float) -> Array:
+	var a := []
+	for n in level.get_children():
+		if n.has_method("solid_left") and n.position.x > X1 and n.position.x < X1 + 900.0 and n.position.y > 900.0:
+			a.append(n)
+	a.sort_custom(func(p, q): return p.position.x < q.position.x)
+	return a
+
+
+## Hops the roots/leaves across the gap with TIMING (a root is only used while it will still carry him); a mistimed hop falls onto the thorn
+## bed (a heart), the ramp leads out. Without platforms (the grown branch) it just runs across.
+func _roots_step(X1: float) -> Dictionary:
+	return {"name": "hop across the gap (timed roots / leaves)", "run": 0.0, "act": func(h, c, st):
+		var ps := _gap_plats(X1)
+		if ps.is_empty() or naive_roots:
+			_hop(h, c)
+			return
+		c.run = 0.0
+		if h.global_position.y > 1010.0:
+			c.run = 1.0                          # in the pit: out by the ramp
+			return
+		if not h.is_on_floor():
+			return
+		var hx: float = h.global_position.x
+		var k := 0
+		for p in ps:
+			if hx > p.position.x - 40.0:
+				k += 1
+		if k >= ps.size():
+			if hx > ps[ps.size() - 1].position.x + 10.0:
+				c.run = 1.0
+				c.jump_power = 1.0
+				c.jump_dir = 1.0
+			return
+		if fall_test and k >= 1 and level.lives_lost == 0:
+			return                                 # stay: it will give way
+		var nxt = ps[k]
+		var from_ok: bool = (k == 0 and hx > X1 - 100.0) or (k > 0 and hx > ps[k - 1].position.x + 30.0)
+		if from_ok and nxt.solid_left() > 0.9:
+			c.run = 0.35
+			c.jump_power = 1.0
+			c.jump_dir = 0.35, "done": func(h): return h.is_on_floor() and h.global_position.x > X1 + 950.0 and h.global_position.y < 1050.0, "timeout": 60.0}
+
+
 func _route_l4a(which: String) -> Array:
 	var r := []
 	var J: float = float(level.data.j1)
@@ -681,7 +742,8 @@ func _route_l4b(which: String) -> Array:
 	r.append({"name": "on to mark 3", "run": 1.0, "done": func(h): return h.global_position.x > 4620.0, "timeout": 12.0})
 	_j1_steps(r, which, J)
 	r.append(_hop_to("the stilt legs, the shield, to the roots", X1 - 120.0, 90.0, 1000.0))
-	r.append(_hop_to("over the moving roots", X1 + 950.0, 40.0))
+	r.append(_hop_to("to the first root", X1 - 80.0, 30.0))
+	r.append(_roots_step(X1))
 	r.append(_hop_to("far side to the gate", X1 + 3800.0, 90.0))
 	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
 	return r
@@ -711,8 +773,87 @@ func _route_l5b(which: String) -> Array:
 	var X1: float = float(level.data.x1)
 	_j1_steps(r, which, J)
 	r.append(_hop_to("the mud, the moth, the Spinroot, to the cliff gap", X1 - 120.0, 90.0, 1000.0))
-	r.append(_hop_to("across the gap (the branch or the leaves)", X1 + 950.0, 40.0))
+	r.append(_hop_to("to the gap's edge", X1 - 80.0, 30.0))
+	r.append(_roots_step(X1))
 	r.append(_hop_to("the crown wind, to the gate", X1 + 3800.0, 90.0))
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
+	return r
+
+
+## ---- CH01_LV06 (TASK L6)
+func _route_l6a(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	r.append(_hop_to("the Murkling, to the thorn bed", 1690.0, 40.0))
+	r.append(_hop_to("over the safe stones", 3010.0, 40.0))
+	r.append(_hop_to("to the seed's nest", 3590.0, 30.0))
+	if do_deed:
+		r.append({"name": "work: take the seed (hold)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(1), "timeout": 5.0})
+	r.append(_hop_to("the Spinroot downhill, past the marks", J - 600.0, 60.0))
+	_j1_steps(r, which, J)
+	r.append(_hop_to("to the soft soil", J + 4280.0, 90.0))
+	if do_deed:
+		r.append({"name": "work: plant the seed (hold)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(2), "timeout": 5.0})
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 40.0})
+	return r
+
+
+func _route_l6b(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	var X1: float = float(level.data.x1)
+	r.append(_hop_to("to the spore marks", 3450.0, 40.0))
+	r.append({"name": "mark 1 (second one along the way)", "run": 1.0, "done": func(h): return h.global_position.x > 4160.0, "timeout": 8.0})
+	r.append({"name": "on to mark 2", "run": 1.0, "done": func(h): return h.global_position.x > 4610.0, "timeout": 8.0})
+	r.append({"name": "back to mark 3", "run": -1.0, "done": func(h): return h.global_position.x < 3690.0, "timeout": 12.0})
+	r.append({"name": "forward again", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.global_position.x > 4700.0, "timeout": 12.0})
+	_j1_steps(r, which, J)
+	r.append(_hop_to("the Spinroot, to the cliff gap", X1 - 120.0, 90.0, 1000.0))
+	r.append(_hop_to("to the gap's edge", X1 - 80.0, 30.0))
+	r.append(_roots_step(X1))
+	r.append(_hop_to("far side to the gate", X1 + 3800.0, 90.0))
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
+	return r
+
+
+## ---- CH01_LV07 (TASK L7)
+func _route_l7a(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	var X1: float = float(level.data.x1)
+	for gx in [2600.0, 3800.0]:
+		if do_deed:
+			r.append(_hop_to("to the bell at %d" % int(gx), gx + 200.0, 40.0))
+		else:
+			r.append(_hop_to("up to the bell at %d" % int(gx), gx - 400.0, 40.0))
+			r.append(_skip_glyph(gx))
+	if do_deed:
+		r.append(_hop_to("on to the third bell", J - 600.0, 40.0))
+	else:
+		r.append(_hop_to("up to the third bell", J - 1200.0, 40.0))
+		r.append(_skip_glyph(J - 800.0))
+	_j1_steps(r, which, J)
+	r.append(_hop_to("the Murklings, to the dry gap", X1 - 120.0, 90.0, 1000.0))
+	r.append(_hop_to("to the gap's edge", X1 - 80.0, 30.0))
+	r.append(_roots_step(X1))
+	r.append(_hop_to("the garden wind, to the gate", X1 + 3800.0, 90.0))
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
+	return r
+
+
+func _route_l7b(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	var X1: float = float(level.data.x1)
+	r.append(_hop_to("to the trunks", 3450.0, 40.0))
+	r.append({"name": "note 1 (second one along the way)", "run": 1.0, "done": func(h): return h.global_position.x > 4160.0, "timeout": 8.0})
+	r.append({"name": "back to note 2", "run": -1.0, "done": func(h): return h.global_position.x < 3690.0, "timeout": 8.0})
+	r.append({"name": "on to note 3", "run": 1.0, "done": func(h): return h.global_position.x > 4620.0, "timeout": 12.0})
+	_j1_steps(r, which, J)
+	r.append(_hop_to("the memory guardians, to the dry gap", X1 - 120.0, 90.0, 1000.0))
+	r.append(_hop_to("to the gap's edge", X1 - 80.0, 30.0))
+	r.append(_roots_step(X1))
+	r.append(_hop_to("far side to the gate", X1 + 3800.0, 90.0))
 	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
 	return r
 
@@ -763,6 +904,7 @@ func _phys() -> void:
 		(s.act as Callable).call(hero, ctl, step_t)
 	if s.has("hold_if"):
 		ctl.holding = bool((s.hold_if as Callable).call(hero))
+
 	if (s.done as Callable).call(hero):
 		step += 1
 		step_t = 0.0
@@ -795,6 +937,17 @@ func _phys() -> void:
 			if n.get_script() != null and n.get("opened") != null and n.get("level") != null and n.opened:
 				opened += 1
 		print("cages opened: %d" % opened)
+		print("LIVES LOST on route %s: %d  (hits/falls by kind: %s)" % [route_name, level.lives_lost, str(level.hits_by)])
+		if max_lives >= 0 and level.lives_lost > max_lives:
+			failures.append("lost %d hearts, more than the allowed %d" % [level.lives_lost, max_lives])
+			print("FAIL ", failures[-1])
+		if fall_test and level.lives_lost < 1:
+			failures.append("the fall into the pit cost no heart")
+			print("FAIL ", failures[-1])
+		for gk in ["glyph_a4", "glyph_b4", "glyph_a5", "glyph_a6", "glyph_b6", "glyph_a7", "glyph_b7"]:
+			if level.has_meta(gk) and not level.get_meta(gk).solved and (do_deed or (gk != "glyph_a4" and gk != "glyph_a7")) and not (gk == "glyph_a5" and route_name in ["main", "upper"]):
+				failures.append("the glyph puzzle %s was not solved" % gk)
+				print("FAIL ", failures[-1])
 		var want_cage := {"upper": 10800.0, "hidden": 10400.0}
 		if level.level_id == "ch01_l1_a" or level.level_id == "ch01_l2_a":
 			want_cage = {"upper": 6100.0, "hidden": 6900.0}
@@ -802,7 +955,7 @@ func _phys() -> void:
 			want_cage = {"upper": 9800.0, "hidden": 9400.0}
 		if level.level_id == "ch01_l3_a":
 			want_cage = {"upper": 5800.0, "hidden": 2700.0}
-		if level.level_id.begins_with("ch01_l4") or level.level_id.begins_with("ch01_l5"):
+		if level.level_id.begins_with("ch01_l4") or level.level_id.begins_with("ch01_l5") or level.level_id.begins_with("ch01_l6") or level.level_id.begins_with("ch01_l7"):
 			var J4: float = float(level.data.j1)
 			want_cage = {"upper": J4 + 760.0, "hidden": J4 + 1600.0}
 		if level.level_id.begins_with("ch01_l3_b"):
@@ -831,12 +984,18 @@ func _phys() -> void:
 		if level.level_id == "ch01_l5_a" and do_deed and not level.deed_flags.has("sapling_grown"):
 			failures.append("the sapling deed was not done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l6_a" and do_deed and not level.deed_flags.has("seed_planted"):
+			failures.append("the seed deed was not done: %s" % str(level.deed_flags))
+			print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l7_a" and do_deed and not level.deed_flags.has("lullaby_notes"):
+			failures.append("the lullaby deed was not done: %s" % str(level.deed_flags))
+			print("FAIL ", failures[-1])
 		if level.level_id == "ch01_l4_a" and not do_deed and level.deed_flags.has("glyph_order"):
 			failures.append("the glyph deed was done though skipped")
 			print("FAIL ", failures[-1])
-		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b") or level.level_id.begins_with("ch01_l3_b") or level.level_id.begins_with("ch01_l4_b") or level.level_id.begins_with("ch01_l5_b")) and OS.get_environment("EXPECT_DEED") != "":
+		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b") or level.level_id.begins_with("ch01_l3_b") or level.level_id.begins_with("ch01_l4_b") or level.level_id.begins_with("ch01_l5_b") or level.level_id.begins_with("ch01_l6_b") or level.level_id.begins_with("ch01_l7_b")) and OS.get_environment("EXPECT_DEED") != "":
 			var want := OS.get_environment("EXPECT_DEED") == "1"
-			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else ("water_diverted" if level.level_id.begins_with("ch01_l3_b") else ("glyph_order" if level.level_id.begins_with("ch01_l4_b") else ("sapling_grown" if level.level_id.begins_with("ch01_l5_b") else "root_bridge")))
+			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else ("water_diverted" if level.level_id.begins_with("ch01_l3_b") else ("glyph_order" if level.level_id.begins_with("ch01_l4_b") else ("sapling_grown" if level.level_id.begins_with("ch01_l5_b") else ("seed_planted" if level.level_id.begins_with("ch01_l6_b") else ("lullaby_notes" if level.level_id.begins_with("ch01_l7_b") else "root_bridge")))))
 			var has_bridge := bool(level.data.get("deeds", {}).get(dkey, true))
 			print("deed %s: expected %s, the level shows the bridge: %s" % [dkey, str(want), str(has_bridge)])
 			if want != has_bridge:
@@ -854,6 +1013,9 @@ func _phys() -> void:
 var _dbg_done := false
 var route_name := "main"
 var do_deed := true
+var fall_test := false               ## --fall-test: stands on the first root / leaf until it gives way: the thorn bed must cost a heart and the ramp lead out
+var naive_roots := false             ## --naive-roots: hops the moving roots / leaves without timing (falls onto the thorn bed: the damage is measured)
+var max_lives := -1                  ## --max-lives=N: the route may lose at most N hearts (TASK_25)
 var takeoff_log := []
 var _dbg2 := false
 var prev_hero := Vector2.ZERO

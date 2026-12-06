@@ -55,6 +55,22 @@ func _ready() -> void:
 	e.state.hearts = 0
 	e.state.coins = 10
 	ok(e.can_enter("ch01_l2_a"), "with no heart, 10 coins still open a level (never a story wall behind real money)")
+	# TASK_25: a hit by an enemy / obstacle takes a heart (not in pair 1), is no death, and 0 hearts is reported
+	OS.unset_environment("FREE_MODE")
+	e.state.hearts = 3
+	e.state.coins = 40
+	var d0: int = e.deaths()
+	var left: int = e.on_hit("ch01_l3_a")
+	ok(left == 2 and e.hearts() == 2, "a hit in level 3 takes exactly one heart (%d left)" % left)
+	ok(e.deaths() == d0, "a hit is not a death (the continue counter is untouched)")
+	e.on_hit("ch01_l1_a")
+	e.on_hit("ch01_l1_b")
+	ok(e.hearts() == 2, "a hit in level 1 (old or new part) takes no heart")
+	ok(e.on_hit("ch01_l4_b") == 1 and e.on_hit("ch01_l4_b") == 0 and e.hearts() == 0, "hits count down to 0 hearts and report 0")
+	ok(e.on_hit("ch01_l5_a") == 0 and e.hearts() == 0, "hearts never go below 0")
+	ok(e.hits() >= 5, "the hit counter counts the play's hurts (%d)" % e.hits())
+	e.state.hearts = 0
+	ok(e.can_enter("ch01_l2_a"), "with 0 hearts after hits the level can still be re-entered with coins (never a wall behind real money)")
 	# FREE_MODE for the robots
 	OS.set_environment("FREE_MODE", "1")
 	e.state.hearts = 0

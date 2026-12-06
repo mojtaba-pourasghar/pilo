@@ -75,6 +75,7 @@ def make_b(deed: bool):
     P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -170})      # the petal wind of the crown
     for x in (X1 + 1500, X1 + 2100):
         P({"type": "crumble", "x": x, "y": 760, "w": 180})                                  # optional leaves for dew above the way
+    P({"type": "pit_hurt", "x0": X1, "x1": X1 + 400, "y": 1230})                      # the pit floor under the roots / leaves: thorn roots (a heart)
     P({"type": "mud", "x0": J + 1250, "x1": J + 1650, "y": 1040, "kind": "mud"})
     P({"type": "drip_hazard", "x": J + 1900, "y": 1040, "period": 2.4})
     d = {

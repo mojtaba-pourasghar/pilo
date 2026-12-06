@@ -80,7 +80,7 @@ func _dust() -> void:
 	if hero != null:
 		aim = (hero.global_position + Vector2(0, -70) - from).normalized()
 	for a in [-0.38, 0.0, 0.38]:
-		spawn_shot("pollen_fly", "pollen_hit", from, aim.rotated(a) * 300.0, 0.0, 0.26, 420.0)
+		spawn_shot("pollen_fly", "pollen_hit", from, aim.rotated(a) * 300.0, 0.0, 0.26, 420.0, false)
 
 
 func _animate(_delta: float) -> void:

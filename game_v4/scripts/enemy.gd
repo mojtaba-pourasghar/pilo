@@ -4,8 +4,9 @@ extends CharacterBody2D
 ## tools/build_rig_enemies.py) and runs the same cycle:
 ##     idle / patrol  ->  TELEGRAPH (>= 0.4 s, a clear visual warning)  ->  ATTACK  ->  RECOVER  ->  patrol ...
 ## and ends in RELEASED: the light arrow (or a jump on its head) FREES the creature (purple smoke fades, a small happy
-## creature hops away). Nothing is killed and nothing bleeds (ages 8-15). The enemy's projectiles and touch only push the
-## hero back; level 1 has no lives at all (CLAUDE.md rule 6), so there is no damage to count anywhere here.
+## creature hops away). Nothing is killed and nothing bleeds (ages 8-15). TASK_25: an attack or a projectile that reaches the hero shoves
+## him back AND takes one heart (Level.hurt: 1.5 s blinking safety, a small "ouch"); level 1 (both parts) has no lives, so nothing is taken
+## there; the stump guard (never hostile) and the moth's pollen only shove. The creature's own "life" is its freedom, never its death.
 ## Subclasses (enemies/*.gd) fill in: _think (the behaviour), _animate (the puppet), and the numbers below.
 
 signal state_changed(new_state: String)
@@ -231,8 +232,12 @@ func _stompable() -> bool:
 	return true
 
 
-func push_hero(dir_x: float, power: float) -> void:
+func push_hero(dir_x: float, power: float, harm := true) -> void:
 	if hero == null:
+		return
+	# TASK_25: an attack takes one heart (Level.hurt: knock-back + 1.5 s blink; level 1 and the 1.5 s of safety take none), no blood
+	if harm and level != null and level.has_method("hurt") and level.hurt(global_position.x, id):
+		pushed_hero.emit(power)
 		return
 	hero.velocity = Vector2(dir_x * power, -420.0)
 	pushed_hero.emit(power)
@@ -369,6 +374,8 @@ class Shot extends Node2D:
 	var _s: Sprite2D
 	var _f := 0.0
 	var hit_hero := false
+	var harm := true            ## TASK_25: takes a heart (the moth's pollen only shoves)
+	var kind := ""
 
 	func _ready() -> void:
 		_s = Sprite2D.new()
@@ -390,7 +397,9 @@ class Shot extends Node2D:
 		global_position += velocity * delta
 		_s.rotation = velocity.angle() if tex_fly.get_width() > tex_fly.get_height() * 1.3 else life * 4.0
 		if hero != null and global_position.distance_to(hero.global_position + Vector2(0, -75)) < 50.0:
-			hero.velocity = Vector2(signf(velocity.x) * push, -380.0)
+			var lv: Node = hero.get_parent()
+			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind)):
+				hero.velocity = Vector2(signf(velocity.x) * push, -380.0)
 			hit_hero = true
 			_end()
 		elif life > 3.0 or _on_ground():
@@ -414,8 +423,10 @@ class Shot extends Node2D:
 		_s.rotation = 0.0
 
 
-func spawn_shot(tex: String, hit_tex: String, from: Vector2, vel: Vector2, grav: float, sz: float, push_power := 460.0) -> Shot:
+func spawn_shot(tex: String, hit_tex: String, from: Vector2, vel: Vector2, grav: float, sz: float, push_power := 460.0, harm := true) -> Shot:
 	var s := Shot.new()
+	s.harm = harm
+	s.kind = id
 	s.tex_fly = _fx_tex[tex]
 	s.tex_hit = _fx_tex[hit_tex]
 	s.hero = hero

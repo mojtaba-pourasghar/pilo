@@ -24,6 +24,7 @@ extends RefCounted
 ##   glyph       {x, y, group, order, total, deed, show_order}  a glowing mark/light point (TASK_22): touched in the ORDER 1..total it lights; a wrong one dims the whole group (no heart lost); all lit = solved (deed, secret_door opens)
 ##   secret_door {x, y, h, group}                            a root-and-stone door across the way that opens when the glyph group is solved
 ##   mud         {x0, x1, y, kind (mud|pollen)}             OB14 soft mud / a pollen cloud: the hero runs at 0.65 speed inside (a jump clears the cloud)
+##   pit_hurt    {x0, x1, y}                                a thorn-root bed on a pit floor under moving roots/leaves: landing takes a heart (TASK_25)
 ##   pulse_root  {x, y, w, period}                          a moving root (OB17): solid, then 0.6 s tremble, then pulled in 1.0 s (the fall lands on a ramp: no harm)
 ##   sapling     {x, y, deed, parts}                        the thirsty sapling: dry stump -> grows as the sluices (deed parts) are done
 ##   key         -                                          the time key, put by the level at one of its key spots
@@ -104,6 +105,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = PulseRoot.new()
 		"sapling":
 			n = Sapling.new()
+		"pit_hurt":
+			n = PitHurt.new()
 		"pickup":
 			n = Pickup.new()
 		"life":
@@ -364,6 +367,10 @@ class Crumble extends Node2D:
 	func _ready() -> void:
 		var w := float(d.get("w", 240.0))
 		_body = Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
+
+	## seconds it still carries a hero (tests): 9.9 while untouched, the tremble's rest, 0 while it is down
+	func solid_left() -> float:
+		return 9.9 if _state == 0 else (_t if _state == 1 else 0.0)
 
 	func _physics_process(delta: float) -> void:
 		var hero: HeroBody = level.hero
@@ -729,6 +736,17 @@ class WorkSpot extends Area2D:
 			Props.draw_at(self, open, Vector2(0, 2), 250.0, false, Color(1, 1, 1, k2))
 			if done:
 				draw_circle(Vector2(0, -120), 12.0, Color(0.6, 0.9, 1.0, 0.8))
+		elif kind == "plant":
+			# soft soil: the seed is pressed in, a sprout rises as the work fills
+			var gr := 1.0 if done else progress / hold_time()
+			draw_circle(Vector2(0, -10), 70.0, Color(0.34, 0.24, 0.16))
+			draw_circle(Vector2(0, -16), 46.0, Color(0.44, 0.32, 0.2))
+			if gr > 0.0:
+				draw_line(Vector2(0, -20), Vector2(0, -20.0 - 90.0 * gr), Color(0.4, 0.75, 0.38), 8.0)
+				draw_circle(Vector2(-18, -50.0 - 70.0 * gr), 16.0 * gr, Color(0.45, 0.8, 0.4))
+				draw_circle(Vector2(18, -60.0 - 70.0 * gr), 16.0 * gr, Color(0.45, 0.8, 0.4))
+			if done:
+				draw_circle(Vector2(0, -150), 12.0, Color(1.0, 0.9, 0.5, 0.8))
 		elif kind == "roots":
 			# two roots reaching toward each other across the gap; when the deed is done they are knotted into a bridge
 			var tie := 1.0 if done else progress / hold_time()
@@ -917,7 +935,8 @@ class DripHazard extends Node2D:
 			_hit = true
 			var hero: HeroBody = level.get("hero")
 			if hero != null and absf(hero.global_position.x - float(d.x)) < 46.0 and absf(hero.global_position.y - gy) < 170.0:
-				hero.velocity = Vector2(signf(hero.global_position.x - float(d.x) + 0.1) * 460.0, -430.0)
+				if not level.call("hurt", float(d.x), "drip"):
+					hero.velocity = Vector2(signf(hero.global_position.x - float(d.x) + 0.1) * 460.0, -430.0)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1141,8 +1160,28 @@ class Glyph extends Area2D:
 		draw_circle(c, 62.0 + 26.0 * flash, Color(col.r, col.g, col.b, (0.35 if lit else 0.08) + 0.3 * flash + (0.35 * pulse if _hint > 0.0 else 0.0)))
 		draw_circle(c, 44.0, Color(0.12, 0.16, 0.18, 0.92))
 		draw_arc(c, 44.0, 0.0, TAU, 40, Color(col.r, col.g, col.b, 0.55 + 0.4 * (1.0 if lit else pulse * 0.3)), 6.0)
-		# the rune: 1 = triangle, 2 = diamond, 3 = hexagon
 		var o := int(d.order)
+		var gk := String(d.get("kind", "rune"))
+		if gk == "bell":
+			# a hanging wooden bell (level 7): it swings when touched, rings of light spread
+			var sw := sin(_t * 2.0 + float(o)) * 0.05 + (sin(_t * 30.0) * 0.18 * flash)
+			draw_set_transform(c + Vector2(0, -40), sw, Vector2.ONE)
+			draw_line(Vector2(0, -34), Vector2(0, -10), Color(0.4, 0.3, 0.2), 4.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(-26, 30), Vector2(-18, -4), Vector2(0, -14), Vector2(18, -4), Vector2(26, 30)]), Color(col.r, col.g, col.b, 0.95) * Color(0.8, 0.7, 0.55, 1.0))
+			draw_circle(Vector2(0, 34), 6.0, Color(0.9, 0.8, 0.5))
+			draw_set_transform(Vector2.ZERO)
+			if bool(d.get("show_order", false)):
+				for i in o:
+					draw_circle(c + Vector2((i - (o - 1) * 0.5) * 18.0, -110), 6.0, Color(1.0, 0.9, 0.55, 0.9))
+			return
+		if gk == "spore":
+			# a glowing spore mushroom (level 6)
+			draw_rect(Rect2(c.x - 8, c.y - 6, 16, 40), Color(0.85, 0.8, 0.7))
+			draw_circle(c + Vector2(0, -10), 30.0, Color(col.r, col.g, col.b, 0.9) * Color(0.8, 0.6, 0.8, 1.0))
+			for i in o:
+				draw_circle(c + Vector2((i - (o - 1) * 0.5) * 16.0, -10), 5.0, Color(1, 1, 1, 0.8))
+			return
+		# the rune: 1 = triangle, 2 = diamond, 3 = hexagon
 		var n := 3 if o == 1 else (4 if o == 2 else 6)
 		var pts := PackedVector2Array()
 		for i in n:
@@ -1332,4 +1371,42 @@ class Sapling extends Node2D:
 			draw_line(Vector2(0, -h * 0.6), Vector2(-24, -h * 0.6 + 26), col, 5.0)
 		else:
 			draw_circle(Vector2(sway, -h - 6.0), 12.0 + 3.0 * n, Color(0.55, 0.92, 0.45, 0.9))
+
+
+## TASK_25: the floor of a pit under moving roots / a cliff gap is a bed of thorn roots: landing on it takes a heart (Level.hurt), then the
+## ramp leads out (no respawn). `{x0, x1, y}`: the strip along the pit's floor. Every such pit is crossed on moving roots / leaves / a branch.
+class PitHurt extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		var w := float(d.x1) - float(d.x0)
+		r.size = Vector2(w, 90)
+		sh.shape = r
+		sh.position = Vector2(w * 0.5, -20)
+		add_child(sh)
+		z_index = 3
+		position = Vector2(float(d.x0), float(d.y))
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		for b in get_overlapping_bodies():
+			if b is HeroBody:
+				level.call("hurt", float(d.x0) + (float(d.x1) - float(d.x0)) * 0.5, "pit")
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var x := 10.0
+		while x < w:
+			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y)) - float(d.y)
+			var sw := 4.0 * sin(_t * 2.0 + x)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 14, y + 4), Vector2(x + sw, y - 46), Vector2(x + 14, y + 4)]), Color(0.32, 0.2, 0.28))
+			draw_line(Vector2(x, y), Vector2(x + sw, y - 44), Color(0.75, 0.3, 0.5, 0.7), 2.0)
+			x += 38.0
 
