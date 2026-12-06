@@ -1,0 +1,299 @@
+{
+  "note": "clips made with the TTS service — temporary until a voice actor records them",
+  "files": {
+    "ch01_birth_1": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:30.977Z"
+    },
+    "ch01_birth_2": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:30.445Z"
+    },
+    "ch01_end_1": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:49.765Z"
+    },
+    "ch01_end_2": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:55.959Z"
+    },
+    "ch01_end_3": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:49.596Z"
+    },
+    "ch01_hub_1": {
+      "who": "grandpa",
+      "speaker": "parviz",
+      "speed": 0.9,
+      "at": "2026-12-06T15:38:50.817Z"
+    },
+    "ch01_hub_2": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:55.732Z"
+    },
+    "ch01_hub_3": {
+      "who": "grandpa",
+      "speaker": "parviz",
+      "speed": 0.9,
+      "at": "2026-12-06T15:39:00.542Z"
+    },
+    "ch01_intro_1": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:29.813Z"
+    },
+    "ch01_intro_2": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:31.457Z"
+    },
+    "ch01_intro_3": {
+      "who": "narrator",
+      "speaker": "shahrzad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:29.916Z"
+    },
+    "ch01_lv01_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:31.093Z"
+    },
+    "ch01_lv01_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:29.773Z"
+    },
+    "ch01_lv01_b_1": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:28.435Z"
+    },
+    "ch01_lv01_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:29.360Z"
+    },
+    "ch01_lv01_b_3": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:30.774Z"
+    },
+    "ch01_lv02_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:32.250Z"
+    },
+    "ch01_lv02_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:36.163Z"
+    },
+    "ch01_lv02_b_1": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:34.214Z"
+    },
+    "ch01_lv02_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:35.640Z"
+    },
+    "ch01_lv03_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:33.766Z"
+    },
+    "ch01_lv03_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:35.975Z"
+    },
+    "ch01_lv03_b_1": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:35.686Z"
+    },
+    "ch01_lv03_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:36.282Z"
+    },
+    "ch01_lv04_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:36.058Z"
+    },
+    "ch01_lv04_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:34.480Z"
+    },
+    "ch01_lv04_b_1": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:39.648Z"
+    },
+    "ch01_lv04_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:39.741Z"
+    },
+    "ch01_lv05_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:37.072Z"
+    },
+    "ch01_lv05_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:38.683Z"
+    },
+    "ch01_lv05_b_1": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:40.970Z"
+    },
+    "ch01_lv05_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:41.011Z"
+    },
+    "ch01_lv06_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:41.717Z"
+    },
+    "ch01_lv06_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:42.018Z"
+    },
+    "ch01_lv06_b_1": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:42.030Z"
+    },
+    "ch01_lv06_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:42.312Z"
+    },
+    "ch01_lv07_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:42.920Z"
+    },
+    "ch01_lv07_a_2": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:42.059Z"
+    },
+    "ch01_lv07_b_1": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:42.820Z"
+    },
+    "ch01_lv07_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:43.932Z"
+    },
+    "ch01_lv08_a_1": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:44.979Z"
+    },
+    "ch01_lv08_a_2": {
+      "who": "verdlin",
+      "speaker": "sara",
+      "speed": 0.9,
+      "at": "2026-12-06T15:38:47.888Z"
+    },
+    "ch01_lv08_a_3": {
+      "who": "grandfather",
+      "speaker": "farhad",
+      "speed": 1,
+      "at": "2026-12-06T15:38:53.260Z"
+    },
+    "ch01_lv08_b_1": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:46.128Z"
+    },
+    "ch01_lv08_b_2": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:46.672Z"
+    },
+    "ch01_lv08_b_3": {
+      "who": "verdlin",
+      "speaker": "sara",
+      "speed": 0.9,
+      "at": "2026-12-06T15:38:49.386Z"
+    },
+    "ch01_lv08_b_4": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:53.208Z"
+    },
+    "ch01_lv08_b_5": {
+      "who": "pilo",
+      "speaker": "ariya",
+      "speed": 1.1,
+      "at": "2026-12-06T15:38:55.512Z"
+    },
+    "ch01_lv08_b_6": {
+      "who": "hero",
+      "speaker": "bahar",
+      "speed": 1,
+      "at": "2026-12-06T15:38:49.870Z"
+    }
+  }
+}
