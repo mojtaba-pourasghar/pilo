@@ -6,7 +6,9 @@ const SIZE := Vector2(1680, 944)
 const PAIRS := [
 	[Vector2(398, 668), Vector2(512, 668)], [Vector2(441, 336), Vector2(553, 336)], [Vector2(816, 240), Vector2(929, 240)],
 	[Vector2(918, 486), Vector2(1031, 486)], [Vector2(1317, 600), Vector2(1429, 600)], [Vector2(1222, 376), Vector2(1335, 376)],
+	[Vector2(566, 806), Vector2(679, 806)], [Vector2(1096, 808), Vector2(1209, 808)],      # levels 7 and 8: PROVISIONAL places (the map design has only six pairs; the plate is a crop of a painted one)
 ]
+const DESIGNED := 6
 
 
 func _ready() -> void:
@@ -19,10 +21,44 @@ func _ready() -> void:
 		var p := PauseMenu.new()
 		p.settings_only = true
 		add_child(p))
-	UI.hot(s, Rect2(1330, 110, 240, 230), func(): UI.toast(s, Strings.t("ui_soon")))
+	_chapter2(s)
 	for i in PAIRS.size():
+		if i >= DESIGNED:
+			var plate := UI.picture(s, load("res://art/ui/map_pair_extra.png"), Rect2((PAIRS[i][0] + PAIRS[i][1]) * 0.5 - Vector2(126, 75), Vector2(252, 150)))
+			plate.modulate = Color(1, 1, 1, 0.96)
 		for part in 2:
 			_node(s, i, part)
+
+
+## The cave at the top right is the door to chapter 2: a padlock until chapter 1 is finished, then a pulsing glow (the chapter itself is not built yet: "soon").
+func _chapter2(s: Control) -> void:
+	var open := Flow.stars("ch01_l8_b") > 0
+	var door := Rect2(1330, 110, 240, 230)
+	var mark := Chapter2Mark.new()
+	mark.open = open
+	mark.position = door.position + door.size * 0.5
+	s.add_child(mark)
+	UI.hot(s, door, func(): UI.toast(s, Strings.t("ce_ch2_soon" if open else "ce_ch2_locked")))
+
+
+class Chapter2Mark extends Node2D:
+	var open := false
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if open:
+			var a := 0.45 + 0.25 * sin(_t * 3.0)
+			draw_arc(Vector2(0, 20), 96.0 + sin(_t * 3.0) * 5.0, 0, TAU, 48, Color(0.5, 1.0, 0.4, a), 8.0)
+			draw_arc(Vector2(0, 20), 80.0, 0, TAU, 48, Color(1, 0.95, 0.6, a * 0.7), 4.0)
+			return
+		draw_circle(Vector2(0, 40), 40.0, Color("2a1f3d"))                # a gold padlock
+		draw_circle(Vector2(0, 40), 36.0, Color("f2b632"))
+		draw_arc(Vector2(0, 14), 22.0, PI, TAU, 20, Color("7a5a10"), 9.0)
+		draw_rect(Rect2(-8, 34, 16, 20), Color("7a3d00"))
 
 
 func _node(s: Control, i: int, part: int) -> void:

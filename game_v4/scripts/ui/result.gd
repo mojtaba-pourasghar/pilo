@@ -16,6 +16,7 @@ var coins := 0
 var diamonds := 0
 var repeat := false
 var new_stars := false
+var chapter_end := false           ## the last level of chapter 1: the title says the chapter is finished
 
 
 func _ready() -> void:
@@ -44,11 +45,14 @@ func _ready() -> void:
 			tw.tween_property(star, "scale", Vector2(1.25, 1.25), 0.15)
 			tw.tween_property(star, "scale", Vector2.ONE, 0.2)
 	var gold := Color("fff3d0")
-	UI.text(s, Strings.t("ui_well_done"), Rect2(660, 222, 350, 82), 52, Color("5a3000"), 0)
+	if chapter_end:
+		UI.text(s, Strings.t("ce_chapter_done"), Rect2(640, 226, 390, 76), 44, Color("5a3000"), 0)
+	else:
+		UI.text(s, Strings.t("ui_well_done"), Rect2(660, 222, 350, 82), 52, Color("5a3000"), 0)
 	UI.text(s, UI.fa(dew) + " " + Strings.t("v4_dew"), Rect2(695, 332, 402, 68), 40, gold, 8)
 	UI.text(s, UI.fa(coins) + " " + Strings.t("ui_coins"), Rect2(695, 437, 402, 68), 40, gold, 8)
 	UI.text(s, UI.fa(diamonds) + " " + Strings.t("ui_diamonds"), Rect2(695, 543, 402, 68), 40, gold, 8)
-	var line := Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
+	var line := Strings.t("ce_chapter_line") if chapter_end and not repeat else Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
 	UI.text(s, line, Rect2(545, 650, 585, 66), 36, gold, 8)
 	var again := Rect2(548, 785, 278, 118)
 	var next := Rect2(860, 785, 282, 118)

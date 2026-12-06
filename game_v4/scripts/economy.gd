@@ -11,6 +11,10 @@ static var on_heart_lost: Array = []
 static var on_result: Array = []
 
 
+const CHAPTER_BONUS_COINS := 100
+const CHAPTER_BONUS_DIAMONDS := 2
+
+
 static func _emit(list: Array, arg = null) -> void:
 	for c in list.duplicate():
 		if not (c as Callable).is_valid():
@@ -267,6 +271,9 @@ static func on_finish(stats: Dictionary) -> Dictionary:
 			dia = int(cfg.star3_diamonds)
 			if not is_free(lid):
 				state.hearts = mini(int(cfg.hearts_max) * 2, int(state.hearts) + int(cfg.star3_refund_hearts))
+	if lid == "ch01_l8_b" and not repeat:            # the chapter-1 bonus (first time only); the numbers are provisional
+		coins_got += CHAPTER_BONUS_COINS
+		dia += CHAPTER_BONUS_DIAMONDS
 	state.stars[lid] = maxi(best, st)
 	state.finished[lid] = int(state.finished.get(lid, 0)) + 1
 	state.coins = int(state.coins) + coins_got

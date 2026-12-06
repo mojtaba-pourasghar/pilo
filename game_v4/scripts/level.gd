@@ -636,7 +636,13 @@ func finish() -> void:
 		var shown := int(res.stars)            # the stars of the economy rules (they also decide the rewards)
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
+		var chapter_end: bool = level_id == "ch01_l8_b"
+		if chapter_end and OS.get_environment("NO_CHAPTER_END") == "":
+			var ce := ChapterEnd.new()
+			add_child(ce)
+			await ce.done
 		var screen := ResultScreen.new()
+		screen.chapter_end = chapter_end
 		screen.level_id = level_id
 		screen.stars = shown
 		screen.dew = dew
