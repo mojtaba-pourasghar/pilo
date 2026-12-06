@@ -41,7 +41,7 @@ var released := false
 var _rel_t := 0.0
 var interim: InterimSprite          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
 var _interim_wrap: Node2D
-const INTERIM_IDS := {"murkling": "en01_murkling", "barkshield": "en02_barkshield", "spinroot": "en06_spinroot", "stiltmurk": "en04_stiltmurk", "stumpguard": "en07_stumpguard"}
+const INTERIM_IDS := {"murkling": "en01_murkling", "barkshield": "en02_barkshield", "spinroot": "en06_spinroot", "stiltmurk": "en04_stiltmurk", "stumpguard": "en07_stumpguard", "murkangler": "en03_murkangler"}
 var rigless := false                ## TASK_20: no part rig at all (new art not rigged yet): only the interim whole picture shows (Stiltmurk, Stumpguard)
 var _freed_sp: Sprite2D             ## rigless: the freed creature's picture, hopping away after release
 
@@ -441,6 +441,8 @@ static func make(kind: String, at: Vector2, lvl: Node, rng := 220.0) -> Enemy:
 			e = Stiltmurk.new()
 		"stumpguard":
 			e = Stumpguard.new()
+		"murkangler":
+			e = Murkangler.new()
 		_:
 			e = Spinroot.new()
 	e.position = at

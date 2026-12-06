@@ -6,7 +6,7 @@ const MENU := "res://scenes/menu.tscn"
 const MAP := "res://scenes/map.tscn"
 const GAME := "res://scenes/main.tscn"
 ## The levels that exist, per chapter-map node: [old part (A), new part (B)].
-const LEVELS := [["ch01_l1_a", "ch01_l1_b"], ["ch01_l2_a", "ch01_l2_b"]]
+const LEVELS := [["ch01_l1_a", "ch01_l1_b"], ["ch01_l2_a", "ch01_l2_b"], ["ch01_l3_a", "ch01_l3_b"]]
 
 static var level := ""          ## "" = the level was started directly (tests, LEVEL env)
 

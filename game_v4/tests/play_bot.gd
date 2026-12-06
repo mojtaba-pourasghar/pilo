@@ -69,6 +69,11 @@ func _init() -> void:
 		route = _route_l2a(which)
 	elif level.level_id.begins_with("ch01_l2_b"):
 		route = _route_l2b(which)
+	elif level.level_id == "ch01_l3_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l3a(which)
+	elif level.level_id.begins_with("ch01_l3_b"):
+		route = _route_l3b(which)
 	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":
@@ -473,6 +478,134 @@ func _l2b_finish(r: Array, _from_x: float) -> Array:
 	return r
 
 
+## ---- CH01_LV03 (TASK L3): a generic "run, hop every gap/wall, fight what is close" driver and the route builders.
+func _hop(h: HeroBody, c: TouchControl, look := 80.0) -> void:
+	c.run = 1.0
+	if not h.is_on_floor():
+		return
+	var sp := h.get_world_2d().direct_space_state
+	var q := PhysicsRayQueryParameters2D.create(h.global_position + Vector2(look, -20), h.global_position + Vector2(look, 140))
+	q.collision_mask = 3
+	q.exclude = [h.get_rid()]
+	var jump := sp.intersect_ray(q).is_empty()
+	if not jump:
+		var q2 := PhysicsRayQueryParameters2D.create(h.global_position + Vector2(0, -50), h.global_position + Vector2(look + 40.0, -50))
+		q2.collision_mask = 1
+		q2.exclude = [h.get_rid()]
+		jump = not sp.intersect_ray(q2).is_empty()
+	if jump:
+		c.jump_power = 1.0
+		c.jump_dir = 1.0
+	# the hammer hero (no bow) strikes a creature that is close ahead
+	if not h.ranged and shoot_cd <= 0.0:
+		for n in root.get_tree().get_nodes_in_group("strikeable"):
+			if n is Enemy and not n.released and n.state != "patrol" or (n is Enemy and not n.released and n.id != "murkangler"):
+				var d: Vector2 = n.global_position - h.global_position
+				if n is Enemy and n.id != "murkangler" and d.x > 0.0 and d.x < 150.0 and absf(d.y) < 200.0:
+					c.fire = true
+					shoot_cd = 0.5
+					shots_fired += 1
+					break
+
+
+func _free_cage_step(x: float, tmo := 6.0) -> Dictionary:
+	return {"name": "free the cage at %d (strike)" % int(x), "run": 0.0, "act": func(h, c, st):
+		var cage = _cage_near(x)
+		if cage != null and not cage.opened:
+			var dx: float = cage.global_position.x - h.global_position.x
+			if absf(dx) > 90.0:
+				c.run = clampf(dx / 200.0, -1.0, 1.0) if absf(dx) < 300.0 else signf(dx)
+			elif absf(h.velocity.x) < 120.0 and st > 0.4:
+				c.strike_at = cage.global_position + Vector2(0, -90), "done": func(h):
+		var cg = _cage_near(x)
+		return cg == null or cg.opened, "timeout": tmo}
+
+
+func _hop_to(name: String, x: float, tmo: float, floor_below := INF) -> Dictionary:
+	return {"name": name, "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.global_position.x > x and (floor_below == INF or (h.is_on_floor() and h.global_position.y < floor_below)), "timeout": tmo}
+
+
+func _route_l3a(which: String) -> Array:
+	var r := []
+	r.append(_hop_to("meadow (the Murkling)", 1500.0, 14.0))
+	if which == "lower" or which == "hidden":
+		r.append({"name": "off the shelf into the stream bed", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 1000.0, "timeout": 6.0})
+		if which == "hidden":
+			r.append(_hop_to("along the bed to the moss", 2640.0, 12.0))
+			r.append(_free_cage_step(2700.0))
+		r.append(_hop_to("along the bed and up the ramp", 3640.0, 16.0, 960.0))
+	else:
+		r.append(_hop_to("the wet stepping stones", 3620.0, 20.0))
+	r.append(_hop_to("to sluice 1", 3990.0, 8.0))
+	if do_deed:
+		r.append({"name": "work: open sluice 1 (hold 1.5 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(1), "timeout": 5.0})
+	if which == "upper":
+		r.append(_hop_to("to the step below the mushroom", 4905.0, 12.0))
+		r.append({"name": "jump onto the step, land on the mushroom: up onto the branch walk", "run": 0.35, "act": func(h, c, st):
+			c.run = 0.35
+			if not h.is_on_floor() and h.velocity.y < -600.0 and h.global_position.x > 5100.0:
+				c.run = 1.0
+			if h.is_on_floor() and h.global_position.y > 800.0 and h.global_position.x > 4930.0 and h.global_position.x < 4970.0:
+				c.jump_power = 1.0
+				c.jump_dir = 0.35, "done": func(h): return h.is_on_floor() and h.global_position.y < 520.0 and h.global_position.x > 5330.0, "timeout": 8.0})
+		r.append(_free_cage_step(5800.0, 8.0))
+		r.append({"name": "off the walk's end", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 800.0 and h.global_position.x > 6100.0, "timeout": 8.0})
+	r.append(_hop_to("through the curtain and its current", 6720.0, 22.0))
+	r.append(_hop_to("across the pond on the leaves (the fish)", 7950.0, 20.0, 940.0))
+	r.append(_hop_to("to sluice 2", 8230.0, 8.0))
+	if do_deed:
+		r.append({"name": "work: open sluice 2 (hold 1.5 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(2), "timeout": 5.0})
+	r.append(_hop_to("down into the cave and out", 10350.0, 24.0))
+	r.append({"name": "run to the gate (Spinroot)", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
+	return r
+
+
+func _route_l3b(which: String) -> Array:
+	var r := []
+	var bank: float = float(level.data.ponds[0][0]) + float(level.data.ponds[0][2]) + 80.0
+	r.append(_hop_to("the dry bed: slide, wet rocks, drips", 3000.0 if which in ["lower", "hidden"] else 3300.0, 30.0))
+	if which == "upper":
+		r.append(_hop_to("to the step", 3330.0, 6.0))
+		r.append({"name": "jump onto the step, land on the mushroom: up onto the walk", "run": 0.35, "act": func(h, c, st):
+			c.run = 0.35
+			if not h.is_on_floor() and h.velocity.y < -600.0 and h.global_position.x > 3400.0:
+				c.run = 1.0
+			if h.is_on_floor() and h.global_position.y > 940.0 and h.global_position.x > 3325.0 and h.global_position.x < 3355.0:
+				c.jump_power = 1.0
+				c.jump_dir = 0.35, "done": func(h): return h.is_on_floor() and h.global_position.y < 620.0 and h.global_position.x > 3690.0, "timeout": 8.0})
+		r.append({"name": "along the walk and off its end", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 900.0 and h.global_position.x > 4640.0, "timeout": 10.0})
+	elif which == "lower" or which == "hidden":
+		r.append({"name": "to the pit edge (no hop)", "run": 1.0, "done": func(h): return h.global_position.x > 3790.0, "timeout": 8.0})
+		r.append({"name": "off the edge into the pit", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 1250.0, "timeout": 6.0})
+		if which == "hidden":
+			r.append(_hop_to("along the pit to the moss", 5250.0, 14.0))
+			r.append(_free_cage_step(5400.0))
+		r.append({"name": "along the pool bed and up the ramp", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.is_on_floor() and h.global_position.x > 7020.0 and h.global_position.y < 1000.0, "timeout": 30.0})
+	else:
+		r.append(_hop_to("over the hole at J1", 4100.0, 10.0, 1000.0))
+		r.append(_hop_to("into the cave (Murkling)", 5350.0, 14.0))
+		r.append(_free_cage_step(5400.0, 8.0))
+		r.append(_hop_to("through the cave", 7000.0, 20.0))
+	r.append(_hop_to("across the pool on the leaves (the fish)", bank + 60.0, 24.0, 1000.0))
+	r.append(_hop_to("up the rise to the ledge", bank + 1700.0, 18.0))
+	if which == "main":
+		r.append({"name": "call the fox: it lights the dark ledge", "run": 0.0, "act": func(h, c, st):
+			if st > 0.3 and level.companion != null:
+				level.companion.command_attack(), "done": func(h):
+			for n in root.get_tree().get_nodes_in_group("fox_light"):
+				return n.lit
+			return false, "timeout": 4.0})
+		r.append({"name": "jump up onto the lit ledge", "run": 1.0, "act": func(h, c, st):
+			c.run = 1.0 if h.global_position.x < bank + 1800.0 else 0.4
+			if h.is_on_floor() and h.global_position.x > bank + 1730.0 and h.global_position.y > 700.0:
+				c.jump_power = 1.0
+				c.jump_dir = 0.6, "done": func(h): return h.is_on_floor() and h.global_position.y < 650.0, "timeout": 8.0})
+		r.append(_free_cage_step(bank + 1950.0, 6.0))
+		r.append({"name": "off the ledge", "run": 1.0, "done": func(h): return h.is_on_floor() and h.global_position.y > 780.0 and h.global_position.x > bank + 2200.0, "timeout": 8.0})
+	r.append({"name": "run to the gate (Spinroot)", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 40.0})
+	return r
+
+
 func _cage_near(x: float):
 	for n in level.get_children():
 		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
@@ -556,6 +689,10 @@ func _phys() -> void:
 			want_cage = {"upper": 6100.0, "hidden": 6900.0}
 		if level.level_id.begins_with("ch01_l2_b"):
 			want_cage = {"upper": 9800.0, "hidden": 9400.0}
+		if level.level_id == "ch01_l3_a":
+			want_cage = {"upper": 5800.0, "hidden": 2700.0}
+		if level.level_id.begins_with("ch01_l3_b"):
+			want_cage = {"hidden": 5400.0, "main": float(level.data.ponds[0][0]) + float(level.data.ponds[0][2]) + 80.0 + 1950.0}
 		for k in want_cage:
 			if route_name == k:
 				var cg = _cage_near(float(want_cage[k]))
@@ -571,9 +708,12 @@ func _phys() -> void:
 		if level.level_id == "ch01_l1_a" and do_deed and not (level.deed_flags.has("root_bridge") and level.deed_flags.has("egg_opened")):
 			failures.append("the deeds were not both done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
-		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b")) and OS.get_environment("EXPECT_DEED") != "":
+		if level.level_id == "ch01_l3_a" and do_deed and not level.deed_flags.has("water_diverted"):
+			failures.append("the sluice deed was not done: %s" % str(level.deed_flags))
+			print("FAIL ", failures[-1])
+		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b") or level.level_id.begins_with("ch01_l3_b")) and OS.get_environment("EXPECT_DEED") != "":
 			var want := OS.get_environment("EXPECT_DEED") == "1"
-			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else "root_bridge"
+			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else ("water_diverted" if level.level_id.begins_with("ch01_l3_b") else "root_bridge")
 			var has_bridge := bool(level.data.get("deeds", {}).get(dkey, true))
 			print("deed %s: expected %s, the level shows the bridge: %s" % [dkey, str(want), str(has_bridge)])
 			if want != has_bridge:

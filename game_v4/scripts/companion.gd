@@ -85,6 +85,13 @@ func cheer() -> void:
 func command_attack() -> bool:
 	if cooldown > 0.0 or hero == null or act == "attack":
 		return false
+	# a dark ledge nearby: the fox lights it (the job Tikkit's clock used to do)
+	for n in get_tree().get_nodes_in_group("fox_light"):
+		if not n.lit and absf(n.global_position.x - hero.global_position.x) < 700.0 and absf(n.global_position.y - hero.global_position.y) < 600.0:
+			n.light()
+			cheer()
+			cooldown = float(_cfg.attack_cooldown) * 0.5
+			return true
 	var best: Node2D = null
 	var bd := float(_cfg.attack_range)
 	for n in get_tree().get_nodes_in_group("strikeable"):

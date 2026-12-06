@@ -10,6 +10,7 @@ signal ammo_empty
 signal struck(at: Vector2)
 signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
+var slip := 0.0                   ## > 0 while on a wet rock (a WetRock sets it every physics frame)
 const RUN_MAX := 560.0
 const ACCEL := 3200.0
 const BRAKE := 2800.0
@@ -155,8 +156,11 @@ func _physics_process(delta: float) -> void:
 				rate = ACCEL
 		else:
 			rate = AIR_ACCEL if absf(run) > 0.05 else AIR_ACCEL * 0.25
+		if grounded and slip > 0.0:
+			rate *= 0.3                     # wet rock (OB09): quick to start, slow to stop: he slides on
 		if _wall_lock <= 0.0:
 			velocity.x = move_toward(velocity.x, target, rate * delta)
+	slip = 0.0
 	if absf(velocity.x) > 30.0:
 		facing = signf(velocity.x)
 

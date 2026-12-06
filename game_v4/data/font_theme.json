@@ -1,5 +1,5 @@
 {
- "_note": "The game's ONE font theme (GameFont): change a path here to change the font everywhere. Candidates: res://fonts/candidates/ (docs/screens/fonts/candidates.png). Not chosen yet (owner/manager decides).",
- "title": "res://fonts/Vazirmatn-FD-Black.ttf",
- "body": "res://fonts/Vazirmatn-FD-Bold.ttf"
+ "_note": "The game's ONE font theme (GameFont): change a path here to change the font everywhere. Chosen by the manager (TASK font final): title/buttons/numbers = Lalezar, dialogue/hints = Estedad ExtraBold (both SIL OFL, fonts/candidates/OFL-*.txt). Env FONT_THEME=<json path> overrides (before/after pages).",
+ "title": "res://fonts/candidates/Lalezar-Regular.ttf",
+ "body": "res://fonts/candidates/Estedad-ExtraBold.ttf"
 }

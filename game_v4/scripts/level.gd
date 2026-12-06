@@ -103,6 +103,7 @@ var _bar: Control
 var hud_dist: Label
 var hud: HudV4
 var hint_bar: HintBar
+var _story_done := {}
 var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
 
 
@@ -123,6 +124,9 @@ func _load_level() -> void:
 	# level 2: the memory bridge stands whole only if the old part's wedges are in (deed bridge_wedges)
 	if id == "ch01_l2_b" and not Deeds.has("bridge_wedges"):
 		file = "ch01_l2_b_nodeed"
+	# level 3: the new cave bed is narrower (a smaller pond, fewer wet rocks) only if the old part's sluices were opened (deed water_diverted)
+	if id == "ch01_l3_b" and not Deeds.has("water_diverted"):
+		file = "ch01_l3_b_nodeed"
 	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)
@@ -354,6 +358,14 @@ func _process(_delta: float) -> void:
 				_section = i
 				_banner(Strings.t(String(SECTIONS[i][1])))
 			break
+	# the companion's / grandfather's lines on the way (data "story_events": at x, who, line)
+	for ev in data.get("story_events", []):
+		if hero.global_position.x >= float(ev.at) and not _story_done.has(ev.line):
+			_story_done[ev.line] = true
+			if String(ev.who) in ["fox", "tikkit"] and companion != null and companion.visible:
+				companion.say(Strings.t(String(ev.line)), 4.0)
+			elif String(ev.who) == "grandfather":
+				_banner(Strings.t(String(ev.line)))
 	if hud_dist:
 		hud_dist.text = _fa(maxi(0, int((hero.global_position.x - 120.0) / 100.0)))
 		_bar.set("k", clampf((hero.global_position.x - 120.0) / (EXIT.x - 120.0), 0.0, 1.0))

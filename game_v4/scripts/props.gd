@@ -15,6 +15,12 @@ extends RefCounted
 ##   column      {x, y, y1, w}                              a rock column from the cave roof (y) to the floor (y1)
 ##   life        {kind, x, y, ...}                          living scenery (rule 14): mist, rays, glow_flower, drip, butterflies
 ##   work        {x, y, deed, kind (roots|pod), hold}        a work spot: stand on it and hold a finger (the hammer); sets a deed
+##   wetrock     {x0, x1, y}                                OB09 a wet slippery rock: the hero starts quickly and stops slowly on it (a glossy sheen + wet streaks warn)
+##   current     {x0, x1, y, push}                          OB10 a stream across the way: pushes the hero sideways (push px/s, + = right)
+##   drip_hazard {x, y, period}                             OB11 a drop from the cave roof: a round shadow 0.5 s before it lands; a push, no harm
+##   waterfall   {x, y0, y1, w}                             the falling curtain (placeholder code-drawn water), thins when deed water_diverted is done
+##   fox_ledge   {x, y, w}                                  a ledge only the fox can light: the companion button (or standing near) lights it, then it is solid
+##   rain        {x0, x1, y0, y1}                           rain: falling drops (the owner's weather sheet) over the stretch
 ##   key         -                                          the time key, put by the level at one of its key spots
 ## Art: art/props/<sheet>/pNN.png (tools/cut_props.py), art/kit/<era>_NN.png (tools/build_ground.py).
 
@@ -35,7 +41,7 @@ static func tex(name: String) -> Texture2D:
 
 ## Loads every prop and kit picture up front (the level calls it in _ready, before anything draws).
 static func preload_all() -> void:
-	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "kit"]:
+	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "props/waterfall", "kit"]:
 		var d := DirAccess.open("res://art/" + dir)
 		if d == null:
 			continue
@@ -71,6 +77,18 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Column.new()
 		"work":
 			n = WorkSpot.new()
+		"wetrock":
+			n = WetRock.new()
+		"current":
+			n = Current.new()
+		"drip_hazard":
+			n = DripHazard.new()
+		"waterfall":
+			n = Waterfall.new()
+		"fox_ledge":
+			n = FoxLedge.new()
+		"rain":
+			n = Rain.new()
 		"pickup":
 			n = Pickup.new()
 		"life":
@@ -687,6 +705,15 @@ class WorkSpot extends Area2D:
 				draw_set_transform(Vector2.ZERO)
 			else:
 				draw_circle(Vector2(-10, -90), 12.0, Color(1.0, 0.85, 0.4, 0.8))
+		elif kind == "sluice":
+			# the owner's sluice gate (setpiece_waterfall_side): shut gate -> open gate as the work fills
+			var k2 := 1.0 if done else progress / hold_time()
+			var shut := Props.tex("props/waterfall/sluice_closed")
+			var open := Props.tex("props/waterfall/sluice_open")
+			Props.draw_at(self, shut, Vector2(0, 2), 250.0, false, Color(1, 1, 1, 1.0 - k2))
+			Props.draw_at(self, open, Vector2(0, 2), 250.0, false, Color(1, 1, 1, k2))
+			if done:
+				draw_circle(Vector2(0, -120), 12.0, Color(0.6, 0.9, 1.0, 0.8))
 		elif kind == "roots":
 			# two roots reaching toward each other across the gap; when the deed is done they are knotted into a bridge
 			var tie := 1.0 if done else progress / hold_time()
@@ -773,3 +800,237 @@ class Pickup extends Area2D:
 		draw_set_transform(Vector2.ZERO)
 		var gl := 0.5 + 0.5 * sin(_t * 4.0)
 		draw_circle(Vector2(w * 0.2, -h * 0.25 + bob), 3.0 + 2.0 * gl, Color(1, 1, 0.8, 0.35 + 0.4 * gl))
+
+
+## OB09 a wet rock along the ground: the hero slips (see HeroBody.slip). A glossy sheen + running wet streaks warn.
+class WetRock extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		var w := float(d.x1) - float(d.x0)
+		r.size = Vector2(w, 220)
+		sh.shape = r
+		sh.position = Vector2(w * 0.5, -90)
+		add_child(sh)
+		z_index = 2
+		position = Vector2(float(d.x0), 0)
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		for b in get_overlapping_bodies():
+			if b is HeroBody:
+				b.slip = 1.0
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var x := 0.0
+		var prev := Vector2.INF
+		while x <= w:
+			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y))
+			var p := Vector2(x, y)
+			if prev != Vector2.INF:
+				draw_line(prev + Vector2(0, 4), p + Vector2(0, 4), Color(0.62, 0.86, 0.95, 0.5), 9.0)
+				draw_line(prev + Vector2(0, 1), p + Vector2(0, 1), Color(1, 1, 1, 0.55), 3.0)
+			prev = p
+			x += 40.0
+		# glints sliding along the sheen
+		for i in 4:
+			var gx := fmod(_t * 60.0 + i * w / 4.0, w)
+			var gy: float = level.call("snap_y", float(d.x0) + gx, float(d.y))
+			draw_line(Vector2(gx, gy), Vector2(gx + 26.0, gy), Color(1, 1, 1, 0.8), 3.0)
+
+
+## OB10 a stream across the way: it pushes the hero sideways while he is in it (a wave pattern runs along it).
+class Current extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		var w := float(d.x1) - float(d.x0)
+		r.size = Vector2(w, 260)
+		sh.shape = r
+		sh.position = Vector2(w * 0.5, -120)
+		add_child(sh)
+		z_index = 3
+		position = Vector2(float(d.x0), 0)
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		var push := float(d.get("push", -300.0))
+		for b in get_overlapping_bodies():
+			if b is HeroBody:
+				b.velocity.x += push * delta * (1.0 if b.is_on_floor() else 0.5)
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var dir := signf(float(d.get("push", -300.0)))
+		for i in 6:
+			var gx := fmod(_t * 120.0 * dir + i * w / 6.0 + w * 10.0, w)
+			var gy: float = level.call("snap_y", float(d.x0) + gx, float(d.y)) - 6.0
+			draw_line(Vector2(gx, gy), Vector2(gx + 50.0 * dir, gy - 6.0), Color(0.75, 0.93, 1.0, 0.75), 5.0)
+			draw_line(Vector2(gx + 10.0, gy - 22.0), Vector2(gx + 44.0 * dir, gy - 26.0), Color(0.85, 0.97, 1.0, 0.4), 3.0)
+
+
+## OB11 a drop from the roof: a round shadow on the ground grows for 0.5 s, then the drop lands; standing in it = a push back (no harm).
+class DripHazard extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+	var _hit := false
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var period := float(d.get("period", 2.5))
+		var ph := fmod(_t + float(d.x) * 0.001, period)
+		var gy: float = level.call("snap_y", float(d.x), float(d.y))
+		if ph < 0.5:
+			_hit = false
+		if ph >= 0.5 and not _hit and ph < 0.62:
+			_hit = true
+			var hero: HeroBody = level.get("hero")
+			if hero != null and absf(hero.global_position.x - float(d.x)) < 46.0 and absf(hero.global_position.y - gy) < 170.0:
+				hero.velocity = Vector2(signf(hero.global_position.x - float(d.x) + 0.1) * 460.0, -430.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var period := float(d.get("period", 2.5))
+		var ph := fmod(_t + float(d.x) * 0.001, period)
+		var gy: float = float(level.call("snap_y", float(d.x), float(d.y))) - position.y
+		var gx := 0.0
+		if ph < 0.5:
+			var k := ph / 0.5
+			draw_set_transform(Vector2(gx, gy), 0.0, Vector2(1.0, 0.25))
+			draw_circle(Vector2.ZERO, 14.0 + 26.0 * k, Color(0.05, 0.1, 0.18, 0.25 + 0.35 * k))
+			draw_set_transform(Vector2.ZERO)
+			var top: float = float(d.get("top", gy - 420.0))
+			var dy := lerpf(top, gy - 30.0, k * k)
+			draw_circle(Vector2(gx, dy), 7.0, Color(0.7, 0.92, 1.0, 0.9))
+			draw_colored_polygon(PackedVector2Array([Vector2(gx - 6, dy), Vector2(gx, dy - 22), Vector2(gx + 6, dy)]), Color(0.7, 0.92, 1.0, 0.9))
+		elif ph < 0.8:
+			var k2 := (ph - 0.5) / 0.3
+			for i in 6:
+				var a := -PI * (0.15 + 0.7 * float(i) / 5.0)
+				draw_circle(Vector2(gx, gy) + Vector2(cos(a), sin(a)) * (10.0 + 40.0 * k2), 4.0 * (1.0 - k2), Color(0.8, 0.95, 1.0, 0.9))
+
+
+## The falling curtain of a waterfall: moving white-blue streaks, spray at the foot (CODE-DRAWN PLACEHOLDER: comms/ART_REQUESTS). After the
+## deed water_diverted it falls thin (half the width).
+class Waterfall extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 8                         # the hero walks BEHIND the curtain (he shows through it)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _thin() -> bool:
+		return Deeds.has("water_diverted") or (level.get("deed_flags") != null and level.get("deed_flags").has("water_diverted"))
+
+	func _draw() -> void:
+		var w := float(d.w) * (0.5 if _thin() else 1.0)
+		var y0 := float(d.y0) - position.y
+		var y1 := float(d.y1) - position.y
+		draw_rect(Rect2(-w * 0.5, y0, w, y1 - y0), Color(0.62, 0.84, 0.97, 0.26))
+		draw_rect(Rect2(-w * 0.5, y0, w * 0.06, y1 - y0), Color(0.9, 1.0, 1.0, 0.3))
+		draw_rect(Rect2(w * 0.44, y0, w * 0.06, y1 - y0), Color(0.9, 1.0, 1.0, 0.3))
+		for i in 9:
+			var sx := -w * 0.5 + w * (float(i) + 0.5) / 9.0
+			var wid := maxf(w / 16.0, 5.0)
+			var off := fmod(_t * (330.0 + 55.0 * (i % 3)) + i * 97.0, 320.0)
+			var yy := y0 - 320.0 + off
+			while yy < y1:
+				var a := clampf(yy, y0, y1)
+				var b := clampf(yy + 170.0, y0, y1)
+				if b > a:
+					draw_line(Vector2(sx, a), Vector2(sx, b), Color(0.92, 0.99, 1.0, 0.42), wid)
+				yy += 320.0
+		for i in 9:
+			var a := fmod(_t * 0.9 + i * 0.37, 1.0)
+			draw_circle(Vector2(-w * 0.5 + w * fmod(i * 0.173 + a * 0.3, 1.0), y1 - a * 70.0), 16.0 * (1.0 - a) + 4.0, Color(1, 1, 1, 0.5 * (1.0 - a)))
+
+
+## A ledge only the fox can light (it replaces Tikkit's "light the ledge" job): dark and outlined until lit; then it is a one-way platform
+## with a warm glow. Lit by the companion button when the hero is near it, or by the fox itself when the hero stands within `auto` px.
+class FoxLedge extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var lit := false
+	var _body: StaticBody2D
+	var _t := 0.0
+
+	func _ready() -> void:
+		add_to_group("fox_light")
+		z_index = 1
+
+	func light() -> void:
+		if lit:
+			return
+		lit = true
+		var w := float(d.w)
+		_body = Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
+		level.call("_banner", Strings.t("fox_lit_ledge"))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.w)
+		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+		if lit:
+			var t := Props.tex("props/waterfall/platform")
+			Props.draw_at(self, t, Vector2(0, 26), 100.0)
+			draw_line(Vector2(-w * 0.5, -4), Vector2(w * 0.5, -4), Color(1.0, 0.85, 0.45, 0.35 + 0.2 * pulse), 12.0)
+		else:
+			# dark: only a faint dotted outline, breathing
+			var n := int(w / 30.0)
+			for i in n:
+				draw_circle(Vector2(-w * 0.5 + i * 30.0 + 15.0, 0), 4.0, Color(0.6, 0.9, 1.0, 0.18 + 0.2 * pulse))
+
+
+## Rain over a stretch (the owner's weather sheet): drops fall slanted; wet rocks/currents under it are the real hazards (marked beforehand).
+class Rain extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 30
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var cam: Camera2D = level.get("cam")
+		if cam == null:
+			return
+		var cx := cam.global_position.x
+		if cx < float(d.x0) - 700.0 or cx > float(d.x1) + 700.0:
+			return
+		var ts := [Props.tex("props/waterfall/rain_1"), Props.tex("props/waterfall/rain_2"), Props.tex("props/waterfall/rain_3")]
+		var cy := cam.global_position.y
+		for i in 26:
+			var t: Texture2D = ts[i % 3]
+			if t == null:
+				continue
+			var fx := fmod(i * 233.0 + _t * 40.0, 1900.0) - 950.0
+			var fy := fmod(_t * (700.0 + (i % 5) * 90.0) + i * 131.0, 1300.0) - 650.0
+			draw_texture_rect(t, Rect2(Vector2(cx + fx, cy + fy) - position, Vector2(90, 120)), false, Color(1, 1, 1, 0.55))
