@@ -8,3 +8,6 @@
 ## S3 → `art_in/ch01/enemies/en05_murkmoth_full_side_v1.png`
 `[PREFIX] The SAME Murkmoth moth enemy as in the attached en05_murkmoth_side_v2 sheet, assembled as ONE complete body in flight with both wings open, purple murk glow.`
 (مرجع را در کانوا با دکمهٔ مرجع آپلود کنید، نه در متن.)
+
+## S4 — پرتره دکمهٔ همراه روباه (CC59) → `art_in/ui_v4/companion_portrait_fox_v1.png`
+`Painterly 2D game UI icon, soft watercolor shading, pure flat white background, no text. A round-friendly close-up portrait of the cheerful orange fox cub (same design as fox_s1 parts sheet and fox_egg), head and shoulders, three-quarter front view, big amber eyes, small golden vein markings, happy expression, fills a circle composition with space around it. Original design.` (مرجع: fox_s1_parts_v2 را با دکمهٔ مرجع آپلود کنید.)
