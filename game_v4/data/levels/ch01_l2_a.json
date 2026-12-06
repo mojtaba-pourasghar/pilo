@@ -794,6 +794,96 @@
     0.9,
     0.55
    ]
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 1000,
+   "y": 741
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 1200,
+   "y": 690
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 2200,
+   "y": 810
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 3300,
+   "y": 970
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 5500,
+   "y": 730
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 5900,
+   "y": 480
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 6200,
+   "y": 480
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 6300,
+   "y": 480
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 5200,
+   "y": 1262
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 6100,
+   "y": 1257
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 7600,
+   "y": 1240
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 8900,
+   "y": 1233
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 9900,
+   "y": 760
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 11000,
+   "y": 810
+  },
+  {
+   "type": "pickup",
+   "kind": "coin",
+   "x": 12400,
+   "y": 800
   }
  ],
  "vines": [],

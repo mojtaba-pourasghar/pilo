@@ -71,6 +71,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Column.new()
 		"work":
 			n = WorkSpot.new()
+		"pickup":
+			n = Pickup.new()
 		"life":
 			n = Life.new()
 		_:
@@ -715,3 +717,59 @@ class WorkSpot extends Area2D:
 			draw_arc(Vector2(0, -190), 34.0, -PI * 0.5, -PI * 0.5 + TAU * k, 40, Color(1.0, 0.85, 0.4), 8.0)
 		elif not done:
 			draw_arc(Vector2(0, -190), 22.0 + 4.0 * pulse, 0.0, TAU, 32, Color(1.0, 0.9, 0.55, 0.5), 4.0)
+
+
+## A coin or a heart lying on the way (TASK_17-ت; art/ch01_items/pickups): it bobs and glints, a touch collects it (a burst of
+## light, the HUD counter changes). Coins and hearts are on the main way, on branches and in hidden places.
+class Pickup extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+	var _taken := false
+	var _tex: Texture2D
+
+	func _ready() -> void:
+		var kind := String(d.get("kind", "coin"))
+		_tex = load("res://art/ch01_items/pickups/%s.png" % ("heart" if kind == "heart" else "coin_front"))
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var c := CircleShape2D.new()
+		c.radius = 44.0
+		sh.shape = c
+		add_child(sh)
+		add_to_group("pickup")
+		_t = position.x * 0.013
+		z_index = 8
+		body_entered.connect(func(b):
+			if b is HeroBody and not _taken:
+				take())
+
+	func take() -> void:
+		_taken = true
+		level.call("add_pickup", String(d.get("kind", "coin")), global_position)
+		var tw := create_tween()
+		tw.tween_property(self, "position:y", position.y - 60.0, 0.3)
+		tw.parallel().tween_property(self, "scale", Vector2(1.7, 1.7), 0.3)
+		tw.parallel().tween_property(self, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(queue_free)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if _tex == null:
+			return
+		var k := String(d.get("kind", "coin"))
+		var bob := sin(_t * 3.0) * 6.0
+		var h := 84.0 if k == "heart" else 70.0
+		var w := h * float(_tex.get_width()) / float(_tex.get_height())
+		var sx := 1.0
+		if k == "coin":
+			sx = absf(cos(_t * 2.2)) * 0.8 + 0.2           # the coin turns
+		draw_set_transform(Vector2(0, bob - 6.0), 0.0, Vector2(sx, 1.0))
+		draw_texture_rect(_tex, Rect2(-w * 0.5, -h * 0.5, w, h), false)
+		draw_set_transform(Vector2.ZERO)
+		var gl := 0.5 + 0.5 * sin(_t * 4.0)
+		draw_circle(Vector2(w * 0.2, -h * 0.25 + bob), 3.0 + 2.0 * gl, Color(1, 1, 0.8, 0.35 + 0.4 * gl))

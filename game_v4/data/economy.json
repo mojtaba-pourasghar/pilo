@@ -1,0 +1,23 @@
+{
+ "_note": "TASK_17: all numbers are tunable (NEEDS_OWNER_APPROVAL, docs/ECONOMY_AND_PROGRESSION.md section 16). Real payments, ads and the shop are NOT here: only placeholders.",
+ "hearts_max": 5,
+ "heart_regen_seconds": 1200,
+ "start_coins": 30,
+ "start_hearts": 5,
+ "free_levels": ["ch01_l1_a", "ch01_l1_b"],
+ "entry_hearts": 1,
+ "entry_coins_alternative": 10,
+ "death_hearts": 1,
+ "continue_max": 3,
+ "continue_cost_hearts": 1,
+ "star3_refund_hearts": 1,
+ "dew_to_coin": 1,
+ "clocket_coins": 5,
+ "finish_reward": {"a": 40, "b": 60},
+ "star_rewards": {"1": 10, "2": 20, "3": 30},
+ "star3_diamonds": 1,
+ "repeat_multiplier": 0.5,
+ "star_rules": {"2_dew_fraction": 0.7, "2_max_deaths": 2, "3_dew_fraction": 0.9, "3_clockets": 3, "3_max_deaths": 0},
+ "pickup_coin_value": 1,
+ "pickup_heart_value": 1
+}

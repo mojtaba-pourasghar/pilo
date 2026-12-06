@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 	_goal_label.text = _goal_text()
 	_goal.visible = _goal_label.text != "" and not (_story != null and _story.visible)
 	_goal.reset_size()
-	_goal.position = Vector2(view.x * 0.5 - _goal.size.x * 0.5, 100.0)
+	_goal.position = Vector2(view.x * 0.5 - _goal.size.x * 0.5, 122.0)
 	_update_card(delta)
 	_update_arrow(delta)
 	_update_tutorial(delta)
@@ -136,6 +136,19 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------- start card
 func _open_intro() -> void:
+	if String(level.level_id) == "ch01_l1_b" and OS.get_environment("NO_INTRO") == "" and level.companion != null:
+		level.companion.visible = false              # Tikkit is not there yet: it hatches from the egg
+		var bs := BirthScene.new()
+		bs.size = get_viewport_rect().size
+		bs.level = level
+		bs.finished.connect(func():
+			bs.queue_free()
+			level.companion.visible = true
+			level.companion.global_position = level.hero.global_position + Vector2(-60, -150)
+			level.companion.cheer()
+			_open_card())
+		add_child(bs)
+		return
 	var first := String(level.level_id) == "ch01_l1_a" and OS.get_environment("NO_INTRO") == ""
 	if first and not FileAccess.file_exists("user://intro_seen_dev_disabled"):
 		_story = StoryIntro.new()
@@ -433,3 +446,67 @@ class StoryIntro extends Control:
 				finished.emit()
 			else:
 				_show()
+
+
+## The birth of Tikkit (TASK_17-ب, ~6 s, a tap skips it): Arsam finds the glowing egg in the silent forest; it trembles, cracks,
+## and Tikkit hatches. The egg pictures are the fox egg of art/ch01_items/fox_egg (the nearest art that exists; CC57 asks for Tikkit's own).
+class BirthScene extends Control:
+	signal finished
+	var level: Node2D
+	var _t := 0.0
+	var _done := false
+	var _tex := {}
+	var _line: Label
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		for n in ["egg", "egg_cracked", "egg_rays", "egg_hatching", "egg_halves", "nest_empty"]:
+			_tex[n] = load("res://art/ch01_items/fox_egg/%s.png" % n)
+		_line = Label.new()
+		_line.add_theme_font_size_override("font_size", 30)
+		_line.add_theme_color_override("font_color", Color("fff6dc"))
+		_line.add_theme_constant_override("outline_size", 6)
+		_line.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_line.size = Vector2(size.x, 50)
+		_line.position = Vector2(0, size.y - 120)
+		add_child(_line)
+
+	func _gui_input(ev: InputEvent) -> void:
+		if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
+			_finish()
+
+	func _finish() -> void:
+		if not _done:
+			_done = true
+			finished.emit()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_line.text = Strings.t("birth_1") if _t < 3.0 else Strings.t("birth_2")
+		if _t > 6.0:
+			_finish()
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := clampf(minf(_t / 0.6, (6.0 - _t) / 0.6), 0.0, 1.0)
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.05, 0.07, 0.62 * a))
+		var name := "egg"
+		if _t > 1.8:
+			name = "egg_cracked"
+		if _t > 3.4:
+			name = "egg_rays"
+		if _t > 4.4:
+			name = "egg_hatching"
+		if _t > 5.3:
+			name = "egg_halves"
+		var t: Texture2D = _tex[name]
+		var h := size.y * 0.5
+		var w := h * float(t.get_width()) / float(t.get_height())
+		var shake := sin(_t * 55.0) * 4.0 * clampf((_t - 1.0) / 1.0, 0.0, 1.0) * (1.0 if _t < 4.4 else 0.0)
+		var pulse := 1.0 + 0.03 * sin(_t * 6.0)
+		draw_set_transform(Vector2(size.x * 0.5 + shake, size.y * 0.58), 0.0, Vector2(pulse, pulse))
+		draw_texture_rect(t, Rect2(-w * 0.5, -h * 0.5, w, h), false, Color(1, 1, 1, a))
+		draw_set_transform(Vector2.ZERO)
+		var glow := clampf((_t - 3.0) / 2.5, 0.0, 1.0)
+		draw_circle(Vector2(size.x * 0.5, size.y * 0.5), 150.0 + 90.0 * glow, Color(1, 0.9, 0.5, 0.12 * glow * a))

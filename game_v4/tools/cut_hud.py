@@ -153,3 +153,43 @@ print(shapes)
 
 import json
 json.dump({"design": [1680, 944], "pieces": LAYOUT}, open(os.path.join(ROOT, "game_v4", "data", "ui_hud.json"), "w"), indent=1)
+
+
+# ---- TASK_23C: clean interiors. The inpainted frames (hearts, ammo, keys, fire button) kept smudges; the interior of each
+# is repainted from a clean navy / orange source: navy tiles from the empty right half of the coin frame, an orange radial for the
+# fire button. Only the gold border (outer ~13 px) of the original is kept.
+def _load(n):
+    return np.array(Image.open(os.path.join(OUT, n + ".png")).convert("RGBA"))
+
+
+def _save(n, a):
+    Image.fromarray(a).save(os.path.join(OUT, n + ".png"))
+
+
+for name, border in (("hearts_frame", 14), ("ammo_frame", 14), ("keys_pill", 15)):
+    a = _load(name)
+    h, w = a.shape[:2]
+    hs_ = cv2.cvtColor(np.ascontiguousarray(a[..., :3]), cv2.COLOR_RGB2HSV)
+    grey = (hs_[..., 1] < 55) & (hs_[..., 2] > 140) & ((a[..., 0].astype(int) - a[..., 2].astype(int)) < 30)              # leftovers of the old grey background
+    a[..., 3] = np.where(grey, 0, a[..., 3])
+    inner = cv2.erode((a[..., 3] > 200).astype(np.uint8), np.ones((border * 2 + 1, border * 2 + 1), np.uint8)) > 0
+    yy = np.linspace(0, 1, h)[:, None]
+    xx = np.linspace(0, 1, w)[None, :]
+    top, bot = np.array([22, 52, 130], np.float32), np.array([10, 26, 82], np.float32)
+    fill = top[None, None, :] * (1 - yy)[..., None] + bot[None, None, :] * yy[..., None]
+    fill = fill + 5.0 * np.sin(xx * 38.0)[..., None] * np.sin(yy * 9.0)[..., None]
+    m = cv2.GaussianBlur(inner.astype(np.float32), (0, 0), 2.0)[..., None]
+    a[..., :3] = (a[..., :3] * (1 - m) + np.clip(fill, 0, 255) * m).astype(np.uint8)
+    _save(name, a)
+f = _load("fire_btn")
+h, w = f.shape[:2]
+yy, xx = np.mgrid[0:h, 0:w]
+r = np.hypot(xx - w * 0.5, yy - h * 0.5)
+disc = r < w * 0.36
+core = np.array([232, 98, 20], np.float32)
+edge = np.array([214, 70, 10], np.float32)
+t = np.clip(r / (w * 0.36), 0, 1)[..., None]
+col = core * (1 - t) + edge * t + 14.0 * np.clip(1 - np.hypot(xx - w * 0.42, yy - h * 0.36) / (w * 0.3), 0, 1)[..., None]
+mm = cv2.GaussianBlur(disc.astype(np.float32), (0, 0), 3.0)[..., None]
+f[..., :3] = (f[..., :3] * (1 - mm) + np.clip(col, 0, 255) * mm).astype(np.uint8)
+_save("fire_btn", f)

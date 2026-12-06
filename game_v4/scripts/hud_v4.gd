@@ -99,9 +99,10 @@ func _draw() -> void:
 	var dark := Color(0.5, 0.5, 0.55, 0.8)
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
 	_blit("hearts_frame")
+	var hn: int = Economy.hearts()
 	for i in 5:
 		var hp := (Vector2(186.0 + 58.0 * float(i), 32.0)) * s
-		draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false)
+		draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false, Color.WHITE if i < hn else Color(0.3, 0.3, 0.4, 0.45))
 	# the progress: a gold fill and the marker
 	var pr := _rect("progress_frame")
 	_blit("progress_frame")
@@ -115,6 +116,9 @@ func _draw() -> void:
 	draw_texture_rect(_tex["progress_marker"], mk, false)
 	# the two time keys
 	_blit("keys_pill")
+	var kp := _rect("keys_pill")      # the top and bottom rims of the pill (cut away with the grey background): drawn
+	draw_line(kp.position + Vector2(kp.size.x * 0.12, 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, 4.0 * s), Color(0.95, 0.74, 0.2), 4.0 * s)
+	draw_line(kp.position + Vector2(kp.size.x * 0.12, kp.size.y - 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, kp.size.y - 4.0 * s), Color(0.85, 0.55, 0.12), 4.0 * s)
 	var has: bool = level.has_key
 	draw_texture_rect(_tex["key_blue"], _rect("key_blue"), false, Color.WHITE if has else Color(0.45, 0.5, 0.65, 0.55))
 	draw_texture_rect(_tex["key_orange"], _rect("key_orange"), false, Color(0.45, 0.5, 0.65, 0.55))
@@ -126,12 +130,12 @@ func _draw() -> void:
 	_ring("companion_btn", _comp_cd / COMP_CD)
 	_blit("ammo_frame")
 	var ammo: float = hero.ammo if hero != null else 5.0
+	var amr := _rect("ammo_frame")
 	for i in 5:
 		var full := clampf(ammo - float(i), 0.0, 1.0)
-		var ar := _rect("arrow")
-		ar.position = Vector2(228.0 + 40.0 + 51.0 * float(i) - 34.0, 770.0 + 16.0 - 1.0) * s
-		var wob := Vector2(0, -3.0 * s) if _empty_t > 0.0 else Vector2.ZERO
-		draw_texture_rect(_tex["arrow"], Rect2(ar.position + wob, ar.size * 0.8), false, Color(1, 1, 1, 0.25 + 0.75 * full) if full < 1.0 else Color.WHITE)
+		var cx := amr.position.x + amr.size.x * (0.14 + 0.18 * float(i))
+		var cy := amr.get_center().y + (-3.0 * s if _empty_t > 0.0 else 0.0)
+		_arrow_icon(Vector2(cx, cy), amr.size.y * 0.62, full)
 	# bottom right: fire, jump, skill
 	var fire_scale := 1.0 - 0.08 * float(_press.get("fire_btn", 0.0)) * 4.0
 	_blit("fire_btn", Color.WHITE, Vector2.INF, fire_scale)
@@ -144,6 +148,21 @@ func _draw() -> void:
 	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
 	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
 	_ring("skill_btn", _skill_cd / SKILL_CD)
+
+
+## One clean light arrow (gold shaft, blue fletching, gold head) pointing up-right; `full` 0..1 = how much is loaded.
+func _arrow_icon(c: Vector2, len: float, full: float) -> void:
+	var a := Color(1, 1, 1, 0.25 + 0.75 * full)
+	var d := Vector2(0.5, -0.86).normalized()
+	var n := d.orthogonal()
+	var tail := c - d * len * 0.5
+	var tip := c + d * len * 0.5
+	draw_line(tail, tip - d * len * 0.12, Color(0.98, 0.8, 0.3) * a, 3.5 * s)
+	draw_colored_polygon(PackedVector2Array([tip, tip - d * len * 0.22 + n * len * 0.08, tip - d * len * 0.22 - n * len * 0.08]), Color(1.0, 0.86, 0.35) * a)
+	for k in 3:
+		var base := tail + d * len * (0.06 + 0.09 * float(k))
+		draw_colored_polygon(PackedVector2Array([base, base + d * len * 0.16 + n * len * 0.11, base + d * len * 0.16]), Color(0.35, 0.65, 1.0) * a)
+		draw_colored_polygon(PackedVector2Array([base, base + d * len * 0.16 - n * len * 0.11, base + d * len * 0.16]), Color(0.25, 0.5, 0.95) * a)
 
 
 func _ring(n: String, frac: float) -> void:

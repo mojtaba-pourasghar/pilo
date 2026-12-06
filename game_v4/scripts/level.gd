@@ -65,6 +65,10 @@ var hud_dew: Label
 var hud_cages: Label
 var dew := 0
 var freed_cages := 0
+var coins_got := 0                   ## coins and hearts picked up in this play (TASK_17-ت)
+var hearts_got := 0
+var clockets := 0
+var dew_total := 0                   ## the dew the level holds (for the star rule)
 var _trail: Line2D
 var _dust: CPUParticles2D
 var _finished := false
@@ -369,6 +373,8 @@ func _puff(at: Vector2, n: int) -> void:
 
 
 func respawn() -> void:
+	if Flow.level != "" or OS.get_environment("ECON_TEST") != "":
+		Economy.on_death(level_id)
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
 	hero.velocity = Vector2.ZERO
@@ -431,14 +437,35 @@ func _banner(text: String) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", Color("ffe9a8"))
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", 96.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", 168.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(2.4)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
 
 
+func _count_dew() -> void:
+	dew_total = get_tree().get_nodes_in_group("dew").size()
+
+
+func add_pickup(kind: String, at: Vector2) -> void:
+	if kind == "heart":
+		hearts_got += 1
+		Economy.add_heart(1)
+	else:
+		coins_got += 1
+		Economy.add_coins(1)
+	_puff(at, 6)
+	_refresh_counters()
+
+
+func _refresh_counters() -> void:
+	if hud != null:
+		hud.hud_coins.text = _fa(Economy.coins())
+
+
 func cage_freed() -> void:
 	freed_cages += 1
+	clockets += 1
 	hud_cages.text = _fa(freed_cages) + "/" + _fa(CAGES.size())
 
 
@@ -455,6 +482,7 @@ func finish() -> void:
 			if dew >= int(STARS[n]):
 				got = n + 1
 		Flow.complete(level_id, got, dew)
+		Economy.on_finish({"level_id": level_id, "part": "a" if level_id.ends_with("_a") else "b", "dew": dew, "dew_total": maxi(dew_total, dew), "clockets": clockets, "deaths": Economy.deaths()})
 		await get_tree().create_timer(0.8).timeout
 		var screen := ResultScreen.new()
 		screen.level_id = level_id
@@ -742,6 +770,11 @@ func _build_hud() -> void:
 	hud_dist = Label.new()                 # (kept for the code that reads it; the distance is not shown in the new design)
 	_bar = hud
 	hud_dew = hud.hud_dew
+	hud.hud_coins.text = _fa(Economy.coins())
+	Economy.listeners.append(_refresh_counters)
+	call_deferred("_count_dew")
+	if Flow.level != "":
+		Economy.on_enter(level_id)
 	var cage_icon := Cage.new()
 	cage_icon.icon = true
 	cage_icon.position = Vector2(view.x - 190, 108)

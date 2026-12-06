@@ -39,6 +39,9 @@ var _glow: Sprite2D
 var _fx_tex := {}
 var released := false
 var _rel_t := 0.0
+var interim: InterimSprite          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
+var _interim_wrap: Node2D
+const INTERIM_IDS := {"murkling": "en01_murkling", "barkshield": "en02_barkshield", "spinroot": "en06_spinroot"}
 
 
 func _ready() -> void:
@@ -58,6 +61,7 @@ func _ready() -> void:
 	add_child(rig)
 	rig.build(id)
 	rig.scale = Vector2(facing * rig_scale, rig_scale)
+	_make_interim()
 	if rig.bones.has("released"):
 		(rig.bones["released"] as Node2D).visible = false
 	for n in ["smoke_fly", "smoke_hit", "smoke_fade", "pollen_fly", "pollen_cloud", "pollen_hit", "pollen_fade"]:
@@ -80,6 +84,43 @@ func _ignore_hero() -> void:
 	if hero != null:
 		add_collision_exception_with(hero)
 		hero.add_collision_exception_with(self)
+
+
+## The interim look (placeholder_anim: true in data/interim_sprites.json): one whole painted picture with procedural life
+## replaces the part rig on screen; the enemy's logic (states, touch, release) is untouched and the rig keeps running
+## unseen (the tests and the behaviours read it). The freed creature of the rig still hops away.
+func _make_interim() -> void:
+	if not INTERIM_IDS.has(id):
+		return
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/interim_sprites.json"))
+	var e: Dictionary = d.enemies.get(INTERIM_IDS[id], {})
+	if e.is_empty() or e.get("murk") == null:
+		return
+	interim = InterimSprite.new()
+	interim.tex = load(String(e.murk))
+	interim.h = body_h * 1.55
+	_interim_wrap = Node2D.new()
+	_interim_wrap.z_index = 5
+	_interim_wrap.scale.x = facing
+	_interim_wrap.add_child(interim)
+	add_child(_interim_wrap)
+	for n in rig.bones:
+		(rig.bones[n] as Node2D).visible = false
+
+
+func _drive_interim() -> void:
+	if interim == null:
+		return
+	_interim_wrap.scale.x = facing if absf(velocity.x) > 5.0 or state == "telegraph" else _interim_wrap.scale.x
+	match state:
+		"patrol":
+			interim.state = "walk" if absf(velocity.x) > 20.0 else "idle"
+		"attack":
+			interim.state = "attack"
+		_:
+			interim.state = "idle"
+	if state == "telegraph":
+		interim.position.x = sin(clock * 60.0) * 3.0 * tele()
 
 
 func _setup() -> void:
@@ -131,6 +172,7 @@ func _process(delta: float) -> void:
 		_released_anim(delta)
 		return
 	_animate(delta)
+	_drive_interim()
 	var g := tele()
 	_glow.position = Vector2(0, -body_h * 0.55)
 	_glow.scale = Vector2.ONE * (0.6 + 1.6 * g)
@@ -206,6 +248,8 @@ func _can_be_freed(_by: Node) -> bool:
 
 
 func _deflect() -> void:
+	if interim != null:
+		interim.hit()
 	_spark(hit_center())
 
 
@@ -250,6 +294,8 @@ func release() -> void:
 	tw.tween_property(puff, "scale", Vector2(0.65, 0.65), 0.6)
 	tw.parallel().tween_property(puff, "modulate:a", 0.0, 0.8)
 	tw.tween_callback(puff.queue_free)
+	if interim != null:
+		interim.free_it()
 	_spark(hit_center())
 	if level != null and level.has_method("add_dew"):
 		level.add_dew(3)
