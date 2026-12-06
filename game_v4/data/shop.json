@@ -1,0 +1,5 @@
+{
+ "_note": "Shop packs (placeholders, NEEDS_OWNER_APPROVAL). Coin/diamond packs are real-money items: they only open the parent gate, then say soon (no billing exists).",
+ "coins": [100, 300, 700, 1500, 3500, 8000],
+ "diamonds": [5, 15, 40, 100, 250, 600]
+}
