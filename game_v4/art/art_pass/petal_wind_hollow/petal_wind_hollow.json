@@ -1,0 +1,51 @@
+{
+ "sheet": "petal_wind_hollow",
+ "src": "art_in/ch01/items/petal_wind_hollow_v1.png",
+ "pieces": [
+  {
+   "file": "p00.png",
+   "box": [
+    548,
+    371,
+    587,
+    426
+   ]
+  },
+  {
+   "file": "p01.png",
+   "box": [
+    30,
+    852,
+    68,
+    910
+   ]
+  },
+  {
+   "file": "p02.png",
+   "box": [
+    52,
+    749,
+    94,
+    802
+   ]
+  },
+  {
+   "file": "p03.png",
+   "box": [
+    58,
+    201,
+    583,
+    980
+   ]
+  },
+  {
+   "file": "p04.png",
+   "box": [
+    637,
+    200,
+    1245,
+    1068
+   ]
+  }
+ ]
+}

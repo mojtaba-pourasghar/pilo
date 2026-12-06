@@ -1,0 +1,15 @@
+{
+ "sheet": "murkmoth",
+ "src": "art_in/ch01/enemies/en05_murkmoth_full_side_v1.png",
+ "pieces": [
+  {
+   "file": "p00.png",
+   "box": [
+    16,
+    112,
+    1247,
+    1010
+   ]
+  }
+ ]
+}
