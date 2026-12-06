@@ -23,6 +23,7 @@ def make_a():
     P({"type": "secret_door", "x": J + 1050, "y": 1300, "h": 320, "group": "a5"})
     P({"type": "mud", "x0": 3900, "x1": 4300, "y": 940, "kind": "mud"})
     P({"type": "mud", "x0": J + 1250, "x1": J + 1650, "y": 1040, "kind": "mud"})
+    P({"type": "deco", "art": "art_pass/named/hollow_trunk", "x": J + 650, "y": 1380, "h": 900, "z": -3, "shadow": False})      # the hollow trunk behind the lower way
     d = {
         "id": "CH01_LV05_A", "chapter_id": 1, "level_id": 5, "era": "old", "hero_id": "grandfather", "companion_id": "",
         "objective": "c1_l5a_goal", "duration_target": 90, "difficulty": 3, "j1": J,
@@ -72,7 +73,8 @@ def make_b(deed: bool):
     else:
         for x in (X1 + 150, X1 + 450, X1 + 750):                                           # only the falling leaves (OB16)
             P({"type": "crumble", "x": x, "y": 960, "w": 200})
-    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -170})      # the petal wind of the crown
+    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -170, "petals": True})
+    P({"type": "deco", "art": "art_pass/named/hollow_trunk", "x": J + 650, "y": 1380, "h": 900, "z": -3, "shadow": False})      # the hollow trunk behind the lower way      # the petal wind of the crown
     for x in (X1 + 1500, X1 + 2100):
         P({"type": "crumble", "x": x, "y": 760, "w": 180})                                  # optional leaves for dew above the way
     P({"type": "pit_hurt", "x0": X1, "x1": X1 + 400, "y": 1230})                      # the pit floor under the roots / leaves: thorn roots (a heart)

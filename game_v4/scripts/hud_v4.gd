@@ -128,6 +128,14 @@ func _draw() -> void:
 	# bottom left: the companion button (dim without a companion) with its cooldown, the ammo bar
 	var cm: Color = Color.WHITE if level.companion != null else dark
 	_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
+	# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
+	var ff: Texture2D = Props.ap("fox_face")
+	if ff != null:
+		var cr := _rect("companion_btn")
+		var pk := 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0
+		var cc := cr.get_center() + Vector2(-cr.size.x * 0.03, cr.size.y * 0.0)
+		var rr := cr.size.x * 0.335 * pk
+		draw_texture_rect(ff, Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, cm)
 	var ccd: float = float(level.companion.get("cooldown")) if level.companion != null else 0.0
 	_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
 	_blit("ammo_frame")

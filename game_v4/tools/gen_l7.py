@@ -21,7 +21,7 @@ def make_a():
     for x in (X1 + 150, X1 + 450, X1 + 750):                                        # the leaves 1-2-3 over the dry gap
         P({"type": "crumble", "x": x, "y": 960, "w": 200})
     P({"type": "pit_hurt", "x0": X1, "x1": X1 + 400, "y": 1230})
-    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -170})      # the wind in the garden (OB19)
+    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -170, "petals": True})      # the wind in the garden (OB19)
     P({"type": "drip_hazard", "x": J + 1500, "y": 1040, "period": 2.6})
     d = {
         "id": "CH01_LV07_A", "chapter_id": 1, "level_id": 7, "era": "old", "hero_id": "grandfather", "companion_id": "",
@@ -74,7 +74,7 @@ def make_b(deed: bool):
         P({"type": "crumble", "x": x, "y": 960, "w": 200})
     P({"type": "pit_hurt", "x0": X1, "x1": X1 + 400, "y": 1230})
     P({"type": "mud", "x0": J + 1250, "x1": J + 1650, "y": 1040, "kind": "mud"})
-    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -150})
+    P({"type": "current", "x0": X1 + 1100, "x1": X1 + 1900, "y": 920, "push": -150, "petals": True})
     d = {
         "id": "CH01_LV07_B", "chapter_id": 1, "level_id": 7, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
         "objective": "c1_l7b_goal", "duration_target": 100, "difficulty": 3, "j1": J, "x1": X1, "deeds": {"lullaby_notes": deed},

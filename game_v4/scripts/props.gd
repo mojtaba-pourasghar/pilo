@@ -965,6 +965,34 @@ class Current extends Area2D:
 		add_child(sh)
 		z_index = 3
 		position = Vector2(float(d.x0), 0)
+		if bool(d.get("petals", false)) and Props.ap("petal_wind") != null:
+			# TASK_26: the petal wind (painted swath) as a particle layer drifting with the push, over the whole stretch
+			var pp := CPUParticles2D.new()
+			pp.texture = Props.ap("petal_wind")
+			pp.amount = 7
+			pp.lifetime = 5.0
+			pp.preprocess = 5.0
+			pp.local_coords = false
+			pp.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			pp.emission_rect_extents = Vector2(w * 0.5, 120.0)
+			pp.position = Vector2(w * 0.5, float(d.get("y", 900.0)) - 140.0)
+			var dirx := signf(float(d.get("push", -300.0)))
+			pp.direction = Vector2(dirx, -0.15)
+			pp.spread = 12.0
+			pp.initial_velocity_min = 90.0
+			pp.initial_velocity_max = 150.0
+			pp.gravity = Vector2(0, 14)
+			pp.scale_amount_min = 0.12
+			pp.scale_amount_max = 0.2
+			pp.angle_min = -15.0
+			pp.angle_max = 15.0
+			var gr := Gradient.new()
+			gr.set_color(0, Color(1, 1, 1, 0.0))
+			gr.add_point(0.2, Color(1, 1, 1, 0.8))
+			gr.set_color(1, Color(1, 1, 1, 0.0))
+			pp.color_ramp = gr
+			pp.z_index = 4
+			add_child(pp)
 
 	func _physics_process(delta: float) -> void:
 		_t += delta
