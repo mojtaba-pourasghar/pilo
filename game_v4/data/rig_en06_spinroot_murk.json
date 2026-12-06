@@ -1,0 +1,267 @@
+{
+ "who": "en06_spinroot_murk",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en06_spinroot_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/en06_spinroot_murk/body.png",
+   "size": [
+    281,
+    284
+   ],
+   "pivot": [
+    140,
+    269
+   ],
+   "parent": null,
+   "at": [
+    -1.9,
+    -89.6
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#00"
+  },
+  "foot_far": {
+   "file": "res://art/rig/en06_spinroot_murk/foot_far.png",
+   "size": [
+    94,
+    111
+   ],
+   "pivot": [
+    47,
+    22
+   ],
+   "parent": "body",
+   "at": [
+    174.2,
+    269.6
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#08"
+  },
+  "foot_near": {
+   "file": "res://art/rig/en06_spinroot_murk/foot_near.png",
+   "size": [
+    101,
+    111
+   ],
+   "pivot": [
+    50,
+    22
+   ],
+   "parent": "body",
+   "at": [
+    117.5,
+    269.6
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#07"
+  },
+  "eye": {
+   "file": "res://art/rig/en06_spinroot_murk/eye.png",
+   "size": [
+    78,
+    82
+   ],
+   "pivot": [
+    39,
+    41
+   ],
+   "parent": "body",
+   "at": [
+    224.8,
+    142.0
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#02",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en06_spinroot_murk/eye_open.png",
+     "size": [
+      78,
+      82
+     ],
+     "pivot": [
+      39,
+      41
+     ],
+     "source": "enemies/en06_spinroot_side_v2#02"
+    },
+    "angry": {
+     "file": "res://art/rig/en06_spinroot_murk/eye_angry.png",
+     "size": [
+      77,
+      78
+     ],
+     "pivot": [
+      38,
+      39
+     ],
+     "source": "enemies/en06_spinroot_side_v2#03"
+    }
+   },
+   "default": "open"
+  },
+  "mouth": {
+   "file": "res://art/rig/en06_spinroot_murk/mouth.png",
+   "size": [
+    45,
+    38
+   ],
+   "pivot": [
+    22,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    260.8,
+    176.1
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#05",
+   "variants": {
+    "shut": {
+     "file": "res://art/rig/en06_spinroot_murk/mouth_shut.png",
+     "size": [
+      45,
+      38
+     ],
+     "pivot": [
+      22,
+      19
+     ],
+     "source": "enemies/en06_spinroot_side_v2#05"
+    },
+    "open": {
+     "file": "res://art/rig/en06_spinroot_murk/mouth_open.png",
+     "size": [
+      61,
+      49
+     ],
+     "pivot": [
+      29,
+      24
+     ],
+     "source": "enemies/en06_spinroot_side_v2#06"
+    }
+   },
+   "default": "shut"
+  }
+ },
+ "extras": {
+  "roll_1": {
+   "file": "res://art/rig/en06_spinroot_murk/x_roll_1.png",
+   "size": [
+    107,
+    127
+   ],
+   "source": "enemies/en06_spinroot_side_v2#10"
+  },
+  "roll_2": {
+   "file": "res://art/rig/en06_spinroot_murk/x_roll_2.png",
+   "size": [
+    117,
+    128
+   ],
+   "source": "enemies/en06_spinroot_side_v2#11"
+  },
+  "roll_3": {
+   "file": "res://art/rig/en06_spinroot_murk/x_roll_3.png",
+   "size": [
+    117,
+    127
+   ],
+   "source": "enemies/en06_spinroot_side_v2#12"
+  },
+  "roll_4": {
+   "file": "res://art/rig/en06_spinroot_murk/x_roll_4.png",
+   "size": [
+    119,
+    131
+   ],
+   "source": "enemies/en06_spinroot_side_v2#13"
+  },
+  "spike_1": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_1.png",
+   "size": [
+    50,
+    100
+   ],
+   "source": "enemies/en06_spinroot_side_v2#11"
+  },
+  "spike_2": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_2.png",
+   "size": [
+    54,
+    122
+   ],
+   "source": "enemies/en06_spinroot_side_v2#12"
+  },
+  "spike_3": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_3.png",
+   "size": [
+    53,
+    104
+   ],
+   "source": "enemies/en06_spinroot_side_v2#13"
+  },
+  "spike_4": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_4.png",
+   "size": [
+    48,
+    80
+   ],
+   "source": "enemies/en06_spinroot_side_v2#14"
+  },
+  "spike_5": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_5.png",
+   "size": [
+    43,
+    59
+   ],
+   "source": "enemies/en06_spinroot_side_v2#15"
+  },
+  "spike_6": {
+   "file": "res://art/rig/en06_spinroot_murk/x_spike_6.png",
+   "size": [
+    37,
+    48
+   ],
+   "source": "enemies/en06_spinroot_side_v2#16"
+  },
+  "wisp_a": {
+   "file": "res://art/rig/en06_spinroot_murk/x_wisp_a.png",
+   "size": [
+    128,
+    209
+   ],
+   "source": "enemies/en06_spinroot_side_v2#04"
+  },
+  "wisp_b": {
+   "file": "res://art/rig/en06_spinroot_murk/x_wisp_b.png",
+   "size": [
+    96,
+    151
+   ],
+   "source": "enemies/en06_spinroot_side_v2#17"
+  },
+  "assembled": {
+   "file": "res://art/rig/en06_spinroot_murk/x_assembled.png",
+   "size": [
+    242,
+    249
+   ],
+   "source": "enemies/en06_spinroot_side_v2#01"
+  }
+ },
+ "unplaced": [
+  "'body' (#00) is the whole ball with the face already painted: the eye/mouth pictures are overlays (position by anatomy, not fitted). Rolling frames: slice dil 1 #10-13 (dil 4 merges them in #09)"
+ ]
+}

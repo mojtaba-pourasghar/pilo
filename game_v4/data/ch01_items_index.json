@@ -1,0 +1,1588 @@
+{
+ "pickups": {
+  "coin_front": {
+   "file": "res://art/ch01_items/pickups/coin_front.png",
+   "size": [
+    337,
+    338
+   ],
+   "source": "ui/pickups_v4#00"
+  },
+  "coin_side": {
+   "file": "res://art/ch01_items/pickups/coin_side.png",
+   "size": [
+    317,
+    343
+   ],
+   "source": "ui/pickups_v4#01"
+  },
+  "heart": {
+   "file": "res://art/ch01_items/pickups/heart.png",
+   "size": [
+    361,
+    331
+   ],
+   "source": "ui/pickups_v4#02"
+  },
+  "dew_drop": {
+   "file": "res://art/ch01_items/pickups/dew_drop.png",
+   "size": [
+    289,
+    359
+   ],
+   "source": "ui/pickups_v4#03"
+  },
+  "shield_bubble": {
+   "file": "res://art/ch01_items/pickups/shield_bubble.png",
+   "size": [
+    391,
+    398
+   ],
+   "source": "ui/pickups_v4#04"
+  },
+  "arrows_bundle": {
+   "file": "res://art/ch01_items/pickups/arrows_bundle.png",
+   "size": [
+    381,
+    398
+   ],
+   "source": "ui/pickups_v4#05"
+  },
+  "key_blue": {
+   "file": "res://art/ch01_items/pickups/key_blue.png",
+   "size": [
+    325,
+    356
+   ],
+   "source": "ui/pickups_v4#06"
+  },
+  "key_orange": {
+   "file": "res://art/ch01_items/pickups/key_orange.png",
+   "size": [
+    319,
+    357
+   ],
+   "source": "ui/pickups_v4#07"
+  },
+  "sparkle": {
+   "file": "res://art/ch01_items/pickups/sparkle.png",
+   "size": [
+    291,
+    304
+   ],
+   "source": "ui/pickups_v4#08"
+  }
+ },
+ "fox_fx": {
+  "burst_a": {
+   "file": "res://art/ch01_items/fox_fx/burst_a.png",
+   "size": [
+    353,
+    341
+   ],
+   "source": "fx/fox_fx_v1#00"
+  },
+  "swoosh": {
+   "file": "res://art/ch01_items/fox_fx/swoosh.png",
+   "size": [
+    361,
+    282
+   ],
+   "source": "fx/fox_fx_v1#01"
+  },
+  "orb_glow": {
+   "file": "res://art/ch01_items/fox_fx/orb_glow.png",
+   "size": [
+    249,
+    245
+   ],
+   "source": "fx/fox_fx_v1#02"
+  },
+  "ring_swirl": {
+   "file": "res://art/ch01_items/fox_fx/ring_swirl.png",
+   "size": [
+    332,
+    322
+   ],
+   "source": "fx/fox_fx_v1#04"
+  },
+  "ring_sparks": {
+   "file": "res://art/ch01_items/fox_fx/ring_sparks.png",
+   "size": [
+    311,
+    311
+   ],
+   "source": "fx/fox_fx_v1#06"
+  },
+  "burst_b": {
+   "file": "res://art/ch01_items/fox_fx/burst_b.png",
+   "size": [
+    343,
+    326
+   ],
+   "source": "fx/fox_fx_v1#08"
+  },
+  "bubble": {
+   "file": "res://art/ch01_items/fox_fx/bubble.png",
+   "size": [
+    262,
+    261
+   ],
+   "source": "fx/fox_fx_v1#11"
+  },
+  "dome": {
+   "file": "res://art/ch01_items/fox_fx/dome.png",
+   "size": [
+    383,
+    258
+   ],
+   "source": "fx/fox_fx_v1#12"
+  },
+  "leaf_slash": {
+   "file": "res://art/ch01_items/fox_fx/leaf_slash.png",
+   "size": [
+    314,
+    288
+   ],
+   "source": "fx/fox_fx_v1#13"
+  },
+  "spark_a": {
+   "file": "res://art/ch01_items/fox_fx/spark_a.png",
+   "size": [
+    23,
+    24
+   ],
+   "source": "fx/fox_fx_v1#03"
+  },
+  "spark_b": {
+   "file": "res://art/ch01_items/fox_fx/spark_b.png",
+   "size": [
+    28,
+    34
+   ],
+   "source": "fx/fox_fx_v1#05"
+  },
+  "spark_c": {
+   "file": "res://art/ch01_items/fox_fx/spark_c.png",
+   "size": [
+    20,
+    31
+   ],
+   "source": "fx/fox_fx_v1#07"
+  },
+  "spark_d": {
+   "file": "res://art/ch01_items/fox_fx/spark_d.png",
+   "size": [
+    26,
+    30
+   ],
+   "source": "fx/fox_fx_v1#09"
+  },
+  "spark_e": {
+   "file": "res://art/ch01_items/fox_fx/spark_e.png",
+   "size": [
+    22,
+    23
+   ],
+   "source": "fx/fox_fx_v1#10"
+  },
+  "spark_f": {
+   "file": "res://art/ch01_items/fox_fx/spark_f.png",
+   "size": [
+    32,
+    30
+   ],
+   "source": "fx/fox_fx_v1#14"
+  },
+  "spark_g": {
+   "file": "res://art/ch01_items/fox_fx/spark_g.png",
+   "size": [
+    35,
+    15
+   ],
+   "source": "fx/fox_fx_v1#15"
+  }
+ },
+ "fox_egg": {
+  "egg": {
+   "file": "res://art/ch01_items/fox_egg/egg.png",
+   "size": [
+    526,
+    362
+   ],
+   "source": "items/fox_egg_v1#00"
+  },
+  "egg_cracked": {
+   "file": "res://art/ch01_items/fox_egg/egg_cracked.png",
+   "size": [
+    525,
+    361
+   ],
+   "source": "items/fox_egg_v1#01"
+  },
+  "egg_rays": {
+   "file": "res://art/ch01_items/fox_egg/egg_rays.png",
+   "size": [
+    524,
+    378
+   ],
+   "source": "items/fox_egg_v1#02"
+  },
+  "egg_hatching": {
+   "file": "res://art/ch01_items/fox_egg/egg_hatching.png",
+   "size": [
+    524,
+    380
+   ],
+   "source": "items/fox_egg_v1#03"
+  },
+  "egg_halves": {
+   "file": "res://art/ch01_items/fox_egg/egg_halves.png",
+   "size": [
+    529,
+    298
+   ],
+   "source": "items/fox_egg_v1#04"
+  },
+  "sparkle_a": {
+   "file": "res://art/ch01_items/fox_egg/sparkle_a.png",
+   "size": [
+    42,
+    66
+   ],
+   "source": "items/fox_egg_v1#05"
+  },
+  "sparkle_b": {
+   "file": "res://art/ch01_items/fox_egg/sparkle_b.png",
+   "size": [
+    39,
+    50
+   ],
+   "source": "items/fox_egg_v1#06"
+  },
+  "nest_empty": {
+   "file": "res://art/ch01_items/fox_egg/nest_empty.png",
+   "size": [
+    527,
+    301
+   ],
+   "source": "items/fox_egg_v1#07"
+  }
+ },
+ "waterfall": {
+  "fall_full": {
+   "file": "res://art/ch01_items/waterfall/fall_full.png",
+   "size": [
+    330,
+    398
+   ],
+   "source": "items/setpiece_waterfall_v1#00"
+  },
+  "fall_mid": {
+   "file": "res://art/ch01_items/waterfall/fall_mid.png",
+   "size": [
+    329,
+    397
+   ],
+   "source": "items/setpiece_waterfall_v1#01"
+  },
+  "fall_low": {
+   "file": "res://art/ch01_items/waterfall/fall_low.png",
+   "size": [
+    328,
+    397
+   ],
+   "source": "items/setpiece_waterfall_v1#02"
+  },
+  "lever_up": {
+   "file": "res://art/ch01_items/waterfall/lever_up.png",
+   "size": [
+    300,
+    363
+   ],
+   "source": "items/setpiece_waterfall_v1#03"
+  },
+  "lever_down": {
+   "file": "res://art/ch01_items/waterfall/lever_down.png",
+   "size": [
+    298,
+    257
+   ],
+   "source": "items/setpiece_waterfall_v1#04"
+  }
+ },
+ "waterfall_side": {
+  "lever_up": {
+   "file": "res://art/ch01_items/waterfall_side/lever_up.png",
+   "size": [
+    292,
+    303
+   ],
+   "source": "items/setpiece_waterfall_side_v1#00"
+  },
+  "lever_down": {
+   "file": "res://art/ch01_items/waterfall_side/lever_down.png",
+   "size": [
+    343,
+    157
+   ],
+   "source": "items/setpiece_waterfall_side_v1#01"
+  },
+  "basin_dry": {
+   "file": "res://art/ch01_items/waterfall_side/basin_dry.png",
+   "size": [
+    388,
+    149
+   ],
+   "source": "items/setpiece_waterfall_side_v1#02"
+  },
+  "gate_open": {
+   "file": "res://art/ch01_items/waterfall_side/gate_open.png",
+   "size": [
+    345,
+    316
+   ],
+   "source": "items/setpiece_waterfall_side_v1#03"
+  },
+  "basin_water": {
+   "file": "res://art/ch01_items/waterfall_side/basin_water.png",
+   "size": [
+    369,
+    156
+   ],
+   "source": "items/setpiece_waterfall_side_v1#04"
+  },
+  "gate_closed": {
+   "file": "res://art/ch01_items/waterfall_side/gate_closed.png",
+   "size": [
+    343,
+    250
+   ],
+   "source": "items/setpiece_waterfall_side_v1#05"
+  },
+  "ramp_water": {
+   "file": "res://art/ch01_items/waterfall_side/ramp_water.png",
+   "size": [
+    382,
+    162
+   ],
+   "source": "items/setpiece_waterfall_side_v1#06"
+  },
+  "block": {
+   "file": "res://art/ch01_items/waterfall_side/block.png",
+   "size": [
+    373,
+    125
+   ],
+   "source": "items/setpiece_waterfall_side_v1#07"
+  }
+ },
+ "rootcave": {
+  "arch_wide": {
+   "file": "res://art/ch01_items/rootcave/arch_wide.png",
+   "size": [
+    558,
+    439
+   ],
+   "source": "items/setpiece_rootcave_v1#00"
+  },
+  "arch_narrow": {
+   "file": "res://art/ch01_items/rootcave/arch_narrow.png",
+   "size": [
+    352,
+    420
+   ],
+   "source": "items/setpiece_rootcave_v1#01"
+  },
+  "rune_totem": {
+   "file": "res://art/ch01_items/rootcave/rune_totem.png",
+   "size": [
+    246,
+    475
+   ],
+   "source": "items/setpiece_rootcave_v1#02"
+  },
+  "roots_hang_a": {
+   "file": "res://art/ch01_items/rootcave/roots_hang_a.png",
+   "size": [
+    284,
+    324
+   ],
+   "source": "items/setpiece_rootcave_v1#03"
+  },
+  "roots_hang_b": {
+   "file": "res://art/ch01_items/rootcave/roots_hang_b.png",
+   "size": [
+    170,
+    331
+   ],
+   "source": "items/setpiece_rootcave_v1#04"
+  },
+  "door_closed": {
+   "file": "res://art/ch01_items/rootcave/door_closed.png",
+   "size": [
+    356,
+    337
+   ],
+   "source": "items/setpiece_rootcave_v1#05"
+  },
+  "door_open": {
+   "file": "res://art/ch01_items/rootcave/door_open.png",
+   "size": [
+    355,
+    336
+   ],
+   "source": "items/setpiece_rootcave_v1#06"
+  },
+  "lamp_mushroom": {
+   "file": "res://art/ch01_items/rootcave/lamp_mushroom.png",
+   "size": [
+    213,
+    390
+   ],
+   "source": "items/setpiece_rootcave_v1#07"
+  },
+  "stalactites": {
+   "file": "res://art/ch01_items/rootcave/stalactites.png",
+   "size": [
+    553,
+    349
+   ],
+   "source": "items/setpiece_rootcave_v1#08"
+  },
+  "crystal_a": {
+   "file": "res://art/ch01_items/rootcave/crystal_a.png",
+   "size": [
+    209,
+    209
+   ],
+   "source": "items/setpiece_rootcave_v1#09"
+  },
+  "crystal_b": {
+   "file": "res://art/ch01_items/rootcave/crystal_b.png",
+   "size": [
+    119,
+    129
+   ],
+   "source": "items/setpiece_rootcave_v1#10"
+  },
+  "crystal_c": {
+   "file": "res://art/ch01_items/rootcave/crystal_c.png",
+   "size": [
+    40,
+    101
+   ],
+   "source": "items/setpiece_rootcave_v1#11"
+  },
+  "crystal_d": {
+   "file": "res://art/ch01_items/rootcave/crystal_d.png",
+   "size": [
+    148,
+    125
+   ],
+   "source": "items/setpiece_rootcave_v1#12"
+  },
+  "crystal_e": {
+   "file": "res://art/ch01_items/rootcave/crystal_e.png",
+   "size": [
+    99,
+    130
+   ],
+   "source": "items/setpiece_rootcave_v1#13"
+  }
+ },
+ "giant_tree": {
+  "log_curved": {
+   "file": "res://art/ch01_items/giant_tree/log_curved.png",
+   "size": [
+    688,
+    209
+   ],
+   "source": "items/setpiece_giant_tree_v1#00"
+  },
+  "tree_door": {
+   "file": "res://art/ch01_items/giant_tree/tree_door.png",
+   "size": [
+    539,
+    606
+   ],
+   "source": "items/setpiece_giant_tree_v1#01"
+  },
+  "log_straight": {
+   "file": "res://art/ch01_items/giant_tree/log_straight.png",
+   "size": [
+    692,
+    180
+   ],
+   "source": "items/setpiece_giant_tree_v1#02"
+  },
+  "vine_thin_a": {
+   "file": "res://art/ch01_items/giant_tree/vine_thin_a.png",
+   "size": [
+    60,
+    260
+   ],
+   "source": "items/setpiece_giant_tree_v1#03"
+  },
+  "vine_thin_b": {
+   "file": "res://art/ch01_items/giant_tree/vine_thin_b.png",
+   "size": [
+    58,
+    263
+   ],
+   "source": "items/setpiece_giant_tree_v1#04"
+  },
+  "vine_thick": {
+   "file": "res://art/ch01_items/giant_tree/vine_thick.png",
+   "size": [
+    113,
+    337
+   ],
+   "source": "items/setpiece_giant_tree_v1#05"
+  },
+  "vine_twist": {
+   "file": "res://art/ch01_items/giant_tree/vine_twist.png",
+   "size": [
+    98,
+    336
+   ],
+   "source": "items/setpiece_giant_tree_v1#06"
+  },
+  "rope_swing": {
+   "file": "res://art/ch01_items/giant_tree/rope_swing.png",
+   "size": [
+    247,
+    313
+   ],
+   "source": "items/setpiece_giant_tree_v1#07"
+  },
+  "bud": {
+   "file": "res://art/ch01_items/giant_tree/bud.png",
+   "size": [
+    130,
+    207
+   ],
+   "source": "items/setpiece_giant_tree_v1#08"
+  },
+  "bud_half": {
+   "file": "res://art/ch01_items/giant_tree/bud_half.png",
+   "size": [
+    166,
+    218
+   ],
+   "source": "items/setpiece_giant_tree_v1#09"
+  },
+  "flower_open": {
+   "file": "res://art/ch01_items/giant_tree/flower_open.png",
+   "size": [
+    263,
+    260
+   ],
+   "source": "items/setpiece_giant_tree_v1#10"
+  },
+  "petal_a": {
+   "file": "res://art/ch01_items/giant_tree/petal_a.png",
+   "size": [
+    72,
+    64
+   ],
+   "source": "items/setpiece_giant_tree_v1#11"
+  },
+  "petal_b": {
+   "file": "res://art/ch01_items/giant_tree/petal_b.png",
+   "size": [
+    89,
+    60
+   ],
+   "source": "items/setpiece_giant_tree_v1#12"
+  },
+  "petal_c": {
+   "file": "res://art/ch01_items/giant_tree/petal_c.png",
+   "size": [
+    66,
+    53
+   ],
+   "source": "items/setpiece_giant_tree_v1#13"
+  },
+  "petal_d": {
+   "file": "res://art/ch01_items/giant_tree/petal_d.png",
+   "size": [
+    55,
+    59
+   ],
+   "source": "items/setpiece_giant_tree_v1#14"
+  },
+  "petal_e": {
+   "file": "res://art/ch01_items/giant_tree/petal_e.png",
+   "size": [
+    64,
+    44
+   ],
+   "source": "items/setpiece_giant_tree_v1#15"
+  },
+  "petal_f": {
+   "file": "res://art/ch01_items/giant_tree/petal_f.png",
+   "size": [
+    86,
+    59
+   ],
+   "source": "items/setpiece_giant_tree_v1#16"
+  },
+  "petal_g": {
+   "file": "res://art/ch01_items/giant_tree/petal_g.png",
+   "size": [
+    71,
+    56
+   ],
+   "source": "items/setpiece_giant_tree_v1#17"
+  },
+  "petal_h": {
+   "file": "res://art/ch01_items/giant_tree/petal_h.png",
+   "size": [
+    55,
+    38
+   ],
+   "source": "items/setpiece_giant_tree_v1#18"
+  },
+  "sapling_dry": {
+   "file": "res://art/ch01_items/giant_tree/sapling_dry.png",
+   "size": [
+    159,
+    230
+   ],
+   "source": "items/setpiece_giant_tree_v1#19"
+  },
+  "sapling_leafy": {
+   "file": "res://art/ch01_items/giant_tree/sapling_leafy.png",
+   "size": [
+    163,
+    247
+   ],
+   "source": "items/setpiece_giant_tree_v1#20"
+  },
+  "float_island_a": {
+   "file": "res://art/ch01_items/giant_tree/float_island_a.png",
+   "size": [
+    368,
+    243
+   ],
+   "source": "items/setpiece_giant_tree_v1#21"
+  },
+  "float_island_b": {
+   "file": "res://art/ch01_items/giant_tree/float_island_b.png",
+   "size": [
+    384,
+    221
+   ],
+   "source": "items/setpiece_giant_tree_v1#22"
+  },
+  "float_island_c": {
+   "file": "res://art/ch01_items/giant_tree/float_island_c.png",
+   "size": [
+    340,
+    211
+   ],
+   "source": "items/setpiece_giant_tree_v1#23"
+  }
+ },
+ "mushroom_valley": {
+  "spring_s": {
+   "file": "res://art/ch01_items/mushroom_valley/spring_s.png",
+   "size": [
+    214,
+    221
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#00"
+  },
+  "spring_m": {
+   "file": "res://art/ch01_items/mushroom_valley/spring_m.png",
+   "size": [
+    312,
+    320
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#01"
+  },
+  "spring_l": {
+   "file": "res://art/ch01_items/mushroom_valley/spring_l.png",
+   "size": [
+    412,
+    405
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#02"
+  },
+  "spring_wide": {
+   "file": "res://art/ch01_items/mushroom_valley/spring_wide.png",
+   "size": [
+    404,
+    241
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#03"
+  },
+  "glow_pair_red_blue": {
+   "file": "res://art/ch01_items/mushroom_valley/glow_pair_red_blue.png",
+   "size": [
+    421,
+    238
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#04"
+  },
+  "glow_pair_green_purple": {
+   "file": "res://art/ch01_items/mushroom_valley/glow_pair_green_purple.png",
+   "size": [
+    421,
+    242
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#05"
+  },
+  "bracket_platform": {
+   "file": "res://art/ch01_items/mushroom_valley/bracket_platform.png",
+   "size": [
+    673,
+    254
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#06"
+  },
+  "glow_yellow": {
+   "file": "res://art/ch01_items/mushroom_valley/glow_yellow.png",
+   "size": [
+    325,
+    346
+   ],
+   "source": "items/setpiece_mushroom_valley_v1#07"
+  }
+ },
+ "hidden_garden": {
+  "ivy_wall": {
+   "file": "res://art/ch01_items/hidden_garden/ivy_wall.png",
+   "size": [
+    320,
+    439
+   ],
+   "source": "items/setpiece_hidden_garden_v1#00"
+  },
+  "arch_garden": {
+   "file": "res://art/ch01_items/hidden_garden/arch_garden.png",
+   "size": [
+    317,
+    427
+   ],
+   "source": "items/setpiece_hidden_garden_v1#01"
+  },
+  "rune_sun": {
+   "file": "res://art/ch01_items/hidden_garden/rune_sun.png",
+   "size": [
+    178,
+    322
+   ],
+   "source": "items/setpiece_hidden_garden_v1#02"
+  },
+  "rune_moon": {
+   "file": "res://art/ch01_items/hidden_garden/rune_moon.png",
+   "size": [
+    179,
+    322
+   ],
+   "source": "items/setpiece_hidden_garden_v1#03"
+  },
+  "rune_lotus": {
+   "file": "res://art/ch01_items/hidden_garden/rune_lotus.png",
+   "size": [
+    183,
+    326
+   ],
+   "source": "items/setpiece_hidden_garden_v1#04"
+  },
+  "orb_a": {
+   "file": "res://art/ch01_items/hidden_garden/orb_a.png",
+   "size": [
+    189,
+    251
+   ],
+   "source": "items/setpiece_hidden_garden_v1#06"
+  },
+  "orb_b": {
+   "file": "res://art/ch01_items/hidden_garden/orb_b.png",
+   "size": [
+    189,
+    251
+   ],
+   "source": "items/setpiece_hidden_garden_v1#08"
+  },
+  "orb_c": {
+   "file": "res://art/ch01_items/hidden_garden/orb_c.png",
+   "size": [
+    202,
+    251
+   ],
+   "source": "items/setpiece_hidden_garden_v1#10"
+  },
+  "fountain": {
+   "file": "res://art/ch01_items/hidden_garden/fountain.png",
+   "size": [
+    431,
+    409
+   ],
+   "source": "items/setpiece_hidden_garden_v1#11"
+  },
+  "mosaic_floor": {
+   "file": "res://art/ch01_items/hidden_garden/mosaic_floor.png",
+   "size": [
+    449,
+    367
+   ],
+   "source": "items/setpiece_hidden_garden_v1#23"
+  },
+  "lantern": {
+   "file": "res://art/ch01_items/hidden_garden/lantern.png",
+   "size": [
+    213,
+    433
+   ],
+   "source": "items/setpiece_hidden_garden_v1#24"
+  },
+  "firefly_a": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_a.png",
+   "size": [
+    67,
+    72
+   ],
+   "source": "items/setpiece_hidden_garden_v1#17"
+  },
+  "firefly_b": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_b.png",
+   "size": [
+    49,
+    49
+   ],
+   "source": "items/setpiece_hidden_garden_v1#19"
+  },
+  "firefly_c": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_c.png",
+   "size": [
+    60,
+    68
+   ],
+   "source": "items/setpiece_hidden_garden_v1#22"
+  },
+  "firefly_d": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_d.png",
+   "size": [
+    49,
+    61
+   ],
+   "source": "items/setpiece_hidden_garden_v1#25"
+  },
+  "firefly_e": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_e.png",
+   "size": [
+    75,
+    76
+   ],
+   "source": "items/setpiece_hidden_garden_v1#26"
+  },
+  "firefly_f": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_f.png",
+   "size": [
+    34,
+    41
+   ],
+   "source": "items/setpiece_hidden_garden_v1#18"
+  },
+  "firefly_g": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_g.png",
+   "size": [
+    50,
+    55
+   ],
+   "source": "items/setpiece_hidden_garden_v1#21"
+  },
+  "firefly_h": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_h.png",
+   "size": [
+    30,
+    34
+   ],
+   "source": "items/setpiece_hidden_garden_v1#27"
+  },
+  "firefly_i": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_i.png",
+   "size": [
+    44,
+    47
+   ],
+   "source": "items/setpiece_hidden_garden_v1#29"
+  },
+  "firefly_j": {
+   "file": "res://art/ch01_items/hidden_garden/firefly_j.png",
+   "size": [
+    33,
+    38
+   ],
+   "source": "items/setpiece_hidden_garden_v1#30"
+  }
+ },
+ "guardian_lair_side": {
+  "platform_runes": {
+   "file": "res://art/ch01_items/guardian_lair_side/platform_runes.png",
+   "size": [
+    1228,
+    145
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#00"
+  },
+  "obelisk_dim": {
+   "file": "res://art/ch01_items/guardian_lair_side/obelisk_dim.png",
+   "size": [
+    161,
+    354
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#01"
+  },
+  "obelisk_mid": {
+   "file": "res://art/ch01_items/guardian_lair_side/obelisk_mid.png",
+   "size": [
+    161,
+    354
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#02"
+  },
+  "obelisk_lit": {
+   "file": "res://art/ch01_items/guardian_lair_side/obelisk_lit.png",
+   "size": [
+    161,
+    354
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#03"
+  },
+  "stone_a": {
+   "file": "res://art/ch01_items/guardian_lair_side/stone_a.png",
+   "size": [
+    128,
+    242
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#04"
+  },
+  "stone_pair": {
+   "file": "res://art/ch01_items/guardian_lair_side/stone_pair.png",
+   "size": [
+    257,
+    269
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#05"
+  },
+  "stone_c": {
+   "file": "res://art/ch01_items/guardian_lair_side/stone_c.png",
+   "size": [
+    128,
+    226
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#06"
+  },
+  "stone_d": {
+   "file": "res://art/ch01_items/guardian_lair_side/stone_d.png",
+   "size": [
+    135,
+    247
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#07"
+  },
+  "thorn_wall": {
+   "file": "res://art/ch01_items/guardian_lair_side/thorn_wall.png",
+   "size": [
+    580,
+    219
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#08"
+  },
+  "thorn_left": {
+   "file": "res://art/ch01_items/guardian_lair_side/thorn_left.png",
+   "size": [
+    216,
+    218
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#09"
+  },
+  "thorn_right": {
+   "file": "res://art/ch01_items/guardian_lair_side/thorn_right.png",
+   "size": [
+    223,
+    220
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#10"
+  },
+  "heart_empty": {
+   "file": "res://art/ch01_items/guardian_lair_side/heart_empty.png",
+   "size": [
+    268,
+    247
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#12"
+  },
+  "heart_lit": {
+   "file": "res://art/ch01_items/guardian_lair_side/heart_lit.png",
+   "size": [
+    268,
+    248
+   ],
+   "source": "items/setpiece_guardian_lair_side_v1#13"
+  }
+ },
+ "ambient": {
+  "bird_sit": {
+   "file": "res://art/ch01_items/ambient/bird_sit.png",
+   "size": [
+    270,
+    184
+   ],
+   "source": "fx/ambient_creatures_v1#00"
+  },
+  "bird_fly": {
+   "file": "res://art/ch01_items/ambient/bird_fly.png",
+   "size": [
+    263,
+    268
+   ],
+   "source": "fx/ambient_creatures_v1#01"
+  },
+  "butterfly_a": {
+   "file": "res://art/ch01_items/ambient/butterfly_a.png",
+   "size": [
+    206,
+    219
+   ],
+   "source": "fx/ambient_creatures_v1#02"
+  },
+  "butterfly_b": {
+   "file": "res://art/ch01_items/ambient/butterfly_b.png",
+   "size": [
+    246,
+    245
+   ],
+   "source": "fx/ambient_creatures_v1#03"
+  },
+  "firefly_sit": {
+   "file": "res://art/ch01_items/ambient/firefly_sit.png",
+   "size": [
+    232,
+    172
+   ],
+   "source": "fx/ambient_creatures_v1#04"
+  },
+  "firefly_fly": {
+   "file": "res://art/ch01_items/ambient/firefly_fly.png",
+   "size": [
+    258,
+    202
+   ],
+   "source": "fx/ambient_creatures_v1#05"
+  },
+  "frog_sit": {
+   "file": "res://art/ch01_items/ambient/frog_sit.png",
+   "size": [
+    221,
+    169
+   ],
+   "source": "fx/ambient_creatures_v1#06"
+  },
+  "frog_jump": {
+   "file": "res://art/ch01_items/ambient/frog_jump.png",
+   "size": [
+    276,
+    241
+   ],
+   "source": "fx/ambient_creatures_v1#07"
+  },
+  "lizard_a": {
+   "file": "res://art/ch01_items/ambient/lizard_a.png",
+   "size": [
+    300,
+    262
+   ],
+   "source": "fx/ambient_creatures_v1#08"
+  },
+  "lizard_b": {
+   "file": "res://art/ch01_items/ambient/lizard_b.png",
+   "size": [
+    305,
+    267
+   ],
+   "source": "fx/ambient_creatures_v1#09"
+  },
+  "snail_a": {
+   "file": "res://art/ch01_items/ambient/snail_a.png",
+   "size": [
+    275,
+    142
+   ],
+   "source": "fx/ambient_creatures_v1#10"
+  },
+  "snail_b": {
+   "file": "res://art/ch01_items/ambient/snail_b.png",
+   "size": [
+    277,
+    164
+   ],
+   "source": "fx/ambient_creatures_v1#11"
+  },
+  "squirrel_sit": {
+   "file": "res://art/ch01_items/ambient/squirrel_sit.png",
+   "size": [
+    277,
+    242
+   ],
+   "source": "fx/ambient_creatures_v1#12"
+  },
+  "squirrel_run": {
+   "file": "res://art/ch01_items/ambient/squirrel_run.png",
+   "size": [
+    290,
+    243
+   ],
+   "source": "fx/ambient_creatures_v1#13"
+  },
+  "bat_a": {
+   "file": "res://art/ch01_items/ambient/bat_a.png",
+   "size": [
+    222,
+    215
+   ],
+   "source": "fx/ambient_creatures_v1#14"
+  },
+  "bat_b": {
+   "file": "res://art/ch01_items/ambient/bat_b.png",
+   "size": [
+    280,
+    246
+   ],
+   "source": "fx/ambient_creatures_v1#15"
+  }
+ },
+ "weather": {
+  "wind_s": {
+   "file": "res://art/ch01_items/weather/wind_s.png",
+   "size": [
+    247,
+    103
+   ],
+   "source": "fx/weather_hazards_v1#32"
+  },
+  "wind_m": {
+   "file": "res://art/ch01_items/weather/wind_m.png",
+   "size": [
+    321,
+    139
+   ],
+   "source": "fx/weather_hazards_v1#33"
+  },
+  "wind_l": {
+   "file": "res://art/ch01_items/weather/wind_l.png",
+   "size": [
+    442,
+    205
+   ],
+   "source": "fx/weather_hazards_v1#34"
+  },
+  "cloud": {
+   "file": "res://art/ch01_items/weather/cloud.png",
+   "size": [
+    937,
+    253
+   ],
+   "source": "fx/weather_hazards_v1#40"
+  },
+  "leaf_a": {
+   "file": "res://art/ch01_items/weather/leaf_a.png",
+   "size": [
+    57,
+    22
+   ],
+   "source": "fx/weather_hazards_v1#29"
+  },
+  "leaf_b": {
+   "file": "res://art/ch01_items/weather/leaf_b.png",
+   "size": [
+    76,
+    29
+   ],
+   "source": "fx/weather_hazards_v1#30"
+  },
+  "leaf_c": {
+   "file": "res://art/ch01_items/weather/leaf_c.png",
+   "size": [
+    90,
+    44
+   ],
+   "source": "fx/weather_hazards_v1#31"
+  },
+  "leaf_d": {
+   "file": "res://art/ch01_items/weather/leaf_d.png",
+   "size": [
+    154,
+    44
+   ],
+   "source": "fx/weather_hazards_v1#35"
+  },
+  "leaf_e": {
+   "file": "res://art/ch01_items/weather/leaf_e.png",
+   "size": [
+    57,
+    25
+   ],
+   "source": "fx/weather_hazards_v1#36"
+  },
+  "leaf_f": {
+   "file": "res://art/ch01_items/weather/leaf_f.png",
+   "size": [
+    57,
+    30
+   ],
+   "source": "fx/weather_hazards_v1#38"
+  },
+  "leaf_g": {
+   "file": "res://art/ch01_items/weather/leaf_g.png",
+   "size": [
+    61,
+    41
+   ],
+   "source": "fx/weather_hazards_v1#39"
+  },
+  "rain_00": {
+   "file": "res://art/ch01_items/weather/rain_00.png",
+   "size": [
+    85,
+    150
+   ],
+   "source": "fx/weather_hazards_v1#00"
+  },
+  "rain_01": {
+   "file": "res://art/ch01_items/weather/rain_01.png",
+   "size": [
+    58,
+    106
+   ],
+   "source": "fx/weather_hazards_v1#01"
+  },
+  "rain_02": {
+   "file": "res://art/ch01_items/weather/rain_02.png",
+   "size": [
+    81,
+    138
+   ],
+   "source": "fx/weather_hazards_v1#02"
+  },
+  "rain_03": {
+   "file": "res://art/ch01_items/weather/rain_03.png",
+   "size": [
+    44,
+    81
+   ],
+   "source": "fx/weather_hazards_v1#03"
+  },
+  "rain_04": {
+   "file": "res://art/ch01_items/weather/rain_04.png",
+   "size": [
+    48,
+    75
+   ],
+   "source": "fx/weather_hazards_v1#04"
+  },
+  "rain_05": {
+   "file": "res://art/ch01_items/weather/rain_05.png",
+   "size": [
+    101,
+    182
+   ],
+   "source": "fx/weather_hazards_v1#05"
+  },
+  "rain_06": {
+   "file": "res://art/ch01_items/weather/rain_06.png",
+   "size": [
+    66,
+    122
+   ],
+   "source": "fx/weather_hazards_v1#06"
+  },
+  "rain_07": {
+   "file": "res://art/ch01_items/weather/rain_07.png",
+   "size": [
+    59,
+    92
+   ],
+   "source": "fx/weather_hazards_v1#07"
+  },
+  "rain_08": {
+   "file": "res://art/ch01_items/weather/rain_08.png",
+   "size": [
+    44,
+    85
+   ],
+   "source": "fx/weather_hazards_v1#08"
+  },
+  "rain_09": {
+   "file": "res://art/ch01_items/weather/rain_09.png",
+   "size": [
+    53,
+    80
+   ],
+   "source": "fx/weather_hazards_v1#09"
+  },
+  "rain_10": {
+   "file": "res://art/ch01_items/weather/rain_10.png",
+   "size": [
+    41,
+    64
+   ],
+   "source": "fx/weather_hazards_v1#10"
+  },
+  "rain_11": {
+   "file": "res://art/ch01_items/weather/rain_11.png",
+   "size": [
+    132,
+    259
+   ],
+   "source": "fx/weather_hazards_v1#11"
+  },
+  "rain_12": {
+   "file": "res://art/ch01_items/weather/rain_12.png",
+   "size": [
+    61,
+    114
+   ],
+   "source": "fx/weather_hazards_v1#12"
+  },
+  "rain_13": {
+   "file": "res://art/ch01_items/weather/rain_13.png",
+   "size": [
+    120,
+    228
+   ],
+   "source": "fx/weather_hazards_v1#13"
+  },
+  "rain_14": {
+   "file": "res://art/ch01_items/weather/rain_14.png",
+   "size": [
+    35,
+    59
+   ],
+   "source": "fx/weather_hazards_v1#14"
+  },
+  "rain_15": {
+   "file": "res://art/ch01_items/weather/rain_15.png",
+   "size": [
+    49,
+    87
+   ],
+   "source": "fx/weather_hazards_v1#15"
+  },
+  "rain_16": {
+   "file": "res://art/ch01_items/weather/rain_16.png",
+   "size": [
+    105,
+    184
+   ],
+   "source": "fx/weather_hazards_v1#16"
+  },
+  "rain_17": {
+   "file": "res://art/ch01_items/weather/rain_17.png",
+   "size": [
+    54,
+    94
+   ],
+   "source": "fx/weather_hazards_v1#17"
+  },
+  "rain_18": {
+   "file": "res://art/ch01_items/weather/rain_18.png",
+   "size": [
+    53,
+    86
+   ],
+   "source": "fx/weather_hazards_v1#18"
+  },
+  "rain_19": {
+   "file": "res://art/ch01_items/weather/rain_19.png",
+   "size": [
+    45,
+    86
+   ],
+   "source": "fx/weather_hazards_v1#19"
+  },
+  "rain_20": {
+   "file": "res://art/ch01_items/weather/rain_20.png",
+   "size": [
+    66,
+    112
+   ],
+   "source": "fx/weather_hazards_v1#20"
+  },
+  "rain_21": {
+   "file": "res://art/ch01_items/weather/rain_21.png",
+   "size": [
+    49,
+    84
+   ],
+   "source": "fx/weather_hazards_v1#21"
+  },
+  "rain_22": {
+   "file": "res://art/ch01_items/weather/rain_22.png",
+   "size": [
+    38,
+    62
+   ],
+   "source": "fx/weather_hazards_v1#22"
+  },
+  "rain_23": {
+   "file": "res://art/ch01_items/weather/rain_23.png",
+   "size": [
+    42,
+    75
+   ],
+   "source": "fx/weather_hazards_v1#23"
+  },
+  "rain_24": {
+   "file": "res://art/ch01_items/weather/rain_24.png",
+   "size": [
+    38,
+    64
+   ],
+   "source": "fx/weather_hazards_v1#24"
+  },
+  "rain_25": {
+   "file": "res://art/ch01_items/weather/rain_25.png",
+   "size": [
+    52,
+    90
+   ],
+   "source": "fx/weather_hazards_v1#25"
+  },
+  "rain_26": {
+   "file": "res://art/ch01_items/weather/rain_26.png",
+   "size": [
+    63,
+    110
+   ],
+   "source": "fx/weather_hazards_v1#26"
+  },
+  "rain_27": {
+   "file": "res://art/ch01_items/weather/rain_27.png",
+   "size": [
+    67,
+    119
+   ],
+   "source": "fx/weather_hazards_v1#27"
+  },
+  "rain_28": {
+   "file": "res://art/ch01_items/weather/rain_28.png",
+   "size": [
+    38,
+    65
+   ],
+   "source": "fx/weather_hazards_v1#28"
+  }
+ },
+ "hazards": {
+  "boulder_a": {
+   "file": "res://art/ch01_items/hazards/boulder_a.png",
+   "size": [
+    225,
+    229
+   ],
+   "source": "fx/weather_hazards_b_v1#00"
+  },
+  "boulder_b": {
+   "file": "res://art/ch01_items/hazards/boulder_b.png",
+   "size": [
+    211,
+    230
+   ],
+   "source": "fx/weather_hazards_b_v1#01"
+  },
+  "boulder_c": {
+   "file": "res://art/ch01_items/hazards/boulder_c.png",
+   "size": [
+    191,
+    234
+   ],
+   "source": "fx/weather_hazards_b_v1#02"
+  },
+  "boulder_d": {
+   "file": "res://art/ch01_items/hazards/boulder_d.png",
+   "size": [
+    162,
+    234
+   ],
+   "source": "fx/weather_hazards_b_v1#03"
+  },
+  "spike_trap": {
+   "file": "res://art/ch01_items/hazards/spike_trap.png",
+   "size": [
+    246,
+    111
+   ],
+   "source": "fx/weather_hazards_b_v1#04"
+  },
+  "web_branch": {
+   "file": "res://art/ch01_items/hazards/web_branch.png",
+   "size": [
+    143,
+    338
+   ],
+   "source": "fx/weather_hazards_b_v1#05"
+  },
+  "stone_slab": {
+   "file": "res://art/ch01_items/hazards/stone_slab.png",
+   "size": [
+    247,
+    60
+   ],
+   "source": "fx/weather_hazards_b_v1#06"
+  },
+  "mud_slick": {
+   "file": "res://art/ch01_items/hazards/mud_slick.png",
+   "size": [
+    293,
+    80
+   ],
+   "source": "fx/weather_hazards_b_v1#07"
+  },
+  "plank": {
+   "file": "res://art/ch01_items/hazards/plank.png",
+   "size": [
+    276,
+    109
+   ],
+   "source": "fx/weather_hazards_b_v1#08"
+  },
+  "cloud_platform": {
+   "file": "res://art/ch01_items/hazards/cloud_platform.png",
+   "size": [
+    307,
+    146
+   ],
+   "source": "fx/weather_hazards_b_v1#09"
+  },
+  "plank_broken": {
+   "file": "res://art/ch01_items/hazards/plank_broken.png",
+   "size": [
+    279,
+    159
+   ],
+   "source": "fx/weather_hazards_b_v1#10"
+  },
+  "plank_chunk": {
+   "file": "res://art/ch01_items/hazards/plank_chunk.png",
+   "size": [
+    52,
+    67
+   ],
+   "source": "fx/weather_hazards_b_v1#11"
+  },
+  "ice_floe": {
+   "file": "res://art/ch01_items/hazards/ice_floe.png",
+   "size": [
+    294,
+    59
+   ],
+   "source": "fx/weather_hazards_b_v1#12"
+  }
+ }
+}

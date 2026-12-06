@@ -1,0 +1,206 @@
+{
+ "who": "en02_barkshield_murk",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en02_barkshield_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "tail": {
+   "file": "res://art/rig/en02_barkshield_murk/tail.png",
+   "size": [
+    139,
+    97
+   ],
+   "pivot": [
+    125,
+    29
+   ],
+   "parent": "shell",
+   "at": [
+    11.1,
+    144.4
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#11"
+  },
+  "leg_b_far": {
+   "file": "res://art/rig/en02_barkshield_murk/leg_b_far.png",
+   "size": [
+    116,
+    151
+   ],
+   "pivot": [
+    58,
+    12
+   ],
+   "parent": "shell",
+   "at": [
+    62.7,
+    205.0
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#09"
+  },
+  "leg_f_far": {
+   "file": "res://art/rig/en02_barkshield_murk/leg_f_far.png",
+   "size": [
+    121,
+    151
+   ],
+   "pivot": [
+    60,
+    12
+   ],
+   "parent": "shell",
+   "at": [
+    174.2,
+    205.0
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#10"
+  },
+  "shell": {
+   "file": "res://art/rig/en02_barkshield_murk/shell.png",
+   "size": [
+    224,
+    233
+   ],
+   "pivot": [
+    112,
+    116
+   ],
+   "parent": null,
+   "at": [
+    7.2,
+    -228.0
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#02"
+  },
+  "leg_b_near": {
+   "file": "res://art/rig/en02_barkshield_murk/leg_b_near.png",
+   "size": [
+    121,
+    145
+   ],
+   "pivot": [
+    60,
+    11
+   ],
+   "parent": "shell",
+   "at": [
+    48.8,
+    209.1
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#07"
+  },
+  "leg_f_near": {
+   "file": "res://art/rig/en02_barkshield_murk/leg_f_near.png",
+   "size": [
+    116,
+    144
+   ],
+   "pivot": [
+    58,
+    11
+   ],
+   "parent": "shell",
+   "at": [
+    161.3,
+    209.2
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#08"
+  },
+  "head": {
+   "file": "res://art/rig/en02_barkshield_murk/head.png",
+   "size": [
+    187,
+    141
+   ],
+   "pivot": [
+    56,
+    105
+   ],
+   "parent": "shell",
+   "at": [
+    192.5,
+    143.7
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#00",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en02_barkshield_murk/head_open.png",
+     "size": [
+      187,
+      141
+     ],
+     "pivot": [
+      55,
+      105
+     ],
+     "source": "enemies/en02_barkshield_side_v2#00"
+    },
+    "alt": {
+     "file": "res://art/rig/en02_barkshield_murk/head_alt.png",
+     "size": [
+      185,
+      138
+     ],
+     "pivot": [
+      55,
+      102
+     ],
+     "source": "enemies/en02_barkshield_side_v2#04"
+    }
+   },
+   "default": "open"
+  }
+ },
+ "extras": {
+  "snout": {
+   "file": "res://art/rig/en02_barkshield_murk/x_snout.png",
+   "size": [
+    120,
+    85
+   ],
+   "source": "enemies/en02_barkshield_side_v2#03"
+  },
+  "crest": {
+   "file": "res://art/rig/en02_barkshield_murk/x_crest.png",
+   "size": [
+    149,
+    266
+   ],
+   "source": "enemies/en02_barkshield_side_v2#06"
+  },
+  "crest_big": {
+   "file": "res://art/rig/en02_barkshield_murk/x_crest_big.png",
+   "size": [
+    172,
+    288
+   ],
+   "source": "enemies/en02_barkshield_side_v2#05"
+  },
+  "assembled": {
+   "file": "res://art/rig/en02_barkshield_murk/x_assembled.png",
+   "size": [
+    370,
+    302
+   ],
+   "source": "enemies/en02_barkshield_side_v2#01"
+  }
+ },
+ "unplaced": [
+  "the snout (#03/#15) is a separate muzzle laid over the head's mouth (a lower jaw for the bite?); the crest sits on the shell"
+ ]
+}

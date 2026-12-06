@@ -1,0 +1,158 @@
+{
+ "who": "en04_stiltmurk_murk",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en04_stiltmurk_side_v3",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "stilt_far": {
+   "file": "res://art/rig/en04_stiltmurk_murk/stilt_far.png",
+   "size": [
+    176,
+    407
+   ],
+   "pivot": [
+    88,
+    40
+   ],
+   "parent": "body",
+   "at": [
+    94.0,
+    308.2
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#06"
+  },
+  "body": {
+   "file": "res://art/rig/en04_stiltmurk_murk/body.png",
+   "size": [
+    188,
+    396
+   ],
+   "pivot": [
+    94,
+    198
+   ],
+   "parent": null,
+   "at": [
+    -22.3,
+    -477.2
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#01"
+  },
+  "stilt_near": {
+   "file": "res://art/rig/en04_stiltmurk_murk/stilt_near.png",
+   "size": [
+    180,
+    406
+   ],
+   "pivot": [
+    90,
+    40
+   ],
+   "parent": "body",
+   "at": [
+    94.0,
+    308.3
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#05"
+  },
+  "arm_far": {
+   "file": "res://art/rig/en04_stiltmurk_murk/arm_far.png",
+   "size": [
+    145,
+    186
+   ],
+   "pivot": [
+    29,
+    18
+   ],
+   "parent": "body",
+   "at": [
+    116.6,
+    157.8
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#04"
+  },
+  "arm_near": {
+   "file": "res://art/rig/en04_stiltmurk_murk/arm_near.png",
+   "size": [
+    143,
+    191
+   ],
+   "pivot": [
+    28,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    70.8,
+    158.3
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#03"
+  }
+ },
+ "extras": {
+  "head_loose": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_head_loose.png",
+   "size": [
+    159,
+    232
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#02"
+  },
+  "antlers_loose": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_antlers_loose.png",
+   "size": [
+    237,
+    133
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#00"
+  },
+  "wisp_a": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_wisp_a.png",
+   "size": [
+    96,
+    123
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#07"
+  },
+  "wisp_b": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_wisp_b.png",
+   "size": [
+    104,
+    108
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#08"
+  },
+  "wisp_c": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_wisp_c.png",
+   "size": [
+    96,
+    131
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#09"
+  },
+  "wisp_d": {
+   "file": "res://art/rig/en04_stiltmurk_murk/x_wisp_d.png",
+   "size": [
+    85,
+    121
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#10"
+  }
+ },
+ "unplaced": [
+  "v3 sheet (v2 was front-facing). #01 is the body with its head; the stilts #05/#06 each have a belly bulb that duplicates it: the stilts are put under the body, overlapping",
+  "the head #02 and antlers #00 are extras: they have a WHITE window (the ear/antler root is painted white, not transparent)"
+ ]
+}

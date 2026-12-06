@@ -1,0 +1,240 @@
+{
+ "who": "antlerion_calm",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/antlerion_side_v2",
+ "note": "Antlerion calm: first-pass layout by anatomy (the sheet has no assembled picture).",
+ "parts": {
+  "tail": {
+   "file": "res://art/rig/antlerion_calm/tail.png",
+   "size": [
+    66,
+    126
+   ],
+   "pivot": [
+    56,
+    12
+   ],
+   "parent": null,
+   "at": [
+    -123.6,
+    -350.6
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#10"
+  },
+  "body": {
+   "file": "res://art/rig/antlerion_calm/body.png",
+   "size": [
+    271,
+    192
+   ],
+   "pivot": [
+    135,
+    96
+   ],
+   "parent": null,
+   "at": [
+    -44.6,
+    -266.6
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#05"
+  },
+  "leg_b_far": {
+   "file": "res://art/rig/antlerion_calm/leg_b_far.png",
+   "size": [
+    73,
+    220
+   ],
+   "pivot": [
+    36,
+    11
+   ],
+   "parent": "body",
+   "at": [
+    48.3,
+    149.8
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#08"
+  },
+  "leg_f_far": {
+   "file": "res://art/rig/antlerion_calm/leg_f_far.png",
+   "size": [
+    69,
+    218
+   ],
+   "pivot": [
+    34,
+    10
+   ],
+   "parent": "body",
+   "at": [
+    216.3,
+    148.9
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#07"
+  },
+  "leg_b_near": {
+   "file": "res://art/rig/antlerion_calm/leg_b_near.png",
+   "size": [
+    80,
+    218
+   ],
+   "pivot": [
+    40,
+    10
+   ],
+   "parent": "body",
+   "at": [
+    59.6,
+    148.9
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#09"
+  },
+  "leg_f_near": {
+   "file": "res://art/rig/antlerion_calm/leg_f_near.png",
+   "size": [
+    79,
+    224
+   ],
+   "pivot": [
+    39,
+    11
+   ],
+   "parent": "body",
+   "at": [
+    232.6,
+    149.6
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#06"
+  },
+  "neck": {
+   "file": "res://art/rig/antlerion_calm/neck.png",
+   "size": [
+    140,
+    275
+   ],
+   "pivot": [
+    70,
+    16
+   ],
+   "parent": "body",
+   "at": [
+    233.1,
+    41.7
+   ],
+   "z": 25,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#03"
+  },
+  "chest": {
+   "file": "res://art/rig/antlerion_calm/chest.png",
+   "size": [
+    156,
+    209
+   ],
+   "pivot": [
+    78,
+    62
+   ],
+   "parent": "body",
+   "at": [
+    249.3,
+    95.3
+   ],
+   "z": 28,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#04"
+  },
+  "head": {
+   "file": "res://art/rig/antlerion_calm/head.png",
+   "size": [
+    199,
+    291
+   ],
+   "pivot": [
+    83,
+    270
+   ],
+   "parent": "neck",
+   "at": [
+    69.4,
+    15.9
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#00"
+  },
+  "jaw": {
+   "file": "res://art/rig/antlerion_calm/jaw.png",
+   "size": [
+    87,
+    56
+   ],
+   "pivot": [
+    8,
+    16
+   ],
+   "parent": "head",
+   "at": [
+    130.6,
+    226.2
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#12"
+  },
+  "heart": {
+   "file": "res://art/rig/antlerion_calm/heart.png",
+   "size": [
+    94,
+    118
+   ],
+   "pivot": [
+    47,
+    59
+   ],
+   "parent": "chest",
+   "at": [
+    78.0,
+    114.9
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#11"
+  }
+ },
+ "extras": {
+  "antler_a": {
+   "file": "res://art/rig/antlerion_calm/x_antler_a.png",
+   "size": [
+    149,
+    258
+   ],
+   "source": "enemies/antlerion_side_v2#01"
+  },
+  "antler_b": {
+   "file": "res://art/rig/antlerion_calm/x_antler_b.png",
+   "size": [
+    137,
+    258
+   ],
+   "source": "enemies/antlerion_side_v2#02"
+  }
+ },
+ "unplaced": [
+  "the head picture already has its antlers painted on it: the two loose antler pictures are extras (x_antler_a/b), not parts",
+  "leg order: pieces 6,7,8,9 are the four legs in reading order; which is near/far is a guess"
+ ]
+}

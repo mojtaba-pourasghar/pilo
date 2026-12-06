@@ -1,0 +1,197 @@
+{
+ "who": "en07_stumpguard",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en07_stumpguard_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/en07_stumpguard/body.png",
+   "size": [
+    175,
+    326
+   ],
+   "pivot": [
+    87,
+    316
+   ],
+   "parent": null,
+   "at": [
+    -0.5,
+    -10.0
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en07_stumpguard_side_v2#00"
+  },
+  "face": {
+   "file": "res://art/rig/en07_stumpguard/face.png",
+   "size": [
+    94,
+    137
+   ],
+   "pivot": [
+    47,
+    68
+   ],
+   "parent": "body",
+   "at": [
+    108.5,
+    156.0
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en07_stumpguard_side_v2#01",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en07_stumpguard/face_open.png",
+     "size": [
+      94,
+      137
+     ],
+     "pivot": [
+      47,
+      68
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#01"
+    },
+    "happy": {
+     "file": "res://art/rig/en07_stumpguard/face_happy.png",
+     "size": [
+      94,
+      134
+     ],
+     "pivot": [
+      47,
+      66
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#02"
+    },
+    "open2": {
+     "file": "res://art/rig/en07_stumpguard/face_open2.png",
+     "size": [
+      101,
+      142
+     ],
+     "pivot": [
+      50,
+      70
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#03"
+    },
+    "wink": {
+     "file": "res://art/rig/en07_stumpguard/face_wink.png",
+     "size": [
+      96,
+      136
+     ],
+     "pivot": [
+      48,
+      67
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#04"
+    }
+   },
+   "default": "open"
+  },
+  "bell": {
+   "file": "res://art/rig/en07_stumpguard/bell.png",
+   "size": [
+    67,
+    123
+   ],
+   "pivot": [
+    33,
+    12
+   ],
+   "parent": "body",
+   "at": [
+    139.5,
+    58.4
+   ],
+   "z": 50,
+   "rest_rot": 0.0,
+   "source": "enemies/en07_stumpguard_side_v2#11",
+   "variants": {
+    "still": {
+     "file": "res://art/rig/en07_stumpguard/bell_still.png",
+     "size": [
+      67,
+      123
+     ],
+     "pivot": [
+      33,
+      12
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#11"
+    },
+    "lit": {
+     "file": "res://art/rig/en07_stumpguard/bell_lit.png",
+     "size": [
+      77,
+      146
+     ],
+     "pivot": [
+      37,
+      14
+     ],
+     "source": "enemies/en07_stumpguard_side_v2#12"
+    }
+   },
+   "default": "still"
+  }
+ },
+ "extras": {
+  "arm": {
+   "file": "res://art/rig/en07_stumpguard/x_arm.png",
+   "size": [
+    95,
+    155
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#05"
+  },
+  "foot": {
+   "file": "res://art/rig/en07_stumpguard/x_foot.png",
+   "size": [
+    84,
+    112
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#06"
+  },
+  "moss": {
+   "file": "res://art/rig/en07_stumpguard/x_moss.png",
+   "size": [
+    161,
+    110
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#07"
+  },
+  "glow_a": {
+   "file": "res://art/rig/en07_stumpguard/x_glow_a.png",
+   "size": [
+    54,
+    125
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#08"
+  },
+  "glow_b": {
+   "file": "res://art/rig/en07_stumpguard/x_glow_b.png",
+   "size": [
+    60,
+    105
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#09"
+  },
+  "glow_c": {
+   "file": "res://art/rig/en07_stumpguard/x_glow_c.png",
+   "size": [
+    55,
+    94
+   ],
+   "source": "enemies/en07_stumpguard_side_v2#10"
+  }
+ },
+ "unplaced": [
+  "ONE state only (no murk/freed rows): it never attacks (EN07). Pieces from the dil-1 slicing (faces, arm and foot are merged on the dil-4 list). The body #00 is the whole figure; face/bell are overlays by anatomy"
+ ]
+}

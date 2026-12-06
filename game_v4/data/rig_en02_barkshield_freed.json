@@ -1,0 +1,206 @@
+{
+ "who": "en02_barkshield_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en02_barkshield_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "tail": {
+   "file": "res://art/rig/en02_barkshield_freed/tail.png",
+   "size": [
+    134,
+    98
+   ],
+   "pivot": [
+    120,
+    29
+   ],
+   "parent": "shell",
+   "at": [
+    10.0,
+    141.0
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#28"
+  },
+  "leg_b_far": {
+   "file": "res://art/rig/en02_barkshield_freed/leg_b_far.png",
+   "size": [
+    114,
+    152
+   ],
+   "pivot": [
+    57,
+    12
+   ],
+   "parent": "shell",
+   "at": [
+    59.6,
+    200.5
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#26"
+  },
+  "leg_f_far": {
+   "file": "res://art/rig/en02_barkshield_freed/leg_f_far.png",
+   "size": [
+    116,
+    152
+   ],
+   "pivot": [
+    58,
+    12
+   ],
+   "parent": "shell",
+   "at": [
+    166.1,
+    200.5
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#27"
+  },
+  "shell": {
+   "file": "res://art/rig/en02_barkshield_freed/shell.png",
+   "size": [
+    213,
+    228
+   ],
+   "pivot": [
+    106,
+    114
+   ],
+   "parent": null,
+   "at": [
+    5.7,
+    -226.5
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#20"
+  },
+  "leg_b_near": {
+   "file": "res://art/rig/en02_barkshield_freed/leg_b_near.png",
+   "size": [
+    119,
+    143
+   ],
+   "pivot": [
+    59,
+    11
+   ],
+   "parent": "shell",
+   "at": [
+    46.4,
+    204.8
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#24"
+  },
+  "leg_f_near": {
+   "file": "res://art/rig/en02_barkshield_freed/leg_f_near.png",
+   "size": [
+    116,
+    145
+   ],
+   "pivot": [
+    58,
+    11
+   ],
+   "parent": "shell",
+   "at": [
+    153.4,
+    204.6
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#25"
+  },
+  "head": {
+   "file": "res://art/rig/en02_barkshield_freed/head.png",
+   "size": [
+    182,
+    150
+   ],
+   "pivot": [
+    54,
+    112
+   ],
+   "parent": "shell",
+   "at": [
+    182.6,
+    140.9
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "enemies/en02_barkshield_side_v2#14",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en02_barkshield_freed/head_open.png",
+     "size": [
+      182,
+      150
+     ],
+     "pivot": [
+      54,
+      112
+     ],
+     "source": "enemies/en02_barkshield_side_v2#14"
+    },
+    "alt": {
+     "file": "res://art/rig/en02_barkshield_freed/head_alt.png",
+     "size": [
+      180,
+      145
+     ],
+     "pivot": [
+      53,
+      108
+     ],
+     "source": "enemies/en02_barkshield_side_v2#21"
+    }
+   },
+   "default": "open"
+  }
+ },
+ "extras": {
+  "snout": {
+   "file": "res://art/rig/en02_barkshield_freed/x_snout.png",
+   "size": [
+    119,
+    85
+   ],
+   "source": "enemies/en02_barkshield_side_v2#15"
+  },
+  "crest": {
+   "file": "res://art/rig/en02_barkshield_freed/x_crest.png",
+   "size": [
+    139,
+    252
+   ],
+   "source": "enemies/en02_barkshield_side_v2#22"
+  },
+  "crest_big": {
+   "file": "res://art/rig/en02_barkshield_freed/x_crest_big.png",
+   "size": [
+    165,
+    256
+   ],
+   "source": "enemies/en02_barkshield_side_v2#23"
+  },
+  "assembled": {
+   "file": "res://art/rig/en02_barkshield_freed/x_assembled.png",
+   "size": [
+    376,
+    313
+   ],
+   "source": "enemies/en02_barkshield_side_v2#19"
+  }
+ },
+ "unplaced": [
+  "the snout (#03/#15) is a separate muzzle laid over the head's mouth (a lower jaw for the bite?); the crest sits on the shell"
+ ]
+}

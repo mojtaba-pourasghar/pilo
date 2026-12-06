@@ -1,0 +1,353 @@
+{
+ "who": "fox_s1",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "characters/fox_s1_parts_v2",
+ "note": "fox stage 1 (cub with a hollow face: the eye socket and the ear hollow are filled by the eye sheet). First-pass layout.",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/fox_s1/body.png",
+   "size": [
+    508,
+    326
+   ],
+   "pivot": [
+    254,
+    163
+   ],
+   "parent": null,
+   "at": [
+    196.0,
+    -358.7
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#04"
+  },
+  "leg_f_far": {
+   "file": "res://art/rig/fox_s1/leg_f_far.png",
+   "size": [
+    118,
+    332
+   ],
+   "pivot": [
+    59,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    406.4,
+    188.2
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#06"
+  },
+  "leg_b_far": {
+   "file": "res://art/rig/fox_s1/leg_b_far.png",
+   "size": [
+    195,
+    328
+   ],
+   "pivot": [
+    107,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    96.3,
+    201.4
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#08"
+  },
+  "tail_1": {
+   "file": "res://art/rig/fox_s1/tail_1.png",
+   "size": [
+    247,
+    176
+   ],
+   "pivot": [
+    232,
+    88
+   ],
+   "parent": "body",
+   "at": [
+    15.1,
+    146.7
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#09"
+  },
+  "tail_2": {
+   "file": "res://art/rig/fox_s1/tail_2.png",
+   "size": [
+    280,
+    177
+   ],
+   "pivot": [
+    263,
+    88
+   ],
+   "parent": "tail_1",
+   "at": [
+    24.5,
+    87.5
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#10"
+  },
+  "tail_3": {
+   "file": "res://art/rig/fox_s1/tail_3.png",
+   "size": [
+    235,
+    159
+   ],
+   "pivot": [
+    223,
+    79
+   ],
+   "parent": "tail_2",
+   "at": [
+    27.8,
+    88.0
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#11"
+  },
+  "leg_f_near": {
+   "file": "res://art/rig/fox_s1/leg_f_near.png",
+   "size": [
+    141,
+    331
+   ],
+   "pivot": [
+    70,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    436.4,
+    188.2
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#05"
+  },
+  "leg_b_near": {
+   "file": "res://art/rig/fox_s1/leg_b_near.png",
+   "size": [
+    180,
+    340
+   ],
+   "pivot": [
+    99,
+    20
+   ],
+   "parent": "body",
+   "at": [
+    111.8,
+    201.7
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#07"
+  },
+  "head": {
+   "file": "res://art/rig/fox_s1/head.png",
+   "size": [
+    349,
+    378
+   ],
+   "pivot": [
+    181,
+    351
+   ],
+   "parent": "body",
+   "at": [
+    456.7,
+    64.7
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#00"
+  },
+  "ear_far": {
+   "file": "res://art/rig/fox_s1/ear_far.png",
+   "size": [
+    149,
+    273
+   ],
+   "pivot": [
+    74,
+    204
+   ],
+   "parent": "head",
+   "at": [
+    125.4,
+    90.4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#01",
+   "scale": 0.42
+  },
+  "ear_near": {
+   "file": "res://art/rig/fox_s1/ear_near.png",
+   "size": [
+    149,
+    281
+   ],
+   "pivot": [
+    74,
+    210
+   ],
+   "parent": "head",
+   "at": [
+    142.9,
+    90.4
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#02",
+   "scale": 0.42
+  },
+  "jaw": {
+   "file": "res://art/rig/fox_s1/jaw.png",
+   "size": [
+    256,
+    126
+   ],
+   "pivot": [
+    51,
+    37
+   ],
+   "parent": "head",
+   "at": [
+    286.0,
+    226.0
+   ],
+   "z": 42,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#03"
+  },
+  "eye": {
+   "file": "res://art/rig/fox_s1/eye.png",
+   "size": [
+    230,
+    232
+   ],
+   "pivot": [
+    117,
+    153
+   ],
+   "parent": "head",
+   "at": [
+    230.9,
+    151.9
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#01",
+   "scale": 0.42,
+   "variants": {
+    "open": {
+     "file": "res://art/rig/fox_s1/eye_open.png",
+     "size": [
+      230,
+      232
+     ],
+     "pivot": [
+      116,
+      153
+     ],
+     "source": "characters/fox_s1_eyes_charm_v1#01"
+    },
+    "wink": {
+     "file": "res://art/rig/fox_s1/eye_wink.png",
+     "size": [
+      226,
+      225
+     ],
+     "pivot": [
+      114,
+      148
+     ],
+     "source": "characters/fox_s1_eyes_charm_v1#02"
+    },
+    "wide": {
+     "file": "res://art/rig/fox_s1/eye_wide.png",
+     "size": [
+      225,
+      233
+     ],
+     "pivot": [
+      114,
+      153
+     ],
+     "source": "characters/fox_s1_eyes_charm_v1#03"
+    },
+    "narrow": {
+     "file": "res://art/rig/fox_s1/eye_narrow.png",
+     "size": [
+      233,
+      221
+     ],
+     "pivot": [
+      118,
+      145
+     ],
+     "source": "characters/fox_s1_eyes_charm_v1#04"
+    },
+    "sleepy": {
+     "file": "res://art/rig/fox_s1/eye_sleepy.png",
+     "size": [
+      232,
+      225
+     ],
+     "pivot": [
+      118,
+      148
+     ],
+     "source": "characters/fox_s1_eyes_charm_v1#05"
+    }
+   },
+   "default": "open"
+  }
+ },
+ "extras": {
+  "charm": {
+   "file": "res://art/rig/fox_s1/x_charm.png",
+   "size": [
+    260,
+    285
+   ],
+   "source": "characters/fox_s1_eyes_charm_v1#00"
+  },
+  "empty_socket_a": {
+   "file": "res://art/rig/fox_s1/x_empty_socket_a.png",
+   "size": [
+    187,
+    191
+   ],
+   "source": "characters/fox_s1_eyes_charm_v1#10"
+  },
+  "empty_socket_b": {
+   "file": "res://art/rig/fox_s1/x_empty_socket_b.png",
+   "size": [
+    179,
+    191
+   ],
+   "source": "characters/fox_s1_eyes_charm_v1#11"
+  }
+ },
+ "unplaced": [
+  "eye: overlay put at (0.66, 0.40) of the head, scale 0.42 (the empty eye socket of the head measured: centre (231,152), 66x49 px); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "eye: the pictures of fox_s1_eyes_charm are fitted onto the hollow head by template matching (see variants.eye.*.fit); the head has a hollow EAR too (white window in the ear): the ear pictures cover it",
+  "the jaw (#03) is the muzzle with the nose, not a lower jaw: it is laid over the face"
+ ]
+}
