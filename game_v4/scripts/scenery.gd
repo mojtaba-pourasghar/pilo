@@ -23,6 +23,7 @@ class MossTerrain extends Node2D:
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
 	var cap_l := true                    ## ... the left one (not where another run continues this one)
 	var cap_r := true
+	var cap_soft := false                ## the run ends at the exit gate: its column is lower, rounder and fades out downward (no dark block under the gate)
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
@@ -102,6 +103,13 @@ class MossTerrain extends Node2D:
 					sp.centered = false
 					sp.offset = Vector2(-col.get_width() * 0.62, -12.0 / sc)
 					sp.position = q
+					if cap_soft and side == 1:
+						sp.scale = Vector2(sc * 1.05, sc * 0.9)
+						var sh := Shader.new()
+						sh.code = "shader_type canvas_item;\nvoid fragment(){ vec4 c = texture(TEXTURE, UV); float fy = 1.0 - smoothstep(0.45, 1.0, UV.y) * 0.85; vec3 moss = vec3(0.34, 0.42, 0.2); COLOR = vec4(mix(c.rgb, moss, 0.28 + 0.35 * smoothstep(0.3, 1.0, UV.y)), c.a * fy); }"
+						var mat := ShaderMaterial.new()
+						mat.shader = sh
+						sp.material = mat
 					add_child(sp)
 
 	func _draw() -> void:

@@ -14,6 +14,7 @@ var _start_x := 0.0
 var _idle_t := 0.0
 var _fall_from := 0.0
 var _shot := false
+var _lost := 0.0
 
 
 func setup(hero: HeroBody) -> void:
@@ -81,21 +82,39 @@ func _process(delta: float) -> void:
 			_fall_from = h.global_position.y
 		elif h.ranged and h.velocity.y > 900.0 and not h.gliding and h.global_position.y - _fall_from > 260.0:       # the cloak glide is Arsam's (the grandfather, h.ranged == false, has none: no hint)
 			_show("glide")
-		if not _shot:
-			for n in get_tree().get_nodes_in_group("strikeable"):
-				if n.global_position.distance_to(h.global_position) < 700.0 and absf(h.velocity.x) < 400.0:
-					_show("shoot" if h.ranged else "strike")
-					break
+		if not _shot and not _busy() and _target_in_reach() and absf(h.velocity.x) < 400.0:
+			_show("shoot" if h.ranged else "strike")
 		for w in get_tree().get_nodes_in_group("workspot"):
 			if not w.done and absf(w.global_position.x - h.global_position.x) < 450.0 and absf(w.global_position.y - h.global_position.y) < 300.0:
 				_show("work")
 				break
 	else:
 		_t += delta
-		var gone := _t > 5.0 or (_current == "move" and moved) or (_current == "jump" and _idle_t < 0.1) \
+		if (_current == "shoot" or _current == "strike") and not _target_in_reach():
+			_lost += delta
+		else:
+			_lost = 0.0
+		var gone := _t > 5.0  or _lost > 0.6                    # also when nothing is in range any more (a banner or bubble only hides the bar meanwhile)
+		gone = gone or (_current == "move" and moved) or (_current == "jump" and _idle_t < 0.1) \
 				or (_current == "glide" and h.gliding) or ((_current == "shoot" or _current == "strike") and _shot) or (_current == "work" and bool(h.get_meta("working", false)))
 		if gone:
 			_current = ""
 			_idle_t = 0.0
-	var want := 1.0 if _current != "" else 0.0
+	var want := 1.0 if _current != "" and not _busy() else 0.0
 	modulate.a = move_toward(modulate.a, want, delta * 3.0)
+
+
+## A banner or the companion's bubble is up: the hint waits (no two texts at once; scripts/level.gd text queue).
+func _busy() -> bool:
+	var lv := _hero.get_parent() if _hero != null else null
+	return lv != null and lv.has_method("text_busy") and bool(lv.call("text_busy"))
+
+
+## A creature or cage the tap can really hit: inside the bow's (or the strike's) reach and on screen.
+func _target_in_reach() -> bool:
+	var reach := HeroBody.BOW_RANGE * 0.62 if _hero.ranged else 260.0
+	for n in get_tree().get_nodes_in_group("strikeable"):
+		var d: Vector2 = n.global_position - (_hero.global_position + Vector2(0, -60))
+		if d.length() < reach and absf(d.y) < 420.0:
+			return true
+	return false

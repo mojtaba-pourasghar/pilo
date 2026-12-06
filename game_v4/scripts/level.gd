@@ -737,6 +737,7 @@ func _ground(run: Array, depth := 0.0) -> void:
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
 	look.cap_l = not _run_continues(top[0], true, depth)
 	look.cap_r = not _run_continues(top[top.size() - 1], false, depth)
+	look.cap_soft = absf(top[top.size() - 1].x - EXIT.x) < 900.0
 	look.era = ground_era((top[0].x + top[top.size() - 1].x) * 0.5)        # the zone most of the run lies in
 	look.depth = BOTTOM + 400.0
 	look.ledge = depth
