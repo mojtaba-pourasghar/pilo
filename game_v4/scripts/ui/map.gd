@@ -34,7 +34,15 @@ func _node(s: Control, i: int, part: int) -> void:
 		s.add_child(m)
 	UI.hot(s, Rect2(c - Vector2(56, 56), Vector2(112, 130)), func():
 		if Flow.open(i, part):
-			Flow.play(get_tree(), Flow.LEVELS[i][part])
+			var id: String = Flow.LEVELS[i][part]
+			if Economy.can_enter(id):
+				Flow.play(get_tree(), id)
+			else:
+				var ho := HeartsOut.new()
+				ho.closed.connect(func(got: bool):
+					if got and Economy.can_enter(id):
+						Flow.play(get_tree(), id))
+				add_child(ho)
 		elif i >= Flow.LEVELS.size():
 			UI.toast(s, Strings.t("ui_soon"))
 		else:

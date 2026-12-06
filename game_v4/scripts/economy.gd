@@ -127,6 +127,27 @@ static func add_heart(n := 1) -> void:
 	_emit(listeners)
 
 
+## Hearts for coins / diamonds (the prices are placeholders, data/economy.json). Returns true when bought.
+static func buy_heart_coins() -> bool:
+	_ensure()
+	if int(state.hearts) >= int(cfg.hearts_max):
+		return false
+	if not spend_coins(int(cfg.heart_price_coins)):
+		return false
+	add_heart(1)
+	return true
+
+
+static func buy_heart_diamonds() -> bool:
+	_ensure()
+	var n := int(cfg.heart_price_diamonds)
+	if int(state.hearts) >= int(cfg.hearts_max) or int(state.diamonds) < n:
+		return false
+	state.diamonds = int(state.diamonds) - n
+	add_heart(1)
+	return true
+
+
 static func is_free(level_id: String) -> bool:
 	_ensure()
 	return free_mode() or (cfg.free_levels as Array).has(level_id)
@@ -238,4 +259,4 @@ static func request_rewarded_ad() -> String:
 
 
 static func _parent_gate() -> void:
-	pass          # the simple purchase-confirm gate (rule 7) is a screen with its own design art_in/ui_v4/parent_gate_v4.png (TASK_21)
+	pass          # the gate is a screen (ParentGate, scripts/ui/parent_gate.gd); the UI asks it BEFORE calling request_purchase

@@ -377,7 +377,9 @@ func _puff(at: Vector2, n: int) -> void:
 
 func respawn() -> void:
 	if Flow.level != "" or OS.get_environment("ECON_TEST") != "":
-		Economy.on_death(level_id)
+		var may_continue := Economy.on_death(level_id)
+		if not may_continue and Economy.hearts() == 0 and Flow.level != "":
+			_show_hearts_out()
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
 	hero.velocity = Vector2.ZERO
@@ -385,6 +387,16 @@ func respawn() -> void:
 		hero.vine.call("let_go")
 		hero.vine = null
 	cam.call("snap")
+
+
+## No heart left after a fall: the designed "out of hearts" screen over the paused level; closing without a heart leaves to the map.
+func _show_hearts_out() -> void:
+	var ho := HeartsOut.new()
+	ho.pause = true
+	ho.closed.connect(func(got: bool):
+		if not got:
+			Flow.go(get_tree(), Flow.MAP))
+	add_child(ho)
 
 
 func add_dew(n := 1) -> void:
@@ -480,17 +492,19 @@ func finish() -> void:
 	hero.velocity.x = 0.0
 	if Flow.level != "":
 		# started from the menus: keep the progress and show the designed result screen
-		var got := 1
-		for n in range(1, STARS.size()):
-			if dew >= int(STARS[n]):
-				got = n + 1
-		Flow.complete(level_id, got, dew)
-		Economy.on_finish({"level_id": level_id, "part": "a" if level_id.ends_with("_a") else "b", "dew": dew, "dew_total": maxi(dew_total, dew), "clockets": clockets, "deaths": Economy.deaths()})
+		var got_before := Flow.stars(level_id)
+		var res := Economy.on_finish({"level_id": level_id, "part": "a" if level_id.ends_with("_a") else "b", "dew": dew, "dew_total": maxi(dew_total, dew), "clockets": clockets, "deaths": Economy.deaths()})
+		var shown := int(res.stars)            # the stars of the economy rules (they also decide the rewards)
+		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
 		var screen := ResultScreen.new()
 		screen.level_id = level_id
-		screen.stars = got
+		screen.stars = shown
 		screen.dew = dew
+		screen.coins = int(res.coins)
+		screen.diamonds = int(res.diamonds)
+		screen.repeat = bool(res.repeat)
+		screen.new_stars = shown > got_before
 		add_child(screen)
 		return
 	var view := get_viewport_rect().size

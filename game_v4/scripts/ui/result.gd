@@ -1,44 +1,73 @@
 class_name ResultScreen
 extends CanvasLayer
-## Level end, on the approved design g5v3_result_v3: the sign with the title, three stars, the dew on the gold
-## plate, buttons: again, next, video ticket (no ads yet: says "soon").
+## Level end, exactly art_in/ui_v4/result_v4.png: the arch with three stars, the gold ribbon (title), three plates (dew, coins,
+## diamonds) and a wide plate (stars line / repeat), the blue "again" and gold "next" buttons. The design has no text: the numbers
+## and words are drawn on the blank plates from strings_fa.json. The values come from Economy.on_finish (level.gd passes them in).
 
 const SIZE := Vector2(1680, 944)
-const STAR_AT := [Vector2(652, 288), Vector2(840, 246), Vector2(1016, 290)]
+## the three star slots of the design (centre, painted size)
+const SLOT := [Vector2(689, 162), Vector2(832, 123), Vector2(987, 158)]
+const LIT := Vector2(128, 122)
 
 var level_id := ""
 var stars := 1
 var dew := 0
+var coins := 0
+var diamonds := 0
+var repeat := false
+var new_stars := false
 
 
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var s := UI.stage(self, SIZE)
-	UI.picture(s, UI.tex("result"), Rect2(Vector2.ZERO, SIZE))
-	var own := ["star_lit", "star_lit2", "star_lit"]
+	UI.picture(s, load("res://art/ui/g1/result_bg.png"), Rect2(Vector2.ZERO, SIZE))
+	var lit: Texture2D = load("res://art/ui/g1/result_star_lit_c.png")
+	var grey: Texture2D = load("res://art/ui/g1/result_star_grey.png")
 	for i in 3:
-		# the first two painted stars are lit: cover them when not earned; the third is an outline
-		if i < 2 and i >= stars:
-			UI.picture(s, UI.tex("star_empty"), Rect2(STAR_AT[i] - Vector2(100, 100), Vector2(200, 200)))
-		if i >= stars:
-			continue
-		var sz := 150.0 if i < 2 else 168.0
-		var star := UI.picture(s, UI.tex(own[i]), Rect2(STAR_AT[i] - Vector2(sz, sz) * 0.5, Vector2(sz, sz)))
-		star.pivot_offset = Vector2(sz, sz) * 0.5
-		if i == 2:
+		if i < 2 and i < stars:
+			continue                          # the design paints these two stars lit: an earned one is just the painted star
+		if i < 2:
+			# an unearned painted-lit star: a navy disc (the arch's colour) hides the yellow edge, the grey star goes over it
+			var big := Vector2(150, 144) if i == 0 else Vector2(142, 146)
+			if i == 1:
+				_disc(s, SLOT[i], 72.0)
+			UI.picture(s, grey, Rect2(SLOT[i] - big * 0.5, big))
+		elif i < stars:
+			var sz := Vector2(128, 132)       # the third slot: a gold star (the grey one recoloured) pops over the painted grey one
+			var star := UI.picture(s, lit, Rect2(SLOT[i] - sz * 0.5, sz))
+			star.pivot_offset = sz * 0.5
 			star.scale = Vector2.ZERO
-		var tw := star.create_tween()
-		tw.tween_interval(0.35 + i * 0.35)
-		tw.tween_property(star, "scale", Vector2(1.25, 1.25), 0.15)
-		tw.tween_property(star, "scale", Vector2.ONE, 0.2)
-	UI.text(s, Strings.t("ui_well_done"), Rect2(520, 46, 640, 120), 58, Color("fff3d0"), 10)
-	UI.text(s, "+" + UI.fa(dew) + " " + Strings.t("v4_dew"), Rect2(930, 478, 300, 104), 44, Color("5a3000"), 0)
-	UI.hot(s, Rect2(520, 700, 170, 170), func(): Flow.play(get_tree(), level_id))
-	UI.hot(s, Rect2(755, 700, 170, 170), func():
-		var next := Flow.next_of(level_id)
-		if next != "":
-			Flow.play(get_tree(), next)
+			var tw := star.create_tween()
+			tw.tween_interval(0.6)
+			tw.tween_property(star, "scale", Vector2(1.25, 1.25), 0.15)
+			tw.tween_property(star, "scale", Vector2.ONE, 0.2)
+	var gold := Color("fff3d0")
+	UI.text(s, Strings.t("ui_well_done"), Rect2(660, 222, 350, 82), 52, Color("5a3000"), 0)
+	UI.text(s, UI.fa(dew) + " " + Strings.t("v4_dew"), Rect2(695, 332, 402, 68), 40, gold, 8)
+	UI.text(s, UI.fa(coins) + " " + Strings.t("ui_coins"), Rect2(695, 437, 402, 68), 40, gold, 8)
+	UI.text(s, UI.fa(diamonds) + " " + Strings.t("ui_diamonds"), Rect2(695, 543, 402, 68), 40, gold, 8)
+	var line := Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
+	UI.text(s, line, Rect2(545, 650, 585, 66), 36, gold, 8)
+	var again := Rect2(548, 785, 278, 118)
+	var next := Rect2(860, 785, 282, 118)
+	UI.hot(s, again, func(): Flow.play(get_tree(), level_id))
+	UI.hot(s, next, func():
+		var n := Flow.next_of(level_id)
+		if n != "":
+			Flow.play(get_tree(), n)
 		else:
 			Flow.go(get_tree(), Flow.MAP))
-	UI.hot(s, Rect2(985, 735, 205, 120), func(): UI.toast(s, Strings.t("ui_soon")))
+
+
+func _disc(s: Control, c: Vector2, r: float) -> void:
+	var disc := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("12275f")
+	sb.set_corner_radius_all(int(r))
+	disc.add_theme_stylebox_override("panel", sb)
+	disc.position = c - Vector2(r, r)
+	disc.size = Vector2(r, r) * 2.0
+	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(disc)

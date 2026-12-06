@@ -19,12 +19,12 @@ static func piece_rect(screen: String, piece: String, size: Vector2) -> Rect2:
 
 
 ## A dark full-window backing and a stage of the design's size, fitted and centred.
-static func stage(parent: Node, size: Vector2) -> Control:
+static func stage(parent: Node, size: Vector2, back_alpha := 1.0) -> Control:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(root)
 	var back := ColorRect.new()
-	back.color = Color("10213a")
+	back.color = Color(0.063, 0.129, 0.227, back_alpha) if back_alpha >= 1.0 else Color(0.02, 0.03, 0.07, back_alpha)
 	back.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(back)
 	var s := Control.new()
