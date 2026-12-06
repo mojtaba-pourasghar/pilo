@@ -9,7 +9,7 @@ import slice_sheet
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "docs", "screens", "task22", "slices"); os.makedirs(OUT, exist_ok=True)
 SHEETS = ["characters/fox_s1_parts_v2", "characters/fox_s1_eyes_charm_v1", "characters/fox_s2_parts_v1", "characters/fox_s2_eyes_charm_v1",
-          "characters/fox_s3_parts_v1", "characters/fox_s3_eyes_tail_crown_v1", "fx/fox_fx_v1", "items/fox_egg_v1",
+          "characters/fox_s3_parts_v1", "characters/fox_s2_head_v2", "characters/fox_s3_head_v2", "characters/fox_s3_eyes_tail_crown_v1", "fx/fox_fx_v1", "items/fox_egg_v1",
           "characters/verdlin_side_v2", "enemies/antlerion_side_v2", "enemies/en01_murkling_side_v2", "enemies/en02_barkshield_side_v2",
           "enemies/en03_murkangler_side_v2", "enemies/en04_stiltmurk_side_v3", "enemies/en05_murkmoth_side_v2", "enemies/en06_spinroot_side_v2",
           "enemies/en07_stumpguard_side_v2", "ui/pickups_v4", "items/setpiece_waterfall_v1", "items/setpiece_waterfall_side_v1",

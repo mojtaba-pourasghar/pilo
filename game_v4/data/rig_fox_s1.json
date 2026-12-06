@@ -5,24 +5,62 @@
  "source": "characters/fox_s1_parts_v2",
  "note": "fox stage 1 (cub with a hollow face: the eye socket and the ear hollow are filled by the eye sheet). First-pass layout.",
  "parts": {
-  "body": {
-   "file": "res://art/rig/fox_s1/body.png",
+  "tail_3": {
+   "file": "res://art/rig/fox_s1/tail_3.png",
    "size": [
-    508,
-    326
+    235,
+    159
    ],
    "pivot": [
-    254,
-    163
+    220,
+    79
    ],
-   "parent": null,
+   "parent": "tail_2",
    "at": [
-    196.0,
-    -358.7
+    55.1,
+    88.0
    ],
-   "z": 20,
+   "z": 6,
    "rest_rot": 0.0,
-   "source": "characters/fox_s1_parts_v2#04"
+   "source": "characters/fox_s1_parts_v2#11"
+  },
+  "tail_2": {
+   "file": "res://art/rig/fox_s1/tail_2.png",
+   "size": [
+    280,
+    177
+   ],
+   "pivot": [
+    263,
+    88
+   ],
+   "parent": "tail_1",
+   "at": [
+    49.2,
+    87.5
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#10"
+  },
+  "tail_1": {
+   "file": "res://art/rig/fox_s1/tail_1.png",
+   "size": [
+    247,
+    176
+   ],
+   "pivot": [
+    232,
+    88
+   ],
+   "parent": "body",
+   "at": [
+    20.1,
+    136.9
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#09"
   },
   "leg_f_far": {
    "file": "res://art/rig/fox_s1/leg_f_far.png",
@@ -36,8 +74,8 @@
    ],
    "parent": "body",
    "at": [
-    406.4,
-    188.2
+    365.8,
+    194.7
    ],
    "z": 10,
    "rest_rot": 0.0,
@@ -55,69 +93,31 @@
    ],
    "parent": "body",
    "at": [
-    96.3,
-    201.4
+    65.8,
+    188.4
    ],
    "z": 11,
    "rest_rot": 0.0,
    "source": "characters/fox_s1_parts_v2#08"
   },
-  "tail_1": {
-   "file": "res://art/rig/fox_s1/tail_1.png",
+  "body": {
+   "file": "res://art/rig/fox_s1/body.png",
    "size": [
-    247,
-    176
+    508,
+    326
    ],
    "pivot": [
-    232,
-    88
+    254,
+    163
    ],
-   "parent": "body",
+   "parent": null,
    "at": [
-    15.1,
-    146.7
+    165.9,
+    -345.7
    ],
-   "z": 8,
+   "z": 20,
    "rest_rot": 0.0,
-   "source": "characters/fox_s1_parts_v2#09"
-  },
-  "tail_2": {
-   "file": "res://art/rig/fox_s1/tail_2.png",
-   "size": [
-    280,
-    177
-   ],
-   "pivot": [
-    263,
-    88
-   ],
-   "parent": "tail_1",
-   "at": [
-    24.5,
-    87.5
-   ],
-   "z": 7,
-   "rest_rot": 0.0,
-   "source": "characters/fox_s1_parts_v2#10"
-  },
-  "tail_3": {
-   "file": "res://art/rig/fox_s1/tail_3.png",
-   "size": [
-    235,
-    159
-   ],
-   "pivot": [
-    223,
-    79
-   ],
-   "parent": "tail_2",
-   "at": [
-    27.8,
-    88.0
-   ],
-   "z": 6,
-   "rest_rot": 0.0,
-   "source": "characters/fox_s1_parts_v2#11"
+   "source": "characters/fox_s1_parts_v2#04"
   },
   "leg_f_near": {
    "file": "res://art/rig/fox_s1/leg_f_near.png",
@@ -131,8 +131,8 @@
    ],
    "parent": "body",
    "at": [
-    436.4,
-    188.2
+    451.6,
+    194.7
    ],
    "z": 30,
    "rest_rot": 0.0,
@@ -150,31 +150,12 @@
    ],
    "parent": "body",
    "at": [
-    111.8,
-    201.7
+    137.2,
+    188.7
    ],
    "z": 31,
    "rest_rot": 0.0,
    "source": "characters/fox_s1_parts_v2#07"
-  },
-  "head": {
-   "file": "res://art/rig/fox_s1/head.png",
-   "size": [
-    349,
-    378
-   ],
-   "pivot": [
-    181,
-    351
-   ],
-   "parent": "body",
-   "at": [
-    456.7,
-    64.7
-   ],
-   "z": 40,
-   "rest_rot": 0.0,
-   "source": "characters/fox_s1_parts_v2#00"
   },
   "ear_far": {
    "file": "res://art/rig/fox_s1/ear_far.png",
@@ -195,6 +176,25 @@
    "rest_rot": 0.0,
    "source": "characters/fox_s1_parts_v2#01",
    "scale": 0.42
+  },
+  "head": {
+   "file": "res://art/rig/fox_s1/head.png",
+   "size": [
+    349,
+    378
+   ],
+   "pivot": [
+    181,
+    351
+   ],
+   "parent": "body",
+   "at": [
+    456.7,
+    64.7
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s1_parts_v2#00"
   },
   "ear_near": {
    "file": "res://art/rig/fox_s1/ear_near.png",
@@ -347,7 +347,7 @@
  },
  "unplaced": [
   "eye: overlay put at (0.66, 0.40) of the head, scale 0.42 (the empty eye socket of the head measured: centre (231,152), 66x49 px); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
-  "eye: the pictures of fox_s1_eyes_charm are fitted onto the hollow head by template matching (see variants.eye.*.fit); the head has a hollow EAR too (white window in the ear): the ear pictures cover it",
+  "F1: the head has a hollow EYE (measured, the eye pictures fit the socket) and a hollow EAR (filled by the ear pictures, scale 0.42)",
   "the jaw (#03) is the muzzle with the nose, not a lower jaw: it is laid over the face"
  ]
 }

@@ -28,6 +28,17 @@ def piece(sheet, i, dil=4):
     return Image.open(os.path.join(_cache[key], "%02d.png" % i)).convert("RGBA")
 
 
+def _largest(im):
+    from scipy import ndimage as ndi
+    a = np.array(im.convert("RGBA"))
+    lab, n = ndi.label(a[..., 3] > 20, structure=np.ones((3, 3)))
+    if n > 1:
+        sz = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = ndi.binary_dilation(lab == 1 + int(np.argmax(sz)), iterations=2)
+        a[~keep, 3] = 0
+    return Image.fromarray(a)
+
+
 def _flat(im):
     """RGB of a picture composited on mid grey (transparent pixels hold garbage colours that would spoil the match)"""
     bg = Image.new("RGBA", im.size, (128, 128, 128, 255)); bg.alpha_composite(im.convert("RGBA"))
@@ -69,6 +80,8 @@ def build(rid, spec):
         if P.get("flip"):
             im = im.transpose(Image.FLIP_LEFT_RIGHT)
             P["pv"] = (1.0 - P["pv"][0], P["pv"][1])
+        if not P.get("keep_all"):
+            im = _largest(im)                      # the slicer's boxes carry slivers of the neighbouring pieces
         imgs[P["n"]] = im
     # the pictures of an assembled sheet are drawn at another scale than its parts: the best-matching part gives it to the rest
     kscale, kerr = 1.0, 1e9
@@ -90,8 +103,8 @@ def build(rid, spec):
         n, im = P["n"], imgs[P["n"]]
         pv = (P["pv"][0] * im.width, P["pv"][1] * im.height)
         if P.get("eye_c"):                               # an eye overlay put on the head by measurement / by eye (template matching fails: another style)
-            host = imgs[P["fit_in"]]; sc = P["escale"]
-            cxh, cyh = P["eye_c"][0] * host.width, P["eye_c"][1] * host.height
+            host = imgs[P["fit_in"]]; hsc = parts[P["fit_in"]]["scale"]; sc = P["escale"] * (hsc if P.get("rel") else 1.0)
+            cxh, cyh = P["eye_c"][0] * host.width * hsc, P["eye_c"][1] * host.height * hsc
             tl[n] = (tl[P["fit_in"]][0] + cxh - pv[0] * sc, tl[P["fit_in"]][1] + cyh - pv[1] * sc); parts[n] = dict(P, scale=sc)
             unplaced.append("%s: overlay put at (%.2f, %.2f) of the head, scale %.2f (%s); NOT pixel-matched: the eye pictures are painted at another scale/style than the head" % (n, P["eye_c"][0], P["eye_c"][1], sc, P.get("how", "by eye")))
             continue
@@ -115,7 +128,8 @@ def build(rid, spec):
             tl[n] = (0.0, 0.0)
         else:
             par = P["p"]; pim = imgs[par]
-            ax, ay = P["at"][0] * pim.width, P["at"][1] * pim.height
+            ps = parts[par]["scale"]
+            ax, ay = P["at"][0] * pim.width * ps, P["at"][1] * pim.height * ps
             sc = P.get("sc", 1.0)
             tl[n] = (tl[par][0] + ax - pv[0] * sc, tl[par][1] + ay - pv[1] * sc)
             parts[n] = dict(P, scale=sc); continue
@@ -421,6 +435,64 @@ en("en07_stumpguard", S7, [R("body", 0, 20, (0.5, 0.97)), A("face", 1, 44, (0.5,
    {"face": {"open": (None, 1, 1), "happy": (None, 2, 1), "open2": (None, 3, 1), "wink": (None, 4, 1)}, "bell": {"still": (None, 11, 1), "lit": (None, 12, 1)}},
    {"arm": (None, 5, 1), "foot": (None, 6, 1), "moss": (None, 7, 1), "glow_a": (None, 8, 1), "glow_b": (None, 9, 1), "glow_c": (None, 10, 1)}, dil=1,
    report=["ONE state only (no murk/freed rows): it never attacks (EN07). Pieces from the dil-1 slicing (faces, arm and foot are merged on the dil-4 list). The body #00 is the whole figure; face/bell are overlays by anatomy"])
+
+
+# ---- TASK_23: the fox again. F2/F3 use the new head sheets (empty eye socket, loose ears, neck, five eyes); the old head, eyes, ears and
+# duplicate tails are gone. The eyes are fur patches (same fur as the head): the socket centre is measured on the head picture.
+def fox_legs(body_leg_ids, z0=10):
+    ff, bf, fn, bn = body_leg_ids          # front far, back far, front near, back near (piece ids on the parts sheet)
+    return [
+        {"n": "leg_f_far", "i": ff, "z": z0, "pv": (0.5, 0.06), "p": "body", "at": (0.72, 0.60)},
+        {"n": "leg_b_far", "i": bf, "z": z0 + 1, "pv": (0.55, 0.06), "p": "body", "at": (0.13, 0.58)},
+        {"n": "leg_f_near", "i": fn, "z": 30, "pv": (0.5, 0.06), "p": "body", "at": (0.89, 0.60)},
+        {"n": "leg_b_near", "i": bn, "z": 31, "pv": (0.55, 0.06), "p": "body", "at": (0.27, 0.58)}]
+
+
+def fox_tail(ids, flip=True):
+    t1, t2, t3 = ids
+    return [{"n": "tail_1", "i": t1, "z": 8, "pv": (0.06, 0.5), "p": "body", "at": (0.04, 0.42), "flip": flip},
+            {"n": "tail_2", "i": t2, "z": 7, "pv": (0.06, 0.5), "p": "tail_1", "at": (0.20, 0.5), "flip": flip},
+            {"n": "tail_3", "i": t3, "z": 6, "pv": (0.06, 0.5), "p": "tail_2", "at": (0.20, 0.5), "flip": flip}]
+
+
+EYE_NAMES = ["open", "wink", "wide", "narrow", "sleepy"]
+# F1 (the old sheet: the head has a hollow eye AND a hollow ear): socket measured (231,152) 66x49, ear hole centre (138,75)
+SPECS["fox_s1"]["parts"] = [p for p in SPECS["fox_s1"]["parts"] if p["n"] not in ("leg_f_far", "leg_b_far", "leg_f_near", "leg_b_near", "tail_1", "tail_2", "tail_3")] + fox_legs((6, 8, 5, 7)) + fox_tail((9, 10, 11))
+SPECS["fox_s1"]["parts"].sort(key=lambda q: q["z"])
+SPECS["fox_s1"]["report"] = ["F1: the head has a hollow EYE (measured, the eye pictures fit the socket) and a hollow EAR (filled by the ear pictures, scale 0.42)",
+                             "the jaw (#03) is the muzzle with the nose, not a lower jaw: it is laid over the face"]
+
+SPECS["fox_s2"] = {"sheet": "characters/fox_s2_parts_v1", "note": "fox stage 2: new head sheet (fox_s2_head_v2)",
+    "parts": [{"n": "wing_far", "i": 9, "z": 5, "pv": (0.12, 0.85), "p": None}, {"n": "body", "i": 3, "z": 20, "pv": (0.5, 0.5), "p": None},
+              {"n": "wing_near", "i": 8, "z": 6, "pv": (0.88, 0.85), "p": "body", "at": (0.58, 0.12)}] + fox_tail((10, 11, 12)) + fox_legs((5, 7, 4, 6)) + [
+        {"n": "neck", "i": 4, "z": 34, "pv": (0.40, 0.92), "p": "body", "at": (0.90, 0.30), "sc": 0.50, "psheet": "characters/fox_s2_head_v2"},
+        {"n": "head", "i": 3, "z": 40, "pv": (0.45, 0.80), "p": "neck", "at": (0.50, 0.10), "sc": 0.50, "psheet": "characters/fox_s2_head_v2"},
+        {"n": "ear_far", "i": 2, "z": 39, "pv": (0.5, 0.92), "p": "head", "at": (0.50, 0.14), "sc": 0.50, "psheet": "characters/fox_s2_head_v2"},
+        {"n": "ear_near", "i": 1, "z": 41, "pv": (0.5, 0.92), "p": "head", "at": (0.36, 0.14), "sc": 0.50, "psheet": "characters/fox_s2_head_v2"},
+        {"n": "eye", "i": 6, "z": 44, "pv": (0.55, 0.52), "p": "head", "fit_in": "head", "psheet": "characters/fox_s2_head_v2", "eye_c": (196 / 346, 97 / 441), "escale": 1.0, "rel": True,
+         "how": "the socket of the new head measured: centre (196,97), 59x56 px"}],
+    "variants": {"eye": {nm: ("characters/fox_s2_head_v2", 6 + k, 4) for k, nm in enumerate(EYE_NAMES)}},
+    "extras": {"head_with_ears": ("characters/fox_s2_head_v2", 0, 4), "muzzle": ("characters/fox_s2_head_v2", 5, 4), "charm": ("characters/fox_s2_eyes_charm_v1", 0, 4)},
+    "report": ["head = the version WITHOUT ears (#03) + the two loose ears (#01, #02); the version with ears (#00) is an extra",
+               "the muzzle/jaw (#05) is a loose muzzle that doubles the head's own muzzle: NOT used (a separate lower jaw is missing, see DECISION_QUEUE)",
+               "the old head, eye, ear and the duplicate tails of fox_s2_parts_v1 / eyes_charm are dropped"]}
+SPECS["fox_s3"] = {"sheet": "characters/fox_s3_parts_v1", "note": "fox stage 3: new head sheet (fox_s3_head_v2), loose crown",
+    "parts": [{"n": "wing_far", "i": 8, "z": 5, "pv": (0.12, 0.5), "p": None}, {"n": "body", "i": 2, "z": 20, "pv": (0.5, 0.5), "p": None},
+              {"n": "wing_near", "i": 7, "z": 6, "pv": (0.88, 0.5), "p": "body", "at": (0.56, 0.12)}] + fox_tail((9, 10, 11)) + fox_legs((4, 6, 3, 5)) + [
+        {"n": "neck", "i": 1, "z": 34, "pv": (0.40, 0.92), "p": "body", "at": (0.90, 0.30), "sc": 0.50, "psheet": "characters/fox_s3_head_v2"},
+        {"n": "head", "i": 0, "z": 40, "pv": (0.45, 0.80), "p": "neck", "at": (0.50, 0.08), "sc": 0.50, "psheet": "characters/fox_s3_head_v2"},
+        {"n": "ear_far", "i": 3, "z": 39, "pv": (0.5, 0.75), "p": "head", "at": (0.35, 0.22), "sc": 0.36, "psheet": "characters/fox_s3_head_v2"},
+        {"n": "ear_near", "i": 2, "z": 41, "pv": (0.5, 0.75), "p": "head", "at": (0.37, 0.22), "sc": 0.36, "psheet": "characters/fox_s3_head_v2"},
+        {"n": "crown", "i": 4, "z": 46, "pv": (0.5, 0.80), "p": "head", "at": (0.40, 0.08), "sc": 0.28, "psheet": "characters/fox_s3_head_v2"},
+        {"n": "eye", "i": 6, "z": 44, "pv": (0.55, 0.52), "p": "head", "fit_in": "head", "psheet": "characters/fox_s3_head_v2", "eye_c": (338 / 532, 210 / 615), "escale": 1.0, "rel": True,
+         "how": "the socket of the new head measured: centre (338,210), ~51x41 px (detected, may be a little off)"}],
+    "variants": {"eye": {nm: ("characters/fox_s3_head_v2", 6 + k, 4) for k, nm in enumerate(EYE_NAMES)}},
+    "extras": {"muzzle": ("characters/fox_s3_head_v2", 5, 4), "tail_big": ("characters/fox_s3_eyes_tail_crown_v1", 5, 4)},
+    "report": ["head #00 has an EMPTY ear hole: the ears (#02,#03) fill it (scale 0.38, by eye); the crown (#04) is the LOOSE crown on the head (the old painted-on crown is gone with the old head)",
+               "the neck piece is the long wedge (#01): the head sheet's neck; the head picture already has a short neck ruff",
+               "the loose muzzle (#05) doubles the head's muzzle: not used (see DECISION_QUEUE: lower jaw)"]}
+for st in ("fox_s1",):
+    SPECS[st]["variants"] = {"eye": {nm: ({"fox_s1": "characters/fox_s1_eyes_charm_v1"}[st], 1 + k, 4) for k, nm in enumerate(EYE_NAMES)}}
 
 if __name__ == "__main__":
     ids = sys.argv[1:] or list(SPECS)

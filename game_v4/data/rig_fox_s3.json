@@ -3,7 +3,7 @@
  "facing": "right",
  "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
  "source": "characters/fox_s3_parts_v1",
- "note": "fox stage 3 (crowned, four-leaf wings). First-pass layout.",
+ "note": "fox stage 3: new head sheet (fox_s3_head_v2), loose crown",
  "parts": {
   "wing_far": {
    "file": "res://art/rig/fox_s3/wing_far.png",
@@ -17,8 +17,8 @@
    ],
    "parent": null,
    "at": [
-    -45.2,
-    -324.4
+    -165.4,
+    -318.2
    ],
    "z": 5,
    "rest_rot": 0.0,
@@ -36,8 +36,8 @@
    ],
    "parent": null,
    "at": [
-    174.8,
-    -335.4
+    54.6,
+    -329.2
    ],
    "z": 20,
    "rest_rot": 0.0,
@@ -69,13 +69,13 @@
     161
    ],
    "pivot": [
-    196,
+    194,
     80
    ],
    "parent": "body",
    "at": [
-    19.6,
-    124.3
+    19.7,
+    130.5
    ],
    "z": 8,
    "rest_rot": 0.0,
@@ -93,7 +93,7 @@
    ],
    "parent": "tail_1",
    "at": [
-    20.5,
+    41.2,
     80.5
    ],
    "z": 7,
@@ -107,12 +107,12 @@
     152
    ],
    "pivot": [
-    210,
+    208,
     76
    ],
    "parent": "tail_2",
    "at": [
-    18.8,
+    38.7,
     67.0
    ],
    "z": 6,
@@ -131,8 +131,8 @@
    ],
    "parent": "body",
    "at": [
-    405.6,
-    193.4
+    365.0,
+    187.2
    ],
    "z": 10,
    "rest_rot": 0.0,
@@ -150,8 +150,8 @@
    ],
    "parent": "body",
    "at": [
-    95.9,
-    186.9
+    65.5,
+    180.7
    ],
    "z": 11,
    "rest_rot": 0.0,
@@ -169,8 +169,8 @@
    ],
    "parent": "body",
    "at": [
-    436.0,
-    192.9
+    451.2,
+    186.7
    ],
    "z": 30,
    "rest_rot": 0.0,
@@ -188,136 +188,206 @@
    ],
    "parent": "body",
    "at": [
-    110.6,
-    187.0
+    136.0,
+    180.7
    ],
    "z": 31,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#05"
   },
-  "head": {
-   "file": "res://art/rig/fox_s3/head.png",
+  "neck": {
+   "file": "res://art/rig/fox_s3/neck.png",
    "size": [
-    279,
-    325
+    312,
+    546
    ],
    "pivot": [
-    153,
-    315
+    124,
+    502
    ],
    "parent": "body",
    "at": [
     455.9,
-    46.6
+    93.4
+   ],
+   "z": 34,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s3_parts_v1#01",
+   "scale": 0.5
+  },
+  "head": {
+   "file": "res://art/rig/fox_s3/head.png",
+   "size": [
+    532,
+    615
+   ],
+   "pivot": [
+    239,
+    492
+   ],
+   "parent": "neck",
+   "at": [
+    155.6,
+    43.7
    ],
    "z": 40,
    "rest_rot": 0.0,
-   "source": "characters/fox_s3_parts_v1#00"
+   "source": "characters/fox_s3_parts_v1#00",
+   "scale": 0.5
   },
-  "ear": {
-   "file": "res://art/rig/fox_s3/ear.png",
+  "ear_far": {
+   "file": "res://art/rig/fox_s3/ear_far.png",
    "size": [
-    112,
-    214
+    186,
+    358
    ],
    "pivot": [
-    56,
-    203
+    93,
+    268
    ],
    "parent": "head",
    "at": [
-    94.9,
-    71.2
+    186.2,
+    134.9
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s3_parts_v1#03",
+   "scale": 0.36
+  },
+  "ear_near": {
+   "file": "res://art/rig/fox_s3/ear_near.png",
+   "size": [
+    173,
+    348
+   ],
+   "pivot": [
+    86,
+    261
+   ],
+   "parent": "head",
+   "at": [
+    196.5,
+    135.3
    ],
    "z": 41,
    "rest_rot": 0.0,
-   "source": "characters/fox_s3_parts_v1#01"
+   "source": "characters/fox_s3_parts_v1#02",
+   "scale": 0.36
+  },
+  "crown": {
+   "file": "res://art/rig/fox_s3/crown.png",
+   "size": [
+    418,
+    269
+   ],
+   "pivot": [
+    209,
+    215
+   ],
+   "parent": "head",
+   "at": [
+    212.8,
+    49.1
+   ],
+   "z": 46,
+   "rest_rot": 0.0,
+   "source": "characters/fox_s3_parts_v1#04",
+   "scale": 0.28
   },
   "eye": {
    "file": "res://art/rig/fox_s3/eye.png",
    "size": [
-    232,
-    308
+    268,
+    192
    ],
    "pivot": [
-    118,
-    203
+    147,
+    99
    ],
    "parent": "head",
    "at": [
-    200.8,
-    159.1
+    337.6,
+    209.2
    ],
    "z": 44,
    "rest_rot": 0.0,
-   "source": "characters/fox_s3_parts_v1#00",
-   "scale": 0.4,
+   "source": "characters/fox_s3_parts_v1#06",
+   "scale": 0.5,
    "variants": {
     "open": {
      "file": "res://art/rig/fox_s3/eye_open.png",
      "size": [
-      232,
-      308
+      268,
+      192
      ],
      "pivot": [
-      117,
-      203
+      147,
+      99
      ],
-     "source": "characters/fox_s3_eyes_tail_crown_v1#00"
+     "source": "characters/fox_s3_head_v2#06"
     },
     "wink": {
      "file": "res://art/rig/fox_s3/eye_wink.png",
      "size": [
       229,
-      298
+      184
      ],
      "pivot": [
-      116,
-      196
+      125,
+      94
      ],
-     "source": "characters/fox_s3_eyes_tail_crown_v1#01"
+     "source": "characters/fox_s3_head_v2#07"
     },
     "wide": {
      "file": "res://art/rig/fox_s3/eye_wide.png",
      "size": [
-      214,
-      333
+      235,
+      186
      ],
      "pivot": [
-      108,
-      219
+      128,
+      95
      ],
-     "source": "characters/fox_s3_eyes_tail_crown_v1#02"
+     "source": "characters/fox_s3_head_v2#08"
     },
     "narrow": {
      "file": "res://art/rig/fox_s3/eye_narrow.png",
      "size": [
       224,
-      313
+      183
      ],
      "pivot": [
-      113,
-      206
+      122,
+      94
      ],
-     "source": "characters/fox_s3_eyes_tail_crown_v1#03"
+     "source": "characters/fox_s3_head_v2#09"
     },
     "sleepy": {
      "file": "res://art/rig/fox_s3/eye_sleepy.png",
      "size": [
-      230,
-      292
+      228,
+      180
      ],
      "pivot": [
-      116,
-      192
+      125,
+      92
      ],
-     "source": "characters/fox_s3_eyes_tail_crown_v1#04"
+     "source": "characters/fox_s3_head_v2#10"
     }
    },
    "default": "open"
   }
  },
  "extras": {
+  "muzzle": {
+   "file": "res://art/rig/fox_s3/x_muzzle.png",
+   "size": [
+    409,
+    178
+   ],
+   "source": "characters/fox_s3_head_v2#05"
+  },
   "tail_big": {
    "file": "res://art/rig/fox_s3/x_tail_big.png",
    "size": [
@@ -325,44 +395,12 @@
     494
    ],
    "source": "characters/fox_s3_eyes_tail_crown_v1#05"
-  },
-  "crown_loose": {
-   "file": "res://art/rig/fox_s3/x_crown_loose.png",
-   "size": [
-    546,
-    492
-   ],
-   "source": "characters/fox_s3_eyes_tail_crown_v1#06"
-  },
-  "tail_spare_1": {
-   "file": "res://art/rig/fox_s3/x_tail_spare_1.png",
-   "size": [
-    212,
-    155
-   ],
-   "source": "characters/fox_s3_parts_v1#12"
-  },
-  "tail_spare_2": {
-   "file": "res://art/rig/fox_s3/x_tail_spare_2.png",
-   "size": [
-    208,
-    131
-   ],
-   "source": "characters/fox_s3_parts_v1#13"
-  },
-  "tail_spare_3": {
-   "file": "res://art/rig/fox_s3/x_tail_spare_3.png",
-   "size": [
-    193,
-    178
-   ],
-   "source": "characters/fox_s3_parts_v1#14"
   }
  },
  "unplaced": [
-  "eye: overlay put at (0.72, 0.49) of the head, scale 0.40 (by eye); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
-  "CROWN: the head picture (#00) already has the crown painted on it AND fox_s3_eyes_tail_crown has a loose crown (#06): the PAINTED one is used, the loose one is only an extra (x_crown_loose)",
-  "a separate big tail (#05 of the eyes/tail sheet) and a second tail chain (#12-14) exist: extras, not used",
-  "the head is cut at the neck without a neck stump: it is laid on the body's shoulder"
+  "eye: overlay put at (0.64, 0.34) of the head, scale 0.50 (the socket of the new head measured: centre (338,210), ~51x41 px (detected, may be a little off)); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "head #00 has an EMPTY ear hole: the ears (#02,#03) fill it (scale 0.38, by eye); the crown (#04) is the LOOSE crown on the head (the old painted-on crown is gone with the old head)",
+  "the neck piece is the long wedge (#01): the head sheet's neck; the head picture already has a short neck ruff",
+  "the loose muzzle (#05) doubles the head's muzzle: not used (see DECISION_QUEUE: lower jaw)"
  ]
 }
