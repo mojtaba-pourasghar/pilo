@@ -1,6 +1,6 @@
 class_name GameFont
 extends RefCounted
-## The ONE text theme of the game (TASK font, owner's order): Vazirmatn FD (Persian digits, RTL) in two weights.
+## The ONE text theme of the game (TASK font, owner's order): the fonts named in data/font_theme.json (title / body; today Vazirmatn FD Black / Bold).
 ##   "title": Black + a dark outline (~16 % of the size) + a soft drop shadow - headings, buttons, numbers, counters.
 ##   "body":  Bold + a thin dark outline + a faint shadow - dialogue, hints, bubbles (readable on any background).
 ## Everything that makes a Label calls GameFont.style(label, kind). Env FONT_OLD=1 skips it (the previous look: Bold with each
@@ -11,7 +11,8 @@ static var _f := {}
 
 static func font(weight: String) -> Font:
 	if not _f.has(weight):
-		_f[weight] = load("res://fonts/Vazirmatn-FD-%s.ttf" % ("Black" if weight == "black" else "Bold"))
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/font_theme.json"))
+		_f[weight] = load(String(d["title" if weight == "black" else "body"]))
 	return _f[weight]
 
 

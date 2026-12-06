@@ -110,6 +110,13 @@ static func add_coins(n: int) -> void:
 	_emit(listeners)
 
 
+static func add_diamonds(n: int) -> void:
+	_ensure()
+	state.diamonds = int(state.diamonds) + n
+	_save()
+	_emit(listeners)
+
+
 static func spend_coins(n: int) -> bool:
 	_ensure()
 	if int(state.coins) < n:
@@ -241,6 +248,7 @@ static func on_finish(stats: Dictionary) -> Dictionary:
 	state.dew_total = int(state.dew_total) + dew
 	state.clockets_total = int(state.clockets_total) + clk
 	_save()
+	Daily.record(dew, st)
 	_emit(listeners)
 	var res := {"stars": st, "coins": coins_got, "dew": dew, "clockets": clk, "diamonds": dia, "repeat": repeat}
 	_emit(on_result, res)

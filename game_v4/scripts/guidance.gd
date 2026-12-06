@@ -45,7 +45,7 @@ func _ready() -> void:
 
 func _style(alpha := 0.46) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.16, 0.14, alpha)
+	sb.bg_color = Color(0.04, 0.08, 0.1, alpha)
 	sb.border_color = Color(1, 1, 1, 0.45)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(20)
@@ -73,7 +73,7 @@ func _lbl(size: int) -> Label:
 
 func _build_goal_bar() -> void:
 	_goal = PanelContainer.new()
-	_goal.add_theme_stylebox_override("panel", _style(0.38))
+	_goal.add_theme_stylebox_override("panel", _style(0.62))
 	_goal_label = _lbl(20)
 	_goal.add_child(_goal_label)
 	_goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -277,16 +277,18 @@ func _update_tutorial(delta: float) -> void:
 		return
 	if _tut_bubble == null:
 		_tut_bubble = PanelContainer.new()
-		_tut_bubble.add_theme_stylebox_override("panel", _style(0.62))
+		_tut_bubble.add_theme_stylebox_override("panel", _style(0.88))
 		var vb := VBoxContainer.new()
 		_tut_bubble.add_child(vb)
-		var who := _lbl(15)
+		var who := _lbl(21)
 		who.text = Strings.t("speaker_grandfather")
 		who.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
 		vb.add_child(who)
-		_tut_label = _lbl(21)
+		_tut_label = _lbl(29)
+		_tut_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_tut_label.custom_minimum_size.x = 560.0
 		vb.add_child(_tut_label)
-		var skip := _lbl(14)
+		var skip := _lbl(20)
 		skip.text = Strings.t("tut_skip")
 		skip.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 		vb.add_child(skip)
@@ -300,7 +302,7 @@ func _update_tutorial(delta: float) -> void:
 	_tut_bubble.reset_size()
 	var cv := get_viewport().get_canvas_transform()
 	var sp: Vector2 = cv * (hero.global_position + Vector2(0, -260))
-	_tut_bubble.position = Vector2(clampf(sp.x - _tut_bubble.size.x * 0.5, 10.0, get_viewport_rect().size.x - _tut_bubble.size.x - 10.0), clampf(sp.y - _tut_bubble.size.y, 120.0, 600.0))
+	_tut_bubble.position = Vector2(clampf(sp.x - _tut_bubble.size.x * 0.5, 10.0, get_viewport_rect().size.x - _tut_bubble.size.x - 10.0), clampf(sp.y - _tut_bubble.size.y, _goal.position.y + _goal.size.y + 14.0, 600.0))
 	_tut_bubble.modulate.a = minf(1.0, _tut_t * 4.0)
 	queue_redraw()
 

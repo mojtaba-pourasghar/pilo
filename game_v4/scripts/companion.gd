@@ -109,7 +109,7 @@ func say(text: String, secs := 3.5) -> void:
 	if _bubble == null:
 		_bubble = PanelContainer.new()
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.16, 0.14, 0.62)
+		sb.bg_color = Color(0.04, 0.08, 0.1, 0.88)
 		sb.border_color = Color(1, 0.9, 0.55, 0.7)
 		sb.set_border_width_all(2)
 		sb.set_corner_radius_all(18)
@@ -119,7 +119,7 @@ func say(text: String, secs := 3.5) -> void:
 		sb.content_margin_bottom = 8
 		_bubble.add_theme_stylebox_override("panel", sb)
 		_bubble_l = Label.new()
-		_bubble_l.add_theme_font_size_override("font_size", 21)
+		_bubble_l.add_theme_font_size_override("font_size", 29)
 		_bubble_l.add_theme_color_override("font_color", Color("fff6dc"))
 		_bubble_l.add_theme_constant_override("outline_size", 5)
 		_bubble_l.add_theme_color_override("font_outline_color", Color("2a1d12"))
@@ -145,7 +145,7 @@ func _update_bubble(delta: float) -> void:
 		return
 	_bubble.reset_size()
 	var sp: Vector2 = get_viewport().get_canvas_transform() * (global_position + Vector2(0, -170))
-	_bubble.position = Vector2(clampf(sp.x - _bubble.size.x * 0.5, 8.0, get_viewport_rect().size.x - _bubble.size.x - 8.0), clampf(sp.y - _bubble.size.y, 110.0, 640.0))
+	_bubble.position = Vector2(clampf(sp.x - _bubble.size.x * 0.5, 8.0, get_viewport_rect().size.x - _bubble.size.x - 8.0), clampf(sp.y - _bubble.size.y, 190.0, 640.0))
 
 
 ## The ground under the fox: the first solid (layer 1) below `from_y` at x.

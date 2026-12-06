@@ -20,7 +20,7 @@ func setup(hero: HeroBody) -> void:
 	_hero = hero
 	_start_x = hero.global_position.x
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.16, 0.14, 0.42)
+	sb.bg_color = Color(0.04, 0.08, 0.1, 0.85)
 	sb.border_color = Color(1, 1, 1, 0.45)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(20)
@@ -32,7 +32,7 @@ func setup(hero: HeroBody) -> void:
 	sb.shadow_size = 8
 	add_theme_stylebox_override("panel", sb)
 	_label = Label.new()
-	_label.add_theme_font_size_override("font_size", 21)
+	_label.add_theme_font_size_override("font_size", 29)
 	_label.add_theme_color_override("font_color", Color("fff6dc"))
 	_label.add_theme_constant_override("outline_size", 5)
 	_label.add_theme_color_override("font_outline_color", Color("2a1d12"))
