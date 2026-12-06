@@ -45,9 +45,26 @@ static func tex(name: String) -> Texture2D:
 	return _cache[name]
 
 
+## TASK_26 art pass: a painted piece from art/art_pass/named (tools/cut_art_pass.py), or null.
+static func ap(n: String) -> Texture2D:
+	return tex("art_pass/named/" + n)
+
+
+## Draws a painted piece stretched over `r` (centre-origin rect).
+static func fit(ci: CanvasItem, t: Texture2D, r: Rect2, mod := Color.WHITE, flip := false) -> void:
+	if t == null:
+		return
+	if flip:
+		ci.draw_set_transform(Vector2(r.position.x + r.size.x, r.position.y), 0.0, Vector2(-1, 1))
+		ci.draw_texture_rect(t, Rect2(Vector2.ZERO, r.size), false, mod)
+		ci.draw_set_transform(Vector2.ZERO)
+	else:
+		ci.draw_texture_rect(t, r, false, mod)
+
+
 ## Loads every prop and kit picture up front (the level calls it in _ready, before anything draws).
 static func preload_all() -> void:
-	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "props/waterfall", "kit"]:
+	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "props/waterfall", "kit", "art_pass/named"]:
 		var d := DirAccess.open("res://art/" + dir)
 		if d == null:
 			continue
@@ -286,6 +303,12 @@ class MushPlatform extends Node2D:
 		z_index = -1
 
 	func _draw() -> void:
+		var cap := Props.ap(["cap_red", "cap_blue", "cap_purple"][int(absf(position.x) / 100.0) % 3])
+		if cap != null and d.has("w"):
+			var cw := float(d.get("w", 260.0)) * 1.3
+			var ch := cw * float(cap.get_height()) / float(cap.get_width())
+			draw_texture_rect(cap, Rect2(-cw * 0.5, -ch * 0.05, cw, ch), false)
+			return
 		var t := Props.tex("props/envB/p15")
 		if t == null:
 			return
@@ -321,6 +344,15 @@ class Plank extends Node2D:
 		var x1 := float(d.x1) - float(d.x0)
 		var y1 := float(d.get("y1", d.y)) - float(d.y)
 		var name: String = {"bridge": "props/items/p20", "log": "props/items/p19", "walkway": "kit/new_05"}[String(d.type)]
+		if String(d.get("art", "")) != "":
+			var bt := Props.ap(String(d.art))
+			if bt != null:
+				var bl := Vector2(x1, y1).length()
+				var bh := (bl + 80.0) * float(bt.get_height()) / float(bt.get_width())
+				draw_set_transform(Vector2.ZERO, atan2(y1, x1), Vector2.ONE)
+				draw_texture_rect(bt, Rect2(-50.0, -bh * 0.3, bl + 80.0, bh), false)
+				draw_set_transform(Vector2.ZERO)
+				return
 		var t := Props.tex(name)
 		if t == null:
 			return
@@ -402,6 +434,12 @@ class Crumble extends Node2D:
 		if _state == 2 and _drop > 900.0:
 			return
 		var a := 1.0 if _state != 2 else clampf(1.0 - _drop / 900.0, 0.0, 1.0)
+		var lp := Props.ap("leaf_shake" if _state == 1 else "leaf_plat")
+		if lp != null:
+			var lw := w * 1.25
+			var lh := lw * float(lp.get_height()) / float(lp.get_width())
+			draw_texture_rect(lp, Rect2(Vector2(-lw * 0.5, -lh * 0.16) + shake + Vector2(0, _drop), Vector2(lw, lh)), false, Color(1, 1, 1, a))
+			return
 		if t:
 			draw_texture_rect(t, Rect2(Vector2(-w * 0.55, -14) + shake + Vector2(0, _drop), Vector2(w * 1.1, w * 0.42)), false, Color(1, 1, 1, a))
 		if _state == 1:
@@ -739,6 +777,16 @@ class WorkSpot extends Area2D:
 		elif kind == "plant":
 			# soft soil: the seed is pressed in, a sprout rises as the work fills
 			var gr := 1.0 if done else progress / hold_time()
+			var soil := Props.ap("soil")
+			if soil != null:
+				Props.draw_at(self, soil, Vector2(0, 4), 90.0)
+				if gr > 0.0:
+					var sp := Props.ap("sprout" if gr < 1.0 else "sapling_big")
+					Props.draw_at(self, sp, Vector2(0, -2), 80.0 + 130.0 * gr, false, Color(1, 1, 1, clampf(gr * 2.0, 0.0, 1.0)))
+				if done:
+					draw_circle(Vector2(0, -250), 12.0, Color(1.0, 0.9, 0.5, 0.8))
+				_draw_ring(pulse)
+				return
 			draw_circle(Vector2(0, -10), 70.0, Color(0.34, 0.24, 0.16))
 			draw_circle(Vector2(0, -16), 46.0, Color(0.44, 0.32, 0.2))
 			if gr > 0.0:
@@ -760,6 +808,14 @@ class WorkSpot extends Area2D:
 		else:
 			# the seed pod of the egg: a pale husk that splits as the work fills, golden light inside
 			var split := 1.0 if done else progress / hold_time()
+			var nest := Props.ap("nest") if String(d.deed) == "seed_planted" else null
+			if nest != null:
+				Props.draw_at(self, nest, Vector2(0, 6), 110.0)
+				if not done:
+					Props.draw_at(self, Props.ap("seed"), Vector2(0, -34.0 - 18.0 * split), 70.0, false, Color(1, 1, 1, 1.0 - split * 0.7))
+				draw_circle(Vector2(0, -60), 40.0 + 20.0 * split, Color(1.0, 0.85, 0.4, 0.12 + 0.3 * split))
+				_draw_ring(pulse)
+				return
 			draw_set_transform(Vector2(0, -60), 0.0, Vector2(0.8, 1.0))
 			draw_circle(Vector2.ZERO, 58.0 + 6.0 * pulse * (1.0 - split) + 14.0 * split, Color(1.0, 0.82, 0.35, 0.18 + 0.4 * split))
 			draw_set_transform(Vector2.ZERO)
@@ -770,6 +826,9 @@ class WorkSpot extends Area2D:
 			if split > 0.0:
 				draw_line(Vector2(-10, -90), Vector2(4, -62), Color(0.25, 0.18, 0.1), 3.0)
 				draw_line(Vector2(4, -62), Vector2(-6, -40), Color(0.25, 0.18, 0.1), 3.0)
+		_draw_ring(pulse)
+
+	func _draw_ring(pulse: float) -> void:
 		# the ring that shows the work (appears when the hero stands on the spot)
 		if _hero_in or progress > 0.0:
 			var k := 1.0 if done else progress / hold_time()
@@ -865,6 +924,14 @@ class WetRock extends Area2D:
 		var w := float(d.x1) - float(d.x0)
 		var x := 0.0
 		var prev := Vector2.INF
+		var wr := Props.ap("wetrock")
+		if wr != null:
+			var tw := 190.0
+			var tx := 0.0
+			while tx < w:
+				var ty: float = level.call("snap_y", float(d.x0) + tx + tw * 0.5, float(d.y))
+				Props.fit(self, wr, Rect2(tx - 10.0, ty - 144.0, tw + 20.0, 150.0), Color(1, 1, 1, 0.95))
+				tx += tw * 0.8
 		while x <= w:
 			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y))
 			var p := Vector2(x, y)
@@ -910,6 +977,14 @@ class Current extends Area2D:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var dir := signf(float(d.get("push", -300.0)))
+		var cu := Props.ap("water_current")
+		if cu != null:
+			var seg := 300.0
+			var sx0 := 0.0
+			while sx0 < w:
+				var sy: float = level.call("snap_y", float(d.x0) + sx0 + seg * 0.5, float(d.y))
+				Props.fit(self, cu, Rect2(sx0, sy - 120.0 + 14.0, minf(seg + 30.0, w - sx0 + 30.0), 130.0), Color(1, 1, 1, 0.92), dir > 0.0)
+				sx0 += seg
 		for i in 6:
 			var gx := fmod(_t * 120.0 * dir + i * w / 6.0 + w * 10.0, w)
 			var gy: float = level.call("snap_y", float(d.x0) + gx, float(d.y)) - 6.0
@@ -955,6 +1030,9 @@ class DripHazard extends Node2D:
 			draw_colored_polygon(PackedVector2Array([Vector2(gx - 6, dy), Vector2(gx, dy - 22), Vector2(gx + 6, dy)]), Color(0.7, 0.92, 1.0, 0.9))
 		elif ph < 0.8:
 			var k2 := (ph - 0.5) / 0.3
+			var dp := Props.ap("drip")
+			if dp != null:
+				Props.draw_at(self, dp, Vector2(gx, gy + 8.0), 120.0, false, Color(1, 1, 1, 1.0 - k2 * 0.6))
 			for i in 6:
 				var a := -PI * (0.15 + 0.7 * float(i) / 5.0)
 				draw_circle(Vector2(gx, gy) + Vector2(cos(a), sin(a)) * (10.0 + 40.0 * k2), 4.0 * (1.0 - k2), Color(0.8, 0.95, 1.0, 0.9))
@@ -981,7 +1059,15 @@ class Waterfall extends Node2D:
 		var w := float(d.w) * (0.5 if _thin() else 1.0)
 		var y0 := float(d.y0) - position.y
 		var y1 := float(d.y1) - position.y
-		draw_rect(Rect2(-w * 0.5, y0, w, y1 - y0), Color(0.62, 0.84, 0.97, 0.26))
+		var cur := Props.ap("water_curtain")
+		if cur != null:
+			Props.fit(self, cur, Rect2(-w * 0.5, y0, w, y1 - y0), Color(1, 1, 1, 0.88))
+			var spl := Props.ap("water_splash")
+			var sk := fmod(_t * 0.8, 1.0)
+			Props.fit(self, spl, Rect2(-w * 0.75, y1 - w * 0.32, w * 1.5, w * 0.62 * (1.0 + 0.05 * sin(_t * 5.0))), Color(1, 1, 1, 0.9))
+			draw_rect(Rect2(-w * 0.5, y0, w, y1 - y0), Color(0.62, 0.84, 0.97, 0.06))
+		else:
+			draw_rect(Rect2(-w * 0.5, y0, w, y1 - y0), Color(0.62, 0.84, 0.97, 0.26))
 		draw_rect(Rect2(-w * 0.5, y0, w * 0.06, y1 - y0), Color(0.9, 1.0, 1.0, 0.3))
 		draw_rect(Rect2(w * 0.44, y0, w * 0.06, y1 - y0), Color(0.9, 1.0, 1.0, 0.3))
 		for i in 9:
@@ -1028,11 +1114,19 @@ class FoxLedge extends Node2D:
 	func _draw() -> void:
 		var w := float(d.w)
 		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
-		if lit:
+		var ld := Props.ap("ledge_lit" if lit else "ledge_dim")
+		if ld != null:
+			var lw := w * 1.35
+			var lh := lw * float(ld.get_height()) / float(ld.get_width())
+			Props.fit(self, ld, Rect2(-lw * 0.5, -lh * 0.3, lw, lh), Color(1, 1, 1, 1.0 if lit else 0.55 + 0.25 * pulse))
+			if lit:
+				var lc := Props.ap("ledge_light")
+				Props.fit(self, lc, Rect2(-w * 0.3, -lh * 0.3 - 330.0, w * 0.6, 340.0), Color(1, 1, 1, 0.22 + 0.1 * pulse))
+		elif lit:
 			var t := Props.tex("props/waterfall/platform")
 			Props.draw_at(self, t, Vector2(0, 26), 100.0)
 			draw_line(Vector2(-w * 0.5, -4), Vector2(w * 0.5, -4), Color(1.0, 0.85, 0.45, 0.35 + 0.2 * pulse), 12.0)
-		else:
+		elif ld == null:
 			# dark: only a faint dotted outline, breathing
 			var n := int(w / 30.0)
 			for i in n:
@@ -1157,6 +1251,32 @@ class Glyph extends Area2D:
 		if wrong > 0.0:
 			col = Color(1.0, 0.4, 0.35)
 		Props.contact(self, Vector2(0, 2), 110.0)
+		var gk0 := String(d.get("kind", "rune"))
+		var st0 := "bad" if wrong > 0.0 else ("lit" if lit else "off")
+		var gtex: Texture2D
+		if gk0 == "bell":
+			gtex = Props.ap("bell_" + st0)
+		elif gk0 == "spore":
+			gtex = Props.ap("mushmark_" + st0)
+		else:
+			gtex = Props.ap("glyph_%s_%d" % [st0, clampi(int(d.order) - 1, 0, 2)])
+		if gtex != null:
+			var o2 := int(d.order)
+			var ph := 200.0 if gk0 == "bell" else 175.0
+			var sway2 := sin(_t * 2.0 + float(o2)) * 0.05 + (sin(_t * 30.0) * 0.12 * flash) if gk0 == "bell" else 0.0
+			var gs := ph / float(gtex.get_height())
+			var halo := Color(col.r, col.g, col.b, (0.22 if lit else 0.0) + 0.3 * flash + (0.35 * pulse if _hint > 0.0 else 0.0))
+			draw_circle(c + Vector2(0, -20), 90.0 + 20.0 * flash, halo)
+			if gk0 == "bell":
+				draw_set_transform(Vector2(0, -250), sway2, Vector2(gs, gs))       # hangs from its branch (the top of the picture is the pivot)
+				draw_texture(gtex, Vector2(-gtex.get_width() * 0.5, 0))
+				draw_set_transform(Vector2.ZERO)
+			else:
+				Props.draw_at(self, gtex, Vector2(0, 4), ph)
+			if bool(d.get("show_order", false)):
+				for i in o2:
+					draw_circle(c + Vector2((i - (o2 - 1) * 0.5) * 18.0, -150 if gk0 != "bell" else -270), 6.0, Color(1.0, 0.9, 0.55, 0.9))
+			return
 		draw_circle(c, 62.0 + 26.0 * flash, Color(col.r, col.g, col.b, (0.35 if lit else 0.08) + 0.3 * flash + (0.35 * pulse if _hint > 0.0 else 0.0)))
 		draw_circle(c, 44.0, Color(0.12, 0.16, 0.18, 0.92))
 		draw_arc(c, 44.0, 0.0, TAU, 40, Color(col.r, col.g, col.b, 0.55 + 0.4 * (1.0 if lit else pulse * 0.3)), 6.0)
@@ -1227,6 +1347,15 @@ class SecretDoor extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		var dc := Props.ap("door_closed")
+		if dc != null:
+			var dh := float(d.h) * 1.15
+			var dw := dh * float(dc.get_width()) / float(dc.get_height())
+			var r := Rect2(-dw * 0.5, -dh + 14.0, dw, dh)
+			Props.fit(self, Props.ap("door_closed"), r, Color(1, 1, 1, clampf(1.0 - open * 2.0, 0.0, 1.0)))
+			Props.fit(self, Props.ap("door_opening"), r, Color(1, 1, 1, clampf(1.0 - absf(open - 0.5) * 2.0, 0.0, 1.0)))
+			Props.fit(self, Props.ap("door_open"), r, Color(1, 1, 1, clampf(open * 2.0 - 1.0, 0.0, 1.0)))
+			return
 		var h := float(d.h) * (1.0 - open)
 		if h <= 4.0:
 			return
@@ -1270,6 +1399,20 @@ class Mud extends Area2D:
 		var w := float(d.x1) - float(d.x0)
 		var pollen := String(d.get("kind", "mud")) == "pollen"
 		var x := 0.0
+		var pa_t := Props.ap("pollen_cloud" if pollen else "mud_a")
+		if pa_t != null:
+			var tw := 380.0
+			var k := 0
+			while x < w:
+				var y0: float = level.call("snap_y", float(d.x0) + x + tw * 0.5, float(d.y))
+				if pollen:
+					var drift := Vector2(18.0 * sin(_t * 0.9 + k), 8.0 * sin(_t * 1.3 + k))
+					Props.fit(self, Props.ap("pollen_cloud" if k % 2 == 0 else "pollen_swirl"), Rect2(x - 40.0 + drift.x, y0 - 230.0 + drift.y, tw + 80.0, 260.0), Color(1, 1, 1, 0.62 + 0.12 * sin(_t * 1.6 + k)))
+				else:
+					Props.fit(self, Props.ap("mud_a" if k % 2 == 0 else "mud_b"), Rect2(x - 30.0, y0 - 100.0, tw + 60.0, 130.0), Color(1, 1, 1, 0.97))
+				x += tw * 0.8
+				k += 1
+			return
 		while x < w:
 			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y))
 			if pollen:
@@ -1310,6 +1453,13 @@ class PulseRoot extends Node2D:
 		var c := fposmod(_t, period())
 		solid = c < period() - 1.0
 		_shape.set_deferred("disabled", not solid)
+		# TASK_26: the root LASHES out in the first 0.4 s of its solid phase: whoever is under / inside it (not standing on top) loses a heart
+		if solid and c < 0.4 and level != null and level.get("hero") != null and level.has_method("hurt"):
+			var h: Node2D = level.hero
+			var dx := absf(h.global_position.x - global_position.x)
+			var dy: float = h.global_position.y - global_position.y        # feet below the root's surface = under / inside it
+			if dx < float(d.w) * 0.5 + 16.0 and dy > 12.0 and dy < 130.0:
+				level.hurt(global_position.x, "root")
 		queue_redraw()
 
 	func _draw() -> void:
@@ -1317,11 +1467,32 @@ class PulseRoot extends Node2D:
 		var c := fposmod(_t, period())
 		var warn := c > period() - 1.6 and c < period() - 1.0
 		var sh := 3.0 * sin(_t * 40.0) if warn else 0.0
+		var rt := Props.ap("root_lash" if (solid and c < 0.4) else ("root_ok" if solid else "root_in"))
+		if rt != null:
+			# the platform is the cap on top of the root picture; the root hangs below it
+			var rw := w * 1.45
+			var rh := rw * float(rt.get_height()) / float(rt.get_width())
+			if not solid:
+				rh = minf(rh, 150.0)
+				rw = rh * float(rt.get_width()) / float(rt.get_height())
+			elif rh > 420.0:
+				rh = 420.0
+				rw = rh * float(rt.get_width()) / float(rt.get_height())
+			draw_set_transform(Vector2(sh, 0), 0.0, Vector2.ONE)
+			draw_texture_rect(rt, Rect2(-rw * 0.5, -rh * 0.04, rw, rh), false, Color(1, 1, 1, 1.0 if solid else 0.9))
+			draw_set_transform(Vector2.ZERO)
+			if warn:
+				draw_circle(Vector2(0, -22), 7.0, Color(1.0, 0.5, 0.35, 0.9))
+			return
 		if solid:
 			var col := Color(0.42, 0.3, 0.19)
 			draw_line(Vector2(-w * 0.5, 8 + sh), Vector2(w * 0.5, 8 - sh), Color(0.2, 0.13, 0.08), 22.0)
 			draw_line(Vector2(-w * 0.5, 4 + sh), Vector2(w * 0.5, 4 - sh), col, 16.0)
 			draw_line(Vector2(-w * 0.5, 0 + sh), Vector2(w * 0.5, 0 - sh), Color(0.6, 0.45, 0.28), 5.0)
+			if c < 0.4:                       # the lash: pale thorns under the root
+				for k in 5:
+					var tx := -w * 0.5 + w * (k + 0.5) / 5.0
+					draw_colored_polygon(PackedVector2Array([Vector2(tx - 9, 14), Vector2(tx + 9, 14), Vector2(tx, 14 + 40.0 * (1.0 - c / 0.4 * 0.4))]), Color(0.95, 0.85, 0.6, 0.9))
 			if warn:
 				draw_circle(Vector2(0, -22), 7.0, Color(1.0, 0.5, 0.35, 0.9))
 		else:
@@ -1357,6 +1528,13 @@ class Sapling extends Node2D:
 	func _draw() -> void:
 		var n := grown()
 		var tot := int(d.get("parts", 3))
+		var st := Props.ap("sap_%d" % clampi(n * 3 / maxi(tot, 1), 0, 3))
+		if st != null:
+			Props.contact(self, Vector2(0, 2), 120.0)
+			Props.draw_at(self, st, Vector2(0, 6), 200.0 + 70.0 * n, false, Color.WHITE, sin(_t * 1.4) * 0.02 * (1 + n))
+			if n >= tot:
+				draw_circle(Vector2(0, -230.0 - 70.0 * n), 10.0, Color(0.7, 1.0, 0.5, 0.6 + 0.3 * sin(_t * 3.0)))
+			return
 		var h := 90.0 + 160.0 * n / tot
 		Props.contact(self, Vector2(0, 2), 120.0)
 		var sway := sin(_t * 1.4) * (2.0 + n * 1.5)
@@ -1403,6 +1581,16 @@ class PitHurt extends Area2D:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var x := 10.0
+		var tt := Props.ap("thorn_l" if w > 760.0 else ("thorn_m" if w > 300.0 else "thorn_s"))
+		if tt != null:
+			var tw := w * 1.12
+			var th := tw * float(tt.get_height()) / float(tt.get_width())
+			Props.fit(self, tt, Rect2(-w * 0.06, 14.0 - th, tw, th), Color.WHITE)
+			var sg := Props.ap("thorn_sign")
+			var sgx := -90.0
+			var sgy: float = float(level.call("snap_y", float(d.x0) + sgx, float(d.y) - 260.0)) - float(d.y)
+			Props.draw_at(self, sg, Vector2(sgx, sgy + 8.0), 170.0)
+			return
 		while x < w:
 			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y)) - float(d.y)
 			var sw := 4.0 * sin(_t * 2.0 + x)

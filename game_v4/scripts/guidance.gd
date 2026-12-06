@@ -264,6 +264,10 @@ func _update_tutorial(delta: float) -> void:
 			_tut_bubble = null
 		return
 	var st: Dictionary = _tut_steps_cache[_tut_i]
+	if level.text_busy():                       # TASK_26: the tutorial bubble waits for a banner / the companion's line
+		if _tut_bubble != null:
+			_tut_bubble.visible = false
+		return
 	if not (st.ready as Callable).call():
 		if _tut_bubble != null:
 			_tut_bubble.visible = false

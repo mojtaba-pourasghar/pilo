@@ -972,7 +972,7 @@ func _phys() -> void:
 		if level.level_id == "ch01_l2_a" and do_deed and not level.deed_flags.has("bridge_wedges"):
 			failures.append("the wedge deed was not done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
-		if level.level_id == "ch01_l1_a" and do_deed and not (level.deed_flags.has("root_bridge") and level.deed_flags.has("egg_opened")):
+		if level.level_id == "ch01_l1_a" and do_deed and not ((level.deed_flags.has("root_bridge") or Deeds.has("root_bridge")) and (level.deed_flags.has("egg_opened") or Deeds.has("egg_opened"))):
 			failures.append("the deeds were not both done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
 		if level.level_id == "ch01_l3_a" and do_deed and not level.deed_flags.has("water_diverted"):

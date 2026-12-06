@@ -1,0 +1,60 @@
+{
+ "sheet": "bell_mushroom_glyphs",
+ "src": "art_in/ch01/items/bell_mushroom_glyphs_v1.png",
+ "pieces": [
+  {
+   "file": "p00.png",
+   "box": [
+    87,
+    32,
+    358,
+    606
+   ]
+  },
+  {
+   "file": "p01.png",
+   "box": [
+    498,
+    32,
+    767,
+    606
+   ]
+  },
+  {
+   "file": "p02.png",
+   "box": [
+    908,
+    32,
+    1177,
+    606
+   ]
+  },
+  {
+   "file": "p03.png",
+   "box": [
+    56,
+    703,
+    387,
+    1157
+   ]
+  },
+  {
+   "file": "p04.png",
+   "box": [
+    466,
+    703,
+    796,
+    1157
+   ]
+  },
+  {
+   "file": "p05.png",
+   "box": [
+    875,
+    704,
+    1205,
+    1157
+   ]
+  }
+ ]
+}

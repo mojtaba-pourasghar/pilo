@@ -352,6 +352,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	_tick_text(_delta)
 	# a soft light trail under the finger
 	_trail.clear_points()
 	for q in control.trail:
@@ -375,7 +376,7 @@ func _process(_delta: float) -> void:
 		if hero.global_position.x >= float(ev.at) and not _story_done.has(ev.line):
 			_story_done[ev.line] = true
 			if String(ev.who) in ["fox", "tikkit"] and companion != null and companion.visible:
-				companion.say(Strings.t(String(ev.line)), 4.0)
+				say_queued(Strings.t(String(ev.line)), 4.0)
 			elif String(ev.who) == "grandfather":
 				_banner(Strings.t(String(ev.line)))
 	if hud_dist:
@@ -518,10 +519,56 @@ func egg() -> void:
 		companion.cheer()
 
 
-## A short goal banner sliding down from the top (the path's story, docs/47 section 2).
+## TASK_26 text queue: banners (goal lines, sections, deeds) and the companion's bubbles never show together - one line at a time, in order;
+## a repeat of a line already waiting is dropped and the queue keeps at most 3 lines (the oldest are dropped). The tutorial bubble waits
+## while `text_busy()` (scripts/guidance.gd).
 var _last_banner: Label
+var _text_q: Array = []                 ## {kind: "banner"|"bubble", text, dur}
+var _text_t := 0.0                      ## seconds left of the line being shown
+
+func text_busy() -> bool:
+	return _text_t > 0.0 or not _text_q.is_empty()
+
+
+func _enqueue_text(kind: String, text: String, dur: float) -> void:
+	for it in _text_q:
+		if it.text == text:
+			return
+	_text_q.append({"kind": kind, "text": text, "dur": dur})
+	while _text_q.size() > 3:
+		_text_q.pop_front()
+	if _text_t <= 0.0:
+		_next_text()
+
+
+func _next_text() -> void:
+	if _text_q.is_empty():
+		return
+	var it: Dictionary = _text_q.pop_front()
+	_text_t = float(it.dur) + 0.35
+	if it.kind == "bubble" and companion != null and companion.visible:
+		companion.say(String(it.text), float(it.dur))
+	else:
+		_show_banner(String(it.text), float(it.dur))
+
+
+func _tick_text(delta: float) -> void:
+	if _text_t > 0.0:
+		_text_t -= delta
+		if _text_t <= 0.0:
+			_text_t = 0.0
+			_next_text()
+
 
 func _banner(text: String) -> void:
+	_enqueue_text("banner", text, 2.9)
+
+
+func say_queued(text: String, dur := 4.0) -> void:
+	_enqueue_text("bubble", text, dur)
+
+
+func _show_banner(text: String, dur: float) -> void:
 	if is_instance_valid(_last_banner):
 		_last_banner.queue_free()
 	var l := _label(text, 38)
@@ -533,7 +580,7 @@ func _banner(text: String) -> void:
 	l.add_theme_color_override("font_color", Color("ffe9a8"))
 	var tw := l.create_tween()
 	tw.tween_property(l, "position:y", 168.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.4)
+	tw.tween_interval(maxf(dur - 0.5, 0.5))
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
 

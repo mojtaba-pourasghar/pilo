@@ -68,7 +68,7 @@ def make_b(deed: bool):
     j1_skeleton(L, J)
     P = L.props.append
     if deed:
-        P({"type": "walkway", "x0": X1 - 40, "x1": X1 + 940, "y": 975, "y1": 975})        # the branch: grown, joined to the rock
+        P({"type": "walkway", "x0": X1 - 40, "x1": X1 + 940, "y": 975, "y1": 975, "art": "sap_branch"})        # the branch: grown, joined to the rock
     else:
         for x in (X1 + 150, X1 + 450, X1 + 750):                                           # only the falling leaves (OB16)
             P({"type": "crumble", "x": x, "y": 960, "w": 200})

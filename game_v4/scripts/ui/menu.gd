@@ -3,7 +3,7 @@ extends Node
 ## button under it, chest / scroll on the left, castle / fountain on the right, three round buttons (friends, trophy, settings) below.
 ## The design has no text on the buttons, so none is drawn; the two number plates get the real coins / diamonds (and open the shop).
 ## Meaning (owner): play = the game, crown = competition, chest = the daily reward, scroll = missions, castle = heroes, fountain = companions,
-## friends, trophy = ranks, gear = settings. A button whose screen does not exist yet says "به‌زودی".
+## friends, trophy = ranks, gear = settings (TASK_21 g4: crown opens the ghost race window, castle / fountain the loadout). A button whose screen does not exist yet says "به‌زودی".
 
 const SIZE := Vector2(1680, 944)
 ## button: [name, centre, size, round?]
@@ -44,7 +44,16 @@ func _ready() -> void:
 		var p := PauseMenu.new()
 		p.settings_only = true
 		add_child(p))
-	for n in ["crown", "scroll", "castle", "fountain", "friends", "trophy"]:
+	_wire("crown", func():
+		var g := GhostRace.new()
+		g.closed.connect(_numbers)
+		add_child(g))
+	for n in ["castle", "fountain"]:
+		_wire(n, func():
+			var l := Loadout.new()
+			l.closed.connect(_numbers)
+			add_child(l))
+	for n in ["scroll", "friends", "trophy"]:
 		_wire(n, _soon)
 
 

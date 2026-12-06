@@ -79,6 +79,51 @@ func _ready() -> void:
 	ok(l.lives_lost == lost0 + 1 and int(l.hits_by.get("fall", 0)) == 1, "a fall counts as a lost heart")
 	l.queue_free()
 	await _frames(3)
+	# TASK_26: the moving root lashes out when it becomes solid: under it costs a heart, on top of it nothing
+	Economy.state.hearts = 5
+	var l4: Node = _level("ch01_l4_b")
+	await _frames(20)
+	var h4: HeroBody = l4.hero
+	var pr: Node = null
+	for n in l4.get_children():
+		if n.has_method("solid_left") and n.position.y > 900.0 and n.position.x > float(l4.data.x1):
+			pr = n
+			break
+	ok(pr != null, "level 4 B has a moving root")
+	if pr != null:
+		pr._t = pr.period() - 0.02                        # just before it is pulled in again and re-extends
+		h4.velocity = Vector2.ZERO
+		h4.global_position = pr.global_position + Vector2(0, 70.0)           # under it
+		h4.invuln = 0.0
+		var b4: int = Economy.hearts()
+		await _frames(int(Engine.physics_ticks_per_second * 0.4))
+		ok(Economy.hearts() == b4 - 1 and int(l4.hits_by.get("root", 0)) == 1, "the root's lash took a heart from the one under it")
+		h4.invuln = 0.0
+		pr._t = pr.period() - 0.02
+		h4.global_position = pr.global_position + Vector2(0, -60.0)          # on top of it
+		h4.velocity = Vector2.ZERO
+		b4 = Economy.hearts()
+		await _frames(int(Engine.physics_ticks_per_second * 0.3))
+		ok(Economy.hearts() == b4, "standing on top of the root is safe")
+	h4.invuln = 0.0
+	l4.hurt(h4.global_position.x + 100.0, "test")
+	await _frames(3)
+	var hv: Node = null
+	for n in h4.get_children():
+		if n is HeroView:
+			hv = n
+	ok(hv != null and hv._hurt_sp != null and hv._hurt_sp.visible and not hv.rig.visible, "Arsam shows the painted 'ouch' frame while hurt")
+	# the text queue: lines never show together, a repeat is dropped, at most 3 wait
+	l4._text_q.clear()
+	l4._text_t = 0.0
+	l4._banner("a")
+	l4._banner("b")
+	l4._banner("b")
+	l4._banner("c")
+	l4._banner("d")
+	ok(l4.text_busy() and l4._text_q.size() <= 3, "the queue holds the waiting lines (%d), one shows" % l4._text_q.size())
+	l4.queue_free()
+	await _frames(3)
 	# level 1: nothing at all (both parts)
 	for id in ["ch01_l1_a", "ch01_l1_b"]:
 		Economy.state.hearts = 5

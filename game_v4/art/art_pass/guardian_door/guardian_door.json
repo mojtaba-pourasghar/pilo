@@ -1,0 +1,33 @@
+{
+ "sheet": "guardian_door",
+ "src": "art_in/ch01/items/guardian_door_v1.png",
+ "pieces": [
+  {
+   "file": "p00.png",
+   "box": [
+    5,
+    13,
+    601,
+    585
+   ]
+  },
+  {
+   "file": "p01.png",
+   "box": [
+    658,
+    15,
+    1255,
+    586
+   ]
+  },
+  {
+   "file": "p02.png",
+   "box": [
+    296,
+    648,
+    984,
+    1224
+   ]
+  }
+ ]
+}
