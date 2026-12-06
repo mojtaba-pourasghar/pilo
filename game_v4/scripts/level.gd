@@ -306,7 +306,7 @@ func _ready() -> void:
 	cam.set("look_zones", data.get("camera_look", []))
 	world.ref_y = hero.global_position.y - 120.0
 	hero.landed.connect(_on_landed)
-	if String(data.get("companion_id", "tikkit")) != "":
+	if String(data.get("companion_id", "")) != "":
 		companion = Companion.new()
 		companion.hero = hero
 		companion.level = self
@@ -775,13 +775,26 @@ func _build_hud() -> void:
 	call_deferred("_count_dew")
 	if Flow.level != "":
 		Economy.on_enter(level_id)
+	# the cage (crystal) counter: a dark gold-edged pill under the dew pill so the figures read on any background
+	var cpill := Panel.new()
+	var csb := StyleBoxFlat.new()
+	csb.bg_color = Color(0.06, 0.12, 0.3, 0.92)
+	csb.border_color = Color("e8b94a")
+	csb.set_border_width_all(3)
+	csb.set_corner_radius_all(18)
+	cpill.add_theme_stylebox_override("panel", csb)
+	cpill.position = Vector2(view.x - 190, 94)
+	cpill.size = Vector2(112, 44)
+	cpill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(cpill)
 	var cage_icon := Cage.new()
 	cage_icon.icon = true
-	cage_icon.position = Vector2(view.x - 190, 108)
-	cage_icon.scale = Vector2(0.3, 0.3)
+	cage_icon.position = Vector2(view.x - 166, 118)
+	cage_icon.scale = Vector2(0.34, 0.34)
 	layer.add_child(cage_icon)
-	hud_cages = _label("۰/" + _fa(CAGES.size()), 26)
-	hud_cages.position = Vector2(view.x - 166, 88)
+	hud_cages = _label("۰/" + _fa(CAGES.size()), 30)
+	hud_cages.position = Vector2(view.x - 138, 93)
+	hud_cages.add_theme_color_override("font_color", Color("fff2b8"))
 	hint_bar = HintBar.new()
 	layer.add_child(hint_bar)
 	hint_bar.setup(hero)

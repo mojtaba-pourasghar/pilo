@@ -145,7 +145,7 @@ dew_paths = [
     [along(7000, 11000, 300, 1400, 70), 200],                                         # lower: the gorge
 ]
 data = {
-    "id": "CH01_LV02_B", "chapter_id": 1, "level_id": 2, "era": "new", "hero_id": "arsam", "companion_id": "tikkit",
+    "id": "CH01_LV02_B", "chapter_id": 1, "level_id": 2, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
     "objective": "c1_l2b_goal", "duration_target": 90, "difficulty": 3,
     "deeds": {"bridge_wedges": DEED},
     "zones": [[-100000, "envA_new"], [5900, "envB"], [11150, "envD"]],

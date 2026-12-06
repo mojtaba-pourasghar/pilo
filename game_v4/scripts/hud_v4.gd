@@ -25,7 +25,7 @@ var _press := {}                      ## button name -> seconds of the press fla
 var _empty_t := 0.0
 var _fingers := {}                    ## touch index -> button name
 const SKILL_CD := 8.0
-const COMP_CD := 4.0
+const COMP_CD := 4.0          ## (the real cooldown is the stage's: read from the companion)
 const BASE := {"heart": Vector2(158, 28), "key_blue": Vector2(708, 74), "key_orange": Vector2(708, 74), "arrow": Vector2(228, 770),
 	"fire_icon_bow": Vector2(1414, 668), "progress_marker": Vector2(578, 26)}
 
@@ -127,7 +127,8 @@ func _draw() -> void:
 	# bottom left: the companion button (dim without a companion) with its cooldown, the ammo bar
 	var cm: Color = Color.WHITE if level.companion != null else dark
 	_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
-	_ring("companion_btn", _comp_cd / COMP_CD)
+	var ccd: float = float(level.companion.get("cooldown")) if level.companion != null else 0.0
+	_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
 	_blit("ammo_frame")
 	var ammo: float = hero.ammo if hero != null else 5.0
 	var amr := _rect("ammo_frame")
@@ -254,17 +255,15 @@ func use_skill() -> bool:
 	tw.tween_property(ring, "scale", Vector2(5.0, 5.0), 0.6)
 	tw.parallel().tween_property(ring, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(ring.queue_free)
-	if level.companion != null:
-		level.companion.set("mood", "hidden")
-		level.companion.set("_mood_t", 3.0)
 	return true
 
 
-## Call the companion: it flies to the hero's goal (the key, then the gate) for 3.5 s. Without a companion nothing happens.
+## The companion button: the fox runs at the nearest creature / cage and frees it (Companion.command_attack). Without one
+## in reach nothing happens (the cooldown is not spent).
 func call_companion() -> bool:
-	if _comp_cd > 0.0 or level.companion == null:
+	if level.companion == null:
 		return false
-	_comp_cd = COMP_CD
-	level.companion.set("mood", "point")
-	level.companion.set("_mood_t", 3.5)
-	return true
+	if level.companion.call("command_attack"):
+		_comp_cd = float(level.companion.get("cooldown"))
+		return true
+	return false

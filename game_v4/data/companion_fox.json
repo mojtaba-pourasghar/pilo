@@ -1,7 +1,7 @@
 {
  "id": "companion_fox",
  "kind": "companion",
- "name_key": "companion_fox",
+ "name_key": "companion_fox_name",
  "script": "res://scripts/rig/fox_rig.gd",
  "class": "FoxRig",
  "stages": [
@@ -41,5 +41,33 @@
   "narrow",
   "sleepy"
  ],
- "notes": "procedural cut-out animation (FoxRig.anim(state, t)); the tail is only ever lifted by hit/attack (never under the ground); fox_fx pictures in art/ch01_items/fox_fx; egg in art/ch01_items/fox_egg"
+ "notes": "procedural cut-out animation (FoxRig.anim(state, t)); the tail is only ever lifted by hit/attack (never under the ground); fox_fx pictures in art/ch01_items/fox_fx; egg in art/ch01_items/fox_egg; TASK_19 stage conditions are not given in the task: assumption = stage 2 after finishing LV1 (B), stage 3 after LV2 (B) (NEEDS_OWNER_APPROVAL)",
+ "stage_rules": {
+  "1": {
+   "unlock": "always",
+   "attack_range": 700,
+   "attack_cooldown": 4.0,
+   "speed": 520,
+   "scale": 0.2,
+   "power": "hits one creature"
+  },
+  "2": {
+   "unlock": "finish_level",
+   "level": "ch01_l1_b",
+   "attack_range": 900,
+   "attack_cooldown": 3.0,
+   "speed": 640,
+   "scale": 0.17,
+   "power": "hits one creature, faster"
+  },
+  "3": {
+   "unlock": "finish_level",
+   "level": "ch01_l2_b",
+   "attack_range": 1100,
+   "attack_cooldown": 2.2,
+   "speed": 760,
+   "scale": 0.17,
+   "power": "hits two creatures in a row"
+  }
+ }
 }

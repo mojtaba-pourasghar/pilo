@@ -175,7 +175,7 @@ def count(path, sp):
 
 
 data = {
-    "id": "CH01_LV01_B", "chapter_id": 1, "level_id": 1, "era": "new", "hero_id": "arsam", "companion_id": "tikkit",
+    "id": "CH01_LV01_B", "chapter_id": 1, "level_id": 1, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
     "objective": "c1_l1b_goal", "duration_target": 90, "difficulty": 2,
     "deeds": {"root_bridge": DEED},
     "zones": [[-100000, "envA_new"], [6300, "envB"], [14600, "envC"]],
