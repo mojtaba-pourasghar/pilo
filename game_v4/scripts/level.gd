@@ -104,6 +104,8 @@ var hud_dist: Label
 var hud: HudV4
 var hint_bar: HintBar
 var _story_done := {}
+var boss_pending := false            ## TASK_26: a keeper (Antlerion) still has to be freed before the gate opens
+var boss_freed := false
 var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
 
 
@@ -139,6 +141,9 @@ func _load_level() -> void:
 	# level 7: the notes stay carved on the trunks only if the old part's lullaby was played (deed lullaby_notes)
 	if id == "ch01_l7_b" and not Deeds.has("lullaby_notes"):
 		file = "ch01_l7_b_nodeed"
+	# level 8: the keeper reads the actions of the lullaby slower (the telegraphs 1.3 s instead of 0.9 s) only if the song stone was carried (deed song_stone)
+	if id == "ch01_l8_b" and not Deeds.has("song_stone"):
+		file = "ch01_l8_b_nodeed"
 	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)
@@ -587,6 +592,13 @@ func _show_banner(text: String, dur: float) -> void:
 
 func _count_dew() -> void:
 	dew_total = get_tree().get_nodes_in_group("dew").size()
+
+
+## A pickup that appears during play (the keeper's heart).
+func add_pickup_at(kind: String, at: Vector2) -> void:
+	var pn := Props.make({"type": "pickup", "kind": kind, "x": at.x, "y": at.y}, self)
+	if pn != null:
+		add_child(pn)
 
 
 func add_pickup(kind: String, at: Vector2) -> void:
@@ -1537,7 +1549,7 @@ class TimeKey extends Area2D:
 			if b is HeroBody and not _taken:
 				_taken = true
 				level.has_key = true
-				level.gate_node.set("locked", false)
+				level.gate_node.set("locked", level.boss_pending)
 				level.call("_banner", Strings.t("v4_key"))
 				var tw := create_tween()
 				tw.tween_property(self, "position:y", position.y - 140.0, 0.5).set_ease(Tween.EASE_OUT)

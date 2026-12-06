@@ -100,6 +100,11 @@ func _init() -> void:
 		route = _route_l7a(which)
 	elif level.level_id.begins_with("ch01_l7_b"):
 		route = _route_l7b(which)
+	elif level.level_id == "ch01_l8_a":
+		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
+		route = _route_l8a(which)
+	elif level.level_id.begins_with("ch01_l8_b"):
+		route = _route_l8b(which)
 	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":
@@ -858,6 +863,52 @@ func _route_l7b(which: String) -> Array:
 	return r
 
 
+## ---- CH01_LV08 (TASK L8)
+func _route_l8a(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	r.append(_hop_to("the columns, to the song stone", 2290.0, 40.0))
+	if do_deed:
+		r.append({"name": "work: take the song stone (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(1), "timeout": 5.0})
+	_j1_steps(r, which, J)
+	r.append(_hop_to("the practice wave, to the altar", J + 5090.0, 90.0))
+	if do_deed:
+		r.append({"name": "work: the altar (hold 1.5 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(2), "timeout": 6.0})
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 40.0})
+	return r
+
+
+func _route_l8b(which: String) -> Array:
+	var r := []
+	var J: float = float(level.data.j1)
+	var X0: float = float(level.data.x1)
+	_j1_steps(r, which, J)
+	r.append(_hop_to("the mud, the moth, the Spinroot, to the arena", X0 + 220.0, 90.0, 1000.0))
+	r.append({"name": "the keeper's field: shelter on the rune platform, touch the song stone when it glows", "run": 0.0, "act": func(h, c, st):
+		var k = null
+		for n in root.get_tree().get_nodes_in_group("keeper"):
+			k = n
+		c.run = 0.0
+		if k == null or not h.is_on_floor():
+			return
+		var hx: float = h.global_position.x
+		var up: bool = h.global_position.y < 900.0
+		if k.state == "open":
+			c.run = 1.0 if hx < X0 + 800.0 else 0.0
+			return
+		if up:
+			return
+		if hx > X0 + 690.0:
+			c.run = -1.0
+		elif hx < X0 + 330.0:
+			c.run = 1.0
+		else:
+			c.jump_power = 1.0
+			c.jump_dir = 0.0, "done": func(h): return level.boss_freed, "timeout": 150.0})
+	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 30.0})
+	return r
+
+
 func _cage_near(x: float):
 	for n in level.get_children():
 		if n.get_script() != null and n.get("opened") != null and absf(n.position.x - x) < 60.0:
@@ -955,7 +1006,7 @@ func _phys() -> void:
 			want_cage = {"upper": 9800.0, "hidden": 9400.0}
 		if level.level_id == "ch01_l3_a":
 			want_cage = {"upper": 5800.0, "hidden": 2700.0}
-		if level.level_id.begins_with("ch01_l4") or level.level_id.begins_with("ch01_l5") or level.level_id.begins_with("ch01_l6") or level.level_id.begins_with("ch01_l7"):
+		if level.level_id.begins_with("ch01_l4") or level.level_id.begins_with("ch01_l5") or level.level_id.begins_with("ch01_l6") or level.level_id.begins_with("ch01_l7") or level.level_id.begins_with("ch01_l8"):
 			var J4: float = float(level.data.j1)
 			want_cage = {"upper": J4 + 760.0, "hidden": J4 + 1600.0}
 		if level.level_id.begins_with("ch01_l3_b"):
@@ -990,12 +1041,18 @@ func _phys() -> void:
 		if level.level_id == "ch01_l7_a" and do_deed and not level.deed_flags.has("lullaby_notes"):
 			failures.append("the lullaby deed was not done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
+		if level.level_id == "ch01_l8_a" and do_deed and not level.deed_flags.has("song_stone"):
+			failures.append("the song-stone deed was not done: %s" % str(level.deed_flags))
+			print("FAIL ", failures[-1])
+		if level.level_id.begins_with("ch01_l8_b") and not level.boss_freed:
+			failures.append("Antlerion was not freed")
+			print("FAIL ", failures[-1])
 		if level.level_id == "ch01_l4_a" and not do_deed and level.deed_flags.has("glyph_order"):
 			failures.append("the glyph deed was done though skipped")
 			print("FAIL ", failures[-1])
-		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b") or level.level_id.begins_with("ch01_l3_b") or level.level_id.begins_with("ch01_l4_b") or level.level_id.begins_with("ch01_l5_b") or level.level_id.begins_with("ch01_l6_b") or level.level_id.begins_with("ch01_l7_b")) and OS.get_environment("EXPECT_DEED") != "":
+		if (level.level_id.begins_with("ch01_l1_b") or level.level_id.begins_with("ch01_l2_b") or level.level_id.begins_with("ch01_l3_b") or level.level_id.begins_with("ch01_l4_b") or level.level_id.begins_with("ch01_l5_b") or level.level_id.begins_with("ch01_l6_b") or level.level_id.begins_with("ch01_l7_b") or level.level_id.begins_with("ch01_l8_b")) and OS.get_environment("EXPECT_DEED") != "":
 			var want := OS.get_environment("EXPECT_DEED") == "1"
-			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else ("water_diverted" if level.level_id.begins_with("ch01_l3_b") else ("glyph_order" if level.level_id.begins_with("ch01_l4_b") else ("sapling_grown" if level.level_id.begins_with("ch01_l5_b") else ("seed_planted" if level.level_id.begins_with("ch01_l6_b") else ("lullaby_notes" if level.level_id.begins_with("ch01_l7_b") else "root_bridge")))))
+			var dkey := "bridge_wedges" if level.level_id.begins_with("ch01_l2_b") else ("water_diverted" if level.level_id.begins_with("ch01_l3_b") else ("glyph_order" if level.level_id.begins_with("ch01_l4_b") else ("sapling_grown" if level.level_id.begins_with("ch01_l5_b") else ("seed_planted" if level.level_id.begins_with("ch01_l6_b") else ("lullaby_notes" if level.level_id.begins_with("ch01_l7_b") else ("song_stone" if level.level_id.begins_with("ch01_l8_b") else "root_bridge"))))))
 			var has_bridge := bool(level.data.get("deeds", {}).get(dkey, true))
 			print("deed %s: expected %s, the level shows the bridge: %s" % [dkey, str(want), str(has_bridge)])
 			if want != has_bridge:

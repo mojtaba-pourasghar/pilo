@@ -124,6 +124,16 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Sapling.new()
 		"pit_hurt":
 			n = PitHurt.new()
+		"pillar":
+			n = Pillar.new()
+		"rune_platform":
+			n = RunePlatform.new()
+		"song_stone":
+			n = SongStone.new()
+		"npc":
+			n = Npc.new()
+		"antlerion":
+			n = Antlerion.new()
 		"pickup":
 			n = Pickup.new()
 		"life":
@@ -795,6 +805,20 @@ class WorkSpot extends Area2D:
 				draw_circle(Vector2(18, -60.0 - 70.0 * gr), 16.0 * gr, Color(0.45, 0.8, 0.4))
 			if done:
 				draw_circle(Vector2(0, -150), 12.0, Color(1.0, 0.9, 0.5, 0.8))
+		elif kind == "stone":
+			# the song stone of level 8 A: part 1 = the little stone on its bed (hold: it is picked up and glows over the hero), part 2 = the altar
+			# (an obelisk that wakes as the stone is set into it)
+			var k3 := 1.0 if done else progress / hold_time()
+			if int(d.get("part", 1)) == 1:
+				Props.contact(self, Vector2(0, 2), 120.0)
+				Props.draw_at(self, Props.tex("ch01_items/guardian_lair_side/stone_c"), Vector2(0, 6), 130.0, false, Color(1, 1, 1, 1.0 - 0.8 * k3))
+				draw_circle(Vector2(0, -80), 40.0 + 10.0 * pulse + 40.0 * k3, Color(1.0, 0.88, 0.45, 0.18 + 0.3 * k3))
+			else:
+				var nm2 := "obelisk_lit" if done else ("obelisk_mid" if k3 > 0.4 else "obelisk_dim")
+				Props.contact(self, Vector2(0, 2), 150.0)
+				Props.draw_at(self, Props.tex("ch01_items/guardian_lair_side/" + nm2), Vector2(0, 8), 300.0)
+				if done:
+					draw_circle(Vector2(0, -170), 120.0, Color(1.0, 0.88, 0.45, 0.2 + 0.1 * pulse))
 		elif kind == "roots":
 			# two roots reaching toward each other across the gap; when the deed is done they are knotted into a bridge
 			var tie := 1.0 if done else progress / hold_time()
@@ -1626,3 +1650,137 @@ class PitHurt extends Area2D:
 			draw_line(Vector2(x, y), Vector2(x + sw, y - 44), Color(0.75, 0.3, 0.5, 0.7), 2.0)
 			x += 38.0
 
+
+
+## TASK_26 level 8: a stone column standing on the floor (painted guardian-lair stones). Solid (the hero jumps it, a wave runs into it).
+class Pillar extends Node2D:
+	var d: Dictionary
+	var level: Node
+
+	func _ready() -> void:
+		z_index = 2
+		var w := float(d.get("w", 110.0))
+		var h := float(d.get("h", 190.0))
+		var b := StaticBody2D.new()
+		b.collision_layer = 1
+		b.collision_mask = 0
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(w * 0.8, h)
+		sh.shape = r
+		sh.position = Vector2(0, -h * 0.5)
+		b.add_child(sh)
+		add_child(b)
+
+	func _draw() -> void:
+		var t := Props.tex("ch01_items/guardian_lair_side/" + String(d.get("art", "stone_a")))
+		Props.contact(self, Vector2(0, 2), 120.0)
+		Props.draw_at(self, t, Vector2(0, 6), float(d.get("h", 190.0)) * 1.12)
+
+
+## A side platform of runes, 170 px above the floor (a one-way plank): out of reach of every attack of the keeper.
+class RunePlatform extends Node2D:
+	var d: Dictionary
+	var level: Node
+
+	func _ready() -> void:
+		z_index = 1
+		var w := float(d.get("w", 400.0))
+		Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
+
+	func _draw() -> void:
+		var t := Props.tex("ch01_items/guardian_lair_side/platform_runes")
+		var w := float(d.get("w", 400.0))
+		if t != null:
+			draw_texture_rect(t, Rect2(-w * 0.52, -16.0, w * 1.04, w * 1.04 * float(t.get_height()) / float(t.get_width()) * 1.1), false)
+
+
+## The song stone (an obelisk of the guardian's lair): dim, then woken three times (mid, lit). It glows when the keeper allows it
+## (`ready_glow`); touching it then is an activation (Antlerion.activate). In the old part (`ally`: the altar) the work spot lights it.
+class SongStone extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var glow := false
+	var _t := 0.0
+	var _cool := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(150, 300)
+		sh.shape = r
+		sh.position = Vector2(0, -150)
+		add_child(sh)
+		z_index = 3
+		add_to_group("song_stone")
+
+	func ready_glow(on: bool) -> void:
+		glow = on
+
+	func _acts() -> int:
+		for n in level.get_tree().get_nodes_in_group("keeper"):
+			return n.act
+		return 0
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		_cool = maxf(0.0, _cool - delta)
+		if glow and _cool <= 0.0:
+			for b in get_overlapping_bodies():
+				if b == level.hero:
+					for n in level.get_tree().get_nodes_in_group("keeper"):
+						if n.state == "open":
+							glow = false
+							_cool = 1.0
+							n.activate()
+							level.call("_puff", global_position + Vector2(0, -150), 14)
+		queue_redraw()
+
+	func _draw() -> void:
+		var a := _acts()
+		var nm := "obelisk_lit" if a >= 3 else ("obelisk_mid" if a >= 1 else "obelisk_dim")
+		var t := Props.tex("ch01_items/guardian_lair_side/" + nm)
+		Props.contact(self, Vector2(0, 2), 150.0)
+		if glow:
+			draw_circle(Vector2(0, -170), 130.0 + 14.0 * sin(_t * 4.0), Color(1.0, 0.88, 0.45, 0.22 + 0.12 * sin(_t * 4.0)))
+		Props.draw_at(self, t, Vector2(0, 8), 330.0)
+		for i in 3:
+			draw_circle(Vector2((i - 1) * 26.0, -350.0), 7.0, Color(1.0, 0.9, 0.5, 0.95) if i < a else Color(0.2, 0.2, 0.25, 0.7))
+
+
+## A friendly figure standing in the world (Verdlin, TASK_26): one painted picture with procedural life (InterimSprite, placeholder), it turns
+## to the hero and hops with joy when the keeper is freed. `{x, y, art: verdlin, h, line: strings key said once when the hero comes near}`
+class Npc extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: InterimSprite
+	var _wrap: Node2D
+	var _said := false
+	var _hop := 0.0
+
+	func _ready() -> void:
+		z_index = 4
+		_sp = InterimSprite.new()
+		_sp.tex = Props.ap(String(d.get("art", "verdlin")))
+		_sp.h = float(d.get("h", 190.0))
+		_wrap = Node2D.new()
+		_wrap.add_child(_sp)
+		add_child(_wrap)
+
+	func _process(delta: float) -> void:
+		var hero: HeroBody = level.get("hero")
+		if hero == null:
+			return
+		var dx := hero.global_position.x - global_position.x
+		_wrap.scale.x = -1.0 if dx < 0.0 else 1.0
+		if not _said and absf(dx) < 700.0 and String(d.get("line", "")) != "":
+			_said = true
+			level.call("say_queued", Strings.t(String(d.line)), 4.0)
+		if level.get("boss_freed") == true:
+			_hop += delta
+			_sp.position.y = -absf(sin(_hop * 6.0)) * 40.0
+			_sp.state = "jump"
+		else:
+			_sp.state = "idle"

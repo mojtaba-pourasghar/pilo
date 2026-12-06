@@ -32,11 +32,25 @@
    "freed": null,
    "placeholder_anim": true,
    "note": "one state only; the whole figure is the body piece"
+  },
+  "en05_murkmoth": {
+   "murk": "res://art/art_pass/named/murkmoth.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: the full-side sheet (art_in/ch01/enemies/en05_murkmoth_full_side_v1.png), flying; the part rig keeps running unseen"
+  },
+  "antlerion": {
+   "murk": "res://art/art_pass/named/antlerion.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: drawn by scripts/enemies/antlerion.gd (the keeper is not an Enemy: he is never hit, only freed)"
+  },
+  "verdlin": {
+   "murk": "res://art/art_pass/named/verdlin.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: the friendly Verdlin (Props.Npc)"
   }
  },
- "missing": {
-  "en05_murkmoth": "its sheet has no assembled picture",
-  "antlerion": "its side sheet has no assembled picture (head+neck+body+legs are loose parts)",
-  "verdlin": "its side sheet has no assembled picture"
- }
+ "missing": {}
 }
