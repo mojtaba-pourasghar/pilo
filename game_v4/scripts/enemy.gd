@@ -312,6 +312,9 @@ func release() -> void:
 	_spark(hit_center())
 	if level != null and level.has_method("add_dew"):
 		level.add_dew(3)
+	Snd.play("free", -3.0)
+	if level != null and level.get("companion") != null:
+		get_tree().create_timer(0.45).timeout.connect(Snd.play.bind("fox", -4.0, 1.0))
 	released_signal.emit(self)
 	state_changed.emit("released")
 

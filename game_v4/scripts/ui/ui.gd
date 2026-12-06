@@ -84,7 +84,9 @@ static func hot(parent: Control, r: Rect2, on_press: Callable, look: CanvasItem 
 	if look:
 		b.button_down.connect(func(): look.modulate = Color(0.82, 0.82, 0.82))
 		b.button_up.connect(func(): look.modulate = Color.WHITE)
-	b.pressed.connect(on_press)
+	b.pressed.connect(func():
+		Snd.play("click")
+		on_press.call())
 	parent.add_child(b)
 	return b
 

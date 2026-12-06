@@ -45,6 +45,9 @@ func _ready() -> void:
 			tw.tween_property(star, "scale", Vector2(1.25, 1.25), 0.15)
 			tw.tween_property(star, "scale", Vector2.ONE, 0.2)
 	var gold := Color("fff3d0")
+	for k in stars:                                    # a chime for each earned star, then the fanfare
+		get_tree().create_timer(0.3 + 0.4 * k).timeout.connect(Snd.play.bind("star", 0.0, 1.0 + 0.12 * k))
+	get_tree().create_timer(0.4 * stars + 0.5).timeout.connect(Snd.play.bind("win", -3.0, 1.0))
 	if chapter_end:
 		UI.text(s, Strings.t("ce_chapter_done"), Rect2(640, 226, 390, 76), 44, Color("5a3000"), 0)
 	else:

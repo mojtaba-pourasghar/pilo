@@ -13,6 +13,8 @@ const DESIGNED := 6
 
 func _ready() -> void:
 	get_tree().paused = false
+	Snd.music("menu")
+	Snd.ambient("")
 	var s := UI.stage(self, SIZE)
 	UI.picture(s, UI.tex("map"), Rect2(Vector2.ZERO, SIZE))
 	UI.text(s, UI.fa(int(Flow.progress().get("dew", 0))), Rect2(500, 26, 160, 54), 30, Color("ffe9a8"))

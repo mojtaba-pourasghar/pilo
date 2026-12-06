@@ -330,6 +330,9 @@ func _ready() -> void:
 	cam.set("look_zones", data.get("camera_look", []))
 	world.ref_y = hero.global_position.y - 120.0
 	hero.landed.connect(_on_landed)
+	hero.jumped.connect(func(): Snd.play("jump", -4.0))
+	hero.shot_requested.connect(func(_at: Vector2, _tg: Node2D): Snd.play("arrow", -3.0))
+	Snd.music("level")
 	if String(data.get("companion_id", "")) != "":
 		companion = Companion.new()
 		companion.hero = hero
@@ -356,8 +359,23 @@ func _ready() -> void:
 	_build_hud()
 
 
+var _step_d := 0.0
+var _last_env := ""
+
+
 func _process(_delta: float) -> void:
 	_tick_text(_delta)
+	# sound: footsteps by distance run, the ambience of the zone the hero stands in (it cross-fades at the gate between two)
+	if hero != null and hero.control != null:
+		if hero.is_on_floor() and absf(hero.velocity.x) > 70.0:
+			_step_d += absf(hero.velocity.x) * _delta
+			if _step_d > 150.0:
+				_step_d = 0.0
+				Snd.play("step", -7.0)
+		var env := zone_env(hero.global_position.x)
+		if env != _last_env:
+			_last_env = env
+			Snd.ambient(env)
 	# a soft light trail under the finger
 	_trail.clear_points()
 	for q in control.trail:
@@ -393,6 +411,8 @@ func _process(_delta: float) -> void:
 
 
 func _on_landed(speed: float) -> void:
+	if speed > 350.0:
+		Snd.play("land", clampf((speed - 900.0) / 600.0, -9.0, 0.0))
 	if speed > 500.0:
 		_puff(hero.global_position, int(clampf(speed / 90.0, 6.0, 16.0)))
 		cam.call("shake", clampf((speed - 900.0) / 1500.0, 0.0, 0.5) * 10.0)
@@ -423,6 +443,8 @@ func _econ_on() -> bool:
 func hurt(from_x: float, kind: String) -> bool:
 	if not lives_on() or hero == null or hero.invuln > 0.0:
 		return false
+	Snd.play("hurt")
+	Snd.play("hit", -4.0)
 	lives_lost += 1
 	hits_by[kind] = int(hits_by.get(kind, 0)) + 1
 	hero.invuln = 1.5
@@ -488,6 +510,7 @@ func _show_hearts_out() -> void:
 func add_dew(n := 1) -> void:
 	var value := n * (2 if golden_t > 0.0 else 1)
 	dew += value
+	Snd.play("dew", -6.0, minf(1.0 + combo * 0.06, 1.6))
 	hud_dew.text = _fa(dew)
 	combo += 1
 	_combo_t = 0.7
@@ -602,6 +625,7 @@ func add_pickup_at(kind: String, at: Vector2) -> void:
 
 
 func add_pickup(kind: String, at: Vector2) -> void:
+	Snd.play("heart" if kind == "heart" else "coin", -3.0)
 	if kind == "heart":
 		hearts_got += 1
 		Economy.add_heart(1)
@@ -618,6 +642,7 @@ func _refresh_counters() -> void:
 
 
 func cage_freed() -> void:
+	Snd.play("free")
 	freed_cages += 1
 	clockets += 1
 	hud_cages.text = _fa(freed_cages) + "/" + _fa(CAGES.size())
@@ -627,6 +652,7 @@ func finish() -> void:
 	if _finished:
 		return
 	_finished = true
+	Snd.play("gate")
 	hero.control = null
 	hero.velocity.x = 0.0
 	if Flow.level != "":
@@ -1555,6 +1581,7 @@ class TimeKey extends Area2D:
 			if b is HeroBody and not _taken:
 				_taken = true
 				level.has_key = true
+				Snd.play("key")
 				level.gate_node.set("locked", level.boss_pending)
 				level.call("_banner", Strings.t("v4_key"))
 				var tw := create_tween()

@@ -31,6 +31,8 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(Flow.GAME)
 		return
 	Engine.set_meta("menu_seen", true)
+	Snd.music("menu")
+	Snd.ambient("")
 	_s = UI.stage(self, SIZE)
 	UI.picture(_s, load("res://art/ui/g3/menu_main_bg.png"), Rect2(Vector2.ZERO, SIZE))
 	_coins = UI.text(_s, "", Rect2(588, 58, 204, 52), 36, Color("fff3d0"), 0)

@@ -14,6 +14,10 @@ config/name="Negahbanan-e Zaman v4"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+
+Sfx="*res://scripts/sfx.gd"
+
 [display]
 
 window/size/viewport_width=1280

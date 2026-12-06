@@ -211,9 +211,13 @@ func _e3() -> void:
 
 
 func _sfx(name: String) -> void:
-	var a := get_node_or_null("/root/Sfx")
-	if a != null:
-		a.call("play", "ce_" + name)
+	match name:
+		"heart":
+			Snd.play("heart")
+		"wave":
+			Snd.play("free")
+		"tick":
+			Snd.play("tick", -8.0)                       # the tick-tock from the shore, far away and soft
 
 
 ## the green glowing heart: it grows between the two, pulses, throws light motes; `glow_only` = just the pulsing light over a painted heart
