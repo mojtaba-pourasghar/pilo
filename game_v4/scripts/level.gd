@@ -127,6 +127,12 @@ func _load_level() -> void:
 	# level 3: the new cave bed is narrower (a smaller pond, fewer wet rocks) only if the old part's sluices were opened (deed water_diverted)
 	if id == "ch01_l3_b" and not Deeds.has("water_diverted"):
 		file = "ch01_l3_b_nodeed"
+	# level 4: the roots' marks are carved with their order only if the old part's glyph order was done (deed glyph_order)
+	if id == "ch01_l4_b" and not Deeds.has("glyph_order"):
+		file = "ch01_l4_b_nodeed"
+	# level 5: the grown branch reaches the cliff only if the old part's sapling was watered (deed sapling_grown)
+	if id == "ch01_l5_b" and not Deeds.has("sapling_grown"):
+		file = "ch01_l5_b_nodeed"
 	var f := FileAccess.open("res://data/levels/%s.json" % file, FileAccess.READ)
 	if f == null:
 		push_warning("level data missing: " + id)

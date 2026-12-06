@@ -21,6 +21,11 @@ extends RefCounted
 ##   waterfall   {x, y0, y1, w}                             the falling curtain (placeholder code-drawn water), thins when deed water_diverted is done
 ##   fox_ledge   {x, y, w}                                  a ledge only the fox can light: the companion button (or standing near) lights it, then it is solid
 ##   rain        {x0, x1, y0, y1}                           rain: falling drops (the owner's weather sheet) over the stretch
+##   glyph       {x, y, group, order, total, deed, show_order}  a glowing mark/light point (TASK_22): touched in the ORDER 1..total it lights; a wrong one dims the whole group (no heart lost); all lit = solved (deed, secret_door opens)
+##   secret_door {x, y, h, group}                            a root-and-stone door across the way that opens when the glyph group is solved
+##   mud         {x0, x1, y, kind (mud|pollen)}             OB14 soft mud / a pollen cloud: the hero runs at 0.65 speed inside (a jump clears the cloud)
+##   pulse_root  {x, y, w, period}                          a moving root (OB17): solid, then 0.6 s tremble, then pulled in 1.0 s (the fall lands on a ramp: no harm)
+##   sapling     {x, y, deed, parts}                        the thirsty sapling: dry stump -> grows as the sluices (deed parts) are done
 ##   key         -                                          the time key, put by the level at one of its key spots
 ## Art: art/props/<sheet>/pNN.png (tools/cut_props.py), art/kit/<era>_NN.png (tools/build_ground.py).
 
@@ -89,6 +94,16 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = FoxLedge.new()
 		"rain":
 			n = Rain.new()
+		"glyph":
+			n = Glyph.new()
+		"secret_door":
+			n = SecretDoor.new()
+		"mud":
+			n = Mud.new()
+		"pulse_root":
+			n = PulseRoot.new()
+		"sapling":
+			n = Sapling.new()
 		"pickup":
 			n = Pickup.new()
 		"life":
@@ -1034,3 +1049,287 @@ class Rain extends Node2D:
 			var fx := fmod(i * 233.0 + _t * 40.0, 1900.0) - 950.0
 			var fy := fmod(_t * (700.0 + (i % 5) * 90.0) + i * 131.0, 1300.0) - 650.0
 			draw_texture_rect(t, Rect2(Vector2(cx + fx, cy + fy) - position, Vector2(90, 120)), false, Color(1, 1, 1, 0.55))
+
+
+## ---- TASK_22 (levels 4, 5) ----------------------------------------------------------------------------------------------------
+## The state of a glyph group lives on the level (meta "glyph_<group>"): {next, total, solved}.
+static func glyph_state(level: Node, group: String, total: int) -> Dictionary:
+	var k := "glyph_" + group
+	if not level.has_meta(k):
+		level.set_meta(k, {"next": 1, "total": total, "solved": false})
+	return level.get_meta(k)
+
+
+static func glyph_touch(level: Node, g: Node2D) -> void:
+	var grp := String(g.d.group)
+	var st := glyph_state(level, grp, int(g.d.total))
+	if st.solved or g.lit:
+		return
+	if int(g.d.order) == int(st.next):
+		g.lit = true
+		g.flash = 1.0
+		st.next = int(st.next) + 1
+		level.call("add_dew", 2)
+		if int(st.next) > int(st.total):
+			st.solved = true
+			level.call("_banner", Strings.t("glyph_done"))
+			var dk := String(g.d.get("deed", ""))
+			if dk != "":
+				Deeds.set_done(dk)
+				if level.has_method("deed_done"):
+					level.call("deed_done", dk)
+				level.call("add_dew", 5)
+			var c: Companion = level.companion
+			if c != null:
+				c.cheer()
+	else:
+		# a wrong one: the whole group goes dark and starts again (no heart, no harm)
+		st.next = 1
+		for n in g.get_tree().get_nodes_in_group("glyph"):
+			if String(n.d.group) == grp:
+				n.lit = false
+				n.wrong = 1.0
+		level.call("_banner", Strings.t("glyph_wrong"))
+
+
+## A glowing mark on a root / a light point in a trunk (placeholder code-drawn rune; the painted one is in comms/ART_REQUESTS.md).
+class Glyph extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var lit := false
+	var flash := 0.0
+	var wrong := 0.0
+	var _hint := 0.0
+	var _t := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := CircleShape2D.new()
+		r.radius = 80.0
+		sh.shape = r
+		sh.position = Vector2(0, -70)
+		add_child(sh)
+		add_to_group("glyph")
+		z_index = 4
+		body_entered.connect(func(b): if b == level.hero: Props.glyph_touch(level, self))
+		Props.glyph_state(level, String(d.group), int(d.total))
+
+	## the companion's short light: this glyph pulses (the fox's help for the next one)
+	func pulse() -> void:
+		_hint = 2.5
+
+	func is_next() -> bool:
+		var st := Props.glyph_state(level, String(d.group), int(d.total))
+		return not st.solved and int(st.next) == int(d.order)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		flash = maxf(0.0, flash - delta * 1.5)
+		wrong = maxf(0.0, wrong - delta * 1.8)
+		_hint = maxf(0.0, _hint - delta)
+		queue_redraw()
+
+	func _draw() -> void:
+		var c := Vector2(0, -70)
+		var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+		var col := Color(1.0, 0.85, 0.4) if lit else Color(0.55, 0.8, 0.9)
+		if wrong > 0.0:
+			col = Color(1.0, 0.4, 0.35)
+		Props.contact(self, Vector2(0, 2), 110.0)
+		draw_circle(c, 62.0 + 26.0 * flash, Color(col.r, col.g, col.b, (0.35 if lit else 0.08) + 0.3 * flash + (0.35 * pulse if _hint > 0.0 else 0.0)))
+		draw_circle(c, 44.0, Color(0.12, 0.16, 0.18, 0.92))
+		draw_arc(c, 44.0, 0.0, TAU, 40, Color(col.r, col.g, col.b, 0.55 + 0.4 * (1.0 if lit else pulse * 0.3)), 6.0)
+		# the rune: 1 = triangle, 2 = diamond, 3 = hexagon
+		var o := int(d.order)
+		var n := 3 if o == 1 else (4 if o == 2 else 6)
+		var pts := PackedVector2Array()
+		for i in n:
+			var a := -PI * 0.5 + TAU * i / n
+			pts.append(c + Vector2(cos(a), sin(a)) * 24.0)
+		pts.append(pts[0])
+		draw_polyline(pts, Color(col.r, col.g, col.b, 0.95 if lit else 0.6), 4.0)
+		# with the old part's deed the order is carved above the mark (dots), without it the way is found by trying (or the fox)
+		if bool(d.get("show_order", false)):
+			for i in o:
+				draw_circle(c + Vector2((i - (o - 1) * 0.5) * 18.0, -70), 6.0, Color(1.0, 0.9, 0.55, 0.9))
+
+
+## A door of roots and stone across the way (a code-drawn placeholder): solid until the glyph group is solved, then it sinks.
+class SecretDoor extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var open := 0.0
+	var _body: StaticBody2D
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+		_body = StaticBody2D.new()
+		_body.collision_layer = 1
+		_body.collision_mask = 0
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(46, float(d.h))
+		sh.shape = r
+		sh.position = Vector2(0, -float(d.h) * 0.5)
+		_body.add_child(sh)
+		add_child(_body)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var st := Props.glyph_state(level, String(d.group), int(d.get("total", 3)))
+		if st.solved and open < 1.0:
+			open = minf(1.0, open + delta * 0.8)
+			if open >= 1.0 and _body != null:
+				_body.queue_free()
+				_body = null
+		queue_redraw()
+
+	func _draw() -> void:
+		var h := float(d.h) * (1.0 - open)
+		if h <= 4.0:
+			return
+		draw_rect(Rect2(-23, -h, 46, h), Color(0.28, 0.24, 0.2))
+		draw_rect(Rect2(-23, -h, 12, h), Color(0.4, 0.34, 0.26))
+		var y := -h
+		while y < -10.0:
+			draw_line(Vector2(-23, y), Vector2(23, y + 26), Color(0.16, 0.13, 0.1), 3.0)
+			y += 46.0
+		draw_circle(Vector2(0, -h * 0.5), 14.0, Color(0.55, 0.8, 0.9, 0.25 + 0.2 * sin(_t * 3.0)))
+
+
+## Soft mud (OB14) or a pollen cloud (S4 of level 4): inside it the hero runs at 0.65 speed.
+class Mud extends Area2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		collision_layer = 0
+		collision_mask = 1
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		var w := float(d.x1) - float(d.x0)
+		var pollen := String(d.get("kind", "mud")) == "pollen"
+		r.size = Vector2(w, 150 if pollen else 90)
+		sh.shape = r
+		sh.position = Vector2(w * 0.5, -75 if pollen else -45)
+		add_child(sh)
+		z_index = 5 if pollen else 2
+		position = Vector2(float(d.x0), 0)
+
+	func _physics_process(delta: float) -> void:
+		_t += delta
+		for b in get_overlapping_bodies():
+			if b is HeroBody:
+				b.mud = 1.0
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var pollen := String(d.get("kind", "mud")) == "pollen"
+		var x := 0.0
+		while x < w:
+			var y: float = level.call("snap_y", float(d.x0) + x, float(d.y))
+			if pollen:
+				var a := 0.18 + 0.1 * sin(_t * 1.6 + x * 0.02)
+				draw_circle(Vector2(x + 30.0 * sin(_t + x), y - 70.0 + 18.0 * sin(_t * 1.3 + x)), 46.0, Color(1.0, 0.88, 0.35, a))
+			else:
+				draw_circle(Vector2(x, y + 4.0), 36.0, Color(0.3, 0.2, 0.12, 0.8))
+				draw_circle(Vector2(x + 14.0, y - 4.0 + 3.0 * sin(_t * 2.0 + x)), 5.0, Color(0.5, 0.38, 0.24, 0.9))
+			x += 60.0
+
+
+## A moving root (OB17): a platform that is solid, shakes for 0.6 s, is pulled in for 1.0 s, comes back. `phase` offsets the cycle.
+class PulseRoot extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _body: StaticBody2D
+	var _shape: CollisionShape2D
+	var _t := 0.0
+	var solid := true
+
+	func _ready() -> void:
+		z_index = 2
+		var w := float(d.w)
+		_body = Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
+		_shape = _body.get_child(0)
+		_t = float(d.get("phase", 0.0))
+
+	func period() -> float:
+		return float(d.get("period", 3.0))
+
+	## seconds this root stays solid from now (0 when it is pulled in)
+	func solid_left() -> float:
+		var c := fposmod(_t, period())
+		return maxf(0.0, period() - 1.0 - c) if c < period() - 1.0 else 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var c := fposmod(_t, period())
+		solid = c < period() - 1.0
+		_shape.set_deferred("disabled", not solid)
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.w)
+		var c := fposmod(_t, period())
+		var warn := c > period() - 1.6 and c < period() - 1.0
+		var sh := 3.0 * sin(_t * 40.0) if warn else 0.0
+		if solid:
+			var col := Color(0.42, 0.3, 0.19)
+			draw_line(Vector2(-w * 0.5, 8 + sh), Vector2(w * 0.5, 8 - sh), Color(0.2, 0.13, 0.08), 22.0)
+			draw_line(Vector2(-w * 0.5, 4 + sh), Vector2(w * 0.5, 4 - sh), col, 16.0)
+			draw_line(Vector2(-w * 0.5, 0 + sh), Vector2(w * 0.5, 0 - sh), Color(0.6, 0.45, 0.28), 5.0)
+			if warn:
+				draw_circle(Vector2(0, -22), 7.0, Color(1.0, 0.5, 0.35, 0.9))
+		else:
+			# pulled in: only the stub at each end
+			for sgn in [-1.0, 1.0]:
+				draw_line(Vector2(sgn * w * 0.5, 8), Vector2(sgn * (w * 0.5 - 36.0), 8), Color(0.3, 0.2, 0.12), 16.0)
+			draw_circle(Vector2(0, -10), 5.0, Color(0.6, 0.9, 1.0, 0.25 + 0.2 * sin(_t * 4.0)))
+
+
+## The thirsty sapling of level 5 (a code-drawn placeholder): a dry twig that grows leaf by leaf as the sluices (deed parts) are done.
+class Sapling extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+
+	func grown() -> int:
+		var n := 0
+		var key := String(d.deed)
+		for i in range(1, int(d.get("parts", 3)) + 1):
+			if Deeds.has("%s_%d" % [key, i]) or (level.get("deed_flags") != null and level.get("deed_flags").has("%s_%d" % [key, i])):
+				n += 1
+		if Deeds.has(key) or (level.get("deed_flags") != null and level.get("deed_flags").has(key)):
+			n = int(d.get("parts", 3))
+		return n
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var n := grown()
+		var tot := int(d.get("parts", 3))
+		var h := 90.0 + 160.0 * n / tot
+		Props.contact(self, Vector2(0, 2), 120.0)
+		var sway := sin(_t * 1.4) * (2.0 + n * 1.5)
+		var col := Color(0.35, 0.27, 0.18) if n == 0 else Color(0.38, 0.3, 0.18)
+		draw_line(Vector2(0, 0), Vector2(sway, -h), col, 10.0 + 3.0 * n)
+		for i in n:
+			var y := -h * (0.45 + 0.2 * i)
+			for sgn in [-1.0, 1.0]:
+				draw_circle(Vector2(sgn * (34.0 + 8.0 * i) + sway * 0.5, y - 10.0 * i), 24.0 + 4.0 * i, Color(0.4, 0.75, 0.38, 0.92))
+		if n == 0:
+			draw_line(Vector2(0, -h), Vector2(26, -h + 30), col, 5.0)
+			draw_line(Vector2(0, -h * 0.6), Vector2(-24, -h * 0.6 + 26), col, 5.0)
+		else:
+			draw_circle(Vector2(sway, -h - 6.0), 12.0 + 3.0 * n, Color(0.55, 0.92, 0.45, 0.9))
+

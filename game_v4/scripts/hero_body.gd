@@ -10,6 +10,7 @@ signal ammo_empty
 signal struck(at: Vector2)
 signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
+var mud := 0.0                    ## > 0 while in soft mud / pollen (a Mud sets it every physics frame): 0.65 speed
 var slip := 0.0                   ## > 0 while on a wet rock (a WetRock sets it every physics frame)
 const RUN_MAX := 560.0
 const ACCEL := 3200.0
@@ -145,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, _leap_vx, AIR_ACCEL * 0.5 * delta)
 	else:
 		_leap_vx = INF
-		var target := run * RUN_MAX
+		var target := run * RUN_MAX * (0.65 if mud > 0.0 else 1.0)
 		var rate: float
 		if grounded:
 			if absf(run) < 0.05:
@@ -161,6 +162,7 @@ func _physics_process(delta: float) -> void:
 		if _wall_lock <= 0.0:
 			velocity.x = move_toward(velocity.x, target, rate * delta)
 	slip = 0.0
+	mud = 0.0
 	if absf(velocity.x) > 30.0:
 		facing = signf(velocity.x)
 

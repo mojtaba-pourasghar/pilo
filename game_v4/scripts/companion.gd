@@ -102,6 +102,13 @@ func command_attack() -> bool:
 			bd = dd
 			best = n
 	if best == null:
+		# a glyph puzzle nearby: the fox's short light shows the next mark (the job Tikkit's light did)
+		for n in get_tree().get_nodes_in_group("glyph"):
+			if n.is_next() and absf(n.global_position.x - hero.global_position.x) < 1200.0:
+				n.pulse()
+				cheer()
+				cooldown = float(_cfg.attack_cooldown) * 0.5
+				return true
 		return false
 	_target = best
 	_hits_left = 2 if stage >= 3 else 1
