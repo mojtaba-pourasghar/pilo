@@ -1,0 +1,56 @@
+{
+ "note": "INTERIM (TASK_23B): each enemy is ONE painted sprite with procedural life (InterimSprite) until the real part rigs arrive (comms/DECISION_QUEUE Q25). NOT final.",
+ "enemies": {
+  "en01_murkling": {
+   "murk": "res://art/rig/en01_murkling_murk/x_assembled.png",
+   "freed": "res://art/rig/en01_murkling_freed/x_assembled.png",
+   "placeholder_anim": true
+  },
+  "en02_barkshield": {
+   "murk": "res://art/rig/en02_barkshield_murk/x_assembled.png",
+   "freed": "res://art/rig/en02_barkshield_freed/x_assembled.png",
+   "placeholder_anim": true
+  },
+  "en06_spinroot": {
+   "murk": "res://art/rig/en06_spinroot_murk/x_assembled.png",
+   "freed": "res://art/rig/en06_spinroot_freed/x_assembled.png",
+   "placeholder_anim": true
+  },
+  "en04_stiltmurk": {
+   "murk": "res://art/rig/en04_stiltmurk_murk/x_assembled.png",
+   "freed": "res://art/rig/en04_stiltmurk_freed/x_assembled.png",
+   "placeholder_anim": true
+  },
+  "en03_murkangler": {
+   "murk": "res://art/rig/en03_murkangler_murk/body.png",
+   "freed": "res://art/rig/en03_murkangler_freed/body.png",
+   "placeholder_anim": true,
+   "note": "the whole fish picture is the body piece"
+  },
+  "en07_stumpguard": {
+   "murk": "res://art/rig/en07_stumpguard/body.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "one state only; the whole figure is the body piece"
+  },
+  "en05_murkmoth": {
+   "murk": "res://art/art_pass/named/murkmoth.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: the full-side sheet (art_in/ch01/enemies/en05_murkmoth_full_side_v1.png), flying; the part rig keeps running unseen"
+  },
+  "antlerion": {
+   "murk": "res://art/art_pass/named/antlerion.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: drawn by scripts/enemies/antlerion.gd (the keeper is not an Enemy: he is never hit, only freed)"
+  },
+  "verdlin": {
+   "murk": "res://art/art_pass/named/verdlin.png",
+   "freed": null,
+   "placeholder_anim": true,
+   "note": "TASK_26: the friendly Verdlin (Props.Npc)"
+  }
+ },
+ "missing": {}
+}
