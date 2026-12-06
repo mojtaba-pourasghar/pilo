@@ -1,0 +1,45 @@
+{
+ "id": "companion_fox",
+ "kind": "companion",
+ "name_key": "companion_fox",
+ "script": "res://scripts/rig/fox_rig.gd",
+ "class": "FoxRig",
+ "stages": [
+  {
+   "stage": 1,
+   "rig": "fox_s1",
+   "manifest": "res://data/rig_fox_s1.json",
+   "form": "cub"
+  },
+  {
+   "stage": 2,
+   "rig": "fox_s2",
+   "manifest": "res://data/rig_fox_s2.json",
+   "form": "adolescent, wings"
+  },
+  {
+   "stage": 3,
+   "rig": "fox_s3",
+   "manifest": "res://data/rig_fox_s3.json",
+   "form": "crowned, four-leaf wings"
+  }
+ ],
+ "animations": [
+  "idle",
+  "walk",
+  "run",
+  "jump",
+  "fall",
+  "attack",
+  "hit",
+  "happy"
+ ],
+ "eyes": [
+  "open",
+  "wink",
+  "wide",
+  "narrow",
+  "sleepy"
+ ],
+ "notes": "procedural cut-out animation (FoxRig.anim(state, t)); the tail is only ever lifted by hit/attack (never under the ground); fox_fx pictures in art/ch01_items/fox_fx; egg in art/ch01_items/fox_egg"
+}

@@ -17,8 +17,8 @@
    ],
    "parent": null,
    "at": [
-    -165.4,
-    -318.2
+    -166.2,
+    -326.7
    ],
    "z": 5,
    "rest_rot": 0.0,
@@ -36,8 +36,8 @@
    ],
    "parent": null,
    "at": [
-    54.6,
-    -329.2
+    53.8,
+    -337.7
    ],
    "z": 20,
    "rest_rot": 0.0,
@@ -202,18 +202,18 @@
     546
    ],
    "pivot": [
-    124,
-    502
+    140,
+    409
    ],
    "parent": "body",
    "at": [
-    455.9,
-    93.4
+    481.5,
+    62.3
    ],
    "z": 34,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#01",
-   "scale": 0.5
+   "scale": 0.28
   },
   "head": {
    "file": "res://art/rig/fox_s3/head.png",
@@ -223,17 +223,17 @@
    ],
    "pivot": [
     239,
-    492
+    504
    ],
    "parent": "neck",
    "at": [
-    155.6,
-    43.7
+    161.4,
+    119.5
    ],
    "z": 40,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#00",
-   "scale": 0.5
+   "scale": 0.56
   },
   "ear_far": {
    "file": "res://art/rig/fox_s3/ear_far.png",
@@ -253,7 +253,7 @@
    "z": 39,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#03",
-   "scale": 0.36
+   "scale": 0.5
   },
   "ear_near": {
    "file": "res://art/rig/fox_s3/ear_near.png",
@@ -267,13 +267,13 @@
    ],
    "parent": "head",
    "at": [
-    196.5,
+    196.4,
     135.3
    ],
    "z": 41,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#02",
-   "scale": 0.36
+   "scale": 0.5
   },
   "crown": {
    "file": "res://art/rig/fox_s3/crown.png",
@@ -287,13 +287,13 @@
    ],
    "parent": "head",
    "at": [
-    212.8,
-    49.1
+    191.5,
+    24.5
    ],
    "z": 46,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#04",
-   "scale": 0.28
+   "scale": 0.42
   },
   "eye": {
    "file": "res://art/rig/fox_s3/eye.png",
@@ -313,7 +313,7 @@
    "z": 44,
    "rest_rot": 0.0,
    "source": "characters/fox_s3_parts_v1#06",
-   "scale": 0.5,
+   "scale": 0.56,
    "variants": {
     "open": {
      "file": "res://art/rig/fox_s3/eye_open.png",
@@ -398,7 +398,7 @@
   }
  },
  "unplaced": [
-  "eye: overlay put at (0.64, 0.34) of the head, scale 0.50 (the socket of the new head measured: centre (338,210), ~51x41 px (detected, may be a little off)); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "eye: overlay put at (0.64, 0.34) of the head, scale 0.56 (the socket of the new head measured: centre (338,210), ~51x41 px (detected, may be a little off)); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
   "head #00 has an EMPTY ear hole: the ears (#02,#03) fill it (scale 0.38, by eye); the crown (#04) is the LOOSE crown on the head (the old painted-on crown is gone with the old head)",
   "the neck piece is the long wedge (#01): the head sheet's neck; the head picture already has a short neck ruff",
   "the loose muzzle (#05) doubles the head's muzzle: not used (see DECISION_QUEUE: lower jaw)"

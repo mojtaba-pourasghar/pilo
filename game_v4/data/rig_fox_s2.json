@@ -17,7 +17,7 @@
    ],
    "parent": null,
    "at": [
-    -123.9,
+    -117.2,
     -248.1
    ],
    "z": 5,
@@ -36,7 +36,7 @@
    ],
    "parent": null,
    "at": [
-    143.1,
+    149.8,
     -340.1
    ],
    "z": 20,
@@ -202,18 +202,18 @@
     356
    ],
    "pivot": [
-    103,
-    327
+    116,
+    267
    ],
    "parent": "body",
    "at": [
-    538.1,
-    87.3
+    568.1,
+    58.4
    ],
    "z": 34,
    "rest_rot": 0.0,
    "source": "characters/fox_s2_parts_v1#04",
-   "scale": 0.5
+   "scale": 0.38
   },
   "head": {
    "file": "res://art/rig/fox_s2/head.png",
@@ -223,17 +223,17 @@
    ],
    "pivot": [
     155,
-    352
+    361
    ],
    "parent": "neck",
    "at": [
-    128.3,
-    34.8
+    132.8,
+    77.1
    ],
    "z": 40,
    "rest_rot": 0.0,
    "source": "characters/fox_s2_parts_v1#03",
-   "scale": 0.5
+   "scale": 0.74
   },
   "ear_far": {
    "file": "res://art/rig/fox_s2/ear_far.png",
@@ -253,7 +253,7 @@
    "z": 39,
    "rest_rot": 0.0,
    "source": "characters/fox_s2_parts_v1#02",
-   "scale": 0.5
+   "scale": 0.74
   },
   "ear_near": {
    "file": "res://art/rig/fox_s2/ear_near.png",
@@ -273,7 +273,7 @@
    "z": 41,
    "rest_rot": 0.0,
    "source": "characters/fox_s2_parts_v1#01",
-   "scale": 0.5
+   "scale": 0.74
   },
   "eye": {
    "file": "res://art/rig/fox_s2/eye.png",
@@ -287,13 +287,13 @@
    ],
    "parent": "head",
    "at": [
-    195.5,
+    195.4,
     96.5
    ],
    "z": 44,
    "rest_rot": 0.0,
    "source": "characters/fox_s2_parts_v1#06",
-   "scale": 0.5,
+   "scale": 0.74,
    "variants": {
     "open": {
      "file": "res://art/rig/fox_s2/eye_open.png",
@@ -386,7 +386,7 @@
   }
  },
  "unplaced": [
-  "eye: overlay put at (0.57, 0.22) of the head, scale 0.50 (the socket of the new head measured: centre (196,97), 59x56 px); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "eye: overlay put at (0.57, 0.22) of the head, scale 0.74 (the socket of the new head measured: centre (196,97), 59x56 px); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
   "head = the version WITHOUT ears (#03) + the two loose ears (#01, #02); the version with ears (#00) is an extra",
   "the muzzle/jaw (#05) is a loose muzzle that doubles the head's own muzzle: NOT used (a separate lower jaw is missing, see DECISION_QUEUE)",
   "the old head, eye, ear and the duplicate tails of fox_s2_parts_v1 / eyes_charm are dropped"
