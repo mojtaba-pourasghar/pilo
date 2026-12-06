@@ -173,6 +173,9 @@ func _ready() -> void:
 			mouth.bx = bx
 			mouth.gy = gyv
 			mouth.dark = String(ZONES[zi][1]) == "envB"
+			var new_world := String(ZONES[0][1]).ends_with("new")
+			var into_cave: bool = String(ZONES[zi][1]) == "envB"
+			mouth.gate = ("roots" if into_cave else "rock") if new_world else ("tree" if into_cave else "stone")
 			add_child(mouth)
 	for t in TRUNKS:
 		var trunk := PathParts.Trunk.new()

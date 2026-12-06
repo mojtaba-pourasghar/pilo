@@ -220,10 +220,12 @@ func _physics_process(delta: float) -> void:
 		_vel.y = 0.0
 		if (not hero.is_on_floor()) and hero.velocity.y < -300.0 and absf(dx) < 260.0 and act == "follow":
 			_vel.y = -820.0                          # follow him up
-		elif g < INF and absf(dx) > 20.0:
-			var ahead := _ground_at(global_position.x + signf(_vel.x) * 90.0, global_position.y - 200.0)
-			if ahead < global_position.y - 70.0 and ahead != INF:
-				_vel.y = -780.0                      # a step up: jump it
+		elif act != "attack" and absf(dx) > 20.0:
+			# a real step (not a slope - slopes are followed by the ground snap): jump it
+			var ahead := _ground_at(global_position.x + signf(_vel.x) * 70.0, global_position.y - 200.0)
+			if ahead != INF and ahead < global_position.y - 130.0:
+				_vel.y = -700.0
+		# while attacking it never leaps: it runs along the ground (under/through the hero) straight at the target
 	else:
 		_vel.y = minf(_vel.y + 2300.0 * delta, 1500.0)
 	global_position += _vel * delta

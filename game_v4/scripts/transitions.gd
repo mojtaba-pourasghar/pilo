@@ -1,34 +1,37 @@
 class_name ZoneMouth
 extends Node2D
-## A real passage between two environments (TASK_16 item C): a dark rock wall with a slot (a cave mouth / a tunnel / a
-## gate between the places) stands in FRONT of the screen at every zone border; the painted world behind changes only while
-## this wall and a short darkening (WorldLayers) cover it. The path runs through the slot (the slot is as tall as the
-## hero plus 230 px and goes down to the lower ways too).
-## d: x (the border), y (the ground of the main way there), w (half width of the wall), slot (half width of the slot)
+## A real passage between two environments (TASK_16 C, TASK_20): a painted GATE (art/env_gates/<gate>_{left,right,lintel}.png,
+## cut from art_in/ch01/env/transition_gates_v1.png by tools/cut_gates.py) stands in FRONT of the screen at every zone border,
+## with a dark mass of rock/roots behind it. The painted world behind changes only while this mass and the darkening
+## (WorldLayers dip, ~±240 px around the border) cover it; the sky/far layers are shared by all environments.
+## Gates: tree (a hollow trunk) and roots (a twisted-root tunnel) lead INTO the cave (envB), rune stone and rock+mushrooms lead
+## OUT of it into the open. Old world uses tree/stone, new world roots/rock.
+## bx: the border x; gy: the ground of the main way there; gate: tree|roots|stone|rock
 
 var bx := 0.0
 var gy := 0.0
-var half := 340.0
-var slot := 135.0
-var dark := false                        ## the way into a dark place (a cave): the lip is mossy rock, else a green arch
+var gate := "tree"
+var dark := false                        ## into a dark place (colder rock behind the gate)
+var slot := 175.0                        ## half width of the opening (the painted pillars stand beside it)
+const GATE_H := 433.0
 
 
 func _ready() -> void:
 	z_index = 25
-	var rock: Texture2D = load("res://art/ground/%s_rock.png" % ("new" if dark else "old"))
-	var top := gy - 1700.0
+	var rock: Texture2D = load("res://art/ground/%s_rock.png" % ("new" if gate in ["roots", "rock"] else "old"))
+	var top := gy - GATE_H + 30.0
 	var bot := gy + 900.0
+	var half := slot + 170.0
+	var tint := Color(0.3, 0.33, 0.36) if dark else Color(0.42, 0.45, 0.38)
+	# the mass behind the pillars: from the lintel down, with a long fade upward so it reads as a shadowed hillside, not a slab
 	var outer := PackedVector2Array([Vector2(bx - half, top), Vector2(bx + half, top), Vector2(bx + half, bot), Vector2(bx - half, bot)])
-	# the slot: a rounded arch, 420 px tall over the ground
-	var arch := PackedVector2Array()
-	arch.append(Vector2(bx - slot, bot + 10.0))
-	var arch_h := 430.0
-	for i in 13:
-		var a := PI + PI * float(i) / 12.0
-		arch.append(Vector2(bx + cos(a) * slot, gy - arch_h * 0.55 + sin(a) * arch_h * 0.55 - 0.0))
+	var arch := PackedVector2Array([Vector2(bx - slot, bot + 10.0), Vector2(bx - slot, top + 150.0)])
+	for i in 11:
+		var a := PI + PI * float(i) / 10.0
+		arch.append(Vector2(bx + cos(a) * slot, top + 150.0 + sin(a) * 150.0))
+	arch.append(Vector2(bx + slot, top + 150.0))
 	arch.append(Vector2(bx + slot, bot + 10.0))
-	var parts := Geometry2D.clip_polygons(outer, arch)
-	for p in parts:
+	for p in Geometry2D.clip_polygons(outer, arch):
 		var poly := Polygon2D.new()
 		poly.polygon = p
 		poly.texture = rock
@@ -37,26 +40,27 @@ func _ready() -> void:
 		for q in p:
 			uv.append(q / 1.4)
 		poly.uv = uv
-		poly.color = Color(0.36, 0.4, 0.42) if dark else Color(0.55, 0.58, 0.5)
+		poly.color = tint
 		add_child(poly)
-	# the rim of the slot: moss on the lintel, a dark inner shadow
-	var rim := Line2D.new()
-	rim.points = arch.slice(1, arch.size() - 1)
-	rim.width = 26.0
-	rim.default_color = Color(0.1, 0.16, 0.12, 0.85) if dark else Color(0.26, 0.42, 0.18, 0.95)
-	rim.joint_mode = Line2D.LINE_JOINT_ROUND
-	add_child(rim)
-	var moss := Line2D.new()
-	moss.points = arch.slice(1, arch.size() - 1)
-	moss.width = 10.0
-	moss.default_color = Color(0.36, 0.55, 0.22, 0.9)
-	add_child(moss)
-	# vines hanging from the lintel
-	for k in 5:
-		var vx := bx - slot * 0.8 + slot * 1.6 * float(k) / 4.0
-		var vy := gy - arch_h * (0.55 + 0.45 * sqrt(maxf(0.0, 1.0 - pow((vx - bx) / slot, 2.0))) * 0.9)
-		var v := Line2D.new()
-		v.points = PackedVector2Array([Vector2(vx, vy), Vector2(vx + 6.0, vy + 60.0 + 30.0 * float(k % 3)), Vector2(vx - 4.0, vy + 120.0 + 40.0 * float(k % 2))])
-		v.width = 7.0
-		v.default_color = Color(0.2, 0.4, 0.2, 0.9)
-		add_child(v)
+	var fade := Polygon2D.new()
+	fade.polygon = PackedVector2Array([Vector2(bx - half, top - 650.0), Vector2(bx + half, top - 650.0), Vector2(bx + half, top + 2.0), Vector2(bx - half, top + 2.0)])
+	var c1 := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, 0.0)
+	var c2 := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, 0.85)
+	fade.vertex_colors = PackedColorArray([c1, c1, c2, c2])
+	add_child(fade)
+	# the painted gate: two pillars (their inner edges on the opening) and the lintel across them
+	var left := _piece("%s_left" % gate)
+	var right := _piece("%s_right" % gate)
+	var lintel := _piece("%s_lintel" % gate)
+	var pillar_top := gy - GATE_H + 15.0
+	left.position = Vector2(bx - slot - left.texture.get_width() + 22.0, pillar_top)
+	right.position = Vector2(bx + slot - 22.0, pillar_top)
+	lintel.position = Vector2(bx - lintel.texture.get_width() * 0.5, pillar_top - 6.0)
+
+
+func _piece(n: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load("res://art/env_gates/%s.png" % n)
+	s.centered = false
+	add_child(s)
+	return s

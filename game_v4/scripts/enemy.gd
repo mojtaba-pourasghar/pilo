@@ -41,7 +41,9 @@ var released := false
 var _rel_t := 0.0
 var interim: InterimSprite          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
 var _interim_wrap: Node2D
-const INTERIM_IDS := {"murkling": "en01_murkling", "barkshield": "en02_barkshield", "spinroot": "en06_spinroot"}
+const INTERIM_IDS := {"murkling": "en01_murkling", "barkshield": "en02_barkshield", "spinroot": "en06_spinroot", "stiltmurk": "en04_stiltmurk", "stumpguard": "en07_stumpguard"}
+var rigless := false                ## TASK_20: no part rig at all (new art not rigged yet): only the interim whole picture shows (Stiltmurk, Stumpguard)
+var _freed_sp: Sprite2D             ## rigless: the freed creature's picture, hopping away after release
 
 
 func _ready() -> void:
@@ -57,12 +59,13 @@ func _ready() -> void:
 	shape.shape = cap
 	shape.position = Vector2(0, -cap.height * 0.5)         # the capsule stands exactly on the ground
 	add_child(shape)
-	rig = PartRig.new()
-	add_child(rig)
-	rig.build(id)
-	rig.scale = Vector2(facing * rig_scale, rig_scale)
+	if not rigless:
+		rig = PartRig.new()
+		add_child(rig)
+		rig.build(id)
+		rig.scale = Vector2(facing * rig_scale, rig_scale)
 	_make_interim()
-	if rig.bones.has("released"):
+	if rig != null and rig.bones.has("released"):
 		(rig.bones["released"] as Node2D).visible = false
 	for n in ["smoke_fly", "smoke_hit", "smoke_fade", "pollen_fly", "pollen_cloud", "pollen_hit", "pollen_fade"]:
 		_fx_tex[n] = load("res://art/enemy_fx/%s.png" % n)
@@ -104,8 +107,9 @@ func _make_interim() -> void:
 	_interim_wrap.scale.x = facing
 	_interim_wrap.add_child(interim)
 	add_child(_interim_wrap)
-	for n in rig.bones:
-		(rig.bones[n] as Node2D).visible = false
+	if rig != null:
+		for n in rig.bones:
+			(rig.bones[n] as Node2D).visible = false
 
 
 func _drive_interim() -> void:
@@ -166,7 +170,7 @@ func _think(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	phase += delta
-	if rig == null:
+	if rig == null and not rigless:
 		return
 	if released:
 		_released_anim(delta)
@@ -177,7 +181,8 @@ func _process(delta: float) -> void:
 	_glow.position = Vector2(0, -body_h * 0.55)
 	_glow.scale = Vector2.ONE * (0.6 + 1.6 * g)
 	_glow.modulate.a = 0.7 * g * (0.8 + 0.2 * sin(phase * 30.0))
-	rig.scale = Vector2(facing * rig_scale, rig_scale)
+	if rig != null:
+		rig.scale = Vector2(facing * rig_scale, rig_scale)
 
 
 func _animate(_delta: float) -> void:
@@ -280,8 +285,11 @@ func release() -> void:
 	remove_from_group("strikeable")
 	collision_layer = 0
 	velocity = Vector2.ZERO
-	for n in rig.bones:
-		(rig.bones[n] as Node2D).visible = n == "released"
+	if rig != null:
+		for n in rig.bones:
+			(rig.bones[n] as Node2D).visible = n == "released"
+	elif INTERIM_IDS.has(id):
+		_make_freed_picture()
 	_glow.modulate.a = 0.0
 	# the smoke puff: a purple cloud that grows and fades where it stood
 	var puff := Sprite2D.new()
@@ -303,8 +311,34 @@ func release() -> void:
 	state_changed.emit("released")
 
 
+## Rigless: the freed creature's whole picture (interim, placeholder_anim) appears where the murk stood and hops away.
+func _make_freed_picture() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/interim_sprites.json"))
+	var e: Dictionary = d.enemies.get(INTERIM_IDS[id], {})
+	if e.get("freed") == null:
+		return
+	var tex: Texture2D = load(String(e.freed))
+	_freed_sp = Sprite2D.new()
+	_freed_sp.texture = tex
+	_freed_sp.centered = false
+	var k := body_h * 1.1 / float(tex.get_height())
+	_freed_sp.scale = Vector2(k * facing, k)
+	_freed_sp.offset = Vector2(-tex.get_width() * 0.5, -tex.get_height())
+	_freed_sp.z_index = 5
+	add_child(_freed_sp)
+
+
 func _released_anim(delta: float) -> void:
 	_rel_t += delta
+	if rig == null:
+		if _freed_sp != null:
+			var hop0 := absf(sin(_rel_t * 7.0)) * 40.0 * clampf(1.0 - _rel_t / 3.0, 0.0, 1.0)
+			_freed_sp.position = Vector2(0.0, -hop0)
+		if _rel_t > 1.6:
+			modulate.a = clampf(1.0 - (_rel_t - 1.6) / 0.9, 0.0, 1.0)
+		if _rel_t > 2.5:
+			queue_free()
+		return
 	var b := rig.bones["released"] as Node2D
 	var hop := absf(sin(_rel_t * 7.0)) * 40.0 * clampf(1.0 - _rel_t / 3.0, 0.0, 1.0)
 	b.position = Vector2(0.0, -hop / rig_scale)
@@ -403,6 +437,10 @@ static func make(kind: String, at: Vector2, lvl: Node, rng := 220.0) -> Enemy:
 			e = Barkshield.new()
 		"murkmoth":
 			e = Murkmoth.new()
+		"stiltmurk":
+			e = Stiltmurk.new()
+		"stumpguard":
+			e = Stumpguard.new()
 		_:
 			e = Spinroot.new()
 	e.position = at
