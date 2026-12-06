@@ -38,6 +38,7 @@ func _ready() -> void:
 	_coins = UI.text(_s, "", Rect2(588, 58, 204, 52), 36, Color("fff3d0"), 0)
 	_dia = UI.text(_s, "", Rect2(944, 58, 204, 52), 36, Color("fff3d0"), 0)
 	_numbers()
+	_labels()
 	UI.hot(_s, Rect2(500, 34, 380, 98), _shop)
 	UI.hot(_s, Rect2(870, 34, 340, 98), _shop)
 	_wire("play", _play)
@@ -57,6 +58,29 @@ func _ready() -> void:
 			add_child(l))
 	for n in ["scroll", "friends", "trophy"]:
 		_wire(n, _soon)
+
+
+## TASK_24 (owner's fix 2): a short label under every icon (the painted design has none). A small dark plate keeps it readable on any picture.
+func _labels() -> void:
+	for n in BTN:
+		var b: Array = BTN[n]
+		var big: bool = n in ["play", "crown"]
+		var h := 34.0 if not big else 40.0
+		var w := 190.0 if not big else 250.0
+		var c: Vector2 = b[0] + Vector2(0, b[1].y * 0.5 + h * 0.5 - (6.0 if big else 14.0))
+		var plate := Panel.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.05, 0.07, 0.16, 0.74)
+		sb.border_color = Color(1.0, 0.86, 0.5, 0.8)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(int(h * 0.5))
+		plate.add_theme_stylebox_override("panel", sb)
+		plate.position = c - Vector2(w * 0.5, h * 0.5)
+		plate.size = Vector2(w, h)
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_s.add_child(plate)
+		var t := UI.text(_s, Strings.t("menu_" + String(n)), Rect2(plate.position, plate.size), 26 if not big else 30, Color("fff3d0"), 5)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 func _numbers() -> void:

@@ -64,6 +64,7 @@ static func fit(ci: CanvasItem, t: Texture2D, r: Rect2, mod := Color.WHITE, flip
 
 ## Loads every prop and kit picture up front (the level calls it in _ready, before anything draws).
 static func preload_all() -> void:
+	L1.preload_all()
 	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "props/waterfall", "kit", "art_pass/named"]:
 		var d := DirAccess.open("res://art/" + dir)
 		if d == null:
@@ -76,6 +77,8 @@ static func preload_all() -> void:
 
 
 static func make(d: Dictionary, level: Node) -> Node2D:
+	if String(d.type).begins_with("l1_"):
+		return L1.make(d, level)
 	var n: Node2D
 	match String(d.type):
 		"deco":
@@ -535,7 +538,7 @@ class Chest extends Area2D:
 		body_entered.connect(func(b):
 			if b is HeroBody and not found:
 				found = true
-				level.call("burst_dew", global_position + Vector2(0, -80), int(d.get("drops", 5)), b)
+				level.call_deferred("burst_dew", global_position + Vector2(0, -80), int(d.get("drops", 5)), b)
 				queue_redraw())
 
 	func _process(delta: float) -> void:

@@ -169,6 +169,15 @@ class Vine extends Node2D:
 
 	func _draw() -> void:
 		var tp := Vector2(sin(angle), cos(angle)) * length
+		var l1v := L1.tex("vine_b")
+		if l1v != null:
+			# level 1: the painted leafy vine of art/l1/n, from the anchor to the hand-hold
+			var w1 := 78.0
+			var dir1 := tp.normalized()
+			draw_set_transform(Vector2.ZERO, dir1.angle() - PI * 0.5, Vector2(w1 / l1v.get_width(), (length + 30.0) / l1v.get_height()))
+			draw_texture(l1v, Vector2(-l1v.get_width() * 0.5, -20.0))
+			draw_set_transform(Vector2.ZERO)
+			return
 		var kv := "res://art/kit/new_07.png"
 		if ResourceLoader.exists(kv):
 			# the painted vine (kit): one strand from the anchor to the hand-hold, bending with the swing

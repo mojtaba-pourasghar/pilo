@@ -3,7 +3,7 @@ extends Node2D
 ## to try the movement and the finger controls. The ground, layers and props are placeholders drawn by code until the
 ## painted kit arrives (art/kits, art/bg); then the same layout is dressed with the painted pieces.
 
-const BOTTOM := 1600.0
+var BOTTOM := 1600.0
 const ERA_ART := "forest_old"          ## which painted layers (art/layers/<ERA_ART>_*.png)
 
 ## The way of the sample level (old meadow): an organic route, no floating blocks.
@@ -107,6 +107,14 @@ var _story_done := {}
 var boss_pending := false            ## TASK_26: a keeper (Antlerion) still has to be freed before the gate opens
 var boss_freed := false
 var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
+var l1 := {}                         ## TASK_24: the shared state of level 1's objects (scripts/l1): egg, carry, nest, berries, house ...
+var _rescuing := false
+var pilo: L1B.Pilo                   ## the baby fox that follows in the new part of level 1
+var _goal_chip: PanelContainer
+var _goal_label: Label
+var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
+var _safe_t := 0.0
+var _carry_icon: Sprite2D
 
 
 func deed_done(key: String) -> void:
@@ -121,8 +129,7 @@ func _load_level() -> void:
 		return
 	var file := id
 	# the new part of level 1 shows the root bridge only if the old part's deed was done (Deeds, TASK_10)
-	if id == "ch01_l1_b" and not Deeds.has("root_bridge"):
-		file = "ch01_l1_b_nodeed"
+	# (level 1's new part has a single file: the nest deed only makes the house start one piece ahead - scripts/l1/l1_b.gd)
 	# level 2: the memory bridge stands whole only if the old part's wedges are in (deed bridge_wedges)
 	if id == "ch01_l2_b" and not Deeds.has("bridge_wedges"):
 		file = "ch01_l2_b_nodeed"
@@ -157,6 +164,7 @@ func _load_level() -> void:
 	for k in arr:
 		set(arr[k], data.get(k, []) if k != "stars" else data.get(k, STARS))
 	EXIT = Vector2(data.exit[0], data.exit[1])
+	BOTTOM = float(data.get("bottom", 1600.0))
 	EGG = Vector2.INF
 	# the time key: one of its possible spots, chosen by the seed (KEY_SEED env for tests; else random each play)
 	if not KEY_SPOTS.is_empty():
@@ -189,13 +197,16 @@ func _ready() -> void:
 				var b: Vector2 = run[i + 1]
 				if a.x <= bx and bx <= b.x:
 					gyv = minf(gyv, a.y + (b.y - a.y) * (bx - a.x) / maxf(b.x - a.x, 0.001))
+		var l1_mouth := bool(data.get("l1", false))
+		if l1_mouth and not (String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"] or (String(ZONES[zi][1]) == "l1_dusk" and String(ZONES[zi - 1][1]) == "l1_cage")):
+			continue                       # level 1: a gate only where a real cave / hollow trunk is entered or left (the other borders are soft painted blends)
 		if gyv < INF:
 			var mouth := ZoneMouth.new()
 			mouth.bx = bx
 			mouth.gy = gyv
-			mouth.dark = String(ZONES[zi][1]) == "envB"
-			var new_world := String(ZONES[0][1]).ends_with("new")
-			var into_cave: bool = String(ZONES[zi][1]) == "envB"
+			mouth.dark = String(ZONES[zi][1]) == "envB" or String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"]
+			var new_world := String(ZONES[0][1]).ends_with("new") or bool(data.get("l1", false)) and String(data.get("era", "")) == "new"
+			var into_cave: bool = String(ZONES[zi][1]) in ["envB", "l1_trunk", "l1_cage"]
 			mouth.gate = ("roots" if into_cave else "rock") if new_world else ("tree" if into_cave else "stone")
 			add_child(mouth)
 	for t in TRUNKS:
@@ -281,7 +292,7 @@ func _ready() -> void:
 	for pd in PROPS:
 		var pn := Props.make(pd, self)
 		if pn:
-			if String(pd.type) in ["deco", "spring", "chest", "work"]:
+			if String(pd.type) in ["deco", "spring", "chest", "work", "l1_deco", "l1_bush", "l1_item", "l1_spring", "l1_nest", "l1_house", "l1_mush", "l1_lamp", "l1_train", "l1_log", "l1_rope", "l1_berry_ground", "l1_light_ground"] and not bool(pd.get("raw", false)):
 				pn.position.y = snap_y(pn.position.x, pn.position.y)
 			add_child(pn)
 	if key_spot >= 0:
@@ -296,6 +307,11 @@ func _ready() -> void:
 	add_child(gate)
 	gate_node = gate
 	for cp in CHECKPOINTS.slice(1):
+		if bool(data.get("l1", false)):
+			var sign_sp := L1.sprite(self, "sign_clock", 150.0)
+			sign_sp.position = Vector2(float(cp[0]) - 60.0, snap_y(float(cp[0]) - 60.0, float(cp[1]) + 22.0) + 2.0)
+			sign_sp.z_index = 1
+			continue
 		var lantern := Sprite2D.new()
 		lantern.texture = Props.tex("props/items/p14")
 		if lantern.texture:
@@ -339,6 +355,8 @@ func _ready() -> void:
 		companion.hero = hero
 		companion.level = self
 		add_child(companion)
+	if bool(data.get("l1", false)):
+		_l1_setup()
 	Living.air(self, get_viewport_rect().size)
 	hero.jumped.connect(func(): _puff(hero.global_position, 6))
 	_dust = CPUParticles2D.new()
@@ -358,6 +376,8 @@ func _ready() -> void:
 	_dust.z_index = 6
 	add_child(_dust)
 	_build_hud()
+	if bool(data.get("l1", false)):
+		l1_goal(String(data.get("goal_start", "")))
 
 
 var _step_d := 0.0
@@ -383,6 +403,8 @@ func _process(_delta: float) -> void:
 		_trail.add_point(q)
 	if hero.global_position.y > BOTTOM:
 		respawn()
+	if bool(data.get("l1", false)):
+		_l1_tick(_delta)
 	golden_t = maxf(0.0, golden_t - _delta)
 	_combo_t -= _delta
 	if _combo_t <= 0.0:
@@ -491,6 +513,9 @@ func _to_checkpoint() -> void:
 
 
 func respawn() -> void:
+	if bool(data.get("l1", false)):
+		rescue("fall")                    # level 1: no lives, a bubble carries him back (TASK_24 fix 4)
+		return
 	if lives_on():
 		lives_lost += 1
 		hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
@@ -695,6 +720,302 @@ func finish() -> void:
 	for c in get_children():
 		if c is CanvasLayer and c.layer == 20:
 			c.add_child(panel)
+
+
+# ---------------------------------------------------------------- level 1 (TASK_24)
+func _l1_setup() -> void:
+	l1 = {"carry": "", "egg": false, "nest": 0, "berries": 0, "house": 0, "points": 0}
+	_carry_icon = Sprite2D.new()
+	_carry_icon.z_index = 12
+	_carry_icon.visible = false
+	hero.add_child(_carry_icon)
+	l1_goal(String(data.get("goal_start", "")))
+
+
+## The small goal chip (icon-less: a few words) under the pause button. TASK_24 fix 1: there is no separate goal card any more.
+func l1_goal(key: String) -> void:
+	if key == "" or _goal_label == null:
+		return
+	_goal_label.text = Strings.t(key)
+	_goal_chip.visible = true
+	_goal_chip.reset_size()
+	_goal_chip.modulate.a = 1.0
+	var vw := get_viewport_rect().size.x
+	_goal_chip.position = Vector2(vw * 0.5 - _goal_chip.size.x * 0.5, 96.0)
+	var tw := create_tween()
+	_goal_chip.scale = Vector2(1.25, 1.25)
+	_goal_chip.pivot_offset = _goal_chip.size * 0.5
+	tw.tween_property(_goal_chip, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _build_goal_chip(layer: CanvasLayer) -> void:
+	_goal_chip = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.04, 0.08, 0.12, 0.5)
+	sb.border_color = Color(1, 1, 1, 0.4)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(18)
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 6
+	_goal_chip.add_theme_stylebox_override("panel", sb)
+	_goal_label = Label.new()
+	_goal_label.add_theme_font_size_override("font_size", 24)
+	_goal_label.add_theme_color_override("font_color", Color("fff6dc"))
+	_goal_label.add_theme_constant_override("outline_size", 5)
+	_goal_label.add_theme_color_override("font_outline_color", Color("2a1d12"))
+	GameFont.style(_goal_label, "body")
+	_goal_chip.add_child(_goal_label)
+	_goal_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_chip.visible = false
+	layer.add_child(_goal_chip)
+
+
+## The pause menu's green flag: show the goal again (a short pulse of the chip, not a card).
+func l1_show_goal() -> void:
+	if _goal_chip == null:
+		return
+	_goal_chip.visible = true
+	_goal_chip.reset_size()
+	_goal_chip.pivot_offset = _goal_chip.size * 0.5
+	var tw := create_tween()
+	_goal_chip.scale = Vector2(1.5, 1.5)
+	tw.tween_property(_goal_chip, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_banner(_goal_label.text)
+
+
+func _l1_tick(delta: float) -> void:
+	# hiding: crouching slowly inside a bush, or under the spread cloak (it needs 0.45 s of stillness; a move folds it)
+	var still := absf(hero.velocity.x) < 40.0 and hero.is_on_floor()
+	if hero.cloak:
+		l1["cloak_t"] = float(l1.get("cloak_t", 0.0)) + delta
+		if not still and float(l1.cloak_t) > 0.5 or hero.velocity.y < -200.0 or _rescuing:
+			hero.cloak = false
+		if absf(hero.velocity.x) > 70.0:
+			hero.cloak = false
+	else:
+		l1["cloak_t"] = 0.0
+	var in_bush := false
+	for b in get_tree().get_nodes_in_group("l1_bush"):
+		if b.call("inside", hero.global_position):
+			in_bush = true
+			break
+	hero.unseen = not _rescuing and ((in_bush and absf(hero.velocity.x) < 230.0 and hero.is_on_floor()) or (hero.cloak and float(l1.cloak_t) > 0.45 and still))
+	_safe_t -= delta
+	if _safe_t <= 0.0 and hero.is_on_floor() and not hero.swimming and not hero.climbing and not _rescuing and hero.global_position.y < BOTTOM - 400.0:
+		_safe_t = 0.2
+		_safe.append(hero.global_position)
+		if _safe.size() > 14:
+			_safe.pop_front()
+	# the carried piece shows above the hero
+	if _carry_icon != null:
+		var c := String(l1.get("carry", ""))
+		_carry_icon.visible = c != ""
+		if c != "":
+			_carry_icon.position = Vector2(0, -230.0 + sin(Time.get_ticks_msec() * 0.005) * 4.0)
+
+
+func l1_carry_changed() -> void:
+	var c := String(l1.get("carry", ""))
+	if c == "":
+		return
+	var names := {"sticks": "sticks", "moss": "moss", "leaves": "leaves", "roof": "roof"}
+	var t := L1.tex(String(names.get(c, "sticks")))
+	_carry_icon.texture = t
+	if t != null:
+		var k := 70.0 / float(t.get_height())
+		_carry_icon.scale = Vector2(k, k)
+	_banner(Strings.t("a_line_item" if level_id.ends_with("_a") else "b_line_item"))
+
+
+## A fall, a catch by a guard or the smoke: the rescue bubble (RescueBubble) floats the hero to the last safe place.
+func rescue(kind: String) -> void:
+	if _rescuing or _finished or hero == null or hero.frozen:
+		return
+	_rescuing = true
+	var target: Vector2
+	var cp: Array = CHECKPOINTS[_checkpoint]
+	target = Vector2(float(cp[0]), float(cp[1]))
+	if l1.has("cp_override"):
+		target = l1["cp_override"]
+	elif kind == "fall" and _safe.size() > 3:
+		target = _safe[maxi(0, _safe.size() - 12)]
+	target.y = snap_y(target.x, target.y) if target.y < BOTTOM else target.y
+	if hero.vine:
+		hero.vine.call("let_go")
+		hero.vine = null
+	hero.climb_x = INF
+	hero.cloak = false
+	hero.unseen = false
+	var b := RescueBubble.new()
+	b.level = self
+	b.hero = hero
+	b.target = target
+	b.kind = kind
+	add_child(b)
+
+
+func on_rescue_done(kind: String) -> void:
+	_rescuing = false
+	_safe.clear()
+	for g in get_tree().get_nodes_in_group("l1_guard"):
+		g.call("reset")
+	if kind == "smoke" or kind == "caught":
+		for w in get_tree().get_nodes_in_group("l1_smoke"):
+			if bool(l1.get("egg", false)) and kind == "caught":
+				continue
+			w.call("reset")
+			if bool(l1.get("egg", false)):
+				w.call("start")
+
+
+func on_egg_taken() -> void:
+	l1["egg"] = true
+	l1["cp_override"] = hero.global_position + Vector2(-60, 0)
+	for w in get_tree().get_nodes_in_group("l1_smoke"):
+		w.call("start")
+	_banner(Strings.t("a_line_alarm"))
+	l1_goal("a_goal_escape")
+	cam.call("shake", 6.0)
+	Snd.play("gate", -4.0)
+
+
+func on_nest_stage(n: int) -> void:
+	l1["nest"] = n
+	if n >= 4:
+		l1.erase("cp_override")
+		Deeds.set_done("nest_built")
+		deed_done("nest_built")
+		hero.pose = "joy" if rig.who == "grandfather" else ""
+		l1_goal("a_goal_done")
+		_banner(Strings.t("a_line_nest_done"))
+		await get_tree().create_timer(2.2).timeout
+		if hero.pose == "joy":
+			hero.pose = ""
+	else:
+		_banner(Strings.t("a_line_nest_stage"))
+		if n == 3:
+			l1_goal("a_goal_nest")
+
+
+func on_light_point(_p: Node) -> void:
+	if int(l1.get("points", 0)) >= 2:
+		l1_goal("b_goal_cage")
+
+
+func on_puzzle_step(step: String) -> void:
+	match step:
+		"rope":
+			_banner(Strings.t("b_line_rope"))
+		"log":
+			_banner(Strings.t("b_line_log"))
+		"lamp":
+			_banner(Strings.t("b_line_lamp"))
+		"gate":
+			l1["cage_gate"] = true
+
+
+func on_pilo_freed(at: Vector2) -> void:
+	pilo = L1B.Pilo.new()
+	pilo.level = self
+	pilo.hero = hero
+	pilo.global_position = at
+	add_child(pilo)
+	pilo.set_mode("scared")
+	l1["pilo"] = true
+	l1["cp_override"] = hero.global_position
+	l1.erase("cp_override")
+	_banner(Strings.t("b_line_free"))
+	l1_goal("b_goal_food")
+	cam.call("shake", 3.0)
+
+
+func on_berry(kind: String, at: Vector2) -> void:
+	l1["berries"] = int(l1.get("berries", 0)) + 1
+	add_pickup_fx(at)
+	if pilo != null and level_id.ends_with("_b"):
+		hero.pose = "ar_offer"
+		pilo.global_position.x = hero.global_position.x + 120.0 * hero.facing
+		pilo.set_mode("eat")
+		_banner(Strings.t("b_line_eat"))
+		await get_tree().create_timer(1.4).timeout
+		if hero.pose == "ar_offer":
+			hero.pose = ""
+		if int(l1.berries) >= 3:
+			l1_goal("b_goal_house")
+	else:
+		Snd.play("dew", -3.0)
+		if int(l1.berries) >= 2:
+			Deeds.set_done("berries_stored")
+
+
+func add_pickup_fx(at: Vector2) -> void:
+	_puff(at, 8)
+	Snd.play("dew", -3.0)
+
+
+func on_house_stage(n: int) -> void:
+	l1["house"] = n
+	if n >= 4:
+		l1["house_done"] = true
+		_banner(Strings.t("b_line_house_done"))
+		l1_goal("b_goal_night")
+	else:
+		_banner(Strings.t("b_line_house_stage"))
+
+
+func on_night() -> void:
+	l1["night"] = true
+	if pilo != null:
+		pilo.set_mode("sleep")
+	hero.control = null
+	hero.pose = "ar_think"
+	_banner(Strings.t("b_line_night"))
+	await get_tree().create_timer(3.4).timeout
+	hero.control = control
+	hero.pose = ""
+	l1["night_done"] = true
+	if pilo != null:
+		pilo.set_mode("follow")
+	l1_goal("b_goal_train")
+
+
+func on_train_ready() -> void:
+	_banner(Strings.t("b_line_train"))
+
+
+func on_train_touch(lamp: Node) -> void:
+	hero.pose = "ar_tap"
+	await get_tree().create_timer(0.9).timeout
+	hero.pose = ""
+	var home := pilo.global_position if pilo != null else hero.global_position
+	for i in 3:
+		if pilo != null:
+			pilo.set_mode("try")
+		await get_tree().create_timer(1.0).timeout
+		if i < 2:
+			if pilo != null:
+				pilo.set_mode("fail")
+			hero.pose = "ar_think"
+			_banner(Strings.t("b_line_fail"))
+			await get_tree().create_timer(1.5).timeout
+			hero.pose = ""
+	if pilo != null:
+		pilo.set_mode("ok")
+	lamp.call("set_lit", true)
+	hero.pose = "ar_cheer"
+	for l in get_tree().get_nodes_in_group("l1_ledge"):
+		l.call("light")
+	l1["trained"] = true
+	_banner(Strings.t("b_line_ok"))
+	l1_goal("b_goal_gate")
+	cam.call("shake", 2.0)
+	Snd.play("gate", -4.0)
+	await get_tree().create_timer(2.2).timeout
+	hero.pose = ""
+	if pilo != null:
+		pilo.set_mode("follow")
 
 
 # ---------------------------------------------------------------- building (placeholders until the painted kit)
@@ -925,6 +1246,8 @@ func ground_era(x: float) -> String:
 	for z in ZONES:
 		if x + 1.0 >= float(z[0]):
 			env = String(z[1])
+	if String(env).begins_with("l1_"):
+		return "l1g" if env in ["l1_grey", "l1_cage"] else "l1c"
 	return "old" if env in ["envC", "envA_old", "envD", "envE"] else "new"
 
 
@@ -990,6 +1313,8 @@ func _build_hud() -> void:
 	hud_cages = _label("۰/" + _fa(CAGES.size()), 30)
 	hud_cages.position = Vector2(view.x - 138, 93)
 	hud_cages.add_theme_color_override("font_color", Color("fff2b8"))
+	if bool(data.get("l1", false)):
+		_build_goal_chip(layer)
 	hint_bar = HintBar.new()
 	layer.add_child(hint_bar)
 	hint_bar.setup(hero)
@@ -1347,6 +1672,18 @@ class ExitGate extends Area2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if bool(level.get("data").get("l1", false)):
+			var tree := L1.tex("old_tree")
+			if tree != null:
+				if not locked:
+					draw_circle(Vector2(0, -90), 110.0 + sin(_t * 3.0) * 8.0, Color(1, 0.9, 0.5, 0.22))
+				var th := 520.0
+				var ts := th / float(tree.get_height())
+				# the door of the great tree is at the bottom centre of the picture
+				draw_set_transform(Vector2(0, 8), 0.0, Vector2(ts, ts))
+				draw_texture(tree, Vector2(-tree.get_width() * 0.5, -tree.get_height() + float(Props.bottom_pad(tree))), Color(1, 1, 1, 1) if not locked else Color(0.82, 0.84, 0.86))
+				draw_set_transform(Vector2.ZERO)
+				return
 		var door := Props.tex("props/items/p27" if locked else "props/items/p28")
 		if door:
 			Props.contact(self, Vector2(0, 4), 260.0)

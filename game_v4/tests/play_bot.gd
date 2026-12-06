@@ -67,6 +67,12 @@ func _init() -> void:
 		if a.begins_with("--route="):
 			which = a.trim_prefix("--route=")
 			route_name = which
+	if String(level.level_id).begins_with("ch01_l1_"):
+		# TASK_24: level 1 was rebuilt (swim, climb, stealth, chase, nest, cage puzzle, house, training): its robot is tests/l1_bot.gd,
+		# the chain test is tests/chain_bot.sh, the stealth proof tests/stealth_check.gd. The old routes below no longer fit it.
+		print("ch01_l1_*: use tests/l1_bot.gd (LEVEL=%s godot --headless --path game_v4 --fixed-fps 60 -s res://tests/l1_bot.gd)" % level.level_id)
+		quit(0)
+		return
 	if level.level_id == "ch01_l1_a":
 		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
 		route = _route_l1a(which)

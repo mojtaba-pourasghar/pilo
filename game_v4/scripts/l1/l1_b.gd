@@ -1,0 +1,673 @@
+class_name L1B
+extends RefCounted
+## TASK_24: the objects of the NEW part of level 1 (ch01_l1_b «پیلو را نجات بده»): the light trail, the smoke cage and its escape puzzle,
+## the berries, Pilo (the baby fox that follows), the house, the night mushrooms, the training lamp.
+##   l1_light  {x, y}                       a point of light: a light arrow to it lights the trail (A tutorial of the bow)
+##   l1_rope   {x, y}                       the rope of the pulley: an arrow lowers... raises the plank (a step up to the cage)
+##   l1_log    {x, y, x1, y1}               the log: an arrow sets it rolling into a ramp (x,y) -> (x1,y1)
+##   l1_lamp   {x, y}                       a lamp mushroom: an arrow lights it, its light thins the smoke gate
+##   l1_gate   {x, y, h}                    the smoke in front of the cage: lamp light (or three arrows) clears it
+##   l1_cage   {x, y}                       the hanging smoke cage with Pilo (frightened) inside
+##   l1_berry  {x, y, kind, hang}           a glowing berry (hang: it hangs on a branch until an arrow brings it down)
+##   l1_house  {x, y}                       Pilo's house: four pieces (stage 1 at the start with deed nest_built)
+##   l1_mush   {x, y, color}                a mushroom that glows when Pilo is near at night
+##   l1_night  {x}                          the night: Pilo goes to sleep, the mushrooms light
+##   l1_train  {x, y}                       the training lamp: Arsam touches it, Pilo tries three times (fail, fail, success)
+##   l1_ledge  {x, y, w}                    a dark ledge: Pilo's light makes it solid
+
+static func make(d: Dictionary, level: Node) -> Node2D:
+	var n: Node2D
+	match String(d.type):
+		"l1_light":
+			n = LightPoint.new()
+		"l1_rope":
+			n = Rope.new()
+		"l1_log":
+			n = LogRamp.new()
+		"l1_lamp":
+			n = Lamp.new()
+		"l1_gate":
+			n = SmokeGate.new()
+		"l1_cage":
+			n = Cage.new()
+		"l1_berry":
+			n = Berry.new()
+		"l1_house":
+			n = House.new()
+		"l1_mush":
+			n = Mush.new()
+		"l1_night":
+			n = Night.new()
+		"l1_train":
+			n = Train.new()
+		"l1_ledge":
+			n = Ledge.new()
+		_:
+			return null
+	n.set("d", d)
+	n.set("level", level)
+	n.position = Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0)))
+	return n
+
+
+## Something an arrow hits (group "strikeable": HeroBody and BowShot call hit(by) and hit_center()).
+class Target extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var done := false
+	var hit_y := -60.0
+
+	func _enter_tree() -> void:
+		add_to_group("strikeable")
+
+	func hit_center() -> Vector2:
+		return global_position + Vector2(0, hit_y)
+
+	func hit(_by: Node = null) -> void:
+		if done:
+			return
+		done = true
+		_on_hit()
+
+	func _on_hit() -> void:
+		pass
+
+
+class LightPoint extends Target:
+	var _t := 0.0
+	var _glow: Sprite2D
+	var _core: Sprite2D
+
+	func _ready() -> void:
+		z_index = 6
+		hit_y = -90.0
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(0.75, 1.0, 0.8, 0.55)
+		_glow.scale = Vector2(1.8, 1.8)
+		_glow.position = Vector2(0, -90)
+		add_child(_glow)
+		_core = Sprite2D.new()
+		_core.texture = L1.tex("glow_b")
+		var t := _core.texture
+		if t != null:
+			var s := 70.0 / float(t.get_height())
+			_core.scale = Vector2(s, s)
+		_core.position = Vector2(0, -90)
+		_core.modulate = Color(0.8, 1.0, 0.85)
+		add_child(_core)
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var k := 1.0 + 0.1 * sin(_t * 2.6)
+		_glow.scale = Vector2.ONE * 1.8 * k
+		_core.position.y = -90.0 + sin(_t * 1.7) * 8.0
+		_glow.position.y = _core.position.y
+
+	func _on_hit() -> void:
+		level.l1["points"] = int(level.l1.get("points", 0)) + 1
+		level.call("on_light_point", self)
+		Snd.play("dew", -2.0)
+		var tw := create_tween()
+		tw.tween_property(_glow, "scale", Vector2(5.0, 5.0), 0.5)
+		tw.parallel().tween_property(_glow, "modulate:a", 0.0, 0.5)
+		tw.parallel().tween_property(_core, "modulate:a", 0.0, 0.4)
+		tw.tween_callback(queue_free)
+		remove_from_group("strikeable")
+
+
+class Rope extends Target:
+	var _sp: Sprite2D
+	var _body: StaticBody2D
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+		hit_y = -250.0
+		_sp = L1.sprite(self, "pulley_down", 340.0)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if not done:
+			_sp.skew = sin(_t * 1.2) * 0.01
+
+	func _on_hit() -> void:
+		_sp.texture = L1.tex("pulley_up")
+		level.l1["cage_rope"] = true
+		Snd.play("arrow", -4.0)
+		# the plank (a step: a one-way platform) hangs at plank_y after the rope is shot
+		var py := float(d.get("plank_y", -190.0))
+		var px := float(d.get("plank_x", 90.0))
+		Props.one_way_body(self, Vector2(px - 105.0, py), Vector2(px + 105.0, py))
+		level.call("on_puzzle_step", "rope")
+		remove_from_group("strikeable")
+
+
+class LogRamp extends Target:
+	var _sp: Sprite2D
+	var _rolled := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+		hit_y = -60.0
+		_sp = L1.sprite(self, "log_side", 130.0)
+
+	func _on_hit() -> void:
+		level.l1["cage_log"] = true
+		Snd.play("land", -2.0)
+		# the log turns into a ramp from (0,0) to (x1-x, y1-y)
+		var dx := float(d.x1) - float(d.x)
+		var dy := float(d.y1) - float(d.y)
+		_sp.texture = L1.tex("log_ramp")
+		var t := _sp.texture
+		var len2 := Vector2(dx, dy).length()
+		var h := len2 * float(t.get_height()) / float(t.get_width()) * 1.0
+		var s := len2 * 1.0 / float(t.get_width())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5 + len2 * 0.5 / s, -t.get_height() + float(Props.bottom_pad(t)))
+		_sp.position = Vector2(0, 0)
+		_sp.offset = Vector2(0, -t.get_height() + float(Props.bottom_pad(t)))
+		Props.one_way_body(self, Vector2(0, -8), Vector2(dx, dy - 8))
+		level.call("on_puzzle_step", "log")
+		remove_from_group("strikeable")
+
+
+class Lamp extends Target:
+	var _sp: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+		hit_y = -120.0
+		_sp = L1.sprite(self, "lamp_off", 250.0)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.85, 0.45, 0.0)
+		_glow.scale = Vector2(6.0, 5.0)
+		_glow.position = Vector2(0, -150)
+		add_child(_glow)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if done:
+			_glow.modulate.a = 0.4 + 0.06 * sin(_t * 2.0)
+
+	func _on_hit() -> void:
+		_sp.texture = L1.tex("lamp_on")
+		var t := _sp.texture
+		var s := 250.0 / float(t.get_height())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+		level.l1["cage_lamp"] = true
+		Snd.play("dew", -2.0)
+		level.call("on_puzzle_step", "lamp")
+		remove_from_group("strikeable")
+
+
+class SmokeGate extends Target:
+	var _t := 0.0
+	var _hp := 3
+	var _alpha := 1.0
+	var _wall: StaticBody2D
+	var _sp: Array = []
+
+	func _ready() -> void:
+		z_index = 5
+		hit_y = -float(d.get("h", 300.0)) * 0.5
+		add_to_group("l1_gate")
+		_wall = StaticBody2D.new()
+		_wall.collision_layer = 1
+		var s := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(70, float(d.get("h", 300.0)))
+		s.shape = r
+		s.position = Vector2(0, -float(d.get("h", 300.0)) * 0.5)
+		_wall.add_child(s)
+		add_child(_wall)
+		for i in 3:
+			var sp := L1.sprite(self, "smoke_cloud", float(d.get("h", 300.0)) * (1.0 - 0.1 * i))
+			sp.position = Vector2((i - 1) * 40.0, 0)
+			_sp.append(sp)
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		for i in _sp.size():
+			var sp: Sprite2D = _sp[i]
+			sp.position.x = (i - 1) * 40.0 + sin(_t * 0.8 + i * 2.0) * 16.0
+			sp.modulate.a = _alpha * (0.85 + 0.1 * sin(_t * 1.1 + i))
+		if not done and bool(level.l1.get("cage_lamp", false)):
+			_clear()
+		if done:
+			_alpha = maxf(0.0, _alpha - delta * 0.8)
+			if _alpha <= 0.0:
+				queue_free()
+
+	func hit(_by: Node = null) -> void:
+		if done:
+			return
+		_hp -= 1
+		_alpha = 0.4 + 0.2 * _hp
+		Snd.play("hit", -8.0)
+		if _hp <= 0:
+			_clear()
+
+	func _clear() -> void:
+		done = true
+		if _wall != null:
+			_wall.queue_free()
+			_wall = null
+		remove_from_group("strikeable")
+		level.call("on_puzzle_step", "gate")
+
+
+class Cage extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _pilo: Sprite2D
+	var _cover: Sprite2D
+	var _t := 0.0
+	var opened := false
+	var _hero: HeroBody
+
+	func _ready() -> void:
+		z_index = 4
+		_sp = Sprite2D.new()
+		_sp.texture = L1.tex("cage_a")
+		_sp.centered = false
+		var t := _sp.texture
+		var s := float(d.get("h", 330.0)) / float(t.get_height())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, 0)               # the rope end at the top is the origin: the cage hangs
+		add_child(_sp)
+		# the dog-like creature the picture shows inside is hidden: Pilo (the owner's decision) is drawn over smoke
+		_cover = L1.sprite(self, "smoke_cloud", 190.0)
+		_cover.position = Vector2(0, float(d.get("h", 330.0)) * 0.63)
+		_cover.modulate = Color(1, 1, 1, 0.9)
+		_cover.z_index = 1
+		_pilo = L1.sprite(self, "pilo_scared_0", 112.0)
+		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.78)
+		_pilo.z_index = 2
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if not opened:
+			rotation = sin(_t * 1.1) * 0.025
+			_pilo.texture = L1.tex("pilo_scared_%d" % (int(_t * 1.5) % 2))
+			_pilo.scale.y = absf(_pilo.scale.x) * (1.0 + 0.02 * sin(_t * 9.0))   # trembling
+			var gate_open: bool = bool(level.l1.get("cage_gate", false))
+			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
+			if gate_open and absf(_hero.global_position.x - c.x) < 220.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
+				_open()
+
+	func _open() -> void:
+		opened = true
+		_sp.texture = L1.tex("cage_open")
+		var t := _sp.texture
+		var s := float(d.get("h", 330.0)) / float(t.get_height()) * 1.18
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, 0)
+		_cover.visible = false
+		_pilo.visible = false
+		rotation = 0.0
+		Snd.play("dew", -2.0)
+		level.call("on_pilo_freed", global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8))
+		var tw := create_tween()
+		tw.tween_interval(1.2)
+		tw.tween_property(self, "modulate:a", 0.0, 1.2)
+		tw.tween_callback(queue_free)
+
+
+class Berry extends Target:
+	var _sp: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+	var _hero: HeroBody
+	var _fall := false
+	var _vy := 0.0
+	var _ground_y := 0.0
+	var collected := false
+
+	func _ready() -> void:
+		z_index = 4
+		var kind := String(d.get("kind", "blue"))
+		_sp = L1.sprite(self, "berry_" + kind, float(d.get("h", 64.0)))
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.9, 0.5, 0.35)
+		_glow.scale = Vector2(1.1, 1.1)
+		_glow.position = Vector2(0, -32)
+		add_child(_glow)
+		hit_y = -30.0
+		_ground_y = float(d.get("ground_y", d.y))
+		if not bool(d.get("hang", false)):
+			remove_from_group("strikeable")
+			done = true
+		_t = randf() * 6.0
+
+	func _on_hit() -> void:
+		_fall = true
+		remove_from_group("strikeable")
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_glow.modulate.a = 0.3 + 0.12 * sin(_t * 3.0)
+		if _fall:
+			_vy += 2400.0 * delta
+			position.y += _vy * delta
+			if position.y >= _ground_y:
+				position.y = _ground_y
+				_fall = false
+		elif done and not _fall:
+			_sp.position.y = sin(_t * 2.2) * 3.0
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if collected or _fall or not done:
+			return
+		if _hero.global_position.distance_to(global_position + Vector2(0, -50)) < 95.0:
+			collected = true
+			level.call("on_berry", String(d.get("kind", "blue")), global_position)
+			queue_free()
+
+
+class House extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var stage := 0
+	var _sp: Sprite2D
+	var _extra: Sprite2D
+	var _hero: HeroBody
+	var _busy := false
+	var _wanted: Array = ["sticks", "roof", "moss", "leaves"]
+	var _glow: Sprite2D
+
+	func _ready() -> void:
+		z_index = 2
+		add_to_group("l1_house")
+		_sp = L1.sprite(self, "house_0", 250.0)
+		_extra = L1.sprite(self, "moss_pile", 70.0)
+		_extra.visible = false
+		_extra.position = Vector2(70, 0)
+		_extra.z_index = 1
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.8, 0.4, 0.0)
+		_glow.scale = Vector2(5.0, 4.0)
+		_glow.position = Vector2(0, -120)
+		add_child(_glow)
+		stage = int(d.get("stage", 0))
+		if Deeds.has("nest_built"):
+			stage = maxi(stage, 1)
+		level.l1["house"] = stage
+		_show()
+
+	func _show() -> void:
+		var names := ["house_0", "house_1", "house_2", "house_2", "house_3"]
+		var hs := [200.0, 270.0, 280.0, 280.0, 290.0]
+		_sp.texture = L1.tex(names[stage])
+		var t := _sp.texture
+		var s: float = hs[stage] / float(t.get_height())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+		_extra.visible = stage == 3
+
+	func wants() -> String:
+		return String(_wanted[stage]) if stage < 4 else ""
+
+	func _process(delta: float) -> void:
+		_glow.modulate.a = lerpf(_glow.modulate.a, 0.35 if stage >= 4 else 0.0, 0.05)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			level.l1["house"] = stage                 # (the level resets its state after the props are made: the deed's head start is told now)
+			return
+		if _busy or stage >= 4:
+			return
+		var carry := String(level.l1.get("carry", ""))
+		if carry != "" and carry == wants() and absf(_hero.global_position.x - global_position.x) < 160.0 and _hero.is_on_floor():
+			_deliver()
+
+	func _deliver() -> void:
+		_busy = true
+		_hero.pose = "ar_moss"
+		await get_tree().create_timer(1.1).timeout
+		level.l1["carry"] = ""
+		level.call("l1_carry_changed")
+		stage += 1
+		level.l1["house"] = stage
+		_show()
+		_hero.pose = ""
+		Snd.play("dew", -2.0)
+		level.call("on_house_stage", stage)
+		_busy = false
+
+
+class Mush extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _on_sp: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+	var _k := 0.0
+
+	func _ready() -> void:
+		z_index = 2
+		var c := String(d.get("color", "blue"))
+		_sp = L1.sprite(self, "mush_%s_off" % c, float(d.get("h", 170.0)))
+		_on_sp = L1.sprite(self, "mush_%s_on" % c, float(d.get("h", 170.0)))
+		_on_sp.modulate.a = 0.0
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(0.7, 0.8, 1.0, 0.0)
+		_glow.scale = Vector2(3.2, 2.6)
+		_glow.position = Vector2(0, -90)
+		add_child(_glow)
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var want := 0.0
+		var pilo: Node2D = level.get("pilo")
+		if pilo != null and bool(level.l1.get("night", false)) and absf(pilo.global_position.x - global_position.x) < 650.0:
+			want = 1.0
+		_k = lerpf(_k, want, 0.03)
+		_on_sp.modulate.a = _k
+		_glow.modulate.a = _k * (0.5 + 0.1 * sin(_t * 2.0))
+
+
+class Night extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _hero: HeroBody
+	var _done := false
+
+	func _process(_delta: float) -> void:
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if not _done and _hero.global_position.x > position.x and bool(level.l1.get("house_done", false)):
+			_done = true
+			level.call("on_night")
+
+
+class Ledge extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _body: StaticBody2D
+	var _lit := 0.0
+	var _dark: Sprite2D
+	var _on: Sprite2D
+
+	func _ready() -> void:
+		z_index = 2
+		var w := float(d.w)
+		_dark = Sprite2D.new()
+		_on = Sprite2D.new()
+		for sp in [_dark, _on]:
+			sp.centered = false
+			var t := L1.tex("ledge_dark" if sp == _dark else "ledge_lit")
+			sp.texture = t
+			var s := w / float(t.get_width())
+			sp.scale = Vector2(s, s)
+			sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * 0.12)
+			add_child(sp)
+		_on.modulate.a = 0.0
+		add_to_group("l1_ledge")
+
+	func light() -> void:
+		var tw := create_tween()
+		tw.tween_property(_on, "modulate:a", 1.0, 1.2)
+		Props.one_way_body(self, Vector2(-float(d.w) * 0.5, 0), Vector2(float(d.w) * 0.5, 0))
+		# the dark one stays until the lit picture is opaque
+		tw.tween_property(_dark, "modulate:a", 0.0, 0.3)
+
+
+class Train extends Target:
+	var _sp: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+	var _hero: HeroBody
+	var _started := false
+	var _near := false
+
+	func _ready() -> void:
+		z_index = 3
+		hit_y = -120.0
+		_sp = L1.sprite(self, "lamp_off", 250.0)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.85, 0.45, 0.0)
+		_glow.scale = Vector2(6.0, 5.0)
+		_glow.position = Vector2(0, -150)
+		add_child(_glow)
+		remove_from_group("strikeable")
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if not _started and absf(_hero.global_position.x - global_position.x) < 700.0 and bool(level.l1.get("night_done", false)):
+			_started = true
+			add_to_group("strikeable")
+			level.call("on_train_ready")
+		if done:
+			_glow.modulate.a = 0.5 + 0.08 * sin(_t * 2.0)
+
+	func set_lit(on: bool) -> void:
+		_sp.texture = L1.tex("lamp_on" if on else "lamp_off")
+		var t := _sp.texture
+		var s := 250.0 / float(t.get_height())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+		var tw := create_tween()
+		tw.tween_property(_glow, "modulate:a", 0.6 if on else 0.0, 0.4)
+
+	func _on_hit() -> void:
+		remove_from_group("strikeable")
+		level.call("on_train_touch", self)
+
+
+## Pilo, the baby fox: it follows the hero along his own trail (a little behind him, on the ground), and plays eat / sleep / try / success.
+class Pilo extends Node2D:
+	var level: Node
+	var hero: HeroBody
+	var _sp: Sprite2D
+	var _trail: Array = []             ## [[time, x, ground y]]
+	var _t := 0.0
+	var _last_gy := 0.0
+	var mode := "follow"               ## follow, scared, eat, sleep, try, fail, ok, happy, still
+	var _mode_t := 0.0
+	var _face := 1.0
+	var _vx := 0.0
+	var _prev_x := 0.0
+	var _glow: Sprite2D
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("l1_pilo")
+		_sp = L1.sprite(self, "pilo_scared_0", 96.0)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.85, 0.4, 0.0)
+		_glow.scale = Vector2(3.0, 3.0)
+		_glow.position = Vector2(0, -60)
+		add_child(_glow)
+		_last_gy = hero.global_position.y
+		_prev_x = global_position.x
+
+	func set_mode(m: String) -> void:
+		mode = m
+		_mode_t = 0.0
+
+	func _show(name: String, h: float) -> void:
+		var t := L1.tex(name)
+		if t == null:
+			return
+		_sp.texture = t
+		var s := h / float(t.get_height())
+		_sp.scale = Vector2(s * _face, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_mode_t += delta
+		if hero == null:
+			return
+		if hero.is_on_floor():
+			_last_gy = hero.global_position.y
+		_trail.append([_t, hero.global_position.x, _last_gy])
+		while _trail.size() > 2 and float(_trail[1][0]) < _t - 0.9:
+			_trail.pop_front()
+		_glow.modulate.a = lerpf(_glow.modulate.a, 0.45 + 0.1 * sin(_t * 2.5) if mode == "ok" else 0.0, 0.1)
+		match mode:
+			"follow", "scared":
+				var tr: Array = _trail[0]
+				var tx := float(tr[1]) - hero.facing * 40.0
+				var ty := float(tr[2])
+				if absf(tx - global_position.x) > 900.0:
+					global_position = Vector2(tx, ty)
+				var nx := move_toward(global_position.x, tx, 640.0 * delta)
+				_vx = (nx - global_position.x) / maxf(delta, 0.001)
+				global_position.x = nx
+				global_position.y = move_toward(global_position.y, level.call("snap_y", nx, ty), 900.0 * delta)
+				if absf(_vx) > 25.0:
+					_face = signf(_vx)
+				if absf(_vx) > 25.0:
+					_show("pilo_run_%d" % (int(_t * 11.0) % 6), 74.0)
+				elif mode == "scared":
+					_show("pilo_scared_%d" % (int(_t * 1.4) % 2), 74.0)
+				else:
+					_show("pilo_happy_%d" % (int(_t * 1.6) % 3), 78.0)
+			"eat":
+				_show("pilo_eat_%d" % mini(int(_mode_t * 2.6), 3), 78.0)
+				if _mode_t > 1.8:
+					set_mode("follow")
+			"sleep":
+				_show("pilo_sleep_%d" % (int(_t * 0.8) % 3), 70.0)
+			"try":
+				_show("pilo_try", 78.0)
+			"fail":
+				_show("pilo_fail_%d" % (int(_mode_t * 3.0) % 2), 78.0)
+			"ok":
+				_show("pilo_ok_%d" % (int(_t * 2.0) % 3), 82.0)
+			"happy":
+				_show("pilo_happy_%d" % (int(_t * 3.0) % 3), 80.0)
+			"still":
+				_show("pilo_scared_%d" % (int(_t * 1.4) % 2), 74.0)

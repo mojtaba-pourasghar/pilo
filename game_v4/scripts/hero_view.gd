@@ -23,6 +23,7 @@ const HURT_H := 165.0
 const HURT_STEPS := [0.0, 0.14, 0.32, 0.48]        ## seconds since the hit at which frame 0..3 start
 const HURT_END := 0.7
 var _hurt_tex: Array = []
+var pose_view: PoseView                 ## TASK_24: the whole-body poses of level 1 (scripts/l1/pose_view.gd)
 
 
 func _ready() -> void:
@@ -39,6 +40,10 @@ func _ready() -> void:
 	_light.position = Vector2(0.0, -70.0)
 	_light.z_index = -1
 	add_child(_light)
+	pose_view = PoseView.new()
+	pose_view.body = body
+	pose_view.who = who
+	add_child(pose_view)
 	call_deferred("_late_rim")
 	body.landed.connect(func(speed: float): rig.call("landed", speed))
 	if who == "arsam":
@@ -96,6 +101,14 @@ func _process(_delta: float) -> void:
 	if body == null or rig == null:
 		return
 	_update_hurt()
+	var posed := pose_view != null and pose_view.wanted() != "" and PoseView.CLIPS.has(pose_view.wanted())
+	if posed:
+		rig.visible = false
+		if _hurt_sp != null:
+			_hurt_sp.visible = false
+		return
+	elif not (_hurt_sp != null and _hurt_sp.visible):
+		rig.visible = true
 	var st := body.state
 	rig.vel = body.velocity
 	rig.facing = body.facing

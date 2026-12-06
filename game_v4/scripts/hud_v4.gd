@@ -99,11 +99,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var dark := Color(0.5, 0.5, 0.55, 0.8)
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
-	_blit("hearts_frame")
-	var hn: int = Economy.hearts()
-	for i in 5:
-		var hp := (Vector2(186.0 + 58.0 * float(i), 32.0)) * s
-		draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false, Color.WHITE if i < hn else Color(0.3, 0.3, 0.4, 0.45))
+	if not (level != null and bool(level.data.get("l1", false))):       # level 1 has no lives (TASK_24): no hearts on the screen
+		_blit("hearts_frame")
+		var hn: int = Economy.hearts()
+		for i in 5:
+			var hp := (Vector2(186.0 + 58.0 * float(i), 32.0)) * s
+			draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false, Color.WHITE if i < hn else Color(0.3, 0.3, 0.4, 0.45))
 	# the progress: a gold fill and the marker
 	var pr := _rect("progress_frame")
 	_blit("progress_frame")
@@ -251,7 +252,15 @@ func _trigger(n: String) -> void:
 ## The skill (for now a simple call): a ring of light around the hero; Tikkit (if there is one) shows the way and a
 ## hidden thing nearby makes it glow. 8 s to recharge.
 func use_skill() -> bool:
-	if _skill_cd > 0.0 or hero == null:
+	if hero == null:
+		return false
+	if bool(level.data.get("cloak", false)):
+		# level 1, the old part: the skill button spreads / folds the cloak (hides him from the guards when he stands still)
+		hero.cloak = not hero.cloak and hero.is_on_floor()
+		if hero.cloak:
+			level.l1["cloak_t"] = 0.0
+		return true
+	if _skill_cd > 0.0:
 		return false
 	_skill_cd = SKILL_CD
 	var ring := Sprite2D.new()

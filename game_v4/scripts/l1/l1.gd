@@ -1,0 +1,786 @@
+class_name L1
+extends RefCounted
+## TASK_24: the objects of level 1 (ch01_l1_a «دزدیدن تخم», ch01_l1_b «پیلو را نجات بده»), built from a level's data "props" of type l1_*.
+## Every picture is a painted piece of art/l1/n (tools/pack_l1.py) standing on its (x, y) with its lowest opaque pixel (Props.bottom_pad):
+## nothing floats. The level keeps the shared state in `level.l1` (egg, carried item, nest stage, berries, house stage ...).
+##   l1_deco   {art, x, y, h, flip, sway, z}             a painted piece on the ground (foliage sways a little)
+##   l1_bush   {x, y, art, h}                             a hiding bush: inside it (slowly) the hero is hidden from the guards
+##   l1_guard  {x0, x1, y, speed, range}                  a smoke guard that patrols with a lamp cone; it sees a hero who is not hidden
+##   l1_water  {x0, x1, y, floor}                         a pond: swimming (HeroBody._swim), bubbles, the painted surface
+##   l1_fish   {x0, x1, y, speed}                         a smoke fish: a push, no harm
+##   l1_algae  {x0, x1, y, h}                             sticky weed: slows the swimmer
+##   l1_climb  {x, y0, y1, art}                           a hanging vine to climb (a finger resting climbs, a flick up jumps off)
+##   l1_branch {x, y, w, art, flip}                       a painted branch that is a one-way platform
+##   l1_bridge {x0, x1, y}                                the painted rope bridge (one-way)
+##   l1_spring {x, y, power}                              the bounce mushroom
+##   l1_egg    {x, y}                                     the island nest with the golden egg (A6)
+##   l1_smoke  {x0, x1, y, speed}                         the chasing wall of smoke (A7), starts when the egg is taken
+##   l1_item   {kind, x, y}                               sticks / moss / leaves to carry to the nest or the house
+##   l1_nest   {x, y}                                     the nest to build in 4 steps (A8)
+
+static var _cache := {}
+
+
+static func tex(name: String) -> Texture2D:
+	if not _cache.has(name):
+		var path := "res://art/l1/n/%s.png" % name
+		_cache[name] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[name]
+
+
+## Loads every piece up front (the Compatibility renderer draws a texture loaded inside _draw white).
+static func preload_all() -> void:
+	var dir := DirAccess.open("res://art/l1/n")
+	if dir == null:
+		return
+	for f in dir.get_files():
+		if f.ends_with(".png"):
+			tex(f.get_basename())
+		elif f.ends_with(".png.import"):
+			tex(f.trim_suffix(".png.import"))
+
+
+## A Sprite2D showing `name`, `h` px tall, its lowest opaque pixel on the origin (bottom centre).
+static func sprite(parent: Node, name: String, h: float, flip := false) -> Sprite2D:
+	var sp := Sprite2D.new()
+	var t := tex(name)
+	sp.texture = t
+	sp.centered = false
+	if t != null:
+		var s := h / float(t.get_height())
+		sp.scale = Vector2(-s if flip else s, s)
+		sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+	parent.add_child(sp)
+	return sp
+
+
+static func hero_of(n: Node) -> HeroBody:
+	return n.get_tree().get_first_node_in_group("hero") as HeroBody
+
+
+static func make(d: Dictionary, level: Node) -> Node2D:
+	var n: Node2D
+	match String(d.type):
+		"l1_deco":
+			n = Deco.new()
+		"l1_bush":
+			n = Bush.new()
+		"l1_guard":
+			n = Guard.new()
+		"l1_water":
+			n = Water.new()
+		"l1_fish":
+			n = Fish.new()
+		"l1_algae":
+			n = Algae.new()
+		"l1_climb":
+			n = Climb.new()
+		"l1_branch":
+			n = Branch.new()
+		"l1_bridge":
+			n = Bridge.new()
+		"l1_spring":
+			n = Spring.new()
+		"l1_egg":
+			n = Egg.new()
+		"l1_smoke":
+			n = SmokeWall.new()
+		"l1_item":
+			n = Item.new()
+		"l1_nest":
+			n = Nest.new()
+		_:
+			n = L1B.make(d, level)
+			if n == null:
+				push_warning("unknown l1 prop " + String(d.type))
+				return null
+			return n
+	n.set("d", d)
+	n.set("level", level)
+	n.position = Vector2(float(d.get("x", d.get("x0", 0.0))), float(d.get("y", 0.0)))
+	return n
+
+
+# ------------------------------------------------------------------------------------------------ deco
+class Deco extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _t := 0.0
+	var _sway := 0.0
+
+	func _ready() -> void:
+		z_index = int(d.get("z", -1))
+		if bool(d.get("shadow", true)):
+			queue_redraw()
+		_sp = L1.sprite(self, String(d.art), float(d.h), bool(d.get("flip", false)))
+		if d.has("tint"):
+			var tn: Array = d.tint
+			_sp.modulate = Color(float(tn[0]), float(tn[1]), float(tn[2]))
+		_sway = float(d.get("sway", 0.0))
+		_t = randf() * 6.0
+		if _sway <= 0.0:
+			set_process(false)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_sp.rotation = sin(_t * 0.9) * 0.012 * _sway
+		_sp.skew = sin(_t * 1.3 + 1.0) * 0.015 * _sway
+
+	func _draw() -> void:
+		Props.contact(self, Vector2(0, 2), float(d.h) * 0.8)
+
+
+# ------------------------------------------------------------------------------------------------ bush (hiding place)
+class Bush extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var half_w := 90.0
+	var _t := 0.0
+	var _hero: HeroBody
+
+	func _ready() -> void:
+		z_index = 9
+		add_to_group("l1_bush")
+		var name := String(d.get("art", "bush_a"))
+		_sp = L1.sprite(self, name, float(d.get("h", 230.0)))
+		var t := L1.tex(name)
+		if t != null:
+			half_w = t.get_width() * _sp.scale.x * 0.5 * 0.62
+		_t = randf() * 6.0
+
+	func inside(p: Vector2) -> bool:
+		return absf(p.x - global_position.x) < half_w and p.y > global_position.y - 260.0 and p.y < global_position.y + 40.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var hid := inside(_hero.global_position) and _hero.unseen
+		# a hidden hero is drawn in the bush picture (PoseView "bush"): the bush itself fades so the picture is not doubled
+		_sp.modulate.a = lerpf(_sp.modulate.a, 0.0 if hid else 1.0, 0.2)
+		_sp.skew = sin(_t * 1.2) * 0.012
+
+
+# ------------------------------------------------------------------------------------------------ guard (smoke guard with a lamp cone)
+class Guard extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var facing := 1.0
+	var _x0 := 0.0
+	var _x1 := 0.0
+	var _speed := 70.0
+	var _range := 430.0
+	var _wait := 0.0
+	var _body: InterimSprite
+	var _cone: Sprite2D
+	var _mark: Sprite2D
+	var _q: Label
+	var _t := 0.0
+	var _seen_t := 0.0
+	var _hero: HeroBody
+	var alerted := false
+	var _home := 0.0
+	var _blind := 0.0
+
+	func _ready() -> void:
+		add_to_group("l1_guard")
+		z_index = 3
+		_x0 = float(d.x0)
+		_x1 = float(d.x1)
+		_home = position.x
+		_speed = float(d.get("speed", 70.0))
+		_range = float(d.get("range", 430.0))
+		facing = float(d.get("facing", 1.0))
+		_body = InterimSprite.new()
+		_body.tex = L1.tex("guard")
+		_body.h = float(d.get("h", 170.0))
+		_body.state = "walk"
+		add_child(_body)
+		_cone = Sprite2D.new()
+		_cone.texture = L1.tex("lamp_cone")
+		_cone.centered = false
+		_cone.z_index = 2
+		var ct := _cone.texture
+		if ct != null:
+			var s := _range / float(ct.get_width())
+			_cone.scale = Vector2(s, s * 0.9)
+			_cone.offset = Vector2(0, -ct.get_height() * 0.5)
+		_cone.modulate = Color(1, 1, 1, 0.5)
+		_cone.position = Vector2(30, -95)
+		add_child(_cone)
+		_mark = Sprite2D.new()
+		_mark.texture = L1.tex("alert_mark")
+		_mark.centered = false
+		_mark.visible = false
+		var mt := _mark.texture
+		if mt != null:
+			var ms := 90.0 / float(mt.get_height())
+			_mark.scale = Vector2(ms, ms)
+			_mark.offset = Vector2(-mt.get_width() * 0.5, -mt.get_height())
+		_mark.position = Vector2(0, -200)
+		_mark.z_index = 6
+		add_child(_mark)
+		_q = Label.new()
+		_q.text = Strings.t("l1_q")
+		_q.add_theme_font_size_override("font_size", 64)
+		_q.add_theme_color_override("font_color", Color("e7c8ff"))
+		_q.add_theme_constant_override("outline_size", 8)
+		_q.add_theme_color_override("font_outline_color", Color("3a1d5a"))
+		_q.position = Vector2(-20, -290)
+		_q.visible = false
+		_q.z_index = 6
+		add_child(_q)
+		_t = randf() * 4.0
+
+	func reset() -> void:
+		position.x = _home
+		alerted = false
+		_seen_t = 0.0
+		_blind = 1.5
+
+	func _sees(h: HeroBody) -> bool:
+		var dx := (h.global_position.x - global_position.x) * facing
+		var reach := _range * (1.0 if not h.egg else 1.0)
+		if h.cloak and h.unseen and h.egg:
+			reach = 90.0                                          # the egg's light leaks out from under the cloak (close by only)
+		if dx < -30.0 or dx > reach:
+			return false
+		var cy := h.global_position.y - 85.0
+		var gy := global_position.y - 95.0
+		var spread := 40.0 + 0.32 * maxf(dx, 0.0)
+		return absf(cy - gy) < spread + 55.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		_blind = maxf(0.0, _blind - delta)
+		# patrol: walk to an end, look around, turn
+		if _wait > 0.0:
+			_wait -= delta
+			_body.state = "idle"
+		else:
+			_body.state = "walk"
+			position.x += facing * _speed * delta
+			if (facing > 0.0 and position.x >= _x1) or (facing < 0.0 and position.x <= _x0):
+				position.x = clampf(position.x, _x0, _x1)
+				facing = -facing
+				_wait = 1.4
+		var fl := Vector2(facing, 1.0)
+		_body.scale.x = facing
+		_cone.scale.x = absf(_cone.scale.x) * facing
+		var seen := false
+		var near := false
+		if _blind <= 0.0 and level.get("_rescuing") != true and not bool(level.get("_finished")):
+			near = _sees(_hero)
+			var leak: bool = _hero.egg and _hero.unseen and absf(_hero.global_position.x - global_position.x) < 90.0     # the egg's light leaks out of the cloak close by
+			seen = near and (not _hero.unseen or leak)
+		_cone.modulate.a = lerpf(_cone.modulate.a, (0.78 if near else 0.5) + 0.08 * sin(_t * 3.0), 0.2)
+		_q.visible = near and _hero.unseen
+		_mark.visible = seen
+		if seen:
+			_seen_t += delta
+			_mark.scale = _mark.scale.lerp(Vector2.ONE * (110.0 / float(_mark.texture.get_height())), 0.3)
+			if _seen_t > 0.45:
+				_seen_t = 0.0
+				alerted = true
+				level.call("rescue", "caught")
+		else:
+			_seen_t = maxf(0.0, _seen_t - delta * 2.0)
+		z_index = 3
+
+
+# ------------------------------------------------------------------------------------------------ water (swimming)
+class Water extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+	var _hero: HeroBody
+	var _bubbles := CPUParticles2D.new()
+	var _wake_t := 0.0
+
+	func _ready() -> void:
+		z_index = 7
+		add_to_group("l1_water")
+		_bubbles.amount = 26
+		_bubbles.lifetime = 3.2
+		_bubbles.direction = Vector2(0, -1)
+		_bubbles.spread = 14.0
+		_bubbles.gravity = Vector2(0, -60)
+		_bubbles.initial_velocity_min = 40.0
+		_bubbles.initial_velocity_max = 90.0
+		_bubbles.scale_amount_min = 0.1
+		_bubbles.scale_amount_max = 0.3
+		_bubbles.texture = L1.tex("bubble_small")
+		_bubbles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		var w := float(d.x1) - float(d.x0)
+		_bubbles.emission_rect_extents = Vector2(w * 0.5, 6.0)
+		_bubbles.position = Vector2(w * 0.5, float(d.get("floor", 1500.0)) - float(d.y) - 20.0)
+		_bubbles.z_index = 8
+		_bubbles.modulate = Color(1, 1, 1, 0.6)
+		add_child(_bubbles)
+
+	func inside(p: Vector2) -> bool:
+		return p.x > float(d.x0) and p.x < float(d.x1) and p.y > float(d.y) - 10.0
+
+	func _physics_process(_delta: float) -> void:
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if inside(_hero.global_position - Vector2(0, 70)):
+			_hero.water_y = float(d.y)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var depth := float(d.get("floor", 1500.0)) - float(d.y)
+		# the body of the water: a blue gradient in front of the swimmer (he stays readable through it)
+		var top := Color(0.35, 0.82, 0.88, 0.34)
+		var bot := Color(0.05, 0.32, 0.5, 0.6)
+		var pts := PackedVector2Array([Vector2(0, 14), Vector2(w, 14), Vector2(w, depth), Vector2(0, depth)])
+		var cols := PackedColorArray([top, top, bot, bot])
+		draw_polygon(pts, cols)
+		# the painted surface strip (waves, lilies), repeated along the pond
+		var t := L1.tex("pond_strip")
+		if t != null:
+			var sh := 150.0
+			var sw := sh * float(t.get_width()) / float(t.get_height())
+			var x := -sw * 0.15
+			var k := 0
+			while x < w:
+				var bob := sin(_t * 1.4 + k) * 4.0
+				draw_texture_rect(t, Rect2(x, -sh * 0.28 + bob, sw, sh), false, Color(1, 1, 1, 0.95))
+				x += sw * 0.82
+				k += 1
+		# light shafts
+		var ls := L1.tex("light_shafts")
+		if ls != null:
+			var lh := minf(depth, 520.0)
+			draw_texture_rect(ls, Rect2(w * 0.05, 20, w * 0.3, lh), false, Color(1, 1, 1, 0.16 + 0.05 * sin(_t * 0.7)))
+			draw_texture_rect(ls, Rect2(w * 0.55, 20, w * 0.3, lh), false, Color(1, 1, 1, 0.14 + 0.05 * sin(_t * 0.6 + 2.0)))
+
+
+class Fish extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var facing := 1.0
+	var _t := 0.0
+	var _sp: Sprite2D
+	var _hero: HeroBody
+	var _cool := 0.0
+
+	func _ready() -> void:
+		z_index = 6
+		_t = randf() * 6.0
+		_sp = L1.sprite(self, "smoke_fish_0", 120.0)
+		_sp.offset.y += 60.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_cool = maxf(0.0, _cool - delta)
+		var x0 := float(d.x0)
+		var x1 := float(d.x1)
+		position.x += facing * float(d.get("speed", 90.0)) * delta
+		if position.x > x1:
+			facing = -1.0
+		elif position.x < x0:
+			facing = 1.0
+		position.y = float(d.y) + sin(_t * 1.6) * 22.0
+		_sp.scale.x = -absf(_sp.scale.x) * facing
+		_sp.rotation = sin(_t * 3.0) * 0.06
+		_sp.texture = L1.tex("smoke_fish_0" if int(_t * 3.0) % 2 == 0 else "smoke_fish_1")
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if _cool <= 0.0 and _hero.swimming and _hero.global_position.distance_to(global_position + Vector2(0, -40)) < 95.0:
+			_cool = 1.2
+			var away := signf(_hero.global_position.x - global_position.x)
+			_hero.velocity = Vector2(away * 520.0, -180.0)
+			Snd.play("bump", -6.0)
+
+
+class Algae extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _t := 0.0
+	var _hero: HeroBody
+
+	func _ready() -> void:
+		z_index = 6
+		_sp = L1.sprite(self, "algae_a", float(d.get("h", 260.0)))
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_sp.skew = sin(_t * 1.1) * 0.05
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if _hero.swimming and absf(_hero.global_position.x - global_position.x) < 130.0 and _hero.global_position.y > global_position.y - float(d.get("h", 260.0)):
+			_hero.velocity.x *= 0.9
+			_hero.velocity.y = lerpf(_hero.velocity.y, 0.0, 0.1)
+
+
+# ------------------------------------------------------------------------------------------------ climbing vine
+class Climb extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+	var _hero: HeroBody
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("l1_climb")
+		_t = randf() * 6.0
+
+	func _physics_process(_delta: float) -> void:
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var p := _hero.global_position
+		if absf(p.x - global_position.x) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
+			_hero.climb_x = global_position.x
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := L1.tex(String(d.get("art", "vine_a")))
+		if t == null:
+			return
+		var y0 := float(d.y0) - position.y
+		var y1 := float(d.y1) - position.y
+		var h := y1 - y0
+		var w := h * float(t.get_width()) / float(t.get_height())
+		w = clampf(w, 70.0, 120.0)
+		var sway := sin(_t * 1.1) * 3.0
+		draw_texture_rect(t, Rect2(-w * 0.5 + sway, y0, w, h), false)
+
+
+# ------------------------------------------------------------------------------------------------ branch and bridge platforms
+class Branch extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+
+	func _ready() -> void:
+		z_index = 2
+		var w := float(d.w)
+		var name := String(d.get("art", "branch_a"))
+		var t := L1.tex(name)
+		var fl := bool(d.get("flip", false))
+		if t != null:
+			var s := w / float(t.get_width())
+			_sp = Sprite2D.new()
+			_sp.texture = t
+			_sp.centered = false
+			_sp.scale = Vector2(-s if fl else s, s)
+			# the walkable top of the branch (a little under the picture's upper edge) sits on y
+			_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * 0.30)
+			add_child(_sp)
+		var body := Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
+		body.position = Vector2.ZERO
+
+
+class Bridge extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 2
+		var x1 := float(d.x1) - float(d.x0)
+		Props.one_way_body(self, Vector2(0, 0), Vector2(x1, 0))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := L1.tex("rope_bridge")
+		if t == null:
+			return
+		var w := float(d.x1) - float(d.x0) + 120.0
+		var h := w * float(t.get_height()) / float(t.get_width())
+		h = minf(h, 260.0)
+		# the planks lie on the line y: the picture's plank row is at 0.80 of its height
+		draw_texture_rect(t, Rect2(-60.0, -h * 0.78, w, h), false)
+
+
+class Spring extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _hit := 0.0
+	var _t := 0.0
+	var _area: Area2D
+
+	func _ready() -> void:
+		z_index = 3
+		add_to_group("spring")
+		_sp = L1.sprite(self, "spring_idle", float(d.get("h", 210.0)))
+		_area = Area2D.new()
+		_area.collision_layer = 0
+		_area.collision_mask = 1
+		var s := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(170, 40)
+		s.shape = r
+		s.position = Vector2(0, -float(d.get("h", 210.0)) * 0.72)
+		_area.add_child(s)
+		add_child(_area)
+		_area.body_entered.connect(func(b):
+			if b is HeroBody and b.velocity.y > -100.0:
+				b.bounce(float(d.get("power", 1650.0)))
+				_hit = 0.4
+				Snd.play("spring", -4.0))
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_hit = maxf(0.0, _hit - delta)
+		_sp.texture = L1.tex("spring_hit" if _hit > 0.0 else "spring_idle")
+		_sp.offset.y = -float(_sp.texture.get_height()) + float(Props.bottom_pad(_sp.texture))
+		_sp.scale.y = _sp.scale.x * (1.0 + 0.03 * sin(_t * 4.0) if _hit <= 0.0 else 1.0)
+		if absf(_sp.scale.y) < 0.0001:
+			return
+
+
+# ------------------------------------------------------------------------------------------------ the egg (A6)
+class Egg extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _island: Sprite2D
+	var _nest_empty: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+	var taken := false
+	var _hero: HeroBody
+	var _busy := false
+
+	func _ready() -> void:
+		z_index = 3
+		_island = L1.sprite(self, "egg_island", float(d.get("h", 380.0)))
+		_nest_empty = L1.sprite(self, "egg_nest_empty", 150.0)
+		_nest_empty.position = Vector2(0, -float(d.get("h", 380.0)) * 0.665)
+		_nest_empty.visible = false
+		_nest_empty.z_index = 1
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.85, 0.4, 0.5)
+		_glow.scale = Vector2(2.6, 2.6)
+		_glow.position = Vector2(0, -float(d.get("h", 380.0)) * 0.76)
+		_glow.z_index = 2
+		add_child(_glow)
+		add_to_group("l1_egg")
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if not taken:
+			_glow.modulate.a = 0.45 + 0.12 * sin(_t * 2.4)
+			_glow.scale = Vector2.ONE * (2.5 + 0.12 * sin(_t * 2.4))
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if not taken and not _busy and absf(_hero.global_position.x - global_position.x) < 120.0 and absf(_hero.global_position.y - global_position.y) < 140.0 and _hero.is_on_floor():
+			_pick()
+
+	func _pick() -> void:
+		_busy = true
+		_hero.pose = "take"
+		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
+		await get_tree().create_timer(0.9).timeout
+		taken = true
+		_nest_empty.visible = true
+		_glow.visible = false
+		_hero.egg = true
+		_hero.pose = ""
+		Snd.play("dew", -2.0)
+		level.call("on_egg_taken")
+
+
+# ------------------------------------------------------------------------------------------------ the chasing smoke
+class SmokeWall extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var on := false
+	var wx := 0.0
+	var _t := 0.0
+	var _hero: HeroBody
+	var _puffs: Array = []
+	var _fade := 1.0
+
+	func _ready() -> void:
+		z_index = 8
+		add_to_group("l1_smoke")
+		wx = float(d.x0)
+		for i in 16:
+			_puffs.append({"n": ["smoke_puff_a", "smoke_puff_b", "smoke_puff_c", "smoke_col_a", "smoke_col_b"][i % 5], "dx": randf_range(-340.0, 40.0), "dy": randf_range(-1.0, 0.0), "s": randf_range(0.8, 1.3), "ph": randf() * 6.0})
+
+	func start() -> void:
+		on = true
+
+	func reset() -> void:
+		on = false
+		wx = float(d.x0)
+		_fade = 1.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var lingers: bool = _hero != null and _hero.unseen and _hero.global_position.x > wx - 40.0 and _hero.global_position.x < wx + 500.0
+		if on and not lingers:         # the smoke only hangs about a hidden hero (bush or cloak): it never rolls over him
+			wx += float(d.get("speed", 230.0)) * delta
+			if wx >= float(d.x1):
+				wx = float(d.x1)
+				_fade = maxf(0.0, _fade - delta * 0.4)
+		position.x = 0.0
+		queue_redraw()
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if on and _fade > 0.5 and level.get("_rescuing") != true:
+			if _hero.global_position.x < wx + 20.0 and not _hero.unseen:
+				level.call("rescue", "smoke")
+
+	func _draw() -> void:
+		if not on and wx <= float(d.x0) + 1.0:
+			return
+		var y := float(d.y) - position.y
+		var col := Color(1, 1, 1, 0.92 * _fade)
+		# a solid dark back (behind the puffs) so the wall reads as one mass
+		var back := PackedVector2Array([Vector2(wx - 520.0, y - 900.0), Vector2(wx, y - 900.0), Vector2(wx, y + 160.0), Vector2(wx - 520.0, y + 160.0)])
+		draw_colored_polygon(back, Color(0.32, 0.17, 0.45, 0.62 * _fade))
+		for p in _puffs:
+			var t := L1.tex(String(p.n))
+			if t == null:
+				continue
+			var h := 520.0 * float(p.s)
+			var w := h * float(t.get_width()) / float(t.get_height())
+			var bob := sin(_t * 1.5 + float(p.ph)) * 18.0
+			var px := wx + float(p.dx) - w * 0.4 + sin(_t * 0.9 + float(p.ph)) * 14.0
+			var py := y - 120.0 - float(p.dy) * 820.0 + bob - h * 0.5
+			draw_texture_rect(t, Rect2(px, py, w, h), false, col)
+
+
+# ------------------------------------------------------------------------------------------------ carried items and the nest
+class Item extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _t := 0.0
+	var _hero: HeroBody
+	var taken := false
+
+	func _ready() -> void:
+		z_index = 4
+		if d.has("deed_skip") and Deeds.has(String(d.deed_skip)):
+			set_process(false)
+			queue_free()                       # the old part's deed already built this piece
+			return
+		add_to_group("l1_item")
+		var names := {"sticks": "sticks", "moss": "moss", "leaves": "leaves", "roof": "roof"}
+		_sp = L1.sprite(self, String(names.get(String(d.kind), "sticks")), float(d.get("h", 80.0)))
+		_t = randf() * 6.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if taken:
+			return
+		_sp.position.y = sin(_t * 2.0) * 0.0
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if absf(_hero.global_position.x - global_position.x) < 90.0 and absf(_hero.global_position.y - global_position.y) < 150.0:
+			var cur: String = String(level.l1.get("carry", ""))
+			var wanted := false
+			for g in ["l1_nest", "l1_house"]:
+				for n in get_tree().get_nodes_in_group(g):
+					if n.call("wants") == String(d.kind):
+						wanted = true
+			if cur == "" and wanted:
+				taken = true
+				level.l1["carry"] = String(d.kind)
+				level.call("l1_carry_changed")
+				Snd.play("dew", -4.0)
+				queue_free()
+
+
+class Nest extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _hero: HeroBody
+	var stage := 0                      ## 0 bare ring of twigs (placed), 1 sticks, 2 moss, 3 egg, 4 leaves (done)
+	var _t := 0.0
+	var _busy := false
+	var _glow: Sprite2D
+	var _wanted: Array = ["sticks", "moss", "egg", "leaves"]
+
+	func _ready() -> void:
+		z_index = 3
+		_sp = L1.sprite(self, "nest_0", 120.0)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.85, 0.4, 0.0)
+		_glow.scale = Vector2(2.4, 1.6)
+		_glow.position = Vector2(0, -50)
+		add_child(_glow)
+		add_to_group("l1_nest")
+		stage = int(d.get("stage", 0))
+		_show()
+
+	func _show() -> void:
+		var names := ["nest_0", "nest_0", "nest_1", "nest_2", "nest_3"]
+		var hs := [110.0, 120.0, 124.0, 130.0, 134.0]
+		_sp.texture = L1.tex(names[stage])
+		var t := _sp.texture
+		var s: float = hs[stage] / float(t.get_height())
+		_sp.scale = Vector2(s, s)
+		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
+
+	func wants() -> String:
+		return String(_wanted[stage]) if stage < 4 else ""
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_glow.modulate.a = lerpf(_glow.modulate.a, 0.5 if stage >= 3 else 0.0, 0.05)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if _busy or stage >= 4:
+			return
+		if absf(_hero.global_position.x - global_position.x) < 120.0 and _hero.is_on_floor():
+			var w := wants()
+			var carry := String(level.l1.get("carry", ""))
+			if w == "egg" and _hero.egg:
+				_deliver("egg")
+			elif w != "egg" and carry == w:
+				_deliver(w)
+
+	func _deliver(kind: String) -> void:
+		_busy = true
+		_hero.pose = "nest_place" if kind == "egg" else "build"
+		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
+		await get_tree().create_timer(1.1).timeout
+		if kind == "egg":
+			_hero.egg = false
+		else:
+			level.l1["carry"] = ""
+			level.call("l1_carry_changed")
+		stage += 1
+		level.l1["nest"] = stage
+		_show()
+		_hero.pose = ""
+		Snd.play("dew", -2.0)
+		level.call("on_nest_stage", stage)
+		_busy = false

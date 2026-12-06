@@ -120,6 +120,9 @@ func _process(delta: float) -> void:
 			_open_intro()
 		elif OS.get_environment("FORCE_UI") != "":
 			_open_card()                                   # (recorded robot runs keep the card, the goal bar, the tutorial)
+	if bool(level.data.get("l1", false)):
+		_goal.visible = false
+		return
 	if _bot and OS.get_environment("FORCE_UI") == "":
 		_goal.visible = false
 		return
@@ -137,6 +140,8 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------- start card
 func _open_intro() -> void:
+	if bool(level.data.get("l1", false)):
+		return                                         # TASK_24 fix 1: no goal card, story panels or hatching scene; the HUD's goal chip says it
 	if String(level.level_id) == "ch01_l1_b" and OS.get_environment("NO_INTRO") == "" and level.companion != null:
 		level.companion.visible = false              # Tikkit is not there yet: it hatches from the egg
 		var bs := BirthScene.new()
@@ -164,7 +169,7 @@ func _open_intro() -> void:
 
 
 func _open_card() -> void:
-	if OS.get_environment("NO_CARD") != "":
+	if OS.get_environment("NO_CARD") != "" or bool(level.data.get("l1", false)):
 		return
 	# TASK_21 group 2: the designed goal card (GoalCard) before the level; the level is paused until its play button
 	var gc := GoalCard.new()
@@ -249,6 +254,8 @@ func _near_group(g: String, dist: float, ahead: bool) -> Node2D:
 
 
 func _update_tutorial(delta: float) -> void:
+	if bool(level.data.get("l1", false)):
+		return
 	if not (String(level.level_id) in TUT_LEVELS) or _card != null or (_story != null):
 		return
 	if _tut_steps_cache.is_empty():

@@ -17,7 +17,7 @@ const LAYERS := {
 	"L3": [-28, 0.42, 0.26, 0.98, 0.99],
 	"L6": [6, 1.15, 0.0, 1.12, 1.06],
 }
-const DARK := {"envB": 0.62}           ## vignette strength of dark environments
+const DARK := {"envB": 0.62, "l1_cage": 0.5, "l1_night": 0.3, "l1_trunk": 0.28}           ## vignette strength of dark environments
 ## The far and middle layers of a dark environment are dimmed and desaturated so the hero stands out from them
 ## (TASK_09 item 2): [brightness, desaturation]. The sky and the foreground keep their painting.
 const DIM := {"envB": [0.78, 0.30]}
@@ -51,6 +51,8 @@ func _ready() -> void:
 			var s := Strip.new()
 			s.tex = load(path)
 			s.cfg = LAYERS[key]
+			if String(env).begins_with("l1_") and key == "L0":
+				s.cfg = [-30, 0.10, 0.05, 1.12, 1.07]       # level 1's far picture is a whole painted scene: it drifts a little more
 			s.fore = key == "L6"
 			s.modulate.a = 0.0
 			if DIM.has(env) and (key == "L1" or key == "L3"):
@@ -183,7 +185,7 @@ func darkness_at(x: float) -> float:
 	return clampf(d, 0.0, 1.0)
 
 
-const DARK_FOR_HERO := {"envB": 1.0, "envA_new": 0.25}
+const DARK_FOR_HERO := {"envB": 1.0, "envA_new": 0.25, "l1_cage": 0.8, "l1_night": 0.6, "l1_trunk": 0.5, "l1_under": 0.4, "l1_grey": 0.2}
 
 static var _fore_shader: Shader
 

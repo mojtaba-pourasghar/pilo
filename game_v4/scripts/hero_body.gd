@@ -47,6 +47,19 @@ var ammo := AMMO_MAX
 var bow_busy := false            ## set by the view while a shot is under way
 var land_squash := 0.0
 
+## TASK_24 (level 1): set by the objects of scripts/l1/l1.gd
+var water_y := INF               ## the surface of the pond he is in (an L1.Water sets it each physics step)
+var swimming := false
+var climb_x := INF               ## the x of the climbing vine he touches (an L1.Climb sets it each physics step)
+var climbing := false
+var frozen := false              ## the rescue bubble carries him
+var unseen := false              ## a bush or the cloak hides him from the guards
+var cloak := false               ## the cloak is spread (the skill button)
+var egg := false                 ## he carries the time egg
+var pose := ""                   ## a clip an object forces (take, build, joy, blown ...): scripts/l1/pose_view.gd
+var climb_v := 0.0
+var surface_y := 0.0             ## the water line of the pond he swims in (for the pose)
+
 var _coyote := 0.0
 var _buffer := 0.0
 var _buffer_power := 1.0
@@ -86,6 +99,14 @@ func _physics_process(delta: float) -> void:
 	var req: Dictionary = control.consume() if control else {"jump": 0.0, "jump_dir": 0.0, "leap": Vector2.INF, "drop": false, "strike": Vector2.INF, "fire": false}
 	var run: float = control.run if control else 0.0
 	var hold: bool = control.holding if control else false
+	if frozen:
+		velocity = Vector2.ZERO
+		return
+	if pose != "":                                      # a scripted moment (taking the egg, building): he stands still
+		velocity.x = move_toward(velocity.x, 0.0, BRAKE * delta)
+		velocity.y = minf(velocity.y + G_DOWN * delta, FALL_MAX)
+		move_and_slide()
+		return
 	var grounded := is_on_floor()
 	_coyote = COYOTE if grounded else maxf(0.0, _coyote - delta)
 	_buffer = maxf(0.0, _buffer - delta)
@@ -125,6 +146,15 @@ func _physics_process(delta: float) -> void:
 		_fire()
 	_vine_cool = maxf(0.0, _vine_cool - delta)
 
+	# swimming (the pond of level 1) and climbing (a hanging vine): their own little movement
+	if water_y < INF and global_position.y - 70.0 > water_y and vine == null:
+		_swim(delta, run, req, hold)
+		return
+	swimming = false
+	if climb_x < INF and vine == null and _vine_cool <= 0.0:
+		if _climb(delta, run, req, hold):
+			return
+	climbing = false
 	# hanging on a vine: the vine swings him; a flick / tap lets go with the swing's speed (and a boost)
 	if vine != null:
 		state = "hang"
@@ -225,6 +255,8 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, down * SLIDE_MAX, 2600.0 * delta)
 	velocity.y = minf(velocity.y, FALL_MAX)
 
+	water_y = INF
+	climb_x = INF
 	var was_air := not grounded
 	_prev_air_vy = velocity.y
 	move_and_slide()
@@ -387,3 +419,69 @@ func hurt_knock(dir_x: float) -> void:
 	hurt_t = 0.3
 	_leap_vx = INF
 
+
+
+## --- TASK_24: swimming and climbing ------------------------------------------------------------------------------
+## In the pond: he sinks slowly, a flick up is a stroke up, a flick down / a tap below dives, a finger resting on the screen floats him up;
+## against a bank at the surface a push toward it hops him out. Sideways at 0.6 of the run speed.
+func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
+	swimming = true
+	climbing = false
+	surface_y = water_y
+	var target := run * RUN_MAX * 0.6
+	velocity.x = move_toward(velocity.x, target, 1800.0 * delta)
+	if absf(velocity.x) > 30.0:
+		facing = signf(velocity.x)
+	if float(req.jump) > 0.0:
+		velocity.y = -680.0 if global_position.y - 70.0 - water_y > 20.0 else -950.0      # a stroke at the surface leaps out of the water
+		_buffer = 0.0
+	if bool(req.drop):
+		velocity.y = 520.0
+	if req.leap != Vector2.INF:
+		velocity.y = -420.0 if req.leap.y < global_position.y else 420.0
+		facing = signf(req.leap.x - global_position.x) if absf(req.leap.x - global_position.x) > 4.0 else facing
+		velocity.x = signf(req.leap.x - global_position.x) * RUN_MAX * 0.6
+	var want := -170.0 if hold else 70.0
+	velocity.y = move_toward(velocity.y, want, 1100.0 * delta)
+	var depth := global_position.y - 70.0 - water_y
+	if is_on_wall() and absf(run) > 0.3 and depth < 190.0 and signf(run) == -signf(get_wall_normal().x):
+		velocity.y = -1150.0
+		velocity.x = run * 380.0
+		_wallrun_used = true                  # (no wall-run up the bank: the hop carries him over its edge)
+		wallrun_t = 0.0
+	water_y = INF
+	climb_x = INF
+	move_and_slide()
+	state = "swim"
+
+
+## Climbing a hanging vine: while a finger rests on the screen he climbs up it (260 px/s), otherwise he slides down slowly (110 px/s);
+## a flick up jumps off, rubbing sideways pulls him off the vine (a push of the run).
+func _climb(delta: float, run: float, req: Dictionary, hold: bool) -> bool:
+	if not climbing:
+		# only a touch in the air or a finger held toward it starts a climb (no catching while running along the ground)
+		if is_on_floor() and not hold:
+			return false
+		if absf(run) > 0.7 and is_on_floor():
+			return false
+	climbing = true
+	global_position.x = lerpf(global_position.x, climb_x, 1.0 - exp(-18.0 * delta))
+	var want := -260.0 if hold else 110.0
+	climb_v = move_toward(climb_v, want, 1600.0 * delta)
+	velocity = Vector2(0.0, climb_v)
+	if float(req.jump) > 0.0 or req.leap != Vector2.INF:
+		climbing = false
+		var dir := signf(float(req.jump_dir)) if float(req.jump_dir) != 0.0 else (facing if absf(run) < 0.1 else signf(run))
+		velocity = Vector2(dir * 380.0, -760.0)
+		facing = dir
+		_vine_cool = 0.3
+		state = "jump"
+		jumped.emit()
+		climb_x = INF
+		return true
+	move_and_slide()
+	state = "climb"
+	climb_x = INF
+	if is_on_floor() and climb_v > 0.0:
+		climbing = false
+	return true

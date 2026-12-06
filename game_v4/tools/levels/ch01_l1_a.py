@@ -1,44 +1,27 @@
 #!/usr/bin/env python3
-"""CH01_LV01_A «جرقه زیر ریشه» (TASK_10) -> game_v4/data/levels/ch01_l1_a.json. The OLD world: the young grandfather
-(hero_id grandfather, the hammer instead of the bow, no companion). Source: docs/CHAPTER_01_ROUTE_DESIGN.md §1 and
-docs/CHAPTER_01_MOMENT_TO_MOMENT.md (LV01_A). Design x% of the level length L = 14000 px.
-  P0 5 start (700) · P1 14 short springing root (1960) · P2 22 a log over a pit (3080) + the work spot that binds the roots
-  (deed root_bridge) just before it · J1 30 (4200): three ways · P4 42 the spring mushroom · P5 55 the broad branch with
-  clock 1 (planks) · P6 65 the ways join (9250) · P7 72 Murkling (patrols 60-78 %) · P8 88 the egg nest: the pod (deed
-  egg_opened), then the gate (95 %, locked until the time key is found: 3 possible places, by seed).
-Ways: lower = fall into the root cave under the ledge (dew, a hidden clock behind hanging moss), ramp up to the nest;
-middle = the mushroom cap over the gap, the ledge with its hills, the spring is optional; upper = the spring on the
-ledge throws him onto the broad branch (planks hung from the roof, clock 1), then down to the ledge.
-Environments: envA_old (a bright morning meadow) -> envB (under the roots: dark, underground) -> envE (the golden nest).
+"""CH01_LV01_A «دزدیدن تخم» (TASK_24) -> game_v4/data/levels/ch01_l1_a.json. The OLD world: the young grandfather steals the time egg from the island
+of the shining pond and builds it a safe nest. Source: docs/LEVEL_CH01_L1_DESIGN_FOR_APPROVAL.md section 1 (8 scenes).
+  S1 dawn (0-3800)         a real hill (17 deg) up and down, the forest wakes; the light of the egg is seen far away
+  S2 bushes (3800-7600)    flat with two patrolling smoke guards; hiding bushes; the cloak (skill button) works anywhere
+  S3 canopy (7600-10500)   up: a climbing vine, a branch, the spring mushroom, a high branch; low: the ground under it past a guard
+  S4 trunk slide (10500-12000) steep (29 deg) slide inside the hollow trunk; a fork: left into the pond, right the dry roots (coins)
+  S5 swim (11900-16650)    the glowing pond: swimming, smoke fish, sticky weed, bubbles; the bed of the pond
+  S6 the island (15200-16000) the nest with the golden egg, two guards, bushes, rock; stepping stones to the right bank
+  S7 chase (15600-21300)   the wall of smoke follows once the egg is taken: run (hills), bridge or slide-and-climb, bushes + the cloak
+  S8 garden (21300-24500)  the safe place: sticks, moss, the egg, leaves = the nest in four steps; three berries; the gate (a great tree)
+Environments: l1_dawn (S1-S3, S7) -> l1_trunk (S4) -> l1_pond (S5-S6) -> l1_garden (S8).
   python3 game_v4/tools/levels/ch01_l1_a.py
 """
 import json, math, os
 
-FLOOR = 1420
-ground = [
-    # S1: the meadow: a 19 deg hill, a flat stretch, down again; the springing root learns the jump
-    [[-400, 960], [800, 960], [1150, 840], [1700, 845], [2050, 960], [2450, 960], [2800, 965],
-     # S2: a pit with sloped sides (walk out of it: a fall is never the end), the log lies across it
-     [3050, 1120], [3400, 1120], [3650, 965], [3900, 930], [4200, 950], [4300, 950]],
-    # J1 ledge: the cave opens below it
-    {"pts": [[4300, 950], [4650, 950]], "depth": 200},
-    # the main ledge after the mushroom cap: hills and dips
-    {"pts": [[5250, 880], [5600, 880], [5900, 960], [6400, 960], [6700, 880], [7200, 880], [7500, 960], [8000, 960], [8300, 900], [8800, 925]], "depth": 200},
-    # the golden nest: a hill, a dip, a hill, the nest (P8) and the gate
-    [[9500, 950], [9800, 950], [10000, 870], [10500, 870], [10800, 960], [11300, 960], [11600, 1040], [12000, 1040], [12300, 950], [12800, 950], [13100, 880], [13600, 880], [14200, 950]],
-    # the root cave floor (lower route): waves under the ledge, a ramp up to the nest
-    [[4300, FLOOR], [5000, FLOOR], [5400, 1345], [6000, 1345], [6300, 1440], [7000, 1440], [7300, 1360], [7800, 1360], [8100, 1440], [8500, 1440],
-     [8800, 1400], [9100, 1260], [9300, 1170], [9500, 1130]],
-    # two root stumps halfway down into the cave at the gap
-    [[4660, 1120], [4750, 1110], [4840, 1125]],
-]
+ground = []
 
 
 def GY(x, near):
     best = None
     for r in ground:
         pts = r["pts"] if isinstance(r, dict) else r
-        for a, b in zip(pts, pts[1:]):
+        for (a, b) in zip(pts, pts[1:]):
             if a[0] <= x <= b[0]:
                 y = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] or 1)
                 if best is None or abs(y - near) < abs(best - near):
@@ -46,105 +29,158 @@ def GY(x, near):
     return round(best if best is not None else near)
 
 
-props = [
-    {"type": "root_pop", "x": 1960, "y": GY(1960, 960)},
-    {"type": "log", "x0": 2800, "x1": 3650, "y": 962, "y1": 962},
-    {"type": "work", "x": 2640, "y": GY(2640, 960), "deed": "root_bridge", "kind": "roots", "hold": 1.2},
-    {"type": "mush", "x": 4980, "y": 905, "w": 280, "stem": 520},
-    {"type": "spring", "x": 5420, "y": GY(5420, 880), "power": 1650},
-    {"type": "walkway", "x0": 5650, "x1": 6500, "y": 560, "y1": 545},
-    {"type": "hide_moss", "x": 6900, "y": 1180, "h": GY(6900, 1440) - 1180 + 40},
-    {"type": "log", "x0": 8800, "x1": 9520, "y": 930, "y1": 948},
-    {"type": "chest", "x": 8400, "y": GY(8400, 1440) + 14, "drops": 4},
-    {"type": "work", "x": 12600, "y": GY(12600, 950), "deed": "egg_opened", "kind": "pod", "hold": 1.2},
+F = 940          # the flat of the forest floor
+W = 1400         # the water surface of the pond
+ISL = 1250       # the island's top (150 above the water)
+BANK = 1250      # the right bank
+
+ground += [
+    # S1 dawn: flat start, a 17-degree hill up, a plateau, down (15 deg), flat
+    [[-400, F], [700, F], [1500, 700], [2000, 700], [2900, 950], [3800, 950]],
+    # S2: flat with two small bumps (<10 deg)
+    [[3800, 950], [4600, 950], [4900, 905], [5600, 905], [5900, 950], [7600, 950]],
+    # S3 low route: flat under the canopy, a ramp (15 deg) up to the trunk door
+    [[7600, 950], [9800, 950], [10300, 860], [10900, 860]],
+    # S4 the slide: 29 degrees down from the door to the pond (the left fork); the right fork is the dry-roots ledge
+    [[10900, 860], [11000, 880], [11900, 1410]],
+    [[11350, 1115], [12100, 1130]],
+    # S5 the bed of the pond: a ramp (38 deg) down, flat, up to the island's foot
+    [[11900, 1410], [12500, 1890], [16650, 1890]],
+    # S6 the island's plateau (with walls down to the bed) and the right bank
+    [[15200, ISL], [15350, ISL], [15950, ISL], [16050, ISL]],
+    [[16650, BANK], [17400, BANK], [18200, 990], [19000, 990]],
+    # S7 the ravine's far side and the plateau to the garden; the lower way: a slide (36 deg) into the ravine and a climb out
+    [[19900, 990], [21000, 990], [21400, 900]],
+    [[19000, 990], [19350, 1280]],
+    [[19350, 1280], [19650, 1280], [19900, 1030]],
+    # S8 the garden: flat
+    [[21400, 900], [24700, 900]],
 ]
-deco = [
-    ("props/envA_old/p18", 600, 960, 200, False), ("props/envA_old/p24", 1500, 845, 150, False), ("props/envA_old/p30", 2250, 960, 130, False),
-    ("props/envA_old/p12", 2500, 960, 120, True), ("props/envA_old/p27", 3800, 930, 110, False), ("props/envA_old/p14", 4100, 950, 110, True),
-    ("props/envB/p18", 4450, 950, 170, False), ("props/envB/p19", 5600, FLOOR + 6, 180, False), ("props/envB/p21", 7500, FLOOR + 6, 300, False),
-    ("props/envB/p15", 6200, FLOOR + 6, 230, False), ("props/envB/p11", 8000, FLOOR + 10, 420, True), ("props/envB/p18", 7000, 960, 150, True),
-    ("props/envA_old/p25", 9800, 950, 110, False), ("props/envA_old/p31", 10300, 870, 120, False), ("props/envA_old/p12", 11000, 960, 120, True),
-    ("props/envC/p05", 11800, 1040, 220, False), ("props/envA_old/p24", 12100, 1040, 150, False), ("props/envA_old/p14", 13200, 880, 110, True),
-    ("props/envA_old/p27", 13700, 880, 110, False),
+
+props = []
+cps = [[300, F], [3700, 950], [7600, 950], [10850, 860], [15260, ISL], [16800, BANK], [19950, 990], [21500, 900]]
+
+
+def deco(art, x, h, flip=False, sway=0.0, z=-1, y=None, shadow=True):
+    props.append({"type": "l1_deco", "art": art, "x": x, "y": y if y is not None else GY(x, 950), "h": h, "flip": flip, "sway": sway, "z": z, "shadow": shadow, "raw": y is not None})
+
+
+# ---- S1 dawn: trees, stumps, rocks, reeds (every piece on the ground line)
+for x, art, h, fl in [(500, "stump_b", 150, False), (1150, "rock_b", 150, False), (1750, "old_tree", 520, False), (2350, "rock_a", 120, True),
+                      (2750, "stump_c", 120, False), (3300, "rock_c", 130, False)]:
+    deco(art, x, h, fl, 0.5 if art == "old_tree" else 0.0, -2 if art == "old_tree" else -1)
+for x in (900, 2150, 3050):
+    deco("bush_wide", x, 120, x % 2 == 0, 1.0, -1)
+# ---- S2 bushes: hiding bushes (l1_bush), decorative reeds and rocks between them
+for x, art in [(4300, "bush_a"), (5150, "bush_b"), (6300, "bush_a"), (7050, "bush_wide")]:
+    props.append({"type": "l1_bush", "x": x, "y": GY(x, 950), "art": art, "h": 235 if art != "bush_wide" else 190})
+for x, art, h in [(4650, "rock_s", 110), (5550, "rock_a", 120), (6650, "stump_a", 140)]:
+    deco(art, x, h, x % 2 == 0)
+props.append({"type": "l1_guard", "x": 4800, "y": GY(4800, 950), "x0": 4500, "x1": 5300, "speed": 80, "range": 440, "facing": 1})
+props.append({"type": "l1_guard", "x": 6000, "y": GY(6000, 950), "x0": 5700, "x1": 6900, "speed": 85, "range": 440, "facing": -1})
+# smoke columns far from the path (chimneys of Murk)
+for x in (5400, 6600):
+    deco("smoke_col_b", x, 260, False, 1.0, -3, shadow=False)
+# ---- S3 canopy: the vine up, the branch, the spring, the high branch; the low way under (a guard and a bush)
+props += [
+    {"type": "l1_climb", "x": 7950, "y0": 550, "y1": 950, "art": "vine_a"},
+    {"type": "l1_branch", "x": 8500, "y": 560, "w": 900, "art": "branch_a"},
+    {"type": "l1_spring", "x": 9050, "y": 560, "power": 1650},
+    {"type": "l1_branch", "x": 9900, "y": 330, "w": 800, "art": "branch_b", "flip": True},
+    {"type": "l1_climb", "x": 10330, "y0": 320, "y1": 700, "art": "vine_b"},
+    {"type": "l1_bush", "x": 8750, "y": 950, "art": "bush_b", "h": 235},
+    {"type": "l1_guard", "x": 8900, "y": 950, "x0": 8350, "x1": 9500, "speed": 75, "range": 420, "facing": 1},
 ]
-for art, x, y, h, flip in deco:
-    props.append({"type": "deco", "art": art, "x": x, "y": GY(x, y), "h": h, "flip": flip})
-for x in (5000, 6000, 6800, 7600, 8300):
-    props.append({"type": "hang_root", "x": x, "y": 640 + (x % 7) * 20, "h": 1100})
+deco("old_tree", 8000, 560, False, 0.4, -3)
+deco("old_tree", 9500, 600, True, 0.4, -3)
+deco("stump_b", 7750, 140)
+deco("rock_c", 9750, 130)
+# ---- S4 the slide: the trunk door, the fork; coins on the dry roots (right fork)
+deco("trunk_stub", 10640, 300, False, 0.0, -1)
+deco("slide_fork", 11550, 420, False, 0.0, -2, y=GY(11550, 1190) + 20)
+props.append({"type": "chest", "x": 11750, "y": 1130, "drops": 6})
+# ---- S5 swim
+props += [
+    {"type": "l1_water", "x0": 11900, "x1": 16650, "y": W, "floor": 1890},
+    {"type": "l1_fish", "x0": 12900, "x1": 13700, "y": 1640, "speed": 95},
+    {"type": "l1_fish", "x0": 14100, "x1": 14800, "y": 1560, "speed": 110},
+    {"type": "l1_algae", "x": 13300, "y": 1890, "h": 260},
+    {"type": "l1_algae", "x": 14450, "y": 1890, "h": 300},
+]
+for x in (12600, 13850, 15000):
+    props.append({"type": "l1_deco", "art": "lily_bud", "x": x, "y": W + 14, "h": 60, "z": 8, "raw": True, "shadow": False})
+# ---- S6 the island: the nest with the egg, rocks, bushes, two guards, the stepping stones to the right bank
+props += [
+    {"type": "l1_egg", "x": 15600, "y": 1262, "h": 300},
+    {"type": "l1_bush", "x": 15320, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
+    {"type": "l1_bush", "x": 15930, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
+    {"type": "l1_guard", "x": 15400, "y": ISL, "x0": 15360, "x1": 15470, "speed": 60, "range": 300, "facing": 1, "raw": True},
+    {"type": "l1_branch", "x": 16250, "y": 1300, "w": 230, "art": "step_stone_a"},
+    {"type": "l1_branch", "x": 16500, "y": 1275, "w": 200, "art": "step_stone_a"},
+]
+deco("rock_a", 16050, 100, False, 0.0, 2, y=ISL)
+deco("reeds", 16700, 160, False, 1.0, -1)
+deco("smoke_col_a", 16900, 300, False, 1.0, -3, shadow=False)
+# ---- S7 the chase: the wall of smoke (starts when the egg is taken), bushes to hide, a guard, a bridge over the ravine
+props += [
+    {"type": "l1_smoke", "x0": 15000, "x1": 21200, "y": 1100, "speed": 235},
+    {"type": "l1_bush", "x": 17100, "y": BANK, "art": "bush_b", "h": 235},
+    {"type": "l1_bush", "x": 18700, "y": 990, "art": "bush_a", "h": 235},
+    {"type": "l1_bridge", "x0": 19000, "x1": 19900, "y": 990},
+    {"type": "l1_bush", "x": 20300, "y": 990, "art": "bush_wide", "h": 190},
+    {"type": "l1_guard", "x": 20500, "y": 990, "x0": 20250, "x1": 20850, "speed": 90, "range": 400, "facing": -1},
+]
+for x, art, h in [(17700, "rock_b", 150), (18050, "stump_b", 140), (20750, "rock_c", 130)]:
+    deco(art, x, h, x % 2 == 0)
+deco("cliff_a", 19200, 420, False, 0.0, -2, y=1300)
+# ---- S8 the garden: items for the nest, three berries on their bush, the basket, the sign
+props += [
+    {"type": "l1_item", "kind": "sticks", "x": 21900, "y": 900, "h": 90},
+    {"type": "l1_item", "kind": "moss", "x": 22450, "y": 900, "h": 90},
+    {"type": "l1_item", "kind": "leaves", "x": 23050, "y": 900, "h": 90},
+    {"type": "l1_nest", "x": 23700, "y": 900},
+    {"type": "l1_deco", "art": "tree_hollow", "x": 23700, "y": 900, "h": 460, "z": -2, "sway": 0.2},
+    {"type": "l1_deco", "art": "berry_bush", "x": 22250, "y": 900, "h": 150, "z": -1, "sway": 0.5},
+    {"type": "l1_berry", "kind": "blue", "x": 22150, "y": 900, "h": 60},
+    {"type": "l1_berry", "kind": "pink", "x": 22260, "y": 900, "h": 60},
+    {"type": "l1_berry", "kind": "green", "x": 22370, "y": 900, "h": 60},
+    {"type": "l1_deco", "art": "berry_basket", "x": 24000, "y": 900, "h": 120, "z": 1},
+]
+for x, art, h in [(21700, "rock_a", 110), (22800, "stump_c", 120), (24300, "rock_c", 120)]:
+    deco(art, x, h, x % 2 == 0)
 
-
-def ROOF(x):
-    return GY(x, 900) + 232
-
-
-# living scenery: mist and rays in the meadow, glow flowers and drips under the roots, butterflies in the nest
-for x in (1200, 3300):
-    props.append({"type": "life", "kind": "mist", "x": x, "y": GY(x, 960) - 10, "w": 1500, "thick": 100, "color": [1.0, 0.95, 0.82, 0.15]})
-for x in (900, 2200):
-    props.append({"type": "life", "kind": "rays", "x": x, "y": 100, "h": 800, "w": 180, "color": [1.0, 0.93, 0.7]})
-for x in (5700, 6500, 7300, 8100, 8700):
-    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 900), "color": [0.62, 0.45, 1.0] if x % 2 else [0.35, 0.9, 0.85]})
-for x in (5400, 6400, 7700, 8600):
-    props.append({"type": "life", "kind": "glow_flower", "x": x, "y": GY(x, 1420) + 4, "color": [0.9, 0.5, 0.95]})
-for x in (5700, 6700, 7600, 8500):
-    props.append({"type": "life", "kind": "drip", "x": x, "y": ROOF(x) - 4, "h": GY(x, 1420) - ROOF(x) + 4})
-for x, fy in ((5600, 1345), (7000, 1440), (8300, 1440)):
-    props.append({"type": "column", "x": x, "y": ROOF(x) - 20, "y1": GY(x, fy) + 10, "w": 150})
-for x in (10400, 12900):
-    props.append({"type": "life", "kind": "butterflies", "x": x, "y": GY(x, 900), "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]})
-for x in (11300, 13400):
-    props.append({"type": "life", "kind": "rays", "x": x, "y": 80, "h": 900, "w": 200, "color": [1.0, 0.9, 0.55]})
-
-
-def along(x0, x1, step, near, lift=90):
-    pts, x = [], x0
-    while x <= x1:
-        pts.append([x, GY(x, near) - lift])
-        x += step
-    return pts
-
-
-def count(path, sp):
-    n, acc = 0, sp
-    for a, b in zip(path, path[1:]):
-        seg = math.dist(a, b)
-        while acc <= seg:
-            n += 1
-            acc += sp
-        acc -= seg
-    return n
-
-
+# a few coins / dew along the way (the game draws them as dew drops: art/ch01_items)
 dew_paths = [
-    [along(900, 2200, 150, 900), 80],                                   # main: ~
-    [along(3700, 4300, 150, 940), 100],
-    [[[4700, 860], [4850, 800], [5000, 790], [5150, 800], [5250, 820]], 100],   # the arc over the gap (the mushroom cap)
-    [along(5700, 9200, 190, 900, 90), 120],
-    [along(9800, 11200, 190, 900, 90), 120],
-    [along(11700, 13700, 220, 950, 90), 130],
-    [[[5700, 480], [6400, 470]], 120],                                  # upper: the branch
-    [along(4400, 9000, 330, 1400, 70), 220],                            # lower: the cave
+    [[[600, 880], [1000, 820], [1400, 740]], 70],
+    [[[2200, 640], [2600, 700], [3000, 900]], 70],
+    [[[4200, 880], [4700, 840], [5200, 840], [5700, 840]], 80],
+    [[[8250, 480], [8700, 480], [9000, 480]], 80],
+    [[[9700, 260], [10100, 260]], 80],
+    [[[11100, 1050], [11300, 1070], [11500, 1090]], 70],
+    [[[12900, 1560], [13400, 1600], [13900, 1560]], 90],
+    [[[16900, 1160], [17300, 1160], [17800, 1090]], 80],
+    [[[19300, 870], [19600, 870]], 80],
+    [[[21600, 800], [22000, 800], [22400, 800]], 80],
 ]
+
 data = {
-    "id": "CH01_LV01_A", "chapter_id": 1, "level_id": 1, "era": "old", "hero_id": "grandfather", "companion_id": "",
-    "objective": "c1_l1a_goal", "duration_target": 80, "difficulty": 1,
-    "deeds": {"root_bridge": "work spot before the log (hold 1.2 s)", "egg_opened": "the seed pod at the nest"},
-    "zones": [[-100000, "envA_old"], [4000, "envB"], [9500, "envE"]],
-    "ground": ground, "props": props,
-    "vines": [], "dew_paths": dew_paths,
-    "enemies": [["murkling", 10400, GY(10400, 870), 450]],
-    "cages": [[11500, GY(11500, 1000)], [6100, 560], [6900, GY(6900, 1440) + 10, "hidden"]],
-    "checkpoints": [[700, GY(700, 960) - 20], [3650, GY(3650, 960) - 10], [4300, GY(4300, 950) - 20], [9600, GY(9600, 950) - 20]],
-    "key_spots": [[1700, GY(1700, 845) - 5], [3600, GY(3600, 960) - 5], [11200, GY(11200, 960) - 5]],
-    "exit": [13500, GY(13500, 880) - 10],
-    "bounds": [-300, 14300],
-    "camera_look": [[4500, 5200, 230], [5200, 9000, 160]],
-    "sections": [[700, "c1_l1a_s1"], [2300, "c1_l1a_s2"], [4200, "c1_l1a_s3"], [5700, "c1_l1a_s4"], [9700, "c1_l1a_s5"]],
+    "id": "CH01_LV01_A", "chapter_id": 1, "level_id": 1, "era": "old", "l1": True, "cloak": True, "hero_id": "grandfather", "companion_id": "",
+    "objective": "c1_l1a_goal", "goal_start": "a_goal_approach", "duration_target": 120, "difficulty": 1,
+    "deeds": {"nest_built": "the nest is built in the garden (4 steps)", "berries_stored": "two berries kept next to it"},
+    "bottom": 2600,
+    "zones": [[-100000, "l1_dawn"], [10500, "l1_trunk"], [11900, "l1_pond"], [17300, "l1_dawn"], [21200, "l1_garden"]],
+    "ground": ground, "props": props, "vines": [], "dew_paths": dew_paths,
+    "enemies": [["murkmoth", 9250, 430, 280]],
+    "cages": [],
+    "checkpoints": cps,
+    "key_spots": [[1700, 640], [7250, 860], [22700, 820]],
+    "exit": [24350, 900], "bounds": [-300, 24650],
+    "camera_look": [[300, 3700, 140], [11900, 15000, 40], [16700, 21200, 190]],
+    "sections": [[3850, "a_line_hide"], [4500, "a_line_cloak"], [7700, "a_line_climb"], [10900, "a_line_slide"], [11950, "a_line_swim"], [14900, "a_line_island"]],
     "stars": [20, 35, 50],
-    "story_events": [{"at": 700, "who": "grandfather", "line": "ch01.lv01.a.1"}, {"at": 13500, "who": "grandfather", "line": "ch01.lv01.a.2"}],
-    "paths": {"main": ["P0", "P1", "P2", "J1", "cap", "ledge", "P6", "P7", "P8", "gate"], "lower": ["J1", "cave", "ramp", "P6"],
-              "upper": ["J1", "cap", "spring", "branch", "clock1", "ledge", "P6"], "hidden": ["cave", "moss", "clock2", "cave"]},
+    "story_events": [],
+    "paths": {"main": ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "gate"], "upper": ["S3canopy"], "lower": ["S3ground"], "hidden": ["dry_roots"]},
 }
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "levels", "ch01_l1_a.json")
 json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("wrote", out, "| dew", sum(count(p, s) for p, s in dew_paths))
+print("wrote", out, len(props), "props")

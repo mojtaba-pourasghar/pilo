@@ -36,9 +36,16 @@ static func complete(id: String, n: int, dew: int) -> void:
 	f.store_string(JSON.stringify(d))
 
 
+## Only chapter-map node 1 (ch01_l1_a / ch01_l1_b) is playable for now: levels 2-8 stay locked (owner's order, 6 Dec 2026, TASK_24).
+## DEV_UNLOCK_ALL=1 opens them for developer tests.
+const PLAYABLE_NODES := 1
+
+
 ## A is open once the level before it is finished (level 1 always); B once its A is finished.
 static func open(node: int, part: int) -> bool:
 	if node >= LEVELS.size():
+		return false
+	if node >= PLAYABLE_NODES and OS.get_environment("DEV_UNLOCK_ALL") == "":
 		return false
 	if part == 1:
 		return stars(LEVELS[node][0]) > 0

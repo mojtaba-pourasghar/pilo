@@ -83,6 +83,13 @@ func _press(id: String, mark: Panel) -> void:
 		"exit":
 			Flow.go(get_tree(), Flow.MAP)
 		"goal":
+			var lv := get_parent()
+			if lv != null and lv.has_method("l1_show_goal") and bool(lv.get("data").get("l1", false)):
+				# level 1: the green flag shows the goal as the HUD chip (no separate card)
+				get_tree().paused = false
+				queue_free()
+				lv.call("l1_show_goal")
+				return
 			var g := GoalCard.new()
 			g.level_id = level_id
 			g.review = true
