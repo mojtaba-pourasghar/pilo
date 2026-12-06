@@ -1,0 +1,312 @@
+{
+ "who": "verdlin",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "characters/verdlin_side_v2",
+ "note": "Verdlin (moss golem): first-pass layout; the bloom stages are props, not parts.",
+ "parts": {
+  "vine_tail": {
+   "file": "res://art/rig/verdlin/vine_tail.png",
+   "size": [
+    160,
+    423
+   ],
+   "pivot": [
+    72,
+    401
+   ],
+   "parent": null,
+   "at": [
+    -54.8,
+    -156.1
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#06"
+  },
+  "torso": {
+   "file": "res://art/rig/verdlin/torso.png",
+   "size": [
+    216,
+    341
+   ],
+   "pivot": [
+    108,
+    170
+   ],
+   "parent": null,
+   "at": [
+    -18.8,
+    -387.1
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#01"
+  },
+  "arm_far": {
+   "file": "res://art/rig/verdlin/arm_far.png",
+   "size": [
+    109,
+    257
+   ],
+   "pivot": [
+    54,
+    17
+   ],
+   "parent": "torso",
+   "at": [
+    155.0,
+    53.6
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#03"
+  },
+  "foot_far": {
+   "file": "res://art/rig/verdlin/foot_far.png",
+   "size": [
+    198,
+    250
+   ],
+   "pivot": [
+    99,
+    15
+   ],
+   "parent": "torso",
+   "at": [
+    155.5,
+    317.1
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#05"
+  },
+  "foot_near": {
+   "file": "res://art/rig/verdlin/foot_near.png",
+   "size": [
+    186,
+    248
+   ],
+   "pivot": [
+    93,
+    14
+   ],
+   "parent": "torso",
+   "at": [
+    73.4,
+    323.1
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#04"
+  },
+  "head": {
+   "file": "res://art/rig/verdlin/head.png",
+   "size": [
+    310,
+    340
+   ],
+   "pivot": [
+    155,
+    299
+   ],
+   "parent": "torso",
+   "at": [
+    108.0,
+    10.0
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#00"
+  },
+  "arm_near": {
+   "file": "res://art/rig/verdlin/arm_near.png",
+   "size": [
+    114,
+    245
+   ],
+   "pivot": [
+    57,
+    17
+   ],
+   "parent": "torso",
+   "at": [
+    90.7,
+    54.4
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#02"
+  },
+  "eye": {
+   "file": "res://art/rig/verdlin/eye.png",
+   "size": [
+    112,
+    125
+   ],
+   "pivot": [
+    56,
+    68
+   ],
+   "parent": "head",
+   "at": [
+    263.5,
+    224.0
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "characters/verdlin_side_v2#10",
+   "scale": 0.5,
+   "variants": {
+    "open": {
+     "file": "res://art/rig/verdlin/eye_open.png",
+     "size": [
+      112,
+      125
+     ],
+     "pivot": [
+      56,
+      68
+     ],
+     "source": "characters/verdlin_side_v2#10"
+    },
+    "angry": {
+     "file": "res://art/rig/verdlin/eye_angry.png",
+     "size": [
+      113,
+      123
+     ],
+     "pivot": [
+      56,
+      66
+     ],
+     "source": "characters/verdlin_side_v2#11"
+    },
+    "wide": {
+     "file": "res://art/rig/verdlin/eye_wide.png",
+     "size": [
+      104,
+      136
+     ],
+     "pivot": [
+      52,
+      73
+     ],
+     "source": "characters/verdlin_side_v2#12"
+    },
+    "closed": {
+     "file": "res://art/rig/verdlin/eye_closed.png",
+     "size": [
+      120,
+      120
+     ],
+     "pivot": [
+      60,
+      65
+     ],
+     "source": "characters/verdlin_side_v2#13"
+    },
+    "sleepy": {
+     "file": "res://art/rig/verdlin/eye_sleepy.png",
+     "size": [
+      113,
+      124
+     ],
+     "pivot": [
+      56,
+      67
+     ],
+     "source": "characters/verdlin_side_v2#14"
+    }
+   },
+   "default": "open"
+  }
+ },
+ "extras": {
+  "bud": {
+   "file": "res://art/rig/verdlin/x_bud.png",
+   "size": [
+    132,
+    180
+   ],
+   "source": "characters/verdlin_side_v2#07"
+  },
+  "bloom_half": {
+   "file": "res://art/rig/verdlin/x_bloom_half.png",
+   "size": [
+    171,
+    196
+   ],
+   "source": "characters/verdlin_side_v2#08"
+  },
+  "bloom_open": {
+   "file": "res://art/rig/verdlin/x_bloom_open.png",
+   "size": [
+    232,
+    213
+   ],
+   "source": "characters/verdlin_side_v2#09"
+  },
+  "roots_a": {
+   "file": "res://art/rig/verdlin/x_roots_a.png",
+   "size": [
+    377,
+    174
+   ],
+   "source": "characters/verdlin_side_v2#15"
+  },
+  "roots_b": {
+   "file": "res://art/rig/verdlin/x_roots_b.png",
+   "size": [
+    407,
+    142
+   ],
+   "source": "characters/verdlin_side_v2#16"
+  },
+  "roots_c": {
+   "file": "res://art/rig/verdlin/x_roots_c.png",
+   "size": [
+    220,
+    143
+   ],
+   "source": "characters/verdlin_side_v2#17"
+  },
+  "sprout_1": {
+   "file": "res://art/rig/verdlin/x_sprout_1.png",
+   "size": [
+    86,
+    109
+   ],
+   "source": "characters/verdlin_side_v2#18"
+  },
+  "sprout_2": {
+   "file": "res://art/rig/verdlin/x_sprout_2.png",
+   "size": [
+    95,
+    143
+   ],
+   "source": "characters/verdlin_side_v2#19"
+  },
+  "sprout_3": {
+   "file": "res://art/rig/verdlin/x_sprout_3.png",
+   "size": [
+    102,
+    179
+   ],
+   "source": "characters/verdlin_side_v2#20"
+  },
+  "sprout_4": {
+   "file": "res://art/rig/verdlin/x_sprout_4.png",
+   "size": [
+    81,
+    159
+   ],
+   "source": "characters/verdlin_side_v2#21"
+  }
+ },
+ "unplaced": [
+  "eye: overlay put at (0.85, 0.66) of the head, scale 0.50 (by eye); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "the head has its eye painted; the eye pictures #10-14 (open, angry, wide, closed, sleepy) are variants matched onto it (see eye)",
+  "the vine #06 is used as the tail (the sheet does not say what it is)"
+ ]
+}

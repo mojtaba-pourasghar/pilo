@@ -1,0 +1,267 @@
+{
+ "who": "en06_spinroot_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en06_spinroot_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "body": {
+   "file": "res://art/rig/en06_spinroot_freed/body.png",
+   "size": [
+    275,
+    263
+   ],
+   "pivot": [
+    137,
+    249
+   ],
+   "parent": null,
+   "at": [
+    -1.9,
+    -83.2
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#21"
+  },
+  "foot_far": {
+   "file": "res://art/rig/en06_spinroot_freed/foot_far.png",
+   "size": [
+    94,
+    103
+   ],
+   "pivot": [
+    47,
+    20
+   ],
+   "parent": "body",
+   "at": [
+    170.5,
+    249.2
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#29"
+  },
+  "foot_near": {
+   "file": "res://art/rig/en06_spinroot_freed/foot_near.png",
+   "size": [
+    101,
+    102
+   ],
+   "pivot": [
+    50,
+    20
+   ],
+   "parent": "body",
+   "at": [
+    115.0,
+    249.4
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#28"
+  },
+  "eye": {
+   "file": "res://art/rig/en06_spinroot_freed/eye.png",
+   "size": [
+    78,
+    79
+   ],
+   "pivot": [
+    39,
+    39
+   ],
+   "parent": "body",
+   "at": [
+    220.0,
+    131.0
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#23",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en06_spinroot_freed/eye_open.png",
+     "size": [
+      78,
+      79
+     ],
+     "pivot": [
+      39,
+      39
+     ],
+     "source": "enemies/en06_spinroot_side_v2#23"
+    },
+    "happy": {
+     "file": "res://art/rig/en06_spinroot_freed/eye_happy.png",
+     "size": [
+      75,
+      77
+     ],
+     "pivot": [
+      37,
+      38
+     ],
+     "source": "enemies/en06_spinroot_side_v2#24"
+    }
+   },
+   "default": "open"
+  },
+  "mouth": {
+   "file": "res://art/rig/en06_spinroot_freed/mouth.png",
+   "size": [
+    44,
+    37
+   ],
+   "pivot": [
+    22,
+    18
+   ],
+   "parent": "body",
+   "at": [
+    255.8,
+    162.6
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en06_spinroot_side_v2#26",
+   "variants": {
+    "shut": {
+     "file": "res://art/rig/en06_spinroot_freed/mouth_shut.png",
+     "size": [
+      44,
+      37
+     ],
+     "pivot": [
+      22,
+      18
+     ],
+     "source": "enemies/en06_spinroot_side_v2#26"
+    },
+    "open": {
+     "file": "res://art/rig/en06_spinroot_freed/mouth_open.png",
+     "size": [
+      61,
+      48
+     ],
+     "pivot": [
+      30,
+      23
+     ],
+     "source": "enemies/en06_spinroot_side_v2#27"
+    }
+   },
+   "default": "shut"
+  }
+ },
+ "extras": {
+  "roll_strip": {
+   "file": "res://art/rig/en06_spinroot_freed/x_roll_strip.png",
+   "size": [
+    116,
+    135
+   ],
+   "source": "enemies/en06_spinroot_side_v2#35"
+  },
+  "spike_1": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_1.png",
+   "size": [
+    50,
+    100
+   ],
+   "source": "enemies/en06_spinroot_side_v2#32"
+  },
+  "spike_2": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_2.png",
+   "size": [
+    54,
+    122
+   ],
+   "source": "enemies/en06_spinroot_side_v2#33"
+  },
+  "spike_3": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_3.png",
+   "size": [
+    53,
+    103
+   ],
+   "source": "enemies/en06_spinroot_side_v2#34"
+  },
+  "spike_4": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_4.png",
+   "size": [
+    48,
+    78
+   ],
+   "source": "enemies/en06_spinroot_side_v2#36"
+  },
+  "spike_5": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_5.png",
+   "size": [
+    42,
+    58
+   ],
+   "source": "enemies/en06_spinroot_side_v2#37"
+  },
+  "spike_6": {
+   "file": "res://art/rig/en06_spinroot_freed/x_spike_6.png",
+   "size": [
+    36,
+    46
+   ],
+   "source": "enemies/en06_spinroot_side_v2#38"
+  },
+  "wisp_a": {
+   "file": "res://art/rig/en06_spinroot_freed/x_wisp_a.png",
+   "size": [
+    91,
+    145
+   ],
+   "source": "enemies/en06_spinroot_side_v2#39"
+  },
+  "wisp_b": {
+   "file": "res://art/rig/en06_spinroot_freed/x_wisp_b.png",
+   "size": [
+    85,
+    146
+   ],
+   "source": "enemies/en06_spinroot_side_v2#40"
+  },
+  "wisp_c": {
+   "file": "res://art/rig/en06_spinroot_freed/x_wisp_c.png",
+   "size": [
+    77,
+    143
+   ],
+   "source": "enemies/en06_spinroot_side_v2#42"
+  },
+  "wisp_d": {
+   "file": "res://art/rig/en06_spinroot_freed/x_wisp_d.png",
+   "size": [
+    106,
+    140
+   ],
+   "source": "enemies/en06_spinroot_side_v2#43"
+  },
+  "sparkle": {
+   "file": "res://art/rig/en06_spinroot_freed/x_sparkle.png",
+   "size": [
+    76,
+    79
+   ],
+   "source": "enemies/en06_spinroot_side_v2#25"
+  },
+  "assembled": {
+   "file": "res://art/rig/en06_spinroot_freed/x_assembled.png",
+   "size": [
+    252,
+    240
+   ],
+   "source": "enemies/en06_spinroot_side_v2#22"
+  }
+ },
+ "unplaced": [
+  "freed rolling frames: one strip #35 (the 4 balls are one piece at dil 4)"
+ ]
+}

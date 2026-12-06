@@ -1,0 +1,219 @@
+{
+ "who": "en05_murkmoth_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en05_murkmoth_side_v2",
+ "note": "Murkmoth freed: first-pass layout by anatomy.",
+ "parts": {
+  "wing_far": {
+   "file": "res://art/rig/en05_murkmoth_freed/wing_far.png",
+   "size": [
+    141,
+    192
+   ],
+   "pivot": [
+    14,
+    23
+   ],
+   "parent": null,
+   "at": [
+    -208.9,
+    -392.8
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#23"
+  },
+  "tail": {
+   "file": "res://art/rig/en05_murkmoth_freed/tail.png",
+   "size": [
+    153,
+    208
+   ],
+   "pivot": [
+    137,
+    104
+   ],
+   "parent": null,
+   "at": [
+    -85.9,
+    -311.8
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#18"
+  },
+  "body": {
+   "file": "res://art/rig/en05_murkmoth_freed/body.png",
+   "size": [
+    315,
+    307
+   ],
+   "pivot": [
+    157,
+    153
+   ],
+   "parent": null,
+   "at": [
+    -65.9,
+    -262.8
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#15"
+  },
+  "foot_far": {
+   "file": "res://art/rig/en05_murkmoth_freed/foot_far.png",
+   "size": [
+    110,
+    132
+   ],
+   "pivot": [
+    55,
+    13
+   ],
+   "parent": "body",
+   "at": [
+    182.7,
+    285.3
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#25"
+  },
+  "foot_near": {
+   "file": "res://art/rig/en05_murkmoth_freed/foot_near.png",
+   "size": [
+    117,
+    138
+   ],
+   "pivot": [
+    58,
+    13
+   ],
+   "parent": "body",
+   "at": [
+    131.8,
+    290.8
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#24"
+  },
+  "head": {
+   "file": "res://art/rig/en05_murkmoth_freed/head.png",
+   "size": [
+    228,
+    270
+   ],
+   "pivot": [
+    91,
+    148
+   ],
+   "parent": "body",
+   "at": [
+    283.3,
+    128.4
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#16"
+  },
+  "wing_near": {
+   "file": "res://art/rig/en05_murkmoth_freed/wing_near.png",
+   "size": [
+    187,
+    235
+   ],
+   "pivot": [
+    18,
+    28
+   ],
+   "parent": "body",
+   "at": [
+    141.1,
+    61.2
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#17"
+  },
+  "eye": {
+   "file": "res://art/rig/en05_murkmoth_freed/eye.png",
+   "size": [
+    121,
+    106
+   ],
+   "pivot": [
+    60,
+    53
+   ],
+   "parent": "head",
+   "at": [
+    168.4,
+    124.2
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "source": "enemies/en05_murkmoth_side_v2#19",
+   "scale": 0.6,
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en05_murkmoth_freed/eye_open.png",
+     "size": [
+      121,
+      106
+     ],
+     "pivot": [
+      60,
+      53
+     ],
+     "source": "enemies/en05_murkmoth_side_v2#19"
+    },
+    "alt": {
+     "file": "res://art/rig/en05_murkmoth_freed/eye_alt.png",
+     "size": [
+      121,
+      106
+     ],
+     "pivot": [
+      60,
+      53
+     ],
+     "source": "enemies/en05_murkmoth_side_v2#19"
+    }
+   },
+   "default": "open"
+  }
+ },
+ "extras": {
+  "wisp_0": {
+   "file": "res://art/rig/en05_murkmoth_freed/x_wisp_0.png",
+   "size": [
+    62,
+    143
+   ],
+   "source": "enemies/en05_murkmoth_side_v2#13"
+  },
+  "wisp_1": {
+   "file": "res://art/rig/en05_murkmoth_freed/x_wisp_1.png",
+   "size": [
+    67,
+    136
+   ],
+   "source": "enemies/en05_murkmoth_side_v2#22"
+  },
+  "wisp_2": {
+   "file": "res://art/rig/en05_murkmoth_freed/x_wisp_2.png",
+   "size": [
+    62,
+    124
+   ],
+   "source": "enemies/en05_murkmoth_side_v2#27"
+  }
+ },
+ "unplaced": [
+  "eye: overlay put at (0.74, 0.46) of the head, scale 0.60 (by eye); NOT pixel-matched: the eye pictures are painted at another scale/style than the head",
+  "freed: only one eye picture (#19)"
+ ]
+}

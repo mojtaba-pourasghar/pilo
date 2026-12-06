@@ -1,0 +1,157 @@
+{
+ "who": "en04_stiltmurk_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en04_stiltmurk_side_v3",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "stilt_far": {
+   "file": "res://art/rig/en04_stiltmurk_freed/stilt_far.png",
+   "size": [
+    171,
+    402
+   ],
+   "pivot": [
+    85,
+    40
+   ],
+   "parent": "body",
+   "at": [
+    102.5,
+    282.9
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#18"
+  },
+  "body": {
+   "file": "res://art/rig/en04_stiltmurk_freed/body.png",
+   "size": [
+    206,
+    363
+   ],
+   "pivot": [
+    103,
+    181
+   ],
+   "parent": null,
+   "at": [
+    -21.3,
+    -463.9
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#13"
+  },
+  "stilt_near": {
+   "file": "res://art/rig/en04_stiltmurk_freed/stilt_near.png",
+   "size": [
+    167,
+    402
+   ],
+   "pivot": [
+    83,
+    40
+   ],
+   "parent": "body",
+   "at": [
+    102.5,
+    282.9
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#17"
+  },
+  "arm_far": {
+   "file": "res://art/rig/en04_stiltmurk_freed/arm_far.png",
+   "size": [
+    151,
+    182
+   ],
+   "pivot": [
+    30,
+    18
+   ],
+   "parent": "body",
+   "at": [
+    127.5,
+    145.0
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#15"
+  },
+  "arm_near": {
+   "file": "res://art/rig/en04_stiltmurk_freed/arm_near.png",
+   "size": [
+    139,
+    193
+   ],
+   "pivot": [
+    27,
+    19
+   ],
+   "parent": "body",
+   "at": [
+    77.5,
+    144.9
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "source": "enemies/en04_stiltmurk_side_v3#14"
+  }
+ },
+ "extras": {
+  "head_loose": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_head_loose.png",
+   "size": [
+    162,
+    237
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#11"
+  },
+  "antlers_loose": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_antlers_loose.png",
+   "size": [
+    230,
+    125
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#12"
+  },
+  "wisp_a": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_wisp_a.png",
+   "size": [
+    93,
+    120
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#16"
+  },
+  "wisp_b": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_wisp_b.png",
+   "size": [
+    93,
+    123
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#19"
+  },
+  "wisp_c": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_wisp_c.png",
+   "size": [
+    95,
+    132
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#20"
+  },
+  "wisp_d": {
+   "file": "res://art/rig/en04_stiltmurk_freed/x_wisp_d.png",
+   "size": [
+    83,
+    115
+   ],
+   "source": "enemies/en04_stiltmurk_side_v3#21"
+  }
+ },
+ "unplaced": [
+  "freed: #13 has a leaf wing on the back (painted into the body)"
+ ]
+}

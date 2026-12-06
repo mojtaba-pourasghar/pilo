@@ -1,0 +1,225 @@
+{
+ "who": "en01_murkling_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en01_murkling_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "wing_far": {
+   "file": "res://art/rig/en01_murkling_freed/wing_far.png",
+   "size": [
+    163,
+    137
+   ],
+   "pivot": [
+    146,
+    41
+   ],
+   "parent": "body",
+   "at": [
+    63.5,
+    116.0
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#13"
+  },
+  "foot_far": {
+   "file": "res://art/rig/en01_murkling_freed/foot_far.png",
+   "size": [
+    86,
+    79
+   ],
+   "pivot": [
+    43,
+    11
+   ],
+   "parent": "body",
+   "at": [
+    132.7,
+    249.4
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#20"
+  },
+  "foot_near": {
+   "file": "res://art/rig/en01_murkling_freed/foot_near.png",
+   "size": [
+    86,
+    77
+   ],
+   "pivot": [
+    43,
+    11
+   ],
+   "parent": "body",
+   "at": [
+    85.6,
+    249.7
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#19"
+  },
+  "body": {
+   "file": "res://art/rig/en01_murkling_freed/body.png",
+   "size": [
+    214,
+    258
+   ],
+   "pivot": [
+    107,
+    232
+   ],
+   "parent": null,
+   "at": [
+    24.3,
+    -85.4
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#16"
+  },
+  "wing_near": {
+   "file": "res://art/rig/en01_murkling_freed/wing_near.png",
+   "size": [
+    151,
+    125
+   ],
+   "pivot": [
+    128,
+    37
+   ],
+   "parent": "body",
+   "at": [
+    63.9,
+    141.4
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#14"
+  },
+  "beak": {
+   "file": "res://art/rig/en01_murkling_freed/beak.png",
+   "size": [
+    65,
+    67
+   ],
+   "pivot": [
+    9,
+    33
+   ],
+   "parent": "body",
+   "at": [
+    191.8,
+    107.9
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#17"
+  },
+  "eye": {
+   "file": "res://art/rig/en01_murkling_freed/eye.png",
+   "size": [
+    78,
+    78
+   ],
+   "pivot": [
+    39,
+    39
+   ],
+   "parent": "body",
+   "at": [
+    171.2,
+    95.5
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#21",
+   "variants": {
+    "open": {
+     "file": "res://art/rig/en01_murkling_freed/eye_open.png",
+     "size": [
+      78,
+      78
+     ],
+     "pivot": [
+      39,
+      39
+     ],
+     "source": "enemies/en01_murkling_side_v2#21"
+    },
+    "closed": {
+     "file": "res://art/rig/en01_murkling_freed/eye_closed.png",
+     "size": [
+      80,
+      77
+     ],
+     "pivot": [
+      40,
+      38
+     ],
+     "source": "enemies/en01_murkling_side_v2#22"
+    }
+   },
+   "default": "open"
+  },
+  "tuft": {
+   "file": "res://art/rig/en01_murkling_freed/tuft.png",
+   "size": [
+    98,
+    189
+   ],
+   "pivot": [
+    49,
+    170
+   ],
+   "parent": "body",
+   "at": [
+    96.3,
+    12.8
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "source": "enemies/en01_murkling_side_v2#15"
+  }
+ },
+ "extras": {
+  "sparkle_a": {
+   "file": "res://art/rig/en01_murkling_freed/x_sparkle_a.png",
+   "size": [
+    95,
+    110
+   ],
+   "source": "enemies/en01_murkling_side_v2#23"
+  },
+  "sparkle_b": {
+   "file": "res://art/rig/en01_murkling_freed/x_sparkle_b.png",
+   "size": [
+    56,
+    61
+   ],
+   "source": "enemies/en01_murkling_side_v2#24"
+  },
+  "sparkle_c": {
+   "file": "res://art/rig/en01_murkling_freed/x_sparkle_c.png",
+   "size": [
+    41,
+    45
+   ],
+   "source": "enemies/en01_murkling_side_v2#25"
+  },
+  "assembled": {
+   "file": "res://art/rig/en01_murkling_freed/x_assembled.png",
+   "size": [
+    316,
+    377
+   ],
+   "source": "enemies/en01_murkling_side_v2#18"
+  }
+ },
+ "unplaced": [
+  "the body #16 already has its tuft: the loose tuft #15 sits behind it (may double)"
+ ]
+}

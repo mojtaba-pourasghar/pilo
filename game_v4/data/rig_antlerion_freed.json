@@ -1,0 +1,241 @@
+{
+ "who": "antlerion_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/antlerion_side_v2",
+ "note": "Antlerion freed: first-pass layout by anatomy (the sheet has no assembled picture).",
+ "parts": {
+  "tail": {
+   "file": "res://art/rig/antlerion_freed/tail.png",
+   "size": [
+    92,
+    152
+   ],
+   "pivot": [
+    78,
+    15
+   ],
+   "parent": null,
+   "at": [
+    -121.1,
+    -345.7
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#39"
+  },
+  "body": {
+   "file": "res://art/rig/antlerion_freed/body.png",
+   "size": [
+    318,
+    192
+   ],
+   "pivot": [
+    159,
+    96
+   ],
+   "parent": null,
+   "at": [
+    -40.1,
+    -264.7
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#33"
+  },
+  "leg_b_far": {
+   "file": "res://art/rig/antlerion_freed/leg_b_far.png",
+   "size": [
+    73,
+    218
+   ],
+   "pivot": [
+    36,
+    10
+   ],
+   "parent": "body",
+   "at": [
+    56.7,
+    148.9
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#37"
+  },
+  "leg_f_far": {
+   "file": "res://art/rig/antlerion_freed/leg_f_far.png",
+   "size": [
+    69,
+    216
+   ],
+   "pivot": [
+    34,
+    10
+   ],
+   "parent": "body",
+   "at": [
+    253.9,
+    149.0
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#35"
+  },
+  "leg_b_near": {
+   "file": "res://art/rig/antlerion_freed/leg_b_near.png",
+   "size": [
+    80,
+    216
+   ],
+   "pivot": [
+    40,
+    10
+   ],
+   "parent": "body",
+   "at": [
+    70.0,
+    149.0
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#38"
+  },
+  "leg_f_near": {
+   "file": "res://art/rig/antlerion_freed/leg_f_near.png",
+   "size": [
+    79,
+    222
+   ],
+   "pivot": [
+    39,
+    11
+   ],
+   "parent": "body",
+   "at": [
+    273.0,
+    149.7
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#34"
+  },
+  "neck": {
+   "file": "res://art/rig/antlerion_freed/neck.png",
+   "size": [
+    173,
+    274
+   ],
+   "pivot": [
+    86,
+    16
+   ],
+   "parent": "body",
+   "at": [
+    273.0,
+    41.8
+   ],
+   "z": 25,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#30"
+  },
+  "chest": {
+   "file": "res://art/rig/antlerion_freed/chest.png",
+   "size": [
+    164,
+    222
+   ],
+   "pivot": [
+    82,
+    66
+   ],
+   "parent": "body",
+   "at": [
+    292.6,
+    95.4
+   ],
+   "z": 28,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#32"
+  },
+  "head": {
+   "file": "res://art/rig/antlerion_freed/head.png",
+   "size": [
+    215,
+    292
+   ],
+   "pivot": [
+    90,
+    271
+   ],
+   "parent": "neck",
+   "at": [
+    86.2,
+    15.9
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#26"
+  },
+  "jaw": {
+   "file": "res://art/rig/antlerion_freed/jaw.png",
+   "size": [
+    16,
+    33
+   ],
+   "pivot": [
+    1,
+    9
+   ],
+   "parent": "head",
+   "at": [
+    141.3,
+    226.9
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#31"
+  },
+  "heart": {
+   "file": "res://art/rig/antlerion_freed/heart.png",
+   "size": [
+    95,
+    121
+   ],
+   "pivot": [
+    47,
+    60
+   ],
+   "parent": "chest",
+   "at": [
+    81.5,
+    121.6
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "source": "enemies/antlerion_side_v2#40"
+  }
+ },
+ "extras": {
+  "antler_a": {
+   "file": "res://art/rig/antlerion_freed/x_antler_a.png",
+   "size": [
+    156,
+    256
+   ],
+   "source": "enemies/antlerion_side_v2#28"
+  },
+  "antler_b": {
+   "file": "res://art/rig/antlerion_freed/x_antler_b.png",
+   "size": [
+    135,
+    257
+   ],
+   "source": "enemies/antlerion_side_v2#29"
+  }
+ },
+ "unplaced": [
+  "the head picture already has its antlers painted on it: the two loose antler pictures are extras (x_antler_a/b), not parts",
+  "leg order: pieces 34,35,37,38 are the four legs in reading order; which is near/far is a guess",
+  "freed row: glow flecks (#27, #36, #41...) are separate tiny pieces left out; some glow of the neck/antler pieces overlaps its neighbours"
+ ]
+}

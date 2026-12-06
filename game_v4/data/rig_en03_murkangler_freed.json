@@ -1,0 +1,149 @@
+{
+ "who": "en03_murkangler_freed",
+ "facing": "right",
+ "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "source": "enemies/en03_murkangler_side_v2",
+ "note": "first-pass layout by anatomy around the body piece (joints not tuned)",
+ "parts": {
+  "tail": {
+   "file": "res://art/rig/en03_murkangler_freed/tail.png",
+   "size": [
+    163,
+    186
+   ],
+   "pivot": [
+    149,
+    93
+   ],
+   "parent": "body",
+   "at": [
+    8.9,
+    141.0
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "source": "enemies/en03_murkangler_side_v2#21"
+  },
+  "fin_far": {
+   "file": "res://art/rig/en03_murkangler_freed/fin_far.png",
+   "size": [
+    103,
+    124
+   ],
+   "pivot": [
+    92,
+    12
+   ],
+   "parent": "body",
+   "at": [
+    164.3,
+    126.5
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "source": "enemies/en03_murkangler_side_v2#24"
+  },
+  "body": {
+   "file": "res://art/rig/en03_murkangler_freed/body.png",
+   "size": [
+    330,
+    282
+   ],
+   "pivot": [
+    165,
+    141
+   ],
+   "parent": null,
+   "at": [
+    39.1,
+    -144.7
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "source": "enemies/en03_murkangler_side_v2#20"
+  },
+  "fin_near": {
+   "file": "res://art/rig/en03_murkangler_freed/fin_near.png",
+   "size": [
+    105,
+    124
+   ],
+   "pivot": [
+    94,
+    12
+   ],
+   "parent": "body",
+   "at": [
+    171.1,
+    140.6
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "source": "enemies/en03_murkangler_side_v2#25"
+  },
+  "jaw_low": {
+   "file": "res://art/rig/en03_murkangler_freed/jaw_low.png",
+   "size": [
+    164,
+    110
+   ],
+   "pivot": [
+    16,
+    33
+   ],
+   "parent": "body",
+   "at": [
+    243.8,
+    208.7
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "source": "enemies/en03_murkangler_side_v2#22"
+  }
+ },
+ "extras": {
+  "tail_b": {
+   "file": "res://art/rig/en03_murkangler_freed/x_tail_b.png",
+   "size": [
+    162,
+    156
+   ],
+   "source": "enemies/en03_murkangler_side_v2#23"
+  },
+  "fin_c": {
+   "file": "res://art/rig/en03_murkangler_freed/x_fin_c.png",
+   "size": [
+    111,
+    133
+   ],
+   "source": "enemies/en03_murkangler_side_v2#26"
+  },
+  "fin_d": {
+   "file": "res://art/rig/en03_murkangler_freed/x_fin_d.png",
+   "size": [
+    110,
+    133
+   ],
+   "source": "enemies/en03_murkangler_side_v2#27"
+  },
+  "eye_a": {
+   "file": "res://art/rig/en03_murkangler_freed/x_eye_a.png",
+   "size": [
+    98,
+    97
+   ],
+   "source": "enemies/en03_murkangler_side_v2#28"
+  },
+  "eye_lid": {
+   "file": "res://art/rig/en03_murkangler_freed/x_eye_lid.png",
+   "size": [
+    93,
+    90
+   ],
+   "source": "enemies/en03_murkangler_side_v2#29"
+  }
+ },
+ "unplaced": [
+  "the picture #20 is the whole fish (head, eye, lure and fin painted in): the parts are extra pictures for animation (tail, fins, jaw), they overlap the painted ones; the eye (#28/#29) is NOT fitted"
+ ]
+}
