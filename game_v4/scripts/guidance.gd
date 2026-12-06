@@ -409,7 +409,9 @@ class StoryIntro extends Control:
 
 	func _show() -> void:
 		_bg.texture = load(BGS[_i]) if ResourceLoader.exists(BGS[_i]) else null
-		_text.text = Strings.t("story_%d" % (_i + 1))
+		_text.text = Strings.t("ch01.intro.%d" % (_i + 1))
+		Snd.voice_stop()
+		Snd.voice("ch01.intro.%d" % (_i + 1))
 		_tap.text = Strings.t("story_tap") + "   (%s/۳)" % "۱۲۳"[_i]
 		_t = 0.0
 
@@ -437,6 +439,8 @@ class BirthScene extends Control:
 	var _done := false
 	var _tex := {}
 	var _line: Label
+	var _said1 := false
+	var _said2 := false
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -464,7 +468,14 @@ class BirthScene extends Control:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		_line.text = Strings.t("birth_1") if _t < 3.0 else Strings.t("birth_2")
+		_line.text = Strings.t("ch01.birth.1") if _t < 3.0 else Strings.t("ch01.birth.2")
+		if not _said1:
+			_said1 = true
+			Snd.voice("ch01.birth.1")
+		if _t >= 3.0 and not _said2:
+			_said2 = true
+			Snd.voice("ch01.birth.2")
+			Snd.voice("ch01.birth.c1")
 		if _t > 6.0:
 			_finish()
 		queue_redraw()

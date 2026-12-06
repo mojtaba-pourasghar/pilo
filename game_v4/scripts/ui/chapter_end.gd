@@ -90,6 +90,7 @@ func _caption(parent: Control, key: String) -> void:
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(back)
 	UI.text(parent, Strings.t(key), Rect2(120, 796, SIZE.x - 240, 108), 44, Color("fff3d0"), 10)
+	Snd.voice(key)
 	var hint := UI.text(parent, Strings.t("ce_tap"), Rect2(SIZE.x - 470, 24, 440, 46), 26, Color(1, 1, 1, 0.75), 6)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
@@ -149,7 +150,7 @@ func _e1() -> void:
 	hf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(hf)
 	_fx.append(hf)
-	_caption(p, "ce_1")
+	_caption(p, "ch01.end.1")
 	await _fade(p, 1.0)
 	_sfx("heart")
 	await _wait(HOLD)
@@ -174,7 +175,7 @@ func _e2() -> void:
 	p.add_child(wave)
 	_fx.append(wave)
 	_art(p, "e2")
-	_caption(p, "ce_2")
+	_caption(p, "ch01.end.2")
 	await _fade(p, 1.0)
 	_sfx("wave")
 	var tw := create_tween()
@@ -201,7 +202,7 @@ func _e3() -> void:
 	hf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	p.add_child(hf)
 	_fx.append(hf)
-	_caption(p, "ce_3")
+	_caption(p, "ch01.end.3")
 	await _fade(p, 1.0)
 	_sfx("heart")
 	await _wait(HOLD * 0.55)

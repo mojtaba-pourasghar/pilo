@@ -7,6 +7,7 @@ extends Node
 const AMBIENT := {"envA_old": "forest", "envA_new": "forest", "envB": "cave", "envC": "stream", "envD": "night", "envE": "sky"}
 const AMBIENT_DB := -9.0
 const MUSIC_DB := -13.0
+const VOICE_DB := -2.0
 var _pool: Array = []
 var _next := 0
 var _amb: Array = []
@@ -17,6 +18,9 @@ var _music_name := ""
 var _music_tw: Tween
 var _cache := {}
 var _step_i := 0
+var _voice: AudioStreamPlayer
+var _voice_q: Array = []                ## ids waiting for the line being said (a clip never talks over another)
+var _voice_id := ""
 
 
 func _ready() -> void:
@@ -33,6 +37,9 @@ func _ready() -> void:
 	_music = AudioStreamPlayer.new()
 	_music.volume_db = -80.0
 	add_child(_music)
+	_voice = AudioStreamPlayer.new()
+	_voice.finished.connect(_next_voice)
+	add_child(_voice)
 
 
 func _stream(path: String, loop := false) -> AudioStream:
@@ -112,6 +119,56 @@ func _process(_d: float) -> void:
 	_music.volume_db = _music_target()
 
 
+## The file of a voice line: res://audio/voice/<id with dots as underscores>.ogg (or .mp3/.wav), "" when none was recorded yet.
+## The line's id is its strings_fa.json key (ch01.lv02.a.1 -> ch01_lv02_a_1), so the subtitle always exists and the clip is optional.
+static func voice_path(id: String) -> String:
+	var base := "res://audio/voice/%s" % id.replace(".", "_")
+	for ext in [".ogg", ".mp3", ".wav"]:
+		if ResourceLoader.exists(base + ext):
+			return base + ext
+	return ""
+
+
+## Says a line if its clip exists (otherwise nothing: the subtitle is the line). Clips queue one after another; one that is already
+## playing or waiting is not queued twice, and at most two wait.
+func play_voice(id: String) -> bool:
+	if id == "" or id == _voice_id or _voice_q.has(id):
+		return false
+	if voice_path(id) == "":
+		return false
+	if _voice.playing:
+		if _voice_q.size() < 2:
+			_voice_q.append(id)
+		return true
+	_start_voice(id)
+	return true
+
+
+func _start_voice(id: String) -> void:
+	var s := _stream(voice_path(id))
+	if s == null:
+		_voice_id = ""
+		return
+	_voice_id = id
+	_voice.stream = s
+	_voice.volume_db = VOICE_DB
+	_voice.play()
+
+
+func _next_voice() -> void:
+	_voice_id = ""
+	if not _voice_q.is_empty():
+		_start_voice(_voice_q.pop_front())
+
+
+func stop_voice() -> void:
+	_voice_q.clear()
+	_voice_id = ""
+	if _voice != null:
+		_voice.stop()
+
+
 func stop_all() -> void:
+	stop_voice()
 	ambient("", 0.4)
 	music("", 0.4)

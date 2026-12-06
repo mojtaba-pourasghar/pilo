@@ -1,10 +1,10 @@
-// استودیوی صداگذاری «سفر پیلو» — the local half (ported from the pokpok studio).
+// استودیوی صداگذاری «نگهبانان زمان» — the local half (ported from the pokpok studio).
 //
 // A browser cannot write to a folder you name, and it cannot call the آواشو gateway without
 // being stopped by CORS. So the React page talks to this small Express server, which keeps the
 // token, reads the manifest, records one line at a time, and writes the files where you said.
 // Nothing is uploaded or pushed anywhere: the only things it writes are audio files inside the
-// project (assets/audio/voice, assets/audio/sfx), the lists beside them in docs/, and its own
+// project (game_v4/audio/voice, game_v4/audio/sfx), the lists beside them in docs/, and its own
 // config beside this file.
 
 import express from "express";
@@ -26,18 +26,19 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
 const CONFIG_FILE = path.join(ROOT, "voice-studio.config.json");
 const PORT = Number(process.env.PORT || 5174);
-// The Godot project root (two levels up) this studio belongs to.
+// The repository root (two levels up); the Godot project is APP/game_v4 (GAME): its data, audio and scripts.
 const APP = path.resolve(ROOT, "../..");
-// Listening clips (_test-…, _diag-…, _sample-…) stay out of assets/audio/voice, which ships in the game.
+const GAME = path.join(APP, "game_v4");
+// Listening clips (_test-…, _diag-…, _sample-…) stay out of game_v4/audio/voice, which ships in the game.
 const SAMPLES = path.join(ROOT, "samples");
 // Which clips are TTS (temporary) and which are human recordings — see server/tts-registry.js.
 const registry = createRegistry(path.join(APP, "docs/voice/tts_generated.json"));
 
 // ── config ───────────────────────────────────────────────────────────────────
-/** { nima: { speaker: "bahar", speed: 1 }, … } from the line list. */
+/** { hero: { speaker: "bahar", speed: 1 }, … } from the line list. */
 function charactersFromLines() {
   try {
-    const file = path.join(APP, "data/voice/voice_lines.json");
+    const file = path.join(GAME, "data/voice/voice_lines.json");
     const all = JSON.parse(fs.readFileSync(file, "utf8")).characters || {};
     return Object.fromEntries(Object.entries(all)
       .filter(([, c]) => c.speaker)
@@ -50,15 +51,15 @@ function charactersFromLines() {
 const DEFAULTS = {
   token: "",
   // Every line a character says (built by tools/voice/build_voice_lines.py from the level files).
-  manifestPath: path.join(APP, "data/voice/voice_lines.json"),
-  // The game plays assets/audio/voice/<key>.mp3 (AudioManager.play_voice), so clips are written
+  manifestPath: path.join(GAME, "data/voice/voice_lines.json"),
+  // The game plays audio/voice/<key>.ogg|mp3|wav (Sfx.play_voice; the key is the line id with dots as underscores), so clips are written
   // straight there and travel with the project.
-  outDir: path.join(APP, "assets/audio/voice"),
+  outDir: path.join(GAME, "audio/voice"),
   // Fallback voice for a line whose character has no entry in `characters`.
   speaker: "pune",
   speed: 1,
   // One voice per character — each line is voiced by its "who". The voice and pace of every
-  // character come from data/voice/voice_lines.json ("characters", written by
+  // character come from game_v4/data/voice/voice_lines.json ("characters", written by
   // tools/voice/build_voice_lines.py); a choice saved in the studio overrides them.
   characters: charactersFromLines(),
   // Every line is a sentence or two, so the short family is the right one.
@@ -109,7 +110,7 @@ function speedOf(value, fallback = 1) {
 
 /** One sentence Pilo really says, so a sample is judged on the real thing. */
 /** One sentence Pilo really says, in its fully vowelled form; each mode makes its own text of it. */
-const SAMPLE_SPOKEN = "سَلام نیما! مَن پیلو هَستَم. غُبارَک تِکّه‌هایِ زَمان را پَخش کَردِه؛ بیا پِیداشان کُنیم!";
+const SAMPLE_SPOKEN = "سَلام! مَن پیلو هَستَم. بیا راهِ نور را پِیدا کُنیم!";
 const SAMPLE_LINE = { written: stripMarks(SAMPLE_SPOKEN), spoken: SAMPLE_SPOKEN };
 const sampleText = () => textFor(SAMPLE_LINE, config.vowels);
 
@@ -827,7 +828,7 @@ app.post("/api/text", (req, res) => {
   const key = String(req.body?.key || "").trim();
   if (!key) return res.status(400).json({ error: "کلید لازم است" });
   if (!config.manifestPath.toLowerCase().endsWith(".json")) {
-    return res.status(400).json({ error: "ویرایش متن فقط با data/voice/voice_lines.json کار می‌کند" });
+    return res.status(400).json({ error: "ویرایش متن فقط با game_v4/data/voice/voice_lines.json کار می‌کند" });
   }
   try {
     const written = typeof req.body?.written === "string" ? req.body.written : undefined;
@@ -954,7 +955,7 @@ app.get("/api/events", (req, res) => {
 // A file found by a person (Freesound, Pixabay, a recording of their own) is dropped on the page,
 // cleaned up by ffmpeg and written over the .ogg the game already plays (assets/audio/sfx, ambient,
 // music) — inside the project, so the next export carries it. Nothing is uploaded anywhere.
-const sfx = createSfx({ app: APP, normalize: normalizeSfx, say });
+const sfx = createSfx({ app: APP, game: GAME, normalize: normalizeSfx, say });
 
 // ── the tools tab: Cloudflare keys, pictures, real ambient recordings (server/tools.js) ──
 const tools = createTools({
@@ -982,7 +983,7 @@ app.get("/api/tools/freesound", (req, res) => answer(res, () => tools.searchFree
 app.post("/api/tools/freesound", (req, res) => answer(res, () => tools.useFreesound(req.body?.name, req.body?.id, req.body?.start)));
 app.get("/api/ambient/:name", (req, res) => {
   const name = String(req.params.name);
-  const file = path.join(APP, "assets/audio/ambient", name + ".ogg");
+  const file = path.join(GAME, "audio/ambient", name + ".ogg");
   if (!/^\w+$/.test(name) || !fs.existsSync(file)) return res.status(404).end();
   res.sendFile(file);
 });
@@ -1038,8 +1039,35 @@ if (fs.existsSync(dist)) {
   app.get("*", (_req, res) => res.sendFile(path.join(dist, "index.html")));
 }
 
+// `node server/index.js --check` (npm run check): reads the line list and the config like a real start would, prints what the
+// studio would show, and exits 0 (all fine) or 1 (a problem) without opening a port.
+if (process.argv.includes("--check")) {
+  const problems = [];
+  let lines = [];
+  try {
+    lines = readManifest(config.manifestPath);
+  } catch (err) {
+    problems.push(`فهرست خطوط خوانده نشد: ${err.message}`);
+  }
+  const known = new Set(Object.keys(config.characters));
+  const byWho = {};
+  for (const l of lines) {
+    byWho[l.who] = (byWho[l.who] || 0) + 1;
+    if (!known.has(l.who)) problems.push(`شخصیت «${l.who}» در characters نیست (خط ${l.id})`);
+    else if (!SPEAKERS.includes(config.characters[l.who].speaker)) problems.push(`گوینده‌ٔ «${config.characters[l.who].speaker}» برای ${l.who} در فهرست آواشو نیست`);
+    if (!textFor(l, config.vowels)) problems.push(`خط ${l.id} متنِ تهی دارد`);
+  }
+  const done = existingKeys(config.outDir);
+  console.log(`  خطوط  : ${lines.length} (${Object.entries(byWho).map(([w, n]) => `${w}=${n}`).join("، ")})`);
+  console.log(`  ساخته‌شده: ${lines.filter((l) => done.has(l.key)).length}/${lines.length} در ${config.outDir}`);
+  console.log(`  گروه‌ها : ${[...new Set(lines.map((l) => l.group))].join("، ")}`);
+  for (const p of problems) console.log(`  ✗ ${p}`);
+  console.log(problems.length ? `✗ ${problems.length} مشکل` : "✓ استودیو با این فهرست بدون خطا بالا می‌آید");
+  process.exit(problems.length ? 1 : 0);
+}
+
 app.listen(PORT, "127.0.0.1", () => {
-  console.log(`\n  استودیوی صداگذاری سفر پیلو → http://127.0.0.1:${PORT}\n`);
+  console.log(`\n  استودیوی صداگذاری نگهبانان زمان → http://127.0.0.1:${PORT}\n`);
   console.log(`  منیفست : ${config.manifestPath}`);
   console.log(`  خروجی  : ${config.outDir}`);
   console.log(`  صداها  : ${Object.entries(config.characters).map(([w, c]) => `${w}=${c.speaker}@${c.speed}`).join("، ")}`);

@@ -155,8 +155,8 @@ export function createTools({ app, getConfig, saveConfig, say, makeLoop }) {
     ambientTargets() {
       const sources = fs.existsSync(sourcesFile) ? JSON.parse(fs.readFileSync(sourcesFile, "utf8")).files || {} : {};
       return Object.entries(AMBIENT_TARGETS).map(([name, t]) => ({
-        name, ...t, file: `assets/audio/ambient/${name}.ogg`,
-        exists: fs.existsSync(path.join(app, "assets/audio/ambient", name + ".ogg")),
+        name, ...t, file: `game_v4/audio/ambient/${name}.ogg`,
+        exists: fs.existsSync(path.join(app, "game_v4/audio/ambient", name + ".ogg")),
         source: sources[`ambient/${name}`] || null,
       }));
     },
@@ -180,7 +180,7 @@ export function createTools({ app, getConfig, saveConfig, say, makeLoop }) {
     /**
      * Makes one Freesound sound the loop of an ambient file: its high-quality preview is fetched,
      * turned into a seamless 24 s loop (end cross-faded into the start, −24 LUFS, Ogg) and written
-     * over assets/audio/ambient/<name>.ogg; source, licence and author go to docs/audio/sound_sources.json.
+     * over game_v4/audio/ambient/<name>.ogg; source, licence and author go to docs/audio/sound_sources.json.
      */
     async useFreesound(name, id, start = 0) {
       if (!AMBIENT_TARGETS[name]) throw new Error(`صدای محیط «${name}» نداریم`);
@@ -201,14 +201,14 @@ export function createTools({ app, getConfig, saveConfig, say, makeLoop }) {
           : false;
         const done = await makeLoop(trimmed ? cut : input, output, 24);
         if (!done.ok) throw new Error(`ffmpeg: ${done.error || "؟"}`);
-        fs.copyFileSync(output, path.join(app, "assets/audio/ambient", name + ".ogg"));
+        fs.copyFileSync(output, path.join(app, "game_v4/audio/ambient", name + ".ogg"));
       } finally {
         fs.rmSync(temp, { recursive: true, force: true });
       }
       const data = fs.existsSync(sourcesFile) ? JSON.parse(fs.readFileSync(sourcesFile, "utf8"))
         : { note: "Real recordings with source and licence. Sounds not listed here are made by tools/audio.py.", files: {} };
       data.files[`ambient/${name}`] = {
-        file: `assets/audio/ambient/${name}.ogg`, source: sound.url, license: licenceName(sound.license),
+        file: `game_v4/audio/ambient/${name}.ogg`, source: sound.url, license: licenceName(sound.license),
         author: sound.username, title: sound.name, fetched: new Date().toISOString().slice(0, 10),
       };
       fs.writeFileSync(sourcesFile, JSON.stringify(data, null, 1) + "\n", "utf8");
@@ -265,7 +265,7 @@ export function createTools({ app, getConfig, saveConfig, say, makeLoop }) {
       }));
     },
 
-    /** Downloads the chosen picks from Commons and writes the loops over assets/audio/ambient. */
+    /** Downloads the chosen picks from Commons and writes the loops over game_v4/audio/ambient. */
     fetchAmbient(keys, force) {
       const names = (keys || []).filter((k) => /^[\w/-]+$/.test(k));
       return exclusive("صدای محیط", async () => {

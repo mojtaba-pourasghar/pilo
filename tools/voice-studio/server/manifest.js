@@ -1,10 +1,10 @@
-// Reading what the characters of «سفر پیلو» say.
+// Reading what the characters of «نگهبانان زمان» say.
 //
-// The game keeps every line in data/voice/voice_lines.json (built by tools/voice/build_voice_lines.py
+// The game keeps every line in game_v4/data/voice/voice_lines.json (built by tools/voice/build_voice_lines.py
 // from the level files):
-//   { "id": "l03_intro_1", "file": "voice/l03_intro_1.mp3", "who": "pilo", "text": "…", "level": 3, … }
-// The studio works with the file name as the key (l03_intro_1), because that is the name the game
-// plays: a clip saved as <key>.mp3 in assets/audio/voice is found with no other step.
+//   { "id": "ch01.lv03.a.1", "file": "voice/ch01_lv03_a_1.mp3", "who": "grandfather", "text": "…", "level": 3, … }
+// The studio works with the file name as the key (ch01_lv03_a_1), because that is the name the game
+// plays: a clip saved as <key>.mp3 in game_v4/audio/voice is found with no other step (Sfx.play_voice).
 // "who" picks the character, and so the voice (config.characters in server/index.js).
 // An optional "spoken" field holds a respelling for the TTS service (vowels, stress); the game
 // never reads it — it only shows "text".
@@ -14,10 +14,12 @@ import path from "node:path";
 
 // One group per character; the level is the second filter ("chapter" in the page).
 const GROUPS = [
+  { id: "hero", test: (l) => l.who === "hero", label: "قهرمان" },
+  { id: "grandfather", test: (l) => l.who === "grandfather", label: "پدربزرگِ جوان" },
   { id: "pilo", test: (l) => l.who === "pilo", label: "پیلو" },
-  { id: "nima", test: (l) => l.who === "nima", label: "نیما" },
-  { id: "ghubarak", test: (l) => l.who === "ghubarak", label: "غبارک" },
-  { id: "squirrel", test: (l) => l.who === "squirrel", label: "سنجابک" },
+  { id: "narrator", test: (l) => l.who === "narrator", label: "راوی" },
+  { id: "grandpa", test: (l) => l.who === "grandpa", label: "بابابزرگ (تلفنی)" },
+  { id: "verdlin", test: (l) => l.who === "verdlin", label: "Verdlin" },
 ];
 
 function groupOf(line) {

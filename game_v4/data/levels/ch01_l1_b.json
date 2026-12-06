@@ -1426,17 +1426,9 @@
   35,
   50
  ],
- "story_events": [
-  {
-   "at": 1000,
-   "who": "tikkit",
-   "line": "c1_l1b_tikkit_1"
-  },
-  {
-   "at": 19000,
-   "who": "tikkit",
-   "line": "c1_l1b_tikkit_2"
-  }
+ "story_events": [{"at": 400, "who": "hero", "line": "ch01.lv01.b.1"}, 
+  {"at": 6500, "who": "fox", "line": "ch01.lv01.b.2"},
+  {"at": 19000, "who": "hero", "line": "ch01.lv01.b.3"}
  ],
  "paths": {
   "main": [

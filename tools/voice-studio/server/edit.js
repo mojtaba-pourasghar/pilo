@@ -12,12 +12,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { stripMarks } from "./vowels.js";
 
+// Where a line's written text lives: the game's strings (key = line id), the single source tools/voice/ch01_lines.py.
 const SOURCES = [
-  ["data/levels", /\.json$/],
-  ["data/story", /\.json$/],
-  ["tools/levels", /\.py$/],
-  ["scripts", /\.gd$/],
-  ["tools/voice", /^build_voice_lines\.py$/],
+  ["game_v4/data", /^strings_fa\.json$/],
+  ["tools/voice", /^ch01_lines\.py$/],
 ];
 
 function walk(dir, pattern, out = []) {
@@ -73,7 +71,9 @@ export function editLine(app, manifestPath, key, { written, spoken }) {
   if (!newText) throw new Error("متن خالی است");
   if (/["\\]/.test(newText)) throw new Error("متن نباید \" یا \\ داشته باشد");
   let newSpoken = spoken === undefined || spoken === null ? null : String(spoken).trim();
-  if (newSpoken && stripMarks(newSpoken) !== stripMarks(newText)) {
+  // Latin names (Antlerion…) are respelled in Persian for the voice, so they are left out of the comparison
+  const letters = (t) => stripMarks(t).replace(/[A-Za-z]+/g, "").replace(/\s+/g, "");
+  if (newSpoken && letters(newSpoken) !== letters(newText)) {
     throw new Error("حروفِ متنِ تلفظی با متن یکی نیست — فقط اعراب اضافه یا کم کنید، یا متن را هم عوض کنید");
   }
 

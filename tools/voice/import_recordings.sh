@@ -6,13 +6,13 @@
 #   - مونو، ۴۴.۱ کیلوهرتز
 #   - بریدن سکوت ابتدا و انتها، سپس ۸۰ میلی‌ثانیه سکوت اول و ۱۵۰ آخر
 #   - یکسان‌سازی بلندی به −16 LUFS (EBU R128)
-#   - MP3 با ۹۶ kbps در assets/audio/voice/
+#   - MP3 با ۹۶ kbps در game_v4/audio/voice/
 # نام‌های ناشناخته گزارش می‌شوند و کپی نمی‌شوند.
 set -euo pipefail
 
 SRC="${1:?usage: import_recordings.sh <folder-with-recordings>}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OUT="$ROOT/assets/audio/voice"
+OUT="$ROOT/game_v4/audio/voice"
 LIST="$ROOT/docs/voice/recording_list.csv"
 command -v ffmpeg >/dev/null || { echo "ffmpeg لازم است" >&2; exit 1; }
 [ -f "$LIST" ] || python3 "$ROOT/tools/voice/make_recording_script.py"
@@ -43,5 +43,5 @@ json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 open(path, "a").write("\n")
 PY
 fi
-echo "✅ $ok فایل آماده شد در assets/audio/voice ($unknown ناشناخته)"
+echo "✅ $ok فایل آماده شد در game_v4/audio/voice ($unknown ناشناخته)"
 python3 "$ROOT/tools/voice/make_recording_script.py"

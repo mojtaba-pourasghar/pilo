@@ -87,7 +87,7 @@ func goto(s: String) -> void:
 		"open":
 			for st in get_tree().get_nodes_in_group("song_stone"):
 				st.call("ready_glow", true)
-			level.call("_banner", Strings.t("c1_l8b_open"))
+			level.call("_banner", Strings.t("ch01.lv08.b.5"), "ch01.lv08.b.5")
 
 
 func _make_marks() -> void:
@@ -122,7 +122,8 @@ func free_it() -> void:
 	if level.gate_node != null and level.has_key:
 		level.gate_node.set("locked", false)
 	level.set("boss_freed", true)
-	level.call("_banner", Strings.t("c1_l8b_freed"))
+	level.call("_banner", Strings.t("ch01.lv08.b.6"), "ch01.lv08.b.6")
+	Snd.voice("ch01.lv08.b.c2")
 	level.call("add_pickup_at", "heart", position + Vector2(-260.0, -120.0))
 	freed_signal.emit()
 
@@ -174,7 +175,8 @@ func _think(delta: float) -> void:
 			var a: Array = d.get("arena", [position.x - 1500.0, position.x + 1500.0])
 			if hero != null and hero.global_position.x > float(a[0]) + 250.0 and state_t > 1.5:
 				goto("rest")
-				level.call("_banner", Strings.t("c1_l8b_start"))
+				level.call("_banner", Strings.t("ch01.lv08.b.4"), "ch01.lv08.b.4")
+				Snd.voice("ch01.lv08.b.c1")
 		"rest":
 			if state_t >= (1.8 if attacks_done == 0 else 1.3):
 				goto("tele")

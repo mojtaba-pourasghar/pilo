@@ -1,182 +1,137 @@
 #!/usr/bin/env python3
-"""Builds data/voice/voice_lines.json — every line a character says in the game.
+"""Builds game_v4/data/voice/voice_lines.json — every line a character says in chapter 1 — for tools/voice-studio.
 
     python3 tools/voice/build_voice_lines.py
 
-Sources:
-  - dialogue in data/levels/*/level_XX.json ("intro", "outro", "rescue"); each line gets a
-    stable "id" (written back into the level file the first time), e.g. l03_intro_2
-  - the level signs ("signs"), read aloud by Pilo: l03_sign_1
-  - short in-game messages and popups (APP_LINES below), also spoken by Pilo, and a
-    "<guardian> آزاد شد!" line for every world
-  - the opening story (data/story/intro.json), the chapter cards (data/story/chapters.json)
-    and the opening tutorial (scripts/ui/tutorial.gd)
+Source of truth: tools/voice/ch01_lines.py (ids, speakers, texts, vowelled forms, events). The game reads the same
+texts from game_v4/data/strings_fa.json (key = line id; `tools/voice/sync_ch01_strings.py` keeps them equal) and plays
+game_v4/audio/voice/<id with dots as underscores>.ogg|mp3|wav when the clip exists (Sfx.play_voice), otherwise only the subtitle.
 
-The game plays assets/audio/voice/<id>.mp3 (or .ogg/.wav) when the line is shown; with no file
-the text still shows in the bubble. The voice studio (tools/voice-studio, Avasho) reads this file
-and voices each line with the character's own voice, sending the vowelled form ("spoken", from
-tools/voice/spoken_fa.json or a respelling saved in the studio); the game only shows "text".
+  - lines : spoken lines {id, file, who, text, spoken, level, kind, event, tone}
+  - cues  : wordless sounds (Antlerion's song, Murk's murmur, the newborn fox) — not given to the TTS; recorded/made by hand
+  - spoken: tools/voice/spoken_fa.json {written text -> vowelled form}. The studio edits it; a form already there is kept,
+            the form in ch01_lines.py only seeds texts that have none yet.
+The studio reads "characters" (voice + rate); tools/voice/make_recording_script.py builds docs/voice/RECORDING_SCRIPT.md from this file.
 """
-import glob
-import re
 import json
 import os
+import re
+import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, "data", "voice", "voice_lines.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import ch01_lines as C  # noqa: E402
 
-# Every speaker: name, who they are, and the Avasho voice and pace the voice studio
-# (tools/voice-studio) uses for their lines. Avasho has no child voices, so the boys the hero and
-# the ghost rival are voiced by young female voices, as in Persian dubbing of children's films.
-CHARACTERS = {
-    "narrator": {"name": "راوی", "about": "قصه‌گوی گرم و مهربان", "speaker": "shahrzad", "speed": 0.95},
-    "hero": {"name": "قهرمان", "about": "قهرمان ۱۲ ساله (پیش‌فرض آرسام؛ نامش قابل‌تغییر و هرگز در صدا گفته نمی‌شود)", "speaker": "bahar", "speed": 1.0},
-    "pilo": {"name": "پیلو", "about": "همراه کوچک و بامزهٔ قهرمان؛ گرم، شاد و راهنما (جواب را لو نمی‌دهد)", "speaker": "pune", "speed": 0.9},
-    "ghubarak": {"name": "غبارک", "about": "موجود غباری بازیگوش؛ شیطون و خنده‌رو، اصلاً ترسناک نیست", "speaker": "ariya", "speed": 1.1},
-    "squirrel": {"name": "سنجابک", "about": "سنجاب کوچولو و تند‌حرف؛ هیجان‌زده و قدردان", "speaker": "sheyda", "speed": 1.15},
-    "grandpa": {"name": "بابابزرگ ساعت‌ساز", "about": "ساعت‌ساز پیر و مهربان", "speaker": "parviz", "speed": 0.9},
-    "grandma": {"name": "مادربزرگ کاکتوس", "about": "کاکتوس پیر و مهربان بیابان", "speaker": "shirin", "speed": 0.9},
-    "captain": {"name": "ناخدا موج", "about": "ناخدای خوش‌خندهٔ ساحل", "speaker": "bahman", "speed": 1.0},
-    "zurvan": {"name": "زروان", "about": "جادوگر زمان؛ مرموز ولی نه ترسناک", "speaker": "dara", "speed": 0.85},
-    "masked": {"name": "نقاب‌دار", "about": "آدم نقاب‌دار مرموز", "speaker": "nourai", "speed": 0.9},
-    "shadow_king": {"name": "شاه‌سایه", "about": "پادشاه سایه‌ها؛ باشکوه و نمایشی، نه ترسناک", "speaker": "shahriyar", "speed": 0.85},
-    "bear": {"name": "خرس پیر جنگل", "about": "نگهبان جنگل؛ صدای بم و آرام", "speaker": "kiani", "speed": 0.85},
-    "octopus": {"name": "اختاپوس بزرگ", "about": "نگهبان ساحل؛ مهربان", "speaker": "shirin", "speed": 1.0},
-    "worm": {"name": "کرم شنی", "about": "نگهبان بیابان؛ آرام و دانا", "speaker": "dara", "speed": 0.8},
-    "yeti": {"name": "غول یخی", "about": "نگهبان کوهستان؛ بزرگ و مهربان", "speaker": "bahman", "speed": 0.85},
-    "eagle": {"name": "عقاب طوفان", "about": "نگهبان آسمان؛ مغرور و نجیب", "speaker": "farhad", "speed": 1.0},
-    "spider": {"name": "عنکبوت بلورین", "about": "نگهبان غارها؛ آرام و مرموز", "speaker": "shahrzad", "speed": 1.05},
-    "turtle": {"name": "لاکی", "about": "لاک‌پشت همراه؛ آرام و شاد", "speaker": "kiani", "speed": 1.0},
-    "mole": {"name": "خال‌خالی", "about": "موش‌کور همراه؛ بامزه", "speaker": "ariya", "speed": 1.0},
-    "penguin": {"name": "یخک", "about": "پنگوئن همراه؛ سرزنده", "speaker": "sheyda", "speed": 1.05},
-    "butterfly": {"name": "پَرپَری", "about": "پروانهٔ همراه؛ سبک و رؤیایی", "speaker": "sara", "speed": 1.1},
-    "owl": {"name": "پیچ‌پیچ", "about": "جغد همراه؛ دانا و آرام", "speaker": "nourai", "speed": 1.0},
-    "spark": {"name": "جرقه", "about": "جرقهٔ همراه؛ تند و پرانرژی", "speaker": "pune", "speed": 1.15},
-    "dragon": {"name": "اژدهاک", "about": "اژدهای کوچک همراه؛ بازیگوش", "speaker": "shahriyar", "speed": 1.1},
-}
+OUT = os.path.join(ROOT, "game_v4", "data", "voice", "voice_lines.json")
+SPOKEN_FILE = os.path.join(HERE, "spoken_fa.json")
+STRINGS = os.path.join(ROOT, "game_v4", "data", "strings_fa.json")
 
-# Spoken versions of on-screen messages (ids are used in scripts/: game.gd, level_complete.gd).
-APP_LINES = [
-    ("app_unsafe", "pilo", "اینجا جای امن نیست!", "لنز زمان رد شد"),
-    ("app_need_key", "pilo", "کلید کجاست؟", "به در قفل رسیدی بدون کلید"),
-    ("app_rescue_first", "pilo", "اول دوستمان را نجات بده!", "پایان مرحله قبل از نجات دوست"),
-    ("app_catch_first", "pilo", "اول غبارک را بگیر!", "پایان مرحلهٔ تعقیب قبل از گرفتن غبارک"),
-    ("app_well_done", "pilo", "آفرین!", "پنجرهٔ پایان مرحله"),
-    ("app_shard_found", "pilo", "یک قلب زمان پیدا کردی!", "پنجرهٔ پایان مرحله، بار اول"),
-    ("app_next_world_soon", "pilo", "دنیای بعدی به‌زودی می‌آید!", "پایان مرحلهٔ آخر دنیا"),
-    ("app_race_start", "pilo", "مسابقه با روح رقیب! زودتر به دروازه برس.", "شروع مسابقهٔ روح"),
-    ("app_race_lost", "pilo", "روح رقیب زودتر رسید! باز هم می‌شود کلیدها را پیدا کرد.", "روح رقیب برد"),
-    ("app_race_won", "pilo", "از روح رقیب زودتر رسیدی! پنجاه سکه جایزه.", "قهرمان برد"),
-    ("app_time_key", "pilo", "کلید زمان! حالا دروازه باز می‌شود.", "کلید زمان پیدا شد"),
-    ("app_gate_locked", "pilo", "دروازه قفل است؛ کلید زمان را پیدا کن!", "دروازهٔ قفل بدون کلید زمان"),
-    ("app_try_again", "pilo", "اوه! دوباره امتحان کنیم.", "افتادن یا از دست دادن قلب‌ها"),
-]
-
-# "<guardian> آزاد شد!" for each world (game.gd: app_freed_<world>), same names as scripts/enemies/boss.gd.
-GUARDIANS = {
-    "forest": "خرس پیر جنگل", "coral_beach": "اختاپوس بزرگ", "golden_desert": "کرم شنی",
-    "snow_mountain": "غول یخی", "sky_islands": "عقاب طوفان", "crystal_caves": "عنکبوت بلورین",
-    "clock_factory": "ساعت‌ساز طلسم‌شده", "shadow_castle": "شاه‌سایه", "inverted_land": "زروان",
-}
+KIND = {"intro": "story", "birth": "story", "end": "chapter_end", "hub": "hub"}
+MARKS = re.compile("[ًَُِّْ]")
 
 
-STRINGS_FILE = os.path.join(ROOT, "data", "strings_fa.json")
-STRINGS = json.load(open(STRINGS_FILE, encoding="utf-8")) if os.path.exists(STRINGS_FILE) else {}
+def file_of(line_id: str) -> str:
+    return "voice/%s.mp3" % line_id.replace(".", "_")
 
 
-def text_of(item):
-    """A line's text: data keeps only keys into data/strings_fa.json (T2)."""
-    if "text_key" in item:
-        return STRINGS[item["text_key"]]
-    return item.get("text", "")
+def level_and_kind(line_id: str):
+    parts = line_id.split(".")
+    if parts[1].startswith("lv"):
+        return int(parts[1][2:]), "level_" + parts[2]
+    return 0, KIND.get(parts[1], "story")
 
 
-SPOKEN_FILE = os.path.join(ROOT, "tools", "voice", "spoken_fa.json")
-SPOKEN = json.load(open(SPOKEN_FILE, encoding="utf-8")) if os.path.exists(SPOKEN_FILE) else {}
+def fit_zwnj(text: str, spoken: str) -> str:
+    """The hand-written vowelled form may lack the half-spaces (ZWNJ) of the text; put them back so both have the same letters."""
+    out, i, j = [], 0, 0
+    while i < len(text) and j < len(spoken):
+        if MARKS.match(spoken[j]):
+            out.append(spoken[j])
+            j += 1
+        elif text[i] == "\u200c" and spoken[j] != "\u200c":
+            out.append("\u200c")
+            i += 1
+        elif spoken[j] == "\u200c" and text[i] != "\u200c":
+            j += 1
+        elif text[i] == spoken[j]:
+            out.append(spoken[j])
+            i += 1
+            j += 1
+        else:
+            return spoken
+    out.extend(c for c in spoken[j:] if MARKS.match(c))
+    return "".join(out) if i == len(text) else spoken
+
+
+def clean_event(event: str) -> str:
+    return re.sub(r"\s*\(x[^)]*\)", "", event)
+
+
+def latin_free(text: str) -> str:
+    return re.sub(r"[A-Za-z]+", "", MARKS.sub("", text))
 
 
 def main():
+    spoken_map = json.load(open(SPOKEN_FILE, encoding="utf-8")) if os.path.exists(SPOKEN_FILE) else {}
     previous = {}
     if os.path.exists(OUT):
-        with open(OUT, encoding="utf-8") as f:
-            previous = {l["id"]: l for l in json.load(f).get("lines", [])}
+        previous = {l["id"]: l for l in json.load(open(OUT, encoding="utf-8")).get("lines", [])}
+    strings = json.load(open(STRINGS, encoding="utf-8"))
 
-    lines = []
-
-    def add(line_id, who, text, level, kind, event):
-        entry = {"id": line_id, "file": "voice/%s.mp3" % line_id, "who": who, "text": text,
-                 "level": level, "kind": kind, "event": event}
-        # the fully vowelled form (اعراب) the studio sends to Avasho: tools/voice/spoken_fa.json,
-        # else a respelling saved in the studio for the same text
+    lines, problems = [], []
+    for line_id, who, text, spoken, event, tone, *_ in C.LINES:
+        if who not in C.CHARACTERS:
+            problems.append("%s: unknown speaker %s" % (line_id, who))
+        words = len(text.replace("…", " ").replace("؛", " ").split())
+        if words > 12:
+            problems.append("%s: %d words (max 12)" % (line_id, words))
+        if strings.get(line_id) != text:
+            problems.append("%s: strings_fa.json differs (run sync_ch01_strings.py)" % line_id)
+        spoken_map.setdefault(text, fit_zwnj(text, spoken) if not re.search("[A-Za-z]", text) else spoken)
+        spoken = spoken_map[text]
+        if latin_free(spoken).replace(" ", "") != latin_free(text).replace(" ", "") and not re.search("[A-Za-z]", text):
+            problems.append("%s: the vowelled form has other letters than the text" % line_id)
+        if "آرسام" in text:
+            problems.append("%s: says the hero's name" % line_id)
+        level, kind = level_and_kind(line_id)
+        entry = {"id": line_id, "file": file_of(line_id), "who": who, "text": text, "spoken": spoken_map[text],
+                 "level": level, "kind": kind, "event": clean_event(event), "tone": tone}
+        if C.CHARACTERS[who].get("placed") is False:
+            entry["placed"] = False                       # no screen plays it yet (hub)
         old = previous.get(line_id, {})
-        spoken = SPOKEN.get(text) or (old.get("spoken") if old.get("text") == text else None)
         if old.get("stale_audio") or (old.get("text") not in (None, text)):
-            # the recorded clip says something else (e.g. the old hero name): re-record (T19)
-            entry["stale_audio"] = True
-            spoken = SPOKEN.get(text)
-        if spoken:
-            entry["spoken"] = spoken
+            entry["stale_audio"] = True                   # the clip on disk says something else: re-record
         lines.append(entry)
-
-    for path in sorted(glob.glob(os.path.join(ROOT, "data", "levels", "*", "level_*.json"))):
-        with open(path, encoding="utf-8") as f:
-            raw = f.read()
-        data = json.loads(raw)
-        level = int(data["id"])
-        changed = False
-        for kind, event in (("intro", "شروع مرحله"), ("rescue", "نجات دوست"), ("outro", "پایان مرحله")):
-            for n, line in enumerate(data.get(kind, []), 1):
-                if "id" not in line:
-                    line["id"] = "l%02d_%s_%d" % (level, kind, n)
-                    changed = True
-                add(line["id"], line.get("who", "pilo"), text_of(line), level, kind,
-                    "%s — مرحلهٔ %d" % (event, level))
-        signs = [STRINGS[k] for k in data.get("sign_keys", [])] or data.get("signs", [])
-        for n, text in enumerate(signs, 1):
-            add("l%02d_sign_%d" % (level, n), "pilo", text, level, "sign", "تابلوی %d مرحلهٔ %d" % (n, level))
-        if changed:
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=1)
-                f.write("\n")
-
-    for line_id, who, text, event in APP_LINES:
-        add(line_id, who, text, 0, "app", event)
-    for world, name in GUARDIANS.items():
-        if name:
-            add("app_freed_" + world, "pilo", "%s آزاد شد! دروازه باز است." % name, 0, "app", "آزاد شدن نگهبان")
-
-    # the opening story (data/story/intro.json), read by the narrator
-    with open(os.path.join(ROOT, "data", "story", "intro.json"), encoding="utf-8") as f:
-        for panel in json.load(f)["panels"]:
-            add(panel["voice_id"], "narrator", text_of(panel), 0, "story", "داستان آغاز بازی")
-
-    # the storyboard panels (scripts/ui/story_panels.gd), read by the grandfather
-    for key in sorted(k for k in STRINGS if k.startswith("story_s")):
-        add(key, "narrator", STRINGS[key], 0, "story", "پنل استوری‌بورد " + key[-2:])
-
-    # chapter cards (data/story/chapters.json), shown through the dialogue box
-    with open(os.path.join(ROOT, "data", "story", "chapters.json"), encoding="utf-8") as f:
-        for world, chapter in json.load(f).items():
-            for line in chapter.get("lines", []):
-                add(line["id"], line.get("who", "narrator"), text_of(line), 0, "chapter", "کارت فصل " + world)
-
-    # the opening tutorial (scripts/ui/tutorial.gd STEPS), read by Pilo
-    with open(os.path.join(ROOT, "scripts", "ui", "tutorial.gd"), encoding="utf-8") as f:
-        steps = re.findall(r'^\t\["(\w+)", "(.*)"\],$', f.read(), re.M)
-    for n, (key, text) in enumerate(steps, 1):
-        add("tutorial_%d" % n, "pilo", text, 0, "tutorial", "راهنمای شروع: " + key)
+    cues = [{"id": i, "file": file_of(i).replace(".mp3", ".ogg"), "who": w, "about": about, "event": event}
+            for i, w, about, event in C.CUES]
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump({
-            "note": "Built by tools/voice/build_voice_lines.py — edit dialogue in the level files. "
-                    "Only 'spoken' (TTS respelling) may be edited here; it survives rebuilds.",
-            "characters": CHARACTERS,
+            "note": "Built by tools/voice/build_voice_lines.py from tools/voice/ch01_lines.py. Only 'spoken' (TTS respelling) may be "
+                    "edited in the studio; it is kept in tools/voice/spoken_fa.json and survives rebuilds.",
+            "characters": {k: {kk: vv for kk, vv in v.items() if kk != "placed"} for k, v in C.CHARACTERS.items()},
+            "nonverbal": C.CHARACTERS_NONVERBAL,
             "format": {"bitrateKbps": 96, "loudnessLufs": -16, "silenceMs": {"head": 80, "tail": 150}},
             "lines": lines,
+            "cues": cues,
         }, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print("%d lines -> %s" % (len(lines), os.path.relpath(OUT, ROOT)))
+    with open(SPOKEN_FILE, "w", encoding="utf-8") as f:
+        json.dump(dict(sorted(spoken_map.items(), key=lambda kv: kv[0])), f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    per = {}
+    for l in lines:
+        per[l["who"]] = per.get(l["who"], 0) + 1
+    print("%d lines + %d cues -> %s" % (len(lines), len(cues), os.path.relpath(OUT, ROOT)))
+    for who, n in per.items():
+        print("  %-12s %d" % (who, n))
+    if problems:
+        print("PROBLEMS:")
+        for p in problems:
+            print("  -", p)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

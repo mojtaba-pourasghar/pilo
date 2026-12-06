@@ -1301,16 +1301,8 @@
   50
  ],
  "story_events": [
-  {
-   "at": 700,
-   "who": "grandfather",
-   "line": "c1_l1a_pa_1"
-  },
-  {
-   "at": 13500,
-   "who": "grandfather",
-   "line": "c1_l1a_pa_2"
-  }
+  {"at": 700, "who": "grandfather", "line": "ch01.lv01.a.1"},
+  {"at": 13500, "who": "grandfather", "line": "ch01.lv01.a.2"}
  ],
  "paths": {
   "main": [

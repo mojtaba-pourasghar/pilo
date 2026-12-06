@@ -35,7 +35,7 @@ export const ENDPOINTS = { short: FAMILIES.short.request, long: FAMILIES.long.re
 /**
  * Every voice the service offers, with the Persian name shown in the studio.
  *
- * «سفر پیلو» has four characters, each with its own voice (config.characters in server/index.js),
+ * «نگهبانان زمان» has several characters (chapter 1: hero, young grandfather, Pilo, narrator, Verdlin, grandpa on the phone), each with its own voice (config.characters in server/index.js),
  * so every voice is offered.
  */
 export const VOICES = [

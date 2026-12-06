@@ -193,9 +193,9 @@ data = {
     "camera_look": [[2150, 2900, 70], [6750, 7900, 230], [7900, 12700, 160]],
     "sections": [[X(5), "c1_l1b_s1"], [3800, "c1_l1b_s2"], [X(30), "c1_l1b_s3"], [12800, "c1_l1b_s4"], [16300, "c1_l1b_s5"], [18300, "c1_l1b_s6"]],
     "stars": [20, 35, 50],
-    "story_events": [
-        {"at": X(5), "who": "tikkit", "line": "c1_l1b_tikkit_1"},
-        {"at": X(95), "who": "tikkit", "line": "c1_l1b_tikkit_2"},
+    "story_events": [{"at": 400, "who": "hero", "line": "ch01.lv01.b.1"}, 
+        {"at": 6500, "who": "fox", "line": "ch01.lv01.b.2"},
+        {"at": X(95), "who": "hero", "line": "ch01.lv01.b.3"},
     ],
     "paths": {
         "main": ["P0", "P1", "P2", "P3", "P4", "P5", "P6", "P7", "gate"],

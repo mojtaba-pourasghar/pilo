@@ -1777,7 +1777,7 @@ class Npc extends Node2D:
 		_wrap.scale.x = -1.0 if dx < 0.0 else 1.0
 		if not _said and absf(dx) < 700.0 and String(d.get("line", "")) != "":
 			_said = true
-			level.call("say_queued", Strings.t(String(d.line)), 4.0)
+			level.call("say_queued", Strings.t(String(d.line)), 4.0, String(d.line))
 		if level.get("boss_freed") == true:
 			_hop += delta
 			_sp.position.y = -absf(sin(_hop * 6.0)) * 40.0

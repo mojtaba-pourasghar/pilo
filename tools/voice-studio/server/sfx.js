@@ -13,7 +13,7 @@ import path from "node:path";
 
 const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|aac|flac|webm|opus|aif|aiff|wma|mp4)$/i;
 
-export function createSfx({ app, normalize, say }) {
+export function createSfx({ app, game, normalize, say }) {
   const CATEGORIES = [
     { id: "sfx", title: "جلوه‌های بازی (پرش، ستاره، لنز زمان…)" },
     { id: "ambient", title: "صدای محیط (حلقه‌ای، بی‌درز)" },
@@ -25,7 +25,7 @@ export function createSfx({ app, normalize, say }) {
   const readLevels = () => {
     const sounds = [];
     for (const c of CATEGORIES) {
-      const dir = path.join(app, "assets/audio", c.id);
+      const dir = path.join(game, "audio", c.id);
       if (!fs.existsSync(dir)) continue;
       for (const name of fs.readdirSync(dir).sort()) {
         if (!name.endsWith(".ogg")) continue;
@@ -58,7 +58,7 @@ export function createSfx({ app, normalize, say }) {
 
   const soundOf = (id) => {
     const sound = (readLevels().sounds || []).find((s) => s.id === id);
-    if (!sound) throw new Error(`صدای «${id}» در assets/audio نیست`);
+    if (!sound) throw new Error(`صدای «${id}» در game_v4/audio نیست`);
     return sound;
   };
 

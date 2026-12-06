@@ -2,11 +2,12 @@
   "name": "pilo-voice-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "استودیوی صداگذاری سفر پیلو — صدای موقت شخصیت‌ها با آواشو و جایگزینی صداهای بازی با ضبط واقعی، مستقیم داخل پروژه",
+  "description": "استودیوی صداگذاری نگهبانان زمان — صدای موقت شخصیت‌ها با آواشو و جایگزینی صداهای بازی با ضبط واقعی، مستقیم داخل پروژه",
   "type": "module",
   "scripts": {
     "start": "vite build && node server/index.js",
     "server": "node server/index.js",
+    "check": "node server/index.js --check",
     "dev": "concurrently -n server,web -c yellow,cyan \"node server/index.js\" \"vite\"",
     "build": "vite build"
   },

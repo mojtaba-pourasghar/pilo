@@ -332,6 +332,7 @@ func _ready() -> void:
 	hero.landed.connect(_on_landed)
 	hero.jumped.connect(func(): Snd.play("jump", -4.0))
 	hero.shot_requested.connect(func(_at: Vector2, _tg: Node2D): Snd.play("arrow", -3.0))
+	Snd.voice_stop()
 	Snd.music("level")
 	if String(data.get("companion_id", "")) != "":
 		companion = Companion.new()
@@ -398,10 +399,13 @@ func _process(_delta: float) -> void:
 	for ev in data.get("story_events", []):
 		if hero.global_position.x >= float(ev.at) and not _story_done.has(ev.line):
 			_story_done[ev.line] = true
+			var vid := String(ev.line)                       # the line's id is also its voice clip (audio/voice/<id>.ogg, optional)
 			if String(ev.who) in ["fox", "tikkit"] and companion != null and companion.visible:
-				say_queued(Strings.t(String(ev.line)), 4.0)
-			elif String(ev.who) == "grandfather":
-				_banner(Strings.t(String(ev.line)))
+				say_queued(Strings.t(vid), 4.0, vid)
+			elif String(ev.who) in ["grandfather", "hero"]:
+				_banner(Strings.t(vid), vid)
+			if ev.has("cue"):
+				Snd.voice(String(ev.cue))                   # a wordless cue (Antlerion's song, Murk's murmur)
 	if hud_dist:
 		hud_dist.text = _fa(maxi(0, int((hero.global_position.x - 120.0) / 100.0)))
 		_bar.set("k", clampf((hero.global_position.x - 120.0) / (EXIT.x - 120.0), 0.0, 1.0))
@@ -558,11 +562,11 @@ func text_busy() -> bool:
 	return _text_t > 0.0 or not _text_q.is_empty()
 
 
-func _enqueue_text(kind: String, text: String, dur: float) -> void:
+func _enqueue_text(kind: String, text: String, dur: float, vid := "") -> void:
 	for it in _text_q:
 		if it.text == text:
 			return
-	_text_q.append({"kind": kind, "text": text, "dur": dur})
+	_text_q.append({"kind": kind, "text": text, "dur": dur, "vid": vid})
 	while _text_q.size() > 3:
 		_text_q.pop_front()
 	if _text_t <= 0.0:
@@ -574,6 +578,8 @@ func _next_text() -> void:
 		return
 	var it: Dictionary = _text_q.pop_front()
 	_text_t = float(it.dur) + 0.35
+	if String(it.get("vid", "")) != "":
+		Snd.voice(String(it.vid))
 	if it.kind == "bubble" and companion != null and companion.visible:
 		companion.say(String(it.text), float(it.dur))
 	else:
@@ -588,12 +594,12 @@ func _tick_text(delta: float) -> void:
 			_next_text()
 
 
-func _banner(text: String) -> void:
-	_enqueue_text("banner", text, 2.9)
+func _banner(text: String, vid := "") -> void:
+	_enqueue_text("banner", text, 2.9, vid)
 
 
-func say_queued(text: String, dur := 4.0) -> void:
-	_enqueue_text("bubble", text, dur)
+func say_queued(text: String, dur := 4.0, vid := "") -> void:
+	_enqueue_text("bubble", text, dur, vid)
 
 
 func _show_banner(text: String, dur: float) -> void:

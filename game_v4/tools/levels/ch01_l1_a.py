@@ -141,7 +141,7 @@ data = {
     "camera_look": [[4500, 5200, 230], [5200, 9000, 160]],
     "sections": [[700, "c1_l1a_s1"], [2300, "c1_l1a_s2"], [4200, "c1_l1a_s3"], [5700, "c1_l1a_s4"], [9700, "c1_l1a_s5"]],
     "stars": [20, 35, 50],
-    "story_events": [{"at": 700, "who": "grandfather", "line": "c1_l1a_pa_1"}, {"at": 13500, "who": "grandfather", "line": "c1_l1a_pa_2"}],
+    "story_events": [{"at": 700, "who": "grandfather", "line": "ch01.lv01.a.1"}, {"at": 13500, "who": "grandfather", "line": "ch01.lv01.a.2"}],
     "paths": {"main": ["P0", "P1", "P2", "J1", "cap", "ledge", "P6", "P7", "P8", "gate"], "lower": ["J1", "cave", "ramp", "P6"],
               "upper": ["J1", "cap", "spring", "branch", "clock1", "ledge", "P6"], "hidden": ["cave", "moss", "clock2", "cave"]},
 }

@@ -38,7 +38,7 @@ def make_a():
         "camera_look": [[J - 600, J + 600, 100]],
         "sections": [[1500, "c1_l5a_s1"], [3000, "c1_l5a_s2"], [3900, "c1_l5a_s3"], [J - 400, "c1_l5a_s4"], [J + 1500, "c1_l5a_s5"], [J + 3300, "c1_l5a_s6"]],
         "stars": [20, 35, 50],
-        "story_events": [{"at": 600, "who": "grandfather", "line": "c1_l5a_pa_1"}, {"at": J + 3600, "who": "grandfather", "line": "c1_l5a_pa_2"}],
+        "story_events": [{"at": 600, "who": "grandfather", "line": "ch01.lv05.a.1"}, {"at": J + 3600, "who": "grandfather", "line": "ch01.lv05.a.2"}],
         "paths": {"main": ["P0", "P1", "sluice1", "J1", "sluice2", "sluice3", "P7"], "lower": ["J1", "hollow_trunk", "lights", "door", "cage", "ramp"],
                   "upper": ["J1", "spring", "branch", "nest_cage"], "hidden": ["hollow_trunk", "moss", "cage3"]},
     }
@@ -93,7 +93,7 @@ def make_b(deed: bool):
         "camera_look": [[J - 600, J + 600, 100]],
         "sections": [[1500, "c1_l5b_s1"], [3400, "c1_l5b_s2"], [J - 400, "c1_l5b_s3"], [J + 1500, "c1_l5b_s4"], [X1 - 600, "c1_l5b_s5"], [X1 + 1500, "c1_l5b_s6"]],
         "stars": [20, 35, 50],
-        "story_events": [{"at": 900, "who": "fox", "line": "c1_l5b_fox_1"}, {"at": X1 - 300, "who": "fox", "line": "c1_l5b_fox_2"}],
+        "story_events": [{"at": 900, "who": "fox", "line": "ch01.lv05.b.1"}, {"at": X1 - 300, "who": "fox", "line": "ch01.lv05.b.2"}],
         "paths": {"main": ["P0", "P1", "J1", "P3", "branch_bridge", "P5", "gate"], "lower": ["J1", "hollow_trunk", "bed", "ramp"],
                   "upper": ["J1", "spring", "leaf_walk", "cage"], "hidden": ["bed", "moss", "cage3"]},
     }

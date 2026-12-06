@@ -1464,16 +1464,8 @@
   50
  ],
  "story_events": [
-  {
-   "at": 900,
-   "who": "tikkit",
-   "line": "c1_l2b_tikkit_1"
-  },
-  {
-   "at": 17100,
-   "who": "tikkit",
-   "line": "c1_l2b_tikkit_2"
-  }
+  {"at": 900, "who": "fox", "line": "ch01.lv02.b.1"},
+  {"at": 17100, "who": "fox", "line": "ch01.lv02.b.2"}
  ],
  "paths": {
   "main": [

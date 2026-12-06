@@ -13,7 +13,7 @@ def make_a():
     L.run(j1_right(J) + [[J + 3500, 960], [J + 4200, 960], [J + 4500, 900], [J + 6300, 900]], depth=200)
     j1_skeleton(L, J)
     P = L.props.append
-    P({"type": "npc", "x": 1500, "y": 890, "art": "verdlin", "h": 190, "line": "c1_l8a_verdlin"})
+    P({"type": "npc", "x": 1500, "y": 890, "art": "verdlin", "h": 190, "line": "ch01.lv08.a.2"})
     P({"type": "work", "x": 2300, "y": 900, "deed": "song_stone", "kind": "stone", "part": 1, "parts": 2, "hold": 1.2})              # take the song stone
     P({"type": "work", "x": J + 5100, "y": round(L.gy(J + 5100)), "deed": "song_stone", "kind": "stone", "part": 2, "parts": 2, "hold": 1.5})   # the altar
     for x in (3300, 3750):                                           # S2 the columns: hurdles
@@ -35,7 +35,7 @@ def make_a():
         "camera_look": [[J - 600, J + 600, 100]],
         "sections": [[1200, "c1_l8a_s1"], [3000, "c1_l8a_s2"], [J - 400, "c1_l8a_s3"], [J + 1500, "c1_l8a_s4"], [J + 3300, "c1_l8a_s5"], [J + 4900, "c1_l8a_s6"]],
         "stars": [20, 35, 50],
-        "story_events": [{"at": 600, "who": "grandfather", "line": "c1_l8a_pa_1"}, {"at": J + 5300, "who": "grandfather", "line": "c1_l8a_pa_2"}],
+        "story_events": [{"at": 600, "who": "grandfather", "line": "ch01.lv08.a.1"}, {"at": J + 5300, "who": "grandfather", "line": "ch01.lv08.a.3", "cue": "ch01.lv08.a.c1"}],
         "paths": {"main": ["P0", "P1_columns", "P3_stone", "J1", "P4_wave", "P5_altar"], "lower": ["J1", "pit", "bed", "ramp"],
                   "upper": ["J1", "spring", "walk", "cage"], "hidden": ["bed", "moss", "cage3"]},
     }
@@ -72,7 +72,7 @@ def make_b(deed: bool):
     P({"type": "song_stone", "x": X0 + 800, "y": F})
     P({"type": "antlerion", "x": X0 + 1550, "y": F, "mode": "boss", "floor": F, "tele": 1.3 if deed else 0.9,
        "arena": [X0, X0 + 3100], "columns": [X0 + 1150, X0 + 1950], "h": 360})
-    P({"type": "npc", "x": X0 + 2850, "y": F, "art": "verdlin", "h": 190, "line": "c1_l8b_verdlin"})
+    P({"type": "npc", "x": X0 + 2850, "y": F, "art": "verdlin", "h": 190, "line": "ch01.lv08.b.3"})
     d = {
         "id": "CH01_LV08_B", "chapter_id": 1, "level_id": 8, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
         "objective": "c1_l8b_goal", "duration_target": 110, "difficulty": 4, "j1": J, "x1": X0, "deeds": {"song_stone": deed},
@@ -86,7 +86,7 @@ def make_b(deed: bool):
         "camera_look": [[J - 600, J + 600, 100]],
         "sections": [[1500, "c1_l8b_s1"], [3400, "c1_l8b_s2"], [J - 400, "c1_l8b_s3"], [J + 1500, "c1_l8b_s4"], [X0 - 900, "c1_l8b_s5"], [X0 + 100, "c1_l8b_s6"]],
         "stars": [20, 35, 50],
-        "story_events": [{"at": 900, "who": "fox", "line": "c1_l8b_fox_1"}, {"at": X0 - 200, "who": "fox", "line": "c1_l8b_fox_2"}],
+        "story_events": [{"at": 900, "who": "hero", "line": "ch01.lv08.b.1"}, {"at": X0 - 200, "who": "fox", "line": "ch01.lv08.b.2"}],
         "paths": {"main": ["P0", "P1", "J1", "P3", "arena"], "lower": ["J1", "pit", "bed", "ramp"],
                   "upper": ["J1", "spring", "walk", "cage"], "hidden": ["bed", "moss", "cage3"]},
     }

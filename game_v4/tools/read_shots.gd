@@ -7,7 +7,7 @@ func _init() -> void:
 		await physics_frame
 	level.control.set_process(false)
 	if level.companion != null:
-		level.companion.say(Strings.t("c1_l1b_tikkit_1"), 30.0)
+		level.companion.say(Strings.t("ch01.lv01.b.2"), 30.0)
 	var hb: Node = null
 	for n in root.find_children("*", "PanelContainer", true, false):
 		if n is HintBar:

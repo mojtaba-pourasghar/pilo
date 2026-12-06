@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 //
 // The TTS service cannot make a cow moo, so these are real recordings someone finds and drops
 // here. The server cleans each one with ffmpeg (trim, a few seconds, even loudness, MP3) and
-// writes it over the file the app already plays in assets/audio/sfx. Nothing leaves the
+// writes it over the file the app already plays in game_v4/audio/sfx. Nothing leaves the
 // computer; the next `flutter run` or build carries the new sound.
 
 const fa = (n) => Number(n || 0).toLocaleString("fa-IR");
@@ -104,7 +104,7 @@ export default function SfxPanel({ ffmpeg }) {
       <p className="note">
         فایل صوتیِ واقعی (mp3، wav، ogg، m4a…) را روی ردیفِ هر صدا بینداز یا «انتخابِ فایل» را بزن.
         فایل بریده (حداکثر چند ثانیه)، هم‌بلندی و MP3 می‌شود و <b>مستقیم جای همان فایلِ داخلِ پروژه</b>
-        (<code>assets/audio/sfx/…</code>) می‌نشیند. هیچ چیزی جایی آپلود نمی‌شود؛ بعد از کار
+        (<code>game_v4/audio/sfx/…</code>) می‌نشیند. هیچ چیزی جایی آپلود نمی‌شود؛ بعد از کار
         <code> flutter run</code> بزن و کامیت کن.
       </p>
       <p className="note">

@@ -53,7 +53,7 @@ func _init() -> void:
 				c.mood = "hidden"
 				c._mood_t = 1.0
 			if t > 0.4 and t < 0.5 and mood == "calm":
-				c.say(Strings.t("c1_l1b_tikkit_1"), 3.0)
+				c.say(Strings.t("ch01.lv01.b.2"), 3.0)
 			await process_frame
 			var img := root.get_viewport().get_texture().get_image()
 			img.save_jpg("%s/f%05d.jpg" % [out, frame[0]], 0.85)
