@@ -5,6 +5,9 @@
 ## [STYLE] (به ابتدای همهٔ پرامپت‌ها بچسبان)
 Hand-painted 2D children's-book game art, soft painterly shading, warm clean outlines, rich but gentle colors, consistent with the approved reference image. No text, no letters, no watermark, no signature.
 
+## [SOFT-RULE] (به ابتدای پرامپت هر شیء نرم/زنده و هر محیط بچسبان)
+Every soft or living thing (vines, leaves, branches, reeds, grass, rope, bridge planks, mushrooms, canopy) is drawn as separate overlapping SEGMENTS with rounded, slightly extended ends so they can bend and sway in a game engine. Leaves and flowers are separate pieces from the stem. Make 2–3 shape variants of each piece. Soft graduated edges on thin tips. Same color and thickness at both ends of each segment so joints are invisible. Painted inner shading only, no ground shadow. Never one single flat picture of the whole object.
+
 ## [PARTS-RULES] (به ابتدای همهٔ پرامپت‌های قطعات بچسبان)
 Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid, no gradient, no texture). Do NOT use magenta, pink or purple-pink anywhere in the artwork (use coral or orange for any pink). Every part is drawn separately in its own empty grid cell with generous spacing so no parts touch or overlap. All parts are the SAME scale as if they belong to one character. Neutral straight pose: limbs straight, not bent. Side view facing right. Limb ends are rounded and extended about 10–15% beyond the joint so they overlap neatly when rotated. No cast shadow, no ground, no glow halo, no white edge. Clean crisp outlines. Do not draw a complete assembled character and do not draw any animation frames.
 
@@ -63,7 +66,7 @@ O1–O11 بدون تغییر؛ فقط پس‌زمینه را ماژنتا بگی
 → `art_in/ch01/kit/ground_tiles_v3.png`
 [STYLE] Seamless horizontally tileable ground strips on magenta: 3 grass-top soil strips (flat, up-slope 20°, down-slope 20°), soil underside fill tile, rock-face tile, moss log top, stone top; each strip 512×128 style, edges tileable. Plus water: surface wave strip (semi-transparent teal with light highlights, tileable), deep water fill tile (tileable, soft), shore edge pieces left and right. No borders box.
 
-## P14 — پس‌زمینه‌ها (کامل، بدون زمین/پلتفرم/چمن پیش‌زمینه)
+## P14 — پس‌زمینه‌ها (کامل، بدون زمین/پلتفرم/چمن پیش‌زمینه) (منسوخ — جایگزین: P21)
 از `L1_ART_03_ENVIRONMENTS.md` و هنرهای فعلی `art_in/ch01/env/` معتبرند؛ **هر صحنه یک پالت و یک روشنایی**. اگر لازم شد: far/mid/near را جدا، mid/near روی ماژنتا با درختان قطع‌شده از پایین (نه تنه بریده با زمین).
 
 ## P15 — FX (روی مشکی خالص #000000، additive)
@@ -77,3 +80,23 @@ O1–O11 بدون تغییر؛ فقط پس‌زمینه را ماژنتا بگی
 
 ## ترتیب پیشنهادی تولید
 ۱) P1–P4 پدربزرگ ۲) P5–P7 آرسام ۳) P8 پیلو ۴) P9–P10 دشمن ۵) P11، P13 ۶) P15 ۷) P16. پس از هر شیت برایم بفرست تا بررسی/برش کنم.
+
+---
+## P17 — پیچک و طناب (قطعه‌ای، magenta) — [STYLE] [PARTS-RULES] [SOFT-RULE]
+→ `art_in/ch01/parts/vines_v3.png`
+Grid 4×3: 3 vine stem segments of different length and slight curve (seamless at both ends), 3 vine tip pieces with a curl, 3 small leaf pairs, 1 large heart-shaped leaf, 2 tendrils, 1 rope segment, 1 rope knot. All as separate pieces.
+## P18 — شاخه، برگ‌های بزرگ و تاج (magenta)
+→ `…/branches_leaves_v3.png`
+Grid 5×3: 3 branch segments (thick base, medium, thin tip) that connect end to end, 2 side twigs, 4 big leaf shapes (broad, long, round lily-like, fern frond), 3 foliage cluster pieces (small, medium, large), 3 single hanging leaf pieces.
+## P19 — علف، نی، سرخس، قارچ‌فنر (magenta)
+→ `…/plants_v3.png`
+Grid 4×3: 4 grass blade tufts (each a separate tuft, 3 blades), 3 reeds of different height with a separate seed-head, 2 fern fronds, 1 bush clump, mushroom spring cap (separate), mushroom spring stem (separate) so the cap can squash.
+## P20 — پل طنابی و تخته‌ها (magenta)
+→ `…/rope_bridge_v3.png`
+Parts: 3 plank pieces (different wear), 2 rope segment pieces (left/right rails, tileable ends), 2 end post pieces, 1 hanging knot. Separate pieces only.
+## P21 — پس‌زمینه قطعه‌ای (برای هر محیط؛ ۶ محیط: dawn, trunk, pond, garden, grey, cage_cave)
+هر محیط یک شیت magenta جدا: `art_in/ch01/env_kit/<env>_kit_v3.png`
+[STYLE] [PARTS-RULES] [SOFT-RULE] Environment kit sheet for <env>: far-layer pieces (3 hill silhouettes, 3 cloud shapes, 3 distant tree trunks, 4 distant tree canopies), mid-layer (2 big tileable vertical trunks, 4 branch pieces, 6 foliage clusters, 3 hanging vine chains, 3 root pieces), near-layer (4 big corner leaves, 4 tall grass tufts, 3 ferns, 3 flowers). All pieces separate, no ground, no sky fill, no baked light. Color palette consistent per kit; use mid-value tones so the engine can tint it to night/grey.
+(سپس `grey` را تنها با رنگ‌دهی از همین کیت بساز، نه نقاشی جدا؛ اگر شیت جدا خواستی `dawn` را با رنگ‌های خاکستری نقاشی کن.)
+## P22 — نور و جو (روی مشکی، additive)
+→ `…/fx/atmosphere_v3.png`: 4 light shaft rays (soft white-gold), 3 mist banks, 6 floating pollen/dust, 4 falling leaf pieces (separate, simple), 3 glow motes.
