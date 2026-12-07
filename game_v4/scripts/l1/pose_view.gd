@@ -84,17 +84,10 @@ func wanted() -> String:
 	if who != "grandfather":
 		return ""
 	# TASK_27: climbing, sneaking, sliding and hiding are V3 (part rig / cloak dome); the old whole-body clips stay only for the egg and the water
-	if b.cloak or (b.unseen and not b.swimming):
-		return "dome"
 	if b.swimming:
-		if b.egg:
-			return "egg_swim"
-		var depth: float = b.global_position.y - 70.0 - b.surface_y
-		if b.velocity.y > 220.0:
-			return "dive"
-		if depth > 120.0:
-			return "under"
-		return "swim" if absf(b.velocity.x) > 40.0 else "float"
+		return ""                                    # TASK_27 row 8: swimming is the part rig (SwimPose)
+	if b.cloak or b.unseen:
+		return "dome"
 	var st := b.state
 	if st == "hang":
 		return ""

@@ -37,6 +37,8 @@ var facing := 1.0
 var gliding := false
 var on_vine := false
 var sliding := false
+var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
+var swim_egg := false
 
 var t := 0.0
 var phase := 0.0
@@ -222,6 +224,11 @@ func _state_name() -> String:
 
 
 func _compose(sp: float, idle_w: float) -> Dictionary:
+	if swim != "":
+		var sw := SwimPose.limbs(swim, t, false)
+		sw["hips_lift"] = 0.0
+		sw["lean_y"] = 0.0
+		return sw
 	var breath := sin(t * 2.2)
 	var dt := get_process_delta_time()
 	# ---- idle: breath, weight shift, loose arms; a glance now and then (head only)

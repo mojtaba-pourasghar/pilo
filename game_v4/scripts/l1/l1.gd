@@ -352,36 +352,104 @@ class Guard extends Node2D:
 
 # ------------------------------------------------------------------------------------------------ water (swimming)
 class Water extends Node2D:
+	## TASK_27 row 8: the pond - one shader (a rolling wave line, foam, moving light, soft left and right sides: no box), floating
+	## lily pads and swaying weed from the V3 pond pieces, and big air bubbles that give the breath back.
+	const TOP := 30.0                    ## how far above the water line the shader's polygon starts (room for the waves)
+	const SHADER := """shader_type canvas_item;
+uniform float width = 1000.0;
+uniform float depth = 400.0;
+varying vec2 p;
+void vertex() { p = VERTEX; }
+float wave(float x, float t) { return sin(x * 0.017 + t * 1.5) * 6.0 + sin(x * 0.043 - t * 2.2) * 3.0 + sin(x * 0.009 + t * 0.7) * 3.0; }
+void fragment() {
+	float h = wave(p.x, TIME);
+	float d = p.y - h;
+	float body = smoothstep(-1.5, 2.5, d);
+	float k = clamp(d / max(depth, 1.0), 0.0, 1.0);
+	vec3 col = mix(vec3(0.46, 0.88, 0.90), vec3(0.04, 0.27, 0.45), sqrt(k));
+	float al = mix(0.48, 0.72, k);
+	float c = sin(p.x * 0.031 + sin(p.y * 0.021 + TIME * 0.9) * 2.4 + TIME * 0.6) * sin(p.x * 0.019 - p.y * 0.012 - TIME * 0.8);
+	float light = pow(max(c, 0.0), 3.0) * (1.0 - smoothstep(0.0, 0.55, k)) * 0.5;
+	float shaft = pow(max(sin((p.x + p.y * 0.35) * 0.011 + sin(TIME * 0.4) * 1.2), 0.0), 8.0) * (1.0 - smoothstep(0.1, 0.9, k)) * 0.16;
+	float foam = exp(-pow((d - 3.0) / 3.2, 2.0)) * 0.85 + exp(-pow((d - 17.0 - sin(p.x * 0.03 + TIME) * 5.0) / 4.0, 2.0)) * 0.22;
+	// the left end runs along the overhanging bank, so it melts away completely; the right end meets a wall
+	float side = smoothstep(0.0, 260.0, p.x) * mix(0.35, 1.0, smoothstep(0.0, 70.0, width - p.x));
+	col += vec3(0.55, 0.75, 0.6) * (light + shaft);
+	col = mix(col, vec3(0.95, 1.0, 1.0), clamp(foam, 0.0, 1.0));
+	al = clamp(al + foam * 0.7 + light * 0.3 + shaft * 0.4, 0.0, 1.0);
+	COLOR = vec4(col, al * body * side);
+}
+"""
 	var d: Dictionary
 	var level: Node
 	var _t := 0.0
 	var _hero: HeroBody
-	var _bubbles := CPUParticles2D.new()
-	var _wake_t := 0.0
+	var _pads: Array = []                ## [node, base x, phase]
+	var _weeds: Array = []
+	var _air: Array = []                 ## [sprite, home, seconds until it comes back]
 
 	func _ready() -> void:
 		z_index = 7
 		add_to_group("l1_water")
-		_bubbles.amount = 26
-		_bubbles.lifetime = 3.2
-		_bubbles.direction = Vector2(0, -1)
-		_bubbles.spread = 14.0
-		_bubbles.gravity = Vector2(0, -60)
-		_bubbles.initial_velocity_min = 40.0
-		_bubbles.initial_velocity_max = 90.0
-		_bubbles.scale_amount_min = 0.1
-		_bubbles.scale_amount_max = 0.3
-		_bubbles.texture = L1.tex("bubble_small")
-		_bubbles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 		var w := float(d.x1) - float(d.x0)
-		_bubbles.emission_rect_extents = Vector2(w * 0.5, 6.0)
-		_bubbles.position = Vector2(w * 0.5, float(d.get("floor", 1500.0)) - float(d.y) - 20.0)
-		_bubbles.z_index = 8
-		_bubbles.modulate = Color(1, 1, 1, 0.6)
-		add_child(_bubbles)
+		var depth := float(d.get("floor", 1500.0)) - float(d.y)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(d.x0)
+		# weed on the bed, behind the swimmer
+		var x := 140.0
+		while x < w - 140.0:
+			var weed := _piece("l1_pond_v3", 9 if rng.randf() < 0.65 else 10, rng.randf_range(0.55, 1.0) * minf(depth * 0.5, 230.0))
+			weed.offset = Vector2(-weed.texture.get_width() * 0.5, -weed.texture.get_height() + 6.0)
+			weed.position = Vector2(x, depth + 8.0)
+			weed.modulate = Color(0.62, 0.86, 0.86)
+			weed.z_index = -3
+			_weeds.append([weed, rng.randf() * TAU])
+			x += rng.randf_range(260.0, 520.0)
+		var surf := Polygon2D.new()
+		surf.polygon = PackedVector2Array([Vector2(0, -TOP), Vector2(w, -TOP), Vector2(w, depth), Vector2(0, depth)])
+		var sh := Shader.new()
+		sh.code = SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		mat.set_shader_parameter("width", w)
+		mat.set_shader_parameter("depth", depth)
+		surf.material = mat
+		add_child(surf)
+		# lily pads riding on the waves
+		x = 220.0
+		while x < w - 220.0:
+			var pad := Node2D.new()
+			add_child(pad)
+			var leaf := _piece("pond_kit_v3", 29, rng.randf_range(24.0, 34.0), pad)
+			leaf.position = Vector2(-leaf.texture.get_width() * 0.5 * leaf.scale.x, -leaf.texture.get_height() * 0.45 * leaf.scale.y)
+			if rng.randf() < 0.45:
+				var fl := _piece("pond_kit_v3", 30, rng.randf_range(34.0, 46.0), pad)
+				fl.position = Vector2(-fl.texture.get_width() * 0.5 * fl.scale.x, -fl.texture.get_height() * fl.scale.y + 2.0)
+			_pads.append([pad, x, rng.randf() * TAU])
+			x += rng.randf_range(330.0, 640.0)
+		# air bubbles: one every ~700 px, half-way down
+		x = 600.0
+		while x < w - 300.0:
+			var bub := _piece("l1_pond_v3", 8, 52.0)
+			bub.offset = -bub.texture.get_size() * 0.5
+			bub.modulate = Color(1, 1, 1, 0.85)
+			var home := Vector2(x, clampf(depth * 0.42, 110.0, 230.0))
+			bub.position = home
+			_air.append([bub, home, 0.0])
+			x += 700.0
+
+	func _piece(sheet: String, i: int, h: float, parent: Node = null) -> Sprite2D:
+		var sp := Sprite2D.new()
+		sp.texture = load("res://art/v3/%s/%02d.png" % [sheet, i])
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.centered = false
+		var s := h / float(sp.texture.get_height())
+		sp.scale = Vector2(s, s)
+		(parent if parent != null else self).add_child(sp)
+		return sp
 
 	func inside(p: Vector2) -> bool:
-		return p.x > float(d.x0) and p.x < float(d.x1) and p.y > float(d.y) - 10.0
+		return p.x > float(d.x0) and p.x < float(d.x1) and p.y > float(d.y) - 18.0
 
 	func _physics_process(_delta: float) -> void:
 		if _hero == null:
@@ -392,35 +460,27 @@ class Water extends Node2D:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var w := float(d.x1) - float(d.x0)
-		var depth := float(d.get("floor", 1500.0)) - float(d.y)
-		# the body of the water: a blue gradient in front of the swimmer (he stays readable through it)
-		var top := Color(0.35, 0.82, 0.88, 0.34)
-		var bot := Color(0.05, 0.32, 0.5, 0.6)
-		var pts := PackedVector2Array([Vector2(0, 14), Vector2(w, 14), Vector2(w, depth), Vector2(0, depth)])
-		var cols := PackedColorArray([top, top, bot, bot])
-		draw_polygon(pts, cols)
-		# the painted surface strip (waves, lilies), repeated along the pond
-		var t := L1.tex("pond_strip")
-		if t != null:
-			var sh := 150.0
-			var sw := sh * float(t.get_width()) / float(t.get_height())
-			var x := -sw * 0.15
-			var k := 0
-			while x < w:
-				var bob := sin(_t * 1.4 + k) * 4.0
-				draw_texture_rect(t, Rect2(x, -sh * 0.28 + bob, sw, sh), false, Color(1, 1, 1, 0.95))
-				x += sw * 0.82
-				k += 1
-		# light shafts
-		var ls := L1.tex("light_shafts")
-		if ls != null:
-			var lh := minf(depth, 520.0)
-			draw_texture_rect(ls, Rect2(w * 0.05, 20, w * 0.3, lh), false, Color(1, 1, 1, 0.16 + 0.05 * sin(_t * 0.7)))
-			draw_texture_rect(ls, Rect2(w * 0.55, 20, w * 0.3, lh), false, Color(1, 1, 1, 0.14 + 0.05 * sin(_t * 0.6 + 2.0)))
+		for p in _pads:
+			var x: float = p[1]
+			var y := sin(x * 0.017 + _t * 1.5) * 6.0 + sin(x * 0.043 - _t * 2.2) * 3.0 + sin(x * 0.009 + _t * 0.7) * 3.0
+			(p[0] as Node2D).position = Vector2(x + sin(_t * 0.5 + float(p[2])) * 12.0, y)
+			(p[0] as Node2D).rotation = sin(_t * 1.1 + float(p[2])) * 0.05
+		for wd in _weeds:
+			(wd[0] as Sprite2D).skew = sin(_t * 0.9 + float(wd[1])) * 0.09
+		for a in _air:
+			var bub: Sprite2D = a[0]
+			var home: Vector2 = a[1]
+			if float(a[2]) > 0.0:
+				a[2] = float(a[2]) - delta
+				bub.visible = float(a[2]) <= 0.0
+				continue
+			bub.position = home + Vector2(sin(_t * 1.3 + home.x) * 8.0, sin(_t * 2.1 + home.x) * 10.0)
+			if _hero != null and _hero.swimming and _hero.global_position.distance_to(global_position + bub.position + Vector2(0, 70)) < 80.0:
+				_hero.breath = HeroBody.BREATH_MAX
+				WaterFx.breath(level, global_position + bub.position, global_position.y)
+				Snd.play("dew", -6.0)
+				bub.visible = false
+				a[2] = 6.0
 
 
 class Fish extends Node2D:

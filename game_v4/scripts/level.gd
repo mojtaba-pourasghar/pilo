@@ -864,6 +864,8 @@ func rescue(kind: String) -> void:
 	elif kind == "fall" and _safe.size() > 3:
 		target = _safe[maxi(0, _safe.size() - 12)]
 	target.y = snap_y(target.x, target.y) if target.y < BOTTOM else target.y
+	if kind == "air":                          # out of breath: the bubble only lifts him to the surface, nothing is repeated
+		target = Vector2(hero.global_position.x, hero.surface_y + 75.0)
 	if hero.vine:
 		hero.vine.call("let_go")
 		hero.vine = null

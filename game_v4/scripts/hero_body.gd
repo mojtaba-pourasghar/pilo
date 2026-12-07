@@ -59,6 +59,8 @@ var egg := false                 ## he carries the time egg
 var pose := ""                   ## a clip an object forces (take, build, joy, blown ...): scripts/l1/pose_view.gd
 var climb_v := 0.0
 var surface_y := 0.0             ## the water line of the pond he swims in (for the pose)
+const BREATH_MAX := 8.0           ## seconds under water (TASK_27 row 8)
+var breath := BREATH_MAX
 
 var _coyote := 0.0
 var _buffer := 0.0
@@ -147,10 +149,11 @@ func _physics_process(delta: float) -> void:
 	_vine_cool = maxf(0.0, _vine_cool - delta)
 
 	# swimming (the pond of level 1) and climbing (a hanging vine): their own little movement
-	if water_y < INF and global_position.y - 70.0 > water_y and vine == null:
+	if water_y < INF and global_position.y - 70.0 > water_y - (16.0 if swimming else 0.0) and vine == null:
 		_swim(delta, run, req, hold)
 		return
 	swimming = false
+	breath = move_toward(breath, BREATH_MAX, delta * 6.0)
 	if climb_x < INF and vine == null and _vine_cool <= 0.0:
 		if _climb(delta, run, req, hold):
 			return
@@ -441,7 +444,8 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 		velocity.y = -420.0 if req.leap.y < global_position.y else 420.0
 		facing = signf(req.leap.x - global_position.x) if absf(req.leap.x - global_position.x) > 4.0 else facing
 		velocity.x = signf(req.leap.x - global_position.x) * RUN_MAX * 0.6
-	var want := -170.0 if hold else 70.0
+	# a resting finger floats him up and then he LIES on the surface (a soft hold at 6 px, no popping in and out of the water)
+	var want := clampf((6.0 - (global_position.y - 70.0 - water_y)) * 5.0, -170.0, 70.0) if hold else 70.0
 	velocity.y = move_toward(velocity.y, want, 1100.0 * delta)
 	var depth := global_position.y - 70.0 - water_y
 	if is_on_wall() and absf(run) > 0.3 and depth < 190.0 and signf(run) == -signf(get_wall_normal().x):
@@ -453,6 +457,14 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	climb_x = INF
 	move_and_slide()
 	state = "swim"
+	# the breath: the head under the surface uses it up; at the surface it comes back at once; empty = the rescue bubble
+	if depth > 55.0:
+		breath = maxf(0.0, breath - delta)
+		if breath <= 0.0 and get_parent() != null and get_parent().has_method("rescue"):
+			breath = BREATH_MAX
+			get_parent().call("rescue", "air")
+	else:
+		breath = move_toward(breath, BREATH_MAX, delta * 6.0)
 
 
 ## The top of a vine that leads somewhere: he swings off onto the ledge beside it (no hanging stuck at the top).

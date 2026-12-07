@@ -68,6 +68,16 @@ func at(x: float, tol := 60.0) -> Callable:
 	return func(): return absf(hx() - x) < tol
 
 
+## Like a player: short of air, rest the finger and come up; stay up until the lungs are full again.
+var _up_for_air := false
+func _gasping() -> bool:
+	if hero.breath < 3.0:
+		_up_for_air = true
+	elif hero.breath > HeroBody.BREATH_MAX - 0.5:
+		_up_for_air = false
+	return _up_for_air
+
+
 ## walk toward x: hide from guards, hop over what blocks, hold in water / on vines
 func walk(x: float) -> Callable:
 	return func():
@@ -75,7 +85,7 @@ func walk(x: float) -> Callable:
 		ctl.run = dir
 		ctl.holding = false
 		if hero.swimming:
-			ctl.holding = hy() - 70.0 > hero.surface_y + 60.0
+			ctl.holding = hy() - 70.0 > hero.surface_y + 60.0 or _gasping()
 		_fight()
 		if hero.is_on_floor() and hero.is_on_wall() and absf(hx() - x) > 90.0:
 			ctl.jump_power = 1.0
@@ -135,7 +145,7 @@ func _steps_a() -> Array:
 	r.append(S("S4: slide into the pond", walk(11900), 14.0))
 	r.append(S("S5: swim to the island's foot", func():
 		ctl.run = 1.0
-		ctl.holding = hy() - 70.0 > hero.surface_y + 90.0 if hero.swimming else false
+		ctl.holding = (hy() - 70.0 > hero.surface_y + 90.0 or _gasping()) if hero.swimming else false
 		if hero.swimming and hx() > 15100 and hy() > 1350:
 			ctl.holding = true
 		return hx() > 15150.0 and hy() < 1300.0, 70.0))
@@ -280,7 +290,7 @@ func _phys() -> void:
 	var rescuing: bool = bool(level.get("_rescuing"))
 	if rescuing and not _was_rescuing:
 		rescues += 1
-		print("   RESCUE #%d at (%d, %d) in step %d (%s)" % [rescues, hx(), hy(), step, steps[step].name])
+		print("   RESCUE #%d at (%d, %d) in step %d (%s) breath=%.1f" % [rescues, hx(), hy(), step, steps[step].name, hero.breath])
 	_was_rescuing = rescuing
 	var s: Dictionary = steps[step]
 	if trace and (int(t * 5.0) != int((t - dt) * 5.0) or (trace_fine and t > 1.0 and t < 1.9 and int(t * 30.0) != int((t - dt) * 30.0))):

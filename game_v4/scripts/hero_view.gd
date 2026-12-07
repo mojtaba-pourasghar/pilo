@@ -25,6 +25,13 @@ const HURT_STEPS := [0.0, 0.14, 0.32, 0.48]        ## seconds since the hit at w
 const HURT_END := 0.7
 var _hurt_tex: Array = []
 var pose_view: PoseView                 ## TASK_24: the whole-body poses of level 1 (scripts/l1/pose_view.gd)
+var _swim_w := 0.0                      ## 0 on land .. 1 swimming (the turn into the water takes a quarter of a second)
+var _swim_angle := 0.0
+var _swim_kind := ""
+var _egg_sp: Sprite2D                   ## the golden egg held to the chest while swimming
+var _bubble_in := 1.0
+var _drip := 0.0
+var _air: AirGauge
 
 
 func _ready() -> void:
@@ -140,7 +147,8 @@ func _process(_delta: float) -> void:
 		var up := rig.global_position.y - _hand_global_y()          # hand height above the rig origin (the offset moves both)
 		want = up - VINE_HANDS * (L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0)
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
-	rig.position.y = _vine_off
+	rig.position = Vector2(0.0, _vine_off)
+	_swim_view(_delta)
 	if bow != null and bow.active():
 		rig.facing = body.facing
 
@@ -151,3 +159,92 @@ func _hand_global_y() -> float:
 		return (rig.bones["hand_n"] as Node2D).global_position.y
 	var sz: Vector2 = Vector2((rig.sprites["arm_n"] as Sprite2D).texture.get_size())
 	return rig.to_global(rig.rig_point("arm_n", Vector2(sz.x * 0.62, sz.y * 0.96))).y
+
+
+## TASK_27 row 8: the puppet lies down in the water (turned about its hips), its head above the surface when it swims there; bubbles from
+## the mouth below, splashes at the surface, drops running off after getting out, and a small gauge of the breath left.
+func _swim_view(delta: float) -> void:
+	var swimming := body.swimming
+	var kind := ""
+	if swimming:
+		var depth: float = body.global_position.y - 70.0 - body.surface_y
+		if body.velocity.y > 300.0:
+			kind = "dive"
+		elif depth > 55.0:
+			kind = "under"
+		else:
+			kind = "surface" if absf(body.velocity.x) > 50.0 else "tread"
+	if kind != "" and _swim_kind == "":
+		WaterFx.splash(_level, Vector2(body.global_position.x, body.surface_y), clampf(absf(body.velocity.y) / 700.0, 0.4, 1.0))
+		_swim_angle = 0.0
+	elif kind == "" and _swim_kind != "":
+		WaterFx.splash(_level, body.global_position + Vector2(0, -20), 0.5)
+		_drip = 2.0
+	_swim_kind = kind
+	rig.set("swim", kind)
+	rig.set("swim_egg", body.egg)
+	_swim_w = move_toward(_swim_w, 1.0 if kind != "" else 0.0, delta * 4.0)
+	if _drip > 0.0:
+		_drip -= delta
+		if randf() < delta * 14.0:
+			WaterFx.drop(_level, body.global_position + Vector2(randf_range(-24, 24), randf_range(-120, -50)))
+	_gauge(delta)
+	if _egg_sp != null:
+		_egg_sp.visible = kind != "" and body.egg
+	if _swim_w <= 0.0:
+		rig.rotation = 0.0
+		return
+	if kind != "":
+		_swim_angle = lerpf(_swim_angle, SwimPose.body_angle(kind, body.velocity), 1.0 - exp(-7.0 * delta))
+	var face := body.facing if body.facing != 0.0 else 1.0
+	rig.rotation = face * _swim_angle * _swim_w
+	var hips: Vector2 = rig.base_pos["hips"] * rig.scale
+	var target := Vector2(0.0, -70.0)
+	if kind == "surface" or kind == "tread":
+		var line: float = body.surface_y - body.global_position.y
+		target.y = line + (26.0 if kind == "surface" else 48.0) + sin(Time.get_ticks_msec() * 0.004) * 4.0
+	var lying: Vector2 = target - hips.rotated(rig.rotation)
+	rig.position = rig.position.lerp(lying, _swim_w)
+	if kind == "":
+		return
+	if body.egg:
+		if _egg_sp == null:
+			_egg_sp = L1.sprite(self, "egg_gold", 46.0)
+			_egg_sp.z_index = 2
+		_egg_sp.visible = true
+		var chest: Vector2 = target + Vector2(0.0, -34.0).rotated(rig.rotation) + Vector2(face * 20.0, 14.0).rotated(rig.rotation * 0.2)
+		_egg_sp.position = chest + Vector2(0, 22)
+	_bubble_in -= delta
+	if _bubble_in <= 0.0 and (kind == "under" or kind == "dive"):
+		_bubble_in = randf_range(1.4, 2.4)
+		var head: Node2D = rig.bones["head"]
+		WaterFx.breath(_level, head.global_position + Vector2(face * 16.0, -6.0), body.surface_y)
+
+
+func _gauge(delta: float) -> void:
+	if _air == null:
+		if body.breath >= HeroBody.BREATH_MAX - 0.01:
+			return
+		_air = AirGauge.new()
+		_air.z_index = 20
+		add_child(_air)
+	_air.share = body.breath / HeroBody.BREATH_MAX
+	_air.position = Vector2(0.0, -178.0)
+	_air.modulate.a = move_toward(_air.modulate.a, 1.0 if _air.share < 0.999 else 0.0, delta * 3.0)
+	_air.queue_redraw()
+
+
+## Eight little air bubbles over the head: one pops for every eighth of the breath that is gone.
+class AirGauge extends Node2D:
+	var share := 1.0
+
+	func _draw() -> void:
+		var n := int(ceil(share * 8.0))
+		var low := share < 0.3
+		for i in 8:
+			var p := Vector2((i - 3.5) * 13.0, sin(i * 1.7) * 2.0)
+			var on := i < n
+			var col := Color(1.0, 0.55, 0.4) if low else Color(0.75, 0.95, 1.0)
+			draw_circle(p, 5.2, Color(col.r, col.g, col.b, 0.85 if on else 0.18))
+			if on:
+				draw_circle(p + Vector2(-1.6, -1.8), 1.7, Color(1, 1, 1, 0.9))

@@ -30,6 +30,8 @@ var facing := 1.0
 var gliding := false
 var on_vine := false
 var sliding := false
+var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
+var swim_egg := false
 var work := 0.0
 var work_swing := 0.0
 var measure := 0.0
@@ -267,6 +269,10 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	ms["boot_f"] = -(ms.thigh_f + ms.shin_f)
 	var ground_w := 1.0 - w_air
 	var p := {}
+	if swim != "":
+		p = SwimPose.limbs(swim, t, swim_egg)
+		p["lift"] = 0.0
+		return p
 	for k in idle:
 		var v: float = idle[k] * idle_w + float(run.get(k, idle[k])) * w_run + float(air.get(k, idle[k])) * w_air
 		v = lerpf(v, float(glide.get(k, v)), w_glide)
@@ -437,6 +443,9 @@ func _look_pictures() -> void:
 		"measure":
 			hn = "tool"
 			hf = "palm"
+	if swim != "":
+		hn = "tool" if swim_egg else ("spread" if swim == "tread" else "palm")
+		hf = hn
 	set_variant("hand_n", hn)
 	set_variant("hand_f", hf)
 

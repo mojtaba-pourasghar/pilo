@@ -29,6 +29,10 @@ func _run() -> void:
 		var x := float(p2[0])
 		hero.global_position = Vector2(x, float(p2[1]) if p2.size() > 1 else 400.0)
 		hero.velocity = Vector2.ZERO
+		if args.has("egg"):
+			hero.egg = true
+		if args.has("breath"):
+			hero.breath = float(args.breath)
 		if args.has("run"):
 			level.control.run = 1.0
 		if args.has("hold"):                       # a finger resting on the screen (climb a vine)
@@ -52,6 +56,9 @@ func _run() -> void:
 			await create_timer(0.3, true, false, true).timeout
 			level.pilo.set_mode(String(args.pilo))
 			await create_timer(float(args.get("pwait", "1.2")), true, false, true).timeout
+		if args.has("dive"):                       # a flick down just before the picture
+			hero.velocity.y = 560.0
+			await create_timer(float(args.dive), true, false, true).timeout
 		if args.has("face"):                       # put the nearest guard 230 px from the shot's x, standing and looking right (1) or left (-1)
 			var f := float(args.face)
 			var near: Node2D = null
