@@ -412,3 +412,21 @@ Hand-painted 2D children's-book game art, soft painterly shading, warm clean out
 ```
 Hand-painted 2D children's-book game art, soft painterly shading, warm clean outlines, gentle rich colors, no text, no letters, no watermark. Fully painted 16:9 scene, no text, no letters, no logo, no UI. A baby orange fox with thin golden markings sits inside a small enclosure of dark violet mist in a dim cave, looking worried, its golden markings glowing softly.
 ```
+
+---
+## P23 — بال شال آرسام (برای سُر خوردن هوایی)
+- **ذخیره:** `art_in/ch01/parts/arsam_scarf_glide_v4.png`
+- **مرجع ضمیمه:** شیت `arsam_gear_v3` (شال زرد)
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, warm clean outlines, gentle rich colors, no text, no letters, no watermark. Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid, no gradient, no texture). Do not use magenta, pink or purple-pink anywhere in the artwork. Every part is drawn separately in its own empty grid cell with wide spacing, parts never touch or overlap and never touch the sheet edge. No cast shadow, no ground, no glow halo, no white edges. Soft or living things are drawn as separate overlapping segments with rounded ends so they can bend and sway in a game engine. Same color and thickness at both ends of each segment. Glider scarf pieces for a yellow scarf, flat side view, neutral: grid 3 columns x 2 rows: (1) scarf spread as a small wing, left piece, (2) scarf spread as a wing, middle piece, (3) scarf spread as a wing, right piece (the three join end to end into one wide fluttering wing), (4) scarf tail segment, (5) scarf tail segment, (6) scarf tail tip. Warm yellow cloth with a thin green trim, soft fabric folds painted on the pieces.
+```
+
+---
+## P24 — شاخه‌های بلند (عرض ≥ ۱۱۰۰ پیکسل برای پل‌ها و مسیرهای بالا)
+- **ذخیره:** `art_in/ch01/parts/long_branches_v4.png`
+- **اندازه:** اگر ابزار اجازه می‌دهد خروجی عریض (مثلاً ۲۰۴۸×۱۰۲۴) بگیر؛ اگر نه، دو شیت جدا بزن و هر شیت ۲–۳ شاخه.
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, warm clean outlines, gentle rich colors, no text, no letters, no watermark. Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid, no gradient, no texture). Do not use magenta, pink or purple-pink anywhere in the artwork. Every part is drawn separately in its own empty grid cell with wide spacing, parts never touch or overlap and never touch the sheet edge. No cast shadow, no ground, no glow halo, no white edges. Soft or living things are drawn as separate overlapping segments with rounded ends so they can bend and sway in a game engine. Same color and thickness at both ends of each segment. Long tileable tree-branch pieces, side view, each piece very wide and low: grid 1 column x 5 rows, each cell holds one horizontal piece that fills the cell width with about 6 percent empty margin: (1) thick mossy branch segment, ends cut straight so they join, (2) the same thick branch segment, different bark detail, (3) medium branch with a few leaves, (4) thin branch tip with leaves, (5) forked branch junction piece. Branch top surface slightly flat so a character can stand on it.
+```
