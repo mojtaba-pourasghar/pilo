@@ -1,3 +1,5 @@
+> **⚠ منسوخ‌شده (۷ دسامبر ۲۰۲۶):** پرامپت‌های شخصیت/نوار حرکتی این فایل جایگزین شد با `V3_ALL_PROMPTS.md` و `V3_RIG_PARTS_SPEC.md` (هنر قطعه‌قطعه).
+
 # شیت‌های شخصیت — مرحلهٔ ۱ (نسخهٔ ۲)
 همه: [STYLE] + «Strict SIDE PROFILE facing right, pure flat white background, every pose isolated on an even grid with space between, same scale across the sheet, one row per action.»
 ## H1 پدربزرگ جوان — پنهان‌کاری، بالا رفتن، تاب → `art_in/ch01/characters/grandfather_young_stealth_climb_v1.png`
