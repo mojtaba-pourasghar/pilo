@@ -19,8 +19,8 @@ const BODY_SCALE := 0.2
 const TURN_TIME := 0.2
 const CAPE_LIM := 0.436              ## rad (25 deg): the cape's swing about its pin
 const HAIR_MAX := 0.105              ## rad (6 deg): ponytail and strands
-const BOOT_W := 218.0
-const BOOT_H := 357.0
+const BOOT_W := 225.0
+const BOOT_H := 278.0
 const SOLE_X := 0.5
 const CAPE_ORDER := ["hang", "c2", "c3", "wind1", "wind2", "wind3"]
 

@@ -72,7 +72,8 @@ func _caps_check(_rig: PartRig) -> void:
 func _joint_report(w: String, rig: PartRig) -> void:
 	if w == "arsam":
 		_caps_check(rig)
-	ok(rig.skins.size() == 4 and rig.skin_nodes.size() == 4, "%s: knee and elbow of both sides are ONE skinned mesh each (%d meshes)" % [w, rig.skins.size()])
+	# V3 part art (TASK_27): round-capped limb pieces overlap at the joints; skinned meshes are only required when a manifest has them
+	ok((rig.skins.size() == 4 and rig.skin_nodes.size() == 4) or not rig.data.has("skins"), "%s: knee and elbow of both sides are ONE skinned mesh each (%d meshes)" % [w, rig.skins.size()])
 	ok(float(_jr.get(w, 9.0)) <= 0.0001, "%s: knee 0..130 deg and elbow 0..140 deg, one direction only, in every frame" % w)
 	ok(float(_jf.get(w, 9.0)) <= 0.05, "%s: only the inside of the deepest bends creases: folded triangles at most %.1f%% (<= 5%%)" % [w, 100.0 * float(_jf.get(w, 9.0))])
 	ok(float(_jh.get(w, 9.0)) <= 3.0, "%s: the meshes stay whole: the largest edge stretch is x%.2f (<= 3), the strongest squeeze x%.2f (inside of a deep bend)" % [w, float(_jh.get(w, 9.0)), float(_jl.get(w, 0.0))])

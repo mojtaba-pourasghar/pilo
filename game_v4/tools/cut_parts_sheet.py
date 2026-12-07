@@ -22,6 +22,7 @@ for d in ("parts", "env_kit"):
 for f in ("items/l1_cage_v3.png", "items/l1_climb_slide_v3.png", "items/l1_food_home_v3.png", "items/l1_pickups_v3.png", "items/l1_pond_v3.png",
           "items/l1_safe_nest_v3.png", "items/l1_set_pieces_v3.png", "items/l1_stealth_v3.png", "fx/fx_sheet_v3.png", "fx/atmosphere_v3.png"):
     SHEETS[os.path.basename(f)[:-4]] = f
+MAGENTA_FILL = {"arsam_body_v3"}       # stray magenta specks inside the art (hair) -> the nearest real colour
 BLACK_BG = {"murkling_fx_v3"}            # glow sheets on black: kept as is (additive blend), cut by luminance
 
 
@@ -52,6 +53,21 @@ def to_alpha(im):
     fill = rgb[idx[0], idx[1]]
     out_rgb = np.where(ring[..., None], fill, rgb)
     return np.dstack([out_rgb, alpha * 255.0]).clip(0, 255).astype("uint8")
+
+
+def fill_magenta(im):
+    from scipy import ndimage as ndi
+    a = np.array(im.convert("RGBA")).astype(int)
+    r, g, b, al = [a[..., k] for k in range(4)]
+    m = (al > 40) & (b - g > 12) & (r - g > 25)
+    if m.sum() == 0:
+        return im
+    m = ndi.binary_dilation(m, iterations=2)
+    src = (al > 40) & ~m
+    idx = ndi.distance_transform_edt(~src, return_distances=False, return_indices=True)
+    fill = a[idx[0], idx[1]]
+    a[m, :3] = fill[m, :3]
+    return Image.fromarray(a.astype("uint8"))
 
 
 def cut(name, rel):
@@ -94,7 +110,10 @@ def cut(name, rel):
         for b in sorted(row, key=lambda b: b[0]):
             x0, y0, x1, y1 = max(0, b[0] - 3), max(0, b[1] - 3), min(W, b[2] + 3), min(H, b[3] + 3)
             fn = "%02d.png" % len(pieces)
-            full.crop((x0, y0, x1, y1)).save(os.path.join(d, fn))
+            piece = full.crop((x0, y0, x1, y1))
+            if name in MAGENTA_FILL:
+                piece = fill_magenta(piece)
+            piece.save(os.path.join(d, fn))
             touch = b[0] <= 2 or b[1] <= 2 or b[2] >= W - 2 or b[3] >= H - 2
             if touch:
                 bad.append(len(pieces))
