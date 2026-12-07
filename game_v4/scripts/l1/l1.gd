@@ -258,8 +258,12 @@ class Guard extends Node2D:
 			var s := _range / float(ct.get_width())
 			_cone.scale = Vector2(s, s)
 			_cone.offset = Vector2(0, -ct.get_height() * 0.5)
-		_cone.modulate = Color(1, 1, 1, 1.0)         # the picture itself is never above 35%
-		_cone.position = Vector2(26.0 * facing, -108.0)
+		var dark: bool = String(level.call("zone_env", position.x)) in ["l1_cage", "l1_trunk"]
+		_cone.modulate = Color(0.74, 0.5, 1.0) if dark else Color(1.0, 0.94, 0.74)      # Q50: warm white by day, violet in the dark
+		var glow := CanvasItemMaterial.new()
+		glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD          # light adds: it brightens green grass, no outline needed
+		_cone.material = glow
+		_cone.position = Vector2(52.0 * facing, -108.0)
 		add_child(_cone)
 		_mark = Sprite2D.new()
 		_mark.texture = L1.tex("alert_mark")
@@ -323,7 +327,7 @@ class Guard extends Node2D:
 		var fl := Vector2(facing, 1.0)
 		_body.scale.x = facing
 		_cone.scale.x = absf(_cone.scale.x) * facing
-		_cone.position.x = 26.0 * facing
+		_cone.position.x = 52.0 * facing
 		var seen := false
 		var near := false
 		if _blind <= 0.0 and level.get("_rescuing") != true and not bool(level.get("_finished")):

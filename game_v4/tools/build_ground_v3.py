@@ -58,6 +58,12 @@ def main():
     pm = seamless(pm, 70, 0)
     al = pm[..., 3:4]
     rgb = np.where(al > 1, pm[..., :3] / np.maximum(al, 1) * 255.0, 0)
+    # the bottom of the strip melts into the dirt body (no straight cut), and the first rows stay empty: the Line2D
+    # repeats the texture, so an opaque last row would bleed into row 0 as a hairline above the grass
+    fade = np.ones(al.shape[0])
+    fade[-30:] = np.linspace(1, 0, 30)
+    fade[:2] = 0
+    al = al * fade[:, None, None]
     lip = Image.fromarray(np.concatenate([rgb, al], axis=2).clip(0, 255).astype("uint8"))
     lip.save(os.path.join(OUT, "l1c_lip.png"))
     grey(lip).save(os.path.join(OUT, "l1g_lip.png"))

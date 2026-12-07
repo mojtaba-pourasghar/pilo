@@ -45,6 +45,10 @@ class MossTerrain extends Node2D:
 			poly.append(Vector2(top[top.size() - 1].x, depth))
 			poly.append(Vector2(top[0].x, depth))
 		var body := Polygon2D.new()
+		if era.begins_with("l1"):
+			# level 1 grass has a ragged top: the earth starts under the blades, not at the walking line
+			for i in top.size():
+				poly[i] += Vector2(0, 14.0)
 		body.polygon = poly
 		body.texture = rock
 		body.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED

@@ -81,7 +81,12 @@ static func _add() -> CanvasItemMaterial:
 	return m
 
 
+static var _dot: GradientTexture2D      ## kept: a texture freed right after draw_texture_rect leaves a hard rectangle
+
+
 static func _soft_dot() -> Texture2D:
+	if _dot != null:
+		return _dot
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1))
 	g.set_color(1, Color(1, 1, 1, 0))
@@ -92,6 +97,7 @@ static func _soft_dot() -> Texture2D:
 	t.fill_to = Vector2(1.0, 0.5)
 	t.width = 128
 	t.height = 128
+	_dot = t
 	return t
 
 

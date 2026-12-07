@@ -46,7 +46,53 @@ func _run() -> void:
 		if args.has("cloak"):
 			hero.cloak = true
 			await create_timer(0.4, true, false, true).timeout
+		if args.has("face"):                       # put the nearest guard 230 px from the shot's x, standing and looking right (1) or left (-1)
+			var f := float(args.face)
+			for g in get_nodes_in_group("l1_guard"):
+				if absf(g.position.x - x) < 900.0:
+					g.position.x = hero.global_position.x - 230.0 * f
+					g.facing = f
+					g._wait = 99.0
+					g._blind = 99.0
+					g._cone.visible = not args.has("nocone")
+			await create_timer(0.4, true, false, true).timeout
+		if args.has("hide"):                       # debugging: hide every node whose script/class name contains one of these words
+			_hide(get_root(), String(args.hide).split("+"))
+			await create_timer(0.2, true, false, true).timeout
+		if args.has("probe"):                      # debugging: which child of the level changes the pixel at screen x:y
+			var pp := String(args.probe).split(":")
+			var at := Vector2i(int(pp[0]), int(pp[1]))
+			paused = true
+			await RenderingServer.frame_post_draw
+			var base: Color = get_root().get_viewport().get_texture().get_image().get_pixelv(at)
+			for c in level.get_children():
+				if not (c is CanvasItem) or not c.visible:
+					continue
+				c.visible = false
+				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
+				var now: Color = get_root().get_viewport().get_texture().get_image().get_pixelv(at)
+				c.visible = true
+				if absf(now.g - base.g) > 0.03:
+					var sc: Script = c.get_script()
+					print("probe: ", c, " pos ", c.get("position"), " ", sc.get_instance_base_type() if sc != null else "", " d=", c.get("d"), " ", base, " -> ", now)
 		await RenderingServer.frame_post_draw
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
-		get_root().get_viewport().get_texture().get_image().save_png("%s/s_%d.png" % [args.out, int(x)])
+		get_root().get_viewport().get_texture().get_image().save_png("%s/s_%d%s.png" % [args.out, int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")])
 	quit()
+
+
+func _hide(n: Node, words: PackedStringArray) -> void:
+	for c in n.get_children():
+		var sc: Script = c.get_script()
+		var what := c.get_class() + " " + String(c.name)
+		if sc != null:
+			what += " " + sc.resource_path + " " + String(sc.get_global_name())
+			for k in sc.get_instance_base_type().split(" "):
+				what += " " + k
+		if c is Node2D and c.has_meta("kind"):
+			what += " " + String(c.get_meta("kind"))
+		for w in words:
+			if w in what and c is CanvasItem:
+				c.self_modulate.a = 0.0
+		_hide(c, words)

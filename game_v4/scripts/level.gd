@@ -186,6 +186,7 @@ func _ready() -> void:
 			_ground(run.pts, float(run.get("depth", 0.0)))
 		else:
 			_ground(run)
+	_ground_looks()
 	for lg in _ledges:
 		_cave_fill(lg[0], float(lg[1]))
 	for zi in range(1, ZONES.size()):
@@ -391,6 +392,8 @@ var _last_env := ""
 
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_last_banner) and hero != null:      # Q50: the words never sit on the climbing hands
+		_last_banner.self_modulate.a = move_toward(_last_banner.self_modulate.a, 0.0 if hero.climbing else 1.0, _delta * 6.0)
 	_tick_text(_delta)
 	# sound: footsteps by distance run, the ambience of the zone the hero stands in (it cross-fades at the gate between two)
 	if hero != null and hero.control != null:
@@ -1078,6 +1081,26 @@ func _ground(run: Array, depth := 0.0) -> void:
 	col.polygon = poly
 	body.add_child(col)
 	add_child(body)
+	if depth <= 0.0 and bool(data.get("l1", false)):
+		_to_draw.append(top)                  # level 1: runs that continue each other are painted as ONE strip (no hairline seam)
+		return
+	_ground_look(top, depth)
+
+
+func _ground_looks() -> void:
+	var chain := PackedVector2Array()
+	for top in _to_draw:
+		if not chain.is_empty() and chain[chain.size() - 1].distance_to(top[0]) < 2.0 				and ground_era(chain[0].x + 1.0) == ground_era((top[0].x + top[top.size() - 1].x) * 0.5):
+			chain.append_array(top.slice(1))
+			continue
+		if not chain.is_empty():
+			_ground_look(chain, 0.0)
+		chain = top.duplicate()
+	if not chain.is_empty():
+		_ground_look(chain, 0.0)
+
+
+func _ground_look(top: PackedVector2Array, depth: float) -> void:
 	var look := Scenery.MossTerrain.new()
 	look.top = top
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
@@ -1142,6 +1165,7 @@ func floor_below(x: float, y_from: float) -> float:
 
 
 var _smooth_runs: Array = []
+var _to_draw: Array = []
 var _ledges: Array = []
 
 
