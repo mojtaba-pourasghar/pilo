@@ -17,7 +17,7 @@ MIN_PIX = 350
 SHEETS = {}
 for d in ("parts", "env_kit"):
     for f in sorted(os.listdir(os.path.join(SRC, d))):
-        if f.endswith("_v3.png"):
+        if f.endswith("_v3.png") or f.endswith("_v4.png"):
             SHEETS[f[:-4]] = d + "/" + f
 for f in ("items/l1_cage_v3.png", "items/l1_climb_slide_v3.png", "items/l1_food_home_v3.png", "items/l1_pickups_v3.png", "items/l1_pond_v3.png",
           "items/l1_safe_nest_v3.png", "items/l1_set_pieces_v3.png", "items/l1_stealth_v3.png", "fx/fx_sheet_v3.png", "fx/atmosphere_v3.png"):

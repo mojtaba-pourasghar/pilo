@@ -194,7 +194,7 @@ func _draw_bow(pull: float, kick: float) -> void:
 		_arrow.visible = pull > 0.15
 		_arrow.scale = Vector2(ak, ak)
 		_arrow.rotation = -rig.bow_aim
-		_arrow.position = nock - Vector2(30.0, 45.0 * ak).rotated(-rig.bow_aim) * 0.0 - Vector2(0.0, 45.0 * ak).rotated(-rig.bow_aim)
+		_arrow.position = nock - Vector2(0.0, _arrow.texture.get_height() * 0.5 * ak).rotated(-rig.bow_aim)
 	else:
 		_arrow.visible = false
 	_glow.visible = pull > 0.3 or _shake > 0.1
@@ -206,7 +206,7 @@ func _draw_bow(pull: float, kick: float) -> void:
 
 func _release() -> void:
 	_fired = true
-	var start := rig.to_global(_arrow.position + Vector2(0.0, 45.0 * 0.9).rotated(-rig.bow_aim))
+	var start := rig.to_global(_arrow.position + Vector2(0.0, _arrow.texture.get_height() * 0.45).rotated(-rig.bow_aim))
 	var a := Arrow.new()
 	a.textures = _tex
 	a.target = _target
@@ -268,7 +268,7 @@ class Arrow extends Node2D:
 		rotation = velocity.angle()
 		var k := 0.21                           # the picture is 527 px long: ~110 px in the world
 		_sprite.scale = Vector2(k, k)
-		_sprite.position = Vector2(-textures.arrow.get_width() * k + 22.0, -45.0 * k)
+		_sprite.position = Vector2(-textures.arrow.get_width() * k + 22.0, -textures.arrow.get_height() * 0.5 * k)
 		var tk := 0.42
 		_trail.scale = Vector2(tk, tk)
 		_trail.position = Vector2(-textures.flight.get_width() * tk + 60.0, -textures.flight.get_height() * tk * 0.5)

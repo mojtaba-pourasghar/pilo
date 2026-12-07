@@ -1,10660 +1,1399 @@
 {
  "who": "arsam",
  "facing": "right",
- "units": "source px of art_proc/ch01 sheets; ground y=0, up is negative",
+ "units": "rig px = V3 piece px * part scale; ground y=0, up is negative",
  "parts": {
   "hips": {
-   "file": "res://art/rig/arsam/hips.png",
-   "size": [
-    223,
-    168
-   ],
-   "pivot": [
-    108,
-    20
-   ],
    "parent": null,
    "at": [
     0,
-    -560
-   ],
-   "z": 20,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#02",
-   "scale": [
-    0.5,
-    0.45
-   ]
-  },
-  "thigh_f": {
-   "file": "res://art/rig/arsam/thigh_f.png",
-   "size": [
-    229,
-    442
-   ],
-   "pivot": [
-    112,
-    50
-   ],
-   "parent": "hips",
-   "at": [
-    96,
-    92
-   ],
-   "z": 3,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#01",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": [
-    0.45,
-    0.37
-   ]
-  },
-  "shin_f": {
-   "file": "res://art/rig/arsam/shin_f.png",
-   "size": [
-    161,
-    451
-   ],
-   "pivot": [
-    102,
-    45
-   ],
-   "parent": "thigh_f",
-   "at": [
-    96,
-    405
-   ],
-   "z": 5,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#03",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": [
-    0.44,
-    0.34
-   ]
-  },
-  "boot_f": {
-   "file": "res://art/rig/arsam/boot_f.png",
-   "size": [
-    298,
-    285
+    -520
    ],
    "pivot": [
     92,
-    60
+    24
    ],
-   "parent": "shin_f",
-   "at": [
-    74,
-    425
-   ],
-   "z": 7,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#07",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": 0.47
-  },
-  "thigh_n": {
-   "file": "res://art/rig/arsam/thigh_n.png",
    "size": [
-    225,
-    443
+    184,
+    190
    ],
-   "pivot": [
-    110,
-    50
-   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/hips.png"
+  },
+  "thigh_f": {
    "parent": "hips",
    "at": [
-    118,
-    92
-   ],
-   "z": 11,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#00",
-   "scale": [
-    0.45,
-    0.37
-   ]
-  },
-  "shin_n": {
-   "file": "res://art/rig/arsam/shin_n.png",
-   "size": [
-    165,
-    451
+    108,
+    104
    ],
    "pivot": [
-    106,
-    45
+    80,
+    40
    ],
-   "parent": "thigh_n",
+   "size": [
+    152,
+    246
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/thigh.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "shin_f": {
+   "parent": "thigh_f",
    "at": [
-    84,
-    405
+    62,
+    206
+   ],
+   "pivot": [
+    64,
+    40
+   ],
+   "size": [
+    133,
+    356
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/shin.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "boot_f": {
+   "parent": "shin_f",
+   "at": [
+    66,
+    308
+   ],
+   "pivot": [
+    74,
+    172
+   ],
+   "size": [
+    253,
+    283
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/boot.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "thigh_n": {
+   "parent": "hips",
+   "at": [
+    80,
+    104
+   ],
+   "pivot": [
+    80,
+    40
+   ],
+   "size": [
+    152,
+    246
    ],
    "z": 12,
    "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#02",
-   "scale": [
-    0.44,
-    0.34
-   ]
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/thigh.png"
   },
-  "boot_n": {
-   "file": "res://art/rig/arsam/boot_n.png",
-   "size": [
-    302,
-    285
+  "shin_n": {
+   "parent": "thigh_n",
+   "at": [
+    62,
+    206
    ],
    "pivot": [
-    95,
-    60
+    64,
+    40
    ],
-   "parent": "shin_n",
-   "at": [
-    79,
-    425
-   ],
-   "z": 14,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_legs_v6#06",
-   "scale": 0.47
-  },
-  "torso": {
-   "file": "res://art/rig/arsam/torso.png",
    "size": [
-    235,
-    426
-   ],
-   "pivot": [
-    118,
-    368
-   ],
-   "parent": "hips",
-   "at": [
-    108,
-    52
-   ],
-   "z": 30,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#00",
-   "scale": [
-    0.65,
-    0.64
-   ]
-  },
-  "torso34": {
-   "file": "res://art/rig/arsam/torso34.png",
-   "size": [
-    255,
-    427
-   ],
-   "pivot": [
-    128,
-    368
-   ],
-   "parent": "hips",
-   "at": [
-    108,
-    52
-   ],
-   "z": 31,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#01",
-   "scale": [
-    0.62,
-    0.64
-   ]
-  },
-  "neck": {
-   "file": "res://art/rig/arsam/neck.png",
-   "size": [
-    180,
-    173
-   ],
-   "pivot": [
-    100,
-    150
-   ],
-   "parent": "torso",
-   "at": [
-    112,
-    26
-   ],
-   "z": 35,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v6#08",
-   "scale": 0.42
-  },
-  "sleeve_f": {
-   "file": "res://art/rig/arsam/sleeve_f.png",
-   "size": [
-    213,
-    555
-   ],
-   "pivot": [
-    109,
-    70
-   ],
-   "parent": "torso",
-   "at": [
-    128,
-    92
-   ],
-   "z": 10,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_arms_v7#box",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": [
-    0.272,
-    0.272
-   ]
-  },
-  "shirt_f": {
-   "file": "res://art/rig/arsam/shirt_f.png",
-   "size": [
-    4,
-    4
-   ],
-   "pivot": [
-    96,
-    18
-   ],
-   "parent": "sleeve_f",
-   "at": [
-    100,
-    26
-   ],
-   "z": 9,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#04",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": 0.36
-  },
-  "forearm_f": {
-   "file": "res://art/rig/arsam/forearm_f.png",
-   "size": [
-    213,
-    497
-   ],
-   "pivot": [
-    119,
-    100
-   ],
-   "parent": "sleeve_f",
-   "at": [
-    119,
-    455
-   ],
-   "z": 10,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_arms_v7#box",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": [
-    0.272,
-    0.272
-   ]
-  },
-  "sleeve_n": {
-   "file": "res://art/rig/arsam/sleeve_n.png",
-   "size": [
-    217,
-    555
-   ],
-   "pivot": [
-    117,
-    70
-   ],
-   "parent": "torso",
-   "at": [
-    148,
-    92
-   ],
-   "z": 53,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_arms_v7#box",
-   "scale": [
-    0.272,
-    0.272
-   ]
-  },
-  "shirt_n": {
-   "file": "res://art/rig/arsam/shirt_n.png",
-   "size": [
-    4,
-    4
-   ],
-   "pivot": [
-    96,
-    18
-   ],
-   "parent": "sleeve_n",
-   "at": [
-    88,
-    26
-   ],
-   "z": 52,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#03",
-   "scale": 0.36
-  },
-  "forearm_n": {
-   "file": "res://art/rig/arsam/forearm_n.png",
-   "size": [
-    217,
-    497
-   ],
-   "pivot": [
-    109,
-    100
-   ],
-   "parent": "sleeve_n",
-   "at": [
-    109,
-    455
-   ],
-   "z": 53,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_arms_v7#box",
-   "scale": [
-    0.272,
-    0.272
-   ]
-  },
-  "elbow_cap_n": {
-   "file": "res://art/rig/arsam/elbow_cap_n.png",
-   "size": [
-    172,
-    223
-   ],
-   "pivot": [
-    86,
-    111
-   ],
-   "parent": "sleeve_n",
-   "at": [
-    91,
-    467
-   ],
-   "z": 54,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_elbow_v7#box",
-   "scale": 0.113
-  },
-  "elbow_cap_f": {
-   "file": "res://art/rig/arsam/elbow_cap_f.png",
-   "size": [
-    172,
-    223
-   ],
-   "pivot": [
-    86,
-    111
-   ],
-   "parent": "sleeve_f",
-   "at": [
-    101,
-    467
+    133,
+    356
    ],
    "z": 11,
    "rest_rot": 0.0,
-   "source": "characters/arsam_side_elbow_v7#box",
-   "tint": [
-    0.78,
-    0.74,
-    0.72,
-    1.0
-   ],
-   "scale": 0.113
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/shin.png"
   },
-  "strap": {
-   "file": "res://art/rig/arsam/strap.png",
-   "size": [
-    252,
-    344
+  "boot_n": {
+   "parent": "shin_n",
+   "at": [
+    66,
+    308
    ],
    "pivot": [
-    16,
-    14
+    74,
+    172
    ],
+   "size": [
+    253,
+    283
+   ],
+   "z": 14,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/boot.png"
+  },
+  "torso": {
+   "parent": "hips",
+   "at": [
+    92,
+    46
+   ],
+   "pivot": [
+    96,
+    352
+   ],
+   "size": [
+    198,
+    374
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "scale": 0.72,
+   "file": "res://art/rig3/arsam/torso.png"
+  },
+  "torso34": {
+   "parent": "hips",
+   "at": [
+    92,
+    46
+   ],
+   "pivot": [
+    96,
+    352
+   ],
+   "size": [
+    198,
+    374
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "scale": 0.72,
+   "file": "res://art/rig3/arsam/torso.png"
+  },
+  "neck": {
    "parent": "torso",
    "at": [
-    165,
-    70
-   ],
-   "z": 33,
-   "rest_rot": 0.93,
-   "source": "characters/arsam_side_torso_v7#06",
-   "scale": 0.47
-  },
-  "bag": {
-   "file": "res://art/rig/arsam/bag.png",
-   "size": [
-    223,
-    346
+    92,
+    66
    ],
    "pivot": [
-    186,
-    40
-   ],
-   "parent": "strap",
-   "at": [
-    232,
-    326
-   ],
-   "z": 47,
-   "rest_rot": -0.93,
-   "source": "characters/arsam_side_torso_v7#05",
-   "scale": 0.27
-  },
-  "hourglass": {
-   "file": "res://art/rig/arsam/hourglass.png",
-   "size": [
-    150,
-    325
-   ],
-   "pivot": [
-    75,
-    30
-   ],
-   "parent": "torso",
-   "at": [
-    196,
-    34
-   ],
-   "z": 54,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_torso_v7#07",
-   "scale": 0.3
-  },
-  "head34": {
-   "file": "res://art/rig/arsam/head34.png",
-   "size": [
-    362,
-    427
-   ],
-   "pivot": [
-    182,
-    392
-   ],
-   "parent": "neck",
-   "at": [
-    100,
-    62
-   ],
-   "z": 48,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_headfull_v8#01",
-   "scale": 0.36
-  },
-  "curl_1": {
-   "file": "res://art/rig/arsam/curl_1.png",
-   "size": [
-    173,
-    128
-   ],
-   "pivot": [
-    8,
+    58,
     118
    ],
-   "parent": "head",
-   "at": [
-    118,
-    58
-   ],
-   "z": 41,
-   "rest_rot": 0.25,
-   "source": "characters/arsam_side_headfull_v8#06",
-   "scale": 0.09720000000000001
-  },
-  "curl_2": {
-   "file": "res://art/rig/arsam/curl_2.png",
    "size": [
-    175,
-    136
-   ],
-   "pivot": [
-    8,
-    124
-   ],
-   "parent": "head",
-   "at": [
-    168,
-    50
-   ],
-   "z": 41,
-   "rest_rot": 0.2,
-   "source": "characters/arsam_side_headfull_v8#07",
-   "scale": 0.09720000000000001
-  },
-  "curl_3": {
-   "file": "res://art/rig/arsam/curl_3.png",
-   "size": [
-    131,
-    133
-   ],
-   "pivot": [
-    8,
-    124
-   ],
-   "parent": "head",
-   "at": [
-    262,
-    58
-   ],
-   "z": 41,
-   "rest_rot": 0.55,
-   "source": "characters/arsam_side_headfull_v8#09",
-   "scale": 0.09
-  },
-  "curl_4": {
-   "file": "res://art/rig/arsam/curl_4.png",
-   "size": [
-    221,
-    121
-   ],
-   "pivot": [
-    14,
-    34
-   ],
-   "parent": "head",
-   "at": [
-    48,
-    100
-   ],
-   "z": 37,
-   "rest_rot": -0.1,
-   "source": "characters/arsam_side_headfull_v8#08",
-   "scale": 0.072
-  },
-  "scarf_knot": {
-   "file": "res://art/rig/arsam/scarf_knot.png",
-   "size": [
-    269,
-    205
-   ],
-   "pivot": [
-    135,
-    105
-   ],
-   "parent": "neck",
-   "at": [
-    98,
-    100
-   ],
-   "z": 45,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_scarf_v6#00",
-   "scale": 0.36
-  },
-  "scarf_1": {
-   "file": "res://art/rig/arsam/scarf_1.png",
-   "size": [
-    400,
-    243
-   ],
-   "pivot": [
-    19,
-    60
-   ],
-   "parent": "scarf_knot",
-   "at": [
-    42,
+    119,
     134
    ],
-   "z": 3,
-   "rest_rot": 1.48,
-   "source": "characters/arsam_side_scarf_v6#01",
-   "scale": 0.34
-  },
-  "scarf_2": {
-   "file": "res://art/rig/arsam/scarf_2.png",
-   "size": [
-    298,
-    162
-   ],
-   "pivot": [
-    19,
-    61
-   ],
-   "parent": "scarf_1",
-   "at": [
-    380,
-    220
-   ],
-   "z": 3,
-   "rest_rot": 0.32,
-   "source": "characters/arsam_side_scarf_v6#02",
-   "scale": 0.34
-  },
-  "scarf_3": {
-   "file": "res://art/rig/arsam/scarf_3.png",
-   "size": [
-    307,
-    175
-   ],
-   "pivot": [
-    15,
-    122
-   ],
-   "parent": "scarf_2",
-   "at": [
-    282,
-    87
-   ],
-   "z": 3,
-   "rest_rot": 0.08,
-   "source": "characters/arsam_side_scarf_v6#03",
-   "scale": 0.34
-  },
-  "scarf_4": {
-   "file": "res://art/rig/arsam/scarf_4.png",
-   "size": [
-    446,
-    248
-   ],
-   "pivot": [
-    19,
-    113
-   ],
-   "parent": "scarf_3",
-   "at": [
-    287,
-    128
-   ],
-   "z": 3,
-   "rest_rot": -0.04,
-   "source": "characters/arsam_side_scarf_v6#04",
-   "scale": 0.34
-  },
-  "wing_c": {
-   "file": "res://art/rig/arsam/wing_c.png",
-   "size": [
-    275,
-    432
-   ],
-   "pivot": [
-    137,
-    330
-   ],
-   "parent": "torso",
-   "at": [
-    70,
-    100
-   ],
-   "z": 2,
+   "z": 29,
    "rest_rot": 0.0,
-   "source": "characters/arsam_side_scarf_v6#06",
-   "scale": 0.62
-  },
-  "wing_l": {
-   "file": "res://art/rig/arsam/wing_l.png",
-   "size": [
-    658,
-    371
-   ],
-   "pivot": [
-    610,
-    30
-   ],
-   "parent": "wing_c",
-   "at": [
-    40,
-    40
-   ],
-   "z": 1,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_scarf_v6#05",
-   "scale": 0.72
-  },
-  "wing_r": {
-   "file": "res://art/rig/arsam/wing_r.png",
-   "size": [
-    655,
-    371
-   ],
-   "pivot": [
-    45,
-    30
-   ],
-   "parent": "wing_c",
-   "at": [
-    235,
-    40
-   ],
-   "z": 1,
-   "rest_rot": 0.0,
-   "source": "characters/arsam_side_scarf_v6#07",
-   "scale": 0.72
-  },
-  "eye": {
-   "file": "res://art/rig/arsam/eye_open.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    275.0,
-    229.0
-   ],
-   "z": 44,
-   "rest_rot": 0.0,
-   "variants": {
-    "open": {
-     "file": "res://art/rig/arsam/eye_open.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "wide": {
-     "file": "res://art/rig/arsam/eye_wide.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "half": {
-     "file": "res://art/rig/arsam/eye_half.png",
-     "size": [
-      74,
-      78
-     ],
-     "pivot": [
-      37,
-      39
-     ],
-     "source": "generated#00"
-    },
-    "closed": {
-     "file": "res://art/rig/arsam/eye_closed.png",
-     "size": [
-      74,
-      78
-     ],
-     "pivot": [
-      37,
-      39
-     ],
-     "source": "generated#00"
-    },
-    "wink": {
-     "file": "res://art/rig/arsam/eye_wink.png",
-     "size": [
-      74,
-      78
-     ],
-     "pivot": [
-      37,
-      39
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "open",
-   "tint": null,
-   "scale": 0.36
-  },
-  "brow": {
-   "file": "res://art/rig/arsam/brow_normal.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    281.0,
-    188.0
-   ],
-   "z": 43,
-   "rest_rot": 0.0,
-   "variants": {
-    "normal": {
-     "file": "res://art/rig/arsam/brow_normal.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "up": {
-     "file": "res://art/rig/arsam/brow_up.png",
-     "size": [
-      86,
-      56
-     ],
-     "pivot": [
-      43,
-      28
-     ],
-     "source": "generated#00"
-    },
-    "down": {
-     "file": "res://art/rig/arsam/brow_down.png",
-     "size": [
-      86,
-      56
-     ],
-     "pivot": [
-      43,
-      28
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "normal",
-   "tint": null,
-   "scale": 0.36
-  },
-  "mouth": {
-   "file": "res://art/rig/arsam/mouth_smile.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    334,
-    268
-   ],
-   "z": 44,
-   "rest_rot": 0.0,
-   "variants": {
-    "smile": {
-     "file": "res://art/rig/arsam/mouth_smile.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "grin": {
-     "file": "res://art/rig/arsam/mouth_grin.png",
-     "size": [
-      175,
-      204
-     ],
-     "pivot": [
-      170,
-      90
-     ],
-     "source": "characters/arsam_side_head_v7#09"
-    },
-    "oh": {
-     "file": "res://art/rig/arsam/mouth_oh.png",
-     "size": [
-      176,
-      203
-     ],
-     "pivot": [
-      171,
-      52
-     ],
-     "source": "characters/arsam_side_head_v7#10"
-    },
-    "shout": {
-     "file": "res://art/rig/arsam/mouth_shout.png",
-     "size": [
-      183,
-      209
-     ],
-     "pivot": [
-      178,
-      47
-     ],
-     "source": "characters/arsam_side_head_v7#11"
-    },
-    "firm": {
-     "file": "res://art/rig/arsam/mouth_firm.png",
-     "size": [
-      184,
-      206
-     ],
-     "pivot": [
-      179,
-      46
-     ],
-     "source": "characters/arsam_side_head_v7#12"
-    }
-   },
-   "default": "smile",
-   "tint": null,
-   "scale": 0.22319999999999998
-  },
-  "eye_up": {
-   "file": "res://art/rig/arsam/eye_up_open.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    256.0,
-    196.0
-   ],
-   "z": 44,
-   "rest_rot": 0.0,
-   "variants": {
-    "open": {
-     "file": "res://art/rig/arsam/eye_up_open.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "wide": {
-     "file": "res://art/rig/arsam/eye_up_wide.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "half": {
-     "file": "res://art/rig/arsam/eye_up_half.png",
-     "size": [
-      80,
-      86
-     ],
-     "pivot": [
-      40,
-      43
-     ],
-     "source": "generated#00"
-    },
-    "closed": {
-     "file": "res://art/rig/arsam/eye_up_closed.png",
-     "size": [
-      80,
-      86
-     ],
-     "pivot": [
-      40,
-      43
-     ],
-     "source": "generated#00"
-    },
-    "wink": {
-     "file": "res://art/rig/arsam/eye_up_wink.png",
-     "size": [
-      80,
-      86
-     ],
-     "pivot": [
-      40,
-      43
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "open",
-   "tint": null,
-   "scale": 0.36
-  },
-  "brow_up": {
-   "file": "res://art/rig/arsam/brow_up_normal.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    240.0,
-    154.0
-   ],
-   "z": 43,
-   "rest_rot": 0.0,
-   "variants": {
-    "normal": {
-     "file": "res://art/rig/arsam/brow_up_normal.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "up": {
-     "file": "res://art/rig/arsam/brow_up_up.png",
-     "size": [
-      80,
-      70
-     ],
-     "pivot": [
-      40,
-      35
-     ],
-     "source": "generated#00"
-    },
-    "down": {
-     "file": "res://art/rig/arsam/brow_up_down.png",
-     "size": [
-      80,
-      70
-     ],
-     "pivot": [
-      40,
-      35
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "normal",
-   "tint": null,
-   "scale": 0.36
-  },
-  "mouth_up": {
-   "file": "res://art/rig/arsam/mouth_up_smile.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    318,
-    225
-   ],
-   "z": 44,
-   "rest_rot": 0.0,
-   "variants": {
-    "smile": {
-     "file": "res://art/rig/arsam/mouth_up_smile.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "grin": {
-     "file": "res://art/rig/arsam/mouth_up_grin.png",
-     "size": [
-      175,
-      204
-     ],
-     "pivot": [
-      170,
-      90
-     ],
-     "source": "characters/arsam_side_head_v7#09"
-    },
-    "oh": {
-     "file": "res://art/rig/arsam/mouth_up_oh.png",
-     "size": [
-      176,
-      203
-     ],
-     "pivot": [
-      171,
-      52
-     ],
-     "source": "characters/arsam_side_head_v7#10"
-    },
-    "shout": {
-     "file": "res://art/rig/arsam/mouth_up_shout.png",
-     "size": [
-      183,
-      209
-     ],
-     "pivot": [
-      178,
-      47
-     ],
-     "source": "characters/arsam_side_head_v7#11"
-    },
-    "firm": {
-     "file": "res://art/rig/arsam/mouth_up_firm.png",
-     "size": [
-      184,
-      206
-     ],
-     "pivot": [
-      179,
-      46
-     ],
-     "source": "characters/arsam_side_head_v7#12"
-    }
-   },
-   "default": "smile",
-   "tint": null,
-   "scale": 0.22319999999999998
-  },
-  "eye_dn": {
-   "file": "res://art/rig/arsam/eye_dn_open.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    284.0,
-    302.0
-   ],
-   "z": 44,
-   "rest_rot": 0.0,
-   "variants": {
-    "open": {
-     "file": "res://art/rig/arsam/eye_dn_open.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "wide": {
-     "file": "res://art/rig/arsam/eye_dn_wide.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "half": {
-     "file": "res://art/rig/arsam/eye_dn_half.png",
-     "size": [
-      74,
-      62
-     ],
-     "pivot": [
-      37,
-      31
-     ],
-     "source": "generated#00"
-    },
-    "closed": {
-     "file": "res://art/rig/arsam/eye_dn_closed.png",
-     "size": [
-      74,
-      62
-     ],
-     "pivot": [
-      37,
-      31
-     ],
-     "source": "generated#00"
-    },
-    "wink": {
-     "file": "res://art/rig/arsam/eye_dn_wink.png",
-     "size": [
-      74,
-      62
-     ],
-     "pivot": [
-      37,
-      31
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "open",
-   "tint": null,
-   "scale": 0.36
-  },
-  "brow_dn": {
-   "file": "res://art/rig/arsam/brow_dn_normal.png",
-   "size": [
-    6,
-    6
-   ],
-   "pivot": [
-    3,
-    3
-   ],
-   "parent": "head",
-   "at": [
-    300.0,
-    264.0
-   ],
-   "z": 43,
-   "rest_rot": 0.0,
-   "variants": {
-    "normal": {
-     "file": "res://art/rig/arsam/brow_dn_normal.png",
-     "size": [
-      6,
-      6
-     ],
-     "pivot": [
-      3,
-      3
-     ],
-     "source": "generated#00"
-    },
-    "up": {
-     "file": "res://art/rig/arsam/brow_dn_up.png",
-     "size": [
-      98,
-      54
-     ],
-     "pivot": [
-      49,
-      27
-     ],
-     "source": "generated#00"
-    },
-    "down": {
-     "file": "res://art/rig/arsam/brow_dn_down.png",
-     "size": [
-      98,
-      54
-     ],
-     "pivot": [
-      49,
-      27
-     ],
-     "source": "generated#00"
-    }
-   },
-   "default": "normal",
-   "tint": null,
-   "scale": 0.36
+   "scale": 0.5,
+   "file": "res://art/rig3/arsam/neck.png"
   },
   "head": {
-   "file": "res://art/rig/arsam/head_calm.png",
-   "size": [
-    355,
-    414
-   ],
-   "pivot": [
-    182,
-    379
-   ],
    "parent": "neck",
    "at": [
-    100,
-    62
+    62,
+    86
+   ],
+   "pivot": [
+    158,
+    300
+   ],
+   "size": [
+    301,
+    322
    ],
    "z": 40,
    "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/arsam/head.png",
    "variants": {
     "calm": {
-     "file": "res://art/rig/arsam/head_calm.png",
-     "size": [
-      355,
-      414
-     ],
+     "file": "res://art/rig3/arsam/head.png",
      "pivot": [
-      182,
-      379
-     ],
-     "source": "characters/arsam_side_headfull_v8#00"
+      158,
+      300
+     ]
     },
     "up": {
-     "file": "res://art/rig/arsam/head_up.png",
-     "size": [
-      362,
-      421
-     ],
+     "file": "res://art/rig3/arsam/head.png",
      "pivot": [
-      216,
-      386
-     ],
-     "source": "characters/arsam_side_headfull_v8#02"
+      158,
+      300
+     ]
     },
     "down": {
-     "file": "res://art/rig/arsam/head_down.png",
-     "size": [
-      354,
-      371
-     ],
+     "file": "res://art/rig3/arsam/head.png",
      "pivot": [
-      105,
-      336
-     ],
-     "source": "characters/arsam_side_headfull_v8#03"
+      158,
+      300
+     ]
     }
    },
-   "default": "calm",
-   "tint": null,
-   "scale": 0.36
+   "default": "calm"
   },
-  "hand_n": {
-   "file": "res://art/rig/arsam/hand_n_relaxed.png",
-   "size": [
-    346,
-    196
+  "eye": {
+   "parent": "head",
+   "at": [
+    236,
+    192
    ],
    "pivot": [
-    29,
-    93
+    63.5,
+    71.0
    ],
-   "parent": "forearm_n",
-   "at": [
-    135,
-    483
+   "size": [
+    127,
+    142
    ],
-   "z": 52,
-   "rest_rot": 1.5708,
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.215,
+   "file": "res://art/rig3/arsam/eye_open.png",
    "variants": {
-    "relaxed": {
-     "file": "res://art/rig/arsam/hand_n_relaxed.png",
-     "size": [
-      346,
-      196
-     ],
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
      "pivot": [
-      29,
-      93
-     ],
-     "source": "characters/arsam_side_hands_v5#01"
+      63.5,
+      71.0
+     ]
     },
-    "fist": {
-     "file": "res://art/rig/arsam/hand_n_fist.png",
-     "size": [
-      254,
-      165
-     ],
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
      "pivot": [
-      31,
-      100
-     ],
-     "source": "characters/arsam_side_hands_v5#02"
+      59.5,
+      72.5
+     ]
     },
-    "fist_tight": {
-     "file": "res://art/rig/arsam/hand_n_fist_tight.png",
-     "size": [
-      232,
-      169
-     ],
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
      "pivot": [
-      22,
-      106
-     ],
-     "source": "characters/arsam_side_hands_v5#03"
+      65.0,
+      58.5
+     ]
     },
-    "point": {
-     "file": "res://art/rig/arsam/hand_n_point.png",
-     "size": [
-      329,
-      158
-     ],
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
      "pivot": [
-      30,
-      97
-     ],
-     "source": "characters/arsam_side_hands_v5#04"
+      68.0,
+      52.5
+     ]
     },
-    "palm": {
-     "file": "res://art/rig/arsam/hand_n_palm.png",
-     "size": [
-      318,
-      208
-     ],
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
      "pivot": [
-      25,
-      152
-     ],
-     "source": "characters/arsam_side_hands_v5#00"
-    },
-    "vine": {
-     "file": "res://art/rig/arsam/hand_n_vine.png",
-     "size": [
-      253,
-      425
-     ],
-     "pivot": [
-      43,
-      258
-     ],
-     "source": "characters/arsam_side_hands_v5#05"
-    },
-    "bow": {
-     "file": "res://art/rig/arsam/hand_n_bow.png",
-     "size": [
-      259,
-      441
-     ],
-     "pivot": [
-      29,
-      261
-     ],
-     "source": "characters/arsam_side_hands_v5#06"
-    },
-    "string": {
-     "file": "res://art/rig/arsam/hand_n_string.png",
-     "size": [
-      242,
-      403
-     ],
-     "pivot": [
-      31,
-      261
-     ],
-     "source": "characters/arsam_side_hands_v5#07"
-    },
-    "spread": {
-     "file": "res://art/rig/arsam/hand_n_spread.png",
-     "size": [
-      328,
-      279
-     ],
-     "pivot": [
-      41,
-      210
-     ],
-     "source": "characters/arsam_side_hands_v5#08"
-    },
-    "ledge": {
-     "file": "res://art/rig/arsam/hand_n_ledge.png",
-     "size": [
-      308,
-      293
-     ],
-     "pivot": [
-      47,
-      222
-     ],
-     "source": "characters/arsam_side_hands_v5#09"
+      69.0,
+      43.5
+     ]
     }
    },
-   "default": "relaxed",
-   "tint": null,
-   "scale": 0.25
+   "default": "open"
+  },
+  "brow": {
+   "parent": "head",
+   "at": [
+    240,
+    158
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.18,
+   "file": "res://art/rig3/arsam/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/arsam/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/arsam/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/arsam/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "eye_up": {
+   "parent": "head",
+   "at": [
+    236,
+    192
+   ],
+   "pivot": [
+    63.5,
+    71.0
+   ],
+   "size": [
+    127,
+    142
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.215,
+   "file": "res://art/rig3/arsam/eye_open.png",
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
+     "pivot": [
+      63.5,
+      71.0
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
+     "pivot": [
+      59.5,
+      72.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
+     "pivot": [
+      65.0,
+      58.5
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
+     "pivot": [
+      68.0,
+      52.5
+     ]
+    },
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
+     "pivot": [
+      69.0,
+      43.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "brow_up": {
+   "parent": "head",
+   "at": [
+    240,
+    158
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.18,
+   "file": "res://art/rig3/arsam/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/arsam/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/arsam/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/arsam/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth_up": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "eye_dn": {
+   "parent": "head",
+   "at": [
+    236,
+    192
+   ],
+   "pivot": [
+    63.5,
+    71.0
+   ],
+   "size": [
+    127,
+    142
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.215,
+   "file": "res://art/rig3/arsam/eye_open.png",
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
+     "pivot": [
+      63.5,
+      71.0
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
+     "pivot": [
+      59.5,
+      72.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
+     "pivot": [
+      65.0,
+      58.5
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
+     "pivot": [
+      68.0,
+      52.5
+     ]
+    },
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
+     "pivot": [
+      69.0,
+      43.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "brow_dn": {
+   "parent": "head",
+   "at": [
+    240,
+    158
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.18,
+   "file": "res://art/rig3/arsam/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/arsam/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/arsam/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/arsam/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth_dn": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "head34": {
+   "parent": "neck",
+   "at": [
+    62,
+    86
+   ],
+   "pivot": [
+    158,
+    300
+   ],
+   "size": [
+    301,
+    322
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/arsam/head34.png"
+  },
+  "curl_1": {
+   "parent": "head",
+   "at": [
+    110,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_2": {
+   "parent": "head",
+   "at": [
+    160,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_3": {
+   "parent": "head",
+   "at": [
+    210,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_4": {
+   "parent": "head",
+   "at": [
+    260,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "sleeve_f": {
+   "parent": "torso",
+   "at": [
+    108,
+    118
+   ],
+   "pivot": [
+    78,
+    52
+   ],
+   "size": [
+    155,
+    262
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "scale": 0.52,
+   "file": "res://art/rig3/arsam/upper.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "shirt_f": {
+   "parent": "sleeve_f",
+   "at": [
+    78,
+    30
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 9,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "forearm_f": {
+   "parent": "sleeve_f",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    48,
+    34
+   ],
+   "size": [
+    94,
+    302
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/arsam/fore.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "elbow_cap_f": {
+   "parent": "sleeve_f",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
   },
   "hand_f": {
-   "file": "res://art/rig/arsam/hand_f_relaxed.png",
-   "size": [
-    346,
-    196
-   ],
-   "pivot": [
-    29,
-    93
-   ],
    "parent": "forearm_f",
    "at": [
-    138,
-    483
+    48,
+    276
+   ],
+   "pivot": [
+    34,
+    62.41430745814308
+   ],
+   "size": [
+    296,
+    145
    ],
    "z": 9,
    "rest_rot": 1.5708,
-   "variants": {
-    "relaxed": {
-     "file": "res://art/rig/arsam/hand_f_relaxed.png",
-     "size": [
-      346,
-      196
-     ],
-     "pivot": [
-      29,
-      93
-     ],
-     "source": "characters/arsam_side_hands_v5#01"
-    },
-    "fist": {
-     "file": "res://art/rig/arsam/hand_f_fist.png",
-     "size": [
-      254,
-      165
-     ],
-     "pivot": [
-      31,
-      100
-     ],
-     "source": "characters/arsam_side_hands_v5#02"
-    },
-    "fist_tight": {
-     "file": "res://art/rig/arsam/hand_f_fist_tight.png",
-     "size": [
-      232,
-      169
-     ],
-     "pivot": [
-      22,
-      106
-     ],
-     "source": "characters/arsam_side_hands_v5#03"
-    },
-    "point": {
-     "file": "res://art/rig/arsam/hand_f_point.png",
-     "size": [
-      329,
-      158
-     ],
-     "pivot": [
-      30,
-      97
-     ],
-     "source": "characters/arsam_side_hands_v5#04"
-    },
-    "palm": {
-     "file": "res://art/rig/arsam/hand_f_palm.png",
-     "size": [
-      318,
-      208
-     ],
-     "pivot": [
-      25,
-      152
-     ],
-     "source": "characters/arsam_side_hands_v5#00"
-    },
-    "vine": {
-     "file": "res://art/rig/arsam/hand_f_vine.png",
-     "size": [
-      253,
-      425
-     ],
-     "pivot": [
-      43,
-      258
-     ],
-     "source": "characters/arsam_side_hands_v5#05"
-    },
-    "bow": {
-     "file": "res://art/rig/arsam/hand_f_bow.png",
-     "size": [
-      259,
-      441
-     ],
-     "pivot": [
-      29,
-      261
-     ],
-     "source": "characters/arsam_side_hands_v5#06"
-    },
-    "string": {
-     "file": "res://art/rig/arsam/hand_f_string.png",
-     "size": [
-      242,
-      403
-     ],
-     "pivot": [
-      31,
-      261
-     ],
-     "source": "characters/arsam_side_hands_v5#07"
-    },
-    "spread": {
-     "file": "res://art/rig/arsam/hand_f_spread.png",
-     "size": [
-      328,
-      279
-     ],
-     "pivot": [
-      41,
-      210
-     ],
-     "source": "characters/arsam_side_hands_v5#08"
-    },
-    "ledge": {
-     "file": "res://art/rig/arsam/hand_f_ledge.png",
-     "size": [
-      308,
-      293
-     ],
-     "pivot": [
-      47,
-      222
-     ],
-     "source": "characters/arsam_side_hands_v5#09"
-    }
-   },
-   "default": "relaxed",
+   "scale": 0.27,
+   "file": "res://art/rig3/arsam/hand_relaxed.png",
    "tint": [
-    0.78,
+    0.8,
+    0.76,
     0.74,
-    0.72,
     1.0
    ],
-   "scale": 0.25
-  }
- },
- "skins": {
-  "leg_n": {
-   "upper": "thigh_n",
-   "lower": "shin_n",
-   "file": "res://art/rig/arsam/skin_leg_n.png",
-   "size": [
-    245,
-    778
-   ],
-   "verts": [
-    [
-     -58.5,
-     -18.5,
-     0.0,
-     0.0
-    ],
-    [
-     -46.5,
-     -18.5,
-     26.7,
-     0.0
-    ],
-    [
-     -58.5,
-     11.5,
-     0.0,
-     81.1
-    ],
-    [
-     -46.5,
-     11.5,
-     26.7,
-     81.1
-    ],
-    [
-     -34.5,
-     -18.5,
-     53.3,
-     0.0
-    ],
-    [
-     -34.5,
-     11.5,
-     53.3,
-     81.1
-    ],
-    [
-     -22.5,
-     -18.5,
-     80.0,
-     0.0
-    ],
-    [
-     -22.5,
-     11.5,
-     80.0,
-     81.1
-    ],
-    [
-     -10.5,
-     -18.5,
-     106.7,
-     0.0
-    ],
-    [
-     -10.5,
-     11.5,
-     106.7,
-     81.1
-    ],
-    [
-     1.5,
-     -18.5,
-     133.3,
-     0.0
-    ],
-    [
-     1.5,
-     11.5,
-     133.3,
-     81.1
-    ],
-    [
-     13.5,
-     -18.5,
-     160.0,
-     0.0
-    ],
-    [
-     13.5,
-     11.5,
-     160.0,
-     81.1
-    ],
-    [
-     25.5,
-     -18.5,
-     186.7,
-     0.0
-    ],
-    [
-     25.5,
-     11.5,
-     186.7,
-     81.1
-    ],
-    [
-     37.5,
-     -18.5,
-     213.3,
-     0.0
-    ],
-    [
-     37.5,
-     11.5,
-     213.3,
-     81.1
-    ],
-    [
-     49.5,
-     -18.5,
-     240.0,
-     0.0
-    ],
-    [
-     49.5,
-     11.5,
-     240.0,
-     81.1
-    ],
-    [
-     -58.5,
-     41.5,
-     0.0,
-     162.2
-    ],
-    [
-     -46.5,
-     41.5,
-     26.7,
-     162.2
-    ],
-    [
-     -34.5,
-     41.5,
-     53.3,
-     162.2
-    ],
-    [
-     -22.5,
-     41.5,
-     80.0,
-     162.2
-    ],
-    [
-     -10.5,
-     41.5,
-     106.7,
-     162.2
-    ],
-    [
-     1.5,
-     41.5,
-     133.3,
-     162.2
-    ],
-    [
-     13.5,
-     41.5,
-     160.0,
-     162.2
-    ],
-    [
-     25.5,
-     41.5,
-     186.7,
-     162.2
-    ],
-    [
-     37.5,
-     41.5,
-     213.3,
-     162.2
-    ],
-    [
-     49.5,
-     41.5,
-     240.0,
-     162.2
-    ],
-    [
-     -58.5,
-     71.5,
-     0.0,
-     243.2
-    ],
-    [
-     -46.5,
-     71.5,
-     26.7,
-     243.2
-    ],
-    [
-     -34.5,
-     71.5,
-     53.3,
-     243.2
-    ],
-    [
-     -22.5,
-     71.5,
-     80.0,
-     243.2
-    ],
-    [
-     -10.5,
-     71.5,
-     106.7,
-     243.2
-    ],
-    [
-     1.5,
-     71.5,
-     133.3,
-     243.2
-    ],
-    [
-     13.5,
-     71.5,
-     160.0,
-     243.2
-    ],
-    [
-     25.5,
-     71.5,
-     186.7,
-     243.2
-    ],
-    [
-     37.5,
-     71.5,
-     213.3,
-     243.2
-    ],
-    [
-     49.5,
-     71.5,
-     240.0,
-     243.2
-    ],
-    [
-     51.75,
-     41.5,
-     245.0,
-     162.2
-    ],
-    [
-     51.75,
-     71.5,
-     245.0,
-     243.2
-    ],
-    [
-     -34.5,
-     101.5,
-     53.3,
-     324.3
-    ],
-    [
-     -22.5,
-     101.5,
-     80.0,
-     324.3
-    ],
-    [
-     -10.5,
-     101.5,
-     106.7,
-     324.3
-    ],
-    [
-     1.5,
-     101.5,
-     133.3,
-     324.3
-    ],
-    [
-     13.5,
-     101.5,
-     160.0,
-     324.3
-    ],
-    [
-     25.5,
-     101.5,
-     186.7,
-     324.3
-    ],
-    [
-     37.5,
-     101.5,
-     213.3,
-     324.3
-    ],
-    [
-     -46.5,
-     101.5,
-     26.7,
-     324.3
-    ],
-    [
-     -46.5,
-     105.5,
-     26.7,
-     335.1
-    ],
-    [
-     -34.5,
-     105.5,
-     53.3,
-     335.1
-    ],
-    [
-     -22.5,
-     105.5,
-     80.0,
-     335.1
-    ],
-    [
-     -10.5,
-     105.5,
-     106.7,
-     335.1
-    ],
-    [
-     1.5,
-     105.5,
-     133.3,
-     335.1
-    ],
-    [
-     13.5,
-     105.5,
-     160.0,
-     335.1
-    ],
-    [
-     25.5,
-     105.5,
-     186.7,
-     335.1
-    ],
-    [
-     37.5,
-     105.5,
-     213.3,
-     335.1
-    ],
-    [
-     -46.5,
-     109.5,
-     26.7,
-     345.9
-    ],
-    [
-     -34.5,
-     109.5,
-     53.3,
-     345.9
-    ],
-    [
-     -22.5,
-     109.5,
-     80.0,
-     345.9
-    ],
-    [
-     -10.5,
-     109.5,
-     106.7,
-     345.9
-    ],
-    [
-     1.5,
-     109.5,
-     133.3,
-     345.9
-    ],
-    [
-     13.5,
-     109.5,
-     160.0,
-     345.9
-    ],
-    [
-     25.5,
-     109.5,
-     186.7,
-     345.9
-    ],
-    [
-     37.5,
-     109.5,
-     213.3,
-     345.9
-    ],
-    [
-     -46.5,
-     113.5,
-     26.7,
-     356.8
-    ],
-    [
-     -34.5,
-     113.5,
-     53.3,
-     356.8
-    ],
-    [
-     -22.5,
-     113.5,
-     80.0,
-     356.8
-    ],
-    [
-     -10.5,
-     113.5,
-     106.7,
-     356.8
-    ],
-    [
-     1.5,
-     113.5,
-     133.3,
-     356.8
-    ],
-    [
-     13.5,
-     113.5,
-     160.0,
-     356.8
-    ],
-    [
-     25.5,
-     113.5,
-     186.7,
-     356.8
-    ],
-    [
-     37.5,
-     113.5,
-     213.3,
-     356.8
-    ],
-    [
-     -46.5,
-     117.5,
-     26.7,
-     367.6
-    ],
-    [
-     -34.5,
-     117.5,
-     53.3,
-     367.6
-    ],
-    [
-     -22.5,
-     117.5,
-     80.0,
-     367.6
-    ],
-    [
-     -10.5,
-     117.5,
-     106.7,
-     367.6
-    ],
-    [
-     1.5,
-     117.5,
-     133.3,
-     367.6
-    ],
-    [
-     13.5,
-     117.5,
-     160.0,
-     367.6
-    ],
-    [
-     25.5,
-     117.5,
-     186.7,
-     367.6
-    ],
-    [
-     -46.5,
-     121.5,
-     26.7,
-     378.4
-    ],
-    [
-     -34.5,
-     121.5,
-     53.3,
-     378.4
-    ],
-    [
-     -22.5,
-     121.5,
-     80.0,
-     378.4
-    ],
-    [
-     -10.5,
-     121.5,
-     106.7,
-     378.4
-    ],
-    [
-     1.5,
-     121.5,
-     133.3,
-     378.4
-    ],
-    [
-     13.5,
-     121.5,
-     160.0,
-     378.4
-    ],
-    [
-     25.5,
-     121.5,
-     186.7,
-     378.4
-    ],
-    [
-     -46.5,
-     125.5,
-     26.7,
-     389.2
-    ],
-    [
-     -34.5,
-     125.5,
-     53.3,
-     389.2
-    ],
-    [
-     -22.5,
-     125.5,
-     80.0,
-     389.2
-    ],
-    [
-     -10.5,
-     125.5,
-     106.7,
-     389.2
-    ],
-    [
-     1.5,
-     125.5,
-     133.3,
-     389.2
-    ],
-    [
-     13.5,
-     125.5,
-     160.0,
-     389.2
-    ],
-    [
-     25.5,
-     125.5,
-     186.7,
-     389.2
-    ],
-    [
-     -46.5,
-     129.5,
-     26.7,
-     400.0
-    ],
-    [
-     -34.5,
-     129.5,
-     53.3,
-     400.0
-    ],
-    [
-     -22.5,
-     129.5,
-     80.0,
-     400.0
-    ],
-    [
-     -10.5,
-     129.5,
-     106.7,
-     400.0
-    ],
-    [
-     1.5,
-     129.5,
-     133.3,
-     400.0
-    ],
-    [
-     13.5,
-     129.5,
-     160.0,
-     400.0
-    ],
-    [
-     25.5,
-     129.5,
-     186.7,
-     400.0
-    ],
-    [
-     -46.5,
-     133.5,
-     26.7,
-     410.8
-    ],
-    [
-     -34.5,
-     133.5,
-     53.3,
-     410.8
-    ],
-    [
-     -22.5,
-     133.5,
-     80.0,
-     410.8
-    ],
-    [
-     -10.5,
-     133.5,
-     106.7,
-     410.8
-    ],
-    [
-     1.5,
-     133.5,
-     133.3,
-     410.8
-    ],
-    [
-     13.5,
-     133.5,
-     160.0,
-     410.8
-    ],
-    [
-     -46.5,
-     137.5,
-     26.7,
-     421.6
-    ],
-    [
-     -34.5,
-     137.5,
-     53.3,
-     421.6
-    ],
-    [
-     -22.5,
-     137.5,
-     80.0,
-     421.6
-    ],
-    [
-     -10.5,
-     137.5,
-     106.7,
-     421.6
-    ],
-    [
-     1.5,
-     137.5,
-     133.3,
-     421.6
-    ],
-    [
-     13.5,
-     137.5,
-     160.0,
-     421.6
-    ],
-    [
-     -46.5,
-     141.5,
-     26.7,
-     432.4
-    ],
-    [
-     -34.5,
-     141.5,
-     53.3,
-     432.4
-    ],
-    [
-     -22.5,
-     141.5,
-     80.0,
-     432.4
-    ],
-    [
-     -10.5,
-     141.5,
-     106.7,
-     432.4
-    ],
-    [
-     1.5,
-     141.5,
-     133.3,
-     432.4
-    ],
-    [
-     13.5,
-     141.5,
-     160.0,
-     432.4
-    ],
-    [
-     -58.5,
-     141.5,
-     0.0,
-     432.4
-    ],
-    [
-     -58.5,
-     145.5,
-     0.0,
-     443.2
-    ],
-    [
-     -46.5,
-     145.5,
-     26.7,
-     443.2
-    ],
-    [
-     -34.5,
-     145.5,
-     53.3,
-     443.2
-    ],
-    [
-     -22.5,
-     145.5,
-     80.0,
-     443.2
-    ],
-    [
-     -10.5,
-     145.5,
-     106.7,
-     443.2
-    ],
-    [
-     1.5,
-     145.5,
-     133.3,
-     443.2
-    ],
-    [
-     13.5,
-     145.5,
-     160.0,
-     443.2
-    ],
-    [
-     -58.5,
-     149.5,
-     0.0,
-     454.1
-    ],
-    [
-     -46.5,
-     149.5,
-     26.7,
-     454.1
-    ],
-    [
-     -34.5,
-     149.5,
-     53.3,
-     454.1
-    ],
-    [
-     -22.5,
-     149.5,
-     80.0,
-     454.1
-    ],
-    [
-     -10.5,
-     149.5,
-     106.7,
-     454.1
-    ],
-    [
-     1.5,
-     149.5,
-     133.3,
-     454.1
-    ],
-    [
-     13.5,
-     149.5,
-     160.0,
-     454.1
-    ],
-    [
-     -58.5,
-     153.5,
-     0.0,
-     464.9
-    ],
-    [
-     -46.5,
-     153.5,
-     26.7,
-     464.9
-    ],
-    [
-     -34.5,
-     153.5,
-     53.3,
-     464.9
-    ],
-    [
-     -22.5,
-     153.5,
-     80.0,
-     464.9
-    ],
-    [
-     -10.5,
-     153.5,
-     106.7,
-     464.9
-    ],
-    [
-     1.5,
-     153.5,
-     133.3,
-     464.9
-    ],
-    [
-     13.5,
-     153.5,
-     160.0,
-     464.9
-    ],
-    [
-     -58.5,
-     157.5,
-     0.0,
-     475.7
-    ],
-    [
-     -46.5,
-     157.5,
-     26.7,
-     475.7
-    ],
-    [
-     -34.5,
-     157.5,
-     53.3,
-     475.7
-    ],
-    [
-     -22.5,
-     157.5,
-     80.0,
-     475.7
-    ],
-    [
-     -10.5,
-     157.5,
-     106.7,
-     475.7
-    ],
-    [
-     1.5,
-     157.5,
-     133.3,
-     475.7
-    ],
-    [
-     13.5,
-     157.5,
-     160.0,
-     475.7
-    ],
-    [
-     -58.5,
-     161.5,
-     0.0,
-     486.5
-    ],
-    [
-     -46.5,
-     161.5,
-     26.7,
-     486.5
-    ],
-    [
-     -34.5,
-     161.5,
-     53.3,
-     486.5
-    ],
-    [
-     -22.5,
-     161.5,
-     80.0,
-     486.5
-    ],
-    [
-     -10.5,
-     161.5,
-     106.7,
-     486.5
-    ],
-    [
-     1.5,
-     161.5,
-     133.3,
-     486.5
-    ],
-    [
-     13.5,
-     161.5,
-     160.0,
-     486.5
-    ],
-    [
-     -58.5,
-     165.5,
-     0.0,
-     497.3
-    ],
-    [
-     -46.5,
-     165.5,
-     26.7,
-     497.3
-    ],
-    [
-     -34.5,
-     165.5,
-     53.3,
-     497.3
-    ],
-    [
-     -22.5,
-     165.5,
-     80.0,
-     497.3
-    ],
-    [
-     -10.5,
-     165.5,
-     106.7,
-     497.3
-    ],
-    [
-     1.5,
-     165.5,
-     133.3,
-     497.3
-    ],
-    [
-     13.5,
-     165.5,
-     160.0,
-     497.3
-    ],
-    [
-     -58.5,
-     169.5,
-     0.0,
-     508.1
-    ],
-    [
-     -46.5,
-     169.5,
-     26.7,
-     508.1
-    ],
-    [
-     -34.5,
-     169.5,
-     53.3,
-     508.1
-    ],
-    [
-     -22.5,
-     169.5,
-     80.0,
-     508.1
-    ],
-    [
-     -10.5,
-     169.5,
-     106.7,
-     508.1
-    ],
-    [
-     1.5,
-     169.5,
-     133.3,
-     508.1
-    ],
-    [
-     13.5,
-     169.5,
-     160.0,
-     508.1
-    ],
-    [
-     -58.5,
-     199.5,
-     0.0,
-     589.2
-    ],
-    [
-     -46.5,
-     199.5,
-     26.7,
-     589.2
-    ],
-    [
-     -34.5,
-     199.5,
-     53.3,
-     589.2
-    ],
-    [
-     -22.5,
-     199.5,
-     80.0,
-     589.2
-    ],
-    [
-     -10.5,
-     199.5,
-     106.7,
-     589.2
-    ],
-    [
-     1.5,
-     199.5,
-     133.3,
-     589.2
-    ],
-    [
-     13.5,
-     199.5,
-     160.0,
-     589.2
-    ],
-    [
-     -58.5,
-     229.5,
-     0.0,
-     670.3
-    ],
-    [
-     -46.5,
-     229.5,
-     26.7,
-     670.3
-    ],
-    [
-     -34.5,
-     229.5,
-     53.3,
-     670.3
-    ],
-    [
-     -22.5,
-     229.5,
-     80.0,
-     670.3
-    ],
-    [
-     -10.5,
-     229.5,
-     106.7,
-     670.3
-    ],
-    [
-     1.5,
-     229.5,
-     133.3,
-     670.3
-    ],
-    [
-     13.5,
-     229.5,
-     160.0,
-     670.3
-    ],
-    [
-     -58.5,
-     259.5,
-     0.0,
-     751.4
-    ],
-    [
-     -46.5,
-     259.5,
-     26.7,
-     751.4
-    ],
-    [
-     -34.5,
-     259.5,
-     53.3,
-     751.4
-    ],
-    [
-     -22.5,
-     259.5,
-     80.0,
-     751.4
-    ],
-    [
-     -10.5,
-     259.5,
-     106.7,
-     751.4
-    ],
-    [
-     1.5,
-     259.5,
-     133.3,
-     751.4
-    ],
-    [
-     -46.5,
-     269.36,
-     26.7,
-     778.0
-    ],
-    [
-     -34.5,
-     269.36,
-     53.3,
-     778.0
-    ],
-    [
-     -22.5,
-     269.36,
-     80.0,
-     778.0
-    ],
-    [
-     -10.5,
-     269.36,
-     106.7,
-     778.0
-    ],
-    [
-     1.5,
-     269.36,
-     133.3,
-     778.0
-    ]
-   ],
-   "tris": [
-    [
-     0,
-     1,
-     2
-    ],
-    [
-     1,
-     3,
-     2
-    ],
-    [
-     1,
-     4,
-     3
-    ],
-    [
-     4,
-     5,
-     3
-    ],
-    [
-     4,
-     6,
-     5
-    ],
-    [
-     6,
-     7,
-     5
-    ],
-    [
-     6,
-     8,
-     7
-    ],
-    [
-     8,
-     9,
-     7
-    ],
-    [
-     8,
-     10,
-     9
-    ],
-    [
-     10,
-     11,
-     9
-    ],
-    [
-     10,
-     12,
-     11
-    ],
-    [
-     12,
-     13,
-     11
-    ],
-    [
-     12,
-     14,
-     13
-    ],
-    [
-     14,
-     15,
-     13
-    ],
-    [
-     14,
-     16,
-     15
-    ],
-    [
-     16,
-     17,
-     15
-    ],
-    [
-     16,
-     18,
-     17
-    ],
-    [
-     18,
-     19,
-     17
-    ],
-    [
-     2,
-     3,
-     20
-    ],
-    [
-     3,
-     21,
-     20
-    ],
-    [
-     3,
-     5,
-     21
-    ],
-    [
-     5,
-     22,
-     21
-    ],
-    [
-     5,
-     7,
-     22
-    ],
-    [
-     7,
-     23,
-     22
-    ],
-    [
-     7,
-     9,
-     23
-    ],
-    [
-     9,
-     24,
-     23
-    ],
-    [
-     9,
-     11,
-     24
-    ],
-    [
-     11,
-     25,
-     24
-    ],
-    [
-     11,
-     13,
-     25
-    ],
-    [
-     13,
-     26,
-     25
-    ],
-    [
-     13,
-     15,
-     26
-    ],
-    [
-     15,
-     27,
-     26
-    ],
-    [
-     15,
-     17,
-     27
-    ],
-    [
-     17,
-     28,
-     27
-    ],
-    [
-     17,
-     19,
-     28
-    ],
-    [
-     19,
-     29,
-     28
-    ],
-    [
-     20,
-     21,
-     30
-    ],
-    [
-     21,
-     31,
-     30
-    ],
-    [
-     21,
-     22,
-     31
-    ],
-    [
-     22,
-     32,
-     31
-    ],
-    [
-     22,
-     23,
-     32
-    ],
-    [
-     23,
-     33,
-     32
-    ],
-    [
-     23,
-     24,
-     33
-    ],
-    [
-     24,
-     34,
-     33
-    ],
-    [
-     24,
-     25,
-     34
-    ],
-    [
-     25,
-     35,
-     34
-    ],
-    [
-     25,
-     26,
-     35
-    ],
-    [
-     26,
-     36,
-     35
-    ],
-    [
-     26,
-     27,
-     36
-    ],
-    [
-     27,
-     37,
-     36
-    ],
-    [
-     27,
-     28,
-     37
-    ],
-    [
-     28,
-     38,
-     37
-    ],
-    [
-     28,
-     29,
-     38
-    ],
-    [
-     29,
-     39,
-     38
-    ],
-    [
-     29,
-     40,
-     39
-    ],
-    [
-     40,
-     41,
-     39
-    ],
-    [
-     32,
-     33,
-     42
-    ],
-    [
-     33,
-     43,
-     42
-    ],
-    [
-     33,
-     34,
-     43
-    ],
-    [
-     34,
-     44,
-     43
-    ],
-    [
-     34,
-     35,
-     44
-    ],
-    [
-     35,
-     45,
-     44
-    ],
-    [
-     35,
-     36,
-     45
-    ],
-    [
-     36,
-     46,
-     45
-    ],
-    [
-     36,
-     37,
-     46
-    ],
-    [
-     37,
-     47,
-     46
-    ],
-    [
-     37,
-     38,
-     47
-    ],
-    [
-     38,
-     48,
-     47
-    ],
-    [
-     49,
-     42,
-     50
-    ],
-    [
-     42,
-     51,
-     50
-    ],
-    [
-     42,
-     43,
-     51
-    ],
-    [
-     43,
-     52,
-     51
-    ],
-    [
-     43,
-     44,
-     52
-    ],
-    [
-     44,
-     53,
-     52
-    ],
-    [
-     44,
-     45,
-     53
-    ],
-    [
-     45,
-     54,
-     53
-    ],
-    [
-     45,
-     46,
-     54
-    ],
-    [
-     46,
-     55,
-     54
-    ],
-    [
-     46,
-     47,
-     55
-    ],
-    [
-     47,
-     56,
-     55
-    ],
-    [
-     47,
-     48,
-     56
-    ],
-    [
-     48,
-     57,
-     56
-    ],
-    [
-     50,
-     51,
-     58
-    ],
-    [
-     51,
-     59,
-     58
-    ],
-    [
-     51,
-     52,
-     59
-    ],
-    [
-     52,
-     60,
-     59
-    ],
-    [
-     52,
-     53,
-     60
-    ],
-    [
-     53,
-     61,
-     60
-    ],
-    [
-     53,
-     54,
-     61
-    ],
-    [
-     54,
-     62,
-     61
-    ],
-    [
-     54,
-     55,
-     62
-    ],
-    [
-     55,
-     63,
-     62
-    ],
-    [
-     55,
-     56,
-     63
-    ],
-    [
-     56,
-     64,
-     63
-    ],
-    [
-     56,
-     57,
-     64
-    ],
-    [
-     57,
-     65,
-     64
-    ],
-    [
-     58,
-     59,
-     66
-    ],
-    [
-     59,
-     67,
-     66
-    ],
-    [
-     59,
-     60,
-     67
-    ],
-    [
-     60,
-     68,
-     67
-    ],
-    [
-     60,
-     61,
-     68
-    ],
-    [
-     61,
-     69,
-     68
-    ],
-    [
-     61,
-     62,
-     69
-    ],
-    [
-     62,
-     70,
-     69
-    ],
-    [
-     62,
-     63,
-     70
-    ],
-    [
-     63,
-     71,
-     70
-    ],
-    [
-     63,
-     64,
-     71
-    ],
-    [
-     64,
-     72,
-     71
-    ],
-    [
-     64,
-     65,
-     72
-    ],
-    [
-     65,
-     73,
-     72
-    ],
-    [
-     66,
-     67,
-     74
-    ],
-    [
-     67,
-     75,
-     74
-    ],
-    [
-     67,
-     68,
-     75
-    ],
-    [
-     68,
-     76,
-     75
-    ],
-    [
-     68,
-     69,
-     76
-    ],
-    [
-     69,
-     77,
-     76
-    ],
-    [
-     69,
-     70,
-     77
-    ],
-    [
-     70,
-     78,
-     77
-    ],
-    [
-     70,
-     71,
-     78
-    ],
-    [
-     71,
-     79,
-     78
-    ],
-    [
-     71,
-     72,
-     79
-    ],
-    [
-     72,
-     80,
-     79
-    ],
-    [
-     74,
-     75,
-     81
-    ],
-    [
-     75,
-     82,
-     81
-    ],
-    [
-     75,
-     76,
-     82
-    ],
-    [
-     76,
-     83,
-     82
-    ],
-    [
-     76,
-     77,
-     83
-    ],
-    [
-     77,
-     84,
-     83
-    ],
-    [
-     77,
-     78,
-     84
-    ],
-    [
-     78,
-     85,
-     84
-    ],
-    [
-     78,
-     79,
-     85
-    ],
-    [
-     79,
-     86,
-     85
-    ],
-    [
-     79,
-     80,
-     86
-    ],
-    [
-     80,
-     87,
-     86
-    ],
-    [
-     81,
-     82,
-     88
-    ],
-    [
-     82,
-     89,
-     88
-    ],
-    [
-     82,
-     83,
-     89
-    ],
-    [
-     83,
-     90,
-     89
-    ],
-    [
-     83,
-     84,
-     90
-    ],
-    [
-     84,
-     91,
-     90
-    ],
-    [
-     84,
-     85,
-     91
-    ],
-    [
-     85,
-     92,
-     91
-    ],
-    [
-     85,
-     86,
-     92
-    ],
-    [
-     86,
-     93,
-     92
-    ],
-    [
-     86,
-     87,
-     93
-    ],
-    [
-     87,
-     94,
-     93
-    ],
-    [
-     88,
-     89,
-     95
-    ],
-    [
-     89,
-     96,
-     95
-    ],
-    [
-     89,
-     90,
-     96
-    ],
-    [
-     90,
-     97,
-     96
-    ],
-    [
-     90,
-     91,
-     97
-    ],
-    [
-     91,
-     98,
-     97
-    ],
-    [
-     91,
-     92,
-     98
-    ],
-    [
-     92,
-     99,
-     98
-    ],
-    [
-     92,
-     93,
-     99
-    ],
-    [
-     93,
-     100,
-     99
-    ],
-    [
-     93,
-     94,
-     100
-    ],
-    [
-     94,
-     101,
-     100
-    ],
-    [
-     95,
-     96,
-     102
-    ],
-    [
-     96,
-     103,
-     102
-    ],
-    [
-     96,
-     97,
-     103
-    ],
-    [
-     97,
-     104,
-     103
-    ],
-    [
-     97,
-     98,
-     104
-    ],
-    [
-     98,
-     105,
-     104
-    ],
-    [
-     98,
-     99,
-     105
-    ],
-    [
-     99,
-     106,
-     105
-    ],
-    [
-     99,
-     100,
-     106
-    ],
-    [
-     100,
-     107,
-     106
-    ],
-    [
-     102,
-     103,
-     108
-    ],
-    [
-     103,
-     109,
-     108
-    ],
-    [
-     103,
-     104,
-     109
-    ],
-    [
-     104,
-     110,
-     109
-    ],
-    [
-     104,
-     105,
-     110
-    ],
-    [
-     105,
-     111,
-     110
-    ],
-    [
-     105,
-     106,
-     111
-    ],
-    [
-     106,
-     112,
-     111
-    ],
-    [
-     106,
-     107,
-     112
-    ],
-    [
-     107,
-     113,
-     112
-    ],
-    [
-     108,
-     109,
-     114
-    ],
-    [
-     109,
-     115,
-     114
-    ],
-    [
-     109,
-     110,
-     115
-    ],
-    [
-     110,
-     116,
-     115
-    ],
-    [
-     110,
-     111,
-     116
-    ],
-    [
-     111,
-     117,
-     116
-    ],
-    [
-     111,
-     112,
-     117
-    ],
-    [
-     112,
-     118,
-     117
-    ],
-    [
-     112,
-     113,
-     118
-    ],
-    [
-     113,
-     119,
-     118
-    ],
-    [
-     120,
-     114,
-     121
-    ],
-    [
-     114,
-     122,
-     121
-    ],
-    [
-     114,
-     115,
-     122
-    ],
-    [
-     115,
-     123,
-     122
-    ],
-    [
-     115,
-     116,
-     123
-    ],
-    [
-     116,
-     124,
-     123
-    ],
-    [
-     116,
-     117,
-     124
-    ],
-    [
-     117,
-     125,
-     124
-    ],
-    [
-     117,
-     118,
-     125
-    ],
-    [
-     118,
-     126,
-     125
-    ],
-    [
-     118,
-     119,
-     126
-    ],
-    [
-     119,
-     127,
-     126
-    ],
-    [
-     121,
-     122,
-     128
-    ],
-    [
-     122,
-     129,
-     128
-    ],
-    [
-     122,
-     123,
-     129
-    ],
-    [
-     123,
-     130,
-     129
-    ],
-    [
-     123,
-     124,
-     130
-    ],
-    [
-     124,
-     131,
-     130
-    ],
-    [
-     124,
-     125,
-     131
-    ],
-    [
-     125,
-     132,
-     131
-    ],
-    [
-     125,
-     126,
-     132
-    ],
-    [
-     126,
-     133,
-     132
-    ],
-    [
-     126,
-     127,
-     133
-    ],
-    [
-     127,
-     134,
-     133
-    ],
-    [
-     128,
-     129,
-     135
-    ],
-    [
-     129,
-     136,
-     135
-    ],
-    [
-     129,
-     130,
-     136
-    ],
-    [
-     130,
-     137,
-     136
-    ],
-    [
-     130,
-     131,
-     137
-    ],
-    [
-     131,
-     138,
-     137
-    ],
-    [
-     131,
-     132,
-     138
-    ],
-    [
-     132,
-     139,
-     138
-    ],
-    [
-     132,
-     133,
-     139
-    ],
-    [
-     133,
-     140,
-     139
-    ],
-    [
-     133,
-     134,
-     140
-    ],
-    [
-     134,
-     141,
-     140
-    ],
-    [
-     135,
-     136,
-     142
-    ],
-    [
-     136,
-     143,
-     142
-    ],
-    [
-     136,
-     137,
-     143
-    ],
-    [
-     137,
-     144,
-     143
-    ],
-    [
-     137,
-     138,
-     144
-    ],
-    [
-     138,
-     145,
-     144
-    ],
-    [
-     138,
-     139,
-     145
-    ],
-    [
-     139,
-     146,
-     145
-    ],
-    [
-     139,
-     140,
-     146
-    ],
-    [
-     140,
-     147,
-     146
-    ],
-    [
-     140,
-     141,
-     147
-    ],
-    [
-     141,
-     148,
-     147
-    ],
-    [
-     142,
-     143,
-     149
-    ],
-    [
-     143,
-     150,
-     149
-    ],
-    [
-     143,
-     144,
-     150
-    ],
-    [
-     144,
-     151,
-     150
-    ],
-    [
-     144,
-     145,
-     151
-    ],
-    [
-     145,
-     152,
-     151
-    ],
-    [
-     145,
-     146,
-     152
-    ],
-    [
-     146,
-     153,
-     152
-    ],
-    [
-     146,
-     147,
-     153
-    ],
-    [
-     147,
-     154,
-     153
-    ],
-    [
-     147,
-     148,
-     154
-    ],
-    [
-     148,
-     155,
-     154
-    ],
-    [
-     149,
-     150,
-     156
-    ],
-    [
-     150,
-     157,
-     156
-    ],
-    [
-     150,
-     151,
-     157
-    ],
-    [
-     151,
-     158,
-     157
-    ],
-    [
-     151,
-     152,
-     158
-    ],
-    [
-     152,
-     159,
-     158
-    ],
-    [
-     152,
-     153,
-     159
-    ],
-    [
-     153,
-     160,
-     159
-    ],
-    [
-     153,
-     154,
-     160
-    ],
-    [
-     154,
-     161,
-     160
-    ],
-    [
-     154,
-     155,
-     161
-    ],
-    [
-     155,
-     162,
-     161
-    ],
-    [
-     156,
-     157,
-     163
-    ],
-    [
-     157,
-     164,
-     163
-    ],
-    [
-     157,
-     158,
-     164
-    ],
-    [
-     158,
-     165,
-     164
-    ],
-    [
-     158,
-     159,
-     165
-    ],
-    [
-     159,
-     166,
-     165
-    ],
-    [
-     159,
-     160,
-     166
-    ],
-    [
-     160,
-     167,
-     166
-    ],
-    [
-     160,
-     161,
-     167
-    ],
-    [
-     161,
-     168,
-     167
-    ],
-    [
-     161,
-     162,
-     168
-    ],
-    [
-     162,
-     169,
-     168
-    ],
-    [
-     163,
-     164,
-     170
-    ],
-    [
-     164,
-     171,
-     170
-    ],
-    [
-     164,
-     165,
-     171
-    ],
-    [
-     165,
-     172,
-     171
-    ],
-    [
-     165,
-     166,
-     172
-    ],
-    [
-     166,
-     173,
-     172
-    ],
-    [
-     166,
-     167,
-     173
-    ],
-    [
-     167,
-     174,
-     173
-    ],
-    [
-     167,
-     168,
-     174
-    ],
-    [
-     168,
-     175,
-     174
-    ],
-    [
-     168,
-     169,
-     175
-    ],
-    [
-     169,
-     176,
-     175
-    ],
-    [
-     170,
-     171,
-     177
-    ],
-    [
-     171,
-     178,
-     177
-    ],
-    [
-     171,
-     172,
-     178
-    ],
-    [
-     172,
-     179,
-     178
-    ],
-    [
-     172,
-     173,
-     179
-    ],
-    [
-     173,
-     180,
-     179
-    ],
-    [
-     173,
-     174,
-     180
-    ],
-    [
-     174,
-     181,
-     180
-    ],
-    [
-     174,
-     175,
-     181
-    ],
-    [
-     175,
-     182,
-     181
-    ],
-    [
-     175,
-     176,
-     182
-    ],
-    [
-     176,
-     183,
-     182
-    ],
-    [
-     177,
-     178,
-     184
-    ],
-    [
-     178,
-     185,
-     184
-    ],
-    [
-     178,
-     179,
-     185
-    ],
-    [
-     179,
-     186,
-     185
-    ],
-    [
-     179,
-     180,
-     186
-    ],
-    [
-     180,
-     187,
-     186
-    ],
-    [
-     180,
-     181,
-     187
-    ],
-    [
-     181,
-     188,
-     187
-    ],
-    [
-     181,
-     182,
-     188
-    ],
-    [
-     182,
-     189,
-     188
-    ],
-    [
-     185,
-     186,
-     190
-    ],
-    [
-     186,
-     191,
-     190
-    ],
-    [
-     186,
-     187,
-     191
-    ],
-    [
-     187,
-     192,
-     191
-    ],
-    [
-     187,
-     188,
-     192
-    ],
-    [
-     188,
-     193,
-     192
-    ],
-    [
-     188,
-     189,
-     193
-    ],
-    [
-     189,
-     194,
-     193
-    ]
-   ],
-   "joint": [
-    -11.7,
-    131.35
-   ],
-   "band": 26.0,
-   "scale": [
-    0.45,
-    0.37
-   ]
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/arsam/hand_relaxed.png",
+     "pivot": [
+      34,
+      62.41430745814308
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/arsam/hand_fist.png",
+     "pivot": [
+      34,
+      83.49350649350649
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/arsam/hand_spread.png",
+     "pivot": [
+      34,
+      144.8304361085697
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/arsam/hand_point.png",
+     "pivot": [
+      34,
+      94.20494923857868
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/arsam/hand_palm.png",
+     "pivot": [
+      34,
+      194.46670720583765
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/arsam/hand_ledge.png",
+     "pivot": [
+      34,
+      68.73679628554846
+     ]
+    },
+    "string": {
+     "file": "res://art/rig3/arsam/hand_string.png",
+     "pivot": [
+      34,
+      106.98715651135007
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/arsam/hand_fist_tight.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/arsam/hand_vine.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "bow": {
+     "file": "res://art/rig3/arsam/hand_bow.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    }
+   },
+   "default": "relaxed"
   },
-  "leg_f": {
-   "upper": "thigh_f",
-   "lower": "shin_f",
-   "file": "res://art/rig/arsam/skin_leg_f.png",
+  "sleeve_n": {
+   "parent": "torso",
+   "at": [
+    84,
+    118
+   ],
+   "pivot": [
+    78,
+    52
+   ],
    "size": [
-    233,
-    778
+    155,
+    262
    ],
-   "verts": [
-    [
-     -52.2,
-     -18.5,
-     0.0,
-     0.0
-    ],
-    [
-     -40.2,
-     -18.5,
-     26.7,
-     0.0
-    ],
-    [
-     -52.2,
-     11.5,
-     0.0,
-     81.1
-    ],
-    [
-     -40.2,
-     11.5,
-     26.7,
-     81.1
-    ],
-    [
-     -28.2,
-     -18.5,
-     53.3,
-     0.0
-    ],
-    [
-     -28.2,
-     11.5,
-     53.3,
-     81.1
-    ],
-    [
-     -16.2,
-     -18.5,
-     80.0,
-     0.0
-    ],
-    [
-     -16.2,
-     11.5,
-     80.0,
-     81.1
-    ],
-    [
-     -4.2,
-     -18.5,
-     106.7,
-     0.0
-    ],
-    [
-     -4.2,
-     11.5,
-     106.7,
-     81.1
-    ],
-    [
-     7.8,
-     -18.5,
-     133.3,
-     0.0
-    ],
-    [
-     7.8,
-     11.5,
-     133.3,
-     81.1
-    ],
-    [
-     19.8,
-     -18.5,
-     160.0,
-     0.0
-    ],
-    [
-     19.8,
-     11.5,
-     160.0,
-     81.1
-    ],
-    [
-     31.8,
-     -18.5,
-     186.7,
-     0.0
-    ],
-    [
-     31.8,
-     11.5,
-     186.7,
-     81.1
-    ],
-    [
-     43.8,
-     -18.5,
-     213.3,
-     0.0
-    ],
-    [
-     43.8,
-     11.5,
-     213.3,
-     81.1
-    ],
-    [
-     -52.2,
-     41.5,
-     0.0,
-     162.2
-    ],
-    [
-     -40.2,
-     41.5,
-     26.7,
-     162.2
-    ],
-    [
-     -28.2,
-     41.5,
-     53.3,
-     162.2
-    ],
-    [
-     -16.2,
-     41.5,
-     80.0,
-     162.2
-    ],
-    [
-     -4.2,
-     41.5,
-     106.7,
-     162.2
-    ],
-    [
-     7.8,
-     41.5,
-     133.3,
-     162.2
-    ],
-    [
-     19.8,
-     41.5,
-     160.0,
-     162.2
-    ],
-    [
-     31.8,
-     41.5,
-     186.7,
-     162.2
-    ],
-    [
-     43.8,
-     41.5,
-     213.3,
-     162.2
-    ],
-    [
-     52.65,
-     11.5,
-     233.0,
-     81.1
-    ],
-    [
-     52.65,
-     41.5,
-     233.0,
-     162.2
-    ],
-    [
-     -52.2,
-     71.5,
-     0.0,
-     243.2
-    ],
-    [
-     -40.2,
-     71.5,
-     26.7,
-     243.2
-    ],
-    [
-     -28.2,
-     71.5,
-     53.3,
-     243.2
-    ],
-    [
-     -16.2,
-     71.5,
-     80.0,
-     243.2
-    ],
-    [
-     -4.2,
-     71.5,
-     106.7,
-     243.2
-    ],
-    [
-     7.8,
-     71.5,
-     133.3,
-     243.2
-    ],
-    [
-     19.8,
-     71.5,
-     160.0,
-     243.2
-    ],
-    [
-     31.8,
-     71.5,
-     186.7,
-     243.2
-    ],
-    [
-     43.8,
-     71.5,
-     213.3,
-     243.2
-    ],
-    [
-     52.65,
-     71.5,
-     233.0,
-     243.2
-    ],
-    [
-     -40.2,
-     101.5,
-     26.7,
-     324.3
-    ],
-    [
-     -28.2,
-     101.5,
-     53.3,
-     324.3
-    ],
-    [
-     -16.2,
-     101.5,
-     80.0,
-     324.3
-    ],
-    [
-     -4.2,
-     101.5,
-     106.7,
-     324.3
-    ],
-    [
-     7.8,
-     101.5,
-     133.3,
-     324.3
-    ],
-    [
-     19.8,
-     101.5,
-     160.0,
-     324.3
-    ],
-    [
-     31.8,
-     101.5,
-     186.7,
-     324.3
-    ],
-    [
-     43.8,
-     101.5,
-     213.3,
-     324.3
-    ],
-    [
-     -28.2,
-     105.5,
-     53.3,
-     335.1
-    ],
-    [
-     -16.2,
-     105.5,
-     80.0,
-     335.1
-    ],
-    [
-     -4.2,
-     105.5,
-     106.7,
-     335.1
-    ],
-    [
-     7.8,
-     105.5,
-     133.3,
-     335.1
-    ],
-    [
-     19.8,
-     105.5,
-     160.0,
-     335.1
-    ],
-    [
-     31.8,
-     105.5,
-     186.7,
-     335.1
-    ],
-    [
-     -40.2,
-     105.5,
-     26.7,
-     335.1
-    ],
-    [
-     -40.2,
-     109.5,
-     26.7,
-     345.9
-    ],
-    [
-     -28.2,
-     109.5,
-     53.3,
-     345.9
-    ],
-    [
-     -16.2,
-     109.5,
-     80.0,
-     345.9
-    ],
-    [
-     -4.2,
-     109.5,
-     106.7,
-     345.9
-    ],
-    [
-     7.8,
-     109.5,
-     133.3,
-     345.9
-    ],
-    [
-     19.8,
-     109.5,
-     160.0,
-     345.9
-    ],
-    [
-     31.8,
-     109.5,
-     186.7,
-     345.9
-    ],
-    [
-     -40.2,
-     113.5,
-     26.7,
-     356.8
-    ],
-    [
-     -28.2,
-     113.5,
-     53.3,
-     356.8
-    ],
-    [
-     -16.2,
-     113.5,
-     80.0,
-     356.8
-    ],
-    [
-     -4.2,
-     113.5,
-     106.7,
-     356.8
-    ],
-    [
-     7.8,
-     113.5,
-     133.3,
-     356.8
-    ],
-    [
-     19.8,
-     113.5,
-     160.0,
-     356.8
-    ],
-    [
-     31.8,
-     113.5,
-     186.7,
-     356.8
-    ],
-    [
-     -40.2,
-     117.5,
-     26.7,
-     367.6
-    ],
-    [
-     -28.2,
-     117.5,
-     53.3,
-     367.6
-    ],
-    [
-     -16.2,
-     117.5,
-     80.0,
-     367.6
-    ],
-    [
-     -4.2,
-     117.5,
-     106.7,
-     367.6
-    ],
-    [
-     7.8,
-     117.5,
-     133.3,
-     367.6
-    ],
-    [
-     19.8,
-     117.5,
-     160.0,
-     367.6
-    ],
-    [
-     31.8,
-     117.5,
-     186.7,
-     367.6
-    ],
-    [
-     -40.2,
-     121.5,
-     26.7,
-     378.4
-    ],
-    [
-     -28.2,
-     121.5,
-     53.3,
-     378.4
-    ],
-    [
-     -16.2,
-     121.5,
-     80.0,
-     378.4
-    ],
-    [
-     -4.2,
-     121.5,
-     106.7,
-     378.4
-    ],
-    [
-     7.8,
-     121.5,
-     133.3,
-     378.4
-    ],
-    [
-     19.8,
-     121.5,
-     160.0,
-     378.4
-    ],
-    [
-     31.8,
-     121.5,
-     186.7,
-     378.4
-    ],
-    [
-     -40.2,
-     125.5,
-     26.7,
-     389.2
-    ],
-    [
-     -28.2,
-     125.5,
-     53.3,
-     389.2
-    ],
-    [
-     -16.2,
-     125.5,
-     80.0,
-     389.2
-    ],
-    [
-     -4.2,
-     125.5,
-     106.7,
-     389.2
-    ],
-    [
-     7.8,
-     125.5,
-     133.3,
-     389.2
-    ],
-    [
-     19.8,
-     125.5,
-     160.0,
-     389.2
-    ],
-    [
-     31.8,
-     125.5,
-     186.7,
-     389.2
-    ],
-    [
-     -40.2,
-     129.5,
-     26.7,
-     400.0
-    ],
-    [
-     -28.2,
-     129.5,
-     53.3,
-     400.0
-    ],
-    [
-     -16.2,
-     129.5,
-     80.0,
-     400.0
-    ],
-    [
-     -4.2,
-     129.5,
-     106.7,
-     400.0
-    ],
-    [
-     7.8,
-     129.5,
-     133.3,
-     400.0
-    ],
-    [
-     19.8,
-     129.5,
-     160.0,
-     400.0
-    ],
-    [
-     -40.2,
-     133.5,
-     26.7,
-     410.8
-    ],
-    [
-     -28.2,
-     133.5,
-     53.3,
-     410.8
-    ],
-    [
-     -16.2,
-     133.5,
-     80.0,
-     410.8
-    ],
-    [
-     -4.2,
-     133.5,
-     106.7,
-     410.8
-    ],
-    [
-     7.8,
-     133.5,
-     133.3,
-     410.8
-    ],
-    [
-     19.8,
-     133.5,
-     160.0,
-     410.8
-    ],
-    [
-     -40.2,
-     137.5,
-     26.7,
-     421.6
-    ],
-    [
-     -28.2,
-     137.5,
-     53.3,
-     421.6
-    ],
-    [
-     -16.2,
-     137.5,
-     80.0,
-     421.6
-    ],
-    [
-     -4.2,
-     137.5,
-     106.7,
-     421.6
-    ],
-    [
-     7.8,
-     137.5,
-     133.3,
-     421.6
-    ],
-    [
-     19.8,
-     137.5,
-     160.0,
-     421.6
-    ],
-    [
-     -40.2,
-     141.5,
-     26.7,
-     432.4
-    ],
-    [
-     -28.2,
-     141.5,
-     53.3,
-     432.4
-    ],
-    [
-     -16.2,
-     141.5,
-     80.0,
-     432.4
-    ],
-    [
-     -4.2,
-     141.5,
-     106.7,
-     432.4
-    ],
-    [
-     7.8,
-     141.5,
-     133.3,
-     432.4
-    ],
-    [
-     19.8,
-     141.5,
-     160.0,
-     432.4
-    ],
-    [
-     -52.2,
-     141.5,
-     0.0,
-     432.4
-    ],
-    [
-     -52.2,
-     145.5,
-     0.0,
-     443.2
-    ],
-    [
-     -40.2,
-     145.5,
-     26.7,
-     443.2
-    ],
-    [
-     -28.2,
-     145.5,
-     53.3,
-     443.2
-    ],
-    [
-     -16.2,
-     145.5,
-     80.0,
-     443.2
-    ],
-    [
-     -4.2,
-     145.5,
-     106.7,
-     443.2
-    ],
-    [
-     7.8,
-     145.5,
-     133.3,
-     443.2
-    ],
-    [
-     19.8,
-     145.5,
-     160.0,
-     443.2
-    ],
-    [
-     -52.2,
-     149.5,
-     0.0,
-     454.1
-    ],
-    [
-     -40.2,
-     149.5,
-     26.7,
-     454.1
-    ],
-    [
-     -28.2,
-     149.5,
-     53.3,
-     454.1
-    ],
-    [
-     -16.2,
-     149.5,
-     80.0,
-     454.1
-    ],
-    [
-     -4.2,
-     149.5,
-     106.7,
-     454.1
-    ],
-    [
-     7.8,
-     149.5,
-     133.3,
-     454.1
-    ],
-    [
-     19.8,
-     149.5,
-     160.0,
-     454.1
-    ],
-    [
-     -52.2,
-     153.5,
-     0.0,
-     464.9
-    ],
-    [
-     -40.2,
-     153.5,
-     26.7,
-     464.9
-    ],
-    [
-     -28.2,
-     153.5,
-     53.3,
-     464.9
-    ],
-    [
-     -16.2,
-     153.5,
-     80.0,
-     464.9
-    ],
-    [
-     -4.2,
-     153.5,
-     106.7,
-     464.9
-    ],
-    [
-     7.8,
-     153.5,
-     133.3,
-     464.9
-    ],
-    [
-     19.8,
-     153.5,
-     160.0,
-     464.9
-    ],
-    [
-     -52.2,
-     157.5,
-     0.0,
-     475.7
-    ],
-    [
-     -40.2,
-     157.5,
-     26.7,
-     475.7
-    ],
-    [
-     -28.2,
-     157.5,
-     53.3,
-     475.7
-    ],
-    [
-     -16.2,
-     157.5,
-     80.0,
-     475.7
-    ],
-    [
-     -4.2,
-     157.5,
-     106.7,
-     475.7
-    ],
-    [
-     7.8,
-     157.5,
-     133.3,
-     475.7
-    ],
-    [
-     19.8,
-     157.5,
-     160.0,
-     475.7
-    ],
-    [
-     -52.2,
-     161.5,
-     0.0,
-     486.5
-    ],
-    [
-     -40.2,
-     161.5,
-     26.7,
-     486.5
-    ],
-    [
-     -28.2,
-     161.5,
-     53.3,
-     486.5
-    ],
-    [
-     -16.2,
-     161.5,
-     80.0,
-     486.5
-    ],
-    [
-     -4.2,
-     161.5,
-     106.7,
-     486.5
-    ],
-    [
-     7.8,
-     161.5,
-     133.3,
-     486.5
-    ],
-    [
-     19.8,
-     161.5,
-     160.0,
-     486.5
-    ],
-    [
-     -52.2,
-     165.5,
-     0.0,
-     497.3
-    ],
-    [
-     -40.2,
-     165.5,
-     26.7,
-     497.3
-    ],
-    [
-     -28.2,
-     165.5,
-     53.3,
-     497.3
-    ],
-    [
-     -16.2,
-     165.5,
-     80.0,
-     497.3
-    ],
-    [
-     -4.2,
-     165.5,
-     106.7,
-     497.3
-    ],
-    [
-     7.8,
-     165.5,
-     133.3,
-     497.3
-    ],
-    [
-     19.8,
-     165.5,
-     160.0,
-     497.3
-    ],
-    [
-     -52.2,
-     169.5,
-     0.0,
-     508.1
-    ],
-    [
-     -40.2,
-     169.5,
-     26.7,
-     508.1
-    ],
-    [
-     -28.2,
-     169.5,
-     53.3,
-     508.1
-    ],
-    [
-     -16.2,
-     169.5,
-     80.0,
-     508.1
-    ],
-    [
-     -4.2,
-     169.5,
-     106.7,
-     508.1
-    ],
-    [
-     7.8,
-     169.5,
-     133.3,
-     508.1
-    ],
-    [
-     19.8,
-     169.5,
-     160.0,
-     508.1
-    ],
-    [
-     -52.2,
-     199.5,
-     0.0,
-     589.2
-    ],
-    [
-     -40.2,
-     199.5,
-     26.7,
-     589.2
-    ],
-    [
-     -28.2,
-     199.5,
-     53.3,
-     589.2
-    ],
-    [
-     -16.2,
-     199.5,
-     80.0,
-     589.2
-    ],
-    [
-     -4.2,
-     199.5,
-     106.7,
-     589.2
-    ],
-    [
-     7.8,
-     199.5,
-     133.3,
-     589.2
-    ],
-    [
-     19.8,
-     199.5,
-     160.0,
-     589.2
-    ],
-    [
-     -52.2,
-     229.5,
-     0.0,
-     670.3
-    ],
-    [
-     -40.2,
-     229.5,
-     26.7,
-     670.3
-    ],
-    [
-     -28.2,
-     229.5,
-     53.3,
-     670.3
-    ],
-    [
-     -16.2,
-     229.5,
-     80.0,
-     670.3
-    ],
-    [
-     -4.2,
-     229.5,
-     106.7,
-     670.3
-    ],
-    [
-     7.8,
-     229.5,
-     133.3,
-     670.3
-    ],
-    [
-     -52.2,
-     259.5,
-     0.0,
-     751.4
-    ],
-    [
-     -40.2,
-     259.5,
-     26.7,
-     751.4
-    ],
-    [
-     -28.2,
-     259.5,
-     53.3,
-     751.4
-    ],
-    [
-     -16.2,
-     259.5,
-     80.0,
-     751.4
-    ],
-    [
-     -4.2,
-     259.5,
-     106.7,
-     751.4
-    ],
-    [
-     7.8,
-     259.5,
-     133.3,
-     751.4
-    ],
-    [
-     -40.2,
-     269.36,
-     26.7,
-     778.0
-    ],
-    [
-     -28.2,
-     269.36,
-     53.3,
-     778.0
-    ],
-    [
-     -16.2,
-     269.36,
-     80.0,
-     778.0
-    ],
-    [
-     -4.2,
-     269.36,
-     106.7,
-     778.0
-    ],
-    [
-     7.8,
-     269.36,
-     133.3,
-     778.0
-    ]
-   ],
-   "tris": [
-    [
-     0,
-     1,
-     2
-    ],
-    [
-     1,
-     3,
-     2
-    ],
-    [
-     1,
-     4,
-     3
-    ],
-    [
-     4,
-     5,
-     3
-    ],
-    [
-     4,
-     6,
-     5
-    ],
-    [
-     6,
-     7,
-     5
-    ],
-    [
-     6,
-     8,
-     7
-    ],
-    [
-     8,
-     9,
-     7
-    ],
-    [
-     8,
-     10,
-     9
-    ],
-    [
-     10,
-     11,
-     9
-    ],
-    [
-     10,
-     12,
-     11
-    ],
-    [
-     12,
-     13,
-     11
-    ],
-    [
-     12,
-     14,
-     13
-    ],
-    [
-     14,
-     15,
-     13
-    ],
-    [
-     14,
-     16,
-     15
-    ],
-    [
-     16,
-     17,
-     15
-    ],
-    [
-     2,
-     3,
-     18
-    ],
-    [
-     3,
-     19,
-     18
-    ],
-    [
-     3,
-     5,
-     19
-    ],
-    [
-     5,
-     20,
-     19
-    ],
-    [
-     5,
-     7,
-     20
-    ],
-    [
-     7,
-     21,
-     20
-    ],
-    [
-     7,
-     9,
-     21
-    ],
-    [
-     9,
-     22,
-     21
-    ],
-    [
-     9,
-     11,
-     22
-    ],
-    [
-     11,
-     23,
-     22
-    ],
-    [
-     11,
-     13,
-     23
-    ],
-    [
-     13,
-     24,
-     23
-    ],
-    [
-     13,
-     15,
-     24
-    ],
-    [
-     15,
-     25,
-     24
-    ],
-    [
-     15,
-     17,
-     25
-    ],
-    [
-     17,
-     26,
-     25
-    ],
-    [
-     17,
-     27,
-     26
-    ],
-    [
-     27,
-     28,
-     26
-    ],
-    [
-     18,
-     19,
-     29
-    ],
-    [
-     19,
-     30,
-     29
-    ],
-    [
-     19,
-     20,
-     30
-    ],
-    [
-     20,
-     31,
-     30
-    ],
-    [
-     20,
-     21,
-     31
-    ],
-    [
-     21,
-     32,
-     31
-    ],
-    [
-     21,
-     22,
-     32
-    ],
-    [
-     22,
-     33,
-     32
-    ],
-    [
-     22,
-     23,
-     33
-    ],
-    [
-     23,
-     34,
-     33
-    ],
-    [
-     23,
-     24,
-     34
-    ],
-    [
-     24,
-     35,
-     34
-    ],
-    [
-     24,
-     25,
-     35
-    ],
-    [
-     25,
-     36,
-     35
-    ],
-    [
-     25,
-     26,
-     36
-    ],
-    [
-     26,
-     37,
-     36
-    ],
-    [
-     26,
-     28,
-     37
-    ],
-    [
-     28,
-     38,
-     37
-    ],
-    [
-     30,
-     31,
-     39
-    ],
-    [
-     31,
-     40,
-     39
-    ],
-    [
-     31,
-     32,
-     40
-    ],
-    [
-     32,
-     41,
-     40
-    ],
-    [
-     32,
-     33,
-     41
-    ],
-    [
-     33,
-     42,
-     41
-    ],
-    [
-     33,
-     34,
-     42
-    ],
-    [
-     34,
-     43,
-     42
-    ],
-    [
-     34,
-     35,
-     43
-    ],
-    [
-     35,
-     44,
-     43
-    ],
-    [
-     35,
-     36,
-     44
-    ],
-    [
-     36,
-     45,
-     44
-    ],
-    [
-     36,
-     37,
-     45
-    ],
-    [
-     37,
-     46,
-     45
-    ],
-    [
-     40,
-     41,
-     47
-    ],
-    [
-     41,
-     48,
-     47
-    ],
-    [
-     41,
-     42,
-     48
-    ],
-    [
-     42,
-     49,
-     48
-    ],
-    [
-     42,
-     43,
-     49
-    ],
-    [
-     43,
-     50,
-     49
-    ],
-    [
-     43,
-     44,
-     50
-    ],
-    [
-     44,
-     51,
-     50
-    ],
-    [
-     44,
-     45,
-     51
-    ],
-    [
-     45,
-     52,
-     51
-    ],
-    [
-     53,
-     47,
-     54
-    ],
-    [
-     47,
-     55,
-     54
-    ],
-    [
-     47,
-     48,
-     55
-    ],
-    [
-     48,
-     56,
-     55
-    ],
-    [
-     48,
-     49,
-     56
-    ],
-    [
-     49,
-     57,
-     56
-    ],
-    [
-     49,
-     50,
-     57
-    ],
-    [
-     50,
-     58,
-     57
-    ],
-    [
-     50,
-     51,
-     58
-    ],
-    [
-     51,
-     59,
-     58
-    ],
-    [
-     51,
-     52,
-     59
-    ],
-    [
-     52,
-     60,
-     59
-    ],
-    [
-     54,
-     55,
-     61
-    ],
-    [
-     55,
-     62,
-     61
-    ],
-    [
-     55,
-     56,
-     62
-    ],
-    [
-     56,
-     63,
-     62
-    ],
-    [
-     56,
-     57,
-     63
-    ],
-    [
-     57,
-     64,
-     63
-    ],
-    [
-     57,
-     58,
-     64
-    ],
-    [
-     58,
-     65,
-     64
-    ],
-    [
-     58,
-     59,
-     65
-    ],
-    [
-     59,
-     66,
-     65
-    ],
-    [
-     59,
-     60,
-     66
-    ],
-    [
-     60,
-     67,
-     66
-    ],
-    [
-     61,
-     62,
-     68
-    ],
-    [
-     62,
-     69,
-     68
-    ],
-    [
-     62,
-     63,
-     69
-    ],
-    [
-     63,
-     70,
-     69
-    ],
-    [
-     63,
-     64,
-     70
-    ],
-    [
-     64,
-     71,
-     70
-    ],
-    [
-     64,
-     65,
-     71
-    ],
-    [
-     65,
-     72,
-     71
-    ],
-    [
-     65,
-     66,
-     72
-    ],
-    [
-     66,
-     73,
-     72
-    ],
-    [
-     66,
-     67,
-     73
-    ],
-    [
-     67,
-     74,
-     73
-    ],
-    [
-     68,
-     69,
-     75
-    ],
-    [
-     69,
-     76,
-     75
-    ],
-    [
-     69,
-     70,
-     76
-    ],
-    [
-     70,
-     77,
-     76
-    ],
-    [
-     70,
-     71,
-     77
-    ],
-    [
-     71,
-     78,
-     77
-    ],
-    [
-     71,
-     72,
-     78
-    ],
-    [
-     72,
-     79,
-     78
-    ],
-    [
-     72,
-     73,
-     79
-    ],
-    [
-     73,
-     80,
-     79
-    ],
-    [
-     73,
-     74,
-     80
-    ],
-    [
-     74,
-     81,
-     80
-    ],
-    [
-     75,
-     76,
-     82
-    ],
-    [
-     76,
-     83,
-     82
-    ],
-    [
-     76,
-     77,
-     83
-    ],
-    [
-     77,
-     84,
-     83
-    ],
-    [
-     77,
-     78,
-     84
-    ],
-    [
-     78,
-     85,
-     84
-    ],
-    [
-     78,
-     79,
-     85
-    ],
-    [
-     79,
-     86,
-     85
-    ],
-    [
-     79,
-     80,
-     86
-    ],
-    [
-     80,
-     87,
-     86
-    ],
-    [
-     80,
-     81,
-     87
-    ],
-    [
-     81,
-     88,
-     87
-    ],
-    [
-     82,
-     83,
-     89
-    ],
-    [
-     83,
-     90,
-     89
-    ],
-    [
-     83,
-     84,
-     90
-    ],
-    [
-     84,
-     91,
-     90
-    ],
-    [
-     84,
-     85,
-     91
-    ],
-    [
-     85,
-     92,
-     91
-    ],
-    [
-     85,
-     86,
-     92
-    ],
-    [
-     86,
-     93,
-     92
-    ],
-    [
-     86,
-     87,
-     93
-    ],
-    [
-     87,
-     94,
-     93
-    ],
-    [
-     89,
-     90,
-     95
-    ],
-    [
-     90,
-     96,
-     95
-    ],
-    [
-     90,
-     91,
-     96
-    ],
-    [
-     91,
-     97,
-     96
-    ],
-    [
-     91,
-     92,
-     97
-    ],
-    [
-     92,
-     98,
-     97
-    ],
-    [
-     92,
-     93,
-     98
-    ],
-    [
-     93,
-     99,
-     98
-    ],
-    [
-     93,
-     94,
-     99
-    ],
-    [
-     94,
-     100,
-     99
-    ],
-    [
-     95,
-     96,
-     101
-    ],
-    [
-     96,
-     102,
-     101
-    ],
-    [
-     96,
-     97,
-     102
-    ],
-    [
-     97,
-     103,
-     102
-    ],
-    [
-     97,
-     98,
-     103
-    ],
-    [
-     98,
-     104,
-     103
-    ],
-    [
-     98,
-     99,
-     104
-    ],
-    [
-     99,
-     105,
-     104
-    ],
-    [
-     99,
-     100,
-     105
-    ],
-    [
-     100,
-     106,
-     105
-    ],
-    [
-     101,
-     102,
-     107
-    ],
-    [
-     102,
-     108,
-     107
-    ],
-    [
-     102,
-     103,
-     108
-    ],
-    [
-     103,
-     109,
-     108
-    ],
-    [
-     103,
-     104,
-     109
-    ],
-    [
-     104,
-     110,
-     109
-    ],
-    [
-     104,
-     105,
-     110
-    ],
-    [
-     105,
-     111,
-     110
-    ],
-    [
-     105,
-     106,
-     111
-    ],
-    [
-     106,
-     112,
-     111
-    ],
-    [
-     113,
-     107,
-     114
-    ],
-    [
-     107,
-     115,
-     114
-    ],
-    [
-     107,
-     108,
-     115
-    ],
-    [
-     108,
-     116,
-     115
-    ],
-    [
-     108,
-     109,
-     116
-    ],
-    [
-     109,
-     117,
-     116
-    ],
-    [
-     109,
-     110,
-     117
-    ],
-    [
-     110,
-     118,
-     117
-    ],
-    [
-     110,
-     111,
-     118
-    ],
-    [
-     111,
-     119,
-     118
-    ],
-    [
-     111,
-     112,
-     119
-    ],
-    [
-     112,
-     120,
-     119
-    ],
-    [
-     114,
-     115,
-     121
-    ],
-    [
-     115,
-     122,
-     121
-    ],
-    [
-     115,
-     116,
-     122
-    ],
-    [
-     116,
-     123,
-     122
-    ],
-    [
-     116,
-     117,
-     123
-    ],
-    [
-     117,
-     124,
-     123
-    ],
-    [
-     117,
-     118,
-     124
-    ],
-    [
-     118,
-     125,
-     124
-    ],
-    [
-     118,
-     119,
-     125
-    ],
-    [
-     119,
-     126,
-     125
-    ],
-    [
-     119,
-     120,
-     126
-    ],
-    [
-     120,
-     127,
-     126
-    ],
-    [
-     121,
-     122,
-     128
-    ],
-    [
-     122,
-     129,
-     128
-    ],
-    [
-     122,
-     123,
-     129
-    ],
-    [
-     123,
-     130,
-     129
-    ],
-    [
-     123,
-     124,
-     130
-    ],
-    [
-     124,
-     131,
-     130
-    ],
-    [
-     124,
-     125,
-     131
-    ],
-    [
-     125,
-     132,
-     131
-    ],
-    [
-     125,
-     126,
-     132
-    ],
-    [
-     126,
-     133,
-     132
-    ],
-    [
-     126,
-     127,
-     133
-    ],
-    [
-     127,
-     134,
-     133
-    ],
-    [
-     128,
-     129,
-     135
-    ],
-    [
-     129,
-     136,
-     135
-    ],
-    [
-     129,
-     130,
-     136
-    ],
-    [
-     130,
-     137,
-     136
-    ],
-    [
-     130,
-     131,
-     137
-    ],
-    [
-     131,
-     138,
-     137
-    ],
-    [
-     131,
-     132,
-     138
-    ],
-    [
-     132,
-     139,
-     138
-    ],
-    [
-     132,
-     133,
-     139
-    ],
-    [
-     133,
-     140,
-     139
-    ],
-    [
-     133,
-     134,
-     140
-    ],
-    [
-     134,
-     141,
-     140
-    ],
-    [
-     135,
-     136,
-     142
-    ],
-    [
-     136,
-     143,
-     142
-    ],
-    [
-     136,
-     137,
-     143
-    ],
-    [
-     137,
-     144,
-     143
-    ],
-    [
-     137,
-     138,
-     144
-    ],
-    [
-     138,
-     145,
-     144
-    ],
-    [
-     138,
-     139,
-     145
-    ],
-    [
-     139,
-     146,
-     145
-    ],
-    [
-     139,
-     140,
-     146
-    ],
-    [
-     140,
-     147,
-     146
-    ],
-    [
-     140,
-     141,
-     147
-    ],
-    [
-     141,
-     148,
-     147
-    ],
-    [
-     142,
-     143,
-     149
-    ],
-    [
-     143,
-     150,
-     149
-    ],
-    [
-     143,
-     144,
-     150
-    ],
-    [
-     144,
-     151,
-     150
-    ],
-    [
-     144,
-     145,
-     151
-    ],
-    [
-     145,
-     152,
-     151
-    ],
-    [
-     145,
-     146,
-     152
-    ],
-    [
-     146,
-     153,
-     152
-    ],
-    [
-     146,
-     147,
-     153
-    ],
-    [
-     147,
-     154,
-     153
-    ],
-    [
-     147,
-     148,
-     154
-    ],
-    [
-     148,
-     155,
-     154
-    ],
-    [
-     149,
-     150,
-     156
-    ],
-    [
-     150,
-     157,
-     156
-    ],
-    [
-     150,
-     151,
-     157
-    ],
-    [
-     151,
-     158,
-     157
-    ],
-    [
-     151,
-     152,
-     158
-    ],
-    [
-     152,
-     159,
-     158
-    ],
-    [
-     152,
-     153,
-     159
-    ],
-    [
-     153,
-     160,
-     159
-    ],
-    [
-     153,
-     154,
-     160
-    ],
-    [
-     154,
-     161,
-     160
-    ],
-    [
-     154,
-     155,
-     161
-    ],
-    [
-     155,
-     162,
-     161
-    ],
-    [
-     156,
-     157,
-     163
-    ],
-    [
-     157,
-     164,
-     163
-    ],
-    [
-     157,
-     158,
-     164
-    ],
-    [
-     158,
-     165,
-     164
-    ],
-    [
-     158,
-     159,
-     165
-    ],
-    [
-     159,
-     166,
-     165
-    ],
-    [
-     159,
-     160,
-     166
-    ],
-    [
-     160,
-     167,
-     166
-    ],
-    [
-     160,
-     161,
-     167
-    ],
-    [
-     161,
-     168,
-     167
-    ],
-    [
-     161,
-     162,
-     168
-    ],
-    [
-     162,
-     169,
-     168
-    ],
-    [
-     163,
-     164,
-     170
-    ],
-    [
-     164,
-     171,
-     170
-    ],
-    [
-     164,
-     165,
-     171
-    ],
-    [
-     165,
-     172,
-     171
-    ],
-    [
-     165,
-     166,
-     172
-    ],
-    [
-     166,
-     173,
-     172
-    ],
-    [
-     166,
-     167,
-     173
-    ],
-    [
-     167,
-     174,
-     173
-    ],
-    [
-     167,
-     168,
-     174
-    ],
-    [
-     168,
-     175,
-     174
-    ],
-    [
-     170,
-     171,
-     176
-    ],
-    [
-     171,
-     177,
-     176
-    ],
-    [
-     171,
-     172,
-     177
-    ],
-    [
-     172,
-     178,
-     177
-    ],
-    [
-     172,
-     173,
-     178
-    ],
-    [
-     173,
-     179,
-     178
-    ],
-    [
-     173,
-     174,
-     179
-    ],
-    [
-     174,
-     180,
-     179
-    ],
-    [
-     174,
-     175,
-     180
-    ],
-    [
-     175,
-     181,
-     180
-    ],
-    [
-     177,
-     178,
-     182
-    ],
-    [
-     178,
-     183,
-     182
-    ],
-    [
-     178,
-     179,
-     183
-    ],
-    [
-     179,
-     184,
-     183
-    ],
-    [
-     179,
-     180,
-     184
-    ],
-    [
-     180,
-     185,
-     184
-    ],
-    [
-     180,
-     181,
-     185
-    ],
-    [
-     181,
-     186,
-     185
-    ]
-   ],
-   "joint": [
-    -7.2,
-    131.35
-   ],
-   "band": 26.0,
-   "scale": [
-    0.45,
-    0.37
-   ]
+   "z": 53,
+   "rest_rot": 0.0,
+   "scale": 0.52,
+   "file": "res://art/rig3/arsam/upper.png"
   },
-  "arm_n": {
-   "upper": "sleeve_n",
-   "lower": "forearm_n",
-   "file": "res://art/rig/arsam/skin_arm_n.png",
+  "shirt_n": {
+   "parent": "sleeve_n",
+   "at": [
+    78,
+    30
+   ],
+   "pivot": [
+    2,
+    2
+   ],
    "size": [
-    217,
-    852
+    4,
+    4
    ],
-   "verts": [
-    [
-     -31.82,
-     -19.04,
-     0.0,
-     0.0
-    ],
-    [
-     -19.82,
-     -19.04,
-     44.1,
-     0.0
-    ],
-    [
-     -31.82,
-     10.96,
-     0.0,
-     110.3
-    ],
-    [
-     -19.82,
-     10.96,
-     44.1,
-     110.3
-    ],
-    [
-     -7.82,
-     -19.04,
-     88.2,
-     0.0
-    ],
-    [
-     -7.82,
-     10.96,
-     88.2,
-     110.3
-    ],
-    [
-     4.18,
-     -19.04,
-     132.4,
-     0.0
-    ],
-    [
-     4.18,
-     10.96,
-     132.4,
-     110.3
-    ],
-    [
-     16.18,
-     -19.04,
-     176.5,
-     0.0
-    ],
-    [
-     16.18,
-     10.96,
-     176.5,
-     110.3
-    ],
-    [
-     27.2,
-     -19.04,
-     217.0,
-     0.0
-    ],
-    [
-     27.2,
-     10.96,
-     217.0,
-     110.3
-    ],
-    [
-     -31.82,
-     40.96,
-     0.0,
-     220.6
-    ],
-    [
-     -19.82,
-     40.96,
-     44.1,
-     220.6
-    ],
-    [
-     -7.82,
-     40.96,
-     88.2,
-     220.6
-    ],
-    [
-     4.18,
-     40.96,
-     132.4,
-     220.6
-    ],
-    [
-     16.18,
-     40.96,
-     176.5,
-     220.6
-    ],
-    [
-     27.2,
-     40.96,
-     217.0,
-     220.6
-    ],
-    [
-     -31.82,
-     70.96,
-     0.0,
-     330.9
-    ],
-    [
-     -19.82,
-     70.96,
-     44.1,
-     330.9
-    ],
-    [
-     -7.82,
-     70.96,
-     88.2,
-     330.9
-    ],
-    [
-     4.18,
-     70.96,
-     132.4,
-     330.9
-    ],
-    [
-     16.18,
-     70.96,
-     176.5,
-     330.9
-    ],
-    [
-     27.2,
-     70.96,
-     217.0,
-     330.9
-    ],
-    [
-     -31.82,
-     74.96,
-     0.0,
-     345.6
-    ],
-    [
-     -19.82,
-     74.96,
-     44.1,
-     345.6
-    ],
-    [
-     -7.82,
-     74.96,
-     88.2,
-     345.6
-    ],
-    [
-     4.18,
-     74.96,
-     132.4,
-     345.6
-    ],
-    [
-     16.18,
-     74.96,
-     176.5,
-     345.6
-    ],
-    [
-     27.2,
-     74.96,
-     217.0,
-     345.6
-    ],
-    [
-     -19.82,
-     78.96,
-     44.1,
-     360.3
-    ],
-    [
-     -7.82,
-     78.96,
-     88.2,
-     360.3
-    ],
-    [
-     4.18,
-     78.96,
-     132.4,
-     360.3
-    ],
-    [
-     16.18,
-     78.96,
-     176.5,
-     360.3
-    ],
-    [
-     -19.82,
-     82.96,
-     44.1,
-     375.0
-    ],
-    [
-     -7.82,
-     82.96,
-     88.2,
-     375.0
-    ],
-    [
-     4.18,
-     82.96,
-     132.4,
-     375.0
-    ],
-    [
-     16.18,
-     82.96,
-     176.5,
-     375.0
-    ],
-    [
-     -19.82,
-     86.96,
-     44.1,
-     389.7
-    ],
-    [
-     -7.82,
-     86.96,
-     88.2,
-     389.7
-    ],
-    [
-     4.18,
-     86.96,
-     132.4,
-     389.7
-    ],
-    [
-     16.18,
-     86.96,
-     176.5,
-     389.7
-    ],
-    [
-     -19.82,
-     90.96,
-     44.1,
-     404.4
-    ],
-    [
-     -7.82,
-     90.96,
-     88.2,
-     404.4
-    ],
-    [
-     4.18,
-     90.96,
-     132.4,
-     404.4
-    ],
-    [
-     16.18,
-     90.96,
-     176.5,
-     404.4
-    ],
-    [
-     -19.82,
-     94.96,
-     44.1,
-     419.1
-    ],
-    [
-     -7.82,
-     94.96,
-     88.2,
-     419.1
-    ],
-    [
-     4.18,
-     94.96,
-     132.4,
-     419.1
-    ],
-    [
-     16.18,
-     94.96,
-     176.5,
-     419.1
-    ],
-    [
-     -19.82,
-     98.96,
-     44.1,
-     433.8
-    ],
-    [
-     -7.82,
-     98.96,
-     88.2,
-     433.8
-    ],
-    [
-     4.18,
-     98.96,
-     132.4,
-     433.8
-    ],
-    [
-     16.18,
-     98.96,
-     176.5,
-     433.8
-    ],
-    [
-     -19.82,
-     102.96,
-     44.1,
-     448.5
-    ],
-    [
-     -7.82,
-     102.96,
-     88.2,
-     448.5
-    ],
-    [
-     4.18,
-     102.96,
-     132.4,
-     448.5
-    ],
-    [
-     16.18,
-     102.96,
-     176.5,
-     448.5
-    ],
-    [
-     -19.82,
-     106.96,
-     44.1,
-     463.2
-    ],
-    [
-     -7.82,
-     106.96,
-     88.2,
-     463.2
-    ],
-    [
-     4.18,
-     106.96,
-     132.4,
-     463.2
-    ],
-    [
-     16.18,
-     106.96,
-     176.5,
-     463.2
-    ],
-    [
-     -31.82,
-     106.96,
-     0.0,
-     463.2
-    ],
-    [
-     -31.82,
-     110.96,
-     0.0,
-     477.9
-    ],
-    [
-     -19.82,
-     110.96,
-     44.1,
-     477.9
-    ],
-    [
-     -7.82,
-     110.96,
-     88.2,
-     477.9
-    ],
-    [
-     4.18,
-     110.96,
-     132.4,
-     477.9
-    ],
-    [
-     16.18,
-     110.96,
-     176.5,
-     477.9
-    ],
-    [
-     27.2,
-     106.96,
-     217.0,
-     463.2
-    ],
-    [
-     27.2,
-     110.96,
-     217.0,
-     477.9
-    ],
-    [
-     -31.82,
-     114.96,
-     0.0,
-     492.6
-    ],
-    [
-     -19.82,
-     114.96,
-     44.1,
-     492.6
-    ],
-    [
-     -7.82,
-     114.96,
-     88.2,
-     492.6
-    ],
-    [
-     4.18,
-     114.96,
-     132.4,
-     492.6
-    ],
-    [
-     16.18,
-     114.96,
-     176.5,
-     492.6
-    ],
-    [
-     27.2,
-     114.96,
-     217.0,
-     492.6
-    ],
-    [
-     -31.82,
-     118.96,
-     0.0,
-     507.4
-    ],
-    [
-     -19.82,
-     118.96,
-     44.1,
-     507.4
-    ],
-    [
-     -7.82,
-     118.96,
-     88.2,
-     507.4
-    ],
-    [
-     4.18,
-     118.96,
-     132.4,
-     507.4
-    ],
-    [
-     16.18,
-     118.96,
-     176.5,
-     507.4
-    ],
-    [
-     27.2,
-     118.96,
-     217.0,
-     507.4
-    ],
-    [
-     -31.82,
-     122.96,
-     0.0,
-     522.1
-    ],
-    [
-     -19.82,
-     122.96,
-     44.1,
-     522.1
-    ],
-    [
-     -7.82,
-     122.96,
-     88.2,
-     522.1
-    ],
-    [
-     4.18,
-     122.96,
-     132.4,
-     522.1
-    ],
-    [
-     16.18,
-     122.96,
-     176.5,
-     522.1
-    ],
-    [
-     27.2,
-     122.96,
-     217.0,
-     522.1
-    ],
-    [
-     -31.82,
-     126.96,
-     0.0,
-     536.8
-    ],
-    [
-     -19.82,
-     126.96,
-     44.1,
-     536.8
-    ],
-    [
-     -7.82,
-     126.96,
-     88.2,
-     536.8
-    ],
-    [
-     4.18,
-     126.96,
-     132.4,
-     536.8
-    ],
-    [
-     16.18,
-     126.96,
-     176.5,
-     536.8
-    ],
-    [
-     27.2,
-     126.96,
-     217.0,
-     536.8
-    ],
-    [
-     -31.82,
-     130.96,
-     0.0,
-     551.5
-    ],
-    [
-     -19.82,
-     130.96,
-     44.1,
-     551.5
-    ],
-    [
-     -7.82,
-     130.96,
-     88.2,
-     551.5
-    ],
-    [
-     4.18,
-     130.96,
-     132.4,
-     551.5
-    ],
-    [
-     16.18,
-     130.96,
-     176.5,
-     551.5
-    ],
-    [
-     27.2,
-     130.96,
-     217.0,
-     551.5
-    ],
-    [
-     -19.82,
-     134.96,
-     44.1,
-     566.2
-    ],
-    [
-     -7.82,
-     134.96,
-     88.2,
-     566.2
-    ],
-    [
-     4.18,
-     134.96,
-     132.4,
-     566.2
-    ],
-    [
-     16.18,
-     134.96,
-     176.5,
-     566.2
-    ],
-    [
-     27.2,
-     134.96,
-     217.0,
-     566.2
-    ],
-    [
-     -19.82,
-     138.96,
-     44.1,
-     580.9
-    ],
-    [
-     -7.82,
-     138.96,
-     88.2,
-     580.9
-    ],
-    [
-     4.18,
-     138.96,
-     132.4,
-     580.9
-    ],
-    [
-     16.18,
-     138.96,
-     176.5,
-     580.9
-    ],
-    [
-     27.2,
-     138.96,
-     217.0,
-     580.9
-    ],
-    [
-     -19.82,
-     142.96,
-     44.1,
-     595.6
-    ],
-    [
-     -7.82,
-     142.96,
-     88.2,
-     595.6
-    ],
-    [
-     4.18,
-     142.96,
-     132.4,
-     595.6
-    ],
-    [
-     16.18,
-     142.96,
-     176.5,
-     595.6
-    ],
-    [
-     27.2,
-     142.96,
-     217.0,
-     595.6
-    ],
-    [
-     -19.82,
-     172.96,
-     44.1,
-     705.9
-    ],
-    [
-     -7.82,
-     172.96,
-     88.2,
-     705.9
-    ],
-    [
-     4.18,
-     172.96,
-     132.4,
-     705.9
-    ],
-    [
-     16.18,
-     172.96,
-     176.5,
-     705.9
-    ],
-    [
-     27.2,
-     172.96,
-     217.0,
-     705.9
-    ],
-    [
-     -19.82,
-     202.96,
-     44.1,
-     816.2
-    ],
-    [
-     -7.82,
-     202.96,
-     88.2,
-     816.2
-    ],
-    [
-     4.18,
-     202.96,
-     132.4,
-     816.2
-    ],
-    [
-     16.18,
-     202.96,
-     176.5,
-     816.2
-    ],
-    [
-     27.2,
-     202.96,
-     217.0,
-     816.2
-    ],
-    [
-     -19.82,
-     212.7,
-     44.1,
-     852.0
-    ],
-    [
-     -7.82,
-     212.7,
-     88.2,
-     852.0
-    ],
-    [
-     4.18,
-     212.7,
-     132.4,
-     852.0
-    ],
-    [
-     16.18,
-     212.7,
-     176.5,
-     852.0
-    ],
-    [
-     27.2,
-     212.7,
-     217.0,
-     852.0
-    ]
-   ],
-   "tris": [
-    [
-     0,
-     1,
-     2
-    ],
-    [
-     1,
-     3,
-     2
-    ],
-    [
-     1,
-     4,
-     3
-    ],
-    [
-     4,
-     5,
-     3
-    ],
-    [
-     4,
-     6,
-     5
-    ],
-    [
-     6,
-     7,
-     5
-    ],
-    [
-     6,
-     8,
-     7
-    ],
-    [
-     8,
-     9,
-     7
-    ],
-    [
-     8,
-     10,
-     9
-    ],
-    [
-     10,
-     11,
-     9
-    ],
-    [
-     2,
-     3,
-     12
-    ],
-    [
-     3,
-     13,
-     12
-    ],
-    [
-     3,
-     5,
-     13
-    ],
-    [
-     5,
-     14,
-     13
-    ],
-    [
-     5,
-     7,
-     14
-    ],
-    [
-     7,
-     15,
-     14
-    ],
-    [
-     7,
-     9,
-     15
-    ],
-    [
-     9,
-     16,
-     15
-    ],
-    [
-     9,
-     11,
-     16
-    ],
-    [
-     11,
-     17,
-     16
-    ],
-    [
-     12,
-     13,
-     18
-    ],
-    [
-     13,
-     19,
-     18
-    ],
-    [
-     13,
-     14,
-     19
-    ],
-    [
-     14,
-     20,
-     19
-    ],
-    [
-     14,
-     15,
-     20
-    ],
-    [
-     15,
-     21,
-     20
-    ],
-    [
-     15,
-     16,
-     21
-    ],
-    [
-     16,
-     22,
-     21
-    ],
-    [
-     16,
-     17,
-     22
-    ],
-    [
-     17,
-     23,
-     22
-    ],
-    [
-     18,
-     19,
-     24
-    ],
-    [
-     19,
-     25,
-     24
-    ],
-    [
-     19,
-     20,
-     25
-    ],
-    [
-     20,
-     26,
-     25
-    ],
-    [
-     20,
-     21,
-     26
-    ],
-    [
-     21,
-     27,
-     26
-    ],
-    [
-     21,
-     22,
-     27
-    ],
-    [
-     22,
-     28,
-     27
-    ],
-    [
-     22,
-     23,
-     28
-    ],
-    [
-     23,
-     29,
-     28
-    ],
-    [
-     25,
-     26,
-     30
-    ],
-    [
-     26,
-     31,
-     30
-    ],
-    [
-     26,
-     27,
-     31
-    ],
-    [
-     27,
-     32,
-     31
-    ],
-    [
-     27,
-     28,
-     32
-    ],
-    [
-     28,
-     33,
-     32
-    ],
-    [
-     30,
-     31,
-     34
-    ],
-    [
-     31,
-     35,
-     34
-    ],
-    [
-     31,
-     32,
-     35
-    ],
-    [
-     32,
-     36,
-     35
-    ],
-    [
-     32,
-     33,
-     36
-    ],
-    [
-     33,
-     37,
-     36
-    ],
-    [
-     34,
-     35,
-     38
-    ],
-    [
-     35,
-     39,
-     38
-    ],
-    [
-     35,
-     36,
-     39
-    ],
-    [
-     36,
-     40,
-     39
-    ],
-    [
-     36,
-     37,
-     40
-    ],
-    [
-     37,
-     41,
-     40
-    ],
-    [
-     38,
-     39,
-     42
-    ],
-    [
-     39,
-     43,
-     42
-    ],
-    [
-     39,
-     40,
-     43
-    ],
-    [
-     40,
-     44,
-     43
-    ],
-    [
-     40,
-     41,
-     44
-    ],
-    [
-     41,
-     45,
-     44
-    ],
-    [
-     42,
-     43,
-     46
-    ],
-    [
-     43,
-     47,
-     46
-    ],
-    [
-     43,
-     44,
-     47
-    ],
-    [
-     44,
-     48,
-     47
-    ],
-    [
-     44,
-     45,
-     48
-    ],
-    [
-     45,
-     49,
-     48
-    ],
-    [
-     46,
-     47,
-     50
-    ],
-    [
-     47,
-     51,
-     50
-    ],
-    [
-     47,
-     48,
-     51
-    ],
-    [
-     48,
-     52,
-     51
-    ],
-    [
-     48,
-     49,
-     52
-    ],
-    [
-     49,
-     53,
-     52
-    ],
-    [
-     50,
-     51,
-     54
-    ],
-    [
-     51,
-     55,
-     54
-    ],
-    [
-     51,
-     52,
-     55
-    ],
-    [
-     52,
-     56,
-     55
-    ],
-    [
-     52,
-     53,
-     56
-    ],
-    [
-     53,
-     57,
-     56
-    ],
-    [
-     54,
-     55,
-     58
-    ],
-    [
-     55,
-     59,
-     58
-    ],
-    [
-     55,
-     56,
-     59
-    ],
-    [
-     56,
-     60,
-     59
-    ],
-    [
-     56,
-     57,
-     60
-    ],
-    [
-     57,
-     61,
-     60
-    ],
-    [
-     62,
-     58,
-     63
-    ],
-    [
-     58,
-     64,
-     63
-    ],
-    [
-     58,
-     59,
-     64
-    ],
-    [
-     59,
-     65,
-     64
-    ],
-    [
-     59,
-     60,
-     65
-    ],
-    [
-     60,
-     66,
-     65
-    ],
-    [
-     60,
-     61,
-     66
-    ],
-    [
-     61,
-     67,
-     66
-    ],
-    [
-     61,
-     68,
-     67
-    ],
-    [
-     68,
-     69,
-     67
-    ],
-    [
-     63,
-     64,
-     70
-    ],
-    [
-     64,
-     71,
-     70
-    ],
-    [
-     64,
-     65,
-     71
-    ],
-    [
-     65,
-     72,
-     71
-    ],
-    [
-     65,
-     66,
-     72
-    ],
-    [
-     66,
-     73,
-     72
-    ],
-    [
-     66,
-     67,
-     73
-    ],
-    [
-     67,
-     74,
-     73
-    ],
-    [
-     67,
-     69,
-     74
-    ],
-    [
-     69,
-     75,
-     74
-    ],
-    [
-     70,
-     71,
-     76
-    ],
-    [
-     71,
-     77,
-     76
-    ],
-    [
-     71,
-     72,
-     77
-    ],
-    [
-     72,
-     78,
-     77
-    ],
-    [
-     72,
-     73,
-     78
-    ],
-    [
-     73,
-     79,
-     78
-    ],
-    [
-     73,
-     74,
-     79
-    ],
-    [
-     74,
-     80,
-     79
-    ],
-    [
-     74,
-     75,
-     80
-    ],
-    [
-     75,
-     81,
-     80
-    ],
-    [
-     76,
-     77,
-     82
-    ],
-    [
-     77,
-     83,
-     82
-    ],
-    [
-     77,
-     78,
-     83
-    ],
-    [
-     78,
-     84,
-     83
-    ],
-    [
-     78,
-     79,
-     84
-    ],
-    [
-     79,
-     85,
-     84
-    ],
-    [
-     79,
-     80,
-     85
-    ],
-    [
-     80,
-     86,
-     85
-    ],
-    [
-     80,
-     81,
-     86
-    ],
-    [
-     81,
-     87,
-     86
-    ],
-    [
-     82,
-     83,
-     88
-    ],
-    [
-     83,
-     89,
-     88
-    ],
-    [
-     83,
-     84,
-     89
-    ],
-    [
-     84,
-     90,
-     89
-    ],
-    [
-     84,
-     85,
-     90
-    ],
-    [
-     85,
-     91,
-     90
-    ],
-    [
-     85,
-     86,
-     91
-    ],
-    [
-     86,
-     92,
-     91
-    ],
-    [
-     86,
-     87,
-     92
-    ],
-    [
-     87,
-     93,
-     92
-    ],
-    [
-     88,
-     89,
-     94
-    ],
-    [
-     89,
-     95,
-     94
-    ],
-    [
-     89,
-     90,
-     95
-    ],
-    [
-     90,
-     96,
-     95
-    ],
-    [
-     90,
-     91,
-     96
-    ],
-    [
-     91,
-     97,
-     96
-    ],
-    [
-     91,
-     92,
-     97
-    ],
-    [
-     92,
-     98,
-     97
-    ],
-    [
-     92,
-     93,
-     98
-    ],
-    [
-     93,
-     99,
-     98
-    ],
-    [
-     95,
-     96,
-     100
-    ],
-    [
-     96,
-     101,
-     100
-    ],
-    [
-     96,
-     97,
-     101
-    ],
-    [
-     97,
-     102,
-     101
-    ],
-    [
-     97,
-     98,
-     102
-    ],
-    [
-     98,
-     103,
-     102
-    ],
-    [
-     98,
-     99,
-     103
-    ],
-    [
-     99,
-     104,
-     103
-    ],
-    [
-     100,
-     101,
-     105
-    ],
-    [
-     101,
-     106,
-     105
-    ],
-    [
-     101,
-     102,
-     106
-    ],
-    [
-     102,
-     107,
-     106
-    ],
-    [
-     102,
-     103,
-     107
-    ],
-    [
-     103,
-     108,
-     107
-    ],
-    [
-     103,
-     104,
-     108
-    ],
-    [
-     104,
-     109,
-     108
-    ],
-    [
-     105,
-     106,
-     110
-    ],
-    [
-     106,
-     111,
-     110
-    ],
-    [
-     106,
-     107,
-     111
-    ],
-    [
-     107,
-     112,
-     111
-    ],
-    [
-     107,
-     108,
-     112
-    ],
-    [
-     108,
-     113,
-     112
-    ],
-    [
-     108,
-     109,
-     113
-    ],
-    [
-     109,
-     114,
-     113
-    ],
-    [
-     110,
-     111,
-     115
-    ],
-    [
-     111,
-     116,
-     115
-    ],
-    [
-     111,
-     112,
-     116
-    ],
-    [
-     112,
-     117,
-     116
-    ],
-    [
-     112,
-     113,
-     117
-    ],
-    [
-     113,
-     118,
-     117
-    ],
-    [
-     113,
-     114,
-     118
-    ],
-    [
-     114,
-     119,
-     118
-    ],
-    [
-     115,
-     116,
-     120
-    ],
-    [
-     116,
-     121,
-     120
-    ],
-    [
-     116,
-     117,
-     121
-    ],
-    [
-     117,
-     122,
-     121
-    ],
-    [
-     117,
-     118,
-     122
-    ],
-    [
-     118,
-     123,
-     122
-    ],
-    [
-     118,
-     119,
-     123
-    ],
-    [
-     119,
-     124,
-     123
-    ],
-    [
-     120,
-     121,
-     125
-    ],
-    [
-     121,
-     126,
-     125
-    ],
-    [
-     121,
-     122,
-     126
-    ],
-    [
-     122,
-     127,
-     126
-    ],
-    [
-     122,
-     123,
-     127
-    ],
-    [
-     123,
-     128,
-     127
-    ],
-    [
-     123,
-     124,
-     128
-    ],
-    [
-     124,
-     129,
-     128
-    ]
-   ],
-   "joint": [
-    -2.18,
-    104.72
-   ],
-   "band": 26.0,
-   "scale": [
-    0.272,
-    0.272
-   ]
+   "z": 52,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
   },
-  "arm_f": {
-   "upper": "sleeve_f",
-   "lower": "forearm_f",
-   "file": "res://art/rig/arsam/skin_arm_f.png",
+  "forearm_n": {
+   "parent": "sleeve_n",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    48,
+    34
+   ],
    "size": [
-    213,
-    852
+    94,
+    302
    ],
-   "verts": [
-    [
-     -29.65,
-     -19.04,
-     0.0,
-     0.0
-    ],
-    [
-     -17.65,
-     -19.04,
-     44.1,
-     0.0
-    ],
-    [
-     -29.65,
-     10.96,
-     0.0,
-     110.3
-    ],
-    [
-     -17.65,
-     10.96,
-     44.1,
-     110.3
-    ],
-    [
-     -5.65,
-     -19.04,
-     88.2,
-     0.0
-    ],
-    [
-     -5.65,
-     10.96,
-     88.2,
-     110.3
-    ],
-    [
-     6.35,
-     -19.04,
-     132.4,
-     0.0
-    ],
-    [
-     6.35,
-     10.96,
-     132.4,
-     110.3
-    ],
-    [
-     18.35,
-     -19.04,
-     176.5,
-     0.0
-    ],
-    [
-     18.35,
-     10.96,
-     176.5,
-     110.3
-    ],
-    [
-     28.29,
-     -19.04,
-     213.0,
-     0.0
-    ],
-    [
-     28.29,
-     10.96,
-     213.0,
-     110.3
-    ],
-    [
-     -29.65,
-     40.96,
-     0.0,
-     220.6
-    ],
-    [
-     -17.65,
-     40.96,
-     44.1,
-     220.6
-    ],
-    [
-     -5.65,
-     40.96,
-     88.2,
-     220.6
-    ],
-    [
-     6.35,
-     40.96,
-     132.4,
-     220.6
-    ],
-    [
-     18.35,
-     40.96,
-     176.5,
-     220.6
-    ],
-    [
-     28.29,
-     40.96,
-     213.0,
-     220.6
-    ],
-    [
-     -29.65,
-     70.96,
-     0.0,
-     330.9
-    ],
-    [
-     -17.65,
-     70.96,
-     44.1,
-     330.9
-    ],
-    [
-     -5.65,
-     70.96,
-     88.2,
-     330.9
-    ],
-    [
-     6.35,
-     70.96,
-     132.4,
-     330.9
-    ],
-    [
-     18.35,
-     70.96,
-     176.5,
-     330.9
-    ],
-    [
-     28.29,
-     70.96,
-     213.0,
-     330.9
-    ],
-    [
-     -29.65,
-     74.96,
-     0.0,
-     345.6
-    ],
-    [
-     -17.65,
-     74.96,
-     44.1,
-     345.6
-    ],
-    [
-     -5.65,
-     74.96,
-     88.2,
-     345.6
-    ],
-    [
-     6.35,
-     74.96,
-     132.4,
-     345.6
-    ],
-    [
-     18.35,
-     74.96,
-     176.5,
-     345.6
-    ],
-    [
-     -17.65,
-     78.96,
-     44.1,
-     360.3
-    ],
-    [
-     -5.65,
-     78.96,
-     88.2,
-     360.3
-    ],
-    [
-     6.35,
-     78.96,
-     132.4,
-     360.3
-    ],
-    [
-     18.35,
-     78.96,
-     176.5,
-     360.3
-    ],
-    [
-     -17.65,
-     82.96,
-     44.1,
-     375.0
-    ],
-    [
-     -5.65,
-     82.96,
-     88.2,
-     375.0
-    ],
-    [
-     6.35,
-     82.96,
-     132.4,
-     375.0
-    ],
-    [
-     18.35,
-     82.96,
-     176.5,
-     375.0
-    ],
-    [
-     -17.65,
-     86.96,
-     44.1,
-     389.7
-    ],
-    [
-     -5.65,
-     86.96,
-     88.2,
-     389.7
-    ],
-    [
-     6.35,
-     86.96,
-     132.4,
-     389.7
-    ],
-    [
-     18.35,
-     86.96,
-     176.5,
-     389.7
-    ],
-    [
-     -17.65,
-     90.96,
-     44.1,
-     404.4
-    ],
-    [
-     -5.65,
-     90.96,
-     88.2,
-     404.4
-    ],
-    [
-     6.35,
-     90.96,
-     132.4,
-     404.4
-    ],
-    [
-     18.35,
-     90.96,
-     176.5,
-     404.4
-    ],
-    [
-     -17.65,
-     94.96,
-     44.1,
-     419.1
-    ],
-    [
-     -5.65,
-     94.96,
-     88.2,
-     419.1
-    ],
-    [
-     6.35,
-     94.96,
-     132.4,
-     419.1
-    ],
-    [
-     18.35,
-     94.96,
-     176.5,
-     419.1
-    ],
-    [
-     -17.65,
-     98.96,
-     44.1,
-     433.8
-    ],
-    [
-     -5.65,
-     98.96,
-     88.2,
-     433.8
-    ],
-    [
-     6.35,
-     98.96,
-     132.4,
-     433.8
-    ],
-    [
-     18.35,
-     98.96,
-     176.5,
-     433.8
-    ],
-    [
-     28.29,
-     94.96,
-     213.0,
-     419.1
-    ],
-    [
-     28.29,
-     98.96,
-     213.0,
-     433.8
-    ],
-    [
-     -17.65,
-     102.96,
-     44.1,
-     448.5
-    ],
-    [
-     -5.65,
-     102.96,
-     88.2,
-     448.5
-    ],
-    [
-     6.35,
-     102.96,
-     132.4,
-     448.5
-    ],
-    [
-     18.35,
-     102.96,
-     176.5,
-     448.5
-    ],
-    [
-     28.29,
-     102.96,
-     213.0,
-     448.5
-    ],
-    [
-     -17.65,
-     106.96,
-     44.1,
-     463.2
-    ],
-    [
-     -5.65,
-     106.96,
-     88.2,
-     463.2
-    ],
-    [
-     6.35,
-     106.96,
-     132.4,
-     463.2
-    ],
-    [
-     18.35,
-     106.96,
-     176.5,
-     463.2
-    ],
-    [
-     28.29,
-     106.96,
-     213.0,
-     463.2
-    ],
-    [
-     -17.65,
-     110.96,
-     44.1,
-     477.9
-    ],
-    [
-     -5.65,
-     110.96,
-     88.2,
-     477.9
-    ],
-    [
-     6.35,
-     110.96,
-     132.4,
-     477.9
-    ],
-    [
-     18.35,
-     110.96,
-     176.5,
-     477.9
-    ],
-    [
-     28.29,
-     110.96,
-     213.0,
-     477.9
-    ],
-    [
-     -17.65,
-     114.96,
-     44.1,
-     492.6
-    ],
-    [
-     -5.65,
-     114.96,
-     88.2,
-     492.6
-    ],
-    [
-     6.35,
-     114.96,
-     132.4,
-     492.6
-    ],
-    [
-     18.35,
-     114.96,
-     176.5,
-     492.6
-    ],
-    [
-     28.29,
-     114.96,
-     213.0,
-     492.6
-    ],
-    [
-     -29.65,
-     114.96,
-     0.0,
-     492.6
-    ],
-    [
-     -29.65,
-     118.96,
-     0.0,
-     507.4
-    ],
-    [
-     -17.65,
-     118.96,
-     44.1,
-     507.4
-    ],
-    [
-     -5.65,
-     118.96,
-     88.2,
-     507.4
-    ],
-    [
-     6.35,
-     118.96,
-     132.4,
-     507.4
-    ],
-    [
-     18.35,
-     118.96,
-     176.5,
-     507.4
-    ],
-    [
-     28.29,
-     118.96,
-     213.0,
-     507.4
-    ],
-    [
-     -29.65,
-     122.96,
-     0.0,
-     522.1
-    ],
-    [
-     -17.65,
-     122.96,
-     44.1,
-     522.1
-    ],
-    [
-     -5.65,
-     122.96,
-     88.2,
-     522.1
-    ],
-    [
-     6.35,
-     122.96,
-     132.4,
-     522.1
-    ],
-    [
-     18.35,
-     122.96,
-     176.5,
-     522.1
-    ],
-    [
-     28.29,
-     122.96,
-     213.0,
-     522.1
-    ],
-    [
-     -29.65,
-     126.96,
-     0.0,
-     536.8
-    ],
-    [
-     -17.65,
-     126.96,
-     44.1,
-     536.8
-    ],
-    [
-     -5.65,
-     126.96,
-     88.2,
-     536.8
-    ],
-    [
-     6.35,
-     126.96,
-     132.4,
-     536.8
-    ],
-    [
-     18.35,
-     126.96,
-     176.5,
-     536.8
-    ],
-    [
-     28.29,
-     126.96,
-     213.0,
-     536.8
-    ],
-    [
-     -29.65,
-     130.96,
-     0.0,
-     551.5
-    ],
-    [
-     -17.65,
-     130.96,
-     44.1,
-     551.5
-    ],
-    [
-     -5.65,
-     130.96,
-     88.2,
-     551.5
-    ],
-    [
-     6.35,
-     130.96,
-     132.4,
-     551.5
-    ],
-    [
-     18.35,
-     130.96,
-     176.5,
-     551.5
-    ],
-    [
-     28.29,
-     130.96,
-     213.0,
-     551.5
-    ],
-    [
-     -17.65,
-     134.96,
-     44.1,
-     566.2
-    ],
-    [
-     -5.65,
-     134.96,
-     88.2,
-     566.2
-    ],
-    [
-     6.35,
-     134.96,
-     132.4,
-     566.2
-    ],
-    [
-     18.35,
-     134.96,
-     176.5,
-     566.2
-    ],
-    [
-     28.29,
-     134.96,
-     213.0,
-     566.2
-    ],
-    [
-     -17.65,
-     138.96,
-     44.1,
-     580.9
-    ],
-    [
-     -5.65,
-     138.96,
-     88.2,
-     580.9
-    ],
-    [
-     6.35,
-     138.96,
-     132.4,
-     580.9
-    ],
-    [
-     18.35,
-     138.96,
-     176.5,
-     580.9
-    ],
-    [
-     28.29,
-     138.96,
-     213.0,
-     580.9
-    ],
-    [
-     -17.65,
-     142.96,
-     44.1,
-     595.6
-    ],
-    [
-     -5.65,
-     142.96,
-     88.2,
-     595.6
-    ],
-    [
-     6.35,
-     142.96,
-     132.4,
-     595.6
-    ],
-    [
-     18.35,
-     142.96,
-     176.5,
-     595.6
-    ],
-    [
-     28.29,
-     142.96,
-     213.0,
-     595.6
-    ],
-    [
-     -17.65,
-     172.96,
-     44.1,
-     705.9
-    ],
-    [
-     -5.65,
-     172.96,
-     88.2,
-     705.9
-    ],
-    [
-     6.35,
-     172.96,
-     132.4,
-     705.9
-    ],
-    [
-     18.35,
-     172.96,
-     176.5,
-     705.9
-    ],
-    [
-     28.29,
-     172.96,
-     213.0,
-     705.9
-    ],
-    [
-     -17.65,
-     202.96,
-     44.1,
-     816.2
-    ],
-    [
-     -5.65,
-     202.96,
-     88.2,
-     816.2
-    ],
-    [
-     6.35,
-     202.96,
-     132.4,
-     816.2
-    ],
-    [
-     18.35,
-     202.96,
-     176.5,
-     816.2
-    ],
-    [
-     28.29,
-     202.96,
-     213.0,
-     816.2
-    ],
-    [
-     -5.65,
-     212.7,
-     88.2,
-     852.0
-    ],
-    [
-     6.35,
-     212.7,
-     132.4,
-     852.0
-    ],
-    [
-     18.35,
-     212.7,
-     176.5,
-     852.0
-    ],
-    [
-     28.29,
-     212.7,
-     213.0,
-     852.0
-    ]
+   "z": 51,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/arsam/fore.png"
+  },
+  "elbow_cap_n": {
+   "parent": "sleeve_n",
+   "at": [
+    80,
+    226
    ],
-   "tris": [
-    [
-     0,
-     1,
-     2
-    ],
-    [
-     1,
-     3,
-     2
-    ],
-    [
-     1,
-     4,
-     3
-    ],
-    [
-     4,
-     5,
-     3
-    ],
-    [
-     4,
-     6,
-     5
-    ],
-    [
-     6,
-     7,
-     5
-    ],
-    [
-     6,
-     8,
-     7
-    ],
-    [
-     8,
-     9,
-     7
-    ],
-    [
-     8,
-     10,
-     9
-    ],
-    [
-     10,
-     11,
-     9
-    ],
-    [
-     2,
-     3,
-     12
-    ],
-    [
-     3,
-     13,
-     12
-    ],
-    [
-     3,
-     5,
-     13
-    ],
-    [
-     5,
-     14,
-     13
-    ],
-    [
-     5,
-     7,
-     14
-    ],
-    [
-     7,
-     15,
-     14
-    ],
-    [
-     7,
-     9,
-     15
-    ],
-    [
-     9,
-     16,
-     15
-    ],
-    [
-     9,
-     11,
-     16
-    ],
-    [
-     11,
-     17,
-     16
-    ],
-    [
-     12,
-     13,
-     18
-    ],
-    [
-     13,
-     19,
-     18
-    ],
-    [
-     13,
-     14,
-     19
-    ],
-    [
-     14,
-     20,
-     19
-    ],
-    [
-     14,
-     15,
-     20
-    ],
-    [
-     15,
-     21,
-     20
-    ],
-    [
-     15,
-     16,
-     21
-    ],
-    [
-     16,
-     22,
-     21
-    ],
-    [
-     16,
-     17,
-     22
-    ],
-    [
-     17,
-     23,
-     22
-    ],
-    [
-     18,
-     19,
-     24
-    ],
-    [
-     19,
-     25,
-     24
-    ],
-    [
-     19,
-     20,
-     25
-    ],
-    [
-     20,
-     26,
-     25
-    ],
-    [
-     20,
-     21,
-     26
-    ],
-    [
-     21,
-     27,
-     26
-    ],
-    [
-     21,
-     22,
-     27
-    ],
-    [
-     22,
-     28,
-     27
-    ],
-    [
-     25,
-     26,
-     29
-    ],
-    [
-     26,
-     30,
-     29
-    ],
-    [
-     26,
-     27,
-     30
-    ],
-    [
-     27,
-     31,
-     30
-    ],
-    [
-     27,
-     28,
-     31
-    ],
-    [
-     28,
-     32,
-     31
-    ],
-    [
-     29,
-     30,
-     33
-    ],
-    [
-     30,
-     34,
-     33
-    ],
-    [
-     30,
-     31,
-     34
-    ],
-    [
-     31,
-     35,
-     34
-    ],
-    [
-     31,
-     32,
-     35
-    ],
-    [
-     32,
-     36,
-     35
-    ],
-    [
-     33,
-     34,
-     37
-    ],
-    [
-     34,
-     38,
-     37
-    ],
-    [
-     34,
-     35,
-     38
-    ],
-    [
-     35,
-     39,
-     38
-    ],
-    [
-     35,
-     36,
-     39
-    ],
-    [
-     36,
-     40,
-     39
-    ],
-    [
-     37,
-     38,
-     41
-    ],
-    [
-     38,
-     42,
-     41
-    ],
-    [
-     38,
-     39,
-     42
-    ],
-    [
-     39,
-     43,
-     42
-    ],
-    [
-     39,
-     40,
-     43
-    ],
-    [
-     40,
-     44,
-     43
-    ],
-    [
-     41,
-     42,
-     45
-    ],
-    [
-     42,
-     46,
-     45
-    ],
-    [
-     42,
-     43,
-     46
-    ],
-    [
-     43,
-     47,
-     46
-    ],
-    [
-     43,
-     44,
-     47
-    ],
-    [
-     44,
-     48,
-     47
-    ],
-    [
-     45,
-     46,
-     49
-    ],
-    [
-     46,
-     50,
-     49
-    ],
-    [
-     46,
-     47,
-     50
-    ],
-    [
-     47,
-     51,
-     50
-    ],
-    [
-     47,
-     48,
-     51
-    ],
-    [
-     48,
-     52,
-     51
-    ],
-    [
-     48,
-     53,
-     52
-    ],
-    [
-     53,
-     54,
-     52
-    ],
-    [
-     49,
-     50,
-     55
-    ],
-    [
-     50,
-     56,
-     55
-    ],
-    [
-     50,
-     51,
-     56
-    ],
-    [
-     51,
-     57,
-     56
-    ],
-    [
-     51,
-     52,
-     57
-    ],
-    [
-     52,
-     58,
-     57
-    ],
-    [
-     52,
-     54,
-     58
-    ],
-    [
-     54,
-     59,
-     58
-    ],
-    [
-     55,
-     56,
-     60
-    ],
-    [
-     56,
-     61,
-     60
-    ],
-    [
-     56,
-     57,
-     61
-    ],
-    [
-     57,
-     62,
-     61
-    ],
-    [
-     57,
-     58,
-     62
-    ],
-    [
-     58,
-     63,
-     62
-    ],
-    [
-     58,
-     59,
-     63
-    ],
-    [
-     59,
-     64,
-     63
-    ],
-    [
-     60,
-     61,
-     65
-    ],
-    [
-     61,
-     66,
-     65
-    ],
-    [
-     61,
-     62,
-     66
-    ],
-    [
-     62,
-     67,
-     66
-    ],
-    [
-     62,
-     63,
-     67
-    ],
-    [
-     63,
-     68,
-     67
-    ],
-    [
-     63,
-     64,
-     68
-    ],
-    [
-     64,
-     69,
-     68
-    ],
-    [
-     65,
-     66,
-     70
-    ],
-    [
-     66,
-     71,
-     70
-    ],
-    [
-     66,
-     67,
-     71
-    ],
-    [
-     67,
-     72,
-     71
-    ],
-    [
-     67,
-     68,
-     72
-    ],
-    [
-     68,
-     73,
-     72
-    ],
-    [
-     68,
-     69,
-     73
-    ],
-    [
-     69,
-     74,
-     73
-    ],
-    [
-     75,
-     70,
-     76
-    ],
-    [
-     70,
-     77,
-     76
-    ],
-    [
-     70,
-     71,
-     77
-    ],
-    [
-     71,
-     78,
-     77
-    ],
-    [
-     71,
-     72,
-     78
-    ],
-    [
-     72,
-     79,
-     78
-    ],
-    [
-     72,
-     73,
-     79
-    ],
-    [
-     73,
-     80,
-     79
-    ],
-    [
-     73,
-     74,
-     80
-    ],
-    [
-     74,
-     81,
-     80
-    ],
-    [
-     76,
-     77,
-     82
-    ],
-    [
-     77,
-     83,
-     82
-    ],
-    [
-     77,
-     78,
-     83
-    ],
-    [
-     78,
-     84,
-     83
-    ],
-    [
-     78,
-     79,
-     84
-    ],
-    [
-     79,
-     85,
-     84
-    ],
-    [
-     79,
-     80,
-     85
-    ],
-    [
-     80,
-     86,
-     85
-    ],
-    [
-     80,
-     81,
-     86
-    ],
-    [
-     81,
-     87,
-     86
-    ],
-    [
-     82,
-     83,
-     88
-    ],
-    [
-     83,
-     89,
-     88
-    ],
-    [
-     83,
-     84,
-     89
-    ],
-    [
-     84,
-     90,
-     89
-    ],
-    [
-     84,
-     85,
-     90
-    ],
-    [
-     85,
-     91,
-     90
-    ],
-    [
-     85,
-     86,
-     91
-    ],
-    [
-     86,
-     92,
-     91
-    ],
-    [
-     86,
-     87,
-     92
-    ],
-    [
-     87,
-     93,
-     92
-    ],
-    [
-     88,
-     89,
-     94
-    ],
-    [
-     89,
-     95,
-     94
-    ],
-    [
-     89,
-     90,
-     95
-    ],
-    [
-     90,
-     96,
-     95
-    ],
-    [
-     90,
-     91,
-     96
-    ],
-    [
-     91,
-     97,
-     96
-    ],
-    [
-     91,
-     92,
-     97
-    ],
-    [
-     92,
-     98,
-     97
-    ],
-    [
-     92,
-     93,
-     98
-    ],
-    [
-     93,
-     99,
-     98
-    ],
-    [
-     95,
-     96,
-     100
-    ],
-    [
-     96,
-     101,
-     100
-    ],
-    [
-     96,
-     97,
-     101
-    ],
-    [
-     97,
-     102,
-     101
-    ],
-    [
-     97,
-     98,
-     102
-    ],
-    [
-     98,
-     103,
-     102
-    ],
-    [
-     98,
-     99,
-     103
-    ],
-    [
-     99,
-     104,
-     103
-    ],
-    [
-     100,
-     101,
-     105
-    ],
-    [
-     101,
-     106,
-     105
-    ],
-    [
-     101,
-     102,
-     106
-    ],
-    [
-     102,
-     107,
-     106
-    ],
-    [
-     102,
-     103,
-     107
-    ],
-    [
-     103,
-     108,
-     107
-    ],
-    [
-     103,
-     104,
-     108
-    ],
-    [
-     104,
-     109,
-     108
-    ],
-    [
-     105,
-     106,
-     110
-    ],
-    [
-     106,
-     111,
-     110
-    ],
-    [
-     106,
-     107,
-     111
-    ],
-    [
-     107,
-     112,
-     111
-    ],
-    [
-     107,
-     108,
-     112
-    ],
-    [
-     108,
-     113,
-     112
-    ],
-    [
-     108,
-     109,
-     113
-    ],
-    [
-     109,
-     114,
-     113
-    ],
-    [
-     110,
-     111,
-     115
-    ],
-    [
-     111,
-     116,
-     115
-    ],
-    [
-     111,
-     112,
-     116
-    ],
-    [
-     112,
-     117,
-     116
-    ],
-    [
-     112,
-     113,
-     117
-    ],
-    [
-     113,
-     118,
-     117
-    ],
-    [
-     113,
-     114,
-     118
-    ],
-    [
-     114,
-     119,
-     118
-    ],
-    [
-     115,
-     116,
-     120
-    ],
-    [
-     116,
-     121,
-     120
-    ],
-    [
-     116,
-     117,
-     121
-    ],
-    [
-     117,
-     122,
-     121
-    ],
-    [
-     117,
-     118,
-     122
-    ],
-    [
-     118,
-     123,
-     122
-    ],
-    [
-     118,
-     119,
-     123
-    ],
-    [
-     119,
-     124,
-     123
-    ],
-    [
-     121,
-     122,
-     125
-    ],
-    [
-     122,
-     126,
-     125
-    ],
-    [
-     122,
-     123,
-     126
-    ],
-    [
-     123,
-     127,
-     126
-    ],
-    [
-     123,
-     124,
-     127
-    ],
-    [
-     124,
-     128,
-     127
-    ]
+   "pivot": [
+    2,
+    2
    ],
-   "joint": [
-    2.72,
-    104.72
+   "size": [
+    4,
+    4
    ],
-   "band": 26.0,
-   "scale": [
-    0.272,
-    0.272
-   ]
+   "z": 54,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "hand_n": {
+   "parent": "forearm_n",
+   "at": [
+    48,
+    276
+   ],
+   "pivot": [
+    34,
+    62.41430745814308
+   ],
+   "size": [
+    296,
+    145
+   ],
+   "z": 52,
+   "rest_rot": 1.5708,
+   "scale": 0.27,
+   "file": "res://art/rig3/arsam/hand_relaxed.png",
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/arsam/hand_relaxed.png",
+     "pivot": [
+      34,
+      62.41430745814308
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/arsam/hand_fist.png",
+     "pivot": [
+      34,
+      83.49350649350649
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/arsam/hand_spread.png",
+     "pivot": [
+      34,
+      144.8304361085697
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/arsam/hand_point.png",
+     "pivot": [
+      34,
+      94.20494923857868
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/arsam/hand_palm.png",
+     "pivot": [
+      34,
+      194.46670720583765
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/arsam/hand_ledge.png",
+     "pivot": [
+      34,
+      68.73679628554846
+     ]
+    },
+    "string": {
+     "file": "res://art/rig3/arsam/hand_string.png",
+     "pivot": [
+      34,
+      106.98715651135007
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/arsam/hand_fist_tight.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/arsam/hand_vine.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "bow": {
+     "file": "res://art/rig3/arsam/hand_bow.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    }
+   },
+   "default": "relaxed"
+  },
+  "strap": {
+   "parent": "torso",
+   "at": [
+    100,
+    80
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 33,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "bag": {
+   "parent": "strap",
+   "at": [
+    2,
+    2
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 47,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "hourglass": {
+   "parent": "torso",
+   "at": [
+    160,
+    150
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 54,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "scarf_knot": {
+   "parent": "neck",
+   "at": [
+    60,
+    122
+   ],
+   "pivot": [
+    92.5,
+    84
+   ],
+   "size": [
+    185,
+    150
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "scale": 0.47,
+   "file": "res://art/rig3/arsam/scarf_knot.png"
+  },
+  "scarf_1": {
+   "parent": "scarf_knot",
+   "at": [
+    55.5,
+    96
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.33,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/arsam/scarf_1.png"
+  },
+  "scarf_2": {
+   "parent": "scarf_1",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/arsam/scarf_2.png"
+  },
+  "scarf_3": {
+   "parent": "scarf_2",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/arsam/scarf_3.png"
+  },
+  "scarf_4": {
+   "parent": "scarf_3",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    60.5,
+    14
+   ],
+   "size": [
+    121,
+    344
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.44000000000000006,
+   "file": "res://art/rig3/arsam/scarf_4.png"
+  },
+  "wing_c": {
+   "parent": "torso",
+   "at": [
+    60,
+    100
+   ],
+   "pivot": [
+    130,
+    330
+   ],
+   "size": [
+    260,
+    420
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/wing_c.png"
+  },
+  "wing_l": {
+   "parent": "wing_c",
+   "at": [
+    120,
+    170
+   ],
+   "pivot": [
+    622,
+    56
+   ],
+   "size": [
+    640,
+    300
+   ],
+   "z": 1,
+   "rest_rot": 0.0,
+   "scale": 0.62,
+   "file": "res://art/rig3/arsam/wing_l.png"
+  },
+  "wing_r": {
+   "parent": "wing_c",
+   "at": [
+    140,
+    170
+   ],
+   "pivot": [
+    18,
+    56
+   ],
+   "size": [
+    640,
+    300
+   ],
+   "z": 1,
+   "rest_rot": 0.0,
+   "scale": 0.62,
+   "file": "res://art/rig3/arsam/wing_r.png"
   }
  }
 }

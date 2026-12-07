@@ -226,6 +226,9 @@ func _state_name() -> String:
 func _compose(sp: float, idle_w: float) -> Dictionary:
 	if swim != "":
 		var sw := SwimPose.limbs(swim, t, false)
+		for side in ["n", "f"]:                      # this puppet's upper arm is called "sleeve"
+			sw["sleeve_" + side] = sw["arm_" + side]
+			sw.erase("arm_" + side)
 		sw["hips_lift"] = 0.0
 		sw["lean_y"] = 0.0
 		return sw
@@ -557,6 +560,9 @@ func _hands() -> void:
 		"slide":
 			n = "spread"
 			f = "palm"
+	if swim != "":
+		n = "spread" if swim == "tread" else "palm"
+		f = n
 	if bow_w > 0.35:
 		f = "bow"
 		n = "string" if bow_kick < 0.2 else "spread"

@@ -1,5 +1,5 @@
 {
- "_why": "white by nature (flowers, cloud, bubble, light/mist glow drawn additive) or not used (face brows with blotches, TASK_27)",
+ "_why": "white by nature (flowers, cloud, bubble, light/mist glow drawn additive) or not used (face brows with blotches, TASK_27; the Arsam brows are repainted in art/rig3, which is checked)",
  "pieces": [
   "atmosphere_v3/00",
   "atmosphere_v3/03",
@@ -11,6 +11,8 @@
   "trunk_kit_v3/13",
   "l1_pond_v3/08",
   "grandfather_face_v3/25",
-  "grandfather_face_v3/27"
+  "grandfather_face_v3/27",
+  "arsam_face_profile_v4/00",
+  "arsam_face_profile_v4/02"
  ]
 }

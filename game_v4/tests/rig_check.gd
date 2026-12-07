@@ -124,7 +124,7 @@ func _arsam() -> void:
 	rig.set_base_scale(ArsamRig.BODY_SCALE)
 	var launched := [false]
 	rig.anticipation_done.connect(func(): launched[0] = true)
-	ok(rig.bones.size() == 45 and rig.sprites.has("elbow_cap_n") and rig.sprites.has("elbow_cap_f") and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 45 joints (v7 arms + elbow caps, one-piece head, 4 curls, strap, 3/4 turn pictures)")
+	ok(rig.bones.size() == 46 and rig.sprites.has("elbow_cap_n") and rig.sprites.has("elbow_cap_f") and rig.sprites.has("head34") and rig.sprites.has("curl_4") and rig.sprites.has("strap"), "Arsam builds into 46 joints (V3 profile art: arms, one-piece head, face patches for the three head tilts, turn pictures)")
 	var prev := {}
 	var worst := 0.0
 	var worst_at := ""
