@@ -431,39 +431,48 @@ class Algae extends Node2D:
 
 # ------------------------------------------------------------------------------------------------ climbing vine
 class Climb extends Node2D:
+	## TASK_27 rows 5 and 21: a soft vine (SoftChain). The grab point is the drawn axis; the top has a "destination" leaf that glows.
 	var d: Dictionary
 	var level: Node
 	var _t := 0.0
 	var _hero: HeroBody
+	var chain: SoftChain
+	var _mark: Sprite2D
 
 	func _ready() -> void:
 		z_index = 4
 		add_to_group("l1_climb")
-		_t = randf() * 6.0
+		chain = SoftChain.new()
+		chain.top = float(d.y0) - position.y
+		chain.length = float(d.y1) - float(d.y0)
+		chain.tex = L1.tex("v3_vine")
+		chain.width = 84.0
+		add_child(chain)
+		_mark = Sprite2D.new()
+		_mark.texture = L1.tex("v3_leaf")
+		_mark.scale = Vector2.ONE * 0.28
+		_mark.position = Vector2(0.0, chain.top - 6.0)
+		_mark.z_index = 1
+		add_child(_mark)
 
-	func _physics_process(_delta: float) -> void:
+	func _physics_process(delta: float) -> void:
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return
 		var p := _hero.global_position
-		if absf(p.x - global_position.x) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
-			_hero.climb_x = global_position.x
+		var ly := p.y - 90.0 - global_position.y
+		var axis := global_position.x + chain.offset_at(ly)
+		if absf(p.x - axis) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
+			_hero.climb_x = axis
+			var vx := _hero.velocity.x if not _hero.climbing else sin(_t * 7.0) * absf(_hero.velocity.y) * 0.5
+			chain.push(ly, vx, delta)
 
 	func _process(delta: float) -> void:
 		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var t := L1.tex(String(d.get("art", "vine_a")))
-		if t == null:
-			return
-		var y0 := float(d.y0) - position.y
-		var y1 := float(d.y1) - position.y
-		var h := y1 - y0
-		var w := h * float(t.get_width()) / float(t.get_height())
-		w = clampf(w, 70.0, 120.0)
-		var sway := sin(_t * 1.1) * 3.0
-		draw_texture_rect(t, Rect2(-w * 0.5 + sway, y0, w, h), false)
+		var k := 1.0 + 0.1 * sin(_t * 3.0)
+		_mark.modulate = Color(k, k, k * 0.85)
+		_mark.rotation = 0.12 * sin(_t * 1.7)
+		_mark.position.x = chain.offset_at(chain.top)
 
 
 # ------------------------------------------------------------------------------------------------ branch and bridge platforms

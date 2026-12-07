@@ -134,7 +134,7 @@ func _process(_delta: float) -> void:
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0
 	if on_vine:
-		var up := rig.global_position.y - _hand_global_y() + _vine_off
+		var up := rig.global_position.y - _hand_global_y()          # hand height above the rig origin (the offset moves both)
 		want = up - VINE_HANDS
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
 	rig.position.y = _vine_off
