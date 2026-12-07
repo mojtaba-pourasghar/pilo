@@ -2,7 +2,8 @@ class_name ResultScreen
 extends CanvasLayer
 ## Level end, exactly art_in/ui_v4/result_v4.png: the arch with three stars, the gold ribbon (title), three plates (dew, coins,
 ## diamonds) and a wide plate (stars line / repeat), the blue "again" and gold "next" buttons. The design has no text: the numbers
-## and words are drawn on the blank plates from strings_fa.json. The values come from Economy.on_finish (level.gd passes them in).
+## and words are drawn on the blank plates from strings_fa.json. Behind the panel: the painted clearing of result_bg_v3 (TASK_27
+## row 19, tools/build_ui_v3.py). The values come from Economy.on_finish (level.gd passes them in).
 
 const SIZE := Vector2(1680, 944)
 ## the three star slots of the design (centre, painted size)
@@ -23,17 +24,17 @@ func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var s := UI.stage(self, SIZE)
-	UI.picture(s, load("res://art/ui/g1/result_bg.png"), Rect2(Vector2.ZERO, SIZE))
+	UI.picture(s, load("res://art/ui/v3/result_bg.jpg"), Rect2(Vector2.ZERO, SIZE))
 	var lit: Texture2D = load("res://art/ui/g1/result_star_lit_c.png")
 	var grey: Texture2D = load("res://art/ui/g1/result_star_grey.png")
 	for i in 3:
 		if i < 2 and i < stars:
 			continue                          # the design paints these two stars lit: an earned one is just the painted star
-		if i < 2:
-			# an unearned painted-lit star: a navy disc (the arch's colour) hides the yellow edge, the grey star goes over it
-			var big := Vector2(150, 144) if i == 0 else Vector2(142, 146)
-			if i == 1:
-				_disc(s, SLOT[i], 72.0)
+		if i == 1:
+			# the middle painted star keeps its gold rim and gets a grey face (tools/build_ui_v3.py)
+			UI.picture(s, load("res://art/ui/v3/result_star_mid_off.png"), Rect2(760, 40, 160, 140))
+		elif i == 0:
+			var big := Vector2(150, 144)
 			UI.picture(s, grey, Rect2(SLOT[i] - big * 0.5, big))
 		elif i < stars:
 			var sz := Vector2(128, 132)       # the third slot: a gold star (the grey one recoloured) pops over the painted grey one
@@ -66,15 +67,3 @@ func _ready() -> void:
 			Flow.play(get_tree(), n, true)
 		else:
 			Flow.go(get_tree(), Flow.MAP))
-
-
-func _disc(s: Control, c: Vector2, r: float) -> void:
-	var disc := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("12275f")
-	sb.set_corner_radius_all(int(r))
-	disc.add_theme_stylebox_override("panel", sb)
-	disc.position = c - Vector2(r, r)
-	disc.size = Vector2(r, r) * 2.0
-	disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	s.add_child(disc)

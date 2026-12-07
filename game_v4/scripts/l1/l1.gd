@@ -130,6 +130,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		_:
 			n = L1B.make(d, level)
 			if n == null:
+				n = L1S.make(d, level)
+			if n == null:
 				push_warning("unknown l1 prop " + String(d.type))
 				return null
 			return n
@@ -288,7 +290,35 @@ class Guard extends Node2D:
 		add_child(_q)
 		_t = randf() * 4.0
 
+	var _lure := INF                    ## the x of a lit lamp he cannot leave (A6, the guard's secret)
+
+	func lure(x: float) -> void:
+		_lure = x
+		_blind = 999.0
+		_wait = 0.0
+		_mark.visible = false
+		_q.visible = false
+
+	func _bask(delta: float) -> void:
+		var stand := _lure + 78.0 * (1.0 if position.x > _lure else -1.0)
+		var way := signf(stand - position.x)
+		if absf(stand - position.x) > 6.0:
+			facing = way
+			position.x += way * _speed * 1.3 * delta
+			global_position.y = level.call("snap_y", global_position.x, global_position.y)
+			_body.speed = _speed
+			_body.mood = "walk"
+		else:
+			facing = signf(_lure - position.x)
+			_body.speed = 0.0
+			_body.mood = "idle"
+		_body.scale = Vector2(BODY_SIZE * facing, BODY_SIZE)
+		_body.tick(delta)
+		_cone.modulate.a = move_toward(_cone.modulate.a, 0.0, delta * 2.0)
+
 	func reset() -> void:
+		if _lure < INF:
+			return                          # a lamp once lit keeps him
 		position.x = _home
 		alerted = false
 		_seen_t = 0.0
@@ -312,6 +342,9 @@ class Guard extends Node2D:
 			_hero = L1.hero_of(self)
 			return
 		_blind = maxf(0.0, _blind - delta)
+		if _lure < INF:
+			_bask(delta)
+			return
 		# patrol: walk to an end, look around, turn
 		if _wait > 0.0:
 			_wait -= delta

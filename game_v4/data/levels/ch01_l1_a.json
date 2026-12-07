@@ -207,6 +207,8 @@
   ]
  ],
  "props": [
+  {"type": "l1_lure", "x": 15225, "y": 1250},
+  {"type": "l1_snare", "x": 10970, "y": 874},
   {"type": "l1_deco", "art": "rock_a", "x": 16668, "y": 1900, "h": 270, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
   {"type": "l1_deco", "art": "rock_c", "x": 16690, "y": 1735, "h": 235, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
   {"type": "l1_deco", "art": "rock_b", "x": 16662, "y": 1580, "h": 225, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false},

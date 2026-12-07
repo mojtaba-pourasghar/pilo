@@ -155,6 +155,7 @@ def pieces():
     cone.save(os.path.join(N, "lamp_cone.png"))
     info["lamp_cone"] = list(cone.size)
     long_branches(info)
+    scene_pieces(info)
     return info
 
 
@@ -192,6 +193,21 @@ def long_branches(info):
     out.alpha_composite(a, (0, -top))
     out.alpha_composite(b, (a.width - 60, dy - top))
     save("branch_long", trim_alpha(out))
+
+
+def scene_pieces(info):
+    """step 14: the lure lamp, the grabbing vine, the plank gate and the lever, straight from the V3 sheets."""
+    V = os.path.join(G, "art", "v3")
+    for name, sheet, k in [("lure_off", "l1_stealth_v3", 6), ("lure_on", "l1_stealth_v3", 5), ("snare_vine", "trunk_kit_v3", 7),
+                           ("wood_gate", "l1_cage_v3", 0), ("lever_off", "l1_cage_v3", 9), ("lever_on", "l1_cage_v3", 10)]:
+        a = np.array(Image.open(os.path.join(V, sheet, "%02d.png" % k)).convert("RGBA"))
+        if name == "snare_vine":                     # white paper shut between the leaves
+            rgb = a[..., :3].astype(int)
+            white = (rgb.min(-1) >= 222) & (rgb.max(-1) - rgb.min(-1) <= 26)
+            a[..., 3][ndi.binary_dilation(white, iterations=1) & (rgb.min(-1) >= 190)] = 0
+        im = trim_alpha(Image.fromarray(a, "RGBA"))
+        im.save(os.path.join(N, name + ".png"))
+        info[name] = [im.width, im.height]
 
 
 def white_edge_alpha(im, thr=236, big=1500):

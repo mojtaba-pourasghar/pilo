@@ -20,7 +20,7 @@ func _ready() -> void:
 	z_index = 25
 	var rock: Texture2D = load("res://art/ground/%s_rock.png" % ("new" if gate in ["roots", "rock"] else "old"))
 	var top := gy - GATE_H + 30.0
-	var bot := gy + 900.0
+	var bot := gy + 8.0                   # the mass ends at the floor: below it the painted ground stays (no black blocks)
 	var half := slot + 170.0
 	var tint := Color(0.3, 0.33, 0.36) if dark else Color(0.42, 0.45, 0.38)
 	# the mass behind the pillars: from the lintel down, with a long fade upward so it reads as a shadowed hillside, not a slab

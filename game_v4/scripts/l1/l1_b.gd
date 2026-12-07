@@ -621,6 +621,15 @@ class Pilo extends Node2D:
 		mode = m
 		_mode_t = 0.0
 
+	var _task_at := Vector2.ZERO
+	var _task_done := Callable()
+
+	## Pilo goes by himself (under a gate), does the thing there, and comes back.
+	func send_to(x: float, y: float, done: Callable) -> void:
+		_task_at = Vector2(x, y)
+		_task_done = done
+		set_mode("task")
+
 	func _process(delta: float) -> void:
 		_t += delta
 		_mode_t += delta
@@ -653,6 +662,21 @@ class Pilo extends Node2D:
 					# Pilo imitates the hero: a happy hop while the hero is in the air
 					if mode == "follow" and not hero.is_on_floor():
 						pose = "happy"
+			"task":
+				var gx := move_toward(global_position.x, _task_at.x, 260.0 * delta)
+				_vx = (gx - global_position.x) / maxf(delta, 0.001)
+				global_position = Vector2(gx, move_toward(global_position.y, _task_at.y, 600.0 * delta))
+				if absf(_vx) > 25.0:
+					_face = signf(_vx)
+					pose = "run"
+					_mode_t = 0.0
+				else:
+					pose = "happy"
+					if _task_done.is_valid():
+						_task_done.call()
+						_task_done = Callable()
+					elif _mode_t > 0.8:
+						set_mode("follow")
 			"eat":
 				if _mode_t > 1.8:
 					set_mode("follow")

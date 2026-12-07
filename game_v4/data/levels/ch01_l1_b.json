@@ -54,14 +54,7 @@
     2100,
     740
    ],
-   [
-    2900,
-    940
-   ],
-   [
-    4400,
-    940
-   ]
+   [2900, 940], [2960, 960], [3060, 1200], [3490, 1200], [3590, 940], [4400, 940]
   ],
   [
    [
@@ -126,6 +119,11 @@
   ]
  ],
  "props": [
+  {"type": "l1_lightbridge", "x": 2890, "y": 940, "x1": 3600},
+  {"type": "l1_spring", "x": 3470, "y": 1200, "h": 190, "power": 1500},
+  {"type": "l1_pilogate", "x": 10450, "y": 940, "lever_x": 10600},
+  {"type": "l1_climb", "x": 10240, "y0": 500, "y1": 930, "art": "vine_b", "exit_dir": 1},
+  {"type": "l1_branch", "x": 10520, "y": 560, "w": 520, "art": "branch_leaf"},
   {"type": "l1_deco", "art": "rock_a", "x": 7318, "y": 945, "h": 200, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
   {"type": "l1_deco", "art": "rock_c", "x": 7340, "y": 822, "h": 180, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
   {"type": "l1_deco", "art": "rock_b", "x": 7316, "y": 712, "h": 165, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
@@ -197,8 +195,8 @@
   {
    "type": "l1_deco",
    "art": "stump_c",
-   "x": 3050,
-   "y": 940,
+   "x": 3170,
+   "y": 1200,
    "h": 130,
    "flip": true,
    "sway": 0.0,
@@ -261,8 +259,8 @@
   {
    "type": "l1_deco",
    "art": "bush_wide",
-   "x": 3400,
-   "y": 940,
+   "x": 3290,
+   "y": 1200,
    "h": 120,
    "flip": true,
    "sway": 0.8,
@@ -522,17 +520,7 @@
    "z": -1,
    "raw": false
   },
-  {
-   "type": "l1_deco",
-   "art": "rock_a",
-   "x": 10300,
-   "y": 940,
-   "h": 120,
-   "flip": true,
-   "sway": 0.0,
-   "z": -1,
-   "raw": false
-  },
+  {"type": "l1_deco", "art": "rock_a", "x": 10080, "y": 940, "h": 120, "flip": true, "sway": 0.0, "z": -1, "raw": false},
   {
    "type": "l1_deco",
    "art": "stump_c",
@@ -858,8 +846,8 @@
  "enemies": [
   [
    "murkling",
-   3300,
-   940,
+   3270,
+   1200,
    120
   ],
   [

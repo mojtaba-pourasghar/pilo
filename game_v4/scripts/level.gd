@@ -1054,12 +1054,16 @@ func _smooth(points: Array) -> PackedVector2Array:
 		var p1: Vector2 = pts[i]
 		var p2: Vector2 = pts[i + 1]
 		var p3: Vector2 = pts[mini(i + 2, pts.size() - 1)]
-		var steps := int(maxf(4.0, p1.distance_to(p2) / 24.0))
+		var seg := p1.distance_to(p2)
+		# tangents no longer than the piece itself: beside a far longer neighbour the plain spline looped back (a bump + smeared grass)
+		var m1 := ((p2 - p0) * 0.5).limit_length(seg)
+		var m2 := ((p3 - p1) * 0.5).limit_length(seg)
+		var steps := int(maxf(4.0, seg / 24.0))
 		for s in steps:
 			var tt := float(s) / steps
 			var t2 := tt * tt
 			var t3 := t2 * tt
-			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * tt + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
+			out.append(p1 * (2.0 * t3 - 3.0 * t2 + 1.0) + m1 * (t3 - 2.0 * t2 + tt) + p2 * (-2.0 * t3 + 3.0 * t2) + m2 * (t3 - t2))
 	out.append(pts[pts.size() - 1])
 	return out
 

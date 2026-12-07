@@ -72,6 +72,11 @@ func _run() -> void:
 		if args.has("ouch"):                       # a knock, the picture that many seconds later
 			hero.bumped.emit()
 			await create_timer(float(args.ouch), true, false, true).timeout
+		if args.has("hit"):                        # a light arrow has reached whatever stands within 500 px
+			for n in get_nodes_in_group("strikeable"):
+				if n.global_position.distance_to(hero.global_position) < 500.0:
+					n.hit(hero)
+			await create_timer(float(args.hit), true, false, true).timeout
 		if args.has("face"):                       # put the nearest guard 230 px from the shot's x, standing and looking right (1) or left (-1)
 			var f := float(args.face)
 			var near: Node2D = null

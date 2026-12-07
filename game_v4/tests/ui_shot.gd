@@ -1,5 +1,5 @@
 extends SceneTree
-## Pictures of the menu and the story reel: godot --path game_v4 -s res://tests/ui_shot.gd -- --out=C:/dir
+## Pictures of the menu, the story reel and the result screen: godot --path game_v4 -s res://tests/ui_shot.gd -- --out=C:/dir
 var args := {}
 
 
@@ -24,6 +24,12 @@ func _run() -> void:
 		await create_timer(2.5).timeout
 		await _shot("story_%d" % (i + 1))
 		story._next()
+	OS.set_environment("DEEDS_PATH", OS.get_user_data_dir() + "/pilo_ui_shot_deeds.json")
+	Flow.play(self, "ch01_l1_a")                 # the result of a finished level
+	await create_timer(2.0).timeout
+	current_scene.finish()
+	await create_timer(3.5, true, false, true).timeout
+	await _shot("result")
 	quit()
 
 
