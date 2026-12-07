@@ -1,0 +1,87 @@
+{
+ "sheet": "murkling_fx_v3",
+ "src": "parts/murkling_fx_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    36,
+    134,
+    290,
+    600
+   ],
+   "pix": 72607,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    336,
+    239,
+    621,
+    526
+   ],
+   "pix": 50603,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    668,
+    213,
+    861,
+    579
+   ],
+   "pix": 41035,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    883,
+    202,
+    1256,
+    591
+   ],
+   "pix": 96096,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    15,
+    705,
+    375,
+    1085
+   ],
+   "pix": 63446,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    422,
+    686,
+    836,
+    1104
+   ],
+   "pix": 76494,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    875,
+    731,
+    1240,
+    1095
+   ],
+   "pix": 75735,
+   "touches_border": false
+  }
+ ]
+}

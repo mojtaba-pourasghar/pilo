@@ -1,0 +1,142 @@
+{
+ "sheet": "atmosphere_v3",
+ "src": "fx/atmosphere_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    47,
+    45,
+    316,
+    418
+   ],
+   "pix": 50477,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    419,
+    50,
+    755,
+    409
+   ],
+   "pix": 34101,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    863,
+    76,
+    1153,
+    384
+   ],
+   "pix": 42359,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    31,
+    507,
+    293,
+    776
+   ],
+   "pix": 37148,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    354,
+    488,
+    598,
+    792
+   ],
+   "pix": 25312,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    665,
+    514,
+    923,
+    801
+   ],
+   "pix": 13558,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    968,
+    498,
+    1224,
+    807
+   ],
+   "pix": 12954,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    55,
+    849,
+    266,
+    1122
+   ],
+   "pix": 20618,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    311,
+    855,
+    505,
+    1147
+   ],
+   "pix": 16976,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    561,
+    871,
+    729,
+    1175
+   ],
+   "pix": 16539,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    823,
+    934,
+    943,
+    1109
+   ],
+   "pix": 6180,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    1030,
+    889,
+    1203,
+    1151
+   ],
+   "pix": 16938,
+   "touches_border": false
+  }
+ ]
+}

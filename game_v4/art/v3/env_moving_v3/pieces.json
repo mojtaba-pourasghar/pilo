@@ -1,0 +1,142 @@
+{
+ "sheet": "env_moving_v3",
+ "src": "parts/env_moving_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    77,
+    0,
+    208,
+    457
+   ],
+   "pix": 21782,
+   "touches_border": true
+  },
+  {
+   "file": "01.png",
+   "box": [
+    391,
+    35,
+    552,
+    435
+   ],
+   "pix": 20862,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    745,
+    35,
+    794,
+    435
+   ],
+   "pix": 11114,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    937,
+    127,
+    1244,
+    342
+   ],
+   "pix": 26176,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    22,
+    482,
+    291,
+    821
+   ],
+   "pix": 53562,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    358,
+    472,
+    591,
+    822
+   ],
+   "pix": 34470,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    641,
+    498,
+    922,
+    815
+   ],
+   "pix": 49492,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    1008,
+    432,
+    1203,
+    834
+   ],
+   "pix": 23215,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    47,
+    855,
+    241,
+    1232
+   ],
+   "pix": 17722,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    371,
+    904,
+    530,
+    1225
+   ],
+   "pix": 10277,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    647,
+    866,
+    894,
+    1232
+   ],
+   "pix": 39982,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    976,
+    866,
+    1222,
+    1232
+   ],
+   "pix": 39925,
+   "touches_border": false
+  }
+ ]
+}

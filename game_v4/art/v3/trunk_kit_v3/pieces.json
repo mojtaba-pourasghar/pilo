@@ -1,0 +1,329 @@
+{
+ "sheet": "trunk_kit_v3",
+ "src": "env_kit/trunk_kit_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    0,
+    97,
+    437,
+    236
+   ],
+   "pix": 26659,
+   "touches_border": true
+  },
+  {
+   "file": "01.png",
+   "box": [
+    428,
+    110,
+    659,
+    233
+   ],
+   "pix": 14872,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    648,
+    103,
+    878,
+    236
+   ],
+   "pix": 16287,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    876,
+    35,
+    1055,
+    299
+   ],
+   "pix": 25490,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1085,
+    34,
+    1249,
+    299
+   ],
+   "pix": 23268,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    0,
+    318,
+    220,
+    490
+   ],
+   "pix": 15658,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    221,
+    324,
+    447,
+    492
+   ],
+   "pix": 21064,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    491,
+    297,
+    607,
+    526
+   ],
+   "pix": 6802,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    673,
+    297,
+    783,
+    526
+   ],
+   "pix": 9614,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    823,
+    313,
+    1055,
+    506
+   ],
+   "pix": 18583,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    1071,
+    330,
+    1252,
+    512
+   ],
+   "pix": 19344,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    16,
+    539,
+    199,
+    750
+   ],
+   "pix": 20985,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    225,
+    541,
+    421,
+    749
+   ],
+   "pix": 18822,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    466,
+    558,
+    597,
+    750
+   ],
+   "pix": 11555,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    643,
+    601,
+    818,
+    700
+   ],
+   "pix": 9322,
+   "touches_border": false
+  },
+  {
+   "file": "15.png",
+   "box": [
+    831,
+    553,
+    1066,
+    744
+   ],
+   "pix": 26890,
+   "touches_border": false
+  },
+  {
+   "file": "16.png",
+   "box": [
+    1078,
+    541,
+    1252,
+    746
+   ],
+   "pix": 14165,
+   "touches_border": false
+  },
+  {
+   "file": "17.png",
+   "box": [
+    9,
+    803,
+    303,
+    954
+   ],
+   "pix": 23691,
+   "touches_border": false
+  },
+  {
+   "file": "18.png",
+   "box": [
+    316,
+    809,
+    594,
+    949
+   ],
+   "pix": 19813,
+   "touches_border": false
+  },
+  {
+   "file": "19.png",
+   "box": [
+    614,
+    767,
+    741,
+    995
+   ],
+   "pix": 16531,
+   "touches_border": false
+  },
+  {
+   "file": "20.png",
+   "box": [
+    773,
+    793,
+    884,
+    989
+   ],
+   "pix": 12383,
+   "touches_border": false
+  },
+  {
+   "file": "21.png",
+   "box": [
+    931,
+    760,
+    1055,
+    996
+   ],
+   "pix": 20550,
+   "touches_border": false
+  },
+  {
+   "file": "22.png",
+   "box": [
+    1118,
+    760,
+    1228,
+    997
+   ],
+   "pix": 18671,
+   "touches_border": false
+  },
+  {
+   "file": "23.png",
+   "box": [
+    31,
+    990,
+    149,
+    1232
+   ],
+   "pix": 21228,
+   "touches_border": false
+  },
+  {
+   "file": "24.png",
+   "box": [
+    206,
+    997,
+    375,
+    1230
+   ],
+   "pix": 19252,
+   "touches_border": false
+  },
+  {
+   "file": "25.png",
+   "box": [
+    405,
+    1001,
+    575,
+    1230
+   ],
+   "pix": 19059,
+   "touches_border": false
+  },
+  {
+   "file": "26.png",
+   "box": [
+    608,
+    1080,
+    794,
+    1230
+   ],
+   "pix": 16651,
+   "touches_border": false
+  },
+  {
+   "file": "27.png",
+   "box": [
+    821,
+    1004,
+    1034,
+    1231
+   ],
+   "pix": 22018,
+   "touches_border": false
+  },
+  {
+   "file": "28.png",
+   "box": [
+    1056,
+    1081,
+    1258,
+    1218
+   ],
+   "pix": 12988,
+   "touches_border": false
+  }
+ ]
+}

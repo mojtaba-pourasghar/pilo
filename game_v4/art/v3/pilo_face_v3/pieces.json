@@ -1,0 +1,241 @@
+{
+ "sheet": "pilo_face_v3",
+ "src": "parts/pilo_face_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    37,
+    107,
+    237,
+    334
+   ],
+   "pix": 26634,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    291,
+    120,
+    487,
+    333
+   ],
+   "pix": 24951,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    540,
+    128,
+    730,
+    329
+   ],
+   "pix": 22789,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    781,
+    112,
+    978,
+    332
+   ],
+   "pix": 25349,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1037,
+    119,
+    1233,
+    322
+   ],
+   "pix": 24494,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    35,
+    388,
+    233,
+    609
+   ],
+   "pix": 25706,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    285,
+    389,
+    478,
+    610
+   ],
+   "pix": 24358,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    537,
+    386,
+    730,
+    605
+   ],
+   "pix": 24585,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    26,
+    720,
+    232,
+    860
+   ],
+   "pix": 16713,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    278,
+    718,
+    472,
+    860
+   ],
+   "pix": 15668,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    526,
+    721,
+    718,
+    865
+   ],
+   "pix": 15955,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    769,
+    718,
+    964,
+    869
+   ],
+   "pix": 16736,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    1027,
+    720,
+    1224,
+    856
+   ],
+   "pix": 15313,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    578,
+    986,
+    696,
+    1042
+   ],
+   "pix": 615,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    826,
+    982,
+    954,
+    1043
+   ],
+   "pix": 680,
+   "touches_border": false
+  },
+  {
+   "file": "15.png",
+   "box": [
+    36,
+    971,
+    240,
+    1121
+   ],
+   "pix": 17534,
+   "touches_border": false
+  },
+  {
+   "file": "16.png",
+   "box": [
+    348,
+    1008,
+    449,
+    1096
+   ],
+   "pix": 4271,
+   "touches_border": false
+  },
+  {
+   "file": "17.png",
+   "box": [
+    565,
+    1026,
+    704,
+    1072
+   ],
+   "pix": 723,
+   "touches_border": false
+  },
+  {
+   "file": "18.png",
+   "box": [
+    587,
+    1065,
+    684,
+    1095
+   ],
+   "pix": 384,
+   "touches_border": false
+  },
+  {
+   "file": "19.png",
+   "box": [
+    813,
+    1026,
+    966,
+    1076
+   ],
+   "pix": 749,
+   "touches_border": false
+  },
+  {
+   "file": "20.png",
+   "box": [
+    834,
+    1072,
+    949,
+    1110
+   ],
+   "pix": 528,
+   "touches_border": false
+  }
+ ]
+}

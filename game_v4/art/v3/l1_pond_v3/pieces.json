@@ -1,0 +1,142 @@
+{
+ "sheet": "l1_pond_v3",
+ "src": "items/l1_pond_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    16,
+    112,
+    310,
+    375
+   ],
+   "pix": 55214,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    334,
+    125,
+    618,
+    368
+   ],
+   "pix": 45192,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    640,
+    119,
+    930,
+    377
+   ],
+   "pix": 48737,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    957,
+    119,
+    1252,
+    376
+   ],
+   "pix": 52406,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    16,
+    526,
+    310,
+    736
+   ],
+   "pix": 42687,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    333,
+    522,
+    619,
+    736
+   ],
+   "pix": 41327,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    640,
+    494,
+    930,
+    760
+   ],
+   "pix": 50082,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    957,
+    525,
+    1252,
+    736
+   ],
+   "pix": 29222,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    37,
+    876,
+    290,
+    1132
+   ],
+   "pix": 44515,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    354,
+    783,
+    588,
+    1168
+   ],
+   "pix": 36211,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    664,
+    861,
+    900,
+    1167
+   ],
+   "pix": 37323,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    956,
+    894,
+    1250,
+    1140
+   ],
+   "pix": 46097,
+   "touches_border": false
+  }
+ ]
+}

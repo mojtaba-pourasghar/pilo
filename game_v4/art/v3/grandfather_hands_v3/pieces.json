@@ -1,0 +1,98 @@
+{
+ "sheet": "grandfather_hands_v3",
+ "src": "parts/grandfather_hands_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    19,
+    273,
+    326,
+    459
+   ],
+   "pix": 30501,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    345,
+    284,
+    602,
+    462
+   ],
+   "pix": 28710,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    631,
+    228,
+    940,
+    469
+   ],
+   "pix": 34037,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    954,
+    299,
+    1251,
+    464
+   ],
+   "pix": 25534,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    15,
+    758,
+    315,
+    977
+   ],
+   "pix": 31390,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    337,
+    769,
+    606,
+    976
+   ],
+   "pix": 29511,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    641,
+    780,
+    903,
+    986
+   ],
+   "pix": 32236,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    977,
+    678,
+    1198,
+    1022
+   ],
+   "pix": 29691,
+   "touches_border": false
+  }
+ ]
+}

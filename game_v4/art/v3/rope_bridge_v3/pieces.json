@@ -1,0 +1,98 @@
+{
+ "sheet": "rope_bridge_v3",
+ "src": "parts/rope_bridge_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    100,
+    72,
+    254,
+    577
+   ],
+   "pix": 60694,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    403,
+    72,
+    557,
+    577
+   ],
+   "pix": 60635,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    707,
+    72,
+    861,
+    577
+   ],
+   "pix": 60674,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    1061,
+    71,
+    1123,
+    581
+   ],
+   "pix": 21429,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    144,
+    657,
+    207,
+    1182
+   ],
+   "pix": 22193,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    394,
+    678,
+    555,
+    1161
+   ],
+   "pix": 58382,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    706,
+    678,
+    867,
+    1161
+   ],
+   "pix": 57908,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    1024,
+    693,
+    1159,
+    1072
+   ],
+   "pix": 21237,
+   "touches_border": false
+  }
+ ]
+}

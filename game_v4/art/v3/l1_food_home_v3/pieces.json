@@ -1,0 +1,131 @@
+{
+ "sheet": "l1_food_home_v3",
+ "src": "items/l1_food_home_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    111,
+    46,
+    315,
+    299
+   ],
+   "pix": 26520,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    522,
+    25,
+    729,
+    298
+   ],
+   "pix": 30885,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    932,
+    14,
+    1142,
+    308
+   ],
+   "pix": 27281,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    39,
+    335,
+    386,
+    637
+   ],
+   "pix": 63234,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    499,
+    407,
+    763,
+    589
+   ],
+   "pix": 31872,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    865,
+    368,
+    1224,
+    629
+   ],
+   "pix": 50424,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    64,
+    673,
+    353,
+    914
+   ],
+   "pix": 55211,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    483,
+    674,
+    778,
+    913
+   ],
+   "pix": 58741,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    869,
+    681,
+    1231,
+    927
+   ],
+   "pix": 48517,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    64,
+    991,
+    382,
+    1217
+   ],
+   "pix": 37784,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    528,
+    948,
+    735,
+    1218
+   ],
+   "pix": 30336,
+   "touches_border": false
+  }
+ ]
+}

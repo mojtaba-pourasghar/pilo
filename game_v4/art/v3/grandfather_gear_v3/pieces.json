@@ -1,0 +1,120 @@
+{
+ "sheet": "grandfather_gear_v3",
+ "src": "parts/grandfather_gear_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    20,
+    285,
+    249,
+    380
+   ],
+   "pix": 9690,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    267,
+    287,
+    487,
+    377
+   ],
+   "pix": 10511,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    493,
+    164,
+    767,
+    425
+   ],
+   "pix": 43036,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    765,
+    156,
+    985,
+    528
+   ],
+   "pix": 55731,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1005,
+    148,
+    1242,
+    565
+   ],
+   "pix": 65434,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    18,
+    648,
+    394,
+    1075
+   ],
+   "pix": 100308,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    382,
+    762,
+    651,
+    974
+   ],
+   "pix": 38584,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    683,
+    759,
+    817,
+    1053
+   ],
+   "pix": 13502,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    852,
+    787,
+    1052,
+    1019
+   ],
+   "pix": 31956,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1084,
+    769,
+    1244,
+    1052
+   ],
+   "pix": 12105,
+   "touches_border": false
+  }
+ ]
+}

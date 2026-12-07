@@ -1,0 +1,164 @@
+{
+ "sheet": "l1_climb_slide_v3",
+ "src": "items/l1_climb_slide_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    53,
+    130,
+    272,
+    264
+   ],
+   "pix": 13001,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    357,
+    112,
+    560,
+    273
+   ],
+   "pix": 18736,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    634,
+    127,
+    946,
+    386
+   ],
+   "pix": 28512,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    981,
+    112,
+    1225,
+    410
+   ],
+   "pix": 51124,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    53,
+    269,
+    272,
+    402
+   ],
+   "pix": 13097,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    380,
+    265,
+    568,
+    410
+   ],
+   "pix": 15759,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    27,
+    512,
+    309,
+    757
+   ],
+   "pix": 43864,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    345,
+    528,
+    630,
+    729
+   ],
+   "pix": 39803,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    666,
+    450,
+    922,
+    814
+   ],
+   "pix": 50753,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1028,
+    471,
+    1163,
+    785
+   ],
+   "pix": 17940,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    29,
+    924,
+    295,
+    1093
+   ],
+   "pix": 23486,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    320,
+    913,
+    635,
+    1105
+   ],
+   "pix": 31335,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    644,
+    900,
+    938,
+    1117
+   ],
+   "pix": 29339,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    963,
+    888,
+    1230,
+    1128
+   ],
+   "pix": 35481,
+   "touches_border": false
+  }
+ ]
+}

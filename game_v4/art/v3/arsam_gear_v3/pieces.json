@@ -1,0 +1,120 @@
+{
+ "sheet": "arsam_gear_v3",
+ "src": "parts/arsam_gear_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    60,
+    164,
+    245,
+    533
+   ],
+   "pix": 38479,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    347,
+    129,
+    450,
+    542
+   ],
+   "pix": 28609,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    572,
+    126,
+    677,
+    542
+   ],
+   "pix": 29742,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    796,
+    162,
+    917,
+    546
+   ],
+   "pix": 27198,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    989,
+    126,
+    1203,
+    542
+   ],
+   "pix": 46504,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    96,
+    647,
+    225,
+    1157
+   ],
+   "pix": 17315,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    373,
+    649,
+    412,
+    1152
+   ],
+   "pix": 5189,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    575,
+    649,
+    648,
+    1152
+   ],
+   "pix": 11475,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    771,
+    729,
+    925,
+    1113
+   ],
+   "pix": 37903,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1060,
+    730,
+    1196,
+    1072
+   ],
+   "pix": 24384,
+   "touches_border": false
+  }
+ ]
+}

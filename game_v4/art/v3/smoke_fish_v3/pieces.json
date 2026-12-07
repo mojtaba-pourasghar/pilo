@@ -1,0 +1,153 @@
+{
+ "sheet": "smoke_fish_v3",
+ "src": "parts/smoke_fish_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    782,
+    276,
+    819,
+    325
+   ],
+   "pix": 399,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    821,
+    254,
+    854,
+    319
+   ],
+   "pix": 592,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    857,
+    274,
+    894,
+    323
+   ],
+   "pix": 390,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    1044,
+    279,
+    1117,
+    343
+   ],
+   "pix": 1013,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1132,
+    276,
+    1201,
+    334
+   ],
+   "pix": 886,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    23,
+    227,
+    437,
+    581
+   ],
+   "pix": 86265,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    473,
+    323,
+    673,
+    513
+   ],
+   "pix": 23147,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    721,
+    322,
+    929,
+    514
+   ],
+   "pix": 24294,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    1007,
+    327,
+    1227,
+    521
+   ],
+   "pix": 26203,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    39,
+    671,
+    351,
+    1035
+   ],
+   "pix": 58106,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    410,
+    704,
+    682,
+    955
+   ],
+   "pix": 33266,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    756,
+    776,
+    956,
+    961
+   ],
+   "pix": 20684,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    1081,
+    796,
+    1215,
+    994
+   ],
+   "pix": 13693,
+   "touches_border": false
+  }
+ ]
+}

@@ -1,0 +1,131 @@
+{
+ "sheet": "ground_tiles_v3",
+ "src": "parts/ground_tiles_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    23,
+    187,
+    308,
+    325
+   ],
+   "pix": 30153,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    338,
+    148,
+    618,
+    325
+   ],
+   "pix": 33182,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    650,
+    159,
+    933,
+    325
+   ],
+   "pix": 29795,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    25,
+    476,
+    307,
+    687
+   ],
+   "pix": 50764,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    340,
+    476,
+    617,
+    695
+   ],
+   "pix": 51799,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    650,
+    490,
+    933,
+    667
+   ],
+   "pix": 34373,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    962,
+    499,
+    1241,
+    665
+   ],
+   "pix": 32959,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    24,
+    894,
+    307,
+    993
+   ],
+   "pix": 20982,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    341,
+    820,
+    616,
+    1080
+   ],
+   "pix": 63179,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    652,
+    810,
+    932,
+    1080
+   ],
+   "pix": 58457,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    963,
+    811,
+    1238,
+    1080
+   ],
+   "pix": 57037,
+   "touches_border": false
+  }
+ ]
+}

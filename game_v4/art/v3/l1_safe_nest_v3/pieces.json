@@ -1,0 +1,153 @@
+{
+ "sheet": "l1_safe_nest_v3",
+ "src": "items/l1_safe_nest_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    10,
+    134,
+    308,
+    393
+   ],
+   "pix": 48022,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    328,
+    134,
+    627,
+    392
+   ],
+   "pix": 47793,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    636,
+    133,
+    937,
+    392
+   ],
+   "pix": 48258,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    952,
+    136,
+    1254,
+    396
+   ],
+   "pix": 50350,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    74,
+    525,
+    237,
+    730
+   ],
+   "pix": 21564,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    336,
+    474,
+    606,
+    760
+   ],
+   "pix": 51716,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    662,
+    476,
+    930,
+    761
+   ],
+   "pix": 51503,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    974,
+    523,
+    1235,
+    744
+   ],
+   "pix": 34423,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    25,
+    885,
+    294,
+    1120
+   ],
+   "pix": 34657,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    328,
+    916,
+    557,
+    1121
+   ],
+   "pix": 26563,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    571,
+    829,
+    752,
+    1172
+   ],
+   "pix": 12689,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    761,
+    882,
+    1031,
+    1133
+   ],
+   "pix": 10289,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    1059,
+    828,
+    1239,
+    1174
+   ],
+   "pix": 12960,
+   "touches_border": false
+  }
+ ]
+}

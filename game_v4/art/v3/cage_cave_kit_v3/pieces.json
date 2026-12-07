@@ -1,0 +1,340 @@
+{
+ "sheet": "cage_cave_kit_v3",
+ "src": "env_kit/cage_cave_kit_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    23,
+    81,
+    247,
+    239
+   ],
+   "pix": 19428,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    270,
+    81,
+    449,
+    240
+   ],
+   "pix": 15242,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    467,
+    81,
+    772,
+    241
+   ],
+   "pix": 26634,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    795,
+    40,
+    910,
+    305
+   ],
+   "pix": 23070,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    968,
+    39,
+    1066,
+    304
+   ],
+   "pix": 18819,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    1130,
+    39,
+    1228,
+    305
+   ],
+   "pix": 19297,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    13,
+    301,
+    210,
+    538
+   ],
+   "pix": 22946,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    208,
+    334,
+    456,
+    483
+   ],
+   "pix": 14551,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    468,
+    344,
+    729,
+    516
+   ],
+   "pix": 18731,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    749,
+    340,
+    920,
+    542
+   ],
+   "pix": 19749,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    971,
+    305,
+    1065,
+    564
+   ],
+   "pix": 12130,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    1141,
+    305,
+    1219,
+    560
+   ],
+   "pix": 6255,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    31,
+    554,
+    184,
+    818
+   ],
+   "pix": 32185,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    200,
+    568,
+    472,
+    818
+   ],
+   "pix": 30983,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    468,
+    559,
+    659,
+    819
+   ],
+   "pix": 27175,
+   "touches_border": false
+  },
+  {
+   "file": "15.png",
+   "box": [
+    670,
+    603,
+    843,
+    815
+   ],
+   "pix": 19711,
+   "touches_border": false
+  },
+  {
+   "file": "16.png",
+   "box": [
+    866,
+    610,
+    1040,
+    816
+   ],
+   "pix": 20290,
+   "touches_border": false
+  },
+  {
+   "file": "17.png",
+   "box": [
+    1062,
+    629,
+    1250,
+    816
+   ],
+   "pix": 22134,
+   "touches_border": false
+  },
+  {
+   "file": "18.png",
+   "box": [
+    14,
+    869,
+    213,
+    990
+   ],
+   "pix": 12517,
+   "touches_border": false
+  },
+  {
+   "file": "19.png",
+   "box": [
+    224,
+    883,
+    444,
+    999
+   ],
+   "pix": 13696,
+   "touches_border": false
+  },
+  {
+   "file": "20.png",
+   "box": [
+    456,
+    888,
+    684,
+    970
+   ],
+   "pix": 11520,
+   "touches_border": false
+  },
+  {
+   "file": "21.png",
+   "box": [
+    696,
+    884,
+    912,
+    992
+   ],
+   "pix": 15217,
+   "touches_border": false
+  },
+  {
+   "file": "22.png",
+   "box": [
+    934,
+    872,
+    1065,
+    1014
+   ],
+   "pix": 9792,
+   "touches_border": false
+  },
+  {
+   "file": "23.png",
+   "box": [
+    1099,
+    840,
+    1244,
+    1015
+   ],
+   "pix": 13164,
+   "touches_border": false
+  },
+  {
+   "file": "24.png",
+   "box": [
+    16,
+    1078,
+    236,
+    1174
+   ],
+   "pix": 11886,
+   "touches_border": false
+  },
+  {
+   "file": "25.png",
+   "box": [
+    302,
+    1029,
+    372,
+    1229
+   ],
+   "pix": 4602,
+   "touches_border": false
+  },
+  {
+   "file": "26.png",
+   "box": [
+    473,
+    1028,
+    544,
+    1225
+   ],
+   "pix": 5241,
+   "touches_border": false
+  },
+  {
+   "file": "27.png",
+   "box": [
+    608,
+    1070,
+    824,
+    1173
+   ],
+   "pix": 11460,
+   "touches_border": false
+  },
+  {
+   "file": "28.png",
+   "box": [
+    866,
+    1049,
+    1038,
+    1219
+   ],
+   "pix": 15619,
+   "touches_border": false
+  },
+  {
+   "file": "29.png",
+   "box": [
+    1073,
+    1048,
+    1247,
+    1219
+   ],
+   "pix": 15670,
+   "touches_border": false
+  }
+ ]
+}

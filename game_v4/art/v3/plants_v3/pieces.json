@@ -1,0 +1,175 @@
+{
+ "sheet": "plants_v3",
+ "src": "parts/plants_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    62,
+    106,
+    287,
+    441
+   ],
+   "pix": 24386,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    347,
+    94,
+    540,
+    451
+   ],
+   "pix": 17665,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    527,
+    262,
+    578,
+    450
+   ],
+   "pix": 4819,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    658,
+    37,
+    838,
+    451
+   ],
+   "pix": 20877,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    834,
+    215,
+    892,
+    448
+   ],
+   "pix": 7122,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    1000,
+    131,
+    1142,
+    449
+   ],
+   "pix": 11745,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    1134,
+    293,
+    1183,
+    448
+   ],
+   "pix": 3477,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    58,
+    502,
+    284,
+    811
+   ],
+   "pix": 23005,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    363,
+    531,
+    606,
+    811
+   ],
+   "pix": 21766,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    661,
+    486,
+    903,
+    841
+   ],
+   "pix": 28461,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    980,
+    505,
+    1221,
+    842
+   ],
+   "pix": 33577,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    36,
+    898,
+    342,
+    1185
+   ],
+   "pix": 50281,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    392,
+    956,
+    673,
+    1157
+   ],
+   "pix": 31033,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    737,
+    934,
+    866,
+    1185
+   ],
+   "pix": 16433,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    985,
+    911,
+    1214,
+    1196
+   ],
+   "pix": 21611,
+   "touches_border": false
+  }
+ ]
+}

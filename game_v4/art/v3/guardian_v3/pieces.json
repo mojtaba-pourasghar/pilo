@@ -1,0 +1,153 @@
+{
+ "sheet": "guardian_v3",
+ "src": "parts/guardian_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    19,
+    257,
+    366,
+    672
+   ],
+   "pix": 84564,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    404,
+    432,
+    486,
+    515
+   ],
+   "pix": 3580,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    490,
+    431,
+    576,
+    516
+   ],
+   "pix": 3573,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    619,
+    432,
+    701,
+    515
+   ],
+   "pix": 3408,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    712,
+    432,
+    793,
+    515
+   ],
+   "pix": 3297,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    835,
+    445,
+    916,
+    500
+   ],
+   "pix": 1646,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    926,
+    444,
+    1007,
+    499
+   ],
+   "pix": 1611,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    1019,
+    274,
+    1243,
+    663
+   ],
+   "pix": 46056,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    78,
+    712,
+    296,
+    1058
+   ],
+   "pix": 38496,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    347,
+    839,
+    504,
+    978
+   ],
+   "pix": 9695,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    570,
+    839,
+    723,
+    976
+   ],
+   "pix": 9427,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    814,
+    743,
+    990,
+    1055
+   ],
+   "pix": 29378,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    1046,
+    798,
+    1190,
+    1048
+   ],
+   "pix": 18197,
+   "touches_border": false
+  }
+ ]
+}
