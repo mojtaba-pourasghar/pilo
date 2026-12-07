@@ -154,7 +154,44 @@ def pieces():
     cone = trim_alpha(lamp.crop((int(lamp.width * 0.22), 0, lamp.width, lamp.height)))
     cone.save(os.path.join(N, "lamp_cone.png"))
     info["lamp_cone"] = list(cone.size)
+    long_branches(info)
     return info
+
+
+def long_branches(info):
+    """Q55: the long logs and branches (art/v3/long_branches_v4, cut by tools/cut_parts_sheet.py) for the bridge and the upper routes."""
+    V = os.path.join(G, "art", "v3", "long_branches_v4")
+    def part(k):
+        return trim_alpha(Image.open(os.path.join(V, "%02d.png" % k)).convert("RGBA"))
+    def save(name, im):
+        im.save(os.path.join(N, name + ".png"))
+        info[name] = [im.width, im.height]
+    save("log_moss", part(0))
+    save("log_bark", part(1))
+    leaf, tip = part(2), part(3)
+    save("branch_leaf", leaf)
+    save("branch_tip", tip)
+    # the longest road in the air: the leafy branch and the thin one joined, the cut rings in the join faded into each other
+    def fade(im, left, right):
+        a = np.array(im).astype(float)
+        if left:
+            a[:, :left, 3] *= np.linspace(0.0, 1.0, left)[None, :]
+        if right:
+            a[:, -right:, 3] *= np.linspace(1.0, 0.0, right)[None, :]
+        return Image.fromarray(a.clip(0, 255).astype("uint8"))
+    tip2 = tip.resize((int(tip.width * 1.15), int(tip.height * 1.15)), Image.LANCZOS)
+    a = fade(leaf.crop((0, 0, leaf.width - 34, leaf.height)), 0, 60)
+    b = fade(tip2.crop((30, 0, tip2.width, tip2.height)), 60, 0)
+    def wood(im, x):
+        col = np.where(np.array(im)[:, x, 3] > 128)[0]
+        return int(col.min()), int(col.max())
+    ya, yb = wood(a, a.width - 45), wood(b, 45)
+    dy = (ya[0] + ya[1]) // 2 - (yb[0] + yb[1]) // 2
+    top = min(0, dy)
+    out = Image.new("RGBA", (a.width + b.width - 60, max(a.height, b.height + dy) - top))
+    out.alpha_composite(a, (0, -top))
+    out.alpha_composite(b, (a.width - 60, dy - top))
+    save("branch_long", trim_alpha(out))
 
 
 def white_edge_alpha(im, thr=236, big=1500):

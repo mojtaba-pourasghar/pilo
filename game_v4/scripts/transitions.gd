@@ -42,12 +42,16 @@ func _ready() -> void:
 		poly.uv = uv
 		poly.color = tint
 		add_child(poly)
-	var fade := Polygon2D.new()
-	fade.polygon = PackedVector2Array([Vector2(bx - half, top - 650.0), Vector2(bx + half, top - 650.0), Vector2(bx + half, top + 2.0), Vector2(bx - half, top + 2.0)])
-	var c1 := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, 0.0)
-	var c2 := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5, 0.85)
-	fade.vertex_colors = PackedColorArray([c1, c1, c2, c2])
-	add_child(fade)
+	# its sides melt away too: from a high road no straight edge shows against the sky
+	var shade := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5)
+	var xs := [bx - half - 220.0, bx - half + 130.0, bx + half - 130.0, bx + half + 220.0]
+	for i in 3:
+		var al := 0.85 if i > 0 else 0.0
+		var ar := 0.85 if i < 2 else 0.0
+		var fade := Polygon2D.new()
+		fade.polygon = PackedVector2Array([Vector2(xs[i], top - 650.0), Vector2(xs[i + 1], top - 650.0), Vector2(xs[i + 1], top + 2.0), Vector2(xs[i], top + 2.0)])
+		fade.vertex_colors = PackedColorArray([Color(shade, 0.0), Color(shade, 0.0), Color(shade, ar), Color(shade, al)])
+		add_child(fade)
 	# the painted gate: two pillars (their inner edges on the opening) and the lintel across them
 	var left := _piece("%s_left" % gate)
 	var right := _piece("%s_right" % gate)

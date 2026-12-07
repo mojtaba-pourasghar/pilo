@@ -441,7 +441,7 @@
    "x": 8500,
    "y": 560,
    "w": 900,
-   "art": "branch_a"
+   "art": "branch_leaf"
   },
   {
    "type": "l1_spring",
@@ -454,7 +454,7 @@
    "x": 9900,
    "y": 330,
    "w": 800,
-   "art": "branch_b",
+   "art": "branch_tip",
    "flip": true
   },
   {

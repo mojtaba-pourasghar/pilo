@@ -128,24 +128,20 @@ def band(im, top, bottom, feather=14):
     return Image.fromarray(a.astype("uint8"))
 
 
-def sail(cloth, outline, hem):
-    """cut the cloth to the outline and lay the green woven band of the scarf along its lower edge."""
-    k = 3
-    m = Image.new("L", (cloth.width * k, cloth.height * k), 0)
-    ImageDraw.Draw(m).polygon([(x * k, y * k) for x, y in outline], fill=255)
-    m = m.resize(cloth.size, Image.LANCZOS)
-    a = np.array(cloth).astype(float)
-    a[..., 3] = np.array(m).astype(float)
-    out = Image.fromarray(a.astype("uint8"))
-    edge = Image.new("L", (cloth.width * k, cloth.height * k), 0)
-    low = outline[3:] 
-    ImageDraw.Draw(edge).line([(x * k, (y - 9) * k) for x, y in low], fill=255, width=14 * k, joint="curve")
-    edge = np.array(edge.resize(cloth.size, Image.LANCZOS)).astype(float) / 255.0
-    green = np.array([128.0, 142.0, 70.0])
-    b = np.array(out).astype(float)
-    shade = b[..., :3].mean(-1, keepdims=True) / 180.0
-    b[..., :3] = b[..., :3] * (1 - edge[..., None]) + green * shade * edge[..., None]
-    return Image.fromarray(b.clip(0, 255).astype("uint8"))
+S_WING = 0.9
+
+
+def wing_part(k, left=0, right=0, top=0):
+    """Q55: a piece of the painted glide wing (art/v3/arsam_scarf_glide_v4); the round green heads of a joint are cut off and the cut
+    edge feathered, so the neighbour laid over it makes one cloth."""
+    im = Image.open(os.path.join(ROOT, "art", "v3", "arsam_scarf_glide_v4", "%02d.png" % k)).convert("RGBA")
+    im = im.crop((left, top, im.width - right, im.height))
+    a = np.array(im).astype(float)
+    if left:
+        a[:, :10, 3] *= np.linspace(0.0, 1.0, 10)[None, :]
+    if right:
+        a[:, -10:, 3] *= np.linspace(1.0, 0.0, 10)[None, :]
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
 
 
 def skin_match(im, want):
@@ -204,15 +200,11 @@ def main():
         sizes["scarf_%d" % (k + 1)] = save(band(tail, t, b), "scarf_%d" % (k + 1))
     end = load(GEAR, 3)
     sizes["scarf_4"] = save(end.crop((0, 40, end.width, end.height)), "scarf_4")
-    # the glide wing: the cloth of the scarf spread out like a sail to both sides, a fan with a scalloped, fringed lower edge
-    cloth = load(GEAR, 1).crop((14, 60, 90, 250)).transpose(Image.ROTATE_270).resize((640, 300), Image.LANCZOS)
-    band_pic = load(GEAR, 1).crop((8, 270, 96, 330)).transpose(Image.ROTATE_270)
-    side = sail(cloth, [(640, 20), (520, 6), (300, 22), (6, 78), (110, 130), (170, 118), (250, 190), (330, 168), (420, 232), (500, 200),
-                        (640, 150)], band_pic)
-    sizes["wing_l"] = save(side, "wing_l")
-    sizes["wing_r"] = save(side.transpose(Image.FLIP_LEFT_RIGHT), "wing_r")
-    mid = sail(cloth.resize((260, 420), Image.LANCZOS), [(40, 120), (220, 120), (250, 250), (196, 400), (130, 372), (62, 400), (10, 250)], band_pic)
-    sizes["wing_c"] = save(mid, "wing_c")
+    # the glide wing (Q55): left, middle and right pieces end to end, a pointed tail streaming from the rear end (the hands hold the front one)
+    sizes["wing_c"] = save(wing_part(1, left=36, right=36), "wing_c")
+    sizes["wing_l"] = save(wing_part(0, right=34), "wing_l")
+    sizes["wing_r"] = save(wing_part(2, left=34, right=32), "wing_r")
+    sizes["wing_tail"] = save(wing_part(5, top=24), "wing_tail")
 
     # bow and arrow (the bulge toward the target, the arrow pointing right)
     bow = load(GEAR, 5).transpose(Image.FLIP_LEFT_RIGHT)
@@ -294,9 +286,13 @@ def main():
         P("scarf_%d" % k, prev[0], prev[1], (sw * 0.5, 14), 2, S_SCARF * (0.9 if k < 4 else 0.8), "scarf_%d" % k, (sw, sh), rest=rest)
         prev = ("scarf_%d" % k, (sw * 0.5, sh - 22))
 
-    P("wing_c", "torso", (60, 100), (130, 330), 2, 0.55, "wing_c", sizes["wing_c"])
-    P("wing_l", "wing_c", (120, 170), (622, 56), 1, 0.62, "wing_l", sizes["wing_l"])
-    P("wing_r", "wing_c", (140, 170), (18, 56), 1, 0.62, "wing_r", sizes["wing_r"])
+    cw, ch = sizes["wing_c"]
+    lw, lh = sizes["wing_l"]
+    tw, th = sizes["wing_tail"]
+    P("wing_c", "torso", (66, 96), (cw * 0.5, 52), 3, S_WING, "wing_c", sizes["wing_c"])
+    P("wing_l", "wing_c", (12, 52), (lw - 10, 132), 2, S_WING, "wing_l", sizes["wing_l"])
+    P("wing_r", "wing_c", (cw - 12, 52), (10, 132), 2, S_WING, "wing_r", sizes["wing_r"])
+    P("wing_tl", "wing_l", (24, 48), (tw * 0.5, 10), 4, S_WING * 0.62, "wing_tail", sizes["wing_tail"], rest=1.15)
 
     data = {"who": W, "facing": "right", "units": "rig px = V3 piece px * part scale; ground y=0, up is negative", "parts": parts}
     json.dump(data, open(os.path.join(ROOT, "data", "rig_arsam.json"), "w"), indent=1)

@@ -1341,59 +1341,78 @@
   "wing_c": {
    "parent": "torso",
    "at": [
-    60,
-    100
+    66,
+    96
    ],
    "pivot": [
-    130,
-    330
+    162.0,
+    52
    ],
    "size": [
-    260,
-    420
+    324,
+    222
    ],
-   "z": 2,
+   "z": 3,
    "rest_rot": 0.0,
-   "scale": 0.55,
+   "scale": 0.9,
    "file": "res://art/rig3/arsam/wing_c.png"
   },
   "wing_l": {
    "parent": "wing_c",
    "at": [
-    120,
-    170
+    12,
+    52
    ],
    "pivot": [
-    622,
-    56
+    343,
+    132
    ],
    "size": [
-    640,
-    300
+    353,
+    258
    ],
-   "z": 1,
+   "z": 2,
    "rest_rot": 0.0,
-   "scale": 0.62,
+   "scale": 0.9,
    "file": "res://art/rig3/arsam/wing_l.png"
   },
   "wing_r": {
    "parent": "wing_c",
    "at": [
-    140,
-    170
+    312,
+    52
    ],
    "pivot": [
-    18,
-    56
+    10,
+    132
    ],
    "size": [
-    640,
-    300
+    321,
+    265
    ],
-   "z": 1,
+   "z": 2,
    "rest_rot": 0.0,
-   "scale": 0.62,
+   "scale": 0.9,
    "file": "res://art/rig3/arsam/wing_r.png"
+  },
+  "wing_tl": {
+   "parent": "wing_l",
+   "at": [
+    24,
+    48
+   ],
+   "pivot": [
+    85.5,
+    10
+   ],
+   "size": [
+    171,
+    343
+   ],
+   "z": 4,
+   "rest_rot": 1.15,
+   "scale": 0.558,
+   "file": "res://art/rig3/arsam/wing_tail.png"
   }
  }
 }

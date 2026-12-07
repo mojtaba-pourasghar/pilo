@@ -127,7 +127,7 @@ func _init_springs() -> void:
 	if sprites.has("torso34"):
 		(sprites["torso34"] as Sprite2D).visible = false
 		(sprites["head34"] as Sprite2D).visible = false
-	for n in ["strap", "wing_l", "wing_r", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "curl_1", "curl_2", "curl_3", "curl_4", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
+	for n in ["strap", "wing_l", "wing_r", "wing_tl", "scarf_1", "scarf_2", "scarf_3", "scarf_4", "curl_1", "curl_2", "curl_3", "curl_4", "bag", "hourglass", "forearm_n", "forearm_f", "hand_n", "hand_f", "head"]:
 		_spr[n] = [0.0, 0.0]
 
 
@@ -456,21 +456,26 @@ func _secondary(delta: float, sp: float) -> void:
 	set_angle("head", float(_smooth.get("head", 0.0)) + _spr["head"][0])
 
 
-## Glide: the scarf opens as a three-piece wing over the back (keypose 4), held level whatever the body's tilt;
-## it unfolds as the glide starts, rises and falls slowly, the fringes tremble.
+## Glide: the scarf opens as a three-piece wing over the back (keypose 4, Q55 art), held level whatever the body's tilt;
+## it unfolds as the glide starts; a wave runs from the middle out to the pointed tail (a soft chain of springs).
 func _wing(delta: float) -> void:
 	var open := smoothstep(0.2, 0.85, w_glide)
-	for n in ["wing_c", "wing_l", "wing_r"]:
+	for n in ["wing_c", "wing_l", "wing_r", "wing_tl"]:
 		(sprites[n] as Sprite2D).modulate.a = open
-	var bob := sin(t * 2.4)
-	set_angle("wing_c", -float(_smooth.get("torso", 0.0)) - 0.12 + 0.04 * bob)
-	_spring("wing_l", (1.0 - open) * -1.3 + 0.07 * bob - clampf(vel.y * 0.0004, -0.2, 0.2), 60.0, 6.0, delta)
-	_spring("wing_r", (1.0 - open) * 1.3 - 0.07 * bob + clampf(vel.y * 0.0004, -0.2, 0.2), 60.0, 6.0, delta)
+	var bob := sin(t * 3.2)
+	var lift := clampf(vel.y * 0.0004, -0.2, 0.2)
+	set_angle("wing_c", -float(_smooth.get("torso", 0.0)) - 0.08 + 0.04 * bob)
+	_spring("wing_l", (1.0 - open) * -1.3 + 0.11 * sin(t * 6.4 - 1.0) - lift, 90.0, 7.0, delta)
+	_spring("wing_r", (1.0 - open) * 1.3 + 0.08 * sin(t * 6.4 - 1.6) + lift, 90.0, 7.0, delta)
 	set_angle("wing_l", _spr["wing_l"][0])
 	set_angle("wing_r", _spr["wing_r"][0])
-	var tremble := 1.0 + 0.025 * sin(t * 19.0) * open
+	# the tail streams behind (the rest angle) and whips after the wing end
+	_spring("wing_tl", 0.28 * sin(t * 9.0 - 2.2) - _spr["wing_l"][0], 120.0, 8.0, delta)
+	set_angle("wing_tl", _spr["wing_tl"][0])
+	var ripple := 0.05 * sin(t * 11.0) * open
+	(sprites["wing_c"] as Sprite2D).scale.y = (scales["wing_c"] as Vector2).y * (1.0 + ripple)
 	for n in ["wing_l", "wing_r"]:
-		(sprites[n] as Sprite2D).scale.y = (scales[n] as Vector2).y * tremble
+		(sprites[n] as Sprite2D).scale.y = (scales[n] as Vector2).y * (1.0 - ripple * 0.7)
 
 
 func _spring(n: String, target: float, k: float, c: float, delta: float) -> void:

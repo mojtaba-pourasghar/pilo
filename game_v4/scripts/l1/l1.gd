@@ -603,50 +603,51 @@ class Branch extends Node2D:
 	var d: Dictionary
 	var level: Node
 	var _sp: Sprite2D
+	## Q55 long branches: {art: [walkable surface as a part of the picture's height (measured on its alpha), picture width / road width]}
+	## (a branch is drawn a little wider than its road, so there is wood under the feet right to both ends)
+	const LOOK := {"branch_leaf": [0.50, 1.06], "branch_tip": [0.54, 1.12], "branch_long": [0.50, 1.08]}
 
 	func _ready() -> void:
 		z_index = 2
 		var w := float(d.w)
-		var name := String(d.get("art", "branch_a"))
+		var name := String(d.get("art", "branch_leaf"))
+		var look: Array = LOOK.get(name, [0.30, 1.0])
 		var t := L1.tex(name)
 		var fl := bool(d.get("flip", false))
 		if t != null:
-			var s := w / float(t.get_width())
+			var s := w * float(look[1]) / float(t.get_width())
 			_sp = Sprite2D.new()
 			_sp.texture = t
+			_sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			_sp.centered = false
 			_sp.scale = Vector2(-s if fl else s, s)
-			# the walkable top of the branch (a little under the picture's upper edge) sits on y
-			# where the walkable surface of each picture really is (measured on its alpha): the feet stand ON the paint
-			_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * float({"branch_a": 0.44, "branch_b": 0.31}.get(name, 0.30)))
+			_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * float(look[0]))      # the feet stand ON the paint
 			add_child(_sp)
 		var body := Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
 		body.position = Vector2.ZERO
 
 
+## Q55: the bridge is one long mossy log
 class Bridge extends Node2D:
 	var d: Dictionary
 	var level: Node
-	var _t := 0.0
 
 	func _ready() -> void:
 		z_index = 2
-		var x1 := float(d.x1) - float(d.x0)
-		Props.one_way_body(self, Vector2(0, 0), Vector2(x1, 0))
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		var t := L1.tex("rope_bridge")
+		var len := float(d.x1) - float(d.x0)
+		Props.one_way_body(self, Vector2(0, 0), Vector2(len, 0))
+		var t := L1.tex("log_moss")
 		if t == null:
 			return
-		var w := float(d.x1) - float(d.x0) + 120.0
-		var h := w * float(t.get_height()) / float(t.get_width())
-		h = minf(h, 260.0)
-		# the planks lie on the line y: the picture's plank row is at 0.80 of its height
-		draw_texture_rect(t, Rect2(-60.0, -h * 0.78, w, h), false)
+		var sp := Sprite2D.new()
+		sp.texture = t
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.centered = false
+		var s := (len + 120.0) / float(t.get_width())
+		sp.scale = Vector2(s, minf(s, 1.1))
+		sp.offset = Vector2(0, -t.get_height() * 0.14)
+		sp.position = Vector2(-60.0, 0.0)
+		add_child(sp)
 
 
 class Spring extends Node2D:
