@@ -98,7 +98,7 @@ deco("rock_c", 9750, 130)
 # ---- S4 the slide: the trunk door, the fork; coins on the dry roots (right fork)
 deco("trunk_stub", 10640, 300, False, 0.0, -1)
 deco("slide_fork", 11550, 420, False, 0.0, -2, y=GY(11550, 1190) + 20)
-props.append({"type": "chest", "x": 11750, "y": 1130, "drops": 6})
+props.append({"type": "chest", "x": 11750, "y": 1123, "drops": 6})
 # ---- S5 swim
 props += [
     {"type": "l1_water", "x0": 11900, "x1": 16650, "y": W, "floor": 1890},
@@ -111,7 +111,7 @@ for x in (12600, 13850, 15000):
     props.append({"type": "l1_deco", "art": "lily_bud", "x": x, "y": W + 14, "h": 60, "z": 8, "raw": True, "shadow": False})
 # ---- S6 the island: the nest with the egg, rocks, bushes, two guards, the stepping stones to the right bank
 props += [
-    {"type": "l1_egg", "x": 15600, "y": 1262, "h": 300},
+    {"type": "l1_egg", "x": 15600, "y": 1250, "h": 300},
     {"type": "l1_bush", "x": 15320, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
     {"type": "l1_bush", "x": 15930, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
     {"type": "l1_guard", "x": 15400, "y": ISL, "x0": 15360, "x1": 15470, "speed": 60, "range": 300, "facing": 1, "raw": True},

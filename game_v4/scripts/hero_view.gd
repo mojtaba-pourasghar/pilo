@@ -112,7 +112,8 @@ func _process(_delta: float) -> void:
 	var st := body.state
 	rig.vel = body.velocity
 	rig.facing = body.facing
-	rig.on_vine = st == "hang"
+	var on_vine: bool = st == "hang" or st == "climb" or body.climbing
+	rig.on_vine = on_vine
 	rig.sliding = st == "slide"
 	rig.gliding = st == "glide"
 	rig.on_floor = body.is_on_floor() and st != "wallrun"
@@ -132,7 +133,7 @@ func _process(_delta: float) -> void:
 	# on a vine the hands must be ON the vine: the grip point is a fixed height above the body origin, so the puppet
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0
-	if st == "hang":
+	if on_vine:
 		var up := rig.global_position.y - _hand_global_y() + _vine_off
 		want = up - VINE_HANDS
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))

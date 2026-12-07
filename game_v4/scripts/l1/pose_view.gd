@@ -9,6 +9,7 @@ extends Node2D
 
 const CLIPS := {
 	# the grandfather
+	"dome": [["v3_dome_0", "v3_dome_1", "v3_dome_2"], 1.0, true, 0.3, 0.5, 1.0],        # TASK_27: V3 cloak dome (hiding)
 	"bush": [["gf_bush_0", "gf_bush_1"], 1.4, true, 0.62, 0.5, 1.0],
 	"sneak": [["gf_sneak_0", "gf_sneak_1", "gf_sneak_2", "gf_sneak_3"], 0.0, true, 0.62, 0.5, 1.0],
 	"cloak_spread": [["gf_cloak_2", "gf_cloak_3", "gf_cloak_4", "gf_cloak_5"], 9.0, false, 0.6, 0.5, 1.0],
@@ -82,8 +83,9 @@ func wanted() -> String:
 		return b.pose
 	if who != "grandfather":
 		return ""
-	if b.climbing or b.state == "climb":
-		return "climb"
+	# TASK_27: climbing, sneaking, sliding and hiding are V3 (part rig / cloak dome); the old whole-body clips stay only for the egg and the water
+	if b.cloak or (b.unseen and not b.swimming):
+		return "dome"
 	if b.swimming:
 		if b.egg:
 			return "egg_swim"
@@ -93,12 +95,6 @@ func wanted() -> String:
 		if depth > 120.0:
 			return "under"
 		return "swim" if absf(b.velocity.x) > 40.0 else "float"
-	if b.cloak:
-		if b.unseen:
-			return "cam_egg" if b.egg else "cam"
-		return "cloak_spread"
-	if b.unseen:
-		return "bush"
 	var st := b.state
 	if st == "hang":
 		return ""
@@ -115,10 +111,6 @@ func wanted() -> String:
 			"fall", "glide":
 				return "egg_fall"
 		return "egg_idle"
-	if st == "slide":
-		return "slide"
-	if st == "run" and absf(b.velocity.x) < 270.0 and b.is_on_floor():
-		return "sneak"
 	return ""
 
 
@@ -149,6 +141,11 @@ func _process(delta: float) -> void:
 		f = int(_t * fps) % frames.size()
 	else:
 		f = mini(int(_t * fps), frames.size() - 1)
+	if clip == "dome":
+		f = 0
+		if body.get_parent() != null and body.get_parent().get("world") != null:
+			var denv := String((body.get_parent() as Node).call("zone_env", body.global_position.x))
+			f = 1 if (denv == "l1_grey" or denv == "l1_cage" or denv == "l1_trunk") else (2 if (denv == "l1_night" or denv == "l1_dusk") else 0)
 	var tex := L1.tex(String(frames[f]))
 	if tex == null:
 		_sp.visible = false
