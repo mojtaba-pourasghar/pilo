@@ -10,6 +10,8 @@ uniform float strength = 0.0;
 uniform float lift = 1.0;           // a gentle brightening of the whole picture (the grandfather's dark browns)
 uniform float reach = 12.0;          // texels that make ~1.5 screen px
 uniform vec3 rim_color = vec3(1.0, 0.93, 0.78);
+varying vec4 tint;                   // the part's own modulate (COLOR in fragment already holds the picture: never multiply by it)
+void vertex() { tint = COLOR; }
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	vec2 d = TEXTURE_PIXEL_SIZE * reach;
@@ -18,7 +20,7 @@ void fragment() {
 	float a_ul = texture(TEXTURE, UV + vec2(-d.x, -d.y) * 0.7).a;
 	float edge = c.a * (1.0 - min(min(a_up, a_left), a_ul));
 	vec3 lit = mix(c.rgb, rim_color, clamp(edge * strength, 0.0, 0.85));
-	COLOR = vec4(min(lit * lift, vec3(1.0)), c.a) * COLOR;
+	COLOR = vec4(min(lit * lift, vec3(1.0)), c.a) * tint;
 }
 """
 

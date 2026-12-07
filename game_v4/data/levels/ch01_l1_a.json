@@ -123,16 +123,7 @@
     1410
    ]
   ],
-  [
-   [
-    11350,
-    1115
-   ],
-   [
-    12100,
-    1130
-   ]
-  ],
+  {"pts": [[11350, 1115], [12100, 1130]], "depth": 230, "float": true},
   [
    [
     11900,
@@ -147,24 +138,7 @@
     1890
    ]
   ],
-  [
-   [
-    15200,
-    1250
-   ],
-   [
-    15350,
-    1250
-   ],
-   [
-    15950,
-    1250
-   ],
-   [
-    16050,
-    1250
-   ]
-  ],
+  {"pts": [[15200, 1250], [15350, 1250], [15950, 1250], [16050, 1250]], "depth": 330, "float": true},
   [
    [
     16650,
@@ -233,6 +207,11 @@
   ]
  ],
  "props": [
+  {"type": "l1_deco", "art": "rock_a", "x": 16668, "y": 1900, "h": 270, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
+  {"type": "l1_deco", "art": "rock_c", "x": 16690, "y": 1735, "h": 235, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
+  {"type": "l1_deco", "art": "rock_b", "x": 16662, "y": 1580, "h": 225, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
+  {"type": "l1_deco", "art": "rock_a", "x": 16694, "y": 1440, "h": 205, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
+  {"type": "l1_deco", "art": "rock_c", "x": 16672, "y": 1330, "h": 150, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false},
   {
    "type": "l1_deco",
    "art": "stump_b",
@@ -1100,7 +1079,7 @@
  ],
  "enemies": [
   [
-   "murkmoth",
+   "murkling_moth",
    9250,
    430,
    280

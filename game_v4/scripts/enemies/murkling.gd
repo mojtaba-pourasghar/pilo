@@ -7,6 +7,8 @@ extends Enemy
 const SPEED := 70.0
 const SHOT_SPEED := 360.0
 
+var big := false
+
 
 func _setup() -> void:
 	rig_scale = 0.24
@@ -14,6 +16,12 @@ func _setup() -> void:
 	body_h = 86.0
 	tele_time = 0.6
 	recover_time = 1.0
+	if big:
+		rig_scale = 0.33
+		body_w = 96.0
+		body_h = 118.0
+		tele_time = 0.75
+		tint = Color(0.72, 0.9, 1.0)
 
 
 func _init() -> void:

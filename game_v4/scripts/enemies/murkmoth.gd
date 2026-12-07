@@ -83,8 +83,19 @@ func _dust() -> void:
 		spawn_shot("pollen_fly", "pollen_hit", from, aim.rotated(a) * 300.0, 0.0, 0.26, 420.0, false)
 
 
-func _animate(_delta: float) -> void:
+func _animate(delta: float) -> void:
 	var g := tele()
+	if rig is CreatureRig:                    # level 1: a floating puff; it swells before it dusts
+		var puff := rig as CreatureRig
+		puff.speed = 0.0
+		puff.mood = "alert" if state in ["telegraph", "attack"] else "idle"
+		puff.tick(delta)
+		(rig.bones["body"] as Node2D).scale *= 1.0 + 0.3 * g
+		for side in ["l", "r"]:
+			(rig.bones["foot_" + side] as Node2D).visible = false
+		rig.position = Vector2(sin(phase * 70.0) * 3.0 * g, sin(phase * 3.4) * 9.0)
+		_glow.modulate = Color(0.85, 0.5, 1.0, _glow.modulate.a)
+		return
 	var flap_rate := 9.0 if state == "patrol" else (34.0 if state == "telegraph" else 14.0)
 	var amp := 0.34 if state == "patrol" else (0.22 if state == "telegraph" else 0.5)
 	var spread := 0.38 * g

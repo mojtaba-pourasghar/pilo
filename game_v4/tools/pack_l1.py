@@ -76,7 +76,7 @@ PICK = {
     "spring_idle": ("climb", 7), "spring_hit": ("climb", 8),
     "slide_straight": ("climb", 9), "slide_curve": ("climb", 10), "slide_fork": ("climb", 11), "trunk_stub": ("climb", 12), "hook": ("climb", 13), "rope_bridge": ("climb", 14),
     # pond
-    "pond_strip": ("pond", 0), "bubble_big": ("pond", 1), "bubble_small": ("pond", 2), "smoke_fish_0": ("pond", 3), "smoke_fish_1": ("pond", 4),
+    "bubble_big": ("pond", 1), "bubble_small": ("pond", 2), "smoke_fish_0": ("pond", 3), "smoke_fish_1": ("pond", 4),
     "light_shafts": ("pond", 5), "algae_a": ("pond", 6), "algae_b": ("pond", 7), "current_a": ("pond", 8), "current_b": ("pond", 9), "current_c": ("pond", 10),
     "egg_island": ("pond", 11), "step_stone_a": ("pond", 12), "lily_bud": ("pond", 13),
     # smoke

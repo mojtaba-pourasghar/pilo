@@ -20,7 +20,24 @@ def load(sheet, i):
     return Image.open(piece(sheet, i)).convert("RGBA")
 
 
+SKIN_FROM = np.array([243.0, 154.0, 90.0])      # the skin of the sheets: strongly orange in the game's light
+SKIN_TO = np.array([221.0, 156.0, 116.0])       # Q54: a natural peach-brown, the same for the head, the face, arms, hands and legs
+SKIN_PARTS = ("head", "neck", "upper", "fore", "thigh", "shin", "hand_", "eye_", "mouth_")
+
+
+def peach(im):
+    a = np.array(im.convert("RGBA")).astype(float)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # how much a pixel is skin: orange hue, light enough (hair and leather are darker, cloth is paler, the scarf yellower)
+    w = np.clip((r - 150.0) / 35.0, 0, 1) * np.clip((r - g - 38.0) / 20.0, 0, 1) * np.clip((g - b - 12.0) / 18.0, 0, 1)
+    w *= np.clip((150.0 - (g - b) - 40.0) / 25.0, 0, 1) * np.clip((r - g - (g - b) * 0.9) / 14.0, 0, 1)
+    a[..., :3] = a[..., :3] * (1.0 + (SKIN_TO / SKIN_FROM - 1.0) * w[..., None])
+    return Image.fromarray(a.clip(0, 255).astype("uint8"))
+
+
 def save(im, name):
+    if name.startswith(SKIN_PARTS) and name != "head34":     # head34 is composed from pieces already changed
+        im = peach(im)
     im.save(os.path.join(out_dir(W), name + ".png"))
     return im.size
 
@@ -245,7 +262,7 @@ def main():
             P(kind + sfx, "head", at, v[dflt]["pivot"], z, sc, variants=v, default=dflt, size=face[(kind, dflt)])
 
     # the head of the soft turn: the same profile with its face painted on (the face parts hide with the head)
-    comp = head_im.copy()
+    comp = Image.open(os.path.join(out_dir(W), "head.png")).convert("RGBA")
     for kind, key, at, sc in [("brow", "normal", BROW_AT, S_BROW), ("eye", "open", EYE_AT, S_EYE), ("mouth", "smile", MOUTH_AT, S_MOUTH)]:
         im = Image.open(os.path.join(out_dir(W), "%s_%s.png" % (kind, key)))
         k = sc / S_HEAD

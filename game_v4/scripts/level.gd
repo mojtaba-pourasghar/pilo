@@ -183,7 +183,7 @@ func _ready() -> void:
 	_build_background()
 	for run in GROUND:
 		if run is Dictionary:
-			_ground(run.pts, float(run.get("depth", 0.0)))
+			_ground(run.pts, float(run.get("depth", 0.0)), bool(run.get("float", false)))
 		else:
 			_ground(run)
 	_ground_looks()
@@ -1064,9 +1064,37 @@ func _smooth(points: Array) -> PackedVector2Array:
 	return out
 
 
-func _ground(run: Array, depth := 0.0) -> void:
+## A floating rock (a ledge or island standing in the pond): its underside is round and rough, thickest in the middle. The collision
+## and the picture use the same line, and the painted water world shows all the way round it (Q54).
+func _rock_under(top: PackedVector2Array, depth: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var x0 := top[0].x
+	var x1 := top[top.size() - 1].x
+	var n := maxi(8, int((x1 - x0) / 34.0))
+	for i in n + 1:
+		var u := float(i) / n
+		var x := lerpf(x0, x1, u)
+		var k := pow(maxf(sin(PI * u), 0.0), 0.68)
+		var rough := (16.0 * sin(x * 0.031) + 11.0 * sin(x * 0.083 + 1.7)) * k
+		out.append(Vector2(x, _y_on(top, x) + 22.0 + (depth - 22.0) * k + rough))
+	return out
+
+
+func _ground(run: Array, depth := 0.0, floating := false) -> void:
 	var top := _smooth(run)
 	_smooth_runs.append(top)
+	if floating:
+		var under := _rock_under(top, depth)
+		var fpoly := top.duplicate()
+		for i in range(under.size() - 1, -1, -1):
+			fpoly.append(under[i])
+		var fbody := StaticBody2D.new()
+		var fcol := CollisionPolygon2D.new()
+		fcol.polygon = fpoly
+		fbody.add_child(fcol)
+		add_child(fbody)
+		_ground_look(top, depth, under)
+		return
 	if depth > 0.0:
 		_ledges.append([top, depth])
 	var poly := top.duplicate()
@@ -1102,9 +1130,11 @@ func _ground_looks() -> void:
 		_ground_look(chain, 0.0)
 
 
-func _ground_look(top: PackedVector2Array, depth: float) -> void:
+func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2Array()) -> void:
 	var look := Scenery.MossTerrain.new()
 	look.top = top
+	look.under = under
+	look.caps = under.is_empty()
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
 	look.cap_l = not _run_continues(top[0], true, depth)
 	look.cap_r = not _run_continues(top[top.size() - 1], false, depth)

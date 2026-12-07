@@ -19,11 +19,6 @@ var _vine_off := 0.0
 var _light: Sprite2D
 var _rim_mats: Array = []
 var _level: Node
-var _hurt_sp: Sprite2D                ## TASK_26: Arsam's "ouch" frames (art_in/ch01/characters/hero_hurt_v1.png); the grandfather has none yet (blink only)
-const HURT_H := 165.0
-const HURT_STEPS := [0.0, 0.14, 0.32, 0.48]        ## seconds since the hit at which frame 0..3 start
-const HURT_END := 0.7
-var _hurt_tex: Array = []
 var pose_view: PoseView                 ## TASK_24: the whole-body poses of level 1 (scripts/l1/pose_view.gd)
 var _swim_w := 0.0                      ## 0 on land .. 1 swimming (the turn into the water takes a quarter of a second)
 var _swim_angle := 0.0
@@ -56,6 +51,7 @@ func _ready() -> void:
 	add_child(pose_view)
 	call_deferred("_late_rim")
 	body.landed.connect(func(speed: float): rig.call("landed", speed))
+	body.bumped.connect(func(): rig.call("ouch"))
 	if who == "arsam":
 		bow = BowShot.new()
 		bow.rig = rig
@@ -75,50 +71,17 @@ func _late_rim() -> void:
 	if cam != null:
 		zoom = cam.zoom.x
 	if not Quality.low:
-		_rim_mats = HeroLight.install_rim(rig, zoom, 1.12, 1.28) if who == "grandfather" else HeroLight.install_rim(rig, zoom)
-
-
-func _update_hurt() -> void:
-	if who != "arsam":
-		return
-	if _hurt_tex.is_empty():
-		for k in 4:
-			_hurt_tex.append(Props.ap("hurt_%d" % k))
-	var el: float = 1.5 - body.invuln                        # seconds since the hit (the safety lasts 1.5 s)
-	var on: bool = body.invuln > 0.0 and el < HURT_END and _hurt_tex[0] != null
-	if _hurt_sp == null:
-		_hurt_sp = Sprite2D.new()
-		_hurt_sp.centered = false
-		_hurt_sp.visible = false
-		add_child(_hurt_sp)
-	_hurt_sp.visible = on
-	rig.visible = not on
-	if not on:
-		return
-	var k := 0
-	for i in HURT_STEPS.size():
-		if el >= float(HURT_STEPS[i]):
-			k = i
-	var t: Texture2D = _hurt_tex[k]
-	var sc := HURT_H / float(t.get_height())
-	var f := float(body.facing) if body.facing != 0 else 1.0
-	_hurt_sp.texture = t
-	_hurt_sp.scale = Vector2(sc * f, sc)
-	_hurt_sp.position = Vector2(-t.get_width() * sc * 0.5 * f, -t.get_height() * sc + 6.0)
+		_rim_mats = HeroLight.install_rim(rig, zoom, 1.0, 1.06) if who == "grandfather" else HeroLight.install_rim(rig, zoom)
 
 
 func _process(_delta: float) -> void:
 	if body == null or rig == null:
 		return
-	_update_hurt()
 	var posed := pose_view != null and pose_view.wanted() != "" and PoseView.CLIPS.has(pose_view.wanted())
 	if posed:
 		rig.visible = false
-		if _hurt_sp != null:
-			_hurt_sp.visible = false
 		return
-	elif not (_hurt_sp != null and _hurt_sp.visible):
-		rig.visible = true
+	rig.visible = true
 	var st := body.state
 	rig.vel = body.velocity
 	rig.facing = body.facing

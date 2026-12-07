@@ -73,20 +73,7 @@
     940
    ]
   ],
-  [
-   [
-    7300,
-    560
-   ],
-   [
-    8700,
-    560
-   ],
-   [
-    9500,
-    760
-   ]
-  ],
+  {"pts": [[7300, 560], [8700, 560], [9500, 760]], "depth": 380},
   [
    [
     10000,
@@ -139,6 +126,10 @@
   ]
  ],
  "props": [
+  {"type": "l1_deco", "art": "rock_a", "x": 7318, "y": 945, "h": 200, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
+  {"type": "l1_deco", "art": "rock_c", "x": 7340, "y": 822, "h": 180, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
+  {"type": "l1_deco", "art": "rock_b", "x": 7316, "y": 712, "h": 165, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
+  {"type": "l1_deco", "art": "rock_a", "x": 7338, "y": 628, "h": 125, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true, "tint": [0.62, 0.68, 0.82]},
   {
    "type": "l1_deco",
    "art": "stump_b",
@@ -878,13 +869,13 @@
    300
   ],
   [
-   "barkshield",
+   "murkling_big",
    8600,
    560,
    160
   ],
   [
-   "barkshield",
+   "murkling_big",
    12450,
    940,
    250

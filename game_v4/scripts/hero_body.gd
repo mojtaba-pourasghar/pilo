@@ -7,6 +7,7 @@ extends CharacterBody2D
 signal landed(speed: float)
 signal jumped
 signal ammo_empty
+signal bumped                      ## something knocked him (a hurt or a shove): the puppet says "ouch"
 signal struck(at: Vector2)
 signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.gd draws it; the arrow frees the creature)
 
@@ -421,6 +422,7 @@ func hurt_knock(dir_x: float) -> void:
 	velocity = Vector2(dir_x * 430.0, -380.0)
 	hurt_t = 0.3
 	_leap_vx = INF
+	bumped.emit()
 
 
 

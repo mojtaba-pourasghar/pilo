@@ -57,6 +57,7 @@ func _ready() -> void:
 			if String(env).begins_with("l1_") and key == "L0":
 				s.cfg = [-30, 0.10, 0.05, 1.12, 1.07]       # level 1's far picture is a whole painted scene: it drifts a little more
 			s.fore = key == "L6"
+			s.sway = env == "l1_pond" and key == "L3"
 			s.modulate.a = 0.0
 			if DIM.has(env) and (key == "L1" or key == "L3"):
 				s.dim = DIM[env]
@@ -147,6 +148,7 @@ class Strip extends Node2D:
 	var tex: Texture2D
 	var cfg: Array
 	var fore := false
+	var sway := false                       ## the islands and reeds of the pond ride the water (Q54)
 	var dim: Array = []
 	var cam := Vector2.ZERO
 
@@ -155,6 +157,10 @@ class Strip extends Node2D:
 			var m := ShaderMaterial.new()
 			m.shader = WorldLayers.fore_shader()
 			material = m
+		elif sway:
+			var m3 := ShaderMaterial.new()
+			m3.shader = WorldLayers.sway_shader()
+			material = m3
 		elif not dim.is_empty():
 			var m2 := ShaderMaterial.new()
 			m2.shader = WorldLayers.dim_shader()
@@ -175,6 +181,28 @@ class Strip extends Node2D:
 		while x < view.x:
 			draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
 			x += w
+
+
+static var _sway_shader: Shader
+
+
+## Each third of the picture (one island or cluster) bobs on its own; the tall reeds bend in the breeze, more near their tips.
+static func sway_shader() -> Shader:
+	if _sway_shader == null:
+		_sway_shader = Shader.new()
+		_sway_shader.code = """shader_type canvas_item;
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+void fragment() {
+	float part = floor(UV.x * 3.0);
+	vec2 uv = UV;
+	uv.y += sin(TIME * 1.15 + part * 2.1) * 0.0065 + sin(TIME * 2.3 + UV.x * 40.0) * 0.0012 * step(0.8, UV.y);
+	float tall = max(0.0, 0.78 - UV.y);
+	uv.x += sin(TIME * 1.3 + UV.x * 23.0 + UV.y * 5.0) * 0.011 * tall;
+	COLOR = texture(TEXTURE, uv) * tint;
+}
+"""
+	return _sway_shader
 
 
 static var _dim_shader: Shader

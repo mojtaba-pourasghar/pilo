@@ -27,6 +27,8 @@ func _init() -> void:
 				continue
 			if t == "l1_deco" and (String(p.get("art", "")) in FLOATING_OK):
 				continue
+			if bool(p.get("wall", false)):
+				continue                                       # stones set into a cliff face
 			if t == "l1_berry" and bool(p.get("hang", false)):
 				continue
 			if t == "l1_gate":

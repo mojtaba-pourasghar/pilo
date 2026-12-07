@@ -63,6 +63,9 @@ func _run() -> void:
 			hero.shot_requested.emit(hero.global_position + Vector2(420.0, -150.0), null)
 			while level.rig.bow._t >= 0.0 and level.rig.bow._t < float(args.shoot):     # that moment of the shot
 				await process_frame
+		if args.has("ouch"):                       # a knock, the picture that many seconds later
+			hero.bumped.emit()
+			await create_timer(float(args.ouch), true, false, true).timeout
 		if args.has("face"):                       # put the nearest guard 230 px from the shot's x, standing and looking right (1) or left (-1)
 			var f := float(args.face)
 			var near: Node2D = null

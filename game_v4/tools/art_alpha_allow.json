@@ -1,6 +1,11 @@
 {
  "_why": "white by nature (flowers, cloud, bubble, light/mist glow drawn additive) or not used (face brows with blotches, TASK_27; the Arsam brows are repainted in art/rig3, which is checked)",
  "pieces": [
+  "n/lamp_cone",
+  "arsam/arrow_fade",
+  "arsam/arrow_flight",
+  "arsam/arrow_flight2",
+  "arsam/arrow_hit",
   "atmosphere_v3/00",
   "atmosphere_v3/03",
   "atmosphere_v3/04",

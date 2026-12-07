@@ -25,6 +25,7 @@ class MossTerrain extends Node2D:
 	var cap_r := true
 	var cap_soft := false                ## the run ends at the exit gate: its column is lower, rounder and fades out downward (no dark block under the gate)
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
+	var under := PackedVector2Array()    ## a floating rock: its own underside line (left to right)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
 
@@ -38,7 +39,10 @@ class MossTerrain extends Node2D:
 		var lip_t: Texture2D = load("res://art/ground/%s_lip.png" % era)
 		# the painted ground: the stone body (seamless both ways), darker deeper down; the mossy lip follows the curve
 		var poly := top.duplicate()
-		if ledge > 0.0:
+		if not under.is_empty():
+			for i in range(under.size() - 1, -1, -1):
+				poly.append(under[i])
+		elif ledge > 0.0:
 			for i in range(top.size() - 1, -1, -1):
 				poly.append(top[i] + Vector2(0, ledge + 30.0 + 18.0 * sin(top[i].x * 0.02)))
 		else:
@@ -61,12 +65,15 @@ class MossTerrain extends Node2D:
 		body.uv = uv
 		# no vertex colours: on a fan of long triangles they draw visible streaks; the Shade bands darken instead
 		add_child(body)
-		var shade := Shade.new()
-		shade.fog = fog
-		shade.fog_soft = fog_soft
-		shade.top = top
-		shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
-		add_child(shade)
+		if under.is_empty():
+			var shade := Shade.new()
+			shade.fog = fog
+			shade.fog_soft = fog_soft
+			shade.top = top
+			shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
+			add_child(shade)
+		else:
+			_underside()
 		var lw: float = lip_t.get_height() * 1.45
 		var lip := Line2D.new()
 		var pts := PackedVector2Array()
@@ -119,6 +126,78 @@ class MossTerrain extends Node2D:
 						mat.shader = sh
 						sp.material = mat
 					add_child(sp)
+
+	## the floating rock grows darker toward its underside, has a dark rim and trailing weed
+	func _underside() -> void:
+		var verts := PackedVector2Array()
+		var cols := PackedColorArray()
+		var dark := Color(0.05, 0.14, 0.16)
+		for i in under.size() - 1:
+			var a := under[i]
+			var b := under[i + 1]
+			var ta := Vector2(a.x, _top_y(a.x) + 40.0)
+			var tb := Vector2(b.x, _top_y(b.x) + 40.0)
+			ta.y = minf(ta.y, a.y)
+			tb.y = minf(tb.y, b.y)
+			var q := [ta, tb, b, a]
+			var qc := [Color(dark, 0.0), Color(dark, 0.0), Color(dark, 0.5), Color(dark, 0.5)]
+			for idx in [0, 1, 2, 0, 2, 3]:
+				verts.append(q[idx])
+				cols.append(qc[idx])
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_COLOR] = cols
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance2D.new()
+		mi.mesh = m
+		add_child(mi)
+		var weed: Texture2D = load("res://art/v3/l1_pond_v3/09.png")
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(top[0].x)
+		var i2 := 2
+		while i2 < under.size() - 2:
+			var sp := Sprite2D.new()
+			sp.texture = weed
+			sp.centered = false
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			var h := rng.randf_range(50.0, 120.0)
+			sp.scale = Vector2.ONE * (h / weed.get_height())
+			sp.flip_v = true
+			sp.offset = Vector2(-weed.get_width() * 0.5, -10.0)
+			sp.position = under[i2] - Vector2(0, 8)
+			sp.modulate = Color(0.45, 0.66, 0.56)
+			add_child(sp)
+			i2 += rng.randi_range(3, 6)
+		# painted boulders along the underside break its outline: no flat dark shape under the water
+		var total := 0.0
+		for j in under.size() - 1:
+			total += under[j].distance_to(under[j + 1])
+		var at := 40.0
+		var walked := 0.0
+		var j2 := 0
+		while at < total - 40.0 and j2 < under.size() - 1:
+			var seg := under[j2].distance_to(under[j2 + 1])
+			if walked + seg < at:
+				walked += seg
+				j2 += 1
+				continue
+			var q := under[j2].lerp(under[j2 + 1], (at - walked) / maxf(seg, 1.0))
+			var stone: Texture2D = load("res://art/l1/n/rock_%s.png" % ["a", "b", "c"][rng.randi() % 3])
+			var room := q.y - _top_y(q.x)                      # never up over the grass
+			var hh := minf(rng.randf_range(95.0, 150.0), room * 1.25)
+			if hh > 30.0:
+				var r := Sprite2D.new()
+				r.texture = stone
+				r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				r.scale = Vector2.ONE * (hh / stone.get_height())
+				r.flip_h = rng.randf() < 0.5
+				r.flip_v = true                                # hanging stone
+				r.position = q - Vector2(0, hh * 0.32)
+				r.modulate = Color(0.5, 0.64, 0.66)
+				add_child(r)
+			at += rng.randf_range(70.0, 105.0)
 
 	func _draw() -> void:
 		if _painted():

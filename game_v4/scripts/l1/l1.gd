@@ -319,6 +319,7 @@ class Guard extends Node2D:
 		else:
 			_body.speed = _speed
 			position.x += facing * _speed * delta
+			global_position.y = level.call("snap_y", global_position.x, global_position.y)      # his feet follow a slope
 			if (facing > 0.0 and position.x >= _x1) or (facing < 0.0 and position.x <= _x0):
 				position.x = clampf(position.x, _x0, _x1)
 				facing = -facing

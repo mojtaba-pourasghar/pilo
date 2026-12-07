@@ -6,7 +6,8 @@ import os, sys, json
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 # creature type -> manifest it must have
 NEEDS = {"grandfather": "rig_grandfather", "arsam": "rig_arsam", "murkling": "rig_murkling", "barkshield": "rig_barkshield",
-         "smoke_fish": "rig_smoke_fish", "pilo": "rig_pilo", "guard": "rig_guardian"}
+         "smoke_fish": "rig_smoke_fish", "pilo": "rig_pilo", "guard": "rig_guardian",
+         "murkling_big": "rig_murkling", "murkling_moth": "rig_murkling"}
 used = set(["grandfather", "arsam", "pilo"])
 for lid in ["ch01_l1_a", "ch01_l1_b"]:
     d = json.load(open(os.path.join(ROOT, "data", "levels", lid + ".json"), encoding="utf-8"))

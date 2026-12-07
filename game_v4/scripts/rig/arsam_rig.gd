@@ -39,6 +39,29 @@ var on_vine := false
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+const OUCH := 0.6
+var ouch_t := 0.0                  ## > 0: just knocked (Q54: eyes shut, mouth open, the body jolts back, scarf / cloak shaken)
+
+
+func ouch() -> void:
+	if ouch_t > OUCH * 0.5:
+		return
+	ouch_t = OUCH
+	for i in 4:
+		var n := "scarf_%d" % (i + 1)
+		if _spr.has(n):
+			_spr[n][1] += 5.0 + 2.0 * i
+	_sq_v += 6.0
+
+
+## the jolt added on top of whatever he was doing: back, arms flung, knees up, then home
+func _jolt(p: Dictionary, arm: String) -> void:
+	var k := sin(PI * clampf(1.0 - ouch_t / OUCH, 0.0, 1.0))
+	var add := {"torso": -0.42, "head": -0.28, arm + "_n": -1.5, arm + "_f": 1.1, "forearm_n": -0.5, "forearm_f": -0.4,
+		"thigh_n": -0.55, "shin_n": 0.7, "thigh_f": 0.25, "shin_f": 0.35}
+	for key in add:
+		if p.has(key):
+			p[key] = float(p[key]) + float(add[key]) * k
 
 var t := 0.0
 var phase := 0.0
@@ -177,6 +200,9 @@ func _process(delta: float) -> void:
 		_still_t = 0.0
 	state = _state_name()
 	var pose := _compose(sp, idle_w)
+	if ouch_t > 0.0:
+		ouch_t -= delta
+		_jolt(pose, "sleeve")
 	for k in pose:
 		var target: float = pose[k]
 		var cur: float = _smooth.get(k, target)
@@ -496,6 +522,9 @@ func _face(delta: float) -> void:
 			mouth = "grin" if absf(vel.x) > 380.0 else "smile"
 		"turn":
 			mouth = "smile"
+	if ouch_t > 0.15:
+		eye = "closed"
+		mouth = "oh"
 	# the head picture: calm profile, looking up while rising, looking down while falling / landing. Each picture has
 	# its own eyelids, brows and (calm, up) mouths drawn over its painted face; only the set of the shown head is visible.
 	var hv := "calm"
@@ -516,6 +545,8 @@ func _face(delta: float) -> void:
 			brow = "up"
 		"turn":
 			brow = "normal"
+	if ouch_t > 0.15:
+		brow = "down"
 	for h in ["", "_up", "_dn"]:
 		var on: bool = h == suffix
 		for n in ["eye", "brow", "mouth"]:

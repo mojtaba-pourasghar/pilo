@@ -112,7 +112,7 @@ func _ready() -> void:
 	for n in h4.get_children():
 		if n is HeroView:
 			hv = n
-	ok(hv != null and hv._hurt_sp != null and hv._hurt_sp.visible and not hv.rig.visible, "Arsam shows the painted 'ouch' frame while hurt")
+	ok(hv != null and hv.rig.visible and hv.rig.ouch_t > 0.0 and hv.rig.current.get("eye") == "closed", "Arsam's puppet says 'ouch' (eyes shut, jolt) while hurt")
 	# the text queue: lines never show together, a repeat is dropped, at most 3 wait
 	l4._text_q.clear()
 	l4._text_t = 0.0

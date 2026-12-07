@@ -16,6 +16,8 @@ signal pushed_hero(strength: float)
 const TELEGRAPH_MIN := 0.4
 
 var id := "murkling"
+var look := ""                    ## rig manifest to wear instead of the one of `id` (level 1: Murkling puffs, Q54)
+var tint := Color.WHITE
 var level: Node = null
 var hero: HeroBody = null
 var rig: PartRig
@@ -61,9 +63,11 @@ func _ready() -> void:
 	shape.position = Vector2(0, -cap.height * 0.5)         # the capsule stands exactly on the ground
 	add_child(shape)
 	if not rigless:
-		rig = CreatureRig.new() if id == "murkling" else PartRig.new()
+		var wear := look if look != "" else id
+		rig = CreatureRig.new() if wear == "murkling" else PartRig.new()
 		add_child(rig)
-		rig.build(id)
+		rig.build(wear)
+		rig.modulate = tint
 		rig.scale = Vector2(facing * rig_scale, rig_scale)
 	_make_interim()
 	if rig != null and rig.bones.has("released"):
@@ -94,7 +98,7 @@ func _ignore_hero() -> void:
 ## replaces the part rig on screen; the enemy's logic (states, touch, release) is untouched and the rig keeps running
 ## unseen (the tests and the behaviours read it). The freed creature of the rig still hops away.
 func _make_interim() -> void:
-	if not INTERIM_IDS.has(id):
+	if not INTERIM_IDS.has(id) or look != "":
 		return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/interim_sprites.json"))
 	var e: Dictionary = d.enemies.get(INTERIM_IDS[id], {})
@@ -240,6 +244,7 @@ func push_hero(dir_x: float, power: float, harm := true) -> void:
 		pushed_hero.emit(power)
 		return
 	hero.velocity = Vector2(dir_x * power, -420.0)
+	hero.bumped.emit()
 	pushed_hero.emit(power)
 
 
@@ -403,6 +408,7 @@ class Shot extends Node2D:
 			var lv: Node = hero.get_parent()
 			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind)):
 				hero.velocity = Vector2(signf(velocity.x) * push, -380.0)
+				hero.bumped.emit()
 			hit_hero = true
 			_end()
 		elif life > 3.0 or _on_ground():
@@ -447,6 +453,13 @@ static func make(kind: String, at: Vector2, lvl: Node, rng := 220.0) -> Enemy:
 	match kind:
 		"murkling":
 			e = Murkling.new()
+		"murkling_big":                       # a big blue-grey puff (level 1, in the place of the Barkshield)
+			e = Murkling.new()
+			(e as Murkling).big = true
+		"murkling_moth":                      # a floating puff with the moth's flight and dust (level 1, in the place of the Murkmoth)
+			e = Murkmoth.new()
+			e.look = "murkling"
+			e.tint = Color(1.05, 0.82, 1.1)
 		"barkshield":
 			e = Barkshield.new()
 		"murkmoth":

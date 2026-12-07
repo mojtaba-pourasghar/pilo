@@ -32,6 +32,26 @@ var on_vine := false
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+const OUCH := 0.6
+var ouch_t := 0.0                  ## > 0: just knocked (Q54: eyes shut, mouth open, the body jolts back, scarf / cloak shaken)
+
+
+func ouch() -> void:
+	if ouch_t > OUCH * 0.5:
+		return
+	ouch_t = OUCH
+	_cape_i += 0.9
+	_sq_v += 6.0
+
+
+## the jolt added on top of whatever he was doing: back, arms flung, knees up, then home
+func _jolt(p: Dictionary, arm: String) -> void:
+	var k := sin(PI * clampf(1.0 - ouch_t / OUCH, 0.0, 1.0))
+	var add := {"torso": -0.42, "head": -0.28, arm + "_n": -1.5, arm + "_f": 1.1, "forearm_n": -0.5, "forearm_f": -0.4,
+		"thigh_n": -0.55, "shin_n": 0.7, "thigh_f": 0.25, "shin_f": 0.35}
+	for key in add:
+		if p.has(key):
+			p[key] = float(p[key]) + float(add[key]) * k
 var work := 0.0
 var work_swing := 0.0
 var measure := 0.0
@@ -152,6 +172,9 @@ func _process(delta: float) -> void:
 	var idle_w := maxf(0.0, 1.0 - w_run - w_air - w_vine - w_slide)
 	state = _state_name()
 	var pose := _compose(sp, idle_w)
+	if ouch_t > 0.0:
+		ouch_t -= delta
+		_jolt(pose, "arm")
 	for k in pose:
 		var target: float = pose[k]
 		var cur: float = _smooth.get(k, target)
@@ -388,6 +411,8 @@ func _look_pictures() -> void:
 				head = "down"
 			"work", "anticipate":
 				head = "gog"
+	if ouch_t > 0.15:
+		head = "calm"
 	_head_now = head
 	set_variant("head", head)
 	# blinking: the lids are made from the head's own skin and exist only for the calm head (every 2-5 s; half - closed - half)
@@ -406,7 +431,11 @@ func _look_pictures() -> void:
 		lid = "half" if (_blink_t < 0.05 or _blink_t > 0.15) else "closed"
 	if head != "calm":
 		lid = "open"
+	if ouch_t > 0.15:
+		lid = "closed"
 	set_variant("eye", lid)
+	if variants.has("mouth"):
+		set_variant("mouth", "shout" if ouch_t > 0.15 else "smile")
 	# the ponytail and strands sit differently on each head picture; in the 3/4 head the ponytail is part of the picture
 	var off: Dictionary = _head_off.get(head, {"x": 0, "y": 0})
 	for n in _hair_base:
