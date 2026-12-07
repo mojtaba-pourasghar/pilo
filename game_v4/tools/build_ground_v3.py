@@ -61,6 +61,10 @@ def main():
     lip = Image.fromarray(np.concatenate([rgb, al], axis=2).clip(0, 255).astype("uint8"))
     lip.save(os.path.join(OUT, "l1c_lip.png"))
     grey(lip).save(os.path.join(OUT, "l1g_lip.png"))
+    # the same strips shifted by half a tile: drawn under the lip, so a hairline at the lip's wrap shows grass, not earth
+    for n in ("l1c", "l1g"):
+        a = np.array(Image.open(os.path.join(OUT, n + "_lip.png")))
+        Image.fromarray(np.roll(a, a.shape[1] // 2, axis=1)).save(os.path.join(OUT, n + "_lip_b.png"))
     print("ground v3 written", lip.size, big.size)
 
 

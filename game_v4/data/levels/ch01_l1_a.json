@@ -454,7 +454,8 @@
    "x": 7950,
    "y0": 550,
    "y1": 950,
-   "art": "vine_a"
+   "art": "vine_a",
+   "exit_dir": 1
   },
   {
    "type": "l1_branch",
@@ -482,7 +483,8 @@
    "x": 10330,
    "y0": 320,
    "y1": 700,
-   "art": "vine_b"
+   "art": "vine_b",
+   "exit_dir": -1
   },
   {
    "type": "l1_bush",

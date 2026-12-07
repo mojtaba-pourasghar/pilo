@@ -11,6 +11,8 @@ var _shake := 0.0
 ## or a cave below is seen before the hero goes there. Set by the level from its data ("camera_look").
 var look_zones: Array = []
 var _look := 0.0
+var drop := 0.16                    ## the camera looks this share of the view above the ground (the ground sits at 0.5 + drop of the screen)
+var look_k := 1.0                   ## how strongly the level's look-down hints act
 
 
 ## The zoom (TASK_07): 0.85 shows Arsam ~140 px tall on a 720p screen (was 0.58 = ~94 px). The hero stands in the left
@@ -41,7 +43,7 @@ func shake(px: float) -> void:
 
 func _target() -> Vector2:
 	var view := get_viewport_rect().size / zoom
-	return Vector2(hero.global_position.x + _ahead, _ground_y - view.y * 0.16 + _look)
+	return Vector2(hero.global_position.x + _ahead, _ground_y - view.y * drop + _look * look_k)
 
 
 func _process(delta: float) -> void:
@@ -52,7 +54,10 @@ func _process(delta: float) -> void:
 	var want := hero.facing * view.x * AHEAD if absf(hero.velocity.x) > 60.0 else _ahead * 0.98
 	_ahead = lerpf(_ahead, want, 1.0 - exp(-delta * 2.2))
 	# vertical: follow the ground the hero stands on; in the air only when he leaves the comfortable band
-	if hero.is_on_floor():
+	if hero.climbing:
+		# on a vine the view goes up with the climber: he stays in the lower-middle of the screen, never under the HUD
+		_ground_y = lerpf(_ground_y, hero.global_position.y + view.y * (drop - 0.08), 1.0 - exp(-delta * 6.0))
+	elif hero.is_on_floor():
 		_ground_y = lerpf(_ground_y, hero.global_position.y, 1.0 - exp(-delta * 5.0))
 	else:
 		var top := _ground_y - view.y * 0.42
@@ -62,7 +67,7 @@ func _process(delta: float) -> void:
 		elif hero.global_position.y > bottom:
 			_ground_y += (hero.global_position.y - bottom) * (1.0 - exp(-delta * 8.0))
 	# falling fast: look down so the landing is seen; rising fast (a wind stream, a bounce): look up
-	if not hero.is_on_floor():
+	if not hero.is_on_floor() and not hero.climbing:
 		_ground_y += clampf(hero.velocity.y, -900.0, 1500.0) * delta * 0.55
 	var want_look := 0.0
 	for z in look_zones:

@@ -83,11 +83,11 @@ for x in (5400, 6600):
     deco("smoke_col_b", x, 260, False, 1.0, -3, shadow=False)
 # ---- S3 canopy: the vine up, the branch, the spring, the high branch; the low way under (a guard and a bush)
 props += [
-    {"type": "l1_climb", "x": 7950, "y0": 550, "y1": 950, "art": "vine_a"},
+    {"type": "l1_climb", "x": 7950, "y0": 550, "y1": 950, "art": "vine_a", "exit_dir": 1},
     {"type": "l1_branch", "x": 8500, "y": 560, "w": 900, "art": "branch_a"},
     {"type": "l1_spring", "x": 9050, "y": 560, "power": 1650},
     {"type": "l1_branch", "x": 9900, "y": 330, "w": 800, "art": "branch_b", "flip": True},
-    {"type": "l1_climb", "x": 10330, "y0": 320, "y1": 700, "art": "vine_b"},
+    {"type": "l1_climb", "x": 10330, "y0": 320, "y1": 700, "art": "vine_b", "exit_dir": -1},
     {"type": "l1_bush", "x": 8750, "y": 950, "art": "bush_b", "h": 235},
     {"type": "l1_guard", "x": 8900, "y": 950, "x0": 8350, "x1": 9500, "speed": 75, "range": 420, "facing": 1},
 ]

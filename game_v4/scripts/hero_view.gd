@@ -8,6 +8,7 @@ extends Node2D
 
 var body: HeroBody
 const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
+const L1_SIZE := 1.12              ## Q49-1: level 1 shows the hero bigger (with the camera zoom ~30% of the screen)
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
 const GF_SCALE := 1.07             ## the grandfather is a little taller on the screen (~174 px): his face and goggles must be readable
@@ -28,9 +29,10 @@ var pose_view: PoseView                 ## TASK_24: the whole-body poses of leve
 
 func _ready() -> void:
 	rig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
-	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else 1.0))
-	add_child(rig)
 	_level = body.get_parent()
+	var big := L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0
+	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else 1.0) * big)
+	add_child(rig)
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
 	_light = Sprite2D.new()
 	_light.texture = BowShot._soft_dot()
@@ -43,6 +45,7 @@ func _ready() -> void:
 	pose_view = PoseView.new()
 	pose_view.body = body
 	pose_view.who = who
+	pose_view.scale = Vector2.ONE * big
 	add_child(pose_view)
 	call_deferred("_late_rim")
 	body.landed.connect(func(speed: float): rig.call("landed", speed))
@@ -135,7 +138,7 @@ func _process(_delta: float) -> void:
 	var want := 0.0
 	if on_vine:
 		var up := rig.global_position.y - _hand_global_y()          # hand height above the rig origin (the offset moves both)
-		want = up - VINE_HANDS
+		want = up - VINE_HANDS * (L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0)
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
 	rig.position.y = _vine_off
 	if bow != null and bow.active():

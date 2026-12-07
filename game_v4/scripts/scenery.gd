@@ -87,6 +87,10 @@ class MossTerrain extends Node2D:
 		lip.texture_mode = Line2D.LINE_TEXTURE_TILE
 		lip.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		lip.joint_mode = Line2D.LINE_JOINT_ROUND
+		if ResourceLoader.exists("res://art/ground/%s_lip_b.png" % era):
+			var under: Line2D = lip.duplicate()
+			under.texture = load("res://art/ground/%s_lip_b.png" % era)
+			add_child(under)
 		add_child(lip)
 		if caps:
 			# the cliff ends: the kit's tall mossy column at each end (it hides the straight cut of the body)

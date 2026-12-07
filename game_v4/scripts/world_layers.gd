@@ -49,7 +49,7 @@ func _ready() -> void:
 			continue
 		for key in LAYERS:
 			var path := DIR % [env, key]
-			if not ResourceLoader.exists(path) or (Quality.low and key == "L6"):
+			if not ResourceLoader.exists(path) or ((Quality.low or String(env).begins_with("l1_")) and key == "L6"):
 				continue                      # low quality: no foreground layer
 			var s := Strip.new()
 			s.tex = load(path)

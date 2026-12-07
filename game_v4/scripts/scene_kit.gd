@@ -59,10 +59,20 @@ func _draw() -> void:
 	var base := view.y * float(cfg.base) - clampf(cam.y * f * 0.25, -view.y * 0.12, view.y * 0.12)
 	if bool(cfg.get("fill", false)):
 		# the ground of the layer: its own colour down to the screen's edge, so nothing floats over the sky
-		var top_c := Color(0.55, 0.68, 0.40) * tint
-		var low_c := Color(0.16, 0.30, 0.22) * tint
-		draw_polygon(PackedVector2Array([Vector2(0, base - 4.0), Vector2(view.x, base - 4.0), Vector2(view.x, view.y), Vector2(0, view.y)]),
-			PackedColorArray([top_c, top_c, low_c, low_c]))
+		# a soft rolling ground (never a straight flat band): the crest follows two slow waves that scroll with the layer
+		var top_c := Color(0.56, 0.70, 0.42) * tint
+		var low_c := Color(0.17, 0.31, 0.22) * tint
+		var step := view.x / 48.0
+		var prev := Vector2.ZERO
+		for i in 49:
+			var x := i * step
+			var wx := x + cam.x * f
+			var p := Vector2(x, base - 18.0 + sin(wx * 0.011) * 16.0 + sin(wx * 0.027 + 1.7) * 8.0)
+			if i > 0:
+				var fade := Color(top_c.r, top_c.g, top_c.b, 0.0)
+				draw_polygon(PackedVector2Array([prev + Vector2(0, -22), p + Vector2(0, -22), p, prev]), PackedColorArray([fade, fade, top_c, top_c]))
+				draw_polygon(PackedVector2Array([prev, p, Vector2(p.x, view.y), Vector2(prev.x, view.y)]), PackedColorArray([top_c, top_c, low_c, low_c]))
+			prev = p
 	var scroll := cam.x * f
 	var sway := float(cfg.get("sway", 0.0))
 	for it in _items:

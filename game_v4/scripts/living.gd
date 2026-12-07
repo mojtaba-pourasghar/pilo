@@ -100,8 +100,10 @@ static func air(parent: Node, view: Vector2) -> void:
 	pollen.gravity = Vector2(4, -6)
 	pollen.initial_velocity_min = 6.0
 	pollen.initial_velocity_max = 22.0
-	pollen.scale_amount_min = 2.0
-	pollen.scale_amount_max = 5.0
+	pollen.texture = BowShot._soft_dot()
+	var pk := 1.0 / float(pollen.texture.get_width())
+	pollen.scale_amount_min = 4.0 * pk
+	pollen.scale_amount_max = 10.0 * pk
 	var grad := Gradient.new()
 	grad.set_color(0, Color(1, 0.95, 0.6, 0.0))
 	grad.add_point(0.25, Color(1, 0.95, 0.6, 0.8))
@@ -123,13 +125,14 @@ static func air(parent: Node, view: Vector2) -> void:
 	leaves.initial_velocity_max = 50.0
 	leaves.angular_velocity_min = -120.0
 	leaves.angular_velocity_max = 120.0
-	leaves.scale_amount_min = 7.0
-	leaves.scale_amount_max = 12.0
-	leaves.color = Color("7fb347")
+	leaves.texture = load("res://art/l1/n/v3_airleaf.png")
+	var lk := 1.0 / float(leaves.texture.get_height())
+	leaves.scale_amount_min = 16.0 * lk
+	leaves.scale_amount_max = 26.0 * lk
 	var lg := Gradient.new()
-	lg.set_color(0, Color(0.6, 0.8, 0.35, 0.0))
-	lg.add_point(0.1, Color(0.6, 0.8, 0.35, 0.9))
-	lg.set_color(1, Color(0.5, 0.65, 0.3, 0.0))
+	lg.set_color(0, Color(1, 1, 1, 0.0))
+	lg.add_point(0.1, Color(1, 1, 1, 0.95))
+	lg.set_color(1, Color(1, 1, 1, 0.0))
 	leaves.color_ramp = lg
 	layer.add_child(leaves)
 

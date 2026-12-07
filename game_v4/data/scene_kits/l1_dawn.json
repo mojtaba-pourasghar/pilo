@@ -5,7 +5,7 @@
   {"name": "clouds", "factor": 0.05, "base": 0.34, "pieces": [2, 3, 4], "h": [0.09, 0.14], "step": 430, "jitter": 0.16, "tint": [1.0, 0.97, 0.95, 0.9]},
   {"name": "hills", "factor": 0.12, "base": 0.74, "pieces": [0, 1], "h": [0.22, 0.3], "step": 360, "tint": [0.74, 0.82, 0.93, 1.0], "fill": true},
   {"name": "far_trees", "factor": 0.24, "base": 0.80, "pieces": [8, 9, 10], "h": [0.28, 0.38], "step": 250, "tint": [0.76, 0.86, 0.84, 1.0], "fill": true, "sway": 0.006},
-  {"name": "mid", "factor": 0.45, "base": 0.92, "pieces": [10, 8, 26, 9, 14], "h": [0.4, 0.66], "step": 380, "tint": [0.88, 0.92, 0.85, 1.0], "fill": true, "sway": 0.008},
+  {"name": "mid", "factor": 0.45, "base": 0.92, "pieces": [10, 8, 9, 14], "h": [0.4, 0.66], "step": 380, "tint": [0.88, 0.92, 0.85, 1.0], "fill": true, "sway": 0.008},
   {"name": "near", "factor": 0.72, "base": 0.97, "pieces": [17, 18, 29, 30, 31, 20], "h": [0.08, 0.15], "step": 210, "tint": [0.92, 0.95, 0.86, 1.0], "sway": 0.02}
  ]
 }

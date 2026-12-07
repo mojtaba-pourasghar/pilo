@@ -455,6 +455,17 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	state = "swim"
 
 
+## The top of a vine that leads somewhere: he swings off onto the ledge beside it (no hanging stuck at the top).
+func vine_top_hop(dir: float) -> void:
+	climbing = false
+	climb_x = INF
+	_vine_cool = 0.6
+	velocity = Vector2(dir * 400.0, -820.0)
+	facing = dir
+	state = "jump"
+	jumped.emit()
+
+
 ## Climbing a hanging vine: while a finger rests on the screen he climbs up it (260 px/s), otherwise he slides down slowly (110 px/s);
 ## a flick up jumps off, rubbing sideways pulls him off the vine (a push of the run).
 func _climb(delta: float, run: float, req: Dictionary, hold: bool) -> bool:

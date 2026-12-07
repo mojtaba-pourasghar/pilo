@@ -196,11 +196,8 @@ static func draw_at(ci: CanvasItem, t: Texture2D, at: Vector2, h: float, flip :=
 
 ## A soft dark ellipse under a thing that stands on the ground (contact shadow).
 static func contact(ci: CanvasItem, at: Vector2, w: float) -> void:
-	for i in 4:
-		var k := 1.0 - i * 0.22
-		ci.draw_set_transform(at, 0.0, Vector2(1.0, 0.22))
-		ci.draw_circle(Vector2.ZERO, w * 0.5 * k, Color(0.02, 0.05, 0.04, 0.12))
-	ci.draw_set_transform(Vector2.ZERO)
+	var ww := minf(w, 150.0)
+	ci.draw_texture_rect(BowShot._soft_dot(), Rect2(at.x - ww * 0.5, at.y - ww * 0.09, ww, ww * 0.18), false, Color(0.02, 0.05, 0.04, 0.45))
 
 
 static func one_way_body(parent: Node2D, from: Vector2, to: Vector2, thick := 18.0) -> StaticBody2D:

@@ -58,6 +58,44 @@ static func hero_of(n: Node) -> HeroBody:
 	return n.get_tree().get_first_node_in_group("hero") as HeroBody
 
 
+static var _grey: Shader
+
+
+## Takes the colour out of a sprite (keeps its tint/modulate): decorations in the grey forest.
+static func grey_shader() -> Shader:
+	if _grey == null:
+		_grey = Shader.new()
+		_grey.code = """shader_type canvas_item;
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float g = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+	COLOR = vec4(mix(c.rgb, vec3(g), 0.82), c.a) * tint;
+}
+"""
+	return _grey
+
+
+## The angle of the ground run under a point (rad; 0 when flat or unknown).
+static func slope_at(level: Node, at: Vector2) -> float:
+	if level == null or level.get("data") == null:
+		return 0.0
+	var best := 1e9
+	var ang := 0.0
+	for r in level.data.get("ground", []):
+		var pts: Array = r.pts if r is Dictionary else r
+		for i in pts.size() - 1:
+			var a := Vector2(pts[i][0], pts[i][1])
+			var b := Vector2(pts[i + 1][0], pts[i + 1][1])
+			if at.x >= a.x and at.x <= b.x and b.x > a.x:
+				var y := lerpf(a.y, b.y, (at.x - a.x) / (b.x - a.x))
+				if absf(y - at.y) < best:
+					best = absf(y - at.y)
+					ang = (b - a).angle()
+	return ang
+
+
 static func make(d: Dictionary, level: Node) -> Node2D:
 	var n: Node2D
 	match String(d.type):
@@ -108,27 +146,39 @@ class Deco extends Node2D:
 	var _sp: Sprite2D
 	var _t := 0.0
 	var _sway := 0.0
+	var _lean := 0.0
 
 	func _ready() -> void:
 		z_index = int(d.get("z", -1))
-		if bool(d.get("shadow", true)):
+		if bool(d.get("shadow", true)) and float(d.h) <= 200.0:
 			queue_redraw()
 		_sp = L1.sprite(self, String(d.art), float(d.h), bool(d.get("flip", false)))
 		if d.has("tint"):
 			var tn: Array = d.tint
 			_sp.modulate = Color(float(tn[0]), float(tn[1]), float(tn[2]))
+		# one palette per scene (row 13): in the grey forest and the cage cave nothing keeps its colour
+		if level != null and level.has_method("zone_env") and String(level.call("zone_env", position.x)) in ["l1_grey", "l1_cage"]:
+			var gm := ShaderMaterial.new()
+			gm.shader = L1.grey_shader()
+			_sp.material = gm
 		_sway = float(d.get("sway", 0.0))
+		# a small thing on a slope leans with the ground, so its flat foot never sticks out of the hill
+		if not bool(d.get("raw", false)) and float(d.h) <= 200.0:
+			_lean = L1.slope_at(level, position)
+			_sp.rotation = _lean
+			_sp.position.y += absf(_lean) * 14.0
 		_t = randf() * 6.0
 		if _sway <= 0.0:
 			set_process(false)
 
 	func _process(delta: float) -> void:
 		_t += delta
-		_sp.rotation = sin(_t * 0.9) * 0.012 * _sway
+		_sp.rotation = _lean + sin(_t * 0.9) * 0.012 * _sway
 		_sp.skew = sin(_t * 1.3 + 1.0) * 0.015 * _sway
 
 	func _draw() -> void:
-		Props.contact(self, Vector2(0, 2), float(d.h) * 0.8)
+		if bool(d.get("shadow", true)) and float(d.h) <= 200.0:
+			Props.contact(self, Vector2(0, 2), float(d.h) * 0.8)
 
 
 # ------------------------------------------------------------------------------------------------ bush (hiding place)
@@ -202,14 +252,14 @@ class Guard extends Node2D:
 		_cone = Sprite2D.new()
 		_cone.texture = L1.tex("lamp_cone")
 		_cone.centered = false
-		_cone.z_index = 2
+		_cone.z_index = -1                       # Q49-2: behind the hero (guard 3 -1 = 2 < hero 5)
 		var ct := _cone.texture
 		if ct != null:
 			var s := _range / float(ct.get_width())
-			_cone.scale = Vector2(s, s * 0.9)
+			_cone.scale = Vector2(s, s)
 			_cone.offset = Vector2(0, -ct.get_height() * 0.5)
-		_cone.modulate = Color(1, 1, 1, 0.5)
-		_cone.position = Vector2(30, -95)
+		_cone.modulate = Color(1, 1, 1, 1.0)         # the picture itself is never above 35%
+		_cone.position = Vector2(26.0 * facing, -108.0)
 		add_child(_cone)
 		_mark = Sprite2D.new()
 		_mark.texture = L1.tex("alert_mark")
@@ -273,13 +323,14 @@ class Guard extends Node2D:
 		var fl := Vector2(facing, 1.0)
 		_body.scale.x = facing
 		_cone.scale.x = absf(_cone.scale.x) * facing
+		_cone.position.x = 26.0 * facing
 		var seen := false
 		var near := false
 		if _blind <= 0.0 and level.get("_rescuing") != true and not bool(level.get("_finished")):
 			near = _sees(_hero)
 			var leak: bool = _hero.egg and _hero.unseen and absf(_hero.global_position.x - global_position.x) < 90.0     # the egg's light leaks out of the cloak close by
 			seen = near and (not _hero.unseen or leak)
-		_cone.modulate.a = lerpf(_cone.modulate.a, (0.78 if near else 0.5) + 0.08 * sin(_t * 3.0), 0.2)
+		_cone.modulate.a = lerpf(_cone.modulate.a, 0.97 + 0.03 * sin(_t * 3.0), 0.2)
 		_q.visible = near and _hero.unseen
 		_mark.visible = seen
 		if seen:
@@ -446,7 +497,7 @@ class Climb extends Node2D:
 		chain.top = float(d.y0) - position.y
 		chain.length = float(d.y1) - float(d.y0)
 		chain.tex = L1.tex("v3_vine")
-		chain.width = 84.0
+		chain.width = 150.0
 		add_child(chain)
 		_mark = Sprite2D.new()
 		_mark.texture = L1.tex("v3_leaf")
@@ -462,7 +513,9 @@ class Climb extends Node2D:
 		var p := _hero.global_position
 		var ly := p.y - 90.0 - global_position.y
 		var axis := global_position.x + chain.offset_at(ly)
-		if absf(p.x - axis) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
+		if _hero.climbing and d.has("exit_dir") and absf(p.x - axis) < 44.0 and p.y <= float(d.y0) + 100.0 and _hero.velocity.y <= 0.0:
+			_hero.vine_top_hop(float(d.exit_dir))
+		elif absf(p.x - axis) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
 			_hero.climb_x = axis
 			var vx := _hero.velocity.x if not _hero.climbing else sin(_t * 7.0) * absf(_hero.velocity.y) * 0.5
 			chain.push(ly, vx, delta)
@@ -494,7 +547,8 @@ class Branch extends Node2D:
 			_sp.centered = false
 			_sp.scale = Vector2(-s if fl else s, s)
 			# the walkable top of the branch (a little under the picture's upper edge) sits on y
-			_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * 0.30)
+			# where the walkable surface of each picture really is (measured on its alpha): the feet stand ON the paint
+			_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() * float({"branch_a": 0.44, "branch_b": 0.31}.get(name, 0.30)))
 			add_child(_sp)
 		var body := Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
 		body.position = Vector2.ZERO

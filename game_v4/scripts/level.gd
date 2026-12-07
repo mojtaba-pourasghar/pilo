@@ -341,6 +341,11 @@ func _ready() -> void:
 	cam.set_script(load("res://scripts/follow_camera.gd"))
 	cam.set("hero", hero)
 	add_child(cam)
+	if bool(data.get("l1", false)):
+		# Q49: the hero is ~30% of the screen height, and little empty earth is under the path
+		cam.zoom = Vector2.ONE * 1.12
+		cam.set("drop", 0.26)
+		cam.set("look_k", 0.4)
 	control.camera = cam
 	world.cam = cam
 	cam.set("look_zones", data.get("camera_look", []))
@@ -360,6 +365,7 @@ func _ready() -> void:
 	Living.air(self, get_viewport_rect().size)
 	hero.jumped.connect(func(): _puff(hero.global_position, 6))
 	_dust = CPUParticles2D.new()
+	_dust.texture = BowShot._soft_dot()
 	_dust.emitting = false
 	_dust.one_shot = true
 	_dust.amount = 14
@@ -370,8 +376,8 @@ func _ready() -> void:
 	_dust.initial_velocity_min = 80.0
 	_dust.initial_velocity_max = 220.0
 	_dust.gravity = Vector2(0, 400)
-	_dust.scale_amount_min = 4.0
-	_dust.scale_amount_max = 9.0
+	_dust.scale_amount_min = 10.0 / float(_dust.texture.get_width())
+	_dust.scale_amount_max = 22.0 / float(_dust.texture.get_width())
 	_dust.color = Color(0.92, 0.85, 0.7, 0.8)
 	_dust.z_index = 6
 	add_child(_dust)
@@ -547,8 +553,7 @@ func add_dew(n := 1) -> void:
 		if _combo_label == null:
 			_combo_label = _label("", 34)
 		_combo_label.text = "×" + _fa(combo)
-		var sp: Vector2 = cam.get_canvas_transform() * (hero.global_position + Vector2(40, -200))
-		_combo_label.position = sp
+		_combo_label.position = Vector2(get_viewport_rect().size.x - 300.0, 88.0)       # Q49-6: under the counters, never over the scene or a hint
 		_combo_label.add_theme_color_override("font_color", Color("ffd34d") if golden_t > 0.0 else Color("fff6dc"))
 
 
@@ -633,12 +638,26 @@ func _show_banner(text: String, dur: float) -> void:
 	var l := _label(text, 38)
 	_last_banner = l
 	var view := get_viewport_rect().size
-	l.size = Vector2(view.x, 60)
-	l.position = Vector2(0, -70)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_color_override("font_color", Color("ffe9a8"))
+	l.add_theme_font_size_override("font_size", 32)
+	var soft := StyleBoxFlat.new()                      # Q49-6: a soft half-dark ground under the words
+	soft.bg_color = Color(0.03, 0.07, 0.10, 0.62)
+	soft.set_corner_radius_all(24)
+	soft.shadow_color = Color(0.03, 0.07, 0.10, 0.30)
+	soft.shadow_size = 12
+	soft.content_margin_left = 28
+	soft.content_margin_right = 28
+	soft.content_margin_top = 6
+	soft.content_margin_bottom = 8
+	l.add_theme_stylebox_override("normal", soft)
+	l.reset_size()
+	if l.size.x > view.x * 0.8:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size = Vector2(view.x * 0.8, 0)
+	l.position = Vector2((view.x - l.size.x) * 0.5, -90)
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", 168.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", 160.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(maxf(dur - 0.5, 0.5))
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
@@ -1494,7 +1513,8 @@ class Dew extends Area2D:
 		if drop:
 			var gl: bool = level != null and level.get("golden_t") > 0.0
 			var sz := (44.0 if not big else 88.0) * (1.0 + sin(_t * 4.0 + phase) * 0.05)
-			draw_circle(c + Vector2(0, -2), sz * 0.55, Color(1, 0.8, 0.35, 0.28) if gl else Color(0.6, 0.9, 1.0, 0.2))
+			if gl:                                     # (a plain drop has no disc behind it)
+				draw_texture_rect(BowShot._soft_dot(), Rect2(c - Vector2(sz, sz + 2.0), Vector2(sz, sz) * 2.0), false, Color(1, 0.8, 0.35, 0.5))
 			Props.draw_at(self, drop, c + Vector2(0, sz * 0.5), sz, false, Color(1.3, 0.95, 0.6) if gl else Color.WHITE)
 			return
 		var ft := Kit.item((6 + int(_t * 8.0) % 4) if big else int(_t * 10.0 + phase * 3.0) % 3)
@@ -1939,5 +1959,4 @@ class TimeKey extends Area2D:
 
 	func _draw() -> void:
 		var c := Vector2(0, -70 + sin(_t * 2.5) * 8.0)
-		draw_circle(c, 54.0 + sin(_t * 4.0) * 5.0, Color(1, 0.85, 0.4, 0.28))
 		Props.draw_at(self, Props.tex("props/items/p09"), c + Vector2(0, 55), 110.0, false, Color.WHITE, sin(_t * 1.7) * 0.12)
