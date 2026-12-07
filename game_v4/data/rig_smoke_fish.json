@@ -1,0 +1,144 @@
+{
+ "who": "smoke_fish",
+ "facing": "right",
+ "parts": {
+  "body": {
+   "parent": null,
+   "at": [
+    0,
+    -177
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/smoke_fish/body.png",
+   "pivot": [
+    207,
+    177
+   ],
+   "size": [
+    414,
+    354
+   ]
+  },
+  "tail": {
+   "parent": "body",
+   "at": [
+    128,
+    182
+   ],
+   "z": 1,
+   "rest_rot": 0.0,
+   "scale": 0.72,
+   "file": "res://art/rig3/smoke_fish/tail.png",
+   "pivot": [
+    292,
+    184
+   ],
+   "size": [
+    312,
+    364
+   ]
+  },
+  "dorsal": {
+   "parent": "body",
+   "at": [
+    245,
+    88
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.58,
+   "file": "res://art/rig3/smoke_fish/dorsal.png",
+   "pivot": [
+    246,
+    222
+   ],
+   "size": [
+    272,
+    251
+   ]
+  },
+  "belly": {
+   "parent": "body",
+   "at": [
+    200,
+    272
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.6,
+   "file": "res://art/rig3/smoke_fish/belly.png",
+   "pivot": [
+    66,
+    14
+   ],
+   "size": [
+    134,
+    198
+   ]
+  },
+  "fin": {
+   "parent": "body",
+   "at": [
+    236,
+    232
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/smoke_fish/fin.png",
+   "pivot": [
+    180,
+    96
+   ],
+   "size": [
+    200,
+    185
+   ]
+  },
+  "eye": {
+   "parent": "body",
+   "at": [
+    322,
+    160
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.56,
+   "file": "res://art/rig3/smoke_fish/eye_open.png",
+   "pivot": [
+    100.0,
+    95.0
+   ],
+   "size": [
+    200,
+    190
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/smoke_fish/eye_open.png",
+     "pivot": [
+      100.0,
+      95.0
+     ]
+    },
+    "alert": {
+     "file": "res://art/rig3/smoke_fish/eye_alert.png",
+     "pivot": [
+      104.0,
+      96.0
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/smoke_fish/eye_happy.png",
+     "pivot": [
+      110.0,
+      97.0
+     ]
+    }
+   },
+   "default": "open"
+  }
+ }
+}

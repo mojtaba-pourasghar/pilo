@@ -1,0 +1,457 @@
+{
+ "who": "pilo",
+ "facing": "right",
+ "parts": {
+  "torso": {
+   "parent": null,
+   "at": [
+    0,
+    -167
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/pilo/torso.png",
+   "pivot": [
+    190,
+    160
+   ],
+   "size": [
+    389,
+    320
+   ]
+  },
+  "fore_n": {
+   "parent": "torso",
+   "at": [
+    252,
+    170
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/pilo/fore_up.png",
+   "pivot": [
+    112,
+    40
+   ],
+   "size": [
+    174,
+    252
+   ]
+  },
+  "fore_low_n": {
+   "parent": "fore_n",
+   "at": [
+    88,
+    205
+   ],
+   "z": 13,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/pilo/fore_low.png",
+   "pivot": [
+    50,
+    45
+   ],
+   "size": [
+    190,
+    261
+   ]
+  },
+  "fore_f": {
+   "parent": "torso",
+   "at": [
+    298,
+    162
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/pilo/fore_up.png",
+   "pivot": [
+    112,
+    40
+   ],
+   "size": [
+    174,
+    252
+   ],
+   "tint": [
+    0.78,
+    0.66,
+    0.6,
+    1.0
+   ]
+  },
+  "fore_low_f": {
+   "parent": "fore_f",
+   "at": [
+    88,
+    205
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/pilo/fore_low.png",
+   "pivot": [
+    50,
+    45
+   ],
+   "size": [
+    190,
+    261
+   ],
+   "tint": [
+    0.78,
+    0.66,
+    0.6,
+    1.0
+   ]
+  },
+  "hind_n": {
+   "parent": "torso",
+   "at": [
+    92,
+    165
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "scale": 0.46,
+   "file": "res://art/rig3/pilo/hind_up.png",
+   "pivot": [
+    118,
+    60
+   ],
+   "size": [
+    216,
+    281
+   ]
+  },
+  "hind_low_n": {
+   "parent": "hind_n",
+   "at": [
+    80,
+    228
+   ],
+   "z": 13,
+   "rest_rot": 0.0,
+   "scale": 0.38,
+   "file": "res://art/rig3/pilo/hind_low.png",
+   "pivot": [
+    68,
+    42
+   ],
+   "size": [
+    160,
+    272
+   ]
+  },
+  "hind_f": {
+   "parent": "torso",
+   "at": [
+    138,
+    157
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.46,
+   "file": "res://art/rig3/pilo/hind_up.png",
+   "pivot": [
+    118,
+    60
+   ],
+   "size": [
+    216,
+    281
+   ],
+   "tint": [
+    0.78,
+    0.66,
+    0.6,
+    1.0
+   ]
+  },
+  "hind_low_f": {
+   "parent": "hind_f",
+   "at": [
+    80,
+    228
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.38,
+   "file": "res://art/rig3/pilo/hind_low.png",
+   "pivot": [
+    68,
+    42
+   ],
+   "size": [
+    160,
+    272
+   ],
+   "tint": [
+    0.78,
+    0.66,
+    0.6,
+    1.0
+   ]
+  },
+  "tail_1": {
+   "parent": "torso",
+   "at": [
+    52,
+    108
+   ],
+   "z": 8,
+   "rest_rot": 0.55,
+   "scale": 0.46,
+   "file": "res://art/rig3/pilo/tail_1.png",
+   "pivot": [
+    270,
+    98
+   ],
+   "size": [
+    294,
+    194
+   ]
+  },
+  "tail_2": {
+   "parent": "tail_1",
+   "at": [
+    120,
+    96
+   ],
+   "z": 7,
+   "rest_rot": 0.35,
+   "scale": 0.48,
+   "file": "res://art/rig3/pilo/tail_2.png",
+   "pivot": [
+    270,
+    98
+   ],
+   "size": [
+    303,
+    195
+   ]
+  },
+  "tail_3": {
+   "parent": "tail_2",
+   "at": [
+    120,
+    98
+   ],
+   "z": 6,
+   "rest_rot": 0.3,
+   "scale": 0.5,
+   "file": "res://art/rig3/pilo/tail_3.png",
+   "pivot": [
+    270,
+    105
+   ],
+   "size": [
+    332,
+    214
+   ]
+  },
+  "head": {
+   "parent": "torso",
+   "at": [
+    300,
+    52
+   ],
+   "z": 16,
+   "rest_rot": 0.0,
+   "scale": 0.86,
+   "file": "res://art/rig3/pilo/head.png",
+   "pivot": [
+    130,
+    262
+   ],
+   "size": [
+    323,
+    319
+   ]
+  },
+  "ear_f": {
+   "parent": "head",
+   "at": [
+    236,
+    62
+   ],
+   "z": 15,
+   "rest_rot": 0.0,
+   "scale": 0.44,
+   "file": "res://art/rig3/pilo/ear_f.png",
+   "pivot": [
+    80,
+    180
+   ],
+   "size": [
+    158,
+    201
+   ]
+  },
+  "ear_n": {
+   "parent": "head",
+   "at": [
+    98,
+    128
+   ],
+   "z": 17,
+   "rest_rot": 0.0,
+   "scale": 0.6,
+   "file": "res://art/rig3/pilo/ear_n.png",
+   "pivot": [
+    96,
+    176
+   ],
+   "size": [
+    187,
+    203
+   ]
+  },
+  "eye": {
+   "parent": "head",
+   "at": [
+    212,
+    156
+   ],
+   "z": 18,
+   "rest_rot": 0.0,
+   "scale": 0.62,
+   "file": "res://art/rig3/pilo/eye_open.png",
+   "pivot": [
+    112,
+    122
+   ],
+   "size": [
+    200,
+    227
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/pilo/eye_open.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/pilo/eye_half.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/pilo/eye_closed.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/pilo/eye_wide.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/pilo/eye_happy.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "sad": {
+     "file": "res://art/rig3/pilo/eye_sad.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "scared": {
+     "file": "res://art/rig3/pilo/eye_scared.png",
+     "pivot": [
+      112,
+      122
+     ]
+    },
+    "focus": {
+     "file": "res://art/rig3/pilo/eye_focus.png",
+     "pivot": [
+      112,
+      122
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "mouth": {
+   "parent": "head",
+   "at": [
+    252,
+    232
+   ],
+   "z": 19,
+   "rest_rot": 0.0,
+   "scale": 0.64,
+   "file": "res://art/rig3/pilo/mouth_closed.png",
+   "pivot": [
+    110,
+    66
+   ],
+   "size": [
+    206,
+    140
+   ],
+   "variants": {
+    "closed": {
+     "file": "res://art/rig3/pilo/mouth_closed.png",
+     "pivot": [
+      110,
+      66
+     ]
+    },
+    "open": {
+     "file": "res://art/rig3/pilo/mouth_open.png",
+     "pivot": [
+      110,
+      66
+     ]
+    },
+    "eat": {
+     "file": "res://art/rig3/pilo/mouth_eat.png",
+     "pivot": [
+      110,
+      66
+     ]
+    },
+    "tongue": {
+     "file": "res://art/rig3/pilo/mouth_tongue.png",
+     "pivot": [
+      110,
+      66
+     ]
+    },
+    "whimper": {
+     "file": "res://art/rig3/pilo/mouth_whimper.png",
+     "pivot": [
+      110,
+      66
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/pilo/mouth_grin.png",
+     "pivot": [
+      110,
+      66
+     ]
+    }
+   },
+   "default": "closed"
+  }
+ }
+}

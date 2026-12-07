@@ -9,7 +9,7 @@ const SHOT_SPEED := 360.0
 
 
 func _setup() -> void:
-	rig_scale = 0.32
+	rig_scale = 0.24
 	body_w = 70.0
 	body_h = 86.0
 	tele_time = 0.6
@@ -57,23 +57,18 @@ func _spit() -> void:
 	spawn_shot("smoke_fly", "smoke_hit", from, Vector2(vx, -300.0), 520.0, 0.3)
 
 
-func _animate(_delta: float) -> void:
-	var t := phase
+## The V3 puff rig (CreatureRig) carries the life (steps, breath, blinks, plumes); here only the attack's swelling is added.
+func _animate(delta: float) -> void:
 	var g := tele()
 	var swell := 1.0 + 0.28 * g
 	if state == "recover":
 		swell = lerpf(0.82, 1.0, clampf(state_t / recover_time, 0.0, 1.0))
 	elif state == "attack":
 		swell = 1.35
-	var bob := sin(t * 5.0) * 0.03
-	var b := rig.bones["body"] as Node2D
-	b.scale = Vector2(swell * (1.0 - bob), swell * (1.0 + bob) * (1.0 if state != "recover" else 0.95))
-	var shake := sin(phase * 60.0) * 3.0 * g
-	rig.position.x = shake
-	for n in ["wing_l", "wing_r"]:
-		rig.set_angle(n, sin(t * 9.0) * 0.22 * (1.0 + g * 2.0) * (1.0 if n == "wing_l" else -1.0))
-	for n in ["eye_l", "eye_r"]:
-		(rig.bones[n] as Node2D).scale = Vector2.ONE * (1.0 + 0.5 * g + (0.3 if state == "attack" else 0.0))
-	for n in ["wisp_l", "wisp_r"]:
-		rig.set_angle(n, sin(t * 3.0 + (0.0 if n == "wisp_l" else 1.7)) * 0.3)
+	var puffed := rig as CreatureRig
+	puffed.speed = velocity.x
+	puffed.mood = "alert" if state in ["telegraph", "attack"] else ("walk" if absf(velocity.x) > 10.0 else "idle")
+	puffed.tick(delta)
+	(rig.bones["body"] as Node2D).scale *= swell
+	rig.position.x = sin(phase * 60.0) * 3.0 * g
 	_glow.modulate = Color(1.0, 0.35, 0.85, _glow.modulate.a)

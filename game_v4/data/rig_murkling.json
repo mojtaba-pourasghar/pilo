@@ -1,202 +1,257 @@
 {
  "who": "murkling",
  "facing": "right",
- "units": "assembled-picture px; ground y = 0",
  "parts": {
-  "wisp_l": {
-   "file": "res://art/rig/murkling/wisp_l.png",
-   "size": [
-    93,
-    182
-   ],
-   "pivot": [
-    46,
-    163
-   ],
-   "parent": null,
-   "at": [
-    77.5,
-    -71.32
-   ],
-   "z": 3,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
-  "wisp_r": {
-   "file": "res://art/rig/murkling/wisp_r.png",
-   "size": [
-    74,
-    156
-   ],
-   "pivot": [
-    37,
-    140
-   ],
-   "parent": null,
-   "at": [
-    85.5,
-    -89.32
-   ],
-   "z": 3,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
-  "foot_l": {
-   "file": "res://art/rig/murkling/foot_l.png",
-   "size": [
-    81,
-    79
-   ],
-   "pivot": [
-    40,
-    15
-   ],
-   "parent": null,
-   "at": [
-    -77.5,
-    -179.32
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
-  "foot_r": {
-   "file": "res://art/rig/murkling/foot_r.png",
-   "size": [
-    81,
-    78
-   ],
-   "pivot": [
-    40,
-    15
-   ],
-   "parent": null,
-   "at": [
-    -47.5,
-    -119.32
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
-  "wing_l": {
-   "file": "res://art/rig/murkling/wing_l.png",
-   "size": [
-    130,
-    91
-   ],
-   "pivot": [
-    110,
-    27
-   ],
-   "parent": null,
-   "at": [
-    -104.5,
-    -162.32
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
-  "wing_r": {
-   "file": "res://art/rig/murkling/wing_r.png",
-   "size": [
-    128,
-    90
-   ],
-   "pivot": [
-    19,
-    27
-   ],
-   "parent": null,
-   "at": [
-    111.5,
-    -162.32
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "scale": 1.0
-  },
   "body": {
-   "file": "res://art/rig/murkling/body.png",
-   "size": [
-    237,
-    287
-   ],
-   "pivot": [
-    118,
-    258
-   ],
    "parent": null,
    "at": [
-    3.5,
-    -42.31999999999999
+    0,
+    -40
    ],
-   "z": 5,
+   "z": 3,
    "rest_rot": 0.0,
-   "scale": 1.0
+   "scale": 1.0,
+   "file": "res://art/rig3/murkling/body.png",
+   "pivot": [
+    156.52,
+    351
+   ],
+   "size": [
+    301,
+    365
+   ]
   },
   "eye_l": {
-   "file": "res://art/rig/murkling/eye_l.png",
-   "size": [
-    62,
-    67
-   ],
-   "pivot": [
-    31,
-    33
-   ],
-   "parent": null,
+   "parent": "body",
    "at": [
-    -39.5,
-    -172.32
+    166,
+    200
    ],
-   "z": 8,
+   "z": 4,
    "rest_rot": 0.0,
-   "scale": 1.0
+   "scale": 0.68,
+   "file": "res://art/rig3/murkling/eye_l_open.png",
+   "pivot": [
+    45.5,
+    46.5
+   ],
+   "size": [
+    91,
+    93
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/murkling/eye_l_open.png",
+     "pivot": [
+      45.5,
+      46.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/murkling/eye_l_half.png",
+     "pivot": [
+      46.0,
+      45.5
+     ]
+    },
+    "alert": {
+     "file": "res://art/rig3/murkling/eye_l_alert.png",
+     "pivot": [
+      46.0,
+      46.5
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/murkling/eye_l_happy.png",
+     "pivot": [
+      46.0,
+      45.5
+     ]
+    }
+   },
+   "default": "open"
   },
   "eye_r": {
-   "file": "res://art/rig/murkling/eye_r.png",
-   "size": [
-    61,
-    66
+   "parent": "body",
+   "at": [
+    244,
+    196
    ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/murkling/eye_r_open.png",
    "pivot": [
-    30,
-    33
+    46.0,
+    46.0
    ],
+   "size": [
+    92,
+    92
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/murkling/eye_r_open.png",
+     "pivot": [
+      46.0,
+      46.0
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/murkling/eye_r_half.png",
+     "pivot": [
+      45.5,
+      45.5
+     ]
+    },
+    "alert": {
+     "file": "res://art/rig3/murkling/eye_r_alert.png",
+     "pivot": [
+      46.0,
+      46.5
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/murkling/eye_r_happy.png",
+     "pivot": [
+      45.5,
+      45.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "foot_l": {
    "parent": null,
    "at": [
-    47.5,
-    -172.32
+    -52,
+    -62
    ],
-   "z": 8,
+   "z": 1,
    "rest_rot": 0.0,
-   "scale": 1.0
+   "scale": 0.55,
+   "file": "res://art/rig3/murkling/foot_l.png",
+   "pivot": [
+    73.5,
+    26.400000000000002
+   ],
+   "size": [
+    147,
+    132
+   ]
+  },
+  "foot_r": {
+   "parent": null,
+   "at": [
+    62,
+    -58
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/murkling/foot_r.png",
+   "pivot": [
+    72.5,
+    26.6
+   ],
+   "size": [
+    145,
+    133
+   ]
+  },
+  "wisp_0": {
+   "parent": "body",
+   "at": [
+    36.12,
+    313.9
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.62,
+   "file": "res://art/rig3/murkling/wisp_0.png",
+   "pivot": [
+    92.0,
+    322.2
+   ],
+   "size": [
+    184,
+    358
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.62
+   ]
+  },
+  "wisp_1": {
+   "parent": "body",
+   "at": [
+    258.86,
+    306.59999999999997
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/murkling/wisp_1.png",
+   "pivot": [
+    85.5,
+    323.1
+   ],
+   "size": [
+    171,
+    359
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.5
+   ]
+  },
+  "wisp_2": {
+   "parent": "body",
+   "at": [
+    90.3,
+    146.0
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/murkling/wisp_2.png",
+   "pivot": [
+    66.0,
+    234.0
+   ],
+   "size": [
+    132,
+    260
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.45
+   ]
   },
   "released": {
-   "file": "res://art/rig/murkling/released.png",
-   "size": [
-    352,
-    319
-   ],
-   "pivot": [
-    176,
-    309
-   ],
    "parent": null,
    "at": [
     0,
     0
    ],
-   "z": 20,
+   "z": 6,
    "rest_rot": 0.0,
-   "extra": true
+   "scale": 0.8,
+   "file": "res://art/rig3/murkling/released.png",
+   "pivot": [
+    150.5,
+    351
+   ],
+   "size": [
+    301,
+    365
+   ]
   }
- },
- "size": [
-  333,
-  356
- ],
- "ground": 345.32
+ }
 }

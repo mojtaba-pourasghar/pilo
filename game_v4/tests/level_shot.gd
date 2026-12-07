@@ -46,15 +46,24 @@ func _run() -> void:
 		if args.has("cloak"):
 			hero.cloak = true
 			await create_timer(0.4, true, false, true).timeout
+		if args.has("pilo"):                       # free Pilo beside the hero and keep one of the moods
+			if level.pilo == null:
+				level.on_pilo_freed(hero.global_position + Vector2(-110, 0))
+			await create_timer(0.3, true, false, true).timeout
+			level.pilo.set_mode(String(args.pilo))
+			await create_timer(float(args.get("pwait", "1.2")), true, false, true).timeout
 		if args.has("face"):                       # put the nearest guard 230 px from the shot's x, standing and looking right (1) or left (-1)
 			var f := float(args.face)
+			var near: Node2D = null
 			for g in get_nodes_in_group("l1_guard"):
-				if absf(g.position.x - x) < 900.0:
-					g.position.x = hero.global_position.x - 230.0 * f
-					g.facing = f
-					g._wait = 99.0
-					g._blind = 99.0
-					g._cone.visible = not args.has("nocone")
+				if absf(g.position.x - x) < 900.0 and (near == null or absf(g.position.x - x) < absf(near.position.x - x)):
+					near = g
+			if near != null:
+				near.position.x = hero.global_position.x - 230.0 * f
+				near.facing = f
+				near._wait = 99.0
+				near._blind = 99.0
+				near._cone.visible = not args.has("nocone")
 			await create_timer(0.4, true, false, true).timeout
 		if args.has("hide"):                       # debugging: hide every node whose script/class name contains one of these words
 			_hide(get_root(), String(args.hide).split("+"))

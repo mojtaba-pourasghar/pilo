@@ -224,7 +224,8 @@ class Guard extends Node2D:
 	var _speed := 70.0
 	var _range := 430.0
 	var _wait := 0.0
-	var _body: InterimSprite
+	var _body: CreatureRig
+	const BODY_SIZE := 0.40             ## rig px -> world px (about 170 px tall)
 	var _cone: Sprite2D
 	var _mark: Sprite2D
 	var _q: Label
@@ -244,10 +245,8 @@ class Guard extends Node2D:
 		_speed = float(d.get("speed", 70.0))
 		_range = float(d.get("range", 430.0))
 		facing = float(d.get("facing", 1.0))
-		_body = InterimSprite.new()
-		_body.tex = L1.tex("guard")
-		_body.h = float(d.get("h", 170.0))
-		_body.state = "walk"
+		_body = CreatureRig.make("guardian")
+		_body.scale = Vector2(BODY_SIZE * facing, BODY_SIZE)
 		add_child(_body)
 		_cone = Sprite2D.new()
 		_cone.texture = L1.tex("lamp_cone")
@@ -259,11 +258,11 @@ class Guard extends Node2D:
 			_cone.scale = Vector2(s, s)
 			_cone.offset = Vector2(0, -ct.get_height() * 0.5)
 		var dark: bool = String(level.call("zone_env", position.x)) in ["l1_cage", "l1_trunk"]
-		_cone.modulate = Color(0.74, 0.5, 1.0) if dark else Color(1.0, 0.94, 0.74)      # Q50: warm white by day, violet in the dark
+		_cone.modulate = Color(0.74, 0.5, 1.0) if dark else Color(1.0, 0.82, 0.36)      # Q50: warm light by day, violet in the dark
 		var glow := CanvasItemMaterial.new()
-		glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD          # light adds: it brightens green grass, no outline needed
-		_cone.material = glow
-		_cone.position = Vector2(52.0 * facing, -108.0)
+		glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD          # light adds; a golden light keeps the blue low, so the
+		_cone.material = glow                                        # wedge shows on grass, leaves and the bright sky alike
+		_cone.position = Vector2(56.0 * facing, -90.0)
 		add_child(_cone)
 		_mark = Sprite2D.new()
 		_mark.texture = L1.tex("alert_mark")
@@ -316,18 +315,18 @@ class Guard extends Node2D:
 		# patrol: walk to an end, look around, turn
 		if _wait > 0.0:
 			_wait -= delta
-			_body.state = "idle"
+			_body.speed = 0.0
 		else:
-			_body.state = "walk"
+			_body.speed = _speed
 			position.x += facing * _speed * delta
 			if (facing > 0.0 and position.x >= _x1) or (facing < 0.0 and position.x <= _x0):
 				position.x = clampf(position.x, _x0, _x1)
 				facing = -facing
 				_wait = 1.4
 		var fl := Vector2(facing, 1.0)
-		_body.scale.x = facing
+		_body.scale = Vector2(BODY_SIZE * facing, BODY_SIZE)
 		_cone.scale.x = absf(_cone.scale.x) * facing
-		_cone.position.x = 52.0 * facing
+		_cone.position.x = 56.0 * facing
 		var seen := false
 		var near := false
 		if _blind <= 0.0 and level.get("_rescuing") != true and not bool(level.get("_finished")):
@@ -336,6 +335,8 @@ class Guard extends Node2D:
 			seen = near and (not _hero.unseen or leak)
 		_cone.modulate.a = lerpf(_cone.modulate.a, 0.97 + 0.03 * sin(_t * 3.0), 0.2)
 		_q.visible = near and _hero.unseen
+		_body.mood = "alert" if seen or near else ("walk" if _body.speed > 0.0 else "idle")
+		_body.tick(delta)
 		_mark.visible = seen
 		if seen:
 			_seen_t += delta
@@ -427,15 +428,18 @@ class Fish extends Node2D:
 	var level: Node
 	var facing := 1.0
 	var _t := 0.0
-	var _sp: Sprite2D
+	var _rig: CreatureRig
+	const SIZE := 0.34
 	var _hero: HeroBody
 	var _cool := 0.0
 
 	func _ready() -> void:
 		z_index = 6
 		_t = randf() * 6.0
-		_sp = L1.sprite(self, "smoke_fish_0", 120.0)
-		_sp.offset.y += 60.0
+		_rig = CreatureRig.make("smoke_fish")
+		_rig.position = Vector2(0, 60.0)                  # the fish's middle is a little above its own origin
+		_rig.scale = Vector2(SIZE, SIZE)
+		add_child(_rig)
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -448,9 +452,10 @@ class Fish extends Node2D:
 		elif position.x < x0:
 			facing = 1.0
 		position.y = float(d.y) + sin(_t * 1.6) * 22.0
-		_sp.scale.x = -absf(_sp.scale.x) * facing
-		_sp.rotation = sin(_t * 3.0) * 0.06
-		_sp.texture = L1.tex("smoke_fish_0" if int(_t * 3.0) % 2 == 0 else "smoke_fish_1")
+		_rig.scale = Vector2(SIZE * facing, SIZE)
+		_rig.speed = float(d.get("speed", 90.0))
+		_rig.mood = "alert" if _hero != null and _hero.swimming and _hero.global_position.distance_to(global_position) < 260.0 else "idle"
+		_rig.tick(delta)
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return

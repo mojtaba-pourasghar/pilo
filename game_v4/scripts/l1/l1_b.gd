@@ -269,7 +269,7 @@ class Cage extends Node2D:
 	var d: Dictionary
 	var level: Node
 	var _sp: Sprite2D
-	var _pilo: Sprite2D
+	var _pilo: PiloRig
 	var _cover: Sprite2D
 	var _t := 0.0
 	var opened := false
@@ -290,7 +290,10 @@ class Cage extends Node2D:
 		_cover.position = Vector2(0, float(d.get("h", 330.0)) * 0.63)
 		_cover.modulate = Color(1, 1, 1, 0.9)
 		_cover.z_index = 1
-		_pilo = L1.sprite(self, "pilo_scared_0", 112.0)
+		_pilo = PiloRig.make()
+		_pilo.mode = "scared"
+		_pilo.scale = Vector2(0.2, 0.2)
+		add_child(_pilo)
 		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.78)
 		_pilo.z_index = 2
 		_t = randf() * 6.0
@@ -302,8 +305,7 @@ class Cage extends Node2D:
 			return
 		if not opened:
 			rotation = sin(_t * 1.1) * 0.025
-			_pilo.texture = L1.tex("pilo_scared_%d" % (int(_t * 1.5) % 2))
-			_pilo.scale.y = absf(_pilo.scale.x) * (1.0 + 0.02 * sin(_t * 9.0))   # trembling
+			_pilo.tick(delta)                       # trembling, ears flat, looking out
 			var gate_open: bool = bool(level.l1.get("cage_gate", false))
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
 			if gate_open and absf(_hero.global_position.x - c.x) < 220.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
@@ -587,7 +589,8 @@ class Train extends Target:
 class Pilo extends Node2D:
 	var level: Node
 	var hero: HeroBody
-	var _sp: Sprite2D
+	var _rig: PiloRig
+	const SIZE := 0.18                 ## rig px -> world px (about 90 px tall)
 	var _trail: Array = []             ## [[time, x, ground y]]
 	var _t := 0.0
 	var _last_gy := 0.0
@@ -601,7 +604,9 @@ class Pilo extends Node2D:
 	func _ready() -> void:
 		z_index = 4
 		add_to_group("l1_pilo")
-		_sp = L1.sprite(self, "pilo_scared_0", 96.0)
+		_rig = PiloRig.make()
+		_rig.scale = Vector2(SIZE, SIZE)
+		add_child(_rig)
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()
 		_glow.material = BowShot._add()
@@ -616,15 +621,6 @@ class Pilo extends Node2D:
 		mode = m
 		_mode_t = 0.0
 
-	func _show(name: String, h: float) -> void:
-		var t := L1.tex(name)
-		if t == null:
-			return
-		_sp.texture = t
-		var s := h / float(t.get_height())
-		_sp.scale = Vector2(s * _face, s)
-		_sp.offset = Vector2(-t.get_width() * 0.5, -t.get_height() + float(Props.bottom_pad(t)))
-
 	func _process(delta: float) -> void:
 		_t += delta
 		_mode_t += delta
@@ -636,6 +632,8 @@ class Pilo extends Node2D:
 		while _trail.size() > 2 and float(_trail[1][0]) < _t - 0.9:
 			_trail.pop_front()
 		_glow.modulate.a = lerpf(_glow.modulate.a, 0.45 + 0.1 * sin(_t * 2.5) if mode == "ok" else 0.0, 0.1)
+		var pose := mode
+		_vx = 0.0
 		match mode:
 			"follow", "scared":
 				var tr: Array = _trail[0]
@@ -649,25 +647,18 @@ class Pilo extends Node2D:
 				global_position.y = move_toward(global_position.y, level.call("snap_y", nx, ty), 900.0 * delta)
 				if absf(_vx) > 25.0:
 					_face = signf(_vx)
-				if absf(_vx) > 25.0:
-					_show("pilo_run_%d" % (int(_t * 11.0) % 6), 74.0)
-				elif mode == "scared":
-					_show("pilo_scared_%d" % (int(_t * 1.4) % 2), 74.0)
+					pose = "run"
 				else:
-					_show("pilo_happy_%d" % (int(_t * 1.6) % 3), 78.0)
+					pose = "scared" if mode == "scared" else "idle"
+					# Pilo imitates the hero: a happy hop while the hero is in the air
+					if mode == "follow" and not hero.is_on_floor():
+						pose = "happy"
 			"eat":
-				_show("pilo_eat_%d" % mini(int(_mode_t * 2.6), 3), 78.0)
 				if _mode_t > 1.8:
 					set_mode("follow")
-			"sleep":
-				_show("pilo_sleep_%d" % (int(_t * 0.8) % 3), 70.0)
-			"try":
-				_show("pilo_try", 78.0)
-			"fail":
-				_show("pilo_fail_%d" % (int(_mode_t * 3.0) % 2), 78.0)
-			"ok":
-				_show("pilo_ok_%d" % (int(_t * 2.0) % 3), 82.0)
-			"happy":
-				_show("pilo_happy_%d" % (int(_t * 3.0) % 3), 80.0)
 			"still":
-				_show("pilo_scared_%d" % (int(_t * 1.4) % 2), 74.0)
+				pose = "scared"
+		_rig.mode = pose
+		_rig.speed = _vx
+		_rig.scale = Vector2(SIZE * _face, SIZE)
+		_rig.tick(delta)
