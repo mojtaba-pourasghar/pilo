@@ -1,0 +1,76 @@
+{
+ "sheet": "arsam_scarf_glide_v4",
+ "src": "parts/arsam_scarf_glide_v4.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    33,
+    214,
+    420,
+    472
+   ],
+   "pix": 49512,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    434,
+    274,
+    830,
+    496
+   ],
+   "pix": 47105,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    844,
+    214,
+    1231,
+    479
+   ],
+   "pix": 51181,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    87,
+    634,
+    445,
+    1072
+   ],
+   "pix": 51859,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    544,
+    630,
+    775,
+    1069
+   ],
+   "pix": 43439,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    942,
+    688,
+    1113,
+    1055
+   ],
+   "pix": 34535,
+   "touches_border": false
+  }
+ ]
+}

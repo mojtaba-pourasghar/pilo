@@ -1,0 +1,65 @@
+{
+ "sheet": "long_branches_v4",
+ "src": "parts/long_branches_v4.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    159,
+    95,
+    1104,
+    253
+   ],
+   "pix": 120260,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    159,
+    334,
+    1104,
+    492
+   ],
+   "pix": 119197,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    190,
+    519,
+    1073,
+    749
+   ],
+   "pix": 73136,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    240,
+    743,
+    1000,
+    929
+   ],
+   "pix": 38656,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    361,
+    954,
+    899,
+    1196
+   ],
+   "pix": 54356,
+   "touches_border": false
+  }
+ ]
+}
