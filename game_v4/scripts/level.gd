@@ -1396,6 +1396,13 @@ func _build_hud() -> void:
 	var guide := Guidance.new()
 	guide.level = self
 	layer.add_child(guide)
+	if Flow.intro:                                  # started by the player: the count 3-2-1, and the lesson in level 1
+		Flow.intro = false
+		if bool(data.get("l1", false)):
+			var lesson := TutorialHand.new()
+			lesson.level = self
+			add_child(lesson)
+		add_child.call_deferred(Countdown.new())
 
 
 func _label(text: String, size: int) -> Label:
@@ -1950,7 +1957,9 @@ class ResultPanel extends Control:
 		again.add_theme_font_size_override("font_size", 30)
 		again.position = Vector2(size.x * 0.5 - 90, size.y * 0.72)
 		again.size = Vector2(180, 64)
-		again.pressed.connect(func(): get_tree().reload_current_scene())
+		again.pressed.connect(func():
+			Flow.intro = true
+			get_tree().reload_current_scene())
 		add_child(again)
 
 	func _process(_delta: float) -> void:

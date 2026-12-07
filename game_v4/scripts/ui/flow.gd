@@ -60,8 +60,12 @@ static func next_of(id: String) -> String:
 	return ""
 
 
-static func play(tree: SceneTree, id: String) -> void:
+static var intro := false          ## the next level counts 3-2-1 first (set when the player starts it, not by tests)
+
+
+static func play(tree: SceneTree, id: String, count := false) -> void:
 	level = id
+	intro = count
 	tree.paused = false
 	tree.change_scene_to_file(GAME)
 

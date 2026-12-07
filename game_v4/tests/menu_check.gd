@@ -48,6 +48,34 @@ func _init() -> void:
 	Flow.go(self, Flow.MAP)
 	await _wait(1.0)
 	_shot("map_after")
+	# TASK_27 rows 2-3: the player's own start: map -> story (first time) -> count 3-2-1 -> play, with the lesson
+	OS.set_environment("PROGRESS_PATH", OS.get_user_data_dir() + "/pilo_menu_check_new.json")
+	OS.set_environment("TUTORIAL_PATH", OS.get_user_data_dir() + "/pilo_menu_check_tut.cfg")
+	DirAccess.remove_absolute(OS.get_user_data_dir() + "/pilo_menu_check_new.json")
+	DirAccess.remove_absolute(OS.get_user_data_dir() + "/pilo_menu_check_tut.cfg")
+	Engine.remove_meta("story_seen")
+	Flow.go(self, Flow.MAP)
+	await _wait(0.6)
+	current_scene._start_level("ch01_l1_a")
+	await _wait(0.4)
+	var story: StoryReel = null
+	for c in current_scene.get_children():
+		if c is StoryReel:
+			story = c
+	_ok(story != null, "the first start of level 1 tells the story")
+	_shot("story")
+	if story != null:
+		story._close()
+	await _wait(1.6)
+	_ok(current_scene.get("level_id") == "ch01_l1_a" and paused, "skipping it opens the level, which waits for the count")
+	_shot("count")
+	await _wait(3.5)
+	_ok(not paused, "after 3-2-1 the game runs")
+	var lesson: TutorialHand = null
+	for c in current_scene.get_children():
+		if c is TutorialHand:
+			lesson = c
+	_ok(lesson != null and lesson.current() == "move", "the lesson starts with the run gesture")
 	print("%d checks, %d failed" % [n, fails])
 	quit(1 if fails else 0)
 

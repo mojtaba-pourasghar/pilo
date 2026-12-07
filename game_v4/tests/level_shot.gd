@@ -16,8 +16,14 @@ func _run() -> void:
 	await process_frame
 	get_root().size = Vector2i(1280, 720)
 	var id: String = args.get("level", "ch01_l1_a")
-	Flow.play(self, id)
-	await create_timer(2.0, true, false, true).timeout
+	Flow.play(self, id, args.has("intro"))
+	if args.has("intro"):                      # the count before a level: a picture of it, then play on
+		OS.set_environment("TUTORIAL_PATH", OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
+		DirAccess.remove_absolute(OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
+		await create_timer(1.9, true, false, true).timeout
+		DirAccess.make_dir_recursive_absolute(String(args.out))
+		get_root().get_viewport().get_texture().get_image().save_png("%s/count.png" % args.out)
+	await create_timer(float(args.get("intro_wait", "2.0")) if args.has("intro") else 2.0, true, false, true).timeout
 	var level: Node2D = current_scene
 	var hero: HeroBody = level.hero
 	DirAccess.make_dir_recursive_absolute(String(args.out))

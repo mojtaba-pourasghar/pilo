@@ -79,6 +79,7 @@ func _press(id: String, mark: Panel) -> void:
 			queue_free()
 		"restart":
 			get_tree().paused = false
+			Flow.intro = true
 			get_tree().reload_current_scene()
 		"exit":
 			Flow.go(get_tree(), Flow.MAP)

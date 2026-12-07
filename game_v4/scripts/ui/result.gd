@@ -59,11 +59,11 @@ func _ready() -> void:
 	UI.text(s, line, Rect2(545, 650, 585, 66), 36, gold, 8)
 	var again := Rect2(548, 785, 278, 118)
 	var next := Rect2(860, 785, 282, 118)
-	UI.hot(s, again, func(): Flow.play(get_tree(), level_id))
+	UI.hot(s, again, func(): Flow.play(get_tree(), level_id, true))
 	UI.hot(s, next, func():
 		var n := Flow.next_of(level_id)
 		if n != "":
-			Flow.play(get_tree(), n)
+			Flow.play(get_tree(), n, true)
 		else:
 			Flow.go(get_tree(), Flow.MAP))
 

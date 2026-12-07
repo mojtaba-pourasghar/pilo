@@ -74,17 +74,28 @@ func _node(s: Control, i: int, part: int) -> void:
 		if Flow.open(i, part):
 			var id: String = Flow.LEVELS[i][part]
 			if Economy.can_enter(id):
-				Flow.play(get_tree(), id)
+				_start_level(id)
 			else:
 				var ho := HeartsOut.new()
 				ho.closed.connect(func(got: bool):
 					if got and Economy.can_enter(id):
-						Flow.play(get_tree(), id))
+						_start_level(id))
 				add_child(ho)
 		elif i >= Flow.LEVELS.size():
 			UI.toast(s, Strings.t("ui_soon"))
 		else:
 			UI.toast(s, Strings.t("ui_old_first" if part == 1 else "ui_prev_first")))
+
+
+## The very first time level 1 is started the story is told first; then the count 3-2-1 in the level.
+func _start_level(id: String) -> void:
+	if id == "ch01_l1_a" and Flow.stars(id) == 0 and not Engine.has_meta("story_seen"):
+		Engine.set_meta("story_seen", true)
+		var story := StoryReel.new()
+		story.done.connect(func(): Flow.play(get_tree(), id, true))
+		add_child(story)
+		return
+	Flow.play(get_tree(), id, true)
 
 
 ## A gold medal over the painted padlock: a play mark when open (breathing), three small stars when finished.
