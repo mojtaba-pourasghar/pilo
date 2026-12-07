@@ -1,0 +1,208 @@
+{
+ "sheet": "smoke_fish_fx_v3",
+ "src": "parts/smoke_fish_fx_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    112,
+    252,
+    298,
+    618
+   ],
+   "pix": 27109,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    525,
+    149,
+    721,
+    655
+   ],
+   "pix": 39826,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    959,
+    51,
+    1161,
+    738
+   ],
+   "pix": 61076,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    192,
+    851,
+    232,
+    889
+   ],
+   "pix": 418,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    551,
+    849,
+    594,
+    891
+   ],
+   "pix": 534,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    617,
+    832,
+    714,
+    930
+   ],
+   "pix": 5022,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    1104,
+    888,
+    1144,
+    929
+   ],
+   "pix": 471,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    121,
+    871,
+    285,
+    1037
+   ],
+   "pix": 11430,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    505,
+    901,
+    690,
+    1077
+   ],
+   "pix": 14773,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    686,
+    929,
+    725,
+    968
+   ],
+   "pix": 388,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    926,
+    989,
+    977,
+    1042
+   ],
+   "pix": 1020,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    943,
+    836,
+    1169,
+    1104
+   ],
+   "pix": 23080,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    1134,
+    967,
+    1172,
+    1005
+   ],
+   "pix": 383,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    229,
+    1016,
+    273,
+    1060
+   ],
+   "pix": 628,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    684,
+    1017,
+    728,
+    1062
+   ],
+   "pix": 648,
+   "touches_border": false
+  },
+  {
+   "file": "15.png",
+   "box": [
+    532,
+    1053,
+    571,
+    1092
+   ],
+   "pix": 405,
+   "touches_border": false
+  },
+  {
+   "file": "16.png",
+   "box": [
+    987,
+    1061,
+    1034,
+    1106
+   ],
+   "pix": 712,
+   "touches_border": false
+  },
+  {
+   "file": "17.png",
+   "box": [
+    1031,
+    1092,
+    1069,
+    1129
+   ],
+   "pix": 355,
+   "touches_border": false
+  }
+ ]
+}

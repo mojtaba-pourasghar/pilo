@@ -1,0 +1,131 @@
+{
+ "sheet": "pilo_body_v3",
+ "src": "parts/pilo_body_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    25,
+    139,
+    348,
+    458
+   ],
+   "pix": 61209,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    394,
+    203,
+    581,
+    406
+   ],
+   "pix": 21076,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    633,
+    203,
+    791,
+    404
+   ],
+   "pix": 18709,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    855,
+    150,
+    1244,
+    470
+   ],
+   "pix": 76843,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    61,
+    549,
+    235,
+    801
+   ],
+   "pix": 24724,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    376,
+    544,
+    566,
+    805
+   ],
+   "pix": 21131,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    667,
+    533,
+    883,
+    814
+   ],
+   "pix": 36126,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    1033,
+    545,
+    1193,
+    817
+   ],
+   "pix": 22613,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    34,
+    933,
+    337,
+    1128
+   ],
+   "pix": 36730,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    385,
+    929,
+    679,
+    1123
+   ],
+   "pix": 35866,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    740,
+    922,
+    1072,
+    1136
+   ],
+   "pix": 44144,
+   "touches_border": false
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "sheet": "grandfather_body_v3",
+ "src": "parts/grandfather_body_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    16,
+    203,
+    247,
+    472
+   ],
+   "pix": 36620,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    259,
+    232,
+    492,
+    482
+   ],
+   "pix": 31314,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    502,
+    162,
+    749,
+    556
+   ],
+   "pix": 65644,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    776,
+    267,
+    1031,
+    569
+   ],
+   "pix": 55919,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1067,
+    225,
+    1234,
+    453
+   ],
+   "pix": 18570,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    38,
+    668,
+    210,
+    1022
+   ],
+   "pix": 35513,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    317,
+    710,
+    477,
+    1045
+   ],
+   "pix": 31044,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    555,
+    664,
+    725,
+    1071
+   ],
+   "pix": 48640,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    807,
+    672,
+    956,
+    1078
+   ],
+   "pix": 40377,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1014,
+    810,
+    1239,
+    1088
+   ],
+   "pix": 32127,
+   "touches_border": false
+  }
+ ]
+}

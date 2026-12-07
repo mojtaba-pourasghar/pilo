@@ -1,0 +1,43 @@
+{
+ "sheet": "grandfather_cloak_domes_v3",
+ "src": "parts/grandfather_cloak_domes_v3.png",
+ "size": [
+  1680,
+  944
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    37,
+    303,
+    552,
+    640
+   ],
+   "pix": 93202,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    584,
+    310,
+    1099,
+    640
+   ],
+   "pix": 92870,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    1145,
+    306,
+    1656,
+    640
+   ],
+   "pix": 91451,
+   "touches_border": false
+  }
+ ]
+}

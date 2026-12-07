@@ -1,0 +1,98 @@
+{
+ "sheet": "l1_pickups_v3",
+ "src": "items/l1_pickups_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    35,
+    260,
+    299,
+    531
+   ],
+   "pix": 49753,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    378,
+    239,
+    587,
+    552
+   ],
+   "pix": 29281,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    693,
+    240,
+    873,
+    551
+   ],
+   "pix": 30797,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    968,
+    240,
+    1214,
+    552
+   ],
+   "pix": 52552,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    35,
+    705,
+    291,
+    1021
+   ],
+   "pix": 47523,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    340,
+    754,
+    619,
+    1005
+   ],
+   "pix": 44395,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    655,
+    734,
+    929,
+    1005
+   ],
+   "pix": 35868,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    970,
+    705,
+    1214,
+    1032
+   ],
+   "pix": 46097,
+   "touches_border": false
+  }
+ ]
+}

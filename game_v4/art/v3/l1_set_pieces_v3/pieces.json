@@ -1,0 +1,76 @@
+{
+ "sheet": "l1_set_pieces_v3",
+ "src": "items/l1_set_pieces_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    24,
+    49,
+    405,
+    614
+   ],
+   "pix": 122590,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    407,
+    110,
+    871,
+    599
+   ],
+   "pix": 143445,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    915,
+    87,
+    1217,
+    630
+   ],
+   "pix": 95511,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    40,
+    684,
+    401,
+    1141
+   ],
+   "pix": 67712,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    447,
+    733,
+    816,
+    1117
+   ],
+   "pix": 98815,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    862,
+    720,
+    1247,
+    1183
+   ],
+   "pix": 100975,
+   "touches_border": false
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+{
+ "sheet": "arsam_body_v3",
+ "src": "parts/arsam_body_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    10,
+    196,
+    261,
+    455
+   ],
+   "pix": 37715,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    272,
+    197,
+    520,
+    455
+   ],
+   "pix": 38153,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    511,
+    228,
+    811,
+    524
+   ],
+   "pix": 53985,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    811,
+    241,
+    1035,
+    488
+   ],
+   "pix": 40943,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    1058,
+    302,
+    1241,
+    425
+   ],
+   "pix": 11638,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    46,
+    692,
+    225,
+    929
+   ],
+   "pix": 26832,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    328,
+    735,
+    457,
+    999
+   ],
+   "pix": 21195,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    551,
+    672,
+    721,
+    974
+   ],
+   "pix": 38089,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    809,
+    689,
+    933,
+    1087
+   ],
+   "pix": 32237,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1009,
+    778,
+    1223,
+    1043
+   ],
+   "pix": 31117,
+   "touches_border": false
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "sheet": "murkling_v3",
+ "src": "parts/murkling_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    24,
+    255,
+    325,
+    620
+   ],
+   "pix": 62716,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    363,
+    405,
+    455,
+    498
+   ],
+   "pix": 4611,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    456,
+    405,
+    548,
+    498
+   ],
+   "pix": 4598,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    589,
+    407,
+    681,
+    498
+   ],
+   "pix": 4458,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    682,
+    407,
+    773,
+    498
+   ],
+   "pix": 4407,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    820,
+    409,
+    911,
+    502
+   ],
+   "pix": 4501,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    913,
+    410,
+    1005,
+    502
+   ],
+   "pix": 4543,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    1051,
+    414,
+    1143,
+    505
+   ],
+   "pix": 4483,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    1145,
+    414,
+    1236,
+    505
+   ],
+   "pix": 4497,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    71,
+    694,
+    255,
+    1052
+   ],
+   "pix": 34904,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    352,
+    689,
+    523,
+    1048
+   ],
+   "pix": 32728,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    608,
+    823,
+    755,
+    955
+   ],
+   "pix": 8578,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    818,
+    823,
+    963,
+    956
+   ],
+   "pix": 8583,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    1061,
+    760,
+    1193,
+    1020
+   ],
+   "pix": 18376,
+   "touches_border": false
+  }
+ ]
+}

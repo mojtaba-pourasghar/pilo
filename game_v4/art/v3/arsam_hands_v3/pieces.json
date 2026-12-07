@@ -1,0 +1,98 @@
+{
+ "sheet": "arsam_hands_v3",
+ "src": "parts/arsam_hands_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    11,
+    324,
+    307,
+    469
+   ],
+   "pix": 26255,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    357,
+    310,
+    609,
+    462
+   ],
+   "pix": 25513,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    645,
+    253,
+    918,
+    463
+   ],
+   "pix": 28243,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    955,
+    303,
+    1243,
+    462
+   ],
+   "pix": 23746,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    11,
+    773,
+    314,
+    912
+   ],
+   "pix": 27309,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    360,
+    740,
+    611,
+    915
+   ],
+   "pix": 25182,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    660,
+    746,
+    892,
+    925
+   ],
+   "pix": 25866,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    970,
+    681,
+    1227,
+    946
+   ],
+   "pix": 27950,
+   "touches_border": false
+  }
+ ]
+}

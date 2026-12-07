@@ -1,0 +1,153 @@
+{
+ "sheet": "vines_v3",
+ "src": "parts/vines_v3.png",
+ "size": [
+  1264,
+  1264
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    48,
+    139,
+    295,
+    231
+   ],
+   "pix": 6497,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    329,
+    119,
+    708,
+    254
+   ],
+   "pix": 11071,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    753,
+    109,
+    1206,
+    261
+   ],
+   "pix": 16718,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    54,
+    401,
+    322,
+    548
+   ],
+   "pix": 12446,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    482,
+    354,
+    767,
+    550
+   ],
+   "pix": 15409,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    929,
+    413,
+    1158,
+    547
+   ],
+   "pix": 9805,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    80,
+    661,
+    279,
+    841
+   ],
+   "pix": 15365,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    497,
+    663,
+    715,
+    847
+   ],
+   "pix": 16166,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    930,
+    667,
+    1120,
+    845
+   ],
+   "pix": 14933,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    57,
+    943,
+    305,
+    1196
+   ],
+   "pix": 36925,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    476,
+    932,
+    586,
+    1170
+   ],
+   "pix": 7288,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    651,
+    991,
+    742,
+    1173
+   ],
+   "pix": 5068,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    872,
+    1011,
+    1204,
+    1117
+   ],
+   "pix": 14604,
+   "touches_border": false
+  }
+ ]
+}
