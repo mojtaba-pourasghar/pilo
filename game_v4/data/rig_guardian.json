@@ -1,0 +1,263 @@
+{
+ "who": "guardian",
+ "facing": "right",
+ "parts": {
+  "body": {
+   "parent": null,
+   "at": [
+    0,
+    -44
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/guardian/body.png",
+   "pivot": [
+    180.44,
+    401
+   ],
+   "size": [
+    347,
+    415
+   ]
+  },
+  "eye_l": {
+   "parent": "body",
+   "at": [
+    190,
+    228
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.8,
+   "file": "res://art/rig3/guardian/eye_l_open.png",
+   "pivot": [
+    41.0,
+    41.5
+   ],
+   "size": [
+    82,
+    83
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/guardian/eye_l_open.png",
+     "pivot": [
+      41.0,
+      41.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/guardian/eye_l_half.png",
+     "pivot": [
+      41.0,
+      41.5
+     ]
+    },
+    "alert": {
+     "file": "res://art/rig3/guardian/eye_l_alert.png",
+     "pivot": [
+      41.0,
+      41.5
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/guardian/eye_l_happy.png",
+     "pivot": [
+      40.5,
+      27.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "eye_r": {
+   "parent": "body",
+   "at": [
+    276,
+    224
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.8,
+   "file": "res://art/rig3/guardian/eye_r_open.png",
+   "pivot": [
+    43.0,
+    42.5
+   ],
+   "size": [
+    86,
+    85
+   ],
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/guardian/eye_r_open.png",
+     "pivot": [
+      43.0,
+      42.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/guardian/eye_r_half.png",
+     "pivot": [
+      40.5,
+      41.5
+     ]
+    },
+    "alert": {
+     "file": "res://art/rig3/guardian/eye_r_alert.png",
+     "pivot": [
+      43.0,
+      42.5
+     ]
+    },
+    "happy": {
+     "file": "res://art/rig3/guardian/eye_r_happy.png",
+     "pivot": [
+      40.5,
+      27.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "foot_l": {
+   "parent": null,
+   "at": [
+    -60,
+    -68
+   ],
+   "z": 1,
+   "rest_rot": 0.0,
+   "scale": 0.6,
+   "file": "res://art/rig3/guardian/foot_l.png",
+   "pivot": [
+    78.5,
+    27.8
+   ],
+   "size": [
+    157,
+    139
+   ]
+  },
+  "foot_r": {
+   "parent": null,
+   "at": [
+    72,
+    -64
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.6,
+   "file": "res://art/rig3/guardian/foot_r.png",
+   "pivot": [
+    76.5,
+    27.400000000000002
+   ],
+   "size": [
+    153,
+    137
+   ]
+  },
+  "wisp_0": {
+   "parent": "body",
+   "at": [
+    41.64,
+    356.9
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.62,
+   "file": "res://art/rig3/guardian/wisp_0.png",
+   "pivot": [
+    112.0,
+    350.1
+   ],
+   "size": [
+    224,
+    389
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.62
+   ]
+  },
+  "wisp_1": {
+   "parent": "body",
+   "at": [
+    298.42,
+    348.59999999999997
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/guardian/wisp_1.png",
+   "pivot": [
+    109.0,
+    311.40000000000003
+   ],
+   "size": [
+    218,
+    346
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.5
+   ]
+  },
+  "wisp_2": {
+   "parent": "body",
+   "at": [
+    104.1,
+    166.0
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/guardian/wisp_2.png",
+   "pivot": [
+    88.0,
+    280.8
+   ],
+   "size": [
+    176,
+    312
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.45
+   ]
+  },
+  "wisp_3": {
+   "parent": "body",
+   "at": [
+    249.84,
+    174.29999999999998
+   ],
+   "z": -1,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/guardian/wisp_3.png",
+   "pivot": [
+    72.0,
+    225.0
+   ],
+   "size": [
+    144,
+    250
+   ],
+   "tint": [
+    1.0,
+    1.0,
+    1.0,
+    0.4
+   ]
+  }
+ }
+}
