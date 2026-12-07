@@ -44,6 +44,9 @@ func _ready() -> void:
 		canvases[key] = cl
 	for env in envs:
 		_strips[env] = {}
+		if FileAccess.file_exists(SceneKit.path_of(env)):
+			_build_kit(env, canvases)
+			continue
 		for key in LAYERS:
 			var path := DIR % [env, key]
 			if not ResourceLoader.exists(path) or (Quality.low and key == "L6"):
@@ -74,6 +77,23 @@ func _ready() -> void:
 	_dip.color = Color(0.01, 0.02, 0.04, 0.0)
 	dl.add_child(_dip)
 	_update()
+
+
+## TASK_27: an environment with a scene kit is assembled from parts (no painted full pictures).
+func _build_kit(env: String, canvases: Dictionary) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SceneKit.path_of(env)))
+	var sky := SceneKit.new()
+	sky.sky = data.sky
+	canvases["L0"].add_child(sky)
+	_strips[env]["sky"] = sky
+	var n := 0
+	for layer in data.layers:
+		var k := SceneKit.new()
+		k.cfg = layer
+		k.kit = data.kit
+		canvases["L0" if float(layer.factor) < 0.15 else ("L1" if float(layer.factor) < 0.35 else "L3")].add_child(k)
+		_strips[env]["k%d" % n] = k
+		n += 1
 
 
 func _process(_delta: float) -> void:
@@ -109,7 +129,7 @@ func _update() -> void:
 		var w: float = weights.get(env, 0.0)
 		dark += w * float(DARK.get(env, 0.0))
 		for key in _strips[env]:
-			var s: Strip = _strips[env][key]
+			var s: Node2D = _strips[env][key]
 			s.visible = w > 0.005
 			s.modulate.a = w
 			s.cam = Vector2(cx, cy)
