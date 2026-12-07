@@ -1,0 +1,96 @@
+{
+ "bows": {
+  "rest": {
+   "file": "res://art/rig3/arsam/bow.png",
+   "size": [
+    129,
+    510
+   ],
+   "top": [
+    21.0,
+    14.0
+   ],
+   "bottom": [
+    21.0,
+    495.0
+   ],
+   "grip": [
+    92.5,
+    255.0
+   ]
+  },
+  "pull": {
+   "file": "res://art/rig3/arsam/bow.png",
+   "size": [
+    129,
+    510
+   ],
+   "top": [
+    21.0,
+    14.0
+   ],
+   "bottom": [
+    21.0,
+    495.0
+   ],
+   "grip": [
+    92.5,
+    255.0
+   ]
+  },
+  "release": {
+   "file": "res://art/rig3/arsam/bow.png",
+   "size": [
+    129,
+    510
+   ],
+   "top": [
+    21.0,
+    14.0
+   ],
+   "bottom": [
+    21.0,
+    495.0
+   ],
+   "grip": [
+    92.5,
+    255.0
+   ]
+  }
+ },
+ "arrow": {
+  "file": "res://art/rig3/arsam/arrow.png",
+  "size": [
+   503,
+   73
+  ]
+ },
+ "flight": {
+  "file": "res://art/rig3/arsam/arrow_flight.png",
+  "size": [
+   336,
+   108
+  ]
+ },
+ "flight2": {
+  "file": "res://art/rig3/arsam/arrow_flight2.png",
+  "size": [
+   397,
+   160
+  ]
+ },
+ "hit": {
+  "file": "res://art/rig3/arsam/arrow_hit.png",
+  "size": [
+   328,
+   298
+  ]
+ },
+ "fade": {
+  "file": "res://art/rig3/arsam/arrow_fade.png",
+  "size": [
+   102,
+   67
+  ]
+ }
+}

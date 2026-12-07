@@ -1,0 +1,230 @@
+{
+ "sheet": "arsam_face_profile_v4",
+ "src": "parts/arsam_face_profile_v4.png",
+ "size": [
+  1680,
+  944
+ ],
+ "pieces": [
+  {
+   "file": "00.png",
+   "box": [
+    69,
+    81,
+    237,
+    158
+   ],
+   "pix": 4912,
+   "touches_border": false
+  },
+  {
+   "file": "01.png",
+   "box": [
+    358,
+    60,
+    522,
+    151
+   ],
+   "pix": 4826,
+   "touches_border": false
+  },
+  {
+   "file": "02.png",
+   "box": [
+    627,
+    67,
+    784,
+    151
+   ],
+   "pix": 3944,
+   "touches_border": false
+  },
+  {
+   "file": "03.png",
+   "box": [
+    898,
+    101,
+    1079,
+    158
+   ],
+   "pix": 4693,
+   "touches_border": false
+  },
+  {
+   "file": "04.png",
+   "box": [
+    62,
+    270,
+    189,
+    412
+   ],
+   "pix": 11125,
+   "touches_border": false
+  },
+  {
+   "file": "05.png",
+   "box": [
+    286,
+    289,
+    416,
+    406
+   ],
+   "pix": 8325,
+   "touches_border": false
+  },
+  {
+   "file": "06.png",
+   "box": [
+    486,
+    295,
+    622,
+    400
+   ],
+   "pix": 7849,
+   "touches_border": false
+  },
+  {
+   "file": "07.png",
+   "box": [
+    690,
+    279,
+    808,
+    418
+   ],
+   "pix": 9946,
+   "touches_border": false
+  },
+  {
+   "file": "08.png",
+   "box": [
+    878,
+    314,
+    1016,
+    401
+   ],
+   "pix": 5007,
+   "touches_border": false
+  },
+  {
+   "file": "09.png",
+   "box": [
+    1070,
+    270,
+    1189,
+    415
+   ],
+   "pix": 10338,
+   "touches_border": false
+  },
+  {
+   "file": "10.png",
+   "box": [
+    1268,
+    302,
+    1407,
+    406
+   ],
+   "pix": 8081,
+   "touches_border": false
+  },
+  {
+   "file": "11.png",
+   "box": [
+    1472,
+    286,
+    1595,
+    412
+   ],
+   "pix": 7915,
+   "touches_border": false
+  },
+  {
+   "file": "12.png",
+   "box": [
+    60,
+    568,
+    199,
+    616
+   ],
+   "pix": 2758,
+   "touches_border": false
+  },
+  {
+   "file": "13.png",
+   "box": [
+    273,
+    569,
+    416,
+    627
+   ],
+   "pix": 3332,
+   "touches_border": false
+  },
+  {
+   "file": "14.png",
+   "box": [
+    487,
+    556,
+    614,
+    645
+   ],
+   "pix": 5658,
+   "touches_border": false
+  },
+  {
+   "file": "15.png",
+   "box": [
+    664,
+    545,
+    822,
+    664
+   ],
+   "pix": 10791,
+   "touches_border": false
+  },
+  {
+   "file": "16.png",
+   "box": [
+    874,
+    567,
+    1019,
+    653
+   ],
+   "pix": 7345,
+   "touches_border": false
+  },
+  {
+   "file": "17.png",
+   "box": [
+    1072,
+    573,
+    1211,
+    637
+   ],
+   "pix": 3155,
+   "touches_border": false
+  },
+  {
+   "file": "18.png",
+   "box": [
+    1295,
+    542,
+    1384,
+    650
+   ],
+   "pix": 5232,
+   "touches_border": false
+  },
+  {
+   "file": "19.png",
+   "box": [
+    1461,
+    554,
+    1622,
+    641
+   ],
+   "pix": 6656,
+   "touches_border": false
+  }
+ ]
+}
