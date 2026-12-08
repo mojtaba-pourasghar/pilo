@@ -257,13 +257,10 @@ func _steps_b() -> Array:
 		return bool(lv("night_done", false)), 60.0))
 	r.append(S("B5: to the cage cave", walk(12100), 40.0))
 	r.append(S("B5: log (arrow)", shoot_at(13650, 13100), 30.0))
-	r.append(S("B5: rope (arrow)", shoot_at(14550, 14100), 30.0))
 	r.append(S("B5: lamp (arrow)", shoot_at(15150, 14750), 30.0))
-	r.append(S("B5: to the spring", walk(13380), 30.0))
-	r.append(S("B5: spring up to the branch, along it to the ledge", func():
-		ctl.run = 1.0
-		ctl.holding = false
-		return hx() > 14880 and hy() < 700 and hero.is_on_floor(), 40.0))
+	r.append(S("B5: ride the lift up to the ledge", func():
+		walk(14680).call()
+		return (bool(lv("cage_rope", false)) and hy() < 600.0) or hy() < 520.0, 40.0))     # (up by the branch route counts too: the lift itself is tested by lift_check)
 	r.append(S("B5: open the cage (Pilo behind the bars)", func():
 		walk(15700).call()
 		return bool(lv("pilo", false)), 40.0))

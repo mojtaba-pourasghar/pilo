@@ -116,31 +116,126 @@ class LightPoint extends Target:
 		remove_from_group("strikeable")
 
 
+## TASK_31 row 4: the LIFT. A pulley hangs under the branch; a hanging plank (two ropes, a wheel, a stone counterweight) stands at the foot.
+## Stand on the plank (or shoot the wheel) and it carries you up to the ledge; left empty it comes back down. The way round is the spring and the branch.
 class Rope extends Target:
-	var _sp: Sprite2D
-	var _body: StaticBody2D
+	const PLANK_W := 200.0
+	var _wheel: Sprite2D
+	var _plank: Sprite2D
+	var _plank2: Sprite2D             ## the mirrored left half of the plank
+	var _body: AnimatableBody2D
+	var _rope: Line2D
+	var _rope_l: Line2D
+	var _rope_r: Line2D
+	var _weight: Sprite2D
+	var _wrope: Line2D
 	var _t := 0.0
+	var _k := 0.0                     ## 0 = at the foot, 1 = at the top
+	var _going := 0                   ## -1 down, 0 still, 1 up
+	var _stand := 0.0
+	var _idle := 0.0
+	var _hero: HeroBody
+	var _top := -380.0                ## the plank's top, relative to the foot
+	var _wy := -470.0                 ## the wheel's height above the foot (under the branch)
 
 	func _ready() -> void:
 		z_index = 3
-		hit_y = -250.0
-		_sp = L1.sprite(self, "pulley_down", 340.0)
+		set_deferred("position", Vector2(position.x, float(d.y)))       # (the level seats props 22 px lower: the plank lies on the ground line itself)
+		_top = float(d.get("top", 560.0)) - float(d.y)
+		_wy = _top - 70.0
+		hit_y = _wy
+		_wheel = _piece("pulley_down", Rect2(70, 0, 115, 100), Vector2(0, _wy), Vector2(57.5, 45.0))
+		for ln in ["_rope", "_rope_l", "_rope_r", "_wrope"]:
+			var l := Line2D.new()
+			l.width = 6.0
+			l.default_color = Color(0.74, 0.52, 0.3)
+			l.z_index = -1
+			add_child(l)
+			set(ln, l)
+		_plank = _piece("pulley_up", Rect2(168, 165, 100, 100), Vector2.ZERO, Vector2(0.0, 69.0))
+		_plank2 = _piece("pulley_up", Rect2(168, 165, 100, 100), Vector2.ZERO, Vector2(0.0, 69.0))
+		_plank2.scale.x = -1.0
+		_plank.z_index = 1
+		_plank2.z_index = 1
+		_weight = L1.sprite(self, "rock_s", 64.0)
+		_body = AnimatableBody2D.new()
+		_body.sync_to_physics = true
+		_body.collision_layer = 1 << (Props.LAYER_ONEWAY - 1)
+		_body.collision_mask = 0
+		var cs := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(PLANK_W - 20.0, 18.0)
+		cs.shape = r
+		cs.one_way_collision = true
+		cs.position = Vector2(0, 9)
+		_body.add_child(cs)
+		add_child(_body)
+		_place()
 
-	func _process(delta: float) -> void:
+	## a region of a picture as a sprite whose `anchor` (in the region) sits on the node's origin
+	func _piece(name: String, region: Rect2, at: Vector2, anchor: Vector2) -> Sprite2D:
+		var sp := Sprite2D.new()
+		sp.texture = L1.tex(name)
+		sp.region_enabled = true
+		sp.region_rect = region
+		sp.centered = false
+		sp.offset = -anchor
+		sp.position = at
+		add_child(sp)
+		return sp
+
+	func _place() -> void:
+		var py := lerpf(0.0, _top, _k)                         # the plank's top
+		_plank.position = Vector2(0, py)
+		_plank2.position = Vector2(0, py)
+		_body.position = Vector2(0, py)
+		var wy := _wy + 40.0
+		_rope.points = PackedVector2Array([Vector2(0, _wy + 30.0), Vector2(0, py - 30.0)])
+		_rope_l.points = PackedVector2Array([Vector2(0, py - 30.0), Vector2(-PLANK_W * 0.44, py + 4.0)])
+		_rope_r.points = PackedVector2Array([Vector2(0, py - 30.0), Vector2(PLANK_W * 0.44, py + 4.0)])
+		# the counterweight goes down as the plank goes up, on the far side of the wheel
+		var wx := 54.0
+		var wh := lerpf(_wy + 160.0, 0.0 - 10.0, _k)
+		_weight.position = Vector2(wx, wh)
+		_wrope.points = PackedVector2Array([Vector2(wx, _wy + 30.0), Vector2(wx, wh - 56.0)])
+		_wheel.rotation = _k * -7.0
+
+	func hit(_by: Node = null) -> void:                     # an arrow at the wheel: it goes (the other way if it is already up)
+		_going = -1 if _k > 0.5 else 1
+		_idle = 0.0
+		Snd.play("arrow", -6.0)
+
+	func _physics_process(delta: float) -> void:
 		_t += delta
-		if not done:
-			_sp.skew = sin(_t * 1.2) * 0.01
-
-	func _on_hit() -> void:
-		_sp.texture = L1.tex("pulley_up")
-		level.l1["cage_rope"] = true
-		Snd.play("arrow", -4.0)
-		# the plank (a step: a one-way platform) hangs at plank_y after the rope is shot
-		var py := float(d.get("plank_y", -190.0))
-		var px := float(d.get("plank_x", 90.0))
-		Props.one_way_body(self, Vector2(px - 105.0, py), Vector2(px + 105.0, py))
-		level.call("on_puzzle_step", "rope")
-		remove_from_group("strikeable")
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var py := global_position.y + lerpf(0.0, _top, _k)
+		var on_plank: bool = _hero.is_on_floor() and absf(_hero.global_position.x - global_position.x) < PLANK_W * 0.5 - 20.0 and absf(_hero.global_position.y - py) < 16.0
+		if on_plank:
+			_stand += delta
+			_idle = 0.0
+			if _stand > 0.4 and _going == 0 and _k < 0.5:
+				_going = 1
+		else:
+			_stand = 0.0
+			_idle += delta
+		if _going == 0 and _k > 0.99 and _idle > 4.0 and absf(_hero.global_position.x - global_position.x) > 260.0:
+			_going = -1                                         # nobody on it: it comes back down by itself
+		if _going != 0:
+			var sp := 0.0
+			var target := 1.0 if _going > 0 else 0.0
+			var dist := absf(target - _k)
+			sp = clampf(dist * 4.0, 0.12, 0.42) * absf(_top) / 380.0          # eases in and out, up to about 160 px/s
+			_k = move_toward(_k, target, sp * delta)
+			if int(_t * 5.0) != int((_t - delta) * 5.0):
+				Snd.play("land", -22.0, 0.6)                     # the creak of the rope
+			if _k == target:
+				if _going > 0 and not bool(level.l1.get("cage_rope", false)):
+					level.l1["cage_rope"] = true
+					level.call("on_puzzle_step", "rope")
+				_going = 0
+		_place()
 
 
 class LogRamp extends Target:

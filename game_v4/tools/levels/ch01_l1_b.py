@@ -36,7 +36,7 @@ ground += [
     [[-400, F], [800, F], [1500, 740], [2100, 740], [2900, F], [4400, F]],
     # B2: the cave floor; the ledge of the cage (a rock shelf, 380 up) and its way down on the right (16 deg)
     [[4400, F], [10000, F]],
-    [[7300, LEDGE], [8700, LEDGE], [9500, 760]],
+    {"pts": [[7300, LEDGE], [8700, LEDGE], [9500, 760]], "depth": 360, "float": True},       # a floating rock shelf: round underside, no wall to the bottom
     # B3: flat, the pond's banks (the bed lies under the water), flat again
     [[10000, F], [11250, F]],
     [[11250, F], [11300, 1290]],
@@ -78,15 +78,14 @@ for x, art, h, fl in [(4750, "stump_a", 140, False), (5350, "rock_c", 140, True)
     deco(art, x, h, fl, 0.0, -1, [0.8, 0.82, 0.9])
 props += [
     {"type": "l1_spring", "x": 5950, "y": F, "power": 1650},
-    {"type": "l1_branch", "x": 6850, "y": 470, "w": 1300, "art": "branch_a"},
+    {"type": "l1_branch", "x": 6850, "y": 470, "w": 1300, "art": "branch_long"},
     {"type": "l1_log", "x": 6150, "y": F, "x1": 6850, "y1": 750},
-    {"type": "l1_rope", "x": 7050, "y": F, "plank_x": 0, "plank_y": -200},
+    {"type": "l1_rope", "x": 7180, "y": F, "top": LEDGE},
     {"type": "l1_lamp", "x": 7650, "y": F},
     {"type": "l1_gate", "x": 7800, "y": LEDGE, "h": 330},
     {"type": "hang_root", "x": 8200, "y": 190, "h": 1100},
     {"type": "l1_cage", "x": 8200, "y": 190, "h": 330},
 ]
-props.append({"type": "l1_deco", "art": "cliff_b", "x": 7300, "y": LEDGE + 380, "h": 420, "z": -2, "raw": True, "tint": [0.75, 0.78, 0.9], "flip": False})
 # ---- B3 food
 props += [
     {"type": "l1_deco", "art": "berry_branch", "x": 10650, "y": F, "h": 420, "z": -1, "sway": 0.3, "tint": [0.9, 0.92, 0.95]},
@@ -135,8 +134,10 @@ def off(x):
 
 
 for i, seg in enumerate(ground):
-    o = off((seg[0][0] + seg[-1][0]) / 2.0)
-    ground[i] = [[a + o, b] for (a, b) in seg]
+    pts = seg["pts"] if isinstance(seg, dict) else seg
+    o = off((pts[0][0] + pts[-1][0]) / 2.0)
+    moved = [[a + o, b] for (a, b) in pts]
+    ground[i] = dict(seg, pts=moved) if isinstance(seg, dict) else moved
 ground.append([[17500, F], [19200, F]])             # the way on to the gate
 XKEYS = ("x", "x1", "x0")
 for pr in props:
