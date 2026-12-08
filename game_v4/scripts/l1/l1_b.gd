@@ -34,6 +34,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Berry.new()
 		"l1_house":
 			n = House.new()
+		"l1_hknot":
+			n = HouseKnot.new()
 		"l1_mush":
 			n = Mush.new()
 		"l1_night":
@@ -612,7 +614,7 @@ class House extends Node2D:
 		add_child(_glow)
 		stage = int(d.get("stage", 0))
 		if Deeds.has("nest_built"):
-			stage = maxi(stage, 1)
+			stage = maxi(stage, 2)                    # TASK_32: the old part's nest deed: the roof is already up (one step ahead)
 		level.l1["house"] = stage
 		_show()
 
@@ -641,6 +643,27 @@ class House extends Node2D:
 		if carry != "" and carry == wants() and absf(_hero.global_position.x - global_position.x) < 160.0 and _hero.is_on_floor():
 			_deliver()
 
+	## TASK_32: a rope is cut by an arrow (HouseKnot): the roof beam / the leaf curtain falls into place. Two actions in all.
+	func act(kind: String, from: Vector2) -> void:
+		if _busy or stage >= 4:
+			return
+		_busy = true
+		var to_stage := 2 if kind == "roof" else 4
+		await level.call("l1_fly_piece", "roof" if kind == "roof" else "leaves", from, global_position + Vector2(0, -150.0), 0.8, 130.0)
+		stage = to_stage
+		level.l1["house"] = stage
+		_show()
+		_sp.scale *= Vector2(1.0, 0.85)
+		var gt := create_tween()
+		gt.tween_property(_sp, "scale", _sp.scale / Vector2(1.0, 0.85), 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		Snd.play("dew", -2.0)
+		level.get("cam").call("shake", 2.5)
+		if stage >= 4:
+			Snd.play("win", -4.0)
+			level.call("add_pickup_fx", global_position + Vector2(0, -150))
+		level.call("on_house_stage", stage)
+		_busy = false
+
 	func _deliver() -> void:
 		_busy = true
 		_hero.pose = "ar_moss"                                                                              # he bends and sets it down
@@ -660,6 +683,76 @@ class House extends Node2D:
 		Snd.play("dew", -2.0)
 		level.call("on_house_stage", stage)
 		_busy = false
+
+
+## TASK_32: a knot of rope high up (an arrow cuts it): "roof" lets the roof beam down onto the frame of the house, "curtain" (only after the roof)
+## the leaf curtain of the door. The piece hangs in the picture from the knot until then.
+class HouseKnot extends Target:
+	var _piece: Sprite2D
+	var _rope: Line2D
+	var _knot: Sprite2D
+	var _t := 0.0
+	var _px := 0.0
+	var _py := 0.0
+
+	func _ready() -> void:
+		z_index = 5
+		hit_y = 0.0
+		var kind := String(d.get("kind", "roof"))
+		if kind == "roof" and Deeds.has("nest_built"):
+			remove_from_group("strikeable")
+			set_process(false)
+			queue_free()                                       # the old part's deed: the roof is already up
+			return
+		_px = float(d.get("px", 350.0))
+		_py = float(d.get("py", 90.0))
+		_rope = Line2D.new()
+		_rope.width = 5.0
+		_rope.default_color = Color(0.74, 0.52, 0.3)
+		_rope.points = PackedVector2Array([Vector2.ZERO, Vector2(_px, _py - 55.0)])
+		add_child(_rope)
+		_piece = Sprite2D.new()
+		_piece.texture = L1.tex("roof" if kind == "roof" else "leaves")
+		var h := 130.0
+		if _piece.texture != null:
+			var k := h / float(_piece.texture.get_height())
+			_piece.scale = Vector2(k, k)
+		_piece.position = Vector2(_px, _py)
+		add_child(_piece)
+		_knot = Sprite2D.new()
+		_knot.texture = BowShot._soft_dot()
+		_knot.material = BowShot._add()
+		_knot.modulate = Color(1.0, 0.85, 0.45, 0.7)
+		_knot.scale = Vector2(0.7, 0.7)
+		add_child(_knot)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _knot != null and not done:
+			_knot.modulate.a = 0.55 + 0.2 * sin(_t * 3.0)
+		if _piece != null and not done:
+			_piece.rotation = sin(_t * 1.3) * 0.04
+
+	func hit(_by: Node = null) -> void:
+		if done:
+			return
+		var house: Node = null
+		for h in get_tree().get_nodes_in_group("l1_house"):
+			house = h
+		if house == null:
+			return
+		var kind := String(d.get("kind", "roof"))
+		if kind == "curtain" and int(house.get("stage")) < 2:
+			level.call("_banner", Strings.t("b_line_roof_first"))
+			return
+		done = true
+		remove_from_group("strikeable")
+		Snd.play("arrow", -6.0)
+		var from := _piece.global_position
+		_piece.visible = false
+		_rope.visible = false
+		_knot.visible = false
+		house.call("act", kind, from)
 
 
 class Mush extends Node2D:

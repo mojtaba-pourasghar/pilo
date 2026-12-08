@@ -584,33 +584,20 @@
    "raw": false
   },
   {
-   "type": "l1_item",
-   "kind": "sticks",
-   "x": 7750,
-   "y": 940,
-   "h": 90,
-   "deed_skip": "nest_built"
-  },
-  {
-   "type": "l1_item",
+   "type": "l1_hknot",
    "kind": "roof",
-   "x": 8100,
-   "y": 940,
-   "h": 90
+   "x": 8800,
+   "y": 640,
+   "px": 250,
+   "py": 40
   },
   {
-   "type": "l1_item",
-   "kind": "moss",
-   "x": 8400,
-   "y": 940,
-   "h": 90
-  },
-  {
-   "type": "l1_item",
-   "kind": "leaves",
-   "x": 8700,
-   "y": 940,
-   "h": 90
+   "type": "l1_hknot",
+   "kind": "curtain",
+   "x": 9300,
+   "y": 640,
+   "px": -250,
+   "py": 40
   },
   {
    "type": "l1_house",

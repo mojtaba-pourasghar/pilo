@@ -232,18 +232,14 @@ func _steps_b() -> Array:
 	r.append(S("B2: the Barkshield and the green berry", func():
 		walk(7300).call()
 		return int(lv("berries", 0)) >= 3, 60.0))
-	for k in [["sticks", 7750, 1], ["roof", 8100, 2], ["moss", 8400, 3], ["leaves", 8700, 4]]:
-		var kind: String = k[0]
-		var kx: float = k[1]
-		var stage_after: int = k[2]
-		r.append(S("B3: " + kind + " to the house", func():
-			if int(lv("house", 0)) >= stage_after:
-				return true
-			if String(lv("carry", "")) == "":
-				walk(kx).call()
-			else:
-				walk(9050).call()
-			return false, 40.0))
+	r.append(S("B3: the roof knot (arrow) - the beam falls onto the frame", func():
+		if int(lv("house", 0)) >= 2:
+			return true
+		return shoot_at(8800, 8500).call(), 40.0))
+	r.append(S("B3: the curtain knot (arrow) - the house is ready", func():
+		if int(lv("house", 0)) >= 4:
+			return true
+		return shoot_at(9300, 9000).call(), 40.0))
 	r.append(S("B4: night", func():
 		walk(10900).call()
 		return bool(lv("night_done", false)), 60.0))
