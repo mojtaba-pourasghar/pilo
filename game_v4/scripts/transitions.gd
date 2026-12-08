@@ -2,8 +2,8 @@ class_name ZoneMouth
 extends Node2D
 ## A real passage between two environments (TASK_16 C, TASK_20): a painted GATE (art/env_gates/<gate>_{left,right,lintel}.png,
 ## cut from art_in/ch01/env/transition_gates_v1.png by tools/cut_gates.py) stands in FRONT of the screen at every zone border,
-## with a dark mass of rock/roots behind it. The painted world behind changes only while this mass and the darkening
-## (WorldLayers dip, ~±240 px around the border) cover it; the sky/far layers are shared by all environments.
+## with a soft shade behind it. The painted world behind cross-fades while the gate passes, under a light dusk
+## (WorldLayers dip, ~±240 px around the border); the sky/far layers are shared by all environments.
 ## Gates: tree (a hollow trunk) and roots (a twisted-root tunnel) lead INTO the cave (envB), rune stone and rock+mushrooms lead
 ## OUT of it into the open. Old world uses tree/stone, new world roots/rock.
 ## bx: the border x; gy: the ground of the main way there; gate: tree|roots|stone|rock
@@ -12,46 +12,29 @@ var bx := 0.0
 var gy := 0.0
 var gate := "tree"
 var dark := false                        ## into a dark place (colder rock behind the gate)
-var slot := 175.0                        ## half width of the opening (the painted pillars stand beside it)
+var slot := 140.0                        ## half width of the opening (the painted pillars stand beside it)
 const GATE_H := 433.0
 
 
 func _ready() -> void:
 	z_index = 25
-	var rock: Texture2D = load("res://art/ground/%s_rock.png" % ("new" if gate in ["roots", "rock"] else "old"))
-	var top := gy - GATE_H + 30.0
-	var bot := gy + 8.0                   # the mass ends at the floor: below it the painted ground stays (no black blocks)
-	var half := slot + 170.0
-	var tint := Color(0.3, 0.33, 0.36) if dark else Color(0.42, 0.45, 0.38)
-	# the mass behind the pillars: from the lintel down, with a long fade upward so it reads as a shadowed hillside, not a slab
-	var outer := PackedVector2Array([Vector2(bx - half, top), Vector2(bx + half, top), Vector2(bx + half, bot), Vector2(bx - half, bot)])
-	var arch := PackedVector2Array([Vector2(bx - slot, bot + 10.0), Vector2(bx - slot, top + 150.0)])
-	for i in 11:
-		var a := PI + PI * float(i) / 10.0
-		arch.append(Vector2(bx + cos(a) * slot, top + 150.0 + sin(a) * 150.0))
-	arch.append(Vector2(bx + slot, top + 150.0))
-	arch.append(Vector2(bx + slot, bot + 10.0))
-	for p in Geometry2D.clip_polygons(outer, arch):
-		var poly := Polygon2D.new()
-		poly.polygon = p
-		poly.texture = rock
-		poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		var uv := PackedVector2Array()
-		for q in p:
-			uv.append(q / 1.4)
-		poly.uv = uv
-		poly.color = tint
-		add_child(poly)
-	# its sides melt away too: from a high road no straight edge shows against the sky
-	var shade := Color(tint.r * 0.5, tint.g * 0.5, tint.b * 0.5)
-	var xs := [bx - half - 220.0, bx - half + 130.0, bx + half - 130.0, bx + half + 220.0]
-	for i in 3:
-		var al := 0.85 if i > 0 else 0.0
-		var ar := 0.85 if i < 2 else 0.0
-		var fade := Polygon2D.new()
-		fade.polygon = PackedVector2Array([Vector2(xs[i], top - 650.0), Vector2(xs[i + 1], top - 650.0), Vector2(xs[i + 1], top + 2.0), Vector2(xs[i], top + 2.0)])
-		fade.vertex_colors = PackedColorArray([Color(shade, 0.0), Color(shade, 0.0), Color(shade, ar), Color(shade, al)])
-		add_child(fade)
+	# TASK_30: no slab and no straight edge — only a soft shade behind the arch, so the gate sits in the world it stands in
+	var tint := Color(0.04, 0.05, 0.09) if dark else Color(0.07, 0.1, 0.07)
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([Color(tint, 0.62), Color(tint, 0.4), Color(tint, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 256
+	t.height = 256
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	var shade := Sprite2D.new()
+	shade.texture = t
+	shade.position = Vector2(bx, gy - GATE_H * 0.5)
+	shade.scale = Vector2((slot + 330.0) * 2.0, GATE_H * 1.9) / 256.0
+	add_child(shade)
 	# the painted gate: two pillars (their inner edges on the opening) and the lintel across them
 	var left := _piece("%s_left" % gate)
 	var right := _piece("%s_right" % gate)

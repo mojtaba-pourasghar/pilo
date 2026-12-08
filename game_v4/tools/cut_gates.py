@@ -5,6 +5,31 @@ Gates: tree (top-left), rock (top-right), stone (bottom-left), roots (bottom-rig
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
+
+
+def clean(p):
+    """TASK_30: no pale paper rim round the pieces and no holes inside them (the cut from white also ate the light spots)"""
+    p = np.pad(p, ((2, 2), (2, 2), (0, 0)))
+    al = p[..., 3]
+    rgb = p[..., :3].astype(np.float32)
+    solid = al > 140
+    holes = ndi.binary_fill_holes(solid) & ~solid
+    lab, n = ndi.label(holes)
+    if n:
+        sizes = ndi.sum(holes, lab, range(1, n + 1))
+        small = np.isin(lab, 1 + np.flatnonzero(sizes < 900))          # the openings between hanging roots stay open
+        al = np.where(ndi.binary_dilation(small, iterations=1), 255, al)
+        solid = al > 140
+    inner = ndi.binary_erosion(al > 200, iterations=4)
+    near = ndi.distance_transform_edt(~inner, return_distances=False, return_indices=True)
+    paint = rgb[near[0], near[1]]
+    lum = rgb.mean(axis=2)
+    pale = ~inner & (lum > paint.mean(axis=2) + 18)
+    rgb = np.where(pale[..., None], paint, rgb)
+    al = ndi.grey_erosion(al, size=3)
+    return np.dstack([rgb, al]).astype(np.uint8)[2:-2, 2:-2]
+
+
 im = Image.open("art_in/ch01/env/transition_gates_v1.png").convert("RGB")
 W, H = im.size
 names = {(0, 0): "tree", (1, 0): "rock", (0, 1): "stone", (1, 1): "roots"}
@@ -32,6 +57,6 @@ for (qx, qy), name in names.items():
         m = (ndi.binary_dilation(lab == k, iterations=3)).astype(np.float32)
         al = alpha * m
         rgba = np.dstack([a, al * 255]).astype(np.uint8)[by0:by1, bx0:bx1]
-        # decontaminate white fringe: pull edge colour toward the neighbour interior
+        rgba = clean(rgba)
         Image.fromarray(rgba, "RGBA").save(f"game_v4/art/env_gates/{name}_{tag}.png")
         print(name, tag, bx1 - bx0, by1 - by0)

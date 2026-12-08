@@ -140,7 +140,7 @@ func _update() -> void:
 	for i in range(1, zones.size()):
 		var d := absf(cx - float(zones[i][0])) / (FADE * 0.5)
 		dip = maxf(dip, 1.0 - smoothstep(0.0, 1.0, d))
-	_dip.color.a = dip * 0.96
+	_dip.color.a = dip * 0.38
 
 
 ## One painted layer drawn across the screen, repeated with every second copy mirrored.

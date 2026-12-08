@@ -351,7 +351,7 @@ func _ready() -> void:
 	add_child(cam)
 	if bool(data.get("l1", false)):
 		# Q49: the hero is ~30% of the screen height, and little empty earth is under the path
-		cam.zoom = Vector2.ONE * 1.12
+		cam.zoom = Vector2.ONE * 1.22
 		cam.set("drop", 0.26)
 		cam.set("look_k", 0.4)
 	control.camera = cam
@@ -1191,9 +1191,48 @@ func _ground_looks() -> void:
 			continue
 		if not chain.is_empty():
 			_ground_look(chain, 0.0)
+			if chain[chain.size() - 1].distance_to(top[0]) < 2.0:
+				_ground_blend(chain, ground_era((top[0].x + top[top.size() - 1].x) * 0.5))
 		chain = top.duplicate()
 	if not chain.is_empty():
 		_ground_look(chain, 0.0)
+
+
+## TASK_30: where the soil changes from one environment to the next, the new one fades in over the end of the old one
+## (never a straight vertical seam).
+const GROUND_BLEND := 360.0
+
+
+func _ground_blend(left: PackedVector2Array, era: String) -> void:
+	var end := left[left.size() - 1].x
+	var from := 0
+	while from < left.size() - 2 and left[from].x < end - GROUND_BLEND:
+		from += 1
+	var look := Scenery.MossTerrain.new()
+	look.top = left.slice(maxi(0, from - 1))
+	look.caps = false
+	look.era = era
+	look.depth = BOTTOM + 400.0
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float x0;
+uniform float x1;
+varying float wx;
+void vertex() { wx = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).x; }
+void fragment() { COLOR.a *= smoothstep(x0, x1, wx); }
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("x0", end - GROUND_BLEND)
+	m.set_shader_parameter("x1", end - 2.0)
+	look.material = m
+	add_child(look)
+	var parts: Array = look.get_children()          # the soil is painted by its children
+	while not parts.is_empty():
+		var n: Node = parts.pop_back()
+		if n is CanvasItem:
+			(n as CanvasItem).use_parent_material = true
+		parts.append_array(n.get_children())
 
 
 func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2Array()) -> void:

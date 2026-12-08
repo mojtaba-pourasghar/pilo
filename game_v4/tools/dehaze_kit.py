@@ -11,8 +11,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SKIP = {"dawn_kit_v3": {2, 3, 4, 36}}          # clouds and the daisy are white by nature
 PIECES = {"dawn_kit_v3": None, "pond_kit_v3": {24, 25}, "plants_v3": {11}}
 # copies of kit pieces that the level draws as decorations
-COPIES = {"old_tree": "dawn_kit_v3/10", "stump_a": "dawn_kit_v3/26", "stump_b": "dawn_kit_v3/26", "stump_c": "dawn_kit_v3/27",
-          "bush_wide": "dawn_kit_v3/22", "bush_b": "dawn_kit_v3/18", "rock_a": "pond_kit_v3/25", "rock_b": "pond_kit_v3/25",
+## (old_tree and the two bushes are the large sheet pieces again: tools/fix_l1_quality.py)
+COPIES = {"stump_a": "dawn_kit_v3/26", "stump_b": "dawn_kit_v3/26", "stump_c": "dawn_kit_v3/27",
+          "rock_a": "pond_kit_v3/25", "rock_b": "pond_kit_v3/25",
           "rock_c": "pond_kit_v3/24", "rock_s": "plants_v3/11"}
 
 

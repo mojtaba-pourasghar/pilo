@@ -8,7 +8,8 @@ extends Node2D
 
 var body: HeroBody
 const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
-const L1_SIZE := 1.12              ## Q49-1: level 1 shows the hero bigger (with the camera zoom ~30% of the screen)
+const L1_SIZE := 1.28              ## Q49-1, TASK_30: with the camera zoom 1.22 either hero is ~29% of the screen height
+const L1_ARSAM := 1.095             ## the child's rig is shorter than the grandfather's: brought to the same height
 const CLIMB_STRIDE := 170.0        ## height gained in one full left-right cycle on a vine
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
@@ -36,7 +37,7 @@ func _ready() -> void:
 	rig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
 	_level = body.get_parent()
 	var big := L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0
-	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else 1.0) * big)
+	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else (L1_ARSAM if big > 1.0 else 1.0)) * big)
 	add_child(rig)
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
 	_light = Sprite2D.new()

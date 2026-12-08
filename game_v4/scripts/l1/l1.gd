@@ -714,7 +714,7 @@ class Spring extends Node2D:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("spring")
-		_sp = L1.sprite(self, "spring_idle", float(d.get("h", 210.0)))
+		_sp = L1.sprite(self, "spring_idle", float(d.get("h", 210.0)) * 0.9)      # the picture no longer has a ring round it
 		_area = Area2D.new()
 		_area.collision_layer = 0
 		_area.collision_mask = 1
