@@ -65,6 +65,7 @@ func _ready() -> void:
 	if not rigless:
 		var wear := look if look != "" else id
 		rig = CreatureRig.new() if wear == "murkling" else PartRig.new()
+		rig.position.y = 4.0                      # its feet stand in the grass
 		add_child(rig)
 		rig.build(wear)
 		rig.modulate = tint

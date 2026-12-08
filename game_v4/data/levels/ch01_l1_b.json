@@ -120,7 +120,7 @@
  ],
  "props": [
   {"type": "l1_lightbridge", "x": 2890, "y": 940, "x1": 3600},
-  {"type": "l1_spring", "x": 3470, "y": 1200, "h": 190, "power": 1500},
+  {"type": "l1_spring", "x": 3400, "y": 1200, "h": 190, "power": 1500},
   {"type": "l1_pilogate", "x": 10450, "y": 940, "lever_x": 10600},
   {"type": "l1_climb", "x": 10240, "y0": 500, "y1": 930, "art": "vine_b", "exit_dir": 1},
   {"type": "l1_branch", "x": 10520, "y": 560, "w": 520, "art": "branch_leaf"},
@@ -454,14 +454,7 @@
    "w": 240,
    "art": "step_stone_a"
   },
-  {
-   "type": "l1_berry",
-   "kind": "pink",
-   "x": 11625,
-   "y": 960,
-   "h": 64,
-   "raw": true
-  },
+  {"type": "l1_berry", "kind": "pink", "x": 11625, "y": 1030, "h": 64, "raw": true, "float": true},
   {
    "type": "l1_deco",
    "art": "berry_bush",
@@ -498,28 +491,8 @@
    "raw": true,
    "shadow": false
   },
-  {
-   "type": "l1_deco",
-   "art": "reeds",
-   "x": 11260,
-   "y": 1010,
-   "h": 170,
-   "flip": false,
-   "sway": 1.0,
-   "z": -1,
-   "raw": false
-  },
-  {
-   "type": "l1_deco",
-   "art": "reeds",
-   "x": 11990,
-   "y": 1010,
-   "h": 170,
-   "flip": true,
-   "sway": 1.0,
-   "z": -1,
-   "raw": false
-  },
+  {"type": "l1_deco", "art": "reeds", "x": 11450, "y": 1290, "h": 340, "flip": false, "sway": 1.0, "z": -1, "raw": false},
+  {"type": "l1_deco", "art": "reeds", "x": 11800, "y": 1290, "h": 340, "flip": true, "sway": 1.0, "z": -1, "raw": false},
   {"type": "l1_deco", "art": "rock_a", "x": 10080, "y": 940, "h": 120, "flip": true, "sway": 0.0, "z": -1, "raw": false},
   {
    "type": "l1_deco",

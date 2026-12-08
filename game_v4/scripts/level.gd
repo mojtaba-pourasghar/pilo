@@ -296,6 +296,8 @@ func _ready() -> void:
 			if String(pd.type) in ["deco", "spring", "chest", "work", "l1_deco", "l1_bush", "l1_item", "l1_spring", "l1_nest", "l1_house", "l1_mush", "l1_lamp", "l1_train", "l1_log", "l1_rope", "l1_berry_ground", "l1_light_ground"] and not bool(pd.get("raw", false)):
 				pn.position.y = snap_y(pn.position.x, pn.position.y)
 			add_child(pn)
+			if bool(data.get("l1", false)):
+				_seat(pd, pn)
 	if key_spot >= 0:
 		key_node = TimeKey.new()
 		key_node.position = Vector2(KEY_SPOTS[key_spot][0], KEY_SPOTS[key_spot][1])
@@ -363,6 +365,7 @@ func _ready() -> void:
 		add_child(companion)
 	if bool(data.get("l1", false)):
 		_l1_setup()
+		_walker_shadows.call_deferred()
 	Living.air(self, get_viewport_rect().size)
 	hero.jumped.connect(func(): _puff(hero.global_position, 6))
 	_dust = CPUParticles2D.new()
@@ -1171,6 +1174,34 @@ func _run_continues(end: Vector2, is_start: bool, depth := 0.0) -> bool:
 
 ## The smoothed ground surface nearest to `y_near` at x (the polyline the data was written on is only an approximation of
 ## the curve the ground really has): things that stand on the ground are snapped to it (TASK_16 item A).
+## level 1: a soft contact shadow under the hero and every creature that walks
+func _walker_shadows() -> void:
+	for n in get_children():
+		if n == hero or n.is_in_group("l1_guard") or (n is Enemy and not String((n as Enemy).id).ends_with("moth")):
+			var s := Seat.Walker.new()
+			s.level = self
+			s.body = n
+			s.width = 62.0 if n == hero else 96.0
+			add_child(s)
+
+
+## level 1: whatever stands is seated into the ground (or onto its branch) by what is SEEN of it, with a contact shadow
+const SEATED := ["l1_deco", "l1_bush", "l1_item", "l1_spring", "l1_nest", "l1_house", "l1_mush", "l1_lamp", "l1_train", "l1_log",
+	"l1_rope", "l1_berry", "l1_lure", "l1_pilogate"]
+
+
+func _seat(pd: Dictionary, pn: Node2D) -> void:
+	if not (String(pd.type) in SEATED) or bool(pd.get("wall", false)) or bool(pd.get("hang", false)) or bool(pd.get("float", false)):
+		return
+	if String(pd.type) == "l1_deco" and String(pd.get("art", "")) in ["lily_bud", "berry_branch", "smoke_col_a", "smoke_col_b", "cliff_b", "cliff_a", "slide_fork"]:
+		return
+	var branch := INF
+	for q in PROPS:
+		if String(q.type) == "l1_branch" and absf(float(q.x) - pn.position.x) < float(q.get("w", 300)) * 0.5 and absf(float(q.y) - pn.position.y) < 24.0:
+			branch = float(q.y)
+	Seat.seat(self, pn, branch)
+
+
 func snap_y(x: float, y_near: float) -> float:
 	var best := y_near
 	var bd := 70.0

@@ -15,6 +15,12 @@ const PAL := {
 
 
 ## The main path's look: a mossy rock mass (the collision is made by the level from the same polygon).
+## how far the painted grass reaches ABOVE the walking line (px). Level 1: 5, so whatever stands on the line stands IN the grass
+## (TASK_28 A1; before it the grass began 4 px UNDER the line and everything looked to hang in the air).
+static func surface_rise(l1 := true) -> float:
+	return 5.0 if l1 else -4.0
+
+
 class MossTerrain extends Node2D:
 	var top: PackedVector2Array
 	var depth := 1600.0
@@ -89,7 +95,7 @@ class MossTerrain extends Node2D:
 				if cnt > lim.get_width() / 8 / 2:
 					first_row = yy
 					break
-		var lip_dy: float = 4.0 - float(first_row) * 1.45 + lw * 0.5
+		var lip_dy: float = -Scenery.surface_rise(true if era.begins_with("l1") else false) - float(first_row) * 1.45 + lw * 0.5
 		for q in top:
 			pts.append(q + Vector2(0, lip_dy))
 		lip.points = pts

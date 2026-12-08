@@ -152,8 +152,6 @@ class Deco extends Node2D:
 
 	func _ready() -> void:
 		z_index = int(d.get("z", -1))
-		if bool(d.get("shadow", true)) and float(d.h) <= 200.0:
-			queue_redraw()
 		_sp = L1.sprite(self, String(d.art), float(d.h), bool(d.get("flip", false)))
 		if d.has("tint"):
 			var tn: Array = d.tint
@@ -177,10 +175,6 @@ class Deco extends Node2D:
 		_t += delta
 		_sp.rotation = _lean + sin(_t * 0.9) * 0.012 * _sway
 		_sp.skew = sin(_t * 1.3 + 1.0) * 0.015 * _sway
-
-	func _draw() -> void:
-		if bool(d.get("shadow", true)) and float(d.h) <= 200.0:
-			Props.contact(self, Vector2(0, 2), float(d.h) * 0.8)
 
 
 # ------------------------------------------------------------------------------------------------ bush (hiding place)
@@ -249,6 +243,7 @@ class Guard extends Node2D:
 		facing = float(d.get("facing", 1.0))
 		_body = CreatureRig.make("guardian")
 		_body.scale = Vector2(BODY_SIZE * facing, BODY_SIZE)
+		_body.position.y = 4.0                    # its feet stand in the grass
 		add_child(_body)
 		_cone = Sprite2D.new()
 		_cone.texture = L1.tex("lamp_cone")
