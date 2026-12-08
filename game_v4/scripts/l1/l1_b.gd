@@ -3,6 +3,7 @@ extends RefCounted
 ## TASK_24: the objects of the NEW part of level 1 (ch01_l1_b «پیلو را نجات بده»): the light trail, the smoke cage and its escape puzzle,
 ## the berries, Pilo (the baby fox that follows), the house, the night mushrooms, the training lamp.
 ##   l1_light  {x, y}                       a point of light: a light arrow to it lights the trail (A tutorial of the bow)
+##   l1_trail  {pts: [[x,y],...]}           TASK_33 row 5: the visible trail of light on the ground and in the air from scene to scene, to the cage
 ##   l1_rope   {x, y}                       the rope of the pulley: an arrow lowers... raises the plank (a step up to the cage)
 ##   l1_log    {x, y, x1, y1}               the log: an arrow sets it rolling into a ramp (x,y) -> (x1,y1)
 ##   l1_lamp   {x, y}                       a lamp mushroom: an arrow lights it, its light thins the smoke gate
@@ -20,6 +21,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 	match String(d.type):
 		"l1_light":
 			n = LightPoint.new()
+		"l1_trail":
+			n = Trail.new()
 		"l1_rope":
 			n = Rope.new()
 		"l1_log":
@@ -81,6 +84,7 @@ class LightPoint extends Target:
 	func _ready() -> void:
 		z_index = 6
 		hit_y = -90.0
+		add_to_group("l1_light_point")
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()
 		_glow.material = BowShot._add()
@@ -116,6 +120,66 @@ class LightPoint extends Target:
 		tw.parallel().tween_property(_core, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(queue_free)
 		remove_from_group("strikeable")
+
+
+## TASK_33 row 5: the TRAIL of light. Soft glowing dots on the ground (and a spark above each, in the air) along the way from the first scene to
+## the cage. A pulse runs along it toward the goal (the direction), every dot swells in its turn (the beat), and it flares when the hero passes
+## it (a quiet chime every few dots). It is the thing «ردّ نور را دنبال کن» tells the player to follow.
+class Trail extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _ground: Array = []
+	var _air: Array = []
+	var _xs: Array = []
+	var _flare: Array = []
+	var _t := 0.0
+	var _last_chime := -1
+
+	func _ready() -> void:
+		z_index = 5
+		add_to_group("l1_trail")
+		var pts: Array = d.get("pts", [])
+		for i in pts.size():
+			var q: Array = pts[i]
+			var g := Sprite2D.new()
+			g.texture = BowShot._soft_dot()
+			g.material = BowShot._add()
+			g.position = Vector2(float(q[0]), float(q[1]) - 10.0)
+			g.scale = Vector2(1.05, 0.38)
+			g.modulate = Color(0.55, 1.0, 0.9, 0.6)
+			add_child(g)
+			_ground.append(g)
+			var a := Sprite2D.new()
+			a.texture = BowShot._soft_dot()
+			a.material = BowShot._add()
+			a.position = Vector2(float(q[0]), float(q[1]) - 60.0)
+			a.scale = Vector2(0.34, 0.34)
+			a.modulate = Color(0.85, 1.0, 0.9, 0.0)
+			add_child(a)
+			_air.append(a)
+			_xs.append(float(q[0]))
+			_flare.append(0.0)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var hx := INF
+		if level != null and level.get("hero") != null:
+			hx = (level.hero as Node2D).global_position.x
+		for i in _ground.size():
+			var wave := 0.5 + 0.5 * sin(_t * 3.2 - float(i) * 0.55)         # the pulse runs toward +x (toward the cage)
+			_flare[i] = maxf(0.0, float(_flare[i]) - delta * 1.6)
+			if absf(hx - float(_xs[i])) < 70.0 and float(_flare[i]) <= 0.0:
+				_flare[i] = 1.0
+				if i % 4 == 0 and i != _last_chime:
+					_last_chime = i
+					Snd.play("dew", -13.0)
+			var k: float = 0.45 + 0.55 * wave + 0.5 * float(_flare[i])
+			(_ground[i] as Sprite2D).modulate.a = clampf(k, 0.0, 1.0)
+			(_ground[i] as Sprite2D).scale = Vector2(1.05, 0.38) * (0.85 + 0.35 * wave + 0.5 * float(_flare[i]))
+			var air: Sprite2D = _air[i]
+			var rise := fposmod(_t * 0.5 + float(i) * 0.37, 1.0)
+			air.position.y = (_ground[i] as Sprite2D).position.y - 30.0 - rise * 70.0
+			air.modulate.a = minf(1.0, (1.0 - rise) * 1.1 * (0.5 + 0.6 * wave))
 
 
 ## TASK_31 row 4: the LIFT. A pulley hangs under the branch; a hanging plank (two ropes, a wheel, a stone counterweight) stands at the foot.

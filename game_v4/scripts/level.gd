@@ -424,6 +424,8 @@ func _process(_delta: float) -> void:
 	if hero != null and level_id.ends_with("_b") and _goal_key != "" and not bool(l1.get("pilo", false)):
 		if zone_env(hero.global_position.x) == "l1_cage" and not (_goal_key in ["b_goal_cage", "b_goal_gate"]):
 			l1_goal("b_goal_cage")
+		elif _goal_key == "b_goal_light" and zone_env(hero.global_position.x) != "l1_grey":
+			l1_goal("b_goal_food")          # the first scene is behind him: the light goal never holds him back
 	# a soft light trail under the finger
 	_trail.clear_points()
 	for q in control.trail:
@@ -784,6 +786,8 @@ func l1_goal(key: String) -> void:
 	var steps: Array = GOAL_STEPS["b" if level_id.ends_with("_b") else "a"]
 	var at := steps.find(key)
 	_goal_count.text = _fa(at + 1) + "/" + _fa(steps.size())
+	if key == "b_goal_light":
+		_goal_count.text = _fa(int(l1.get("points", 0))) + "/" + _fa(light_total())      # TASK_33 row 5: the counter = the real points of light
 	_goal_count.visible = at >= 0
 	_goal_icon.texture = V4.tex("goal_run" if key in ["a_goal_escape", "b_goal_gate"] else ("goal_pilo" if level_id.ends_with("_b") else "goal_egg"))
 	_goal_chip.visible = true
@@ -1015,9 +1019,20 @@ func on_nest_stage(n: int) -> void:
 			l1_goal("a_goal_nest")
 
 
+## The points of light the level really has (the counter of the first goal counts them).
+func light_total() -> int:
+	var n := 0
+	for pd in PROPS:
+		if String(pd.type) == "l1_light":
+			n += 1
+	return n
+
+
 func on_light_point(_p: Node) -> void:
-	if int(l1.get("points", 0)) >= 2:
+	if int(l1.get("points", 0)) >= light_total():
 		l1_goal("b_goal_food")
+	elif _goal_key == "b_goal_light":
+		l1_goal("b_goal_light")
 
 
 func on_puzzle_step(step: String) -> void:

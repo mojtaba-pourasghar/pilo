@@ -156,6 +156,12 @@ deco("cliff_b", 19390, 700, True, 0.0, -1)
 deco("cliff_a", 19170, 520, False, 0.0, -2)
 
 
+# ---- TASK_33 row 5: the trail of light, scene to scene, to the cage (a dot every 130 px on the ground he walks)
+_trail = []
+for _x in range(500, 15000, 130):
+    _trail.append([_x, GY(_x, F)])
+props.append({"type": "l1_trail", "x": 0, "y": 0, "pts": _trail})
+
 data = {
     "id": "CH01_LV01_B", "chapter_id": 1, "level_id": 1, "era": "new", "l1": True, "hero_id": "arsam", "companion_id": "",
     "objective": "c1_l1b_goal", "goal_start": "b_goal_light", "duration_target": 150, "difficulty": 2,
