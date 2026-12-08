@@ -155,18 +155,19 @@ class LogRamp extends Target:
 	func _on_hit() -> void:
 		level.l1["cage_log"] = true
 		Snd.play("land", -2.0)
-		# the log turns into a ramp from (0,0) to (x1-x, y1-y)
+		# the log turns into a ramp from (0,0) to (x1-x, y1-y) (TASK_31 row 3): the long mossy log (929x142) laid along the slope, its cut end
+		# at the low end, its TOP edge on the line the hero runs on (so the collision is the visible surface), drawn at <= 1x (no blow-up)
 		var dx := float(d.x1) - float(d.x)
 		var dy := float(d.y1) - float(d.y)
-		_sp.texture = L1.tex("log_ramp")
-		var t := _sp.texture
+		var t := L1.tex("log_moss")
 		var len2 := Vector2(dx, dy).length()
-		var h := len2 * float(t.get_height()) / float(t.get_width()) * 1.0
-		var s := len2 * 1.0 / float(t.get_width())
+		_sp.texture = t
+		_sp.centered = false
+		var s := len2 / (float(t.get_width()) - 14.0)
 		_sp.scale = Vector2(s, s)
-		_sp.offset = Vector2(-t.get_width() * 0.5 + len2 * 0.5 / s, -t.get_height() + float(Props.bottom_pad(t)))
+		_sp.rotation = atan2(dy, dx)
+		_sp.offset = Vector2(-4.0, -14.0)                  # the top moss edge of the picture sits on the walking line
 		_sp.position = Vector2(0, 0)
-		_sp.offset = Vector2(0, -t.get_height() + float(Props.bottom_pad(t)))
 		Props.one_way_body(self, Vector2(0, -8), Vector2(dx, dy - 8))
 		level.call("on_puzzle_step", "log")
 		remove_from_group("strikeable")
