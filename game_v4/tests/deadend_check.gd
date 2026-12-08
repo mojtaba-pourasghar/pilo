@@ -18,6 +18,16 @@ func _init() -> void:
 
 func surfaces(runs: Array, x: float) -> Array:
 	var out: Array = []
+	var tops: Array = []
+	for r in runs:
+		if r is Dictionary and bool(r.get("float", false)):
+			continue
+		var pts0: Array = r["pts"] if r is Dictionary else r
+		for i in pts0.size() - 1:
+			var a0: Array = pts0[i]
+			var b0: Array = pts0[i + 1]
+			if float(a0[0]) <= x and x <= float(b0[0]):
+				tops.append(float(a0[1]) + (float(b0[1]) - float(a0[1])) * (x - float(a0[0])) / maxf(float(b0[0]) - float(a0[0]), 0.001))
 	for r in runs:
 		var pts: Array = r["pts"] if r is Dictionary else r
 		for i in pts.size() - 1:
@@ -26,6 +36,12 @@ func surfaces(runs: Array, x: float) -> Array:
 			if float(a[0]) <= x and x <= float(b[0]):
 				var y := float(a[1]) + (float(b[1]) - float(a[1])) * (x - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001)
 				var dup := false
+				var buried := false
+				for ty in tops:
+					if ty < y - 60.0 and not (r is Dictionary and bool(r.get("float", false))):
+						buried = true       # a hill/mound above it: this surface is inside the earth (nobody can stand there)
+				if buried:
+					continue
 				for o in out:
 					if absf(o - y) < 40.0:
 						dup = true
@@ -35,6 +51,10 @@ func surfaces(runs: Array, x: float) -> Array:
 
 
 func reset_hero(x: float, y: float) -> void:
+	var guard := 0
+	while bool(level.get("_rescuing")) and guard < 900:
+		await physics_frame
+		guard += 1
 	hero.global_position = Vector2(x, y - 6.0)
 	hero.velocity = Vector2.ZERO
 	hero.frozen = false
@@ -90,6 +110,10 @@ func _run() -> void:
 		x = float(OS.get_environment("XMIN"))
 	var xmax := float(OS.get_environment("XMAX")) if OS.get_environment("XMAX") != "" else float(b[1]) - 60.0
 	var dead: Array = []
+	# the finale pocket (smoke gate -> cage) is solid until the lamp clears it: the test ends at the gate (the bot tests the rest)
+	for pd in level.data["props"]:
+		if String(pd.type) == "l1_gate":
+			xmax = minf(xmax, float(pd.x) - 100.0)
 	var n := 0
 	while x < xmax:
 		for y in surfaces(runs, x):
