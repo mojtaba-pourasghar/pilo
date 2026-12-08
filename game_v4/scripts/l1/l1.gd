@@ -105,6 +105,10 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Bush.new()
 		"l1_guard":
 			n = Guard.new()
+		"l1_chaser":
+			n = Chaser.new()
+		"l1_lshroom":
+			n = LightShroom.new()
 		"l1_water":
 			n = Water.new()
 		"l1_fish":
@@ -287,6 +291,143 @@ class Bush extends Node2D:
 
 
 # ------------------------------------------------------------------------------------------------ guard (smoke guard with a lamp cone)
+## TASK_32 / Q79: a smoke guard that really RUNS after the hero once he carries the egg into the garden. Three seconds of confusion when he
+## hides (a bush, the spread cloak) or stands in the light of a light mushroom; it cannot follow up the spring mushroom's branch (he is above
+## it: it gives up and mills about below). Caught = the return bubble (level 1 costs no hearts), then it starts again far behind.
+class Chaser extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _body: CreatureRig
+	var _hero: HeroBody
+	var _on := false
+	var _stun := 0.0
+	var _t := 0.0
+	var _q: Label
+	var _glow: Sprite2D
+	var facing := 1.0
+	const SPEED := 360.0
+
+	func _ready() -> void:
+		z_index = 4
+		visible = false
+		add_to_group("l1_chaser")
+		_body = CreatureRig.make("guardian")
+		_body.scale = Vector2(0.44, 0.44)
+		_body.position.y = 4.0
+		_body.modulate = Color(0.62, 0.42, 0.9)
+		add_child(_body)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(0.6, 0.3, 1.0, 0.45)
+		_glow.scale = Vector2(2.6, 2.2)
+		_glow.position = Vector2(0, -90)
+		_glow.z_index = -1
+		add_child(_glow)
+		_q = Label.new()
+		_q.text = Strings.t("l1_q")
+		_q.add_theme_font_size_override("font_size", 64)
+		_q.add_theme_color_override("font_color", Color("e7c8ff"))
+		_q.add_theme_constant_override("outline_size", 8)
+		_q.add_theme_color_override("font_outline_color", Color("3a1d5a"))
+		_q.position = Vector2(-20, -290)
+		_q.visible = false
+		_q.z_index = 6
+		add_child(_q)
+
+	func stun(sec: float) -> void:
+		if _stun <= 0.0:
+			Snd.play("dew", -5.0, 0.6)
+		_stun = maxf(_stun, sec)
+
+	func _start() -> void:
+		_on = true
+		visible = true
+		position = Vector2(_hero.global_position.x - float(d.get("lead", 520.0)), 0.0)
+		position.y = float(level.call("snap_y", position.x, float(d.y)))
+		level.call("_banner", Strings.t("a_line_chase"))
+		level.call("l1_goal", "a_goal_nest")
+		level.get("cam").call("shake", 4.0)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if not bool(level.l1.get("egg", false)) or bool(level.get("_finished")):
+			return
+		if not _on:
+			if _hero.global_position.x > float(d.x) and _hero.egg:
+				_start()
+			return
+		if int(level.l1.get("nest", 0)) >= 4:
+			visible = false                                   # the egg is safe: the smoke thins out
+			return
+		var dx := _hero.global_position.x - global_position.x
+		var above := _hero.global_position.y < global_position.y - 260.0       # up on the branches: out of its reach
+		_stun = maxf(0.0, _stun - delta)
+		if absf(dx) < 380.0 and _hero.unseen and _stun <= 0.0:
+			stun(3.0)                                          # a bush / the cloak: it loses him
+		var rescuing: bool = bool(level.get("_rescuing"))
+		var v := SPEED
+		if _stun > 0.0 or above or rescuing:
+			v = 40.0 if _stun > 0.0 else 0.0
+		if absf(dx) > 40.0:
+			facing = signf(dx)
+		var nx := global_position.x + signf(dx) * v * delta
+		global_position.x = nx
+		global_position.y = move_toward(global_position.y, float(level.call("snap_y", nx, global_position.y)), 900.0 * delta)
+		_body.speed = v
+		_body.mood = "idle" if (v < 100.0) else "walk"
+		_body.scale = Vector2(0.44 * facing, 0.44)
+		_body.modulate = Color(0.55, 0.7, 1.0) if _stun > 0.0 else Color(0.62, 0.42, 0.9)
+		_body.tick(delta)
+		_q.visible = _stun > 0.0
+		_glow.modulate.a = 0.2 if _stun > 0.0 else 0.45 + 0.1 * sin(_t * 6.0)
+		if not rescuing and not above and _stun <= 0.0 and absf(dx) < 70.0 and absf(_hero.global_position.y - global_position.y) < 150.0:
+			level.l1["chase_respawn"] = Vector2(float(d.x) + 120.0, float(d.y))
+			level.call("rescue", "chase")
+			position.x = float(d.x) - float(d.get("lead", 520.0))
+			stun(1.5)
+
+
+## A mushroom with a light: standing in its glow confuses the chasing smoke guard (3 seconds), once in a while.
+class LightShroom extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _glow: Sprite2D
+	var _hero: HeroBody
+	var _cool := 0.0
+	var _t := 0.0
+
+	func _ready() -> void:
+		z_index = 2
+		_sp = L1.sprite(self, "mush_blue_on", float(d.get("h", 170.0)))
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(0.6, 0.8, 1.0, 0.5)
+		_glow.scale = Vector2(4.0, 3.0)
+		_glow.position = Vector2(0, -90)
+		add_child(_glow)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_cool = maxf(0.0, _cool - delta)
+		_glow.modulate.a = lerpf(_glow.modulate.a, 0.25 if _cool > 0.0 else 0.5 + 0.12 * sin(_t * 2.5), 0.1)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if _cool <= 0.0 and absf(_hero.global_position.x - global_position.x) < 180.0:
+			for c in get_tree().get_nodes_in_group("l1_chaser"):
+				if c.visible and absf(c.global_position.x - global_position.x) < 520.0:
+					c.call("stun", 3.0)
+					_cool = 6.0
+					_glow.modulate.a = 1.0
+					Snd.play("dew", -2.0, 1.4)
+
+
 class Guard extends Node2D:
 	var d: Dictionary
 	var level: Node

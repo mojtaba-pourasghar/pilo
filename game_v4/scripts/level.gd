@@ -939,8 +939,12 @@ func rescue(kind: String) -> void:
 	var target: Vector2
 	var cp: Array = CHECKPOINTS[_checkpoint]
 	target = Vector2(float(cp[0]), float(cp[1]))
-	if l1.has("cp_override"):
+	if kind == "chase" and l1.has("chase_respawn"):
+		target = l1["chase_respawn"]
+	elif l1.has("cp_override"):
 		target = l1["cp_override"]
+	elif kind == "chase" and l1.has("chase_respawn"):
+		target = l1["chase_respawn"]                # the smoke guard caught him: back at the start of the garden (the egg stays in his arms)
 	elif kind == "fall" and _safe.size() > 3:
 		target = _safe[maxi(0, _safe.size() - 12)]
 	target.y = snap_y(target.x, target.y) if target.y < BOTTOM else target.y
@@ -997,6 +1001,7 @@ func on_nest_stage(n: int) -> void:
 		await get_tree().create_timer(2.2).timeout
 		if hero.pose == "joy":
 			hero.pose = ""
+		l1_finale()                                              # Q79: the goal bar says it is done, then on to the end and the result
 	else:
 		_banner(Strings.t("a_line_nest_stage"))
 		if n == 3:
@@ -1040,7 +1045,7 @@ func on_pilo_freed(at: Vector2) -> void:
 func l1_finale() -> void:
 	if _finished:
 		return
-	_banner(Strings.t("b_line_walk"))
+	_banner(Strings.t("b_line_walk" if level_id.ends_with("_b") else "a_line_walk"))
 	hero.facing = 1.0
 	var fake := TouchControl.new()                       # (not in the tree: it never reads the fingers) - the walk is the game's
 	fake.run = 0.55
@@ -1058,7 +1063,8 @@ func l1_finale() -> void:
 	tw.tween_property(cr, "color:a", 1.0, 1.2)
 	await tw.finished
 	hero.control = null
-	Deeds.set_done("pilo_freed")
+	if level_id.ends_with("_b"):
+		Deeds.set_done("pilo_freed")
 	finish()
 	await get_tree().create_timer(0.3).timeout
 	var tw2 := create_tween()

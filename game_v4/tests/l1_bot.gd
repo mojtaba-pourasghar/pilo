@@ -170,7 +170,7 @@ func _steps_a() -> Array:
 	r.append(S("S8: the nest: ONE grand placing", func():
 		walk(24150).call()
 		return int(lv("nest", 0)) >= 4, 30.0))
-	r.append(S("S8: down to the gate", walk(24520), 30.0))
+	r.append(S("S8: the goal bar is done, they walk on, fade, the result", func(): return bool(level.get("_finished")), 30.0))
 	return r
 
 
