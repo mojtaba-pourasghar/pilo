@@ -123,6 +123,39 @@ static func ribbon(parent: Control, value: String, at: Vector2, width: float, si
 	return r
 
 
+## TASK_30 row 8: the scene-name banner as a 3-slice (art/ui/v4/f_banner_l|m|r, tools/build_banner.py): two leafy ends that never change and
+## a dead-flat middle that stretches with the words. One line, centred, never smaller than `size`; the whole banner is `h` tall and centred
+## on `at`. Returns the root (a Control of the banner's size, positioned so the band is centred on `at`).
+static func banner(parent: Control, value: String, at: Vector2, h := 84.0, size := 30, min_width := 0.0) -> Control:
+	var tl := tex("f_banner_l")
+	var k := h / float(tl.get_height())
+	var cw := float(tl.get_width()) * k                          # one end cap
+	var text_w := GameFont.font("black").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * maxf(5.0, size * 0.16)
+	var core := cw * 0.5 + 26.0                                  # medallion + leaves, then 26 px of air before the words
+	var total := maxf(maxf(2.0 * core + text_w, 2.0 * cw + 40.0), min_width)
+	var root := Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.size = Vector2(total, h)
+	root.position = at - Vector2(total * 0.5, h * 0.2)           # the band (not the tails below it) is what is centred on `at`
+	parent.add_child(root)
+	for part in [["f_banner_m", cw - 3.0, total - 2.0 * cw + 6.0], ["f_banner_l", 0.0, cw], ["f_banner_r", total - cw, cw]]:
+		var t := TextureRect.new()
+		t.texture = tex(String(part[0]))
+		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		t.stretch_mode = TextureRect.STRETCH_SCALE
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		t.position = Vector2(float(part[1]), 0.0)
+		t.size = Vector2(float(part[2]), h)
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(t)
+	var l := UI.text(root, value, Rect2(core, h * 0.075, total - 2.0 * core, h * 0.32), size, Color("fff0b8"), 12)
+	GameFont.style(l, "title", size)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return root
+
+
 ## The clockmaker's workshop behind a screen, with dust drifting in its lamp light.
 static func backdrop(s: Control, size: Vector2, dim := 1.0, name := "hero_bg") -> void:
 	var k := maxf(size.x / 1680.0, size.y / 944.0)

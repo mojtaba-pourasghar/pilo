@@ -617,6 +617,9 @@ func _enqueue_text(kind: String, text: String, dur: float, vid := "") -> void:
 func _next_text() -> void:
 	if _text_q.is_empty():
 		return
+	if _sign_t > 0.0:                    # the scene-name banner has the top of the screen for its three seconds
+		_text_t = _sign_t + 0.1
+		return
 	var it: Dictionary = _text_q.pop_front()
 	_text_t = float(it.dur) + 0.35
 	if String(it.get("vid", "")) != "":
@@ -855,20 +858,30 @@ func _scene_sign() -> void:
 	var key := "scene_" + here
 	if Strings.t(key) == key or hud == null:
 		return
+	if is_instance_valid(_sign_holder):
+		_sign_holder.queue_free()
 	var holder := Control.new()
+	_sign_holder = holder
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.get_parent().add_child(holder)
 	var view := get_viewport_rect().size
-	V4.ribbon(holder, Strings.t(key), Vector2(view.x * 0.5, 300), 340.0, 30)
+	# TASK_30 row 8: a flat 3-slice banner high in the scene (never on the hero); it fades after about three seconds
+	V4.banner(holder, Strings.t(key), Vector2(view.x * 0.5, view.y * 0.225), view.y * 0.14, 36)
+	_sign_t = 3.0
 	holder.modulate.a = 0.0
 	var tw := holder.create_tween()
 	tw.tween_property(holder, "modulate:a", 1.0, 0.35)
-	tw.tween_interval(2.0)
+	tw.tween_interval(2.2)
 	tw.tween_property(holder, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(holder.queue_free)
 
 
+var _sign_holder: Control
+var _sign_t := 0.0                      ## seconds the scene-name banner is still on screen (text banners sit lower meanwhile)
+
+
 func _l1_tick(delta: float) -> void:
+	_sign_t = maxf(0.0, _sign_t - delta)
 	_scene_sign()
 	# hiding: crouching slowly inside a bush, or under the spread cloak (it needs 0.45 s of stillness; a move folds it)
 	var still := absf(hero.velocity.x) < 40.0 and hero.is_on_floor()
