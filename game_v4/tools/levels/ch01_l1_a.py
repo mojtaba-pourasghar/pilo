@@ -54,7 +54,7 @@ ground += [
     [[19000, 990], [19350, 1280]],
     [[19350, 1280], [19650, 1280], [19900, 1030]],
     # S8 the garden: flat
-    [[21400, 900], [24700, 900]],
+    [[21400, 900], [24900, 900]],
 ]
 
 props = []
@@ -134,19 +134,24 @@ for x, art, h in [(17700, "rock_b", 150), (18050, "stump_b", 140), (20750, "rock
     deco(art, x, h, x % 2 == 0)
 deco("cliff_a", 19200, 420, False, 0.0, -2, y=1300)
 # ---- S8 the garden: items for the nest, three berries on their bush, the basket, the sign
+# TASK_32: no four-piece building. The egg is carried (in the arms: slower, a shorter jump) through the garden under pressure: a bush to hide
+# in, a guard patrolling before the spring mushroom, the spring up to the first branch, a gap to the second branch, and ONE grand placing in the nest.
+GN = 900
 props += [
-    {"type": "l1_item", "kind": "sticks", "x": 21900, "y": 900, "h": 90},
-    {"type": "l1_item", "kind": "moss", "x": 22450, "y": 900, "h": 90},
-    {"type": "l1_item", "kind": "leaves", "x": 23050, "y": 900, "h": 90},
-    {"type": "l1_nest", "x": 23700, "y": 900},
-    {"type": "l1_deco", "art": "tree_hollow", "x": 23700, "y": 900, "h": 460, "z": -2, "sway": 0.2},
-    {"type": "l1_deco", "art": "berry_bush", "x": 22250, "y": 900, "h": 150, "z": -1, "sway": 0.5},
-    {"type": "l1_berry", "kind": "blue", "x": 22150, "y": 900, "h": 60},
-    {"type": "l1_berry", "kind": "pink", "x": 22260, "y": 900, "h": 60},
-    {"type": "l1_berry", "kind": "green", "x": 22370, "y": 900, "h": 60},
-    {"type": "l1_deco", "art": "berry_basket", "x": 24000, "y": 900, "h": 120, "z": 1},
+    {"type": "l1_deco", "art": "berry_bush", "x": 21560, "y": GN, "h": 150, "z": -1, "sway": 0.5},
+    {"type": "l1_berry", "kind": "blue", "x": 21460, "y": GN, "h": 60},
+    {"type": "l1_berry", "kind": "pink", "x": 21570, "y": GN, "h": 60},
+    {"type": "l1_berry", "kind": "green", "x": 21680, "y": GN, "h": 60},
+    {"type": "l1_bush", "x": 21900, "y": GN, "art": "bush_b", "h": 235},
+    {"type": "l1_guard", "x": 22300, "y": GN, "x0": 22050, "x1": 22600, "speed": 80, "range": 420, "facing": -1},
+    {"type": "l1_spring", "x": 22780, "y": GN, "power": 1650},
+    {"type": "l1_branch", "x": 23100, "y": 520, "w": 760, "art": "branch_long"},
+    {"type": "l1_branch", "x": 24000, "y": 500, "w": 760, "art": "branch_long"},
+    {"type": "l1_deco", "art": "tree_hollow", "x": 24150, "y": 500, "h": 460, "z": -2, "sway": 0.2, "raw": True},
+    {"type": "l1_nest", "x": 24150, "y": 500, "raw": True},
+    {"type": "l1_deco", "art": "berry_basket", "x": 24000, "y": GN, "h": 120, "z": 1},
 ]
-for x, art, h in [(21700, "rock_a", 110), (22800, "stump_c", 120), (24300, "rock_c", 120)]:
+for x, art, h in [(21700, "rock_a", 110), (23400, "stump_c", 120), (24400, "rock_c", 120)]:
     deco(art, x, h, x % 2 == 0)
 
 # a few coins / dew along the way (the game draws them as dew drops: art/ch01_items)
@@ -166,7 +171,7 @@ dew_paths = [
 data = {
     "id": "CH01_LV01_A", "chapter_id": 1, "level_id": 1, "era": "old", "l1": True, "cloak": True, "hero_id": "grandfather", "companion_id": "",
     "objective": "c1_l1a_goal", "goal_start": "a_goal_approach", "duration_target": 120, "difficulty": 1,
-    "deeds": {"nest_built": "the nest is built in the garden (4 steps)", "berries_stored": "two berries kept next to it"},
+    "deeds": {"nest_built": "the egg is carried up to the nest in the tree (TASK_32)", "berries_stored": "two berries kept next to it"},
     "bottom": 2600,
     "zones": [[-100000, "l1_dawn"], [10500, "l1_trunk"], [11900, "l1_pond"], [17300, "l1_dawn"], [21200, "l1_garden"]],
     "ground": ground, "props": props, "vines": [], "dew_paths": dew_paths,
@@ -174,7 +179,7 @@ data = {
     "cages": [],
     "checkpoints": cps,
     "key_spots": [[1700, 640], [7250, 860], [22700, 820]],
-    "exit": [24350, 900], "bounds": [-300, 24650],
+    "exit": [24500, 900], "bounds": [-300, 24800],
     "camera_look": [[300, 3700, 140], [11900, 15000, 40], [16700, 21200, 190]],
     "sections": [[3850, "a_line_hide"], [4500, "a_line_cloak"], [7700, "a_line_climb"], [10900, "a_line_slide"], [11950, "a_line_swim"], [14900, "a_line_island"]],
     "stars": [20, 35, 50],

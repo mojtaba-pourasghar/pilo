@@ -12,7 +12,7 @@
  "duration_target": 120,
  "difficulty": 1,
  "deeds": {
-  "nest_built": "the nest is built in the garden (4 steps)",
+  "nest_built": "the egg is carried up to the nest in the tree (TASK_32)",
   "berries_stored": "two berries kept next to it"
  },
  "bottom": 2600,
@@ -123,7 +123,16 @@
     1410
    ]
   ],
-  {"pts": [[11350, 1115], [12100, 1130]], "depth": 230, "float": true},
+  [
+   [
+    11350,
+    1115
+   ],
+   [
+    12100,
+    1130
+   ]
+  ],
   [
    [
     11900,
@@ -133,9 +142,29 @@
     12500,
     1890
    ],
-   [16400, 1890], [16540, 1720], [16650, 1425]
+   [
+    16650,
+    1890
+   ]
   ],
-  {"pts": [[15200, 1250], [15350, 1250], [15950, 1250], [16050, 1250]], "depth": 330, "float": true},
+  [
+   [
+    15200,
+    1250
+   ],
+   [
+    15350,
+    1250
+   ],
+   [
+    15950,
+    1250
+   ],
+   [
+    16050,
+    1250
+   ]
+  ],
   [
    [
     16650,
@@ -198,19 +227,12 @@
     900
    ],
    [
-    24700,
+    24900,
     900
    ]
   ]
  ],
  "props": [
-  {"type": "l1_lure", "x": 15225, "y": 1250},
-  {"type": "l1_snare", "x": 10970, "y": 874},
-  {"type": "l1_deco", "art": "rock_a", "x": 16668, "y": 1900, "h": 270, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true},
-  {"type": "l1_deco", "art": "rock_c", "x": 16690, "y": 1735, "h": 235, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true},
-  {"type": "l1_deco", "art": "rock_b", "x": 16662, "y": 1580, "h": 225, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true},
-  {"type": "l1_deco", "art": "rock_a", "x": 16694, "y": 1440, "h": 205, "flip": true, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true},
-  {"type": "l1_deco", "art": "rock_c", "x": 16672, "y": 1330, "h": 150, "flip": false, "sway": 0.0, "z": 1, "raw": true, "shadow": false, "wall": true},
   {
    "type": "l1_deco",
    "art": "stump_b",
@@ -240,7 +262,7 @@
    "art": "old_tree",
    "x": 1750,
    "y": 700,
-   "h": 440,
+   "h": 520,
    "flip": false,
    "sway": 0.5,
    "z": -2,
@@ -440,7 +462,7 @@
    "x": 8500,
    "y": 560,
    "w": 900,
-   "art": "branch_leaf"
+   "art": "branch_a"
   },
   {
    "type": "l1_spring",
@@ -453,7 +475,7 @@
    "x": 9900,
    "y": 330,
    "w": 800,
-   "art": "branch_tip",
+   "art": "branch_b",
    "flip": true
   },
   {
@@ -486,7 +508,7 @@
    "art": "old_tree",
    "x": 8000,
    "y": 950,
-   "h": 440,
+   "h": 560,
    "flip": false,
    "sway": 0.4,
    "z": -3,
@@ -498,7 +520,7 @@
    "art": "old_tree",
    "x": 9500,
    "y": 950,
-   "h": 440,
+   "h": 600,
    "flip": true,
    "sway": 0.4,
    "z": -3,
@@ -798,44 +820,9 @@
    "raw": true
   },
   {
-   "type": "l1_item",
-   "kind": "sticks",
-   "x": 21900,
-   "y": 900,
-   "h": 90
-  },
-  {
-   "type": "l1_item",
-   "kind": "moss",
-   "x": 22450,
-   "y": 900,
-   "h": 90
-  },
-  {
-   "type": "l1_item",
-   "kind": "leaves",
-   "x": 23050,
-   "y": 900,
-   "h": 90
-  },
-  {
-   "type": "l1_nest",
-   "x": 23700,
-   "y": 900
-  },
-  {
-   "type": "l1_deco",
-   "art": "tree_hollow",
-   "x": 23700,
-   "y": 900,
-   "h": 460,
-   "z": -2,
-   "sway": 0.2
-  },
-  {
    "type": "l1_deco",
    "art": "berry_bush",
-   "x": 22250,
+   "x": 21560,
    "y": 900,
    "h": 150,
    "z": -1,
@@ -844,23 +831,76 @@
   {
    "type": "l1_berry",
    "kind": "blue",
-   "x": 22150,
+   "x": 21460,
    "y": 900,
    "h": 60
   },
   {
    "type": "l1_berry",
    "kind": "pink",
-   "x": 22260,
+   "x": 21570,
    "y": 900,
    "h": 60
   },
   {
    "type": "l1_berry",
    "kind": "green",
-   "x": 22370,
+   "x": 21680,
    "y": 900,
    "h": 60
+  },
+  {
+   "type": "l1_bush",
+   "x": 21900,
+   "y": 900,
+   "art": "bush_b",
+   "h": 235
+  },
+  {
+   "type": "l1_guard",
+   "x": 22300,
+   "y": 900,
+   "x0": 22050,
+   "x1": 22600,
+   "speed": 80,
+   "range": 420,
+   "facing": -1
+  },
+  {
+   "type": "l1_spring",
+   "x": 22780,
+   "y": 900,
+   "power": 1650
+  },
+  {
+   "type": "l1_branch",
+   "x": 23100,
+   "y": 520,
+   "w": 760,
+   "art": "branch_long"
+  },
+  {
+   "type": "l1_branch",
+   "x": 24000,
+   "y": 500,
+   "w": 760,
+   "art": "branch_long"
+  },
+  {
+   "type": "l1_deco",
+   "art": "tree_hollow",
+   "x": 24150,
+   "y": 500,
+   "h": 460,
+   "z": -2,
+   "sway": 0.2,
+   "raw": true
+  },
+  {
+   "type": "l1_nest",
+   "x": 24150,
+   "y": 500,
+   "raw": true
   },
   {
    "type": "l1_deco",
@@ -885,7 +925,7 @@
   {
    "type": "l1_deco",
    "art": "stump_c",
-   "x": 22800,
+   "x": 23400,
    "y": 900,
    "h": 120,
    "flip": true,
@@ -897,7 +937,7 @@
   {
    "type": "l1_deco",
    "art": "rock_c",
-   "x": 24300,
+   "x": 24400,
    "y": 900,
    "h": 120,
    "flip": true,
@@ -1078,10 +1118,10 @@
  ],
  "enemies": [
   [
-   "murkling",
-   9800,
-   330,
-   200
+   "murkmoth",
+   9250,
+   430,
+   280
   ]
  ],
  "cages": [],
@@ -1111,7 +1151,7 @@
    1250
   ],
   [
-   20020,
+   19950,
    990
   ],
   [
@@ -1134,12 +1174,12 @@
   ]
  ],
  "exit": [
-  24350,
+  24500,
   900
  ],
  "bounds": [
   -300,
-  24650
+  24800
  ],
  "camera_look": [
   [

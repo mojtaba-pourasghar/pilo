@@ -157,28 +157,20 @@ func _steps_a() -> Array:
 	r.append(S("S7: the chase to the ravine", walk(18950), 40.0))
 	r.append(S("S7: cross the bridge", walk(19950), 25.0))
 	r.append(S("S7: run to the garden", walk(21450), 25.0))
-	r.append(S("S8: sticks", func():
-		walk(21900).call()
-		return String(lv("carry", "")) == "sticks", 20.0))
-	r.append(S("S8: sticks to the nest", func():
-		walk(23700).call()
-		return int(lv("nest", 0)) >= 1, 20.0))
-	r.append(S("S8: moss", func():
-		walk(22450).call()
-		return String(lv("carry", "")) == "moss", 20.0))
-	r.append(S("S8: moss to the nest, then the egg is placed", func():
-		walk(23700).call()
-		return int(lv("nest", 0)) >= 2, 20.0))
-	r.append(S("S8: the egg is placed", func():
-		ctl.run = 0.0
-		return int(lv("nest", 0)) >= 3, 8.0))
-	r.append(S("S8: leaves", func():
-		walk(23050).call()
-		return String(lv("carry", "")) == "leaves", 20.0))
-	r.append(S("S8: leaves to the nest (deed)", func():
-		walk(23700).call()
-		return int(lv("nest", 0)) >= 4, 20.0))
-	r.append(S("S8: gate", walk(24330), 20.0))
+	r.append(S("S8: berries, the bush, the guard", walk(22700), 40.0))
+	r.append(S("S8: the spring mushroom up to the first branch", func():
+		walk(23250).call()
+		return hy() < 600.0 and hero.is_on_floor() and hx() > 22800.0, 30.0))
+	r.append(S("S8: the gap to the second branch (the egg in his arms)", func():
+		ctl.run = 1.0
+		if hero.is_on_floor() and hx() > 23330.0 and hx() < 23500.0 and hero.velocity.y > -50.0:
+			ctl.jump_power = 1.0
+			ctl.jump_dir = 1.0
+		return hx() > 23650.0 and hero.is_on_floor() and hy() < 600.0, 30.0))
+	r.append(S("S8: the nest: ONE grand placing", func():
+		walk(24150).call()
+		return int(lv("nest", 0)) >= 4, 30.0))
+	r.append(S("S8: down to the gate", walk(24520), 30.0))
 	return r
 
 

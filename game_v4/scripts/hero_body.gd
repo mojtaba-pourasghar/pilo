@@ -190,7 +190,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, _leap_vx, AIR_ACCEL * 0.5 * delta)
 	else:
 		_leap_vx = INF
-		var target := run * RUN_MAX * (0.65 if mud > 0.0 else 1.0)
+		var target := run * RUN_MAX * (0.65 if mud > 0.0 else 1.0) * (0.9 if egg else 1.0)      # TASK_32: the egg is in his arms: a little slower
 		var rate: float
 		if grounded:
 			if absf(run) < 0.05:
@@ -281,7 +281,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _do_jump(power: float) -> void:
-	velocity.y = -JUMP_V * lerpf(0.7, 1.0, power)
+	velocity.y = -JUMP_V * lerpf(0.7, 1.0, power) * (0.94 if egg else 1.0)   # (and a shorter jump)
 	_buffer = 0.0
 	_coyote = 0.0
 	state = "jump"

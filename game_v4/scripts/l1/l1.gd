@@ -1096,7 +1096,7 @@ class Nest extends Node2D:
 	var _t := 0.0
 	var _busy := false
 	var _glow: Sprite2D
-	var _wanted: Array = ["sticks", "moss", "egg", "leaves"]
+	var _wanted: Array = ["egg", "egg", "egg", "egg"]
 
 	func _ready() -> void:
 		z_index = 3
@@ -1140,25 +1140,28 @@ class Nest extends Node2D:
 			elif w != "egg" and carry == w:
 				_deliver(w)
 
+	## TASK_32: ONE grand placing: he sets the egg down with both hands, slowly; a light blooms, the nest settles, the egg glows.
 	func _deliver(kind: String) -> void:
 		_busy = true
-		_hero.pose = "nest_place" if kind == "egg" else "build"
+		_hero.pose = "nest_place"
 		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
-		await get_tree().create_timer(0.6).timeout
-		if kind == "egg":
-			await level.call("l1_fly_piece", "egg_nest_empty", level.call("l1_hand_pos"), global_position + Vector2(0, -50), 0.5, 40.0)
-			_hero.egg = false
-		else:
-			level.l1["carry"] = ""
-			await level.call("l1_fly_piece", kind, level.call("l1_hand_pos"), global_position + Vector2(0, -50), 0.5)
-		stage += 1
+		await get_tree().create_timer(0.9).timeout
+		_hero.egg = false
+		await level.call("l1_fly_piece", "egg_gold", level.call("l1_hand_pos"), global_position + Vector2(0, -60), 0.9, 46.0)
+		stage = 4
 		level.l1["nest"] = stage
 		_show()
-		_sp.scale *= Vector2(1.0, 0.8)
+		_sp.scale *= Vector2(1.0, 0.85)
 		var gt := create_tween()
-		gt.tween_property(_sp, "scale", _sp.scale / Vector2(1.0, 0.8), 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		await get_tree().create_timer(0.3).timeout
+		gt.tween_property(_sp, "scale", _sp.scale / Vector2(1.0, 0.85), 0.7).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		_glow.modulate.a = 1.0
+		_glow.scale = Vector2(5.0, 3.4)
+		var bt := create_tween()
+		bt.tween_property(_glow, "scale", Vector2(2.4, 1.6), 1.6)
+		level.call("add_pickup_fx", global_position + Vector2(0, -60))
+		Snd.play("win", -4.0)
+		level.get("cam").call("shake", 3.0)
+		await get_tree().create_timer(0.5).timeout
 		_hero.pose = ""
-		Snd.play("dew", -2.0)
 		level.call("on_nest_stage", stage)
 		_busy = false
