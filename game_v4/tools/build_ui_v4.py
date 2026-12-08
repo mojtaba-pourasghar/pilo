@@ -131,10 +131,9 @@ def guide():
     rgba = np.dstack([rgb, alpha * 255.0]).astype(np.uint8)
     for k_, piece in cells(rgba, 4, 3):
         if GUIDE[k_] == "g_swipe":                              # the pale speed lines beside the arrows read as white scraps
-            q = np.array(piece)
-            q[..., 3] = np.where(q[..., :3].min(-1) > 165, 0, q[..., 3])
-            piece = Image.fromarray(q)
-            piece = piece.crop(piece.getbbox())
+            piece = piece.crop((int(piece.width * 0.14), 0, int(piece.width * 0.68), piece.height))
+        if GUIDE[k_] == "g_bubble":                             # words need a ground: the empty middle gets parchment
+            piece = fill_hole(piece, (247, 232, 190, 255))
         save(piece, GUIDE[k_])
 
 

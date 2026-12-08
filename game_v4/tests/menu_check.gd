@@ -67,7 +67,16 @@ func _init() -> void:
 	if story != null:
 		story._close()
 	await _wait(1.6)
-	_ok(current_scene.get("level_id") == "ch01_l1_a" and paused, "skipping it opens the level, which waits for the count")
+	var card: GoalCard = null
+	for c in current_scene.get_children():
+		if c is GoalCard:
+			card = c
+	_ok(current_scene.get("level_id") == "ch01_l1_a" and paused and card != null, "skipping it opens the level's introduction card")
+	_shot("card")
+	if card != null:
+		card._go()
+	await _wait(1.6)
+	_ok(paused, "the play button of the card starts the count")
 	_shot("count")
 	await _wait(3.5)
 	_ok(not paused, "after 3-2-1 the game runs")

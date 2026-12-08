@@ -1,6 +1,6 @@
 class_name TutorialHand
 extends CanvasLayer
-## TASK_27 row 2: the interactive lesson of level 1. When a move is needed a glassy finger shows the gesture on the spot (a drag to
+## TASK_27 row 2: the interactive lesson of level 1. When a move is needed the painted hand of guide_v4 (TASK_29) shows the gesture on the spot (a drag to
 ## run, a flick up to jump, a resting finger on a vine, a flick down to dive, a tap on a creature for the bow, a tap on the cloak
 ## button to hide) and goes away as soon as the child has done it. It never stops the game; the words come from the hint banners.
 ## A lesson once learnt is remembered (user://tutorial.cfg) and not shown again.
@@ -9,6 +9,7 @@ const PATH := "user://tutorial.cfg"
 
 var level: Node
 var _pen: Pen
+var _was := ""
 var _done := {}
 var _now := ""
 var _start := Vector2.ZERO
@@ -90,6 +91,18 @@ func _process(delta: float) -> void:
 		elif not _done.has("bow") and h.ranged and foe != null:
 			_now = "bow"
 			at = _to_screen(foe.global_position + Vector2(0, -60))
+	if _was != "" and _done.has(_was):
+		_pen.cheer()                                      # learnt: a tick pops where the hand was
+		_was = ""
+	if _now != "":
+		_was = _now
+	# not while the card or the count is on the screen; its bubble stands in for the hint bar's words
+	for c in level.get_children():
+		if c is Countdown or c is GoalCard:
+			_now = ""
+			break
+	if level.hint_bar != null:
+		level.hint_bar.visible = _now == ""
 	_pen.kind = _now
 	_pen.at = at
 
@@ -104,13 +117,64 @@ func _near(group: String, reach: float) -> Node2D:
 	return null
 
 
-## the finger: a soft round tip, a trail along the way it moves, rings when it taps or rests
+## The lesson's pictures: the joystick for running, a hand flicking with its chevrons, a hand resting, a hand tapping inside the
+## gear ring, a bubble with the words, and a tick when it has been done.
 class Pen extends Node2D:
 	var kind := ""
 	var at := Vector2.ZERO
 	var _t := 0.0
 	var _a := 0.0
 	var _shown := ""
+	var _parts := {}
+	var _bubble: Node2D
+	var _words: Label
+	var _tick := 0.0
+
+	func _ready() -> void:
+		for n in [["ring", "g_ring", 150.0], ["base", "g_stick_base", 210.0], ["knob", "g_stick_knob", 74.0], ["swipe", "g_swipe", 84.0],
+				["right", "g_hand_right", 170.0], ["up", "g_hand_up", 120.0], ["tap", "g_hand_tap", 128.0], ["hold", "g_hold", 120.0],
+				["check", "g_check", 140.0]]:
+			var p := Sprite2D.new()
+			p.texture = V4.tex(n[1])
+			p.set_meta("k", float(n[2]) / p.texture.get_width())
+			p.scale = Vector2.ONE * float(p.get_meta("k"))
+			p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			p.visible = false
+			add_child(p)
+			_parts[n[0]] = p
+		_bubble = Node2D.new()
+		add_child(_bubble)
+		var back := Sprite2D.new()
+		back.texture = V4.tex("g_bubble")
+		back.scale = Vector2(430.0, 164.0) / back.texture.get_size()
+		back.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_bubble.add_child(back)
+		_words = Label.new()
+		_words.position = Vector2(-136, -62)
+		_words.size = Vector2(272, 104)
+		_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_words.add_theme_font_size_override("font_size", 23)
+		_words.add_theme_color_override("font_color", Color("4a2c12"))
+		GameFont.style(_words, "body")
+		_words.add_theme_color_override("font_color", Color("4a2c12"))
+		_words.add_theme_constant_override("outline_size", 0)
+		_words.add_theme_constant_override("shadow_outline_size", 0)
+		_words.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.4))
+		_bubble.add_child(_words)
+		_bubble.visible = false
+
+	func cheer() -> void:
+		_tick = 1.0
+
+	func _show(name: String, p: Vector2, alpha: float, grow := 1.0, turn := 0.0) -> void:
+		var s: Sprite2D = _parts[name]
+		s.visible = alpha > 0.01
+		s.position = p
+		s.modulate.a = alpha
+		s.scale = Vector2.ONE * float(s.get_meta("k")) * grow
+		s.rotation = turn
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -119,45 +183,44 @@ class Pen extends Node2D:
 				_shown = kind
 				_t = 0.0
 				_a = 0.0
+				_words.text = Strings.t("tut_" + kind)
 			_a = move_toward(_a, 1.0, delta * 3.0)
 		else:
 			_a = move_toward(_a, 0.0, delta * 4.0)
-		queue_redraw()
-
-	func _draw() -> void:
-		if _a <= 0.01:
+		for s in _parts.values():
+			s.visible = false
+		_tick = move_toward(_tick, 0.0, delta * 0.9)
+		if _tick > 0.0:
+			_show("check", at, minf(1.0, _tick * 2.0), 1.0 + 0.4 * maxf(0.0, _tick - 0.75) * 4.0)
+		_bubble.visible = _a > 0.01 and _tick <= 0.0
+		if _a <= 0.01 or _tick > 0.0:
 			return
-		var u := fmod(_t, 1.5) / 1.5
-		var move := Vector2.ZERO
+		var u := fmod(_t, 1.6) / 1.6
+		var k := ease(clampf(u / 0.62, 0.0, 1.0), -2.0)
+		var fade := _a * (1.0 - smoothstep(0.75, 0.98, u))
+		var view := get_viewport_rect().size
+		var above := Vector2(0, -190)
 		match _shown:
 			"move":
-				move = Vector2(210, 0)
+				_show("base", at + Vector2(0, 34), _a)
+				_show("knob", at + Vector2(66.0 * k, -14), _a)
+				_show("right", at + Vector2(-70 + 66.0 * k, 44), fade)
 			"jump":
-				move = Vector2(20, -190)
+				_show("swipe", at + Vector2(0, -110), fade)
+				_show("up", at + Vector2(46, 40.0 - 150.0 * k), fade)
+				above = Vector2(0, -250)
 			"swim":
-				move = Vector2(30, 180)
-		var p := at
-		var fade := _a
-		if move != Vector2.ZERO:
-			var k := ease(clampf(u / 0.62, 0.0, 1.0), -2.0)
-			p = at + move * k
-			fade = _a * (1.0 - smoothstep(0.7, 0.95, u))
-			for i in 9:
-				var j := k * float(i) / 9.0
-				draw_circle(at + move * j, 8.0 + 16.0 * float(i) / 9.0, Color(1.0, 0.9, 0.55, 0.16 * fade))
-			var tip := at + move.normalized() * (move.length() + 52.0)
-			var side := move.normalized().orthogonal() * 24.0
-			draw_polyline(PackedVector2Array([tip - move.normalized() * 28.0 + side, tip, tip - move.normalized() * 28.0 - side]),
-				Color(1.0, 0.92, 0.6, 0.95 * _a), 10.0, true)
-		else:
-			# a tap (a quick ring) or a resting finger (slow rings)
-			var rings := 2 if _shown == "vine" else 1
-			for i in rings:
-				var r := fmod(u * (1.0 if _shown == "vine" else 1.6) + 0.5 * i, 1.0)
-				draw_arc(p, 38.0 + 52.0 * r, 0.0, TAU, 48, Color(1.0, 0.92, 0.6, 0.9 * (1.0 - r) * _a), 6.0, true)
-			if _shown != "vine":
-				p += Vector2(0, -16.0 * absf(sin(u * PI * 2.0)))
-		draw_circle(p + Vector2(4, 6), 36.0, Color(0, 0, 0, 0.22 * fade))
-		draw_circle(p, 36.0, Color(1.0, 0.86, 0.5, 0.95 * fade))
-		draw_circle(p, 29.0, Color(1.0, 0.97, 0.9, 0.95 * fade))
-		draw_circle(p + Vector2(-9, -10), 9.0, Color(1, 1, 1, fade))
+				_show("swipe", at + Vector2(0, 40), fade, 1.0, PI)
+				_show("up", at + Vector2(46, -110.0 + 150.0 * k), fade)
+				above = Vector2(0, -220)
+			"vine":
+				_show("ring", at, _a * 0.9, 1.0 + 0.08 * sin(_t * 5.0), _t * 0.8)
+				_show("hold", at + Vector2(10, 40), _a)
+			_:                                          # hide, bow: tap here
+				var press := absf(sin(_t * 3.6))
+				_show("ring", at, _a, 1.0 + 0.1 * press, _t * 0.8)
+				_show("tap", at + Vector2(14, -74.0 + 26.0 * press), _a)
+				above = Vector2(0, -230)
+		var spot := at + above
+		_bubble.position = Vector2(clampf(spot.x, 230.0, view.x - 230.0), clampf(spot.y, 190.0, view.y - 100.0)) + Vector2(0, sin(_t * 2.2) * 5.0)
+		_bubble.modulate.a = _a

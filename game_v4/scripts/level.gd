@@ -111,6 +111,11 @@ var l1 := {}                         ## TASK_24: the shared state of level 1's o
 var _rescuing := false
 var pilo: L1B.Pilo                   ## the baby fox that follows in the new part of level 1
 var _goal_chip: PanelContainer
+var _goal_count: Label
+var _goal_icon: TextureRect
+## the steps of level 1's goal, for the little count on the marker
+const GOAL_STEPS := {"a": ["a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
+	"b": ["b_goal_light", "b_goal_cage", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_train", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -762,11 +767,16 @@ func l1_goal(key: String) -> void:
 	if key == "" or _goal_label == null:
 		return
 	_goal_label.text = Strings.t(key)
+	var steps: Array = GOAL_STEPS["b" if level_id.ends_with("_b") else "a"]
+	var at := steps.find(key)
+	_goal_count.text = _fa(at + 1) + "/" + _fa(steps.size())
+	_goal_count.visible = at >= 0
+	_goal_icon.texture = V4.tex("goal_run" if key in ["a_goal_escape", "b_goal_gate"] else ("goal_pilo" if level_id.ends_with("_b") else "goal_egg"))
 	_goal_chip.visible = true
 	_goal_chip.reset_size()
 	_goal_chip.modulate.a = 1.0
 	var vw := get_viewport_rect().size.x
-	_goal_chip.position = Vector2(vw * 0.5 - _goal_chip.size.x * 0.5, 96.0)
+	_goal_chip.position = Vector2(vw * 0.5 - _goal_chip.size.x * 0.5, 56.0)
 	var tw := create_tween()
 	_goal_chip.scale = Vector2(1.25, 1.25)
 	_goal_chip.pivot_offset = _goal_chip.size * 0.5
@@ -775,15 +785,16 @@ func l1_goal(key: String) -> void:
 
 func _build_goal_chip(layer: CanvasLayer) -> void:
 	_goal_chip = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.04, 0.08, 0.12, 0.5)
-	sb.border_color = Color(1, 1, 1, 0.4)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(18)
-	sb.content_margin_left = 20
-	sb.content_margin_right = 20
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 6
+	var sb := StyleBoxTexture.new()                 # the brass-and-blue plate of the V4 kit
+	sb.texture = V4.tex("plate_wide")
+	sb.texture_margin_left = 62
+	sb.texture_margin_right = 62
+	sb.texture_margin_top = 34
+	sb.texture_margin_bottom = 34
+	sb.content_margin_left = 56
+	sb.content_margin_right = 42
+	sb.content_margin_top = 13
+	sb.content_margin_bottom = 13
 	_goal_chip.add_theme_stylebox_override("panel", sb)
 	_goal_label = Label.new()
 	_goal_label.add_theme_font_size_override("font_size", 24)
@@ -791,7 +802,25 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 	_goal_label.add_theme_constant_override("outline_size", 5)
 	_goal_label.add_theme_color_override("font_outline_color", Color("2a1d12"))
 	GameFont.style(_goal_label, "body")
-	_goal_chip.add_child(_goal_label)
+	# the permanent goal marker (TASK_28 ب-3): step count, the words, the picture of the goal
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_chip.add_child(row)
+	_goal_count = Label.new()
+	_goal_count.add_theme_font_size_override("font_size", 22)
+	_goal_count.add_theme_color_override("font_color", Color("ffd76a"))
+	GameFont.style(_goal_count, "body")
+	_goal_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(_goal_count)
+	_goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(_goal_label)
+	_goal_icon = TextureRect.new()
+	_goal_icon.custom_minimum_size = Vector2(46, 46)
+	_goal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_goal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_goal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	row.add_child(_goal_icon)
 	_goal_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_chip.visible = false
 	layer.add_child(_goal_chip)
@@ -810,7 +839,37 @@ func l1_show_goal() -> void:
 	_banner(_goal_label.text)
 
 
+## TASK_28 ب-3: the name of a scene on a ribbon when the hero walks into it
+func _scene_sign() -> void:
+	var zones: Array = data.get("zones", [])
+	var here := ""
+	for z in zones:
+		if hero.global_position.x >= float(z[0]):
+			here = String(z[1])
+	if here == "" or here == String(l1.get("scene", "")):
+		return
+	for c in get_children():                       # the first sign waits for the count to be over
+		if c is Countdown or c is GoalCard:
+			return
+	l1["scene"] = here
+	var key := "scene_" + here
+	if Strings.t(key) == key or hud == null:
+		return
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.get_parent().add_child(holder)
+	var view := get_viewport_rect().size
+	V4.ribbon(holder, Strings.t(key), Vector2(view.x * 0.5, 300), 340.0, 30)
+	holder.modulate.a = 0.0
+	var tw := holder.create_tween()
+	tw.tween_property(holder, "modulate:a", 1.0, 0.35)
+	tw.tween_interval(2.0)
+	tw.tween_property(holder, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(holder.queue_free)
+
+
 func _l1_tick(delta: float) -> void:
+	_scene_sign()
 	# hiding: crouching slowly inside a bush, or under the spread cloak (it needs 0.45 s of stillness; a move folds it)
 	var still := absf(hero.velocity.x) < 40.0 and hero.is_on_floor()
 	if hero.cloak:
@@ -1403,7 +1462,7 @@ func _build_hud() -> void:
 	call_deferred("_count_dew")
 	if Flow.level != "":
 		Economy.on_enter(level_id)
-	# the cage (crystal) counter: a dark gold-edged pill under the dew pill so the figures read on any background
+	# the cage (crystal) counter: a dark gold-edged pill under the dew pill so the figures read on any background (no cages, no pill)
 	var cpill := Panel.new()
 	var csb := StyleBoxFlat.new()
 	csb.bg_color = Color(0.06, 0.12, 0.3, 0.92)
@@ -1423,6 +1482,8 @@ func _build_hud() -> void:
 	hud_cages = _label("۰/" + _fa(CAGES.size()), 30)
 	hud_cages.position = Vector2(view.x - 138, 93)
 	hud_cages.add_theme_color_override("font_color", Color("fff2b8"))
+	for n in [cpill, cage_icon, hud_cages]:
+		n.visible = not CAGES.is_empty()
 	if bool(data.get("l1", false)):
 		_build_goal_chip(layer)
 	hint_bar = HintBar.new()
@@ -1431,13 +1492,18 @@ func _build_hud() -> void:
 	var guide := Guidance.new()
 	guide.level = self
 	layer.add_child(guide)
-	if Flow.intro:                                  # started by the player: the count 3-2-1, and the lesson in level 1
+	if Flow.intro:                                  # started by the player: the card, the count 3-2-1, and the lesson in level 1
 		Flow.intro = false
 		if bool(data.get("l1", false)):
 			var lesson := TutorialHand.new()
 			lesson.level = self
 			add_child(lesson)
-		add_child.call_deferred(Countdown.new())
+			var card := GoalCard.new()
+			card.level_id = level_id
+			card.started.connect(func(): add_child(Countdown.new()))
+			add_child.call_deferred(card)
+		else:
+			add_child.call_deferred(Countdown.new())
 
 
 func _label(text: String, size: int) -> Label:

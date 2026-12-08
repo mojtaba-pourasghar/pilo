@@ -20,6 +20,10 @@ func _run() -> void:
 	if args.has("intro"):                      # the count before a level: a picture of it, then play on
 		OS.set_environment("TUTORIAL_PATH", OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
 		DirAccess.remove_absolute(OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
+		await create_timer(0.8, true, false, true).timeout
+		for c in current_scene.get_children():          # level 1 shows its card first
+			if c is GoalCard:
+				c._go()
 		await create_timer(1.9, true, false, true).timeout
 		DirAccess.make_dir_recursive_absolute(String(args.out))
 		get_root().get_viewport().get_texture().get_image().save_png("%s/count.png" % args.out)

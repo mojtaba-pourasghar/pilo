@@ -85,6 +85,11 @@ func _run() -> void:
 			return g)
 	if _want("count") or _want("lesson"):
 		Flow.play(self, "ch01_l1_a", true)
+		await _wait(1.2)
+		await _shot("card_in_level")
+		for c in current_scene.get_children():
+			if c is GoalCard:
+				c._go()
 		await _wait(1.9)
 		await _shot("count")
 		await _wait(3.4)

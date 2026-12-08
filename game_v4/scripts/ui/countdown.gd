@@ -7,6 +7,7 @@ const SETTLE := 0.8                  ## the world runs behind a veil first, so t
 
 var _label: Label
 var _ring: Node2D
+var _gear: Sprite2D
 var _t := -SETTLE
 var _i := -1
 var _veil: ColorRect
@@ -20,9 +21,12 @@ func _ready() -> void:
 	_veil.color = Color(0.05, 0.09, 0.2, 1.0)
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_veil)
-	_ring = Ring.new()
+	_ring = Node2D.new()
 	_ring.position = view * 0.5
 	add_child(_ring)
+	var glow := _sprite("orb", 560.0)
+	glow.material = V4.additive()
+	_gear = _sprite("g_ring", 330.0)
 	_label = Label.new()
 	_label.size = Vector2(520, 260)
 	_label.position = view * 0.5 - _label.size * 0.5
@@ -57,14 +61,14 @@ func _process(delta: float) -> void:
 	var u := fmod(_t, STEP) / STEP
 	_label.scale = Vector2.ONE * (1.0 + 0.45 * (1.0 - smoothstep(0.0, 0.3, u)))
 	_label.modulate.a = smoothstep(0.0, 0.1, u) * (1.0 - 0.8 * smoothstep(0.8, 1.0, u))
-	(_ring as Ring).u = u
-	_ring.queue_redraw()
+	_gear.rotation = (float(_i) + ease(u, -2.0)) * TAU / 8.0          # the clockwork steps on with every count
+	_gear.scale = Vector2.ONE * (330.0 / _gear.texture.get_width()) * (1.0 + 0.1 * (1.0 - smoothstep(0.0, 0.3, u)))
 
 
-class Ring extends Node2D:
-	var u := 0.0
-
-	func _draw() -> void:
-		draw_circle(Vector2.ZERO, 132.0, Color(0.05, 0.09, 0.22, 0.72))
-		draw_arc(Vector2.ZERO, 132.0, 0.0, TAU, 64, Color(1.0, 0.86, 0.5, 0.5), 6.0, true)
-		draw_arc(Vector2.ZERO, 132.0, -PI * 0.5, -PI * 0.5 + TAU * u, 64, Color(1.0, 0.9, 0.55), 12.0, true)
+func _sprite(name: String, width: float) -> Sprite2D:
+	var p := Sprite2D.new()
+	p.texture = V4.tex(name)
+	p.scale = Vector2.ONE * (width / p.texture.get_width())
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_ring.add_child(p)
+	return p

@@ -5,6 +5,8 @@ extends Control
 ## fill and marker, the keys, the arrows (ammo), the numbers, the cooldown rings and the icon of the fire button.
 ##   top left   pause + 5 hearts          top centre  progress + the two time keys (blue, orange)   top right  coins, dew
 ##   bottom left  the companion button + the ammo bar     bottom right  fire (the bow / the hammer), jump, skill
+## TASK_29: per hero - the old man has the hammer and the cloak and no arrow bar, Arsam the bow; the companion only when there
+## is one; the hammer and bow pictures are the V4 icons.
 ## The fire / jump / skill / companion buttons are touch rects handled here BEFORE the finger control (a finger on a button
 ## never moves the hero; the other finger keeps moving him). No joystick. Texts only from strings_fa.json.
 
@@ -40,6 +42,10 @@ func _ready() -> void:
 	_lay = d.pieces
 	for n in _lay:
 		_tex[n] = load("res://art/ui/hud/%s.png" % n)
+	# kept here: a picture loaded only inside _draw is freed before it reaches the screen (a white square)
+	_tex["i_bow"] = V4.tex("i_bow")
+	_tex["i_hammer"] = V4.tex("i_hammer")
+	_tex["cloak"] = load("res://art/l1/n/gf_cloak_3.png")
 	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
 		_rects[n] = _rect(n).grow(6.0)
 	hud_dew = _num_label("coin_frame" if false else "dew_frame")
@@ -116,48 +122,59 @@ func _draw() -> void:
 	var mk := _rect("progress_marker")
 	mk.position = Vector2(fill.end.x - mk.size.x * 0.5, pr.get_center().y - mk.size.y * 0.5)
 	draw_texture_rect(_tex["progress_marker"], mk, false)
-	# the two time keys
-	_blit("keys_pill")
-	var kp := _rect("keys_pill")      # the top and bottom rims of the pill (cut away with the grey background): drawn
-	draw_line(kp.position + Vector2(kp.size.x * 0.12, 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, 4.0 * s), Color(0.95, 0.74, 0.2), 4.0 * s)
-	draw_line(kp.position + Vector2(kp.size.x * 0.12, kp.size.y - 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, kp.size.y - 4.0 * s), Color(0.85, 0.55, 0.12), 4.0 * s)
-	var has: bool = level.has_key
-	draw_texture_rect(_tex["key_blue"], _rect("key_blue"), false, Color.WHITE if has else Color(0.45, 0.5, 0.65, 0.55))
-	draw_texture_rect(_tex["key_orange"], _rect("key_orange"), false, Color(0.45, 0.5, 0.65, 0.55))
+	var is_l1: bool = level != null and bool(level.data.get("l1", false))
+	if not is_l1:                                  # level 1 has no time key: its goal marker stands there
+		# the two time keys
+		_blit("keys_pill")
+		var kp := _rect("keys_pill")      # the top and bottom rims of the pill (cut away with the grey background): drawn
+		draw_line(kp.position + Vector2(kp.size.x * 0.12, 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, 4.0 * s), Color(0.95, 0.74, 0.2), 4.0 * s)
+		draw_line(kp.position + Vector2(kp.size.x * 0.12, kp.size.y - 4.0 * s), kp.position + Vector2(kp.size.x * 0.88, kp.size.y - 4.0 * s), Color(0.85, 0.55, 0.12), 4.0 * s)
+		var has: bool = level.has_key
+		draw_texture_rect(_tex["key_blue"], _rect("key_blue"), false, Color.WHITE if has else Color(0.45, 0.5, 0.65, 0.55))
+		draw_texture_rect(_tex["key_orange"], _rect("key_orange"), false, Color(0.45, 0.5, 0.65, 0.55))
 	_blit("coin_frame")
 	_blit("dew_frame")
-	# bottom left: the companion button (dim without a companion) with its cooldown, the ammo bar
-	var cm: Color = Color.WHITE if level.companion != null else dark
-	_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
-	# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
-	var ff: Texture2D = Props.ap("fox_face")
-	if ff != null:
-		var cr := _rect("companion_btn")
-		var pk := 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0
-		var cc := cr.get_center() + Vector2(-cr.size.x * 0.03, cr.size.y * 0.0)
-		var rr := cr.size.x * 0.335 * pk
-		draw_texture_rect(ff, Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, cm)
-	var ccd: float = float(level.companion.get("cooldown")) if level.companion != null else 0.0
-	_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
-	_blit("ammo_frame")
-	var ammo: float = hero.ammo if hero != null else 5.0
-	var amr := _rect("ammo_frame")
-	for i in 5:
-		var full := clampf(ammo - float(i), 0.0, 1.0)
-		var cx := amr.position.x + amr.size.x * (0.14 + 0.18 * float(i))
-		var cy := amr.get_center().y + (-3.0 * s if _empty_t > 0.0 else 0.0)
-		_arrow_icon(Vector2(cx, cy), amr.size.y * 0.62, full)
+	# bottom left: the companion button (only when there is one) with its cooldown, the ammo bar
+	if level.companion != null:
+		var cm: Color = Color.WHITE if level.companion != null else dark
+		_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
+		# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
+		var ff: Texture2D = Props.ap("fox_face")
+		if ff != null:
+			var cr := _rect("companion_btn")
+			var pk := 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0
+			var cc := cr.get_center() + Vector2(-cr.size.x * 0.03, cr.size.y * 0.0)
+			var rr := cr.size.x * 0.335 * pk
+			draw_texture_rect(ff, Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, cm)
+		var ccd: float = float(level.companion.get("cooldown")) if level.companion != null else 0.0
+		_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
+	if hero != null and hero.ranged:               # the arrows belong to the bow
+		_blit("ammo_frame")
+		var ammo: float = hero.ammo if hero != null else 5.0
+		var amr := _rect("ammo_frame")
+		for i in 5:
+			var full := clampf(ammo - float(i), 0.0, 1.0)
+			var cx := amr.position.x + amr.size.x * (0.14 + 0.18 * float(i))
+			var cy := amr.get_center().y + (-3.0 * s if _empty_t > 0.0 else 0.0)
+			_arrow_icon(Vector2(cx, cy), amr.size.y * 0.62, full)
 	# bottom right: fire, jump, skill
 	var fire_scale := 1.0 - 0.08 * float(_press.get("fire_btn", 0.0)) * 4.0
 	_blit("fire_btn", Color.WHITE, Vector2.INF, fire_scale)
 	var fr := _rect("fire_btn")
-	if hero != null and hero.ranged:
-		var ic := _rect("fire_icon_bow")
-		draw_texture_rect(_tex["fire_icon_bow"], Rect2(ic.get_center() - ic.size * 0.5 * fire_scale, ic.size * fire_scale), false, Color.WHITE if (hero.ammo >= 1.0) else Color(1, 1, 1, 0.45))
-	else:
-		_hammer(fr.get_center(), fr.size.x * 0.5 * fire_scale)
+	var weapon: Texture2D = _tex["i_bow" if hero != null and hero.ranged else "i_hammer"]
+	var side := fr.size.x * 0.74 * fire_scale
+	var wsize := weapon.get_size() * (side / maxf(weapon.get_width(), weapon.get_height()))
+	draw_texture_rect(weapon, Rect2(fr.get_center() - wsize * 0.5, wsize), false,
+		Color.WHITE if hero == null or not hero.ranged or hero.ammo >= 1.0 else Color(1, 1, 1, 0.45))
 	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
 	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
+	if level != null and bool(level.data.get("cloak", false)):      # the old man's skill is his cloak
+		var sr := _rect("skill_btn")
+		var cloak: Texture2D = _tex["cloak"]
+		var inner_r := sr.size.x * 0.31
+		draw_circle(sr.get_center(), inner_r * 1.08, Color(0.36, 0.1, 0.55))
+		var csize := Vector2(inner_r * 1.9, inner_r * 1.9 * 160.0 / 215.0)
+		draw_texture_rect_region(cloak, Rect2(sr.get_center() - csize * 0.5, csize), Rect2(14, 52, 215, 160))
 	_ring("skill_btn", _skill_cd / SKILL_CD)
 
 
@@ -184,20 +201,6 @@ func _ring(n: String, frac: float) -> void:
 	draw_arc(r.get_center(), r.size.x * 0.46, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - frac), 40, Color(1, 0.9, 0.5, 0.9), 5.0)
 
 
-## The hammer on the fire button (the grandfather has no bow): a dark disc over the painted bow, a hammer drawn on it.
-func _hammer(c: Vector2, r: float) -> void:
-	draw_circle(c, r * 0.58, Color(0.78, 0.3, 0.06))
-	draw_circle(c, r * 0.58, Color(0.95, 0.5, 0.1, 0.0))
-	var a := -0.7
-	var dir := Vector2.from_angle(a)
-	var perp := dir.orthogonal()
-	var handle := PackedVector2Array([c - dir * r * 0.38 + perp * r * 0.05, c + dir * r * 0.38 + perp * r * 0.05, c + dir * r * 0.38 - perp * r * 0.05, c - dir * r * 0.38 - perp * r * 0.05])
-	draw_colored_polygon(handle, Color(0.96, 0.82, 0.45))
-	var head := PackedVector2Array([c + dir * r * 0.22 + perp * r * 0.3, c + dir * r * 0.5 + perp * r * 0.3, c + dir * r * 0.5 - perp * r * 0.3, c + dir * r * 0.22 - perp * r * 0.3])
-	draw_colored_polygon(head, Color(1.0, 0.9, 0.55))
-	draw_polyline(PackedVector2Array([head[0], head[1], head[2], head[3], head[0]]), Color(0.55, 0.3, 0.05), 3.0)
-
-
 # ---------------------------------------------------------------- input
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or level == null or level.get("_finished"):
@@ -220,6 +223,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if down:
 		for n in _rects:
+			if n == "companion_btn" and level.companion == null:
+				continue
 			if (_rects[n] as Rect2).has_point(pos):
 				_fingers[idx] = n
 				_press[n] = 0.25
