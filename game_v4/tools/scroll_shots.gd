@@ -19,9 +19,9 @@ func ground_y(runs: Array, x: float, near: float) -> float:
 				cands.append(y)
 	if cands.is_empty():
 		return INF
-	# the route a player walks: the highest surface he can step/climb to (<= 300 px above where he was), else the nearest one
+	# the route a player walks: the highest surface he can step/climb to (<= 700 px above where he was), else the nearest one
 	for y in cands:
-		if y >= near - 300.0 and (best == INF or y < best):
+		if y >= near - 700.0 and (best == INF or y < best):
 			best = y
 	if best == INF:
 		for y in cands:
@@ -44,8 +44,11 @@ func _run() -> void:
 	var b: Array = lv.data["bounds"]
 	var near := 900.0
 	var x := float(b[0]) + 300.0
+	if OS.get_environment("XMIN") != "":
+		x = float(OS.get_environment("XMIN"))
+	var xmax := float(OS.get_environment("XMAX")) if OS.get_environment("XMAX") != "" else float(b[1])
 	var n := 0
-	while x < float(b[1]):
+	while x < xmax:
 		var y := ground_y(runs, x, near)
 		if y == INF:
 			y = near
