@@ -1,76 +1,96 @@
 extends Node
-## Chapter map, on the approved design g5v3_map_v3: paired nodes along the golden path (leaf = the old part, A;
-## clock = the new part, B). Levels 1 and 2 are built; the rest keep their painted padlocks.
+## Chapter map, «Clockwork Forest» (TASK_29): the painted valley of map_bg_v4, a pair of medallions on each of its round
+## places (clock = the old part, A; leaf = the new part, B), light running along the golden path up to where the player is.
+## The picture has seven round places; the eighth level stands before the stone gate (comms/DECISION_QUEUE.md).
 
 const SIZE := Vector2(1680, 944)
-const PAIRS := [
-	[Vector2(398, 668), Vector2(512, 668)], [Vector2(441, 336), Vector2(553, 336)], [Vector2(816, 240), Vector2(929, 240)],
-	[Vector2(918, 486), Vector2(1031, 486)], [Vector2(1317, 600), Vector2(1429, 600)], [Vector2(1222, 376), Vector2(1335, 376)],
-	[Vector2(566, 806), Vector2(679, 806)], [Vector2(1096, 808), Vector2(1209, 808)],      # levels 7 and 8: PROVISIONAL places (the map design has only six pairs; the plate is a crop of a painted one)
+## centre of the pair of each level, in walking order
+const SPOTS := [
+	Vector2(225, 795), Vector2(462, 685), Vector2(492, 378), Vector2(868, 264),
+	Vector2(940, 492), Vector2(1405, 628), Vector2(1265, 388), Vector2(1468, 268),
 ]
-const DESIGNED := 6
+## the way from each place to the next, along the painted paths
+const WAYS := [
+	[Vector2(330, 750)],
+	[Vector2(350, 640), Vector2(300, 440)],
+	[Vector2(640, 390), Vector2(700, 300)],
+	[Vector2(885, 380)],
+	[Vector2(1100, 545), Vector2(1260, 640)],
+	[Vector2(1345, 500)],
+	[Vector2(1385, 340)],
+]
+const HALF := 50.0
+
+var _s: Control
+var _t := 0.0
+var _open_medals: Array = []      ## [medal, glow]
+var _sparks: Array = []           ## [node, points, phase]
+var _flies: Array = []            ## [node, home, phase]
 
 
 func _ready() -> void:
 	get_tree().paused = false
 	Snd.music("menu")
 	Snd.ambient("")
-	var s := UI.stage(self, SIZE)
-	UI.picture(s, UI.tex("map"), Rect2(Vector2.ZERO, SIZE))
-	UI.text(s, UI.fa(int(Flow.progress().get("dew", 0))), Rect2(500, 26, 160, 54), 30, Color("ffe9a8"))
-	UI.hot(s, Rect2(20, 740, 160, 160), func(): get_tree().change_scene_to_file(Flow.MENU))
-	UI.hot(s, Rect2(1500, 740, 160, 160), func():
+	_s = UI.stage(self, SIZE)
+	UI.picture(_s, V4.painting("map_bg"), Rect2(Vector2.ZERO, SIZE))
+	_path()
+	for i in SPOTS.size():
+		_number(i)
+		for part in 2:
+			_node(i, part)
+	_chapter2()
+	_chrome()
+	_fireflies()
+
+
+func _chrome() -> void:
+	V4.ribbon(_s, Strings.t("map_title"), Vector2(520, 100), 420.0, 46)
+	V4.button(_s, "f_close", Vector2(78, 80), 112.0, "", func(): get_tree().change_scene_to_file(Flow.MENU))
+	var gear := V4.button(_s, "b_blue", Vector2(1592, 866), 132.0, "i_gear", func():
 		var p := PauseMenu.new()
 		p.settings_only = true
-		add_child(p))
-	_chapter2(s)
-	for i in PAIRS.size():
-		if i >= DESIGNED:
-			var plate := UI.picture(s, load("res://art/ui/map_pair_extra.png"), Rect2((PAIRS[i][0] + PAIRS[i][1]) * 0.5 - Vector2(126, 75), Vector2(252, 150)))
-			plate.modulate = Color(1, 1, 1, 0.96)
-		for part in 2:
-			_node(s, i, part)
+		add_child(p), "", 40, 0.4)
+	gear.set_meta("turns", true)
+	set_meta("gear", gear.get_meta("icon"))
+	V4.plate(_s, Rect2(162, 50, 190, 60))
+	V4.fit(_s, "i_dew", Rect2(146, 40, 80, 80))
+	UI.text(_s, UI.fa(int(Flow.progress().get("dew", 0))), Rect2(222, 50, 110, 60), 32, Color("ffe9a8"), 6)
+	# what the two medallions mean
+	V4.plate(_s, Rect2(620, 872, 420, 62), "plate_wide")
+	V4.fit(_s, "medal_old", Rect2(962, 872, 62, 62))
+	UI.text(_s, Strings.t("map_old"), Rect2(856, 872, 100, 62), 28, Color("fff3d0"), 5)
+	V4.fit(_s, "medal_new", Rect2(760, 872, 62, 62))
+	UI.text(_s, Strings.t("map_new"), Rect2(654, 872, 100, 62), 28, Color("fff3d0"), 5)
 
 
-## The cave at the top right is the door to chapter 2: a padlock until chapter 1 is finished, then a pulsing glow (the chapter itself is not built yet: "soon").
-func _chapter2(s: Control) -> void:
-	var open := Flow.stars("ch01_l8_b") > 0
-	var door := Rect2(1330, 110, 240, 230)
-	var mark := Chapter2Mark.new()
-	mark.open = open
-	mark.position = door.position + door.size * 0.5
-	s.add_child(mark)
-	UI.hot(s, door, func(): UI.toast(s, Strings.t("ce_ch2_soon" if open else "ce_ch2_locked")))
+func _number(i: int) -> void:
+	var c: Vector2 = SPOTS[i]
+	V4.plate(_s, Rect2(c + Vector2(-38, 38), Vector2(76, 40)))
+	UI.text(_s, UI.fa(i + 1), Rect2(c + Vector2(-38, 38), Vector2(76, 40)), 26, Color("fff3d0"), 5)
 
 
-class Chapter2Mark extends Node2D:
-	var open := false
-	var _t := 0.0
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		if open:
-			var a := 0.45 + 0.25 * sin(_t * 3.0)
-			draw_arc(Vector2(0, 20), 96.0 + sin(_t * 3.0) * 5.0, 0, TAU, 48, Color(0.5, 1.0, 0.4, a), 8.0)
-			draw_arc(Vector2(0, 20), 80.0, 0, TAU, 48, Color(1, 0.95, 0.6, a * 0.7), 4.0)
-			return
-		draw_circle(Vector2(0, 40), 40.0, Color("2a1f3d"))                # a gold padlock
-		draw_circle(Vector2(0, 40), 36.0, Color("f2b632"))
-		draw_arc(Vector2(0, 14), 22.0, PI, TAU, 20, Color("7a5a10"), 9.0)
-		draw_rect(Rect2(-8, 34, 16, 20), Color("7a3d00"))
-
-
-func _node(s: Control, i: int, part: int) -> void:
-	var c: Vector2 = PAIRS[i][part]
-	if Flow.open(i, part):
-		var m := Medal.new()
-		m.position = c + Vector2(0, 44)
-		m.stars = Flow.stars(Flow.LEVELS[i][part])
-		s.add_child(m)
-	UI.hot(s, Rect2(c - Vector2(56, 56), Vector2(112, 130)), func():
+func _node(i: int, part: int) -> void:
+	var c: Vector2 = SPOTS[i] + Vector2((part * 2 - 1) * HALF, -8)
+	var is_open := Flow.open(i, part)
+	var stars := Flow.stars(Flow.LEVELS[i][part]) if i < Flow.LEVELS.size() else 0
+	var glow: Control = null
+	if is_open and stars == 0:
+		glow = V4.pic(_s, "orb", c, 190.0)
+		glow.material = V4.additive()
+	var medal := V4.pic(_s, "medal_old" if part == 0 else "medal_new", c, 98.0)
+	if not is_open:
+		medal.modulate = Color(0.62, 0.64, 0.72)
+		V4.fit(_s, "i_lock", Rect2(c + Vector2(-22, 4), Vector2(44, 48)))
+	elif stars == 0:
+		_open_medals.append([medal, glow])
+		V4.fit(_s, "i_play", Rect2(c + Vector2(-17, -86), Vector2(34, 40))).rotation = PI * 0.5      # "play this one"
+	else:
+		for k in 3:
+			var star := V4.fit(_s, "c_star", Rect2(c + Vector2(-44 + k * 29, -66 + (0 if k == 1 else 8)), Vector2(30, 30)))
+			if k >= stars:
+				star.modulate = Color(0.3, 0.3, 0.38, 0.9)
+	var h := UI.hot(_s, Rect2(c - Vector2(50, 56), Vector2(100, 118)), func():
 		if Flow.open(i, part):
 			var id: String = Flow.LEVELS[i][part]
 			if Economy.can_enter(id):
@@ -81,10 +101,86 @@ func _node(s: Control, i: int, part: int) -> void:
 					if got and Economy.can_enter(id):
 						_start_level(id))
 				add_child(ho)
-		elif i >= Flow.LEVELS.size():
-			UI.toast(s, Strings.t("ui_soon"))
+		elif i >= Flow.PLAYABLE_NODES:
+			UI.toast(_s, Strings.t("ui_soon"))
 		else:
-			UI.toast(s, Strings.t("ui_old_first" if part == 1 else "ui_prev_first")))
+			UI.toast(_s, Strings.t("ui_old_first" if part == 1 else "ui_prev_first")))
+	h.button_down.connect(func(): medal.scale = Vector2.ONE * 0.9)
+	h.button_up.connect(func(): medal.scale = Vector2.ONE)
+
+
+## little lights walking the painted path from level 1 to the first level not yet finished
+func _path() -> void:
+	var reached := 0
+	while reached < SPOTS.size() - 1 and Flow.stars(Flow.LEVELS[reached][1]) > 0:
+		reached += 1
+	var points := PackedVector2Array([SPOTS[0] + Vector2(-110, 40), SPOTS[0]])
+	for i in reached:
+		for p in WAYS[i]:
+			points.append(p)
+		points.append(SPOTS[i + 1])
+	var length := 0.0
+	for k in points.size() - 1:
+		length += points[k].distance_to(points[k + 1])
+	for k in maxi(3, int(length / 70.0)):
+		var n := V4.pic(_s, "spark_a" if k % 2 == 0 else "orb", points[0], 34.0 if k % 2 == 0 else 44.0)
+		n.material = V4.additive()
+		_sparks.append([n, points, float(k) / maxi(3, int(length / 70.0))])
+
+
+## the stone gate under the great clock leads on to chapter 2: a padlock until chapter 1 is finished, then a glow ("soon")
+func _chapter2() -> void:
+	var is_open := Flow.stars("ch01_l8_b") > 0
+	var at := Vector2(1402, 74)
+	if is_open:
+		var glow := V4.pic(_s, "orb", at, 260.0)
+		glow.material = V4.additive()
+		_open_medals.append([glow, null])
+	else:
+		V4.fit(_s, "i_lock", Rect2(at - Vector2(36, -26), Vector2(72, 80)))
+	UI.hot(_s, Rect2(at - Vector2(100, 70), Vector2(200, 190)), func(): UI.toast(_s, Strings.t("ce_ch2_soon" if is_open else "ce_ch2_locked")))
+
+
+func _fireflies() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for k in 20:
+		var home := Vector2(rng.randf_range(60.0, SIZE.x - 60.0), rng.randf_range(140.0, SIZE.y - 60.0))
+		var n := V4.pic(_s, ["fly_a", "fly_b", "fly_c", "fly_d"][k % 4], home, rng.randf_range(18.0, 36.0))
+		n.material = V4.additive()
+		_flies.append([n, home, rng.randf_range(0.0, TAU)])
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	for m in _open_medals:
+		(m[0] as Control).scale = Vector2.ONE * (1.0 + 0.07 * sin(_t * 3.2))
+		if m[1] != null:
+			(m[1] as Control).modulate.a = 0.5 + 0.25 * sin(_t * 3.2)
+	for s in _sparks:
+		var points: PackedVector2Array = s[1]
+		var total := 0.0
+		for k in points.size() - 1:
+			total += points[k].distance_to(points[k + 1])
+		var d := fposmod(float(s[2]) + _t * 60.0 / total, 1.0) * total
+		var at := points[0]
+		for k in points.size() - 1:
+			var seg := points[k].distance_to(points[k + 1])
+			if d <= seg:
+				at = points[k].lerp(points[k + 1], d / seg)
+				break
+			d -= seg
+		var n: Control = s[0]
+		n.position = at - n.size * 0.5
+		n.rotation = _t * 1.5 + float(s[2]) * TAU
+		n.modulate.a = 0.55 + 0.45 * sin(_t * 4.0 + float(s[2]) * 20.0)
+	for f in _flies:
+		var n: Control = f[0]
+		var ph: float = f[2]
+		n.position = (f[1] as Vector2) + Vector2(sin(_t * 0.5 + ph) * 34.0, cos(_t * 0.7 + ph) * 22.0) - n.size * 0.5
+		n.modulate.a = clampf(0.5 + 0.6 * sin(_t * 2.0 + ph * 3.0), 0.0, 1.0)
+	if has_meta("gear"):
+		(get_meta("gear") as Control).rotation = _t * 0.5
 
 
 ## The very first time level 1 is started the story is told first; then the count 3-2-1 in the level.
@@ -96,29 +192,3 @@ func _start_level(id: String) -> void:
 		add_child(story)
 		return
 	Flow.play(get_tree(), id, true)
-
-
-## A gold medal over the painted padlock: a play mark when open (breathing), three small stars when finished.
-class Medal extends Node2D:
-	var stars := 0
-	var _t := 0.0
-
-	func _process(delta: float) -> void:
-		_t += delta
-		queue_redraw()
-
-	func _draw() -> void:
-		if stars == 0:
-			draw_arc(Vector2(0, -44), 64.0 + sin(_t * 3.0) * 4.0, 0, TAU, 48, Color(1, 0.9, 0.45, 0.45 + 0.2 * sin(_t * 3.0)), 7.0)
-		draw_circle(Vector2.ZERO, 24.0, Color("2a1f3d"))
-		draw_circle(Vector2.ZERO, 21.0, Color("f2b632"))
-		if stars == 0:
-			draw_colored_polygon(PackedVector2Array([Vector2(-6, -11), Vector2(12, 0), Vector2(-6, 11)]), Color("7a3d00"))
-			return
-		for i in 3:
-			var p := Vector2(-13 + i * 13, 1)
-			var pts := PackedVector2Array()
-			for k in 10:
-				var r := 6.5 if k % 2 == 0 else 2.8
-				pts.append(p + Vector2.from_angle(-PI * 0.5 + k * PI / 5.0) * r)
-			draw_colored_polygon(pts, Color("fff4c2") if i < stars else Color(0.45, 0.28, 0.05, 0.7))
