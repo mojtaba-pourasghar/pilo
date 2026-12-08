@@ -1,0 +1,30 @@
+{
+ "ch01_l1_a": [
+  {
+   "panel": 2,
+   "key": "story_ch01_l1_a_1"
+  },
+  {
+   "panel": 3,
+   "key": "story_ch01_l1_a_2"
+  },
+  {
+   "panel": 4,
+   "key": "story_ch01_l1_a_3"
+  }
+ ],
+ "ch01_l1_b": [
+  {
+   "panel": 1,
+   "key": "story_ch01_l1_b_1"
+  },
+  {
+   "panel": 5,
+   "key": "story_ch01_l1_b_2"
+  },
+  {
+   "panel": 6,
+   "key": "story_ch01_l1_b_3"
+  }
+ ]
+}

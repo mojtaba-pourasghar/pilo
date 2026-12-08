@@ -183,12 +183,6 @@ func _process(delta: float) -> void:
 		(get_meta("gear") as Control).rotation = _t * 0.5
 
 
-## The very first time level 1 is started the story is told first; then the count 3-2-1 in the level.
+## TASK_30 row 12: the first time a level part is started its own story is told first (Flow.begin); then the card and the count 3-2-1.
 func _start_level(id: String) -> void:
-	if id == "ch01_l1_a" and Flow.stars(id) == 0 and not Engine.has_meta("story_seen"):
-		Engine.set_meta("story_seen", true)
-		var story := StoryReel.new()
-		story.done.connect(func(): Flow.play(get_tree(), id, true))
-		add_child(story)
-		return
-	Flow.play(get_tree(), id, true)
+	Flow.begin(self, id)

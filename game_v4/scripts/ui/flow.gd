@@ -74,3 +74,53 @@ static func go(tree: SceneTree, scene: String) -> void:
 	level = ""
 	tree.paused = false
 	tree.change_scene_to_file(scene)
+
+
+# ---------------------------------------------------------------- the story of a level (TASK_30 row 12)
+## The first time a level (each old/new part on its own) is started, its story is told before the level card and the count.
+## data/level_stories.json: {level id: [{panel: the painting's number, key: the Persian line}]}; seen_story[level id] is saved in user://story_seen.json.
+static func _story_path() -> String:
+	var p := OS.get_environment("STORY_PATH")
+	return p if p != "" else "user://story_seen.json"
+
+
+static func story_panels(id: String) -> Array:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/level_stories.json"))
+	if v is Dictionary and (v as Dictionary).get(id) is Array:
+		return (v as Dictionary)[id]
+	return []
+
+
+static func seen_story() -> Dictionary:
+	if not FileAccess.file_exists(_story_path()):
+		return {}
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(_story_path()))
+	return v if v is Dictionary else {}
+
+
+static func story_seen(id: String) -> bool:
+	return bool(seen_story().get(id, false))
+
+
+static func mark_story_seen(id: String) -> void:
+	var d := seen_story()
+	d[id] = true
+	var f := FileAccess.open(_story_path(), FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+
+
+static func needs_story(id: String) -> bool:
+	return not story_panels(id).is_empty() and not story_seen(id)
+
+
+## Map -> story (first time only) -> level card -> count -> game. The story's "skip" counts as seen too.
+static func begin(host: Node, id: String) -> void:
+	if not needs_story(id):
+		play(host.get_tree(), id, true)
+		return
+	var reel := StoryReel.new()
+	reel.level_id = id
+	reel.done.connect(func():
+		mark_story_seen(id)
+		play(host.get_tree(), id, true))
+	host.add_child(reel)

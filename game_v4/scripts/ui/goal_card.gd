@@ -58,6 +58,11 @@ func _ready() -> void:
 		if i < got:
 			_stars.append(V4.pic(s, "c_star", STAR_C[i], 92.0))
 	_play = V4.button(s, "b_pill_m", Vector2(840, 836), 360.0, "i_play", _go, Strings.t("menu_play"), 56)
+	if not Flow.story_panels(level_id).is_empty():          # TASK_30 row 12: the level's story can be watched again from its card
+		V4.button(s, "plate_s", Vector2(330, 836), 240.0, "", func():
+			var reel := StoryReel.new()
+			reel.level_id = level_id
+			add_child(reel), Strings.t("gc_story"), 36)
 	V4.button(s, "f_close", Vector2(88, 80), 112.0, "", func():
 		if review:
 			queue_free()

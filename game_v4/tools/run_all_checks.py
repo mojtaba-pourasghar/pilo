@@ -53,6 +53,7 @@ game = [GODOT, "--path", G, "--fixed-fps", "60", "-s"]
 bad |= run("contact_check", game + ["res://tests/contact_check.gd", "--", "--shots=" + SHOTS.replace("\\", "/")])
 bad |= run("water_check", game + ["res://tests/water_check.gd"])
 bad |= run("rock_check", game + ["res://tests/rock_check.gd"])
+bad |= run("story_first_time_check", game + ["res://tests/story_first_time_check.gd"])
 bad |= run("scene_white_check", [sys.executable, os.path.join(T, "scene_white_check.py"), SHOTS])
 seen = json.load(open(STAMP, encoding="utf-8")) if os.path.exists(STAMP) else {}
 ok = seen.get("state") == state()

@@ -6,6 +6,10 @@ extends CanvasLayer
 
 signal done
 
+## "" = the whole six-panel story (menu); a level id = that part's own 3-6 panels from data/level_stories.json
+var level_id := ""
+var _seq: Array = []              ## [{panel, key}]
+
 const SIZE := Vector2(1680, 944)
 const HOLD := 7.0
 const FADE := 0.55
@@ -35,14 +39,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_s = UI.stage(self, SIZE)
 	_s.clip_contents = true
+	if level_id != "":
+		_seq = Flow.story_panels(level_id)
+	if _seq.is_empty():
+		for k in PANELS.size():
+			_seq.append({"panel": k + 1, "key": "story_l1_%d" % (k + 1)})
 	UI.hot(_s, Rect2(Vector2.ZERO, SIZE), _next).z_index = 40
 	V4.plate(_s, Rect2(150, 770, 1380, 150), "plate_wide").z_index = 30
 	_line = UI.text(_s, "", Rect2(270, 786, 1140, 118), 40, Color("fff3d0"), 6)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.z_index = 31
 	# where in the story: one small leaf light for each panel
-	for k in PANELS.size():
-		var d := V4.pic(_s, "i_dew", Vector2(SIZE.x * 0.5 + (2.5 - k) * 40.0, 756), 24.0)
+	for k in _seq.size():
+		var d := V4.pic(_s, "i_dew", Vector2(SIZE.x * 0.5 + (float(_seq.size() - 1) * 0.5 - k) * 40.0, 756), 24.0)
 		d.z_index = 32
 		_dots.append(d)
 	var skip := V4.button(_s, "plate_s", Vector2(150, 70), 220.0, "", _close, Strings.t("story_skip"), 32, 0.3)
@@ -57,7 +66,7 @@ func _next() -> void:
 	if _i >= 0 and _t < 0.35:
 		return                                        # a double tap does not jump over a panel
 	_i += 1
-	if _i >= PANELS.size():
+	if _i >= _seq.size():
 		_close()
 		return
 	_t = 0.0
@@ -69,7 +78,9 @@ func _next() -> void:
 		var tw := create_tween()
 		tw.tween_interval(FADE)
 		tw.tween_callback(old.queue_free)
-	_line.text = Strings.t("story_l1_%d" % (_i + 1))
+	_line.text = Strings.t(String(_seq[_i].key))
+	Snd.voice_stop()
+	Snd.voice(String(_seq[_i].key))                 # (silent until the line is recorded: tools/voice)
 	_line.modulate.a = 0.0
 	create_tween().tween_property(_line, "modulate:a", 1.0, FADE)
 	for k in _dots.size():
@@ -80,18 +91,20 @@ func _close() -> void:
 	if _closing:
 		return
 	_closing = true
+	Snd.voice_stop()
 	done.emit()
 	queue_free()
 
 
 func _build(i: int) -> Control:
-	var d: Array = PANELS[i]
+	var pn: int = int(_seq[i].panel)
+	var d: Array = PANELS[pn - 1]
 	var root := Control.new()
 	root.size = SIZE
 	root.pivot_offset = d[0]
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_s.add_child(root)
-	UI.picture(root, V4.painting("story_%d" % (i + 1)), Rect2(Vector2.ZERO, SIZE))
+	UI.picture(root, V4.painting("story_%d" % pn), Rect2(Vector2.ZERO, SIZE))
 	_glows = []
 	_bits = []
 	for g in d[2]:
@@ -99,7 +112,7 @@ func _build(i: int) -> Control:
 		n.material = V4.additive()
 		_glows.append([n, float(_glows.size()) * 2.0])
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 31 + i
+	rng.seed = 31 + pn
 	for k in 18:
 		var n := V4.pic(root, d[3], Vector2(rng.randf_range(0.0, SIZE.x), rng.randf_range(80.0, 760.0)), rng.randf_range(18.0, 44.0))
 		n.material = V4.additive()
@@ -112,7 +125,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if _panel != null and is_instance_valid(_panel):
 		var u := smoothstep(0.0, 1.0, clampf(_t / HOLD, 0.0, 1.0)) * 0.6 + clampf(_t / HOLD, 0.0, 1.0) * 0.4
-		var pan: Vector2 = PANELS[_i][1]
+		var pan: Vector2 = PANELS[int(_seq[_i].panel) - 1][1]
 		_panel.scale = Vector2.ONE * (1.05 + 0.1 * u)
 		_panel.position = pan * (u - 0.5)
 	for g in _glows:
