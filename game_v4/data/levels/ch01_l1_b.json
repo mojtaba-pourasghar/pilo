@@ -476,8 +476,8 @@
    "raw": true,
    "shadow": false
   },
-  {"type": "l1_deco", "art": "reeds", "x": 11450, "y": 1290, "h": 340, "flip": false, "sway": 1.0, "z": -1, "raw": false},
-  {"type": "l1_deco", "art": "reeds", "x": 11800, "y": 1290, "h": 340, "flip": true, "sway": 1.0, "z": -1, "raw": false},
+  {"type": "l1_deco", "art": "reeds", "x": 11540, "y": 1290, "h": 340, "flip": false, "sway": 1.0, "z": -1, "raw": false},
+  {"type": "l1_deco", "art": "reeds", "x": 11710, "y": 1290, "h": 340, "flip": true, "sway": 1.0, "z": -1, "raw": false},
   {"type": "l1_deco", "art": "rock_a", "x": 10080, "y": 940, "h": 120, "flip": true, "sway": 0.0, "z": -1, "raw": false},
   {
    "type": "l1_deco",
