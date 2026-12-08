@@ -12,6 +12,7 @@ const KEYS := ["sound", "music", "vibration"]
 var settings_only := false
 var level_id := ""
 var _s: Control
+var _age := 0.0
 
 
 func _ready() -> void:
@@ -39,6 +40,38 @@ func _ready() -> void:
 			holder.modulate = Color(0.38, 0.4, 0.5, 0.85)
 		elif b[1] == "resume":
 			V4.pulse(holder)
+
+
+func _process(delta: float) -> void:
+	_age += delta
+
+
+## The click that opened this window is still arriving (the touch and its emulated mouse twin): it must not press a button under it.
+func _input(event: InputEvent) -> void:
+	if _age < 0.4 and (event is InputEventMouseButton or event is InputEventScreenTouch):
+		get_viewport().set_input_as_handled()
+
+
+## «خانه» asks first (TASK_31 row 2): a plate over the window with yes / no.
+func _confirm_home() -> void:
+	if _s.has_meta("ask"):
+		return
+	var ask := Control.new()
+	ask.size = Vector2(1680, 944)
+	ask.z_index = 60
+	_s.set_meta("ask", true)
+	_s.add_child(ask)
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.size = ask.size
+	ask.add_child(shade)
+	V4.frame(ask, Rect2(480, 230, 720, 480), "f_wide")
+	var t := UI.text(ask, Strings.t("pause_home_ask"), Rect2(520, 290, 640, 170), 38, Color("fff3d0"), 6)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	V4.button(ask, "b_orange", Vector2(700, 600), 200.0, "", func(): Flow.go(get_tree(), Flow.MAP), Strings.t("pause_yes"), 40)
+	V4.button(ask, "b_blue", Vector2(980, 600), 200.0, "", func():
+		_s.remove_meta("ask")
+		ask.queue_free(), Strings.t("pause_no"), 40)
 
 
 ## The switch: the brass bar of the kit, filled gold when on, with a round knob that slides.
@@ -72,7 +105,7 @@ func _press(id: String, mark: Panel) -> void:
 			Flow.intro = true
 			get_tree().reload_current_scene()
 		"exit":
-			Flow.go(get_tree(), Flow.MAP)
+			_confirm_home()
 		"goal":
 			var lv := get_parent()
 			if lv != null and lv.has_method("l1_show_goal") and bool(lv.get("data").get("l1", false)):

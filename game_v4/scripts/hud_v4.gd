@@ -215,11 +215,8 @@ func _input(event: InputEvent) -> void:
 		idx = event.index
 		down = event.pressed
 		up = not event.pressed
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available():
-		pos = event.position
-		idx = 99
-		down = event.pressed
-		up = not event.pressed
+	# (the mouse is NOT read here: project.godot emulates a touch from the mouse, so a click arrives as a touch; reading both made one click
+	#  act twice - the second half closed the pause window that the first half had just opened: TASK_31 row 2)
 	else:
 		return
 	if down:
