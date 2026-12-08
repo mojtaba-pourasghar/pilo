@@ -29,6 +29,10 @@ var on_floor := true
 var facing := 1.0
 var gliding := false
 var on_vine := false
+var climbing := false           ## TASK_30: going up (or down) a vine hand over hand
+var climb_phase := 0.0          ## 0..1: one reach with each hand
+var mantle := 0.0               ## 1..0: pulling over the edge at the top
+var w_climb := 0.0
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
@@ -159,6 +163,7 @@ func _process(delta: float) -> void:
 	w_air = lerpf(w_air, 0.0 if (on_floor or on_vine or sliding) else 1.0, 1.0 - exp(-16.0 * delta))
 	w_glide = lerpf(w_glide, 1.0 if (gliding and not on_floor and not on_vine) else 0.0, 1.0 - exp(-9.0 * delta))
 	w_vine = lerpf(w_vine, 1.0 if on_vine else 0.0, 1.0 - exp(-12.0 * delta))
+	w_climb = lerpf(w_climb, 1.0 if climbing else 0.0, 1.0 - exp(-14.0 * delta))
 	w_slide = lerpf(w_slide, 1.0 if sliding else 0.0, 1.0 - exp(-12.0 * delta))
 	w_crouch = lerpf(w_crouch, _crouch_target, 1.0 - exp(-24.0 * delta))
 	w_work = lerpf(w_work, work, 1.0 - exp(-14.0 * delta))
@@ -272,6 +277,17 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		"torso": 0.25 + 0.06 * sw, "head": -0.1, "lift": 0.0}
 	vine["boot_n"] = -(vine.thigh_n + vine.shin_n) + 0.6
 	vine["boot_f"] = -(vine.thigh_f + vine.shin_f) + 0.6
+	# climbing: the near hand reaches while the far knee comes up, then the other way round
+	var up_n := 0.5 + 0.5 * cos(climb_phase * TAU)          # 1: the near hand is high
+	var climb := {"arm_n": lerpf(-1.95, -2.8, up_n), "forearm_n": lerpf(-1.15, -0.15, up_n), "arm_f": lerpf(-2.8, -1.95, up_n), "forearm_f": lerpf(-0.15, -1.15, up_n),
+		"thigh_n": lerpf(-1.4, -0.35, up_n), "shin_n": lerpf(2.0, 0.75, up_n), "thigh_f": lerpf(-0.35, -1.4, up_n), "shin_f": lerpf(0.75, 2.0, up_n),
+		"torso": 0.07 + 0.07 * sin(climb_phase * TAU), "head": -0.2}
+	climb["boot_n"] = -(climb.thigh_n + climb.shin_n) + 0.35
+	climb["boot_f"] = -(climb.thigh_f + climb.shin_f) + 0.35
+	# the top of the vine: both hands press down on the edge, one knee swings up onto it
+	var over := {"arm_n": -0.75, "forearm_n": -0.7, "arm_f": -0.45, "forearm_f": -0.8, "thigh_n": -1.9, "shin_n": 1.9, "thigh_f": 0.15, "shin_f": 0.5, "torso": 0.55, "head": -0.35}
+	over["boot_n"] = -(over.thigh_n + over.shin_n) + 0.4
+	over["boot_f"] = -(over.thigh_f + over.shin_f) + 0.4
 	# slide: sitting back (the torso 35 deg behind the vertical, no stretching), legs out in front along the slope, hands behind
 	var slide := {"thigh_n": -1.4, "shin_n": 0.15, "thigh_f": -1.25, "shin_f": 0.3, "arm_n": 1.1, "forearm_n": 0.1, "arm_f": 1.35, "forearm_f": 0.2,
 		"torso": -0.62 + 0.03 * sin(t * 6.0), "head": 0.2, "lift": 0.0}
@@ -300,6 +316,8 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		var v: float = idle[k] * idle_w + float(run.get(k, idle[k])) * w_run + float(air.get(k, idle[k])) * w_air
 		v = lerpf(v, float(glide.get(k, v)), w_glide)
 		v = lerpf(v, float(vine.get(k, v)), w_vine)
+		v = lerpf(v, float(climb.get(k, v)), w_climb)
+		v = lerpf(v, float(over.get(k, v)), smoothstep(0.0, 0.6, mantle))
 		v = lerpf(v, float(slide.get(k, v)), w_slide)
 		v = lerpf(v, float(crouch.get(k, v)), w_crouch * ground_w * (1.0 - w_slide) * (1.0 - w_vine))
 		v = lerpf(v, float(wk.get(k, v)), w_work * ground_w)

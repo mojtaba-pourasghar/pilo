@@ -9,6 +9,7 @@ extends Node2D
 var body: HeroBody
 const HERO_SCALE := 0.2             ## the puppet is ~162 px tall in the world (the capsule is 150 tall, the head and hair rise above it)
 const L1_SIZE := 1.12              ## Q49-1: level 1 shows the hero bigger (with the camera zoom ~30% of the screen)
+const CLIMB_STRIDE := 170.0        ## height gained in one full left-right cycle on a vine
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
 const GF_SCALE := 1.07             ## the grandfather is a little taller on the screen (~174 px): his face and goggles must be readable
@@ -16,6 +17,8 @@ var who := "arsam"                  ## "arsam" (the bow) or "grandfather" (the h
 var rig: PartRig
 var bow: BowShot
 var _vine_off := 0.0
+var _side_off := 0.0
+var _climb_phase := 0.0
 var _light: Sprite2D
 var _rim_mats: Array = []
 var _level: Node
@@ -110,7 +113,18 @@ func _process(_delta: float) -> void:
 		var up := rig.global_position.y - _hand_global_y()          # hand height above the rig origin (the offset moves both)
 		want = up - VINE_HANDS * (L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0)
 	_vine_off = lerpf(_vine_off, want, 1.0 - exp(-10.0 * _delta))
-	rig.position = Vector2(0.0, _vine_off)
+	# TASK_30: climbing is hand over hand, in step with the height gained; the body hangs behind the stem so both hands are ON it
+	if body.climbing:
+		_climb_phase = fposmod(_climb_phase - body.velocity.y * _delta / CLIMB_STRIDE, 1.0)
+	rig.climb_phase = _climb_phase
+	rig.climbing = body.climbing
+	rig.mantle = body.mantle_t / HeroBody.MANTLE_TIME
+	var side := 0.0
+	if body.climbing and rig.bones.has("hand_n"):
+		var hands := ((rig.bones["hand_n"] as Node2D).global_position.x + (rig.bones["hand_f"] as Node2D).global_position.x) * 0.5
+		side = clampf(body.global_position.x - (hands - rig.position.x), -90.0, 90.0)
+	_side_off = lerpf(_side_off, side, 1.0 - exp(-12.0 * _delta))
+	rig.position = Vector2(_side_off, _vine_off)
 	_swim_view(_delta)
 	if bow != null and bow.active():
 		rig.facing = body.facing

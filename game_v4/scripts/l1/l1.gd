@@ -580,50 +580,75 @@ class Algae extends Node2D:
 
 # ------------------------------------------------------------------------------------------------ climbing vine
 class Climb extends Node2D:
-	## TASK_27 rows 5 and 21: a soft vine (SoftChain). The grab point is the drawn axis; the top has a "destination" leaf that glows.
+	## TASK_27 rows 5 and 21, TASK_30 row 2: a soft vine (SoftChain) from the ledge down into the ground under it (found with a ray,
+	## so it never ends in the air). The grab point is the drawn axis; a glowing leaf at the top shows where it goes.
+	const ROOT := 16.0                  ## the tip goes this far into the soil
 	var d: Dictionary
 	var level: Node
 	var _t := 0.0
 	var _hero: HeroBody
 	var chain: SoftChain
 	var _mark: Sprite2D
+	var _foot := 0.0                    ## world y of the ground under it
 
 	func _ready() -> void:
 		z_index = 4
 		add_to_group("l1_climb")
+		_foot = float(d.y1)
+
+	## the ground below and the ledge beside the top, from the real collision shapes
+	func _build() -> void:
+		var space := get_world_2d().direct_space_state
+		var mask := 1 | (1 << (HeroBody.LAYER_ONEWAY - 1)) | 8
+		var x := float(d.x)
+		var under := PhysicsRayQueryParameters2D.create(Vector2(x, float(d.y1) - 80.0), Vector2(x, float(d.y1) + 600.0), mask, [_hero.get_rid()])
+		var hit := space.intersect_ray(under)
+		if not hit.is_empty():
+			_foot = hit.position.y
 		chain = SoftChain.new()
 		chain.top = float(d.y0) - position.y
-		chain.length = float(d.y1) - float(d.y0)
-		chain.tex = L1.tex("v3_vine")
-		chain.width = 150.0
+		chain.length = _foot + ROOT - float(d.y0)
+		var dir := float(d.get("exit_dir", 1))
+		for reach in [110.0, 160.0, 220.0]:
+			var q := PhysicsRayQueryParameters2D.create(Vector2(x + dir * reach, float(d.y0) - 150.0), Vector2(x + dir * reach, float(d.y0) + 130.0), mask, [_hero.get_rid()])
+			var ledge := space.intersect_ray(q)
+			if not ledge.is_empty():
+				chain.drape_to = Vector2(dir * reach, ledge.position.y + 8.0 - position.y)
+				break
 		add_child(chain)
+		var tuft := L1.sprite(self, "moss_pile", 52.0)
+		tuft.position = Vector2(0.0, _foot + 21.0 - position.y)
+		tuft.z_index = 1
 		_mark = Sprite2D.new()
 		_mark.texture = L1.tex("v3_leaf")
-		_mark.scale = Vector2.ONE * 0.28
-		_mark.position = Vector2(0.0, chain.top - 6.0)
-		_mark.z_index = 1
+		_mark.scale = Vector2.ONE * 0.2
+		_mark.position = Vector2(0.0, chain.top - 34.0)
+		_mark.z_index = 2
 		add_child(_mark)
 
 	func _physics_process(delta: float) -> void:
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return
+		if chain == null:
+			_build()
 		var p := _hero.global_position
 		var ly := p.y - 90.0 - global_position.y
 		var axis := global_position.x + chain.offset_at(ly)
 		if _hero.climbing and d.has("exit_dir") and absf(p.x - axis) < 44.0 and p.y <= float(d.y0) + 100.0 and _hero.velocity.y <= 0.0:
 			_hero.vine_top_hop(float(d.exit_dir))
-		elif absf(p.x - axis) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < float(d.y1) + 70.0:
+		elif absf(p.x - axis) < 44.0 and p.y > float(d.y0) + 90.0 and p.y < _foot + 70.0:
 			_hero.climb_x = axis
 			var vx := _hero.velocity.x if not _hero.climbing else sin(_t * 7.0) * absf(_hero.velocity.y) * 0.5
 			chain.push(ly, vx, delta)
 
 	func _process(delta: float) -> void:
 		_t += delta
+		if _mark == null:
+			return
 		var k := 1.0 + 0.1 * sin(_t * 3.0)
 		_mark.modulate = Color(k, k, k * 0.85)
 		_mark.rotation = 0.12 * sin(_t * 1.7)
-		_mark.position.x = chain.offset_at(chain.top)
 
 
 # ------------------------------------------------------------------------------------------------ branch and bridge platforms

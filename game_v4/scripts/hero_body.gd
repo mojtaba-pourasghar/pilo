@@ -59,6 +59,7 @@ var cloak := false               ## the cloak is spread (the skill button)
 var egg := false                 ## he carries the time egg
 var pose := ""                   ## a clip an object forces (take, build, joy, blown ...): scripts/l1/pose_view.gd
 var climb_v := 0.0
+var mantle_t := 0.0             ## just after the top of a vine: the pull over the edge (the puppet shows it)
 var surface_y := 0.0             ## the water line of the pond he swims in (for the pose)
 const BREATH_MAX := 8.0           ## seconds under water (TASK_27 row 8)
 var breath := BREATH_MAX
@@ -148,6 +149,7 @@ func _physics_process(delta: float) -> void:
 	elif bool(req.fire):
 		_fire()
 	_vine_cool = maxf(0.0, _vine_cool - delta)
+	mantle_t = maxf(0.0, mantle_t - delta)
 
 	# swimming (the pond of level 1) and climbing (a hanging vine): their own little movement
 	if water_y < INF and global_position.y - 70.0 > water_y - (16.0 if swimming else 0.0) and vine == null:
@@ -469,9 +471,11 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 		breath = move_toward(breath, BREATH_MAX, delta * 6.0)
 
 
+const MANTLE_TIME := 0.34
 ## The top of a vine that leads somewhere: he swings off onto the ledge beside it (no hanging stuck at the top).
 func vine_top_hop(dir: float) -> void:
 	climbing = false
+	mantle_t = MANTLE_TIME
 	climb_x = INF
 	_vine_cool = 0.6
 	velocity = Vector2(dir * 400.0, -820.0)
