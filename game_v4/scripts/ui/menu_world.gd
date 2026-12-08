@@ -6,6 +6,9 @@ extends Node2D
 
 const SIZE := Vector2(1680, 944)
 const SUN := Vector2(1097, 597)
+## TASK_30: the tree, the rocks and the two sit smaller in the middle (the layout inside stays that of the wide picture)
+const HERO_SCALE := 0.76
+const HERO_AT := Vector2(-6, 92)
 ## water column of a waterfall piece without its painted rock sides, two copies half a turn apart so no seam shows
 const WATER := """shader_type canvas_item;
 uniform float speed = 0.45;
@@ -30,6 +33,7 @@ var _rays: Array = []
 var _flies: Array = []       ## [node, home, phase, size]
 var _drift: Array = []       ## [node, speed, phase]
 var _minute: Node2D
+var _stage: Node2D          ## the tree and the cliff of the two
 var _hour: Node2D
 
 
@@ -47,14 +51,18 @@ func _ready() -> void:
 		var n := V4.pic(self, c[0], Vector2(c[4], c[2]), c[1])
 		n.modulate.a = 0.92
 		_clouds.append([n, c[3], c[2]])
-	_isle("isle_c", Vector2(812, 214), 150.0, "", 0.0, 1.3)
-	_isle("isle_a", Vector2(702, 396), 196.0, "fall_a", 390.0, 0.0)
-	_isle("isle_b", Vector2(1508, 356), 240.0, "fall_b", 390.0, 3.4)
+	_isle("isle_c", Vector2(528, 292), 130.0, "", 0.0, 1.3)
+	_isle("isle_a", Vector2(318, 444), 190.0, "fall_a", 360.0, 0.0)
+	_isle("isle_b", Vector2(1420, 386), 230.0, "fall_b", 360.0, 3.4)
+	_stage = Node2D.new()
+	_stage.position = HERO_AT
+	_stage.scale = Vector2.ONE * HERO_SCALE
+	add_child(_stage)
 	# the clock tree on its rock
-	_still("res://art/l1/n/cliff_b.png", Vector2(1010, 1040), 760.0)
-	var tree := V4.pic(self, "tree", Vector2(1010, 590), 545.0)
+	_still("res://art/l1/n/cliff_b.png", Vector2(1010, 1100), 760.0)
+	var tree := V4.pic(_stage, "tree", Vector2(1010, 590), 545.0)
 	var face_at := tree.position + tree.size * Vector2(0.505, 0.628)
-	V4.pic(self, "clock", face_at, 142.0)
+	V4.pic(_stage, "clock", face_at, 142.0)
 	_hour = _hand("hand_h", face_at, Vector2(30, 220), 0.215)
 	_minute = _hand("hand_m", face_at, Vector2(33.5, 268), 0.232)
 	_rig_glow(face_at, 230.0)
@@ -67,23 +75,23 @@ func _ready() -> void:
 	pilo.mode = "sit"
 	pilo.scale = Vector2(-0.3, 0.3)
 	pilo.position = Vector2(1425, ledge + 6.0)
-	add_child(pilo)
+	_stage.add_child(pilo)
 	arsam = ArsamRig.new()
 	arsam.seated = true
 	arsam.on_floor = true
 	arsam.facing = -1.0
 	arsam.set_base_scale(0.43)
 	arsam.z_index = 40
-	add_child(arsam)
+	_stage.add_child(arsam)
 	for p in ["wing_c", "wing_l", "wing_r"]:
 		if arsam.bones.has(p):
 			(arsam.bones[p] as Node2D).visible = false
 	arsam.position = Vector2(1240, ledge + 16.0 + ArsamRig.SEAT_Y * 0.43)
 	# plants in the wind, in front of everything
-	for p in [["grass", Vector2(70, 905), 270.0, 9.0, 0.0, 0.0], ["fern", Vector2(235, 940), 210.0, 7.0, 1.9, 0.0],
+	for p in [["grass", Vector2(70, 938), 230.0, 9.0, 0.0, 0.0], ["fern", Vector2(1120, 950), 190.0, 7.0, 1.9, 0.0],
 			["fern", Vector2(1640, 880), 260.0, 8.0, 0.7, 0.0], ["mush", Vector2(1592, 702), 130.0, 2.0, 2.6, 0.0],
-			["grass", Vector2(790, 925), 230.0, 10.0, 3.1, 0.0], ["grass", Vector2(1320, 935), 210.0, 8.0, 4.4, 0.0],
-			["ivy", Vector2(1635, 105), 190.0, 7.0, 1.2, 1.0]]:
+			["grass", Vector2(1665, 942), 230.0, 10.0, 3.1, 0.0], ["grass", Vector2(1180, 945), 190.0, 8.0, 4.4, 0.0],
+			["ivy", Vector2(1660, 230), 150.0, 7.0, 1.2, 1.0]]:
 		var n := V4.pic(self, p[0], p[1], p[2])
 		n.material = V4.shader(V4.SWAY, {"amp": p[3], "phase": p[4], "hang": p[5]})
 		n.z_index = 120
@@ -121,7 +129,7 @@ func _shadow(at: Vector2, size: Vector2) -> void:
 	s.texture = t
 	s.position = at
 	s.scale = size / Vector2(t.get_width(), t.get_height())
-	add_child(s)
+	_stage.add_child(s)
 
 
 func _ray(name: String, at: Vector2, width: float, phase: float) -> void:
@@ -131,7 +139,7 @@ func _ray(name: String, at: Vector2, width: float, phase: float) -> void:
 
 
 func _rig_glow(at: Vector2, width: float) -> void:
-	var n := V4.pic(self, "orb", at, width)
+	var n := V4.pic(_stage, "orb", at, width)
 	n.material = V4.additive()
 	_rays.append([n, 4.0])
 
@@ -163,14 +171,14 @@ func _still(path: String, bottom: Vector2, width: float) -> void:
 	p.position = bottom - Vector2(size.x * 0.5, size.y)
 	p.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(p)
+	_stage.add_child(p)
 
 
 ## a clock hand turning about the middle of its ring
 func _hand(name: String, at: Vector2, ring_px: Vector2, k: float) -> Node2D:
 	var joint := Node2D.new()
 	joint.position = at
-	add_child(joint)
+	_stage.add_child(joint)
 	var s := Sprite2D.new()
 	s.texture = V4.tex(name)
 	s.centered = false

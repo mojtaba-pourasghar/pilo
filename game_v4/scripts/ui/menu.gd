@@ -1,26 +1,23 @@
 extends Node
-## Main menu, «Clockwork Forest» (TASK_29): the layered living picture (MenuWorld) on the right, the owner's buttons in the same
-## places and order on the calm left side, dressed in the V4 kit (art/ui/v4), each with its label.
-## Meaning (owner): play = the game, crown = competition, chest = the daily reward, scroll = missions, castle = heroes, fountain =
-## companions, friends, trophy = ranks, gear = settings. A button whose screen does not exist yet says "به‌زودی".
+## Main menu, «Clockwork Forest», compact (TASK_30 row 1): profile top right; coins, diamonds, hearts and settings top left; the
+## living picture (MenuWorld) small in the middle under the title; reward, competition and story down the left side; the five-part
+## bar at the bottom (heroes, shop, map, missions, settings); the big play button bottom right with the week of rewards above it.
 
 const SIZE := Vector2(1680, 944)
-## button: [centre, width, base, icon, label offset below the centre (0 = the words are on the button), label width]
-const BTN := {
-	"play": [Vector2(390, 262), 500.0, "b_pill_xl", "i_play", 0.0, 0.0],
-	"crown": [Vector2(390, 468), 400.0, "b_pill_l", "i_crown", 0.0, 0.0],
-	"chest": [Vector2(132, 642), 156.0, "b_purple", "i_chest", 84.0, 176.0],
-	"scroll": [Vector2(304, 642), 156.0, "b_teal", "i_scroll", 84.0, 170.0],
-	"castle": [Vector2(476, 642), 156.0, "b_blue", "i_hero", 84.0, 170.0],
-	"fountain": [Vector2(648, 642), 156.0, "b_green", "i_paw", 84.0, 170.0],
-	"friends": [Vector2(218, 826), 128.0, "b_orange", "i_friends", 78.0, 160.0],
-	"trophy": [Vector2(390, 826), 128.0, "b_red", "i_trophy", 78.0, 160.0],
-	"gear": [Vector2(562, 826), 128.0, "b_blue", "i_gear", 78.0, 160.0],
-}
+## left column: [name, centre y, base, icon, label]
+const SIDE := [["chest", 262.0, "b_purple", "i_chest", "menu_chest"], ["crown", 434.0, "b_red", "i_crown", "menu_crown"],
+		["story", 606.0, "b_teal", "i_egg", "ui_story"]]
+## bottom bar, right to left (RTL): [name, base, icon, label]
+const NAV := [["castle", "b_blue", "i_hero", "menu_castle"], ["shop", "b_orange", "i_coin", "menu_shop"],
+		["map", "b_green", "i_paw", "menu_map"], ["scroll", "b_teal", "i_scroll", "menu_scroll"], ["gear", "b_purple", "i_gear", "menu_gear"]]
+const NAV_X := [870.0, 703.0, 536.0, 369.0, 202.0]
+const PLAY_AT := Vector2(1420, 826)
 
 var _s: Control
 var _coins: Label
 var _dia: Label
+var _hearts: Label
+var _daily_row: Control
 var _art := {}
 var _t := 0.0
 
@@ -36,38 +33,40 @@ func _ready() -> void:
 	Snd.ambient("")
 	_s = UI.stage(self, SIZE, 0.0)
 	_s.add_child(MenuWorld.new())
-	V4.ribbon(_s, Strings.t("ui_game_title"), Vector2(1240, 128), 640.0, 78)
+	V4.ribbon(_s, Strings.t("ui_game_title"), Vector2(840, 196), 560.0, 68)
+	_profile()
 	_bar()
 	var actions := {
-		"play": _play,
+		"chest": _daily,
 		"crown": func():
 			var g := GhostRace.new()
 			g.closed.connect(_numbers)
 			add_child(g),
-		"chest": _daily,
-		"scroll": _soon,
+		"story": func(): add_child(StoryReel.new()),
 		"castle": _loadout,
-		"fountain": _loadout,
-		"friends": _soon,
-		"trophy": _soon,
-		"gear": func():
-			var p := PauseMenu.new()
-			p.settings_only = true
-			add_child(p),
+		"shop": _shop,
+		"map": _play,
+		"scroll": _daily,
+		"gear": _settings,
 	}
 	var i := 0
-	for n in BTN:
-		var b: Array = BTN[n]
-		var big: bool = float(b[4]) == 0.0
-		_art[n] = V4.button(_s, b[2], b[0], b[1], b[3], actions[n], Strings.t("menu_" + String(n)) if big else "",
-				66 if n == "play" else 50, i * 0.11)
-		if not big:
-			_label(n, b)
+	for b in SIDE:
+		_art[b[0]] = V4.button(_s, b[2], Vector2(104, b[1]), 122.0, b[3], actions[b[0]], "", 30, i * 0.13)
+		_label(b[4], Vector2(104, float(b[1]) + 68.0), 160.0)
 		i += 1
-	_story_button()
+	V4.plate(_s, Rect2(46, 766, 980, 164), "plate_wide")
+	for n in NAV.size():
+		var b: Array = NAV[n]
+		_art[b[0]] = V4.button(_s, b[1], Vector2(NAV_X[n], 832), 108.0, b[2], actions[b[0]], "", 30, 0.4 + n * 0.11)
+		UI.text(_s, Strings.t(b[3]), Rect2(NAV_X[n] - 92.0, 878, 184, 40), 24, Color("fff3d0"), 7)
+	_art["play"] = V4.button(_s, "b_pill_xl", PLAY_AT, 400.0, "i_play", _play, Strings.t("menu_play"), 64)
+	_daily_row = Control.new()
+	_daily_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_s.add_child(_daily_row)
+	_week()
 
 
-## the buttons live: play breathes, its arrow nudges, the chest rattles now and then, the gear turns, the crown and cup rock
+## the buttons live: play breathes, its arrow nudges, the chest rattles now and then, the gear turns, the crown rocks
 func _process(delta: float) -> void:
 	_t += delta
 	if _art.is_empty():
@@ -81,42 +80,92 @@ func _process(delta: float) -> void:
 	(_art["chest"].get_meta("icon") as Control).rotation = sin(_t * 28.0) * 0.12 * rattle
 	(_art["gear"].get_meta("icon") as Control).rotation = _t * 0.7
 	(_art["crown"].get_meta("icon") as Control).rotation = sin(_t * 1.9) * 0.1
-	(_art["trophy"].get_meta("icon") as Control).rotation = sin(_t * 1.6 + 2.0) * 0.08
-	for n in ["scroll", "castle", "fountain", "friends"]:
-		var ic: Control = _art[n].get_meta("icon")
-		ic.scale = Vector2.ONE * (1.0 + 0.035 * sin(_t * 2.0 + float(BTN[n][0].x) * 0.02))
+	var i := 0
+	for n in ["story", "castle", "shop", "map", "scroll"]:
+		(_art[n].get_meta("icon") as Control).scale = Vector2.ONE * (1.0 + 0.04 * sin(_t * 2.0 + i * 1.3))
+		i += 1
 
 
+## top right: who plays — the portrait, the name, the level (one more for every part finished)
+func _profile() -> void:
+	V4.plate(_s, Rect2(1300, 36, 340, 112), "plate_wide")
+	var window := Control.new()
+	window.position = Vector2(1530, 44)
+	window.size = Vector2(96, 96)
+	window.clip_contents = true
+	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_s.add_child(window)
+	var face := ArsamRig.new()
+	face.on_floor = true
+	face.set_base_scale(0.52)
+	face.position = Vector2(44, 410)
+	window.add_child(face)
+	V4.pic(_s, "g_ring", Vector2(1578, 92), 124.0)
+	UI.text(_s, Profile.hero_name(), Rect2(1330, 50, 186, 46), 34, Color("fff3d0"), 8)
+	UI.text(_s, Strings.t("menu_level") % UI.fa(1 + Flow.progress().size()), Rect2(1330, 96, 186, 36), 24, Color("ffe08a"), 6)
+	UI.hot(_s, Rect2(1300, 36, 340, 112), _loadout)
+
+
+## top left: coins, diamonds, hearts (each opens the shop) and the settings gear
 func _bar() -> void:
-	var x := 36.0
-	for what in ["i_coin", "i_gem"]:
-		V4.plate(_s, Rect2(x + 26, 40, 220, 66))
-		var l := UI.text(_s, "", Rect2(x + 76, 40, 140, 66), 34, Color("fff3d0"), 6)
-		V4.fit(_s, what, Rect2(x, 30, 86, 86))
-		UI.hot(_s, Rect2(x, 30, 246, 86), _shop)
-		if what == "i_coin":
-			_coins = l
-		else:
-			_dia = l
-		x += 276.0
+	var gear := V4.button(_s, "b_blue", Vector2(78, 76), 96.0, "i_gear", _settings)
+	V4.spin(gear.get_meta("icon"), 9.0)
+	var x := 140.0
+	var labels: Array = []
+	for what in ["i_coin", "i_gem", "i_heart"]:
+		V4.plate(_s, Rect2(x + 22, 46, 166, 60))
+		labels.append(UI.text(_s, "", Rect2(x + 66, 46, 108, 60), 30, Color("fff3d0"), 6))
+		V4.fit(_s, what, Rect2(x, 38, 76, 76))
+		UI.hot(_s, Rect2(x, 36, 188, 80), _shop)
+		x += 200.0
+	_coins = labels[0]
+	_dia = labels[1]
+	_hearts = labels[2]
 	_numbers()
 
 
-func _story_button() -> void:
-	V4.button(_s, "plate_s", Vector2(760, 73), 180.0, "", func(): add_child(StoryReel.new()), Strings.t("ui_story"), 32, 0.5)
+## above play: the seven days of the daily reward
+func _week() -> void:
+	for c in _daily_row.get_children():
+		c.queue_free()
+	V4.plate(_daily_row, Rect2(1198, 646, 444, 84), "plate_wide")
+	var icons := ["i_coin", "i_heart", "i_coin", "i_star", "i_coin", "i_gem", "i_chest"]
+	var cur := Daily.current_day()
+	var taken := Daily.claimed_days()
+	for i in 7:
+		var c := Vector2(1594.0 - i * 59.0, 688)          # day 1 on the right
+		if i == cur:
+			V4.chosen(_daily_row, c, 68.0)
+		var ic := V4.fit(_daily_row, icons[i], Rect2(c - Vector2(24, 24), Vector2(48, 48)))
+		if i < taken:
+			ic.modulate = Color(0.55, 0.55, 0.65)
+			V4.fit(_daily_row, "g_check", Rect2(c - Vector2(18, 14), Vector2(36, 34)))
+		elif i == cur:
+			V4.pulse(ic, 0.14, 0.9)
+		else:
+			ic.modulate.a = 0.8
+	UI.hot(_daily_row, Rect2(1198, 646, 444, 84), _daily)
 
 
 ## TASK_24 (owner's fix 2): a short label under every button, on a small plate so it reads on any picture.
-func _label(n: String, b: Array) -> void:
-	var c: Vector2 = b[0] + Vector2(0, float(b[4]))
-	var r := Rect2(c - Vector2(float(b[5]) * 0.5, 22), Vector2(float(b[5]), 44))
+func _label(key: String, c: Vector2, width: float) -> void:
+	var r := Rect2(c - Vector2(width * 0.5, 20), Vector2(width, 40))
 	V4.plate(_s, r)
-	UI.text(_s, Strings.t("menu_" + n), r, 24, Color("fff3d0"), 5)
+	UI.text(_s, Strings.t(key), r, 22, Color("fff3d0"), 5)
 
 
 func _numbers() -> void:
 	_coins.text = UI.fa(Economy.coins())
 	_dia.text = UI.fa(Economy.diamonds())
+	_hearts.text = UI.fa(Economy.hearts())
+	if _daily_row != null:
+		_week()
+
+
+func _settings() -> void:
+	var p := PauseMenu.new()
+	p.settings_only = true
+	add_child(p)
 
 
 func _loadout() -> void:
