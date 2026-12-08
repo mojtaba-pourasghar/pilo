@@ -121,6 +121,8 @@ func _run() -> void:
 			n += 1
 			var r := await _try(1.0, 3.0)
 			var res := "R%d" % int(r)
+			if OS.get_environment("VERBOSE") != "":
+				print("  after R: pos=", hero.global_position, " state=", hero.state, " floor=", hero.is_on_floor(), " wall=", hero.is_on_wall(), " swim=", hero.swimming, " vel=", hero.velocity, " cols=", hero.get_slide_collision_count(), " run=", ctl.run, " jp=", ctl.jump_power)
 			if r < 120.0 and hero.global_position.x < float(b[1]) - 120.0:
 				await reset_hero(x, y)
 				var l := await _try(-1.0, 3.0)
