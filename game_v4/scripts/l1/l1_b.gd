@@ -694,11 +694,32 @@ class HouseKnot extends Target:
 	var _t := 0.0
 	var _px := 0.0
 	var _py := 0.0
+	var _leaves: Array = []           ## Q79: a gust of whirling leaves between the hero and the knot (timing): calm, a warning lift, a blow
+	var _gust_x := 0.0
+	var _hero: HeroBody
+
+	## the gust blows (and blocks the arrow) in the last part of a 3.8 s cycle; the leaves lift 0.5 s before (the sign)
+	func _gust_phase() -> float:
+		return fposmod(_t, 3.8)
+
+	func _blowing() -> bool:
+		return _gust_phase() >= 2.4
 
 	func _ready() -> void:
 		z_index = 5
 		hit_y = 0.0
 		var kind := String(d.get("kind", "roof"))
+		if d.has("gust"):
+			_gust_x = float(d.gust)
+			for i in 9:
+				var lf := Sprite2D.new()
+				lf.texture = L1.tex("leaves")
+				if lf.texture != null:
+					var k := 34.0 / float(lf.texture.get_height())
+					lf.scale = Vector2(k, k)
+				lf.z_index = 6
+				add_child(lf)
+				_leaves.append(lf)
 		if kind == "roof" and Deeds.has("nest_built"):
 			remove_from_group("strikeable")
 			set_process(false)
@@ -728,6 +749,18 @@ class HouseKnot extends Target:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		if not _leaves.is_empty():
+			var ph := _gust_phase()
+			var blow := ph >= 2.4
+			var warn := ph >= 1.9 and not blow
+			for i in _leaves.size():
+				var lf: Sprite2D = _leaves[i]
+				var a := _t * (7.0 if blow else (3.0 if warn else 0.8)) + float(i) * 0.7
+				var rad := (110.0 if blow else (70.0 if warn else 30.0)) * (0.6 + 0.4 * sin(float(i) * 1.7))
+				var lift := (-190.0 if blow else (-90.0 if warn else 0.0))
+				lf.position = Vector2(_gust_x + cos(a) * rad, 150.0 + lift * (0.4 + 0.6 * float(i) / 9.0) + sin(a) * rad * 0.5)
+				lf.rotation = a * 1.5
+				lf.modulate.a = 0.9 if blow else (0.7 if warn else 0.3)
 		if _knot != null and not done:
 			_knot.modulate.a = 0.55 + 0.2 * sin(_t * 3.0)
 		if _piece != null and not done:
@@ -745,6 +778,14 @@ class HouseKnot extends Target:
 		if kind == "curtain" and int(house.get("stage")) < 2:
 			level.call("_banner", Strings.t("b_line_roof_first"))
 			return
+		if not _leaves.is_empty():
+			if _hero == null:
+				_hero = L1.hero_of(self)
+			var near: bool = _hero != null and absf(_hero.global_position.x - global_position.x) < 330.0
+			if _blowing() and not near:
+				Snd.play("dew", -4.0, 0.7)                       # the gust throws the arrow off: wait for the calm, or step closer
+				level.call("_banner", Strings.t("b_line_gust"))
+				return
 		done = true
 		remove_from_group("strikeable")
 		Snd.play("arrow", -6.0)
