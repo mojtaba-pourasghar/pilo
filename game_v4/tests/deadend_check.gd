@@ -34,6 +34,29 @@ func surfaces(runs: Array, x: float) -> Array:
 	return out
 
 
+func reset_hero(x: float, y: float) -> void:
+	hero.global_position = Vector2(x, y - 6.0)
+	hero.velocity = Vector2.ZERO
+	hero.frozen = false
+	hero.pose = ""
+	hero.climbing = false
+	hero.vine = null
+	hero.hurt_t = 0.0
+	hero.invuln = 0.0
+	hero.breath = HeroBody.BREATH_MAX
+	hero.cloak = false
+	hero.egg = false
+	hero.state = "idle"
+	ctl.run = 0.0
+	ctl.holding = false
+	ctl.jump_power = 0.0
+	level.set("_rescuing", false)
+	for i in 20:
+		await physics_frame
+	for g in get_nodes_in_group("l1_guard"):
+		g._blind = 99999.0
+
+
 func _try(dir: float, seconds: float) -> float:
 	var x0 := hero.global_position.x
 	var t := 0.0
@@ -63,29 +86,23 @@ func _run() -> void:
 	var runs: Array = level.data["ground"]
 	var b: Array = level.data["bounds"]
 	var x := float(b[0]) + 100.0
+	if OS.get_environment("XMIN") != "":
+		x = float(OS.get_environment("XMIN"))
+	var xmax := float(OS.get_environment("XMAX")) if OS.get_environment("XMAX") != "" else float(b[1]) - 60.0
 	var dead: Array = []
 	var n := 0
-	while x < float(b[1]) - 60.0:
+	while x < xmax:
 		for y in surfaces(runs, x):
-			hero.global_position = Vector2(x, y - 6.0)
-			hero.velocity = Vector2.ZERO
-			hero.frozen = false
-			for i in 20:
-				await physics_frame
-			for g in get_nodes_in_group("l1_guard"):
-				g._blind = 99999.0
+			await reset_hero(x, y)
 			n += 1
 			var r := await _try(1.0, 3.0)
 			var res := "R%d" % int(r)
 			if r < 120.0 and hero.global_position.x < float(b[1]) - 120.0:
-				hero.global_position = Vector2(x, y - 6.0)
-				hero.velocity = Vector2.ZERO
-				for i in 10:
-					await physics_frame
+				await reset_hero(x, y)
 				var l := await _try(-1.0, 3.0)
 				res += " L%d" % int(l)
 				if l < 120.0 and hero.global_position.x > float(b[0]) + 120.0:
-					dead.append("x=%d y=%d  %s" % [x, y, res])
+					dead.append("x=%d y=%d  %s  [state=%s floor=%s wall=%s rescuing=%s frozen=%s pos=%s vel=%s]" % [x, y, res, hero.state, hero.is_on_floor(), hero.is_on_wall(), level.get("_rescuing"), hero.frozen, hero.global_position, hero.velocity])
 		x += step
 	print("DEADEND positions=%d dead=%d" % [n, dead.size()])
 	for d in dead:
