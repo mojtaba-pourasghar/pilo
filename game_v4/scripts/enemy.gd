@@ -41,6 +41,9 @@ var ground_mask := 1
 var _glow: Sprite2D
 var _fx_tex := {}
 var released := false
+var power_max := 0                  ## TASK_28 row 5: how many strikes of light the murk takes (0: not counted yet)
+var power := 0
+var _bar: Control
 var _rel_t := 0.0
 var interim: InterimSprite          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
 var _interim_wrap: Node2D
@@ -256,7 +259,61 @@ func hit(by: Node = null) -> void:
 	if not _can_be_freed(by):
 		_deflect()
 		return
+	if power_max == 0:
+		power_max = _power_for()
+		power = power_max
+	power -= 1
+	_show_power()
+	if power > 0:
+		_struck(by)
+		return
 	release()
+
+
+func _in_level_one() -> bool:
+	return level != null and level.get("data") is Dictionary and bool(level.data.get("l1", false))
+
+
+## Level 1: a puff takes two strikes, a big one three; elsewhere one.
+func _power_for() -> int:
+	if not _in_level_one():
+		return 1
+	return 3 if bool(get("big")) else 2
+
+
+## A strike that does not free it yet: a white blink, a start backwards, a spark.
+func _struck(by: Node) -> void:
+	_spark(hit_center())
+	Snd.play("arrow", -2.0)
+	var from_x: float = (by as Node2D).global_position.x if by is Node2D else (hero.global_position.x if hero != null else global_position.x - 1.0)
+	var tw := create_tween()
+	tw.tween_property(self, "position:x", position.x + signf(global_position.x - from_x + 0.01) * 38.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	modulate = Color(2.2, 2.2, 2.2)
+	create_tween().tween_property(self, "modulate", Color.WHITE, 0.28)
+
+
+## The strength left, over its head, in the painted bar of the kit.
+func _show_power() -> void:
+	if power_max < 2:
+		return
+	if _bar == null:
+		_bar = Control.new()
+		_bar.z_index = 30
+		_bar.position = Vector2(-45.0, -body_h - 46.0)
+		_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for art in ["f_bar", "f_bar_fill"]:
+			var r := TextureRect.new()
+			r.name = art
+			r.texture = V4.tex(art)
+			r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_bar.add_child(r)
+		(_bar.get_node("f_bar") as Control).size = Vector2(90.0, 30.0)
+		(_bar.get_node("f_bar_fill") as Control).position = Vector2(7.0, 6.0)
+		add_child(_bar)
+	var fill := _bar.get_node("f_bar_fill") as Control
+	fill.visible = power > 0
+	fill.size = Vector2(76.0 * float(maxi(power, 0)) / float(power_max), 18.0)
 
 
 func _can_be_freed(_by: Node) -> bool:
@@ -289,6 +346,11 @@ func release() -> void:
 	if released:
 		return
 	released = true
+	if _bar != null:
+		_bar.queue_free()
+		_bar = null
+	if _in_level_one():
+		_give_coins(2)
 	_rel_t = 0.0
 	state = "released"
 	state_t = 0.0
@@ -323,6 +385,25 @@ func release() -> void:
 		get_tree().create_timer(0.45).timeout.connect(Snd.play.bind("fox", -4.0, 1.0))
 	released_signal.emit(self)
 	state_changed.emit("released")
+
+
+## Freed: two coins hop out of the light and into the count.
+func _give_coins(n: int) -> void:
+	Economy.add_coins(n)
+	level.coins_got += n
+	Snd.play("coin", -4.0)
+	for i in n:
+		var c := Sprite2D.new()
+		c.texture = V4.tex("i_coin")
+		c.scale = Vector2.ONE * (34.0 / c.texture.get_height())
+		c.global_position = hit_center()
+		c.z_index = 40
+		get_parent().add_child(c)
+		var tw := c.create_tween()
+		tw.tween_property(c, "position", c.position + Vector2((i - (n - 1) * 0.5) * 60.0, -110.0), 0.35).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "position:y", c.position.y - 150.0, 0.3)
+		tw.parallel().tween_property(c, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(c.queue_free)
 
 
 ## Rigless: the freed creature's whole picture (interim, placeholder_anim) appears where the murk stood and hops away.
