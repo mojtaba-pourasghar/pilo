@@ -1,7 +1,7 @@
 class_name PiloRig
 extends PartRig
 ## TASK_27 row 14: the baby fox Pilo as a V3 part rig (data/rig_pilo.json). The owner sets `mode` and `speed` and calls tick().
-##   mode: idle, run, scared, eat, sleep, try, fail, ok, happy
+##   mode: idle, run, scared, eat, sleep, try, fail, ok, happy, sit (on the haunches, looking up at someone)
 
 var mode := "idle"
 var speed := 0.0
@@ -12,6 +12,7 @@ var _sit := 0.0                  ## 0 standing .. 1 lying down (sleep)
 var _crouch := 0.0
 var _head := 0.0
 var _ears := 0.0
+var _haunch := 0.0                ## 0 .. 1 sitting on the haunches
 
 
 static func make() -> PiloRig:
@@ -40,7 +41,14 @@ func tick(delta: float) -> void:
 	var wag := 0.18
 	var wag_f := 3.0
 	var hop := 0.0
+	_haunch = _k(_haunch, 1.0 if mode == "sit" else 0.0, delta, 5.0)
 	match mode:
+		"sit":
+			head_to = 0.22 + sin(_t * 0.6) * 0.09 - 0.12 * maxf(0.0, sin(_t * 0.23))
+			ears_to = maxf(0.0, sin(_t * 1.1) - 0.8) * 1.6
+			mouth = "grin" if sin(_t * 0.4) > 0.3 else "closed"
+			wag = 0.3
+			wag_f = 3.4
 		"scared":
 			head_to = 0.18
 			ears_to = -0.55
@@ -95,8 +103,8 @@ func tick(delta: float) -> void:
 	var bounce := absf(sin(_gait)) * run * 20.0 + hop * 26.0
 	var breath := sin(_t * (1.7 if mode == "sleep" else 3.0)) * (0.035 if mode == "sleep" else 0.012)
 	var torso := bones["torso"] as Node2D
-	torso.position = base_pos["torso"] + Vector2(shake, -bounce + _crouch * 26.0 + _sit * 62.0)
-	torso.rotation = float(rest["torso"]) + cos(_gait) * 0.07 * run
+	torso.position = base_pos["torso"] + Vector2(shake, -bounce + _crouch * 26.0 + _sit * 62.0 + _haunch * 60.0)
+	torso.rotation = float(rest["torso"]) + cos(_gait) * 0.07 * run - _haunch * 0.55
 	torso.scale = Vector2(1.0 - breath, 1.0 + breath)
 	# trot: diagonal pairs move together
 	for leg in [["fore_n", "fore_low_n", 0.0], ["hind_f", "hind_low_f", 0.0], ["fore_f", "fore_low_f", PI], ["hind_n", "hind_low_n", PI]]:
@@ -106,6 +114,8 @@ func tick(delta: float) -> void:
 		var low := maxf(0.0, cos(ph)) * (0.9 if front else -0.5) * run
 		up += _sit * (-1.15 if front else -1.25) + _crouch * (-0.28 if front else -0.45)
 		low += _sit * (0.1 if front else 0.55) + _crouch * (0.35 if front else 0.5)
+		up += _haunch * (0.5 if front else -0.95)
+		low += _haunch * (0.05 if front else 1.95)
 		set_angle(String(leg[0]), up)
 		set_angle(String(leg[1]), low)
 	set_angle("head", _head + sin(_gait * 2.0) * 0.03 * run)
@@ -113,6 +123,6 @@ func tick(delta: float) -> void:
 	set_angle("ear_f", _ears * 0.8)
 	for i in 3:
 		var n := "tail_%d" % (i + 1)
-		set_angle(n, sin(_t * wag_f - i * 0.8) * wag * (0.6 + 0.2 * i) - _sit * 0.42 - _crouch * 0.3 - run * 0.1)
+		set_angle(n, sin(_t * wag_f - i * 0.8) * wag * (0.6 + 0.2 * i) - _sit * 0.42 - _crouch * 0.3 - run * 0.1 + _haunch * (0.18 if i == 0 else 0.12))
 	set_variant("eye", eye)
 	set_variant("mouth", mouth)

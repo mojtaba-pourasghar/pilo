@@ -249,7 +249,36 @@ func _state_name() -> String:
 	return "rest" if _still_t > REST_AFTER else "idle"
 
 
+## The menu (TASK_29): sitting on a ledge, legs over the edge, swinging a little; the seat is SEAT_Y rig px above `position`.
+const SEAT_Y := 450.0
+var seated := false
+
+
+func _sit_pose() -> Dictionary:
+	var breath := sin(t * 2.2)
+	var swing := sin(t * 1.5)
+	var swing2 := sin(t * 1.5 + 2.1)
+	_look_timer -= get_process_delta_time()
+	if _look_timer <= 0.0:
+		_look_target = randf_range(-0.14, 0.08)
+		_look_timer = randf_range(1.8, 4.2)
+	_look = lerpf(_look, _look_target, 0.04)
+	var p := {
+		"torso": -0.07 + 0.014 * breath, "head": -0.08 + _look - 0.012 * breath,
+		"sleeve_n": -0.28 + 0.025 * breath, "forearm_n": -0.75,
+		"sleeve_f": 0.5 - 0.02 * breath, "forearm_f": -0.12,
+		"thigh_n": -1.48, "shin_n": 1.36 + 0.16 * swing,
+		"thigh_f": -1.34, "shin_f": 1.22 + 0.16 * swing2,
+		"hips_lift": 0.0, "lean_y": 0.0,
+	}
+	p["boot_n"] = -(p.thigh_n + p.shin_n) * 0.4 + 0.2
+	p["boot_f"] = -(p.thigh_f + p.shin_f) * 0.4 + 0.2
+	return p
+
+
 func _compose(sp: float, idle_w: float) -> Dictionary:
+	if seated:
+		return _sit_pose()
 	if swim != "":
 		var sw := SwimPose.limbs(swim, t, false)
 		for side in ["n", "f"]:                      # this puppet's upper arm is called "sleeve"
@@ -665,7 +694,7 @@ func _anchor(lift: float) -> void:
 	var hips: Node2D = bones["hips"]
 	var base: Vector2 = base_pos["hips"]
 	hips.position = base
-	if not on_floor and not sliding:
+	if seated or (not on_floor and not sliding):
 		return
 	var low := -INF
 	for n in ["boot_n", "boot_f"]:
