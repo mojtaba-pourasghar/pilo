@@ -123,6 +123,97 @@ static func ribbon(parent: Control, value: String, at: Vector2, width: float, si
 	return r
 
 
+## The clockmaker's workshop behind a screen, with dust drifting in its lamp light.
+static func backdrop(s: Control, size: Vector2, dim := 1.0, name := "hero_bg") -> void:
+	var k := maxf(size.x / 1680.0, size.y / 944.0)
+	var bg := UI.picture(s, painting(name), Rect2((size - Vector2(1680, 944) * k) * 0.5, Vector2(1680, 944) * k))
+	bg.modulate = Color(dim, dim, dim * 1.04)
+	var m := Motes.new()
+	m.area = size
+	s.add_child(m)
+
+
+## Back (the leaf button) on the left, coins and diamonds, the gear. Returns [coins label, diamonds label].
+static func topbar(s: Control, host: Node, on_back: Callable, gear := true, width := 1680.0) -> Array:
+	button(s, "f_close", Vector2(96, 78), 112.0, "", on_back)
+	var out: Array = []
+	var x := width - 600.0
+	for what in ["i_coin", "i_gem"]:
+		plate(s, Rect2(x + 26, 46, 190, 64))
+		out.append(UI.text(s, UI.fa(Economy.coins() if what == "i_coin" else Economy.diamonds()), Rect2(x + 76, 46, 120, 64), 32, Color("fff3d0"), 6))
+		fit(s, what, Rect2(x, 36, 84, 84))
+		x += 232.0
+	if gear:
+		var g := button(s, "b_purple", Vector2(width - 82, 80), 124.0, "i_gear", func():
+			var p := PauseMenu.new()
+			p.settings_only = true
+			host.add_child(p))
+		spin(g.get_meta("icon"), 9.0)
+	return out
+
+
+static func glow(parent: Node, at: Vector2, width: float, alpha := 0.7) -> TextureRect:
+	var g := pic(parent, "orb", at, width)
+	g.material = additive()
+	g.modulate.a = alpha
+	return g
+
+
+## turns for ever, once in `seconds`
+static func spin(c: Control, seconds: float) -> void:
+	var start := func():
+		var tw := c.create_tween().set_loops()
+		tw.tween_property(c, "rotation", TAU, seconds).from(0.0)
+	if c.is_inside_tree():
+		start.call()
+	else:
+		c.ready.connect(start)
+
+
+## breathes for ever
+static func pulse(c: Control, amount := 0.05, seconds := 1.4, wait := 0.0) -> void:
+	var start := func():
+		var tw := c.create_tween().set_loops()
+		tw.tween_interval(wait)
+		tw.tween_property(c, "scale", Vector2.ONE * (1.0 + amount), seconds * 0.5).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(c, "scale", Vector2.ONE, seconds * 0.5).set_trans(Tween.TRANS_SINE)
+	if c.is_inside_tree():
+		start.call()
+	else:
+		c.ready.connect(start)
+
+
+## the gear ring round the chosen thing
+static func chosen(parent: Control, at: Vector2, width: float) -> TextureRect:
+	var r := pic(parent, "g_ring", at, width)
+	spin(r, 7.0)
+	return r
+
+
+class Motes extends Control:
+	var area := Vector2(1680, 944)
+	var _t := 0.0
+	var _bits: Array = []
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 17
+		for i in 22:
+			var home := Vector2(rng.randf_range(0.0, area.x), rng.randf_range(0.0, area.y))
+			var n := V4.pic(self, ["fly_c", "fly_d", "dust_a", "dust_b"][i % 4], home, rng.randf_range(16.0, 34.0))
+			n.material = V4.additive()
+			_bits.append([n, home, rng.randf_range(0.0, TAU)])
+
+	func _process(delta: float) -> void:
+		_t += delta
+		for b in _bits:
+			var n: Control = b[0]
+			var ph: float = b[2]
+			n.position = (b[1] as Vector2) + Vector2(sin(_t * 0.4 + ph) * 40.0, cos(_t * 0.55 + ph) * 30.0) - n.size * 0.5
+			n.modulate.a = clampf(0.4 + 0.45 * sin(_t * 1.6 + ph * 3.0), 0.0, 1.0)
+
+
 ## A glossy button: the painted base (with a shine passing over it now and then), an optional icon, optional words.
 ## Returns the holder; its pivot is the middle, it sinks while held. Meta "icon" is the icon picture (to move it).
 static func button(parent: Control, base: String, at: Vector2, width: float, icon := "", on_press := Callable(), label := "", font := 40, shine_at := 0.0) -> Control:

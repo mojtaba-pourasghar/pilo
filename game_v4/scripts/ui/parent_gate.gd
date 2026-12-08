@@ -1,8 +1,8 @@
 class_name ParentGate
 extends CanvasLayer
-## The simple parent gate before a purchase (CLAUDE.md rule 7), exactly art_in/ui_v4/parent_gate_v4.png: the owl with the key, a
-## plate with the question (a two-step sum a parent solves quickly: a x b + c), 12 round keys (digits, erase, clear), a gold check and a blue
-## X. The design has no text; everything written comes from strings_fa.json. Right answer -> `confirmed`; X -> just closes.
+## The simple parent gate before a purchase (CLAUDE.md rule 7), in the V4 kit (TASK_29), the owner's layout kept: a lock on top, a
+## plate with the question (a two-step sum a parent solves quickly: a x b + c), 12 round keys (digits, erase, clear), a gold check and a
+## close button. The design has no text; everything written comes from strings_fa.json. Right answer -> `confirmed`; X -> just closes.
 ## Usage: ParentGate.ask(host_node, func(): ...)  (payments/ads themselves are still "soon").
 
 signal confirmed
@@ -36,15 +36,22 @@ func _ready() -> void:
 	_c = randi_range(2, 9)
 	_s = UI.stage(self, SIZE)
 	_s.get_parent().mouse_filter = Control.MOUSE_FILTER_STOP
-	UI.picture(_s, load("res://art/ui/g1/parent_gate_bg.png"), Rect2(Vector2.ZERO, SIZE))
+	V4.backdrop(_s, SIZE, 0.55)
+	V4.frame(_s, Rect2(530, 220, 620, 640), "f_wide")
+	V4.pulse(V4.pic(_s, "i_lock", Vector2(840, 196), 110.0), 0.06, 1.6)
+	V4.plate(_s, Rect2(560, 286, 558, 88), "plate_wide")
 	_q = UI.text(_s, "", Rect2(560, 288, 555, 82), 46, Color("fff3d0"), 8)
 	_refresh()
 	var labels := ["۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹", "۰", Strings.t("ui_erase"), Strings.t("ui_clear")]
 	for i in 12:
 		var c := Vector2(KEY_X[i % 4], KEY_Y[i / 4])
+		V4.pic(_s, "b_blue", c, KEY_R * 2.35)
 		var lbl := UI.text(_s, labels[i], Rect2(c - Vector2(KEY_R, KEY_R), Vector2(KEY_R, KEY_R) * 2.0), 44 if i < 10 else 30, Color.WHITE, 8)
 		var flash := _flash(c, KEY_R)
 		UI.hot(_s, Rect2(c - Vector2(KEY_R, KEY_R), Vector2(KEY_R, KEY_R) * 2.0), _key.bind(i, flash, lbl))
+	V4.pic(_s, "b_pill_s", Vector2(715, 772), 240.0)
+	V4.fit(_s, "g_check", Rect2(675, 736, 80, 72))
+	V4.pic(_s, "f_close", Vector2(968, 772), 104.0)
 	var ok := _flash(Vector2(715, 772), 0.0, Vector2(230, 100))
 	UI.hot(_s, Rect2(600, 722, 230, 100), _check.bind(ok))
 	var no := _flash(Vector2(968, 772), 0.0, Vector2(232, 100))

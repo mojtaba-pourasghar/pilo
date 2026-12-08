@@ -1,10 +1,9 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pause / settings, exactly art_in/ui_v4/pause_settings_v4.png: the arched panel with three rows (sound, music, vibration: icon,
-## label plate, switch) and four round buttons (resume = gold play, again = blue, goal = green flag, exit = purple home), the X, the
-## green back arrow, coin and diamond plates. The design has no text: labels, numbers and the switches' states are drawn here.
-## settings_only (opened from the menu / map): resume/back/X just close it, the level buttons are dimmed and off.
-## level_id: the level (for the green flag = show the level goal card again).
+## Pause / settings in the V4 kit (TASK_29), the owner's layout kept: three rows (sound, music, vibration: picture, name plate,
+## switch) and four round buttons (resume, again, goal, exit), the close button, coins and diamonds.
+## settings_only (opened from the menu / map): resume/back just close it, the level buttons are dimmed and off.
+## level_id: the level (for the flag = show the level goal card again).
 
 const SIZE := Vector2(1680, 944)
 const ROW_Y := [289.0, 405.0, 522.0]
@@ -22,51 +21,42 @@ func _ready() -> void:
 		get_tree().paused = true
 	_s = UI.stage(self, SIZE)
 	_s.get_parent().mouse_filter = Control.MOUSE_FILTER_STOP
-	UI.picture(_s, load("res://art/ui/g2/pause_settings_bg.png"), Rect2(Vector2.ZERO, SIZE))
-	UI.topbar(_s)
+	V4.backdrop(_s, SIZE, 0.7)
+	V4.topbar(_s, self, _press.bind("resume", null), false)
+	V4.frame(_s, Rect2(430, 160, 820, 660), "f_wide")
 	for i in 3:
-		UI.text(_s, Strings.t("set_" + KEYS[i]), Rect2(650, ROW_Y[i] - 30.0, 380, 60), 34, Color("fff3d0"), 6)
+		var y: float = ROW_Y[i]
+		V4.button(_s, "b_blue", Vector2(554, y), 100.0, "gl_" + ["sound", "music", "vibe"][i])
+		V4.plate(_s, Rect2(636, y - 40.0, 390, 80))
+		UI.text(_s, Strings.t("set_" + KEYS[i]), Rect2(650, y - 40.0, 360, 80), 36, Color("fff3d0"), 6)
 		_switch(i)
-	var btns := [[552.0, "resume"], [743.0, "restart"], [934.0, "goal"], [1127.0, "exit"]]
+	var btns := [[552.0, "resume", "b_orange", "i_play"], [743.0, "restart", "b_blue", "gl_restart"],
+			[934.0, "goal", "b_green", "gl_goal"], [1127.0, "exit", "b_purple", "gl_home"]]
 	for b in btns:
-		var c := Vector2(b[0], 693.0)
 		var off: bool = settings_only and b[1] != "resume"
+		var holder := V4.button(_s, b[2], Vector2(b[0], 693.0), 168.0, b[3], Callable() if off else _press.bind(String(b[1]), null), "", 40, float(b[0]) * 0.001)
 		if off:
-			UI.ring(_s, c, 78.0, Color(0, 0, 0, 0), 0, Color(0.03, 0.05, 0.12, 0.62))
-			continue
-		var mark := UI.ring(_s, c, 78.0, Color(1, 1, 1, 0), 0, Color(1, 1, 1, 0.0))
-		UI.hot(_s, Rect2(c - Vector2(78, 78), Vector2(156, 156)), _press.bind(String(b[1]), mark))
-	UI.hot(_s, Rect2(1172, 178, 80, 80), _press.bind("resume", null))
-	UI.hot(_s, Rect2(54, 20, 112, 112), _press.bind("resume", null))
+			holder.modulate = Color(0.38, 0.4, 0.5, 0.85)
+		elif b[1] == "resume":
+			V4.pulse(holder)
 
 
-## My own switch over the painted one: dark track with a gold edge, cream knob left (off) / right (on, gold track).
+## The switch: the brass bar of the kit, filled gold when on, with a round knob that slides.
 func _switch(i: int) -> void:
 	var y: float = ROW_Y[i]
-	var holder := Control.new()
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_s.add_child(holder)
-	var draw := func():
-		for c in holder.get_children():
-			c.queue_free()
+	V4.fit(_s, "f_bar", Rect2(1042, y - 30.0, 164, 60))
+	var fill := V4.fit(_s, "f_bar_fill", Rect2(1062, y - 20.0, 124, 40))
+	var on_knob := V4.pic(_s, "b_orange", Vector2(1162, y), 78.0)
+	var off_knob := V4.pic(_s, "b_blue", Vector2(1086, y), 78.0)
+	var look := func():
 		var on := Settings.get_on(KEYS[i])
-		var track := Panel.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.93, 0.7, 0.18) if on else Color(0.1, 0.17, 0.36)
-		sb.border_color = Color(0.9, 0.68, 0.28)
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(30)
-		track.add_theme_stylebox_override("panel", sb)
-		track.position = Vector2(1060, y - 31.0)
-		track.size = Vector2(108, 62)
-		track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(track)
-		var knob := UI.ring(holder, Vector2(1112 if on else 1090, y), 22.0, Color(0.6, 0.45, 0.2), 2, Color(0.97, 0.92, 0.78))
-		knob.z_index = 1
-	draw.call()
-	UI.hot(_s, Rect2(1050, y - 36.0, 128, 72), func():
+		fill.visible = on
+		on_knob.visible = on
+		off_knob.visible = not on
+	look.call()
+	UI.hot(_s, Rect2(1042, y - 38.0, 164, 76), func():
 		Settings.toggle(KEYS[i])
-		draw.call())
+		look.call())
 
 
 func _press(id: String, mark: Panel) -> void:

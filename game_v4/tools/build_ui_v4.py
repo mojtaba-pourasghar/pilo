@@ -137,6 +137,25 @@ def guide():
         save(piece, GUIDE[k_])
 
 
+## GAP (docs/art_gaps.md): the kit has no speaker / music / vibration / again / flag / home pictures. Until it does, the inner disc
+## of those buttons is lifted from the earlier settings design (only the glyph's disc, none of its frame or background).
+GLYPHS = {"gl_sound": (554, 285, 36), "gl_music": (554, 401, 36), "gl_vibe": (554, 518, 36),
+          "gl_restart": (743, 693, 53), "gl_goal": (934, 693, 53), "gl_home": (1127, 693, 53)}
+
+
+def glyphs():
+    d = Image.open(os.path.join(ROOT, "art", "ui", "g2", "pause_settings_bg.png")).convert("RGB")
+    k = d.width / 1680.0
+    for name, (x, y, r) in GLYPHS.items():
+        c = d.crop((int((x - r) * k), int((y - r) * k), int((x + r) * k), int((y + r) * k)))
+        yy, xx = np.mgrid[0:c.height, 0:c.width]
+        dist = np.hypot(xx - (c.width - 1) / 2.0, yy - (c.height - 1) / 2.0)
+        alpha = np.clip((min(c.size) / 2.0 - dist) / 3.0, 0, 1) * 255
+        c = c.convert("RGBA")
+        c.putalpha(Image.fromarray(alpha.astype(np.uint8)))
+        save(c, name)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for sheet, (cols, rows, names) in SHEETS.items():
@@ -164,6 +183,7 @@ def main():
         im = Image.fromarray(c.astype(np.uint8))
         save(im, n)
     guide()
+    glyphs()
     for src, dst in [("menu_sky_v4", "menu_sky"), ("map_bg_v4", "map_bg"), ("hero_bg_v4", "hero_bg")] \
             + [("story_0%d_v4" % i, "story_%d" % i) for i in range(1, 7)]:
         save(Image.open(os.path.join(IN, src + ".png")).convert("RGB").resize((1680, 944), Image.LANCZOS), dst, quality=90)

@@ -1,7 +1,7 @@
 class_name HeartsOut
 extends CanvasLayer
-## "Out of hearts", exactly art_in/ui_v4/hearts_out_v4.png: the dark panel with the broken heart and five rows (video, coins,
-## diamond, heart pack, hourglass) over the dimmed game, a purple X. Text only from strings_fa.json. Economy:
+## "Out of hearts", in the V4 kit (TASK_29), the owner's layout kept: a panel with a heart on top and five rows (video, coins,
+## diamond, heart pack, hourglass) over the dimmed game, a close button. Text only from strings_fa.json. Economy:
 ##   coins / diamond rows really buy one heart (Economy.buy_heart_*; placeholder prices); the video row says "soon"; the heart-pack
 ##   row (real money) goes through the parent gate and then says "soon"; the hourglass row counts down to the next free heart.
 ## `closed(got_heart)` is emitted when it closes. `pause`: the game behind is paused while it is open.
@@ -26,7 +26,13 @@ func _ready() -> void:
 		get_tree().paused = true
 	_s = UI.stage(self, SIZE, 0.62)
 	_s.get_parent().mouse_filter = Control.MOUSE_FILTER_STOP
-	UI.picture(_s, load("res://art/ui/g1/hearts_out_panel.png"), Rect2(Vector2.ZERO, SIZE))
+	V4.frame(_s, Rect2(490, 176, 700, 660), "f_wide")
+	V4.glow(_s, Vector2(840, 168), 300.0, 0.4)
+	V4.pulse(V4.pic(_s, "i_heart", Vector2(840, 168), 150.0), 0.09, 1.0)
+	var icons := ["i_play", "i_coin", "i_gem", "i_heart", "i_hero"]
+	for i in 5:
+		V4.plate(_s, Rect2(560, ROW_Y[i] - 46.0, 560, 92))
+		V4.fit(_s, icons[i], Rect2(566, ROW_Y[i] - 36.0, 72, 72))
 	var ink := Color("fff3d0")
 	var plate := func(i: int) -> Rect2: return Rect2(760, ROW_Y[i] - 34.0, 350, 68)
 	UI.text(_s, Strings.t("ho_ad"), plate.call(0), 30, ink, 6)
@@ -37,7 +43,7 @@ func _ready() -> void:
 	_refresh()
 	for i in 5:
 		UI.hot(_s, Rect2(525, ROW_Y[i] - 48.0, 640, 96), _row.bind(i))
-	UI.hot(_s, Rect2(1184, 142, 90, 90), _close)
+	V4.button(_s, "f_close", Vector2(1190, 196), 100.0, "", _close)
 
 
 func _process(_d: float) -> void:
