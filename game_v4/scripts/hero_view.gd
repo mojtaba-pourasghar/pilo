@@ -31,6 +31,8 @@ var _egg_sp: Sprite2D                   ## the golden egg held to the chest whil
 var _bubble_in := 1.0
 var _drip := 0.0
 var _air: AirGauge
+var _dust: Array = []
+var _last_step := 0
 
 
 func _ready() -> void:
@@ -100,6 +102,7 @@ func _process(_delta: float) -> void:
 		var working := bool(body.get_meta("working", false))
 		var striking := st == "strike"
 		g.work = 1.0 if (working or striking) else 0.0
+		g.carry = body.egg
 		g.work_swing = sin(Time.get_ticks_msec() * 0.011) * 0.4 if working else (-0.9 + 1.4 * smoothstep(0.32, 0.0, body.strike_t) if striking else 0.0)
 	var dark := 0.0
 	if _level != null and _level.get("world") != null:
@@ -127,8 +130,47 @@ func _process(_delta: float) -> void:
 	_side_off = lerpf(_side_off, side, 1.0 - exp(-12.0 * _delta))
 	rig.position = Vector2(_side_off, _vine_off)
 	_swim_view(_delta)
+	_foot_dust()
 	if bow != null and bow.active():
 		rig.facing = body.facing
+
+
+## TASK_30 row 5: a small puff where a running foot comes down (twice in a cycle).
+func _foot_dust() -> void:
+	var step := int(floor((float(rig.get("phase")) - 0.09) * 2.0))
+	if step == _last_step:
+		return
+	_last_step = step
+	if not body.is_on_floor() or body.swimming or body.state == "slide" or absf(body.velocity.x) < 200.0 or _level == null:
+		return
+	if _dust.is_empty():
+		for i in 2:
+			var p := CPUParticles2D.new()
+			p.texture = BowShot._soft_dot()
+			p.emitting = false
+			p.one_shot = true
+			p.amount = 7
+			p.lifetime = 0.42
+			p.explosiveness = 0.9
+			p.local_coords = false
+			p.direction = Vector2(0, -1)
+			p.spread = 65.0
+			p.initial_velocity_min = 25.0
+			p.initial_velocity_max = 90.0
+			p.gravity = Vector2(0, 90)
+			p.scale_amount_min = 9.0 / float(p.texture.get_width())
+			p.scale_amount_max = 20.0 / float(p.texture.get_width())
+			var fade := Gradient.new()
+			fade.set_color(0, Color(0.93, 0.86, 0.68, 0.75))
+			fade.set_color(1, Color(0.93, 0.86, 0.68, 0.0))
+			p.color_ramp = fade
+			p.z_index = 1
+			add_child(p)
+			_dust.append(p)
+	var puff: CPUParticles2D = _dust[posmod(step, 2)]
+	puff.global_position = body.global_position + Vector2(body.facing * 14.0, -4.0)
+	puff.restart()
+	puff.emitting = true
 
 
 ## The world y of the near hand (where the vine is held).

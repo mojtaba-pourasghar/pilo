@@ -88,23 +88,7 @@ func wanted() -> String:
 		return ""                                    # TASK_27 row 8: swimming is the part rig (SwimPose)
 	if b.cloak or b.unseen:
 		return "dome"
-	var st := b.state
-	if st == "hang":
-		return ""
-	if b.egg:
-		match st:
-			"idle":
-				return "egg_idle"
-			"run", "skid":
-				return "egg_run"
-			"slide":
-				return "egg_slide"
-			"jump", "wall", "wallrun":
-				return "egg_up" if b.velocity.y < -150.0 else "egg_air"
-			"fall", "glide":
-				return "egg_fall"
-		return "egg_idle"
-	return ""
+	return ""                                        # TASK_30 row 5: carrying the egg is the part rig too (GrandfatherRig.carry)
 
 
 func _process(delta: float) -> void:
@@ -118,7 +102,7 @@ func _process(delta: float) -> void:
 	var on := clip != "" and CLIPS.has(clip)
 	_sp.visible = on
 	_egg_glow.modulate.a = lerpf(_egg_glow.modulate.a, 0.5 + 0.12 * sin(Time.get_ticks_msec() * 0.004) if (body.egg and who == "grandfather") else 0.0, 0.15)
-	_egg_glow.position = Vector2(body.facing * 12.0, -90.0) if not on else Vector2(body.facing * 18.0, -100.0)
+	_egg_glow.position = Vector2(body.facing * 22.0, -100.0) if not on else Vector2(body.facing * 18.0, -100.0)
 	if not on:
 		return
 	var c: Array = CLIPS[clip]

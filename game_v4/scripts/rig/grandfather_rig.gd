@@ -36,6 +36,12 @@ var w_climb := 0.0
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+var carry := false                  ## TASK_30 row 5: the time egg in his arm (idle, walk, run, jump and land with it)
+var w_carry := 0.0
+var egg_sp: Sprite2D
+const EGG_SHARE := 0.18             ## the egg is this part of his own height
+const BODY_TALL := 750.0            ## sole to crown, rig px
+const EGG_AT := Vector2(110.0, -76.0)    ## on the torso: before the chest
 const OUCH := 0.6
 var ouch_t := 0.0                  ## > 0: just knocked (Q54: eyes shut, mouth open, the body jolts back, scarf / cloak shaken)
 
@@ -103,6 +109,16 @@ func _ready() -> void:
 	if bones.is_empty():
 		build("grandfather")
 	_init_springs()
+	if bones.has("torso"):
+		egg_sp = Sprite2D.new()
+		egg_sp.texture = L1.tex("egg_gold")
+		egg_sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if egg_sp.texture != null:
+			egg_sp.scale = Vector2.ONE * (BODY_TALL * EGG_SHARE / egg_sp.texture.get_height())
+		egg_sp.position = EGG_AT
+		egg_sp.z_index = 45                  # before the chest, under the near arm and its hand
+		egg_sp.visible = false
+		(bones["torso"] as Node2D).add_child(egg_sp)
 
 
 func _init_springs() -> void:
@@ -168,6 +184,10 @@ func _process(delta: float) -> void:
 	w_crouch = lerpf(w_crouch, _crouch_target, 1.0 - exp(-24.0 * delta))
 	w_work = lerpf(w_work, work, 1.0 - exp(-14.0 * delta))
 	w_measure = lerpf(w_measure, measure, 1.0 - exp(-12.0 * delta))
+	w_carry = lerpf(w_carry, 1.0 if carry else 0.0, 1.0 - exp(-10.0 * delta))
+	if egg_sp != null:
+		egg_sp.visible = carry and swim == ""
+		egg_sp.position = EGG_AT + Vector2(0.0, 5.0 * sin(phase * TAU * 2.0 - 0.8) * w_run)    # it rides a moment late
 	if on_floor and not sliding:
 		phase += delta * lerpf(1.0, 2.0, sp) * w_run
 	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1 and w_measure < 0.1:
@@ -246,15 +266,15 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		run["thigh_" + side] = thigh
 		run["shin_" + side] = shin
 		run["boot_" + side] = -(thigh + shin) + ArsamRig.cycle(ArsamRig.K_FOOT, ph) * (0.5 + 0.5 * sp)
-	for pair in [["n", phase - 0.07], ["f", phase + 0.43]]:
+	# TASK_30: pumping arms (bent at the elbow, never thrown out straight), against the leg of the same side
+	for pair in [["n", phase - 0.05], ["f", phase + 0.45]]:
 		var side: String = pair[0]
-		var arm := -ArsamRig.cycle(ArsamRig.K_THIGH, float(pair[1])) * (0.6 + 0.75 * sp)
-		var fwd := clampf(-arm / 0.9, 0.0, 1.0)
-		run["arm_" + side] = arm + 0.12 + 0.1 * sp
-		run["forearm_" + side] = -(0.3 + 0.2 * sp) - (0.5 + 0.8 * sp) * fwd
-	run["torso"] = 0.1 + 0.22 * sp + 0.03 * sin(phase * TAU * 2.0 + 0.6)
-	run["head"] = -0.06 - 0.12 * sp
-	run["lift"] = (6.0 + 28.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
+		var swing := clampf(-ArsamRig.cycle(ArsamRig.K_THIGH, float(pair[1])) / 0.83, -1.0, 1.0)     # 1: the arm is in front
+		run["arm_" + side] = swing * (0.4 + 0.6 * sp) + 0.08
+		run["forearm_" + side] = -(0.4 + 0.75 * sp) - (0.2 + 0.4 * sp) * maxf(swing, 0.0)
+	run["torso"] = 0.1 + 0.26 * sp + 0.045 * sin(phase * TAU * 2.0 + 0.6)
+	run["head"] = -0.06 - 0.14 * sp
+	run["lift"] = (8.0 + 40.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
 	var rise := clampf(-vel.y / 800.0, 0.0, 1.0)
 	var fall := clampf((vel.y - 60.0) / 420.0, 0.0, 1.0)
 	var apex := 1.0 - clampf(absf(vel.y) / 520.0, 0.0, 1.0)
@@ -323,6 +343,13 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		v = lerpf(v, float(wk.get(k, v)), w_work * ground_w)
 		v = lerpf(v, float(ms.get(k, v)), w_measure * ground_w)
 		p[k] = v
+	# the egg: the near (right) hand lies over it, the far one under it; the legs keep their own cycle, the back stays more upright
+	if w_carry > 0.001 and w_vine < 0.5:
+		var bob := sin(phase * TAU * 2.0 - 0.4) * 0.05 * w_run
+		var hold := {"arm_n": 0.12 + bob, "forearm_n": -1.5 - bob, "arm_f": 0.15 + bob, "forearm_f": -1.6}
+		for k in hold:
+			p[k] = lerpf(float(p[k]), float(hold[k]), w_carry)
+		p["torso"] = float(p["torso"]) - 0.12 * w_carry * w_run
 	p["torso"] = float(p["torso"]) + clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
 	# turn: no T-pose, whatever the run/idle blend was: the arms hang bent beside the body, a small step of the legs
 	var tb := _turn_bump() * ground_w
@@ -366,31 +393,34 @@ func _secondary(delta: float, sp: float) -> void:
 	var rise := clampf(-vel.y / 900.0, 0.0, 1.0)
 	var ax := _acc.x
 	# ---- the cape: pinned at the shoulder; its picture follows the wind (hang .. blown), its swing is limited to 25 deg
-	var wind := 0.05 + 0.6 * sp + 0.55 * fall - 0.15 * rise + 0.5 * w_glide + clampf(ax * 0.0004, -0.1, 0.25)
+	var wind := 0.05 + 0.8 * sp + 0.55 * fall - 0.15 * rise + 0.5 * w_glide + clampf(ax * 0.0004, -0.1, 0.25)
 	wind = lerpf(wind, 0.15, w_crouch * (1.0 - w_air))
 	wind = lerpf(wind, 0.5, w_slide)
 	wind = clampf(wind, 0.0, 1.0)
 	_cape_i = lerpf(_cape_i, wind, 1.0 - exp(-7.0 * delta))   # ~0.15 s to follow a change of wind
 	_cape_blend(_cape_i * float(CAPE_ORDER.size() - 1))
-	var target := -0.05 + wind * 0.2 + sin(t * (3.0 + 3.0 * sp)) * (0.03 + 0.05 * sp)
+	var target := -0.05 + wind * 0.2 + sin(t * (3.0 + 3.0 * sp)) * (0.03 + 0.05 * sp) + 0.1 * sin(phase * TAU * 2.0 - 1.3) * w_run
 	_spring("cape", target, 40.0, 5.5, delta)
 	set_angle("cape", clampf(_spr["cape"][0], -CAPE_LIM, CAPE_LIM))
 	set_angle("hood", 0.0)
 	# ---- ponytail and strands: <= 6 deg, a little late (the head itself is rigid)
-	var bounce := (0.03 + 0.05 * sp) * sin(phase * TAU * 2.0) * w_run
+	var bounce := (0.03 + 0.05 * sp) * sin(phase * TAU * 2.0 - 1.1) * w_run       # a beat behind the body
+	var trail := 0.07 * sp * w_run                                                  # lifted behind him as he runs
 	for n in ["pony", "strand_1", "strand_2", "strand_3", "strand_4"]:
 		var i := ["pony", "strand_1", "strand_2", "strand_3", "strand_4"].find(n)
-		var drive := clampf(ax * 0.00012 - vel.y * 0.00004, -HAIR_MAX, HAIR_MAX) * (1.0 + 0.15 * i) + bounce * (1.0 if i % 2 == 0 else -1.0)
+		var drive := clampf(ax * 0.00012 - vel.y * 0.00004, -HAIR_MAX, HAIR_MAX) * (1.0 + 0.15 * i) + bounce * (1.0 if i % 2 == 0 else -1.0) + (trail if i == 0 else 0.0)
 		_spring(n, clampf(drive, -HAIR_MAX, HAIR_MAX), 200.0 - 20.0 * i, 15.0, delta)
 		set_angle(n, clampf(_spr[n][0], -HAIR_MAX, HAIR_MAX))
 	# ---- the arms follow with a little lag (a slack swing); the head rides on the neck a moment late
 	for n in ["arm_n", "arm_f"]:
-		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_work) * (1.0 - w_measure)
+		var slack := (1.0 - w_glide) * (1.0 - w_vine) * (1.0 - w_work) * (1.0 - w_measure) * (1.0 - w_carry)
 		_spring(n, 0.0, 70.0, 8.0, delta)
 		set_angle(n, float(_smooth.get(n, 0.0)) + clampf(_spr[n][0], -0.4, 0.4) * slack)
 	_spring("head", 0.0, 120.0, 10.0, delta)
 	set_angle("head", float(_smooth.get("head", 0.0)) + clampf(_spr["head"][0], -0.2, 0.2))
 	set_angle("forearm_n", float(_smooth.get("forearm_n", 0.0)))
+	set_angle("hand_n", -0.2 * w_carry)        # the fingers lie over the egg
+	set_angle("hand_f", 0.0)
 
 
 func _spring(n: String, target: float, k: float, c: float, delta: float) -> void:
@@ -490,6 +520,9 @@ func _look_pictures() -> void:
 		"measure":
 			hn = "tool"
 			hf = "palm"
+	if carry and not on_vine:
+		hn = "palm"
+		hf = "palm"
 	if swim != "":
 		hn = "tool" if swim_egg else ("spread" if swim == "tread" else "palm")
 		hf = hn
