@@ -213,7 +213,7 @@ def main():
     save(arrow, "arrow")
 
     S_HEAD, S_TORSO, S_HIPS, S_LEG, S_BOOT, S_UP, S_FORE, S_HAND = 0.50, 0.72, 0.55, 0.68, 0.55, 0.52, 0.42, 0.27
-    S_EYE, S_BROW, S_MOUTH, S_KNOT, S_SCARF = 0.215, 0.18, 0.17, 0.47, 0.55
+    S_EYE, S_BROW, S_MOUTH, S_KNOT, S_SCARF = 0.145, 0.15, 0.17, 0.47, 0.55
     FAR = [0.80, 0.76, 0.74, 1.0]
     parts = {}
 
@@ -243,7 +243,7 @@ def main():
     head_part("head", 40)
 
     # the face patches, in head picture px
-    EYE_AT, BROW_AT, MOUTH_AT = (236, 192), (240, 158), (240, 249)
+    EYE_AT, BROW_AT, MOUTH_AT = (226, 202), (232, 172), (240, 249)
 
     def face_variants(kind, table):
         return {k: {"file": res(W, "%s_%s" % (kind, k)), "pivot": [face[(kind, k)][0] * 0.5, face[(kind, k)][1] * 0.5]} for k in table}

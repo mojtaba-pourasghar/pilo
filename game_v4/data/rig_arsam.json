@@ -257,8 +257,8 @@
   "eye": {
    "parent": "head",
    "at": [
-    236,
-    192
+    226,
+    202
    ],
    "pivot": [
     63.5,
@@ -270,7 +270,7 @@
    ],
    "z": 44,
    "rest_rot": 0.0,
-   "scale": 0.215,
+   "scale": 0.145,
    "file": "res://art/rig3/arsam/eye_open.png",
    "variants": {
     "open": {
@@ -314,8 +314,8 @@
   "brow": {
    "parent": "head",
    "at": [
-    240,
-    158
+    232,
+    172
    ],
    "pivot": [
     84.0,
@@ -327,7 +327,7 @@
    ],
    "z": 43,
    "rest_rot": 0.0,
-   "scale": 0.18,
+   "scale": 0.15,
    "file": "res://art/rig3/arsam/brow_normal.png",
    "variants": {
     "normal": {
