@@ -171,6 +171,13 @@ dew_paths = [
     [[[21600, 800], [22000, 800], [22400, 800]], 80],
 ]
 
+# ---- TASK_33 row 4: the ends of the world are a visible cliff, never an invisible wall (rule 16)
+deco("cliff_a", -790, 700, False, 0.0, -1)
+deco("cliff_b", -570, 520, True, 0.0, -2)
+deco("cliff_b", 25290, 700, True, 0.0, -1)
+deco("cliff_a", 25070, 520, False, 0.0, -2)
+
+
 data = {
     "id": "CH01_LV01_A", "chapter_id": 1, "level_id": 1, "era": "old", "l1": True, "cloak": True, "hero_id": "grandfather", "companion_id": "",
     "objective": "c1_l1a_goal", "goal_start": "a_goal_approach", "duration_target": 120, "difficulty": 1,

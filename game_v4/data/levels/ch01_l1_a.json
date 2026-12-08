@@ -1016,6 +1016,54 @@
    "z": -1,
    "shadow": true,
    "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_a",
+   "x": -790,
+   "y": 940,
+   "h": 700,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_b",
+   "x": -570,
+   "y": 940,
+   "h": 520,
+   "flip": true,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_b",
+   "x": 25290,
+   "y": 950,
+   "h": 700,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_a",
+   "x": 25070,
+   "y": 950,
+   "h": 520,
+   "flip": false,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": false
   }
  ],
  "vines": [],

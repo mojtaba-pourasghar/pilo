@@ -149,6 +149,13 @@ for dp in dew_paths:
     dp[0] = [[a + o, b] for (a, b) in dp[0]]
 cps[:] = [[x + off(x), y] for (x, y) in cps]
 cps[:] = sorted(cps, key=lambda c: c[0])
+# ---- TASK_33 row 4: the ends of the world are a visible cliff, never an invisible wall (rule 16)
+deco("cliff_a", -790, 700, False, 0.0, -1)
+deco("cliff_b", -570, 520, True, 0.0, -2)
+deco("cliff_b", 19390, 700, True, 0.0, -1)
+deco("cliff_a", 19170, 520, False, 0.0, -2)
+
+
 data = {
     "id": "CH01_LV01_B", "chapter_id": 1, "level_id": 1, "era": "new", "l1": True, "hero_id": "arsam", "companion_id": "",
     "objective": "c1_l1b_goal", "goal_start": "b_goal_light", "duration_target": 150, "difficulty": 2,
