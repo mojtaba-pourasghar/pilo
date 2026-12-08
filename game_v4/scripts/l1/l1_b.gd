@@ -403,22 +403,74 @@ class Cage extends Node2D:
 			var gate_open: bool = bool(level.l1.get("cage_gate", false))
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
 			if gate_open and absf(_hero.global_position.x - c.x) < 220.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
-				_open()
+				_rescue()
 
-	func _open() -> void:
+	## TASK_31 row 5: Arsam climbs the bars to the top of the cage, crouches at the lock, a beam of light opens it, the cage opens, Pilo
+	## jumps out onto the ledge, looks at him and joins. Nothing teleports: every move is a visible tween.
+	func _rescue() -> void:
 		opened = true
-		_back.visible = false
-		_sp.texture = L1.tex("cage_open")
-		var t := _sp.texture
-		var s := float(d.get("h", 330.0)) / float(t.get_height()) * 1.18
-		_sp.scale = Vector2(s, s)
-		_sp.offset = Vector2(-t.get_width() * 0.5, 0)
-		_pilo.visible = false
+		var h := float(d.get("h", 330.0))
+		var hero := _hero
+		var ground := hero.global_position
+		var top := Vector2(global_position.x - 70.0, global_position.y + 20.0)
+		hero.frozen = true
+		hero.facing = 1.0
 		rotation = 0.0
-		Snd.play("dew", -2.0)
-		level.call("on_pilo_freed", global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8))
 		var tw := create_tween()
-		tw.tween_interval(1.2)
+		tw.tween_property(hero, "global_position", Vector2(global_position.x - 150.0, ground.y), 0.5)          # to the side of the cage
+		await tw.finished
+		hero.climbing = true                                                                              # up the bars
+		tw = create_tween()
+		tw.tween_property(hero, "global_position", Vector2(global_position.x - 120.0, top.y + 30.0), 1.5)
+		await tw.finished
+		hero.climbing = false
+		tw = create_tween()
+		tw.tween_property(hero, "global_position", top, 0.35)                                             # over the edge, onto the top
+		await tw.finished
+		hero.facing = 1.0
+		hero.pose = "ar_tap"                                                                              # crouching at the lock
+		var flash := Sprite2D.new()
+		flash.texture = BowShot._soft_dot()
+		flash.material = BowShot._add()
+		flash.modulate = Color(1.0, 0.9, 0.5, 0.0)
+		flash.scale = Vector2(2.2, 2.2)
+		flash.position = Vector2(0, 30)
+		flash.z_index = 6
+		add_child(flash)
+		Snd.play("dew", -4.0, 1.3)
+		var ft := create_tween()
+		ft.tween_property(flash, "modulate:a", 0.95, 0.9)
+		await get_tree().create_timer(1.1).timeout
+		Snd.play("dew", -2.0)
+		_back.visible = false
+		var ot := create_tween()                                                                        # the knot is undone: the bars sag open and fade (art gap: a real open-door cage sheet)
+		ot.tween_property(_sp, "rotation", 0.14, 0.5)
+		ot.parallel().tween_property(_sp, "modulate:a", 0.45, 0.9)
+		ft = create_tween()
+		ft.tween_property(flash, "modulate:a", 0.0, 0.5)
+		_pilo.visible = false
+		level.call("on_pilo_freed", global_position + Vector2(0, h * 0.8))
+		var pilo: Node2D = level.get("pilo")
+		pilo.call("set_mode", "still")
+		var p0 := pilo.global_position
+		var p1 := Vector2(global_position.x - 40.0, ground.y)
+		var jt := create_tween()
+		jt.tween_method(func(k: float) -> void:                                                          # the jump out: an arc to the ledge
+			if is_instance_valid(pilo):
+				pilo.global_position = p0.lerp(p1, k) + Vector2(0, -170.0 * sin(k * PI)), 0.0, 1.0, 0.8)
+		await jt.finished
+		pilo.call("set_mode", "happy")
+		hero.pose = ""
+		tw = create_tween()
+		tw.tween_property(hero, "global_position", Vector2(global_position.x - 150.0, ground.y), 0.7)    # down again
+		await tw.finished
+		hero.pose = "ar_cheer"
+		await get_tree().create_timer(1.6).timeout
+		hero.pose = ""
+		hero.frozen = false
+		pilo.call("set_mode", "follow")
+		tw = create_tween()
+		tw.tween_interval(0.8)
 		tw.tween_property(self, "modulate:a", 0.0, 1.2)
 		tw.tween_callback(queue_free)
 
