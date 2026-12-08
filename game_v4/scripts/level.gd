@@ -314,6 +314,10 @@ func _ready() -> void:
 	gate.locked = key_spot >= 0
 	add_child(gate)
 	gate_node = gate
+	if bool(data.get("no_gate", false)):                 # TASK_32: the level ends by its own scene (the rescue of level B), no gate
+		gate.visible = false
+		gate.monitoring = false
+		gate.position.x = -60000.0
 	for cp in CHECKPOINTS.slice(1):
 		if bool(data.get("l1", false)):
 			var sign_sp := L1.sprite(self, "sign_clock", 150.0)
@@ -1029,6 +1033,37 @@ func on_pilo_freed(at: Vector2) -> void:
 	_banner(Strings.t("b_line_free"))
 	l1_goal("b_goal_gate")
 	cam.call("shake", 3.0)
+
+
+## TASK_32: the end of level B. Arsam and Pilo walk off together towards the light (the game holds the control), the picture fades and the
+## level is complete (the result screen shows the deed and Pilo as the companion).
+func l1_finale() -> void:
+	if _finished:
+		return
+	_banner(Strings.t("b_line_walk"))
+	hero.facing = 1.0
+	var fake := TouchControl.new()                       # (not in the tree: it never reads the fingers) - the walk is the game's
+	fake.run = 0.55
+	hero.control = fake
+	var fl := CanvasLayer.new()
+	fl.layer = 30
+	var cr := ColorRect.new()
+	cr.color = Color(0.96, 0.93, 0.8, 0.0)
+	cr.size = Vector2(4000, 3000)
+	cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fl.add_child(cr)
+	add_child(fl)
+	await get_tree().create_timer(1.6).timeout
+	var tw := create_tween()
+	tw.tween_property(cr, "color:a", 1.0, 1.2)
+	await tw.finished
+	hero.control = null
+	Deeds.set_done("pilo_freed")
+	finish()
+	await get_tree().create_timer(0.3).timeout
+	var tw2 := create_tween()
+	tw2.tween_property(cr, "color:a", 0.0, 0.8)
+	tw2.tween_callback(fl.queue_free)
 
 
 func on_berry(kind: String, at: Vector2) -> void:

@@ -264,7 +264,8 @@ func _steps_b() -> Array:
 	r.append(S("B5: open the cage (Pilo behind the bars)", func():
 		walk(15700).call()
 		return bool(lv("pilo", false)), 40.0))
-	r.append(S("B5: down the ramp, to the gate", walk(18400), 40.0))
+	r.append(S("B6: the finale: both walk off, the fade, the result screen", func():
+		return bool(level.get("_finished")), 30.0))
 	return r
 
 

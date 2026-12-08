@@ -49,7 +49,7 @@ func _ready() -> void:
 		V4.plate(s, Rect2(668, y - 38.0, 390, 76))
 		V4.pulse(V4.fit(s, rows[i][0], Rect2(590, y - 42.0, 84, 84)), 0.07, 1.6, 0.3 * i)
 		UI.text(s, rows[i][1], Rect2(690, y - 38.0, 360, 76), 36, gold, 8)
-	var line := Strings.t("ce_chapter_line") if chapter_end and not repeat else Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
+	var line := Strings.t("result_pilo_deed") if level_id == "ch01_l1_b" and not repeat else Strings.t("ce_chapter_line") if chapter_end and not repeat else Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
 	V4.plate(s, Rect2(560, 628, 560, 84), "plate_wide")
 	UI.text(s, line, Rect2(580, 628, 520, 84), 32, gold, 8)
 	V4.button(s, "b_blue", Vector2(688, 836), 170.0, "gl_restart", func(): Flow.play(get_tree(), level_id, true))

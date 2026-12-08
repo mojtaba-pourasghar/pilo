@@ -469,10 +469,7 @@ class Cage extends Node2D:
 		hero.pose = ""
 		hero.frozen = false
 		pilo.call("set_mode", "follow")
-		tw = create_tween()
-		tw.tween_interval(0.8)
-		tw.tween_property(self, "modulate:a", 0.0, 1.2)
-		tw.tween_callback(queue_free)
+		level.call("l1_finale")                                                                          # TASK_32: the two walk off together, fade, the result
 
 
 ## A sign of Pilo before the end (TASK_30 row 9): "cry" = a faint high cry + a trail of light motes; "shadow" = a dark little silhouette

@@ -161,7 +161,7 @@ data = {
     "cages": [],
     "checkpoints": cps,
     "key_spots": [[2250, 660], [12600, 880], [8400, 560]],
-    "exit": [18600, F], "bounds": [-300, 18900],
+    "exit": [18600, F], "no_gate": True, "bounds": [-300, 18900],
     "camera_look": [[300, 4000, 150], [11900, 14700, 120]],
     "sections": [[11950, "b_line_cage"], [4400, "b_line_berry"]],
     "stars": [20, 35, 50],
