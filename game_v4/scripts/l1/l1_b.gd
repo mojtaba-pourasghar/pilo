@@ -646,13 +646,19 @@ class House extends Node2D:
 
 	func _deliver() -> void:
 		_busy = true
-		_hero.pose = "ar_moss"
-		await get_tree().create_timer(1.1).timeout
+		_hero.pose = "ar_moss"                                                                              # he bends and sets it down
+		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
+		var kind := String(level.l1.get("carry", ""))
+		await get_tree().create_timer(0.5).timeout
 		level.l1["carry"] = ""
-		level.call("l1_carry_changed")
+		await level.call("l1_fly_piece", kind, level.call("l1_hand_pos"), global_position + Vector2(0, -40.0 - 40.0 * float(stage)), 0.5)
 		stage += 1
 		level.l1["house"] = stage
 		_show()
+		_sp.scale *= Vector2(1.0, 0.8)                                                                       # the house grows: a small spring
+		var gt := create_tween()
+		gt.tween_property(_sp, "scale", _sp.scale / Vector2(1.0, 0.8), 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		await get_tree().create_timer(0.3).timeout
 		_hero.pose = ""
 		Snd.play("dew", -2.0)
 		level.call("on_house_stage", stage)

@@ -910,7 +910,7 @@ func _l1_tick(delta: float) -> void:
 		var c := String(l1.get("carry", ""))
 		_carry_icon.visible = c != ""
 		if c != "":
-			_carry_icon.position = Vector2(0, -230.0 + sin(Time.get_ticks_msec() * 0.005) * 4.0)
+			_carry_icon.position = Vector2(hero.facing * 30.0, -78.0 + sin(Time.get_ticks_msec() * 0.006) * 2.0)      # TASK_31 row 6: in both arms in front of the chest (not above the head)
 
 
 func l1_carry_changed() -> void:
@@ -921,8 +921,9 @@ func l1_carry_changed() -> void:
 	var t := L1.tex(String(names.get(c, "sticks")))
 	_carry_icon.texture = t
 	if t != null:
-		var k := 70.0 / float(t.get_height())
+		var k := 62.0 / float(t.get_height())
 		_carry_icon.scale = Vector2(k, k)
+		_carry_icon.offset = Vector2.ZERO
 	_banner(Strings.t("a_line_item" if level_id.ends_with("_a") else "b_line_item"))
 
 
@@ -1044,6 +1045,39 @@ func on_berry(kind: String, at: Vector2) -> void:
 			l1_goal("b_goal_house")
 	elif int(l1.berries) >= 2:
 		Deeds.set_done("berries_stored")
+
+
+## TASK_31 row 6: the place where the carried piece rides: in the arms, in front of the chest.
+func l1_hand_pos() -> Vector2:
+	return hero.global_position + Vector2(hero.facing * 30.0, -78.0)
+
+
+## A piece flying in an arc from one place to another (the pick-up into the arms, the placing onto the nest/house): it lands with a small
+## spring and a puff of dust/leaves. Nothing jumps: the whole path is seen.
+func l1_fly_piece(kind: String, from: Vector2, to: Vector2, dur: float, h := 62.0, settle := true) -> void:
+	var t := L1.tex(kind)
+	var sp := Sprite2D.new()
+	sp.texture = t
+	sp.z_index = 12
+	sp.position = from
+	if t != null:
+		var k := h / float(t.get_height())
+		sp.scale = Vector2(k, k)
+	add_child(sp)
+	var tw := create_tween()
+	tw.tween_method(func(f: float) -> void:
+		sp.position = from.lerp(to, f) + Vector2(0, -50.0 * sin(f * PI)), 0.0, 1.0, dur)
+	await tw.finished
+	if not settle:
+		sp.queue_free()
+		return
+	var base := sp.scale
+	sp.scale = Vector2(base.x * 1.18, base.y * 0.78)
+	var sq := create_tween()
+	sq.tween_property(sp, "scale", base, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	_puff(to + Vector2(0, 20), 6)
+	await sq.finished
+	sp.queue_free()
 
 
 func add_pickup_fx(at: Vector2) -> void:

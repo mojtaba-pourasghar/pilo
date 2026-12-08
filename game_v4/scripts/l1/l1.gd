@@ -1072,10 +1072,19 @@ class Item extends Node2D:
 						wanted = true
 			if cur == "" and wanted:
 				taken = true
-				level.l1["carry"] = String(d.kind)
-				level.call("l1_carry_changed")
-				Snd.play("dew", -4.0)
-				queue_free()
+				_pick_up()
+
+
+	func _pick_up() -> void:
+		var kind := String(d.kind)
+		_hero.pose = "ar_moss" if String(level.get("data").get("hero_id", "arsam")) == "arsam" else "take"
+		_sp.visible = false
+		Snd.play("dew", -4.0)
+		await level.call("l1_fly_piece", kind, global_position + Vector2(0, -40), level.call("l1_hand_pos"), 0.5, 62.0, false)
+		level.l1["carry"] = kind
+		level.call("l1_carry_changed")
+		_hero.pose = ""
+		queue_free()
 
 
 class Nest extends Node2D:
@@ -1135,15 +1144,20 @@ class Nest extends Node2D:
 		_busy = true
 		_hero.pose = "nest_place" if kind == "egg" else "build"
 		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
-		await get_tree().create_timer(1.1).timeout
+		await get_tree().create_timer(0.6).timeout
 		if kind == "egg":
+			await level.call("l1_fly_piece", "egg_nest_empty", level.call("l1_hand_pos"), global_position + Vector2(0, -50), 0.5, 40.0)
 			_hero.egg = false
 		else:
 			level.l1["carry"] = ""
-			level.call("l1_carry_changed")
+			await level.call("l1_fly_piece", kind, level.call("l1_hand_pos"), global_position + Vector2(0, -50), 0.5)
 		stage += 1
 		level.l1["nest"] = stage
 		_show()
+		_sp.scale *= Vector2(1.0, 0.8)
+		var gt := create_tween()
+		gt.tween_property(_sp, "scale", _sp.scale / Vector2(1.0, 0.8), 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		await get_tree().create_timer(0.3).timeout
 		_hero.pose = ""
 		Snd.play("dew", -2.0)
 		level.call("on_nest_stage", stage)
