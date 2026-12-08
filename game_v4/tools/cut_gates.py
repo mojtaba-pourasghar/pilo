@@ -17,7 +17,8 @@ def clean(p):
     lab, n = ndi.label(holes)
     if n:
         sizes = ndi.sum(holes, lab, range(1, n + 1))
-        small = np.isin(lab, 1 + np.flatnonzero(sizes < 900))          # the openings between hanging roots stay open
+        light = ndi.mean(rgb.min(axis=2), lab, range(1, n + 1))        # a white hole is paper (TASK_28): it stays open
+        small = np.isin(lab, 1 + np.flatnonzero((sizes < 900) & (light < 225)))  # the openings between hanging roots stay open
         al = np.where(ndi.binary_dilation(small, iterations=1), 255, al)
         solid = al > 140
     inner = ndi.binary_erosion(al > 200, iterations=4)

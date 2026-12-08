@@ -75,6 +75,36 @@ def spring():
         save(a, name)
 
 
+def holes():
+    """TASK_28 row 1: white paper shut inside the painting (between stems, woven branches, bridge planks). For the lit mushroom only
+    the rows below its cap: the light itself is white."""
+    names = ["mush_red_off", "mush_pink_off", "mush_pink_on", "tree_hollow", "rope_bridge"]
+    names += sorted(f[:-4] for f in os.listdir(os.path.join(L1, "n")) if f.startswith("house_") and f.endswith(".png"))
+    names += ["ar_moss_1", "ar_moss_2", "pulley_down", "pulley_up", "cage_b", "cage_open", "../../props/items/p09"]
+    for name in names:
+        path = os.path.normpath(os.path.join(L1, "n", name + ".png"))
+        a = np.array(Image.open(path).convert("RGBA")).astype(float)
+        rgb = a[..., :3]
+        mn, mx = rgb.min(axis=2), rgb.max(axis=2)
+        core = (a[..., 3] > 150) & (mn >= 240) & (mx - mn <= 14)
+        if name == "mush_pink_on":
+            core[: int(a.shape[0] * 0.38)] = False
+        lab, n = ndi.label(core)
+        if n == 0:
+            continue
+        size = ndi.sum(core, lab, np.arange(1, n + 1))
+        hole = np.isin(lab, np.nonzero(size > 24)[0] + 1)
+        if not hole.any():
+            continue
+        ring = ndi.binary_dilation(hole, iterations=2) & ~hole & (mn >= 200) & (mx - mn <= 30)
+        al = a[..., 3]
+        al[hole] = 0.0
+        al[ring] *= 0.3
+        Image.fromarray(a.clip(0, 255).astype("uint8")).save(path)      # the size stays: anchors do not move
+        print(name, "holes", int(hole.sum()), "px")
+
+
 if __name__ == "__main__":
     big()
     spring()
+    holes()

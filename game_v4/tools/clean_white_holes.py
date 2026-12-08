@@ -30,3 +30,21 @@ for n in LAYERS:
     a[..., 3] = alpha.astype("uint8")
     Image.fromarray(a).save(p)
     print(n, int(hole.sum()), "px")
+
+# TASK_28 row 1: the evening / night / dawn layers have real white daisies, so only two places are cleaned: the fork of the tree
+# and the pale rests along the ground line (box = x0, y0, x1, y1 of the 1280x800 strip)
+for n in ["l1_dusk_L3", "l1_night_L3", "l1_mdawn_L3"]:
+    p = os.path.join(W, n + ".png")
+    a = np.array(Image.open(p).convert("RGBA"))
+    rgb = a[..., :3].astype(int)
+    inbox = np.zeros(a.shape[:2], bool)
+    for x0, y0, x1, y1 in [(835, 462, 895, 510), (0, 622, 1280, 650)]:
+        inbox[y0:y1, x0:x1] = True
+    hole = inbox & (a[..., 3] > 40) & (rgb.min(-1) >= 225) & ((rgb.max(-1) - rgb.min(-1)) <= 28)
+    ring = ndi.binary_dilation(hole, iterations=2) & ~hole & (rgb.min(-1) >= 195) & inbox
+    alpha = a[..., 3].astype(float)
+    alpha[hole] = 0.0
+    alpha[ring] *= 0.3
+    a[..., 3] = alpha.astype("uint8")
+    Image.fromarray(a).save(p)
+    print(n, "fork and ground line", int(hole.sum()), "px")
