@@ -159,6 +159,30 @@
   },
   {
    "type": "l1_deco",
+   "art": "smoke_col_a",
+   "x": 4150,
+   "y": 940,
+   "h": 300,
+   "z": 6,
+   "raw": true,
+   "sway": 1.0,
+   "flip": false,
+   "shadow": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "smoke_col_a",
+   "x": 4350,
+   "y": 940,
+   "h": 300,
+   "z": 6,
+   "raw": true,
+   "sway": 1.0,
+   "flip": true,
+   "shadow": false
+  },
+  {
+   "type": "l1_deco",
    "art": "stump_b",
    "x": 600,
    "y": 940,

@@ -1195,6 +1195,7 @@ func _ground(run: Array, depth := 0.0, floating := false) -> void:
 
 func _ground_looks() -> void:
 	var chain := PackedVector2Array()
+	_to_draw.sort_custom(func(a, b): return a[0].x < b[0].x)       # (the data lists the runs in any order: neighbours must meet)
 	for top in _to_draw:
 		if not chain.is_empty() and chain[chain.size() - 1].distance_to(top[0]) < 2.0 				and ground_era(chain[0].x + 1.0) == ground_era((top[0].x + top[top.size() - 1].x) * 0.5):
 			chain.append_array(top.slice(1))
@@ -1210,7 +1211,7 @@ func _ground_looks() -> void:
 
 ## TASK_30: where the soil changes from one environment to the next, the new one fades in over the end of the old one
 ## (never a straight vertical seam).
-const GROUND_BLEND := 360.0
+const GROUND_BLEND := 900.0
 
 
 func _ground_blend(left: PackedVector2Array, era: String) -> void:

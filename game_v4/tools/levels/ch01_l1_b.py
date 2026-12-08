@@ -59,6 +59,9 @@ def deco(art, x, h, flip=False, sway=0.0, z=-1, tint=None, y=None):
 
 # ---- Pilo is only a sign before the end (TASK_30 row 9): a cry, a light trail, a shadow dragged by smoke
 props += [{"type": "l1_sign", "kind": "cry", "x": 2700, "y": F}, {"type": "l1_sign", "kind": "shadow", "x": 14400, "y": F}]
+# the grey forest gives way to colour: a veil of grey smoke across the border (no straight line)
+for x, fl in [(4150, False), (4350, True)]:
+    props.append({"type": "l1_deco", "art": "smoke_col_a", "x": x, "y": F, "h": 300, "z": 6, "raw": True, "sway": 1.0, "flip": fl, "shadow": False})
 # ---- B1 the grey forest
 for x, art, h, fl in [(600, "stump_b", 150, False), (1200, "rock_b", 150, True), (1750, "old_tree", 480, False), (2500, "rock_a", 120, False),
                       (3050, "stump_c", 130, True), (3800, "rock_c", 130, False)]:
