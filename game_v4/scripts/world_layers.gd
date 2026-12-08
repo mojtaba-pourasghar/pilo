@@ -8,7 +8,7 @@ extends Node
 ## no seam shows (cross-faded ends, see tools/build_world.py). The foreground only ever shows in the top and bottom bands of the screen: never over the path.
 ## A dark environment (cave) also gets a vignette. Screen-space drawing: independent of the camera zoom.
 
-const FADE := 480.0                   ## ~1.1 s at running speed: the change happens behind a zone mouth (ZoneMouth) and the dark dip
+const FADE := 900.0                   ## ~1.1 s at running speed: the change happens behind a zone mouth (ZoneMouth) and the dark dip
 const DIR := "res://art/world/%s_%s.png"
 ## per layer: [canvas layer, x factor, y factor, scale (of the screen height), bottom (of the screen height)]
 const LAYERS := {

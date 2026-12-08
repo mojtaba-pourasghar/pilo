@@ -33,16 +33,16 @@ LEDGE = 560
 WATER = 1010
 ground += [
     # B1: two hills (17 deg), flat
-    [[-400, F], [800, F], [1500, 740], [2100, 740], [2900, F], [4400, F]],
+    [[-2000, F], [800, F], [1500, 740], [2100, 740], [2900, F], [4400, F]],
     # B2: the cave floor; the ledge of the cage (a rock shelf, 380 up) and its way down on the right (16 deg)
     [[4400, F], [10000, F]],
-    {"pts": [[7300, LEDGE], [8700, LEDGE], [9500, 760]], "depth": 360, "float": True},       # a floating rock shelf: round underside, no wall to the bottom
+    {"pts": [[7230, LEDGE + 110], [7270, LEDGE + 30], [7330, LEDGE], [8700, LEDGE], [9500, 760], [9900, F]], "depth": 360, "float": True},       # a floating rock shelf: round underside, no wall to the bottom
     # B3: flat, the pond's banks (the bed lies under the water), flat again
-    [[10000, F], [11250, F]],
-    [[11250, F], [11300, 1290]],
-    [[11300, 1290], [11950, 1290]],
-    [[11950, 1290], [12000, F]],
-    [[12000, F], [17500, F]],
+    [[10000, F], [11050, F]],
+    [[11050, F], [11200, 1060], [11330, 1210], [11450, 1290]],            # TASK_33: sloped banks, not walls
+    [[11450, 1290], [11950, 1290]],
+    [[11950, 1290], [12070, 1210], [12200, 1060], [12350, F]],
+    [[12350, F], [17500, F]],
 ]
 props = []
 cps = [[300, F], [4500, F], [8500, LEDGE], [10100, F], [12900, F], [14700, F]]
@@ -90,7 +90,7 @@ props += [
 props += [
     {"type": "l1_deco", "art": "berry_branch", "x": 10650, "y": F, "h": 420, "z": -1, "sway": 0.3, "tint": [0.9, 0.92, 0.95]},
     {"type": "l1_berry", "kind": "blue", "x": 10650 + 120, "y": 700, "h": 64, "hang": True, "ground_y": F, "raw": True},
-    {"type": "l1_water", "x0": 11300, "x1": 11950, "y": WATER, "floor": 1290},
+    {"type": "l1_water", "x0": 11100, "x1": 12300, "y": WATER, "floor": 1290},
     {"type": "l1_branch", "x": 11625, "y": 960, "w": 240, "art": "step_stone_a"},
     {"type": "l1_berry", "kind": "pink", "x": 11625, "y": 960, "h": 64, "raw": True},
     {"type": "l1_deco", "art": "berry_bush", "x": 12900, "y": F, "h": 170, "z": -1, "sway": 0.5},

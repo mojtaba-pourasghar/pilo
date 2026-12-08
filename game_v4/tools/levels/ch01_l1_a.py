@@ -36,19 +36,19 @@ BANK = 1250      # the right bank
 
 ground += [
     # S1 dawn: flat start, a 17-degree hill up, a plateau, down (15 deg), flat
-    [[-400, F], [700, F], [1500, 700], [2000, 700], [2900, 950], [3800, 950]],
+    [[-2000, F], [700, F], [1500, 700], [2000, 700], [2900, 950], [3800, 950]],
     # S2: flat with two small bumps (<10 deg)
     [[3800, 950], [4600, 950], [4900, 905], [5600, 905], [5900, 950], [7600, 950]],
     # S3 low route: flat under the canopy, a ramp (15 deg) up to the trunk door
     [[7600, 950], [9800, 950], [10300, 860], [10900, 860]],
     # S4 the slide: 29 degrees down from the door to the pond (the left fork); the right fork is the dry-roots ledge
     [[10900, 860], [11000, 880], [11900, 1410]],
-    [[11350, 1115], [12100, 1130]],
+    [[11350, 1115], [12100, 1130], [12300, 1300], [12420, 1600], [12480, 1850], [12500, 1890]],        # the dry-roots ledge ends in a slope into the water (no cut)
     # S5 the bed of the pond: a ramp (38 deg) down, flat, up to the island's foot
-    [[11900, 1410], [12500, 1890], [16650, 1890]],
+    [[11900, 1410], [12500, 1890], [16420, 1890]],
     # S6 the island's plateau (with walls down to the bed) and the right bank
-    [[15200, ISL], [15350, ISL], [15950, ISL], [16050, ISL]],
-    [[16650, BANK], [17400, BANK], [18200, 990], [19000, 990]],
+    [[14850, 1890], [15000, 1650], [15120, 1420], [15200, ISL], [15350, ISL], [15950, ISL], [16050, ISL], [16150, 1400], [16260, 1650], [16420, 1890]],     # the island is a mound, not a block with walls
+    [[16420, 1890], [16520, 1650], [16600, 1400], [16650, BANK], [17400, BANK], [18200, 990], [19000, 990]],
     # S7 the ravine's far side and the plateau to the garden; the lower way: a slide (36 deg) into the ravine and a climb out
     [[19900, 990], [21000, 990], [21400, 900]],
     [[19000, 990], [19350, 1280]],
