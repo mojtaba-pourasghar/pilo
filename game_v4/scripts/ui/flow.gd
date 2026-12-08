@@ -5,6 +5,7 @@ extends RefCounted
 const MENU := "res://scenes/menu.tscn"
 const MAP := "res://scenes/map.tscn"
 const GAME := "res://scenes/main.tscn"
+const LOADING := "res://scenes/loading.tscn"
 ## The levels that exist, per chapter-map node: [old part (A), new part (B)].
 const LEVELS := [["ch01_l1_a", "ch01_l1_b"], ["ch01_l2_a", "ch01_l2_b"], ["ch01_l3_a", "ch01_l3_b"], ["ch01_l4_a", "ch01_l4_b"], ["ch01_l5_a", "ch01_l5_b"], ["ch01_l6_a", "ch01_l6_b"], ["ch01_l7_a", "ch01_l7_b"], ["ch01_l8_a", "ch01_l8_b"]]
 
@@ -67,7 +68,11 @@ static func play(tree: SceneTree, id: String, count := false) -> void:
 	level = id
 	intro = count
 	tree.paused = false
-	tree.change_scene_to_file(GAME)
+	# TASK_33 row 1: loading screen (real progress), then the game scene. Robot runs (headless, or SKIP_LOADING=1) go straight in.
+	if DisplayServer.get_name() == "headless" or OS.get_environment("SKIP_LOADING") != "":
+		tree.change_scene_to_file(GAME)
+	else:
+		tree.change_scene_to_file(LOADING)
 
 
 static func go(tree: SceneTree, scene: String) -> void:
