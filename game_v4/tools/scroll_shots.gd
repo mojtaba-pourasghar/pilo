@@ -8,6 +8,7 @@ func _init() -> void:
 
 func ground_y(runs: Array, x: float, near: float) -> float:
 	var best := INF
+	var cands: Array = []
 	for r in runs:
 		var pts: Array = r["pts"] if r is Dictionary else r
 		for i in pts.size() - 1:
@@ -15,8 +16,17 @@ func ground_y(runs: Array, x: float, near: float) -> float:
 			var b: Array = pts[i + 1]
 			if float(a[0]) <= x and x <= float(b[0]):
 				var y := float(a[1]) + (float(b[1]) - float(a[1])) * (x - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.001)
-				if best == INF or absf(y - near) < absf(best - near):
-					best = y
+				cands.append(y)
+	if cands.is_empty():
+		return INF
+	# the route a player walks: the highest surface he can step/climb to (<= 300 px above where he was), else the nearest one
+	for y in cands:
+		if y >= near - 300.0 and (best == INF or y < best):
+			best = y
+	if best == INF:
+		for y in cands:
+			if best == INF or absf(y - near) < absf(best - near):
+				best = y
 	return best
 
 
