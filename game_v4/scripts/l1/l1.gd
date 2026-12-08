@@ -168,8 +168,84 @@ class Deco extends Node2D:
 			_sp.rotation = _lean
 			_sp.position.y += absf(_lean) * 14.0
 		_t = randf() * 6.0
+		set_physics_process(false)
 		if _sway <= 0.0:
 			set_process(false)
+		# TASK_30 row 10: a rock is an OBSTACLE whose collision follows the visible top edge of the picture (the leaves on top too)
+		if String(d.get("art", "")).begins_with("rock_") and not bool(d.get("raw", false)) and float(d.h) >= 100.0 and bool(d.get("solid", true)):
+			_make_solid()
+
+	var top_left := Vector2.ZERO        ## the highest points of the rock's top edge at its two ends (the hero pulls himself up there)
+	var top_right := Vector2.ZERO
+	var solid_poly := PackedVector2Array()
+
+	func _make_solid() -> void:
+		var t := _sp.texture
+		if t == null:
+			return
+		var img := t.get_image()
+		if img == null:
+			return
+		if img.is_compressed():
+			img.decompress()
+		var w := img.get_width()
+		var h := img.get_height()
+		var tops: Array = []
+		var steps := 14
+		for i in steps + 1:
+			var px := clampi(int(float(i) / steps * (w - 1)), 0, w - 1)
+			var ty := -1
+			for y in h - 4:
+				if img.get_pixel(px, y).a > 0.5 and img.get_pixel(px, y + 2).a > 0.5 and img.get_pixel(px, y + 4).a > 0.5:
+					ty = y
+					break
+			if ty >= 0:
+				tops.append(Vector2(px, ty))
+		if tops.size() < 3:
+			return
+		var xf := _sp.transform
+		var poly := PackedVector2Array()
+		for q in tops:
+			poly.append(xf * (_sp.offset + q))
+		if poly[0].x > poly[poly.size() - 1].x:
+			poly.reverse()
+		top_left = poly[0]
+		top_right = poly[poly.size() - 1]
+		var base_y := maxf(poly[0].y, poly[poly.size() - 1].y) + 400.0
+		var low := (xf * (_sp.offset + Vector2(0, h))).y + 30.0
+		base_y = maxf(low, poly[0].y + 60.0)
+		poly.append(Vector2(poly[poly.size() - 1].x, base_y))
+		poly.append(Vector2(poly[0].x, base_y))
+		solid_poly = poly
+		var body := StaticBody2D.new()
+		var col := CollisionPolygon2D.new()
+		col.polygon = poly
+		body.add_child(col)
+		add_child(body)
+		set_physics_process(true)
+
+	var _hero: HeroBody
+
+	## The pull over the edge: in the air, against the side of the rock, with the feet just under the top edge -> he is lifted onto the top.
+	func _physics_process(_delta: float) -> void:
+		if solid_poly.is_empty():
+			return
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var hp := _hero.global_position - global_position
+		if _hero.is_on_floor() or not _hero.is_on_wall() or _hero.velocity.y < -420.0 or _hero.climbing or _hero.swimming:
+			return
+		for e in [top_left, top_right]:
+			var dx: float = hp.x - e.x
+			var inside_side: bool = (e == top_left and dx < 0.0 and dx > -70.0) or (e == top_right and dx > 0.0 and dx < 70.0)
+			if inside_side and hp.y > e.y + 4.0 and hp.y < e.y + 75.0:
+				var dir := 1.0 if e == top_left else -1.0
+				_hero.global_position = global_position + Vector2(e.x + dir * 34.0, e.y - 2.0)
+				_hero.velocity = Vector2(dir * 90.0, 0.0)
+				_hero.facing = dir
+				_hero.mantle_t = HeroBody.MANTLE_TIME
+				return
 
 	func _process(delta: float) -> void:
 		_t += delta
