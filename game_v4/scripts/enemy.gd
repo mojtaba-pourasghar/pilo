@@ -278,7 +278,7 @@ func _in_level_one() -> bool:
 func _power_for() -> int:
 	if not _in_level_one():
 		return 1
-	return 3 if bool(get("big")) else 2
+	return 3 if get("big") == true else 2
 
 
 ## A strike that does not free it yet: a white blink, a start backwards, a spark.

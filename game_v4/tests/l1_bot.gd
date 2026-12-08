@@ -213,67 +213,61 @@ func gone_past(x: float) -> Callable:
 
 
 func _steps_b() -> Array:
+	## TASK_30 row 9: light trail -> food -> house -> night -> (cage cave LAST) -> Pilo freed -> gate
 	var r := []
 	r.append(S("B1: first light", shoot_at(1150, 700), 30.0))
 	r.append(S("B1: up the hill, second light", shoot_at(2450, 1900), 30.0))
 	r.append(S("B1: third light (Murkling on the way)", shoot_at(3900, 3500), 40.0))
-	r.append(S("B1: to the cave", walk(4600), 30.0))
-	r.append(S("B2: log (arrow)", shoot_at(6150, 5600), 30.0))
-	r.append(S("B2: rope (arrow)", shoot_at(7050, 6600), 30.0))
-	r.append(S("B2: lamp (arrow)", shoot_at(7650, 7250), 30.0))
-	r.append(S("B2: to the spring", walk(5880), 30.0))
-	r.append(S("B2: spring up to the branch, along it to the ledge", func():
-		ctl.run = 1.0
-		ctl.holding = false
-		if hero.is_on_floor() and hx() > 5900 and hx() < 6100 and hy() > 900:
-			pass
-		return hx() > 7380 and hy() < 700 and hero.is_on_floor(), 40.0))
-	r.append(S("B2: to the cage on the ledge", func():
-		walk(8200).call()
-		return bool(lv("pilo", false)), 40.0))
-	r.append(S("B2: down the ramp", walk(10000), 30.0))
-	r.append(S("B3: shoot the hanging berry", shoot_at(10770, 10300), 30.0))
-	r.append(S("B3: pick the blue berry", func():
-		walk(10770).call()
+	r.append(S("B1: to the food", walk(4600), 30.0))
+	r.append(S("B2: shoot the hanging berry", shoot_at(5170, 4700), 30.0))
+	r.append(S("B2: pick the blue berry", func():
+		walk(5170).call()
 		return int(lv("berries", 0)) >= 1, 30.0))
-	r.append(S("B3: swim to the stone", func():
-		ctl.run = clampf((11625.0 - hx()) / 250.0, -1.0, 1.0)
+	r.append(S("B2: swim to the stone", func():
+		ctl.run = clampf((6025.0 - hx()) / 250.0, -1.0, 1.0)
 		ctl.holding = hero.swimming and hy() - 70.0 > hero.surface_y + 50.0
-		if hero.swimming and absf(hx() - 11625.0) < 120.0 and hy() < 1160.0 and hero.velocity.y > -50.0:
+		if hero.swimming and absf(hx() - 6025.0) < 120.0 and hy() < 1160.0 and hero.velocity.y > -50.0:
 			ctl.jump_power = 1.0
 			ctl.jump_dir = 1.0
 		return int(lv("berries", 0)) >= 2, 40.0))
-	r.append(S("B3: to the far bank", func():
+	r.append(S("B2: to the far bank", func():
 		ctl.run = 1.0
 		ctl.holding = hero.swimming and hy() - 70.0 > hero.surface_y + 50.0
-		if hero.is_on_floor() and hx() < 11700 and hy() < 960 and hero.velocity.y > -50.0:
+		if hero.is_on_floor() and hx() < 6100 and hy() < 960 and hero.velocity.y > -50.0:
 			ctl.jump_power = 1.0
 			ctl.jump_dir = 1.0
-		return hx() > 12050 and hero.is_on_floor(), 40.0))
-	r.append(S("B3: the Barkshield and the green berry", func():
-		walk(12900).call()
+		return hx() > 6450 and hero.is_on_floor(), 40.0))
+	r.append(S("B2: the Barkshield and the green berry", func():
+		walk(7300).call()
 		return int(lv("berries", 0)) >= 3, 60.0))
-	for k in [["sticks", 13350, 1], ["roof", 13700, 2], ["moss", 14000, 3], ["leaves", 14300, 4]]:
+	for k in [["sticks", 7750, 1], ["roof", 8100, 2], ["moss", 8400, 3], ["leaves", 8700, 4]]:
 		var kind: String = k[0]
 		var kx: float = k[1]
 		var stage_after: int = k[2]
-		r.append(S("B4: " + kind + " to the house", func():
+		r.append(S("B3: " + kind + " to the house", func():
 			if int(lv("house", 0)) >= stage_after:
 				return true
 			if String(lv("carry", "")) == "":
 				walk(kx).call()
 			else:
-				walk(14650).call()
+				walk(9050).call()
 			return false, 40.0))
-	r.append(S("B5: night", func():
-		walk(16500).call()
+	r.append(S("B4: night", func():
+		walk(10900).call()
 		return bool(lv("night_done", false)), 60.0))
-	r.append(S("B6: to the training lamp", walk(18350), 40.0))
-	r.append(S("B6: touch the lamp (arrow)", shoot_at(18600, 18250), 40.0))
-	r.append(S("B6: Pilo tries three times", func():
-		ctl.run = 0.0
-		return bool(lv("trained", false)), 60.0))
-	r.append(S("B6: to the gate", walk(20250), 40.0))
+	r.append(S("B5: to the cage cave", walk(12100), 40.0))
+	r.append(S("B5: log (arrow)", shoot_at(13650, 13100), 30.0))
+	r.append(S("B5: rope (arrow)", shoot_at(14550, 14100), 30.0))
+	r.append(S("B5: lamp (arrow)", shoot_at(15150, 14750), 30.0))
+	r.append(S("B5: to the spring", walk(13380), 30.0))
+	r.append(S("B5: spring up to the branch, along it to the ledge", func():
+		ctl.run = 1.0
+		ctl.holding = false
+		return hx() > 14880 and hy() < 700 and hero.is_on_floor(), 40.0))
+	r.append(S("B5: open the cage (Pilo behind the bars)", func():
+		walk(15700).call()
+		return bool(lv("pilo", false)), 40.0))
+	r.append(S("B5: down the ramp, to the gate", walk(18400), 40.0))
 	return r
 
 

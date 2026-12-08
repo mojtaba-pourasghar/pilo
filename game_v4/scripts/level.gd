@@ -115,7 +115,7 @@ var _goal_count: Label
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
 const GOAL_STEPS := {"a": ["a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
-	"b": ["b_goal_light", "b_goal_cage", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_train", "b_goal_gate"]}
+	"b": ["b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -1000,7 +1000,7 @@ func on_nest_stage(n: int) -> void:
 
 func on_light_point(_p: Node) -> void:
 	if int(l1.get("points", 0)) >= 2:
-		l1_goal("b_goal_cage")
+		l1_goal("b_goal_food")
 
 
 func on_puzzle_step(step: String) -> void:
@@ -1026,27 +1026,24 @@ func on_pilo_freed(at: Vector2) -> void:
 	l1["cp_override"] = hero.global_position
 	l1.erase("cp_override")
 	_banner(Strings.t("b_line_free"))
-	l1_goal("b_goal_food")
+	l1_goal("b_goal_gate")
 	cam.call("shake", 3.0)
 
 
 func on_berry(kind: String, at: Vector2) -> void:
 	l1["berries"] = int(l1.get("berries", 0)) + 1
 	add_pickup_fx(at)
-	if pilo != null and level_id.ends_with("_b"):
-		hero.pose = "ar_offer"
-		pilo.global_position.x = hero.global_position.x + 120.0 * hero.facing
-		pilo.set_mode("eat")
+	Snd.play("dew", -3.0)
+	if level_id.ends_with("_b"):
+		hero.pose = "ar_offer"                  # (Pilo is not with the hero yet: the berries are kept for whoever cries in the dark)
 		_banner(Strings.t("b_line_eat"))
-		await get_tree().create_timer(1.4).timeout
+		await get_tree().create_timer(1.2).timeout
 		if hero.pose == "ar_offer":
 			hero.pose = ""
 		if int(l1.berries) >= 3:
 			l1_goal("b_goal_house")
-	else:
-		Snd.play("dew", -3.0)
-		if int(l1.berries) >= 2:
-			Deeds.set_done("berries_stored")
+	elif int(l1.berries) >= 2:
+		Deeds.set_done("berries_stored")
 
 
 func add_pickup_fx(at: Vector2) -> void:
@@ -1077,7 +1074,7 @@ func on_night() -> void:
 	l1["night_done"] = true
 	if pilo != null:
 		pilo.set_mode("follow")
-	l1_goal("b_goal_train")
+	l1_goal("b_goal_cage")
 
 
 func on_train_ready() -> void:

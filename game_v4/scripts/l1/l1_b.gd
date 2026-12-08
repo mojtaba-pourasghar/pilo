@@ -38,10 +38,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Mush.new()
 		"l1_night":
 			n = Night.new()
-		"l1_train":
-			n = Train.new()
-		"l1_ledge":
-			n = Ledge.new()
+		"l1_sign":
+			n = Sign.new()
 		_:
 			return null
 	n.set("d", d)
@@ -268,34 +266,34 @@ class SmokeGate extends Target:
 class Cage extends Node2D:
 	var d: Dictionary
 	var level: Node
-	var _sp: Sprite2D
-	var _pilo: PiloRig
-	var _cover: Sprite2D
+	var _sp: Sprite2D                 ## the bars, rope and leaves (in front of Pilo)
+	var _back: Sprite2D               ## the purple smoke (behind Pilo)
+	var _pilo: PiloRig                ## Pilo INSIDE the cage, between the smoke and the bars (TASK_30 row 9)
 	var _t := 0.0
 	var opened := false
 	var _hero: HeroBody
 
+	func _layer(name: String, z: int) -> Sprite2D:
+		var sp := Sprite2D.new()
+		sp.texture = L1.tex(name)
+		sp.centered = false
+		var s := float(d.get("h", 330.0)) / float(sp.texture.get_height())
+		sp.scale = Vector2(s, s)
+		sp.offset = Vector2(-sp.texture.get_width() * 0.5, 0)       # the rope end at the top is the origin: the cage hangs
+		sp.z_index = z
+		add_child(sp)
+		return sp
+
 	func _ready() -> void:
 		z_index = 4
-		_sp = Sprite2D.new()
-		_sp.texture = L1.tex("cage_a")
-		_sp.centered = false
-		var t := _sp.texture
-		var s := float(d.get("h", 330.0)) / float(t.get_height())
-		_sp.scale = Vector2(s, s)
-		_sp.offset = Vector2(-t.get_width() * 0.5, 0)               # the rope end at the top is the origin: the cage hangs
-		add_child(_sp)
-		# the dog-like creature the picture shows inside is hidden: Pilo (the owner's decision) is drawn over smoke
-		_cover = L1.sprite(self, "smoke_cloud", 190.0)
-		_cover.position = Vector2(0, float(d.get("h", 330.0)) * 0.63)
-		_cover.modulate = Color(1, 1, 1, 0.9)
-		_cover.z_index = 1
+		_back = _layer("cage_back", 0)
 		_pilo = PiloRig.make()
 		_pilo.mode = "scared"
-		_pilo.scale = Vector2(0.2, 0.2)
+		_pilo.scale = Vector2(0.14, 0.14)
 		add_child(_pilo)
-		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.78)
-		_pilo.z_index = 2
+		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.80)
+		_pilo.z_index = 1
+		_sp = _layer("cage_front", 2)
 		_t = randf() * 6.0
 
 	func _process(delta: float) -> void:
@@ -305,7 +303,7 @@ class Cage extends Node2D:
 			return
 		if not opened:
 			rotation = sin(_t * 1.1) * 0.025
-			_pilo.tick(delta)                       # trembling, ears flat, looking out
+			_pilo.tick(delta)                       # trembling, ears flat, looking out between the bars
 			var gate_open: bool = bool(level.l1.get("cage_gate", false))
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
 			if gate_open and absf(_hero.global_position.x - c.x) < 220.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
@@ -313,12 +311,12 @@ class Cage extends Node2D:
 
 	func _open() -> void:
 		opened = true
+		_back.visible = false
 		_sp.texture = L1.tex("cage_open")
 		var t := _sp.texture
 		var s := float(d.get("h", 330.0)) / float(t.get_height()) * 1.18
 		_sp.scale = Vector2(s, s)
 		_sp.offset = Vector2(-t.get_width() * 0.5, 0)
-		_cover.visible = false
 		_pilo.visible = false
 		rotation = 0.0
 		Snd.play("dew", -2.0)
@@ -327,6 +325,64 @@ class Cage extends Node2D:
 		tw.tween_interval(1.2)
 		tw.tween_property(self, "modulate:a", 0.0, 1.2)
 		tw.tween_callback(queue_free)
+
+
+## A sign of Pilo before the end (TASK_30 row 9): "cry" = a faint high cry + a trail of light motes; "shadow" = a dark little silhouette
+## dragged along by smoke at the edge of the picture, gone when the hero comes close.
+class Sign extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _hero: HeroBody
+	var _t := 0.0
+	var _done := false
+	var _rig: PiloRig
+	var _motes: Array = []
+
+	func _ready() -> void:
+		z_index = 3
+		if String(d.get("kind", "cry")) == "shadow":
+			_rig = PiloRig.make()
+			_rig.mode = "scared"
+			_rig.scale = Vector2(0.17, 0.17)
+			_rig.modulate = Color(0.06, 0.04, 0.12, 0.0)
+			add_child(_rig)
+			_rig.position = Vector2(300, 0)
+		else:
+			for i in 7:
+				var m := Sprite2D.new()
+				m.texture = BowShot._soft_dot()
+				m.material = BowShot._add()
+				m.modulate = Color(1.0, 0.85, 0.5, 0.0)
+				m.scale = Vector2(0.45, 0.45)
+				add_child(m)
+				_motes.append(m)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var dist := absf(_hero.global_position.x - global_position.x)
+		if String(d.get("kind", "cry")) == "shadow":
+			if not _done and dist < 750.0:
+				_done = true
+				Snd.play("dew", -7.0, 1.7)
+				var tw := create_tween()
+				tw.tween_property(_rig, "modulate:a", 0.8, 0.3)
+				tw.parallel().tween_property(_rig, "position:x", -500.0, 1.6)      # dragged away by the smoke
+				tw.tween_property(_rig, "modulate:a", 0.0, 0.4)
+			if _rig != null and _done:
+				_rig.tick(delta)
+		else:
+			var want := 1.0 if dist < 900.0 else 0.0
+			if want > 0.5 and not _done:
+				_done = true
+				Snd.play("dew", -6.0, 1.9)                                         # a faint cry (a real fox whimper is requested: ART_REQUESTS)
+			for i in _motes.size():
+				var m: Sprite2D = _motes[i]
+				var ph := _t * 0.7 + float(i) * 0.9
+				m.position = Vector2(float(i) * 130.0 - 380.0 + sin(ph) * 20.0, -90.0 - 40.0 * sin(ph * 1.3) - float(i) * 6.0)
+				m.modulate.a = lerpf(m.modulate.a, want * (0.45 + 0.3 * sin(ph * 2.0)), 0.06)
 
 
 class Berry extends Target:
@@ -482,8 +538,8 @@ class Mush extends Node2D:
 	func _process(delta: float) -> void:
 		_t += delta
 		var want := 0.0
-		var pilo: Node2D = level.get("pilo")
-		if pilo != null and bool(level.l1.get("night", false)) and absf(pilo.global_position.x - global_position.x) < 650.0:
+		var hero: Node2D = L1.hero_of(self)
+		if hero != null and bool(level.l1.get("night", false)) and absf(hero.global_position.x - global_position.x) < 650.0:
 			want = 1.0
 		_k = lerpf(_k, want, 0.03)
 		_on_sp.modulate.a = _k

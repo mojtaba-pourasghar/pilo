@@ -42,10 +42,10 @@ ground += [
     [[11250, F], [11300, 1290]],
     [[11300, 1290], [11950, 1290]],
     [[11950, 1290], [12000, F]],
-    [[12000, F], [20800, F]],
+    [[12000, F], [17500, F]],
 ]
 props = []
-cps = [[300, F], [4500, F], [8500, LEDGE], [10100, F], [12900, F], [14700, F], [17700, F]]
+cps = [[300, F], [4500, F], [8500, LEDGE], [10100, F], [12900, F], [14700, F]]
 
 GREYTINT = [0.74, 0.78, 0.76]
 
@@ -57,6 +57,8 @@ def deco(art, x, h, flip=False, sway=0.0, z=-1, tint=None, y=None):
     props.append(p)
 
 
+# ---- Pilo is only a sign before the end (TASK_30 row 9): a cry, a light trail, a shadow dragged by smoke
+props += [{"type": "l1_sign", "kind": "cry", "x": 2700, "y": F}, {"type": "l1_sign", "kind": "shadow", "x": 14400, "y": F}]
 # ---- B1 the grey forest
 for x, art, h, fl in [(600, "stump_b", 150, False), (1200, "rock_b", 150, True), (1750, "old_tree", 480, False), (2500, "rock_a", 120, False),
                       (3050, "stump_c", 130, True), (3800, "rock_c", 130, False)]:
@@ -113,15 +115,6 @@ for x, art, h in [(13050, "rock_c", 120), (13550, "stump_a", 130), (14450, "rock
 for x, c in [(15250, "blue"), (15650, "pink"), (16100, "red"), (16550, "blue"), (16950, "pink"), (17300, "red")]:
     props.append({"type": "l1_mush", "x": x, "y": GY(x, F), "color": c, "h": 150 + (x % 3) * 20})
 deco("fallen_trunk", 15900, 220, False, 0.0, -1)
-# ---- B6 the training and the dark ledge (the key may lie on it)
-props += [
-    {"type": "l1_train", "x": 18600, "y": F},
-    {"type": "l1_ledge", "x": 19450, "y": 700, "w": 520},
-    {"type": "l1_bush", "x": 19000, "y": F, "art": "bush_b", "h": 220},
-]
-for x, art, h in [(17900, "rock_b", 140), (18150, "stump_b", 140), (19800, "rock_c", 130), (20150, "old_tree", 480)]:
-    deco(art, x, h, x % 2 == 0, 0.4 if art == "old_tree" else 0.0, -2 if art == "old_tree" else -1)
-
 dew_paths = [
     [[[600, 880], [1000, 800], [1400, 740]], 70],
     [[[2300, 660], [2600, 720]], 70],
@@ -131,26 +124,45 @@ dew_paths = [
     [[[10200, 880], [10500, 880]], 80],
     [[[13100, 880], [13500, 880]], 80],
     [[[16000, 880], [16500, 880]], 80],
-    [[[19300, 640], [19600, 640]], 80],
 ]
 
+# ---- order (TASK_30 row 9): the cage block [4400,10000) goes LAST (+7500); food/house/night [10000,17500) come second (-5600).
+def off(x):
+    return 0 if x < 4400 else (7500 if x < 10000 else -5600)
+
+
+for i, seg in enumerate(ground):
+    o = off((seg[0][0] + seg[-1][0]) / 2.0)
+    ground[i] = [[a + o, b] for (a, b) in seg]
+ground.append([[17500, F], [19200, F]])             # the way on to the gate
+XKEYS = ("x", "x1", "x0")
+for pr in props:
+    o = off(pr["x"] if "x" in pr else pr["x0"])
+    for k in XKEYS:
+        if k in pr:
+            pr[k] += o
+for dp in dew_paths:
+    o = off(dp[0][0][0])
+    dp[0] = [[a + o, b] for (a, b) in dp[0]]
+cps[:] = [[x + off(x), y] for (x, y) in cps]
+cps[:] = sorted(cps, key=lambda c: c[0])
 data = {
     "id": "CH01_LV01_B", "chapter_id": 1, "level_id": 1, "era": "new", "l1": True, "hero_id": "arsam", "companion_id": "",
     "objective": "c1_l1b_goal", "goal_start": "b_goal_light", "duration_target": 150, "difficulty": 2,
     "deeds": {"nest_built": True},
     "bottom": 2200,
-    "zones": [[-100000, "l1_grey"], [4300, "l1_cage"], [9800, "l1_dusk"], [14800, "l1_night"], [17500, "l1_mdawn"]],
+    "zones": [[-100000, "l1_grey"], [4300, "l1_dusk"], [9200, "l1_night"], [11900, "l1_cage"]],
     "ground": ground, "props": props, "vines": [], "dew_paths": dew_paths,
-    "enemies": [["murkling", 3300, F, 120], ["murkling", 5400, F, 300], ["barkshield", 8600, LEDGE, 160], ["barkshield", 12450, F, 250]],
+    "enemies": [["murkling", 3300, F, 120], ["murkling", 5400 + 7500, F, 300], ["barkshield", 8600 + 7500, LEDGE, 160], ["barkshield", 12450 - 5600, F, 250]],
     "cages": [],
     "checkpoints": cps,
-    "key_spots": [[2250, 660], [12600, 880], [19450, 640]],
-    "exit": [20500, F], "bounds": [-300, 20800],
-    "camera_look": [[300, 4000, 150], [4400, 7200, 120]],
-    "sections": [[4350, "b_line_cage"], [10000, "b_line_berry"]],
+    "key_spots": [[2250, 660], [12600, 880], [8400, 560]],
+    "exit": [18600, F], "bounds": [-300, 18900],
+    "camera_look": [[300, 4000, 150], [11900, 14700, 120]],
+    "sections": [[11950, "b_line_cage"], [4400, "b_line_berry"]],
     "stars": [20, 35, 50],
     "story_events": [],
-    "paths": {"main": ["B1", "B2", "B3", "B4", "B5", "B6", "gate"], "upper": ["spring", "branch"], "lower": ["floor"], "hidden": ["ledge"]},
+    "paths": {"main": ["B1", "B3", "B4", "B5", "B2", "gate"], "upper": ["spring", "branch"], "lower": ["floor"], "hidden": []},
 }
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "levels", "ch01_l1_b.json")
 json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
