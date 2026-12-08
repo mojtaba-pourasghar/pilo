@@ -45,7 +45,7 @@ func _ready() -> void:
 	# kept here: a picture loaded only inside _draw is freed before it reaches the screen (a white square)
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
-	_tex["cloak"] = load("res://art/l1/n/gf_cloak_3.png")
+	_tex["cloak"] = load("res://art/rig3/grandfather/cape_3.png")
 	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
 		_rects[n] = _rect(n).grow(6.0)
 	hud_dew = _num_label("coin_frame" if false else "dew_frame")
@@ -168,13 +168,14 @@ func _draw() -> void:
 		Color.WHITE if hero == null or not hero.ranged or hero.ammo >= 1.0 else Color(1, 1, 1, 0.45))
 	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
 	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
-	if level != null and bool(level.data.get("cloak", false)):      # the old man's skill is his cloak
+	if level != null and bool(level.data.get("cloak", false)):      # TASK_30 row 7: his skill is the cloak - the cloak itself, no figure
 		var sr := _rect("skill_btn")
 		var cloak: Texture2D = _tex["cloak"]
-		var inner_r := sr.size.x * 0.31
-		draw_circle(sr.get_center(), inner_r * 1.08, Color(0.36, 0.1, 0.55))
-		var csize := Vector2(inner_r * 1.9, inner_r * 1.9 * 160.0 / 215.0)
-		draw_texture_rect_region(cloak, Rect2(sr.get_center() - csize * 0.5, csize), Rect2(14, 52, 215, 160))
+		var hole: float = sr.size.x * 0.34
+		draw_circle(sr.get_center(), hole, Color(0.36, 0.1, 0.55))               # over the sparkle painted on the button
+		var csize: Vector2 = Vector2(cloak.get_width() * 1.3, cloak.get_height()) * (hole * 1.75 / cloak.get_height())
+		draw_texture_rect(cloak, Rect2(sr.get_center() - csize * 0.5, csize), false)
+		draw_circle(sr.get_center() + Vector2(0.0, -csize.y * 0.46), hole * 0.14, Color(1.0, 0.8, 0.35))   # the clasp
 	_ring("skill_btn", _skill_cd / SKILL_CD)
 
 
