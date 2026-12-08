@@ -1254,6 +1254,12 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	elif env == "envB":
 		look.fog = Color(0.09, 0.08, 0.16)
 		look.fog_soft = true
+	# TASK_30: beside a pond the soil is wet, not black, and no grass grows under the water
+	for q in PROPS:
+		if String(q.type) == "l1_water" and top[top.size() - 1].x > float(q.x0) - 700.0 and top[0].x < float(q.x1) + 700.0:
+			look.wet.append([float(q.x0) - 120.0, float(q.x1) + 120.0, float(q.y)])
+			look.fog = Color(0.24, 0.15, 0.09)
+			look.fog_soft = true
 	add_child(look)
 
 

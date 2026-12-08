@@ -381,11 +381,11 @@ class Guard extends Node2D:
 
 # ------------------------------------------------------------------------------------------------ water (swimming)
 class Water extends Node2D:
-	## TASK_27 row 8: the pond - one shader (a rolling wave line, foam, moving light, soft left and right sides: no box), floating
-	## lily pads and swaying weed from the V3 pond pieces, and big air bubbles that give the breath back.
+	## TASK_27 row 8, TASK_30 row 4: the pond - one shader (a rolling wave line, foam, moving light) that fills the WHOLE basin
+	## (its shape is read from the ground itself: bank to bank, surface to bed), a muddy stony bed with weed, rocks and roots,
+	## floating lily pads, small bubbles rising, and big air bubbles that give the breath back.
 	const TOP := 30.0                    ## how far above the water line the shader's polygon starts (room for the waves)
 	const SHADER := """shader_type canvas_item;
-uniform float width = 1000.0;
 uniform float depth = 400.0;
 varying vec2 p;
 void vertex() { p = VERTEX; }
@@ -401,12 +401,12 @@ void fragment() {
 	float light = pow(max(c, 0.0), 3.0) * (1.0 - smoothstep(0.0, 0.55, k)) * 0.5;
 	float shaft = pow(max(sin((p.x + p.y * 0.35) * 0.011 + sin(TIME * 0.4) * 1.2), 0.0), 8.0) * (1.0 - smoothstep(0.1, 0.9, k)) * 0.16;
 	float foam = exp(-pow((d - 3.0) / 3.2, 2.0)) * 0.85 + exp(-pow((d - 17.0 - sin(p.x * 0.03 + TIME) * 5.0) / 4.0, 2.0)) * 0.22;
-	// the left end runs along the overhanging bank, so it melts away completely; the right end meets a wall
-	float side = smoothstep(0.0, 260.0, p.x) * mix(0.35, 1.0, smoothstep(0.0, 70.0, width - p.x));
-	col += vec3(0.55, 0.75, 0.6) * (light + shaft);
+	// the waves' light on the bed
+	float bed = pow(max(c, 0.0), 2.0) * smoothstep(0.7, 0.98, k) * 0.3;
+	col += vec3(0.55, 0.75, 0.6) * (light + shaft + bed);
 	col = mix(col, vec3(0.95, 1.0, 1.0), clamp(foam, 0.0, 1.0));
-	al = clamp(al + foam * 0.7 + light * 0.3 + shaft * 0.4, 0.0, 1.0);
-	COLOR = vec4(col, al * body * side);
+	al = clamp(al + foam * 0.7 + light * 0.3 + shaft * 0.4 + bed * 0.4, 0.0, 1.0);
+	COLOR = vec4(col, al * body);
 }
 """
 	var d: Dictionary
@@ -416,34 +416,56 @@ void fragment() {
 	var _pads: Array = []                ## [node, base x, phase]
 	var _weeds: Array = []
 	var _air: Array = []                 ## [sprite, home, seconds until it comes back]
+	var left := 0.0                      ## world x of the two banks at the water line
+	var right := 0.0
+	var surf: Polygon2D
 
 	func _ready() -> void:
 		z_index = 7
 		add_to_group("l1_water")
-		var w := float(d.x1) - float(d.x0)
-		var depth := float(d.get("floor", 1500.0)) - float(d.y)
+		_build.call_deferred()               # after the ground of the level is there
+
+	## world y of the bed under x, or INF where there is no water (a bank)
+	func floor_at(x: float) -> float:
+		var f: float = level.floor_below(x, float(d.y) - 12.0)
+		return f if f < INF and f > float(d.y) + 2.0 else INF
+
+	func _build() -> void:
+		var wy := float(d.y)
+		var mid := (float(d.x0) + float(d.x1)) * 0.5
+		left = mid
+		while floor_at(left - 8.0) < INF and left > float(d.x0) - 400.0:
+			left -= 8.0
+		right = mid
+		while floor_at(right + 8.0) < INF and right < float(d.x1) + 400.0:
+			right += 8.0
+		var bed := PackedVector2Array()      # local, left to right
+		var x := left
+		var deepest := 60.0
+		while x < right:
+			bed.append(Vector2(x - position.x, floor_at(x) - wy))
+			x += 24.0
+		bed.append(Vector2(right - position.x, floor_at(right) - wy))
+		for q in bed:
+			deepest = maxf(deepest, q.y)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(d.x0)
-		# weed on the bed, behind the swimmer
-		var x := 140.0
-		while x < w - 140.0:
-			var weed := _piece("l1_pond_v3", 9 if rng.randf() < 0.65 else 10, rng.randf_range(0.55, 1.0) * minf(depth * 0.5, 230.0))
-			weed.offset = Vector2(-weed.texture.get_width() * 0.5, -weed.texture.get_height() + 6.0)
-			weed.position = Vector2(x, depth + 8.0)
-			weed.modulate = Color(0.62, 0.86, 0.86)
-			weed.z_index = -3
-			_weeds.append([weed, rng.randf() * TAU])
-			x += rng.randf_range(260.0, 520.0)
-		var surf := Polygon2D.new()
-		surf.polygon = PackedVector2Array([Vector2(0, -TOP), Vector2(w, -TOP), Vector2(w, depth), Vector2(0, depth)])
+		_paint_bed(bed, rng)
+		var poly := PackedVector2Array([Vector2(bed[0].x - 6.0, -TOP)])
+		poly.append(Vector2(bed[bed.size() - 1].x + 6.0, -TOP))
+		for i in range(bed.size() - 1, -1, -1):
+			poly.append(bed[i] + Vector2(6.0 if i == bed.size() - 1 else (-6.0 if i == 0 else 0.0), 12.0))
+		surf = Polygon2D.new()
+		surf.polygon = poly
 		var sh := Shader.new()
 		sh.code = SHADER
 		var mat := ShaderMaterial.new()
 		mat.shader = sh
-		mat.set_shader_parameter("width", w)
-		mat.set_shader_parameter("depth", depth)
+		mat.set_shader_parameter("depth", deepest)
 		surf.material = mat
 		add_child(surf)
+		var w := right - left
+		var x0 := left - position.x
 		# lily pads riding on the waves
 		x = 220.0
 		while x < w - 220.0:
@@ -454,18 +476,97 @@ void fragment() {
 			if rng.randf() < 0.45:
 				var fl := _piece("pond_kit_v3", 30, rng.randf_range(34.0, 46.0), pad)
 				fl.position = Vector2(-fl.texture.get_width() * 0.5 * fl.scale.x, -fl.texture.get_height() * fl.scale.y + 2.0)
-			_pads.append([pad, x, rng.randf() * TAU])
+			_pads.append([pad, x0 + x, rng.randf() * TAU])
 			x += rng.randf_range(330.0, 640.0)
+		# small bubbles rising from the bed
+		for i in maxi(2, int(w / 420.0)):
+			var at: Vector2 = bed[rng.randi_range(1, bed.size() - 2)]
+			if at.y < 130.0:
+				continue
+			var e := CPUParticles2D.new()
+			e.texture = load("res://art/v3/l1_pond_v3/08.png")
+			e.position = at + Vector2(0, -20)
+			e.amount = 5
+			e.lifetime = (at.y - 40.0) / 70.0
+			e.preprocess = rng.randf() * e.lifetime
+			e.direction = Vector2(0, -1)
+			e.spread = 7.0
+			e.gravity = Vector2.ZERO
+			e.initial_velocity_min = 55.0
+			e.initial_velocity_max = 80.0
+			e.scale_amount_min = 0.03
+			e.scale_amount_max = 0.07
+			e.color = Color(1, 1, 1, 0.75)
+			e.z_index = -1
+			add_child(e)
 		# air bubbles: one every ~700 px, half-way down
 		x = 600.0
 		while x < w - 300.0:
 			var bub := _piece("l1_pond_v3", 8, 52.0)
 			bub.offset = -bub.texture.get_size() * 0.5
 			bub.modulate = Color(1, 1, 1, 0.85)
-			var home := Vector2(x, clampf(depth * 0.42, 110.0, 230.0))
+			var home := Vector2(x0 + x, clampf(deepest * 0.42, 110.0, 230.0))
 			bub.position = home
 			_air.append([bub, home, 0.0])
 			x += 700.0
+
+	## the bed under the water: a band of mud along the ground's own line, flat stones, mossy rocks, weed and roots on the banks
+	func _paint_bed(bed: PackedVector2Array, rng: RandomNumberGenerator) -> void:
+		var mud := Polygon2D.new()
+		var poly := PackedVector2Array()
+		for q in bed:
+			poly.append(q + Vector2(0, -7.0))
+		for i in range(bed.size() - 1, -1, -1):
+			poly.append(bed[i] + Vector2(0, 44.0 + 9.0 * sin(bed[i].x * 0.021)))
+		mud.polygon = poly
+		mud.texture = load("res://art/ground/l1c_rock.png")
+		mud.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		var uv := PackedVector2Array()
+		for q in poly:
+			uv.append((q + position) / 0.8)
+		mud.uv = uv
+		mud.color = Color(1.15, 1.02, 0.74)
+		mud.z_index = -4
+		add_child(mud)
+		var length := bed.size()
+		var on_bed := func(i: float) -> Vector2:
+			var a := clampi(int(i), 0, length - 1)
+			var b := mini(a + 1, length - 1)
+			return bed[a].lerp(bed[b], i - a)
+		var put := func(sheet: String, n: int, h: float, at: Vector2, sink: float, tint: Color, z: int) -> Sprite2D:
+			var sp := _piece(sheet, n, h)
+			sp.offset = Vector2(-sp.texture.get_width() * 0.5, -sp.texture.get_height() * (1.0 - sink))
+			sp.position = at
+			sp.modulate = tint
+			sp.z_index = z
+			sp.flip_h = rng.randf() < 0.5
+			return sp
+		var i := 1.0
+		while i < length - 1:                 # pebbles and flat stones, close together
+			put.call("l1_pond_v3", 4 if rng.randf() < 0.5 else 5, rng.randf_range(22.0, 46.0), on_bed.call(i) + Vector2(0, 10), 0.18,
+					Color(1.02, 1.04, 0.94).darkened(rng.randf() * 0.18), -2)
+			i += rng.randf_range(1.6, 3.6)
+		i = rng.randf_range(5.0, 12.0)
+		while i < length - 4:                 # mossy rocks
+			put.call("l1_pond_v3", 11, rng.randf_range(80.0, 150.0), on_bed.call(i) + Vector2(0, 12), 0.1, Color(0.7, 0.88, 0.9), -3)
+			i += rng.randf_range(18.0, 32.0)
+		i = 4.0
+		while i < length - 4:                 # weed
+			var weed: Sprite2D = put.call("l1_pond_v3", 9 if rng.randf() < 0.65 else 10, rng.randf_range(120.0, 240.0), on_bed.call(i) + Vector2(0, 12),
+					0.04, Color(0.62, 0.86, 0.86), -3)
+			_weeds.append([weed, rng.randf() * TAU])
+			i += rng.randf_range(8.0, 17.0)
+		# roots reaching out of the two banks
+		for side in [0, 1]:
+			var k := 0.0
+			while k < length:
+				var q: Vector2 = on_bed.call(k if side == 0 else length - 1 - k)
+				if q.y > 150.0:
+					break
+				k += 1.0
+			var at: Vector2 = on_bed.call(maxf(0.0, k - 2.0) if side == 0 else minf(length - 1.0, length + 1.0 - k))
+			var root: Sprite2D = put.call("pond_kit_v3", 22, 150.0, at + Vector2(26.0 if side == 0 else -26.0, 90.0), 0.0, Color(0.7, 0.82, 0.8), -3)
+			root.flip_h = side == 0
 
 	func _piece(sheet: String, i: int, h: float, parent: Node = null) -> Sprite2D:
 		var sp := Sprite2D.new()
@@ -478,7 +579,7 @@ void fragment() {
 		return sp
 
 	func inside(p: Vector2) -> bool:
-		return p.x > float(d.x0) and p.x < float(d.x1) and p.y > float(d.y) - 18.0
+		return p.x > minf(left, float(d.x0)) and p.x < maxf(right, float(d.x1)) and p.y > float(d.y) - 18.0
 
 	func _physics_process(_delta: float) -> void:
 		if _hero == null:

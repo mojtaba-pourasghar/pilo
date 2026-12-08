@@ -57,6 +57,9 @@ func _process(delta: float) -> void:
 	if hero.climbing:
 		# on a vine the view goes up with the climber: he stays in the lower-middle of the screen, never under the HUD
 		_ground_y = lerpf(_ground_y, hero.global_position.y + view.y * (drop - 0.08), 1.0 - exp(-delta * 6.0))
+	elif hero.swimming:
+		# TASK_30: in the water the view looks a little down, so the bed of the pond is seen under the swimmer
+		_ground_y = lerpf(_ground_y, hero.global_position.y + view.y * (drop - 0.12), 1.0 - exp(-delta * 4.0))
 	elif hero.is_on_floor():
 		_ground_y = lerpf(_ground_y, hero.global_position.y, 1.0 - exp(-delta * 5.0))
 	else:
@@ -67,7 +70,7 @@ func _process(delta: float) -> void:
 		elif hero.global_position.y > bottom:
 			_ground_y += (hero.global_position.y - bottom) * (1.0 - exp(-delta * 8.0))
 	# falling fast: look down so the landing is seen; rising fast (a wind stream, a bounce): look up
-	if not hero.is_on_floor() and not hero.climbing:
+	if not hero.is_on_floor() and not hero.climbing and not hero.swimming:
 		_ground_y += clampf(hero.velocity.y, -900.0, 1500.0) * delta * 0.55
 	var want_look := 0.0
 	for z in look_zones:

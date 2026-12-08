@@ -34,6 +34,13 @@ class MossTerrain extends Node2D:
 	var under := PackedVector2Array()    ## a floating rock: its own underside line (left to right)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
+	var wet: Array = []                  ## [[x0, x1, water y], ...]: under water the ground has no grass and no cliff columns
+
+	func _under_water(q: Vector2) -> bool:
+		for w in wet:
+			if q.x >= float(w[0]) and q.x <= float(w[1]) and q.y > float(w[2]) + 14.0:
+				return true
+		return false
 
 	func _painted() -> bool:
 		return ResourceLoader.exists("res://art/ground/%s_rock.png" % era)
@@ -96,8 +103,16 @@ class MossTerrain extends Node2D:
 					first_row = yy
 					break
 		var lip_dy: float = -Scenery.surface_rise(true if era.begins_with("l1") else false) - float(first_row) * 1.45 + lw * 0.5
-		for q in top:
-			pts.append(q + Vector2(0, lip_dy))
+		# the grass stops at the water: the lip is drawn in as many pieces as there are dry stretches
+		var stretches: Array = [PackedVector2Array()]
+		var fine := top if wet.is_empty() else _subdivide(top, 24.0)
+		for q in fine:
+			if _under_water(q):
+				if not stretches[stretches.size() - 1].is_empty():
+					stretches.append(PackedVector2Array())
+			else:
+				stretches[stretches.size() - 1].append(q + Vector2(0, lip_dy))
+		pts = stretches[0]
 		lip.points = pts
 		lip.width = lw
 		lip.texture = lip_t
@@ -109,6 +124,11 @@ class MossTerrain extends Node2D:
 			under.texture = load("res://art/ground/%s_lip_b.png" % era)
 			add_child(under)
 		add_child(lip)
+		for i in range(1, stretches.size()):
+			if stretches[i].size() > 1:
+				var more: Line2D = lip.duplicate()
+				more.points = stretches[i]
+				add_child(more)
 		if caps:
 			# the cliff ends: the kit's tall mossy column at each end (it hides the straight cut of the body)
 			var col: Texture2D = load("res://art/kit/%s_04.png" % era) if ResourceLoader.exists("res://art/kit/%s_04.png" % era) else null
@@ -117,6 +137,8 @@ class MossTerrain extends Node2D:
 					if (side == 0 and not cap_l) or (side == 1 and not cap_r):
 						continue
 					var q: Vector2 = top[0] if side == 0 else top[top.size() - 1]
+					if _under_water(q):
+						continue
 					var sp := Sprite2D.new()
 					sp.texture = col
 					var sc := 1.45
@@ -132,6 +154,15 @@ class MossTerrain extends Node2D:
 						mat.shader = sh
 						sp.material = mat
 					add_child(sp)
+
+	static func _subdivide(line: PackedVector2Array, step: float) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in line.size() - 1:
+			var n := maxi(1, int(ceil(line[i].distance_to(line[i + 1]) / step)))
+			for k in n:
+				out.append(line[i].lerp(line[i + 1], float(k) / n))
+		out.append(line[line.size() - 1])
+		return out
 
 	## the floating rock grows darker toward its underside, has a dark rim and trailing weed
 	func _underside() -> void:
