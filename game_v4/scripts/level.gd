@@ -112,6 +112,7 @@ var _rescuing := false
 var pilo: L1B.Pilo                   ## the baby fox that follows in the new part of level 1
 var _goal_chip: PanelContainer
 var _goal_count: Label
+var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
 const GOAL_STEPS := {"a": ["a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
@@ -418,6 +419,11 @@ func _process(_delta: float) -> void:
 		if env != _last_env:
 			_last_env = env
 			Snd.ambient(env)
+	# TASK_33 row 6: the goal follows the place too. The cage is only in the last scene; whoever stands in it (having skipped the
+	# earlier errands) is told what to do here, never the first goal («ردّ نور») while he stands beside the cage.
+	if hero != null and level_id.ends_with("_b") and _goal_key != "" and not bool(l1.get("pilo", false)):
+		if zone_env(hero.global_position.x) == "l1_cage" and not (_goal_key in ["b_goal_cage", "b_goal_gate"]):
+			l1_goal("b_goal_cage")
 	# a soft light trail under the finger
 	_trail.clear_points()
 	for q in control.trail:
@@ -773,6 +779,7 @@ func _l1_setup() -> void:
 func l1_goal(key: String) -> void:
 	if key == "" or _goal_label == null:
 		return
+	_goal_key = key
 	_goal_label.text = Strings.t(key)
 	var steps: Array = GOAL_STEPS["b" if level_id.ends_with("_b") else "a"]
 	var at := steps.find(key)
