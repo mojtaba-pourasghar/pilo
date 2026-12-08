@@ -105,8 +105,8 @@ for x, art, h in [(10300, "rock_a", 120), (12350, "stump_c", 130)]:
 # ---- B4 the house
 props += [
     # TASK_32: no four-piece building: a two-action rope puzzle (an arrow cuts a knot: the roof beam falls onto the frame, then the leaf curtain)
-    {"type": "l1_hknot", "kind": "roof", "x": 14400, "y": 640, "px": 250, "py": 40},
-    {"type": "l1_hknot", "kind": "curtain", "x": 14900, "y": 640, "px": -250, "py": 40, "gust": -330},
+    {"type": "l1_hknot", "kind": "roof", "x": 14400, "y": 640, "px": 0, "py": 150},
+    {"type": "l1_hknot", "kind": "curtain", "x": 14900, "y": 640, "px": 0, "py": 0, "gust": -330},
     {"type": "l1_house", "x": 14650, "y": F},
     {"type": "l1_night", "x": 14950},
 ]

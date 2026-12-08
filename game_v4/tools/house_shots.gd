@@ -33,6 +33,7 @@ func _run() -> void:
 	shot("3_roof_on")
 	hero.global_position = Vector2(8950, 900)
 	await create_timer(0.8, true, false, true).timeout
+	shot("3b_curtain_before")
 	_fire(lv, hero, 9300)
 	await create_timer(0.6, true, false, true).timeout
 	shot("4_curtain_falling")

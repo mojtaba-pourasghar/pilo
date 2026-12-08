@@ -789,20 +789,33 @@ class HouseKnot extends Target:
 			set_process(false)
 			queue_free()                                       # the old part's deed: the roof is already up
 			return
-		_px = float(d.get("px", 350.0))
-		_py = float(d.get("py", 90.0))
+		_px = float(d.get("px", 0.0))
+		_py = float(d.get("py", 140.0))
+		# TASK_33 row 2: nothing hangs from the air. A real branch holds it: the roof beam on a rope tied to the branch, the leaf curtain as a
+		# hanging leafy vine that grows from the branch itself (a vine, not a loose heap of leaves).
+		var br := Sprite2D.new()
+		br.texture = L1.tex("branch_leaf")
+		if br.texture != null:
+			var bk := 52.0 / float(br.texture.get_height())
+			br.scale = Vector2(bk, bk)
+		br.position = Vector2(_px * 0.5, -14.0)
+		br.z_index = -1
+		add_child(br)
 		_rope = Line2D.new()
-		_rope.width = 5.0
-		_rope.default_color = Color(0.74, 0.52, 0.3)
-		_rope.points = PackedVector2Array([Vector2.ZERO, Vector2(_px, _py - 55.0)])
-		add_child(_rope)
+		_rope.width = 4.0
+		_rope.default_color = Color(0.5, 0.36, 0.2)
 		_piece = Sprite2D.new()
-		_piece.texture = L1.tex("roof" if kind == "roof" else "leaves")
-		var h := 130.0
+		if kind == "roof":
+			_piece.texture = L1.tex("roof")
+			_rope.points = PackedVector2Array([Vector2(0, -4), Vector2(_px, _py - 62.0)])
+			add_child(_rope)
+		else:
+			_piece.texture = L1.tex("vine_a")
+		var h := 130.0 if kind == "roof" else 230.0
 		if _piece.texture != null:
 			var k := h / float(_piece.texture.get_height())
 			_piece.scale = Vector2(k, k)
-		_piece.position = Vector2(_px, _py)
+		_piece.position = Vector2(_px, _py) if kind == "roof" else Vector2(_px, h * 0.5 - 6.0)
 		add_child(_piece)
 		_knot = Sprite2D.new()
 		_knot.texture = BowShot._soft_dot()
@@ -855,7 +868,8 @@ class HouseKnot extends Target:
 		Snd.play("arrow", -6.0)
 		var from := _piece.global_position
 		_piece.visible = false
-		_rope.visible = false
+		if _rope != null and is_instance_valid(_rope):
+			_rope.visible = false
 		_knot.visible = false
 		house.call("act", kind, from)
 
