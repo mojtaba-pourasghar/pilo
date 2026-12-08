@@ -137,10 +137,14 @@ func _update() -> void:
 			s.queue_redraw()
 	_vignette.k = dark
 	var dip := 0.0
+	var wood := false                    # TASK_30 row 6: into and out of the hollow trunk the dip is a light, warm wood shade
 	for i in range(1, zones.size()):
 		var d := absf(cx - float(zones[i][0])) / (FADE * 0.5)
-		dip = maxf(dip, 1.0 - smoothstep(0.0, 1.0, d))
-	_dip.color.a = dip * 0.38
+		var here := 1.0 - smoothstep(0.0, 1.0, d)
+		if here > dip:
+			dip = here
+			wood = String(zones[i][1]) == "l1_trunk" or String(zones[i - 1][1]) == "l1_trunk"
+	_dip.color = Color(0.2, 0.11, 0.03, dip * 0.2) if wood else Color(0.01, 0.02, 0.04, dip * 0.38)
 
 
 ## One painted layer drawn across the screen, repeated with every second copy mirrored.

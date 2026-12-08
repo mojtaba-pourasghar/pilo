@@ -114,6 +114,12 @@ func _run() -> void:
 				if absf(now.g - base.g) > 0.03:
 					var sc: Script = c.get_script()
 					print("probe: ", c, " pos ", c.get("position"), " ", sc.get_instance_base_type() if sc != null else "", " d=", c.get("d"), " ", base, " -> ", now)
+		if args.has("seq"):                        # a row of pictures while he moves on by himself (a slide): every 0.25 s
+			for i in int(args.seq):
+				await create_timer(0.25, true, false, true).timeout
+				await RenderingServer.frame_post_draw
+				get_root().get_viewport().get_texture().get_image().save_png("%s/q_%02d.png" % [args.out, i])
+				print("seq %d hero=%s %s" % [i, hero.global_position.round(), hero.state])
 		await RenderingServer.frame_post_draw
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
 		get_root().get_viewport().get_texture().get_image().save_png("%s/s_%d%s.png" % [args.out, int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")])
