@@ -26,6 +26,9 @@ func _setup() -> void:
 
 var home_y := 0.0
 var _hover_y := 0.0
+var _n := 0                      ## attacks so far: every second one is a DIVE (TASK_36 row 2), the others dust
+var _dive := false
+var _dive_to := Vector2.ZERO
 
 
 func hit_center() -> Vector2:
@@ -44,13 +47,34 @@ func _think(delta: float) -> void:
 				facing = -facing
 			if cooldown <= 0.0 and hero != null and absf(hero.global_position.x - global_position.x) < 620.0 and hero.global_position.y > global_position.y - 140.0 and hero.global_position.y < global_position.y + 700.0:
 				_hover_y = global_position.y
+				_n += 1
+				_dive = look == "" and _n % 2 == 0
+				tele_time = 0.5 if _dive else 0.65               # the dive is warned 0.5 s: wings up, a tremble, the glow
 				goto("telegraph")
 		"telegraph":
 			velocity = Vector2(0.0, (_hover_y - global_position.y) * 3.0)
 			move_and_slide()
 			face_hero()
 			if state_t >= tele_time:
-				goto("attack")
+				if _dive and hero != null:
+					_dive_to = hero.global_position + Vector2(0, -90)
+					goto("dive")
+				else:
+					goto("attack")
+		"dive":
+			var to := _dive_to - global_position
+			facing = signf(to.x) if absf(to.x) > 20.0 else facing
+			velocity = to.normalized() * 560.0
+			move_and_slide()
+			if to.length() < 60.0 or state_t > 0.9:
+				goto("rise")
+		"rise":
+			velocity = Vector2((home_x - global_position.x) * 0.6, (home_y - global_position.y) * 3.0)
+			velocity.y = clampf(velocity.y, -420.0, 60.0)
+			move_and_slide()
+			if absf(global_position.y - home_y) < 40.0 or state_t > 1.6:
+				cooldown = cooldown_time
+				goto("patrol")
 		"attack":
 			velocity = Vector2.ZERO
 			if state_t >= 0.1 and not _dusted:

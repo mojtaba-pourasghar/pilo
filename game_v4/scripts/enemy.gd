@@ -45,7 +45,7 @@ var power_max := 0                  ## TASK_28 row 5: how many strikes of light 
 var power := 0
 var _bar: Control
 var _rel_t := 0.0
-var interim: InterimSprite          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
+var interim          ## TASK_23C: the interim whole-picture look (data/interim_sprites.json); the old part rig stays hidden
 var _interim_wrap: Node2D
 const INTERIM_IDS := {"barkshield": "en02_barkshield", "spinroot": "en06_spinroot", "stiltmurk": "en04_stiltmurk", "stumpguard": "en07_stumpguard", "murkangler": "en03_murkangler", "murkmoth": "en05_murkmoth"}
 var rigless := false                ## TASK_20: no part rig at all (new art not rigged yet): only the interim whole picture shows (Stiltmurk, Stumpguard)
@@ -108,7 +108,7 @@ func _make_interim() -> void:
 	var e: Dictionary = d.enemies.get(INTERIM_IDS[id], {})
 	if e.is_empty() or e.get("murk") == null:
 		return
-	interim = InterimSprite.new()
+	interim = BatView.new() if id == "murkmoth" else InterimSprite.new()       # TASK_36 row 2: the bat beats its wings (BatView)
 	interim.tex = load(String(e.murk))
 	interim.h = body_h * 1.55
 	_interim_wrap = Node2D.new()
@@ -125,6 +125,9 @@ func _drive_interim() -> void:
 	if interim == null:
 		return
 	_interim_wrap.scale.x = facing if absf(velocity.x) > 5.0 or state == "telegraph" else _interim_wrap.scale.x
+	if interim is BatView:
+		interim.state = {"patrol": "walk", "telegraph": "hover", "attack": "attack", "recover": "droop", "dive": "dive", "rise": "walk"}.get(state, "idle")
+		return
 	match state:
 		"patrol":
 			interim.state = "walk" if absf(velocity.x) > 20.0 else "idle"
