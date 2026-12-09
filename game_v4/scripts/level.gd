@@ -1031,9 +1031,105 @@ var _sign_holder: Control
 var _sign_t := 0.0                      ## seconds the scene-name banner is still on screen (text banners sit lower meanwhile)
 
 
+## Q83: the scene-name banner and the line of words never lie on a branch, the house (and its knots), the nest or the cage, nor on the hero:
+## each slides to the first free height (the HUD is drawn in screen pixels; the props' painted rectangles are taken to the screen).
+var _avoid: Array = []
+var _dodge_t := 0.0
+var _sign_dy := 0.0
+var _sign_dx := 0.0
+var _line_y := -1.0
+var _line_x := 0.0
+
+
+func _avoid_rects() -> Array:
+	if _avoid.is_empty():
+		for c in get_children():
+			if c is L1.Branch or c is L1.Nest or c is L1B.House or c is L1B.HouseKnot or c is L1B.Cage:
+				_avoid.append(c)
+	var ct := get_viewport().get_canvas_transform()
+	var out: Array = []
+	for n in _avoid:
+		if not is_instance_valid(n) or not (n as CanvasItem).is_visible_in_tree():
+			continue
+		var skip: Array = n.get("_leaves") if n.get("_leaves") is Array else []      # (the knot's gust of loose leaves is not the thing)
+		for sp in n.find_children("*", "Sprite2D", true, false):
+			var spr := sp as Sprite2D
+			if not spr.is_visible_in_tree() or spr.texture == null or spr.modulate.a < 0.3 or skip.has(spr) or spr.material is CanvasItemMaterial:
+				continue
+			var g: Rect2 = ct * (spr.get_global_transform() * spr.get_rect())
+			if g.size.x < 40.0 or g.size.y < 24.0 or g.size.y > get_viewport_rect().size.y * 0.6:
+				continue                              # (a thin pole or rope, standing through the whole picture, is no place to avoid)
+			out.append(g.grow(-12.0))
+	if hero != null:
+		var hp: Vector2 = ct * hero.global_position
+		out.append(Rect2(hp.x - 70.0, hp.y - 215.0, 140.0, 225.0))
+	return out
+
+
+## of the heights `ys` (screen y of the box's top), the first at which a box of `size` centred on x `cx` is free - or, if none is, the one
+## it covers least of (an earlier height wins a tie: the words stay where they belong when they can)
+static func _free_spot(rects: Array, size: Vector2, spots: Array) -> Vector2:
+	var best: Vector2 = spots[0]
+	var best_a := INF
+	for sp in spots:
+		var box := Rect2(sp.x - size.x * 0.5, sp.y, size.x, size.y)
+		var a := 0.0
+		for r in rects:
+			var c: Rect2 = box.intersection(r)
+			a += c.get_area()
+		if a <= 0.0:
+			return sp
+		if a < best_a - 1.0:
+			best_a = a
+			best = sp
+	return best
+
+
+func _dodge_words(delta: float) -> void:
+	_dodge_t -= delta
+	var view := get_viewport_rect().size
+	var need := (is_instance_valid(_sign_holder) and _sign_holder.get_child_count() > 0) or is_instance_valid(_last_banner)
+	if not need:
+		_sign_dy = 0.0
+		_sign_dx = 0.0
+		_line_y = -1.0
+		return
+	if _dodge_t <= 0.0:
+		_dodge_t = 0.15
+		var rects := _avoid_rects()
+		if is_instance_valid(_sign_holder) and _sign_holder.get_child_count() > 0:
+			var b: Control = _sign_holder.get_child(0)
+			var base := b.position.y
+			var cx := b.position.x + b.size.x * 0.5
+			var lx := maxf(b.size.x * 0.5 + 20.0, view.x * 0.3)              # (the left third: the right one holds the buttons)
+			var spots: Array = [Vector2(cx, base), Vector2(lx, base), Vector2(cx, base + view.y * 0.13), Vector2(lx, base + view.y * 0.13),
+				Vector2(cx, base + view.y * 0.27), Vector2(cx, base + view.y * 0.40)]
+			var got := _free_spot(rects, b.size, spots)
+			_sign_dy = got.y - base
+			_sign_dx = got.x - cx
+		if is_instance_valid(_last_banner) and float(_last_banner.get_meta("age", 0.0)) > 0.4:
+			if is_instance_valid(_sign_holder) and _sign_holder.get_child_count() > 0:      # nor on the scene banner
+				var sb: Control = _sign_holder.get_child(0)
+				rects.append(Rect2(sb.position + Vector2(_sign_dx, _sign_dy), sb.size))
+			var lw := _last_banner.size
+			var llx := maxf(lw.x * 0.5 + 20.0, view.x * 0.3)
+			var spots2: Array = [Vector2(view.x * 0.5, 160.0), Vector2(llx, 160.0), Vector2(view.x * 0.5, view.y * 0.36), Vector2(llx, view.y * 0.36),
+				Vector2(view.x * 0.5, view.y * 0.5), Vector2(view.x * 0.5, view.y * 0.64)]
+			var g2 := _free_spot(rects, lw, spots2)
+			_line_y = g2.y
+			_line_x = g2.x - lw.x * 0.5
+	if is_instance_valid(_sign_holder):
+		_sign_holder.position = _sign_holder.position.lerp(Vector2(_sign_dx, _sign_dy), minf(1.0, delta * 8.0))
+	if is_instance_valid(_last_banner):
+		_last_banner.set_meta("age", float(_last_banner.get_meta("age", 0.0)) + delta)
+		if _line_y >= 0.0 and float(_last_banner.get_meta("age", 0.0)) > 0.4:
+			_last_banner.position = _last_banner.position.lerp(Vector2(_line_x, _line_y), minf(1.0, delta * 8.0))
+
+
 func _l1_tick(delta: float) -> void:
 	_sign_t = maxf(0.0, _sign_t - delta)
 	_scene_sign()
+	_dodge_words(delta)
 	# hiding: crouching slowly inside a bush, or under the spread cloak (it needs 0.45 s of stillness; a move folds it)
 	var still := absf(hero.velocity.x) < 40.0 and hero.is_on_floor()
 	if hero.cloak:
