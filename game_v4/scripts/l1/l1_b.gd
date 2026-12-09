@@ -457,6 +457,10 @@ class Cage extends Node2D:
 		_pilo.z_index = 1
 		_sp = _layer("cage_front", 2)
 		_t = randf() * 6.0
+		var g := CageGuide.new()                   # TASK_34 row 8: how to open it, shown in the world
+		g.cage = self
+		g.level = level
+		level.add_child.call_deferred(g)
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -468,8 +472,16 @@ class Cage extends Node2D:
 			_pilo.tick(delta)                       # trembling, ears flat, looking out between the bars
 			var gate_open: bool = bool(level.l1.get("cage_gate", false))
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
-			if gate_open and absf(_hero.global_position.x - c.x) < 220.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
-				_rescue()
+			if gate_open and absf(_hero.global_position.x - c.x) < 150.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
+				_rescue()                                # he touches the cage
+
+	## the knot that holds the door: where the arrow or the hand opens it
+	func knot_pos() -> Vector2:
+		return global_position + Vector2(0, float(d.get("h", 330.0)) * 0.13)
+
+	func open_by_arrow() -> void:
+		if not opened and _hero != null:
+			_rescue()
 
 	## TASK_31 row 5: Arsam climbs the bars to the top of the cage, crouches at the lock, a beam of light opens it, the cage opens, Pilo
 	## jumps out onto the ledge, looks at him and joins. Nothing teleports: every move is a visible tween.
@@ -538,6 +550,174 @@ class Cage extends Node2D:
 		level.call("l1_finale")                                                                          # TASK_32: the two walk off together, fade, the result
 
 
+## TASK_34 row 8 "how do I open the cage?": the way is shown in the world, never only in words.
+##   - the KNOT on the cage glows: dim and purple while the smoke still seals it, warm gold and pulsing once the way is free;
+##     an arrow on it or a touch of the cage opens it (`CageKnot`)
+##   - a bobbing rope-arrow marks the NEXT thing to do: the log (shoot it), the lamp (shoot it), the lift (pointing UP: climb), the knot
+##   - when he stands still for 8 s in the cave: a dotted line of light runs from him (or from the lit lamp) to that next thing
+class CageGuide extends Node2D:
+	var cage: Node2D
+	var level: Node
+	var _hero: HeroBody
+	var _t := 0.0
+	var _glow: Sprite2D
+	var _ring: Sprite2D
+	var _arrow: Sprite2D
+	var _knot: Node2D
+	var _still := 0.0
+	var _last := Vector2.ZERO
+	var _dots: Array = []
+	var _hint := 0.0                ## > 0 while the dotted line shows
+	var _hinted_for := ""
+
+	func _ready() -> void:
+		z_index = 9
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		add_child(_glow)
+		_ring = Sprite2D.new()
+		_ring.texture = BowShot._soft_dot()
+		_ring.material = BowShot._add()
+		add_child(_ring)
+		_arrow = Sprite2D.new()
+		_arrow.texture = L1.tex("cage_arrow")
+		if _arrow.texture != null:
+			var k := 120.0 / float(_arrow.texture.get_height())
+			_arrow.scale = Vector2(k, k)
+		add_child(_arrow)
+		for i in 14:
+			var dt := Sprite2D.new()
+			dt.texture = BowShot._soft_dot()
+			dt.material = BowShot._add()
+			dt.modulate = Color(1.0, 0.9, 0.55, 0.0)
+			dt.scale = Vector2(0.32, 0.32)
+			add_child(dt)
+			_dots.append(dt)
+		_knot = CageKnot.new()
+		_knot.set("cage", cage)
+		_knot.set("level", level)
+		level.add_child.call_deferred(_knot)
+
+	func _prop(type: String) -> Node2D:
+		for c in level.get_children():
+			var d: Variant = c.get("d")
+			if d is Dictionary and String(d.get("type", "")) == type:
+				return c
+		return null
+
+	## [what, world point the arrow marks, the arrow points up?]
+	func next_step() -> Array:
+		if not bool(level.l1.get("cage_log", false)):
+			var lg := _prop("l1_log")
+			if lg != null:
+				return ["log", lg.global_position + Vector2(0, -150), false]
+		if not bool(level.l1.get("cage_lamp", false)):
+			var lp := _prop("l1_lamp")
+			if lp != null:
+				return ["lamp", lp.global_position + Vector2(0, -290), false]
+		var kp: Vector2 = cage.call("knot_pos")
+		if _hero.global_position.y > kp.y + 520.0:            # still on the cave floor: up the lift first
+			var rp := _prop("l1_rope")
+			if rp != null:
+				return ["climb", rp.global_position + Vector2(0, -260), true]
+		return ["knot", kp + Vector2(0, -110), false]
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		if bool(cage.get("opened")):
+			modulate.a = maxf(0.0, modulate.a - delta * 2.0)
+			if modulate.a <= 0.0:
+				queue_free()
+			return
+		var near := _hero.global_position.x > float(cage.global_position.x) - 3200.0
+		var free := bool(level.l1.get("cage_gate", false))
+		var kp: Vector2 = cage.call("knot_pos")
+		_glow.global_position = kp
+		_ring.global_position = kp
+		var pulse := 0.5 + 0.5 * sin(_t * (3.2 if free else 1.4))
+		if free:
+			_glow.modulate = Color(1.0, 0.82, 0.4, 0.75 + 0.2 * pulse)
+			_glow.scale = Vector2.ONE * (0.9 + 0.25 * pulse)
+			var rk := fmod(_t * 0.8, 1.0)                     # a ring of light grows out of the knot
+			_ring.scale = Vector2.ONE * (0.8 + 2.2 * rk)
+			_ring.modulate = Color(1.0, 0.9, 0.55, 0.5 * (1.0 - rk))
+		else:
+			_glow.modulate = Color(0.7, 0.5, 1.0, 0.25 + 0.12 * pulse)     # sealed by the smoke
+			_glow.scale = Vector2.ONE * 0.7
+			_ring.modulate.a = 0.0
+		var st := next_step()
+		_arrow.visible = near
+		var tp: Vector2 = st[1]
+		var head := _hero.global_position + Vector2(0, -150)
+		var far := absf(tp.x - head.x) > 460.0 or absf(tp.y - head.y) > 300.0
+		if far:                                            # off the screen: the arrow waits beside him and points the way
+			var v := (tp - head).normalized()
+			_arrow.flip_v = false
+			_arrow.rotation = atan2(v.y, v.x) - PI * 0.5
+			_arrow.global_position = head + v * (230.0 + sin(_t * 4.0) * 14.0)
+		else:                                              # on it: bobbing over the thing (pointing UP over the lift: climb)
+			_arrow.rotation = 0.0
+			_arrow.flip_v = bool(st[2])
+			_arrow.global_position = tp + Vector2(0, sin(_t * 4.0) * 12.0 * (-1.0 if st[2] else 1.0))
+		_arrow.modulate = Color(1, 1, 1, 0.92)
+		# standing still: the dotted line of light to the next thing
+		if _hero.velocity.length() > 90.0:              # (a slow drift on a slope, or a nudge, is still "standing")
+			_last = _hero.global_position
+			_still = 0.0
+		elif near:
+			_still += delta
+		if _still > 8.0 and _hint <= 0.0:
+			_hint = 3.5
+			_still = 0.0
+			_hinted_for = String(st[0])
+			Snd.play("dew", -12.0, 1.5)
+		var from := _hero.global_position + Vector2(0, -120)
+		var to: Vector2 = st[1] if String(st[0]) != "knot" else kp
+		if String(st[0]) == "knot" and bool(level.l1.get("cage_lamp", false)):
+			var lp := _prop("l1_lamp")                    # the lit lamp freed the knot: the line passes by it when it is on the way
+			if lp != null and absf(lp.global_position.x - from.x) < 420.0:
+				from = lp.global_position + Vector2(0, -160)
+		if from.distance_to(to) > 700.0:                   # a line he can see: the first 700 px of the way
+			to = from + (to - from).normalized() * 700.0
+		_hint = maxf(0.0, _hint - delta)
+		for i in _dots.size():
+			var dt: Sprite2D = _dots[i]
+			var k := (float(i) + fmod(_t * 2.0, 1.0)) / float(_dots.size())
+			dt.global_position = from.lerp(to, k) + Vector2(0, -sin(k * PI) * 120.0)
+			var a := clampf(_hint, 0.0, 1.0) * (0.35 + 0.55 * k)
+			dt.modulate.a = a if _hint > 0.0 else 0.0
+
+
+## the knot on the cage as an arrow target (only once the smoke no longer seals it)
+class CageKnot extends Target:
+	var cage: Node2D
+
+	func _enter_tree() -> void:
+		pass                                          # not a target while the cave is sealed
+
+	func _ready() -> void:
+		hit_y = 0.0
+
+	func _process(_delta: float) -> void:
+		if cage == null or not is_instance_valid(cage):
+			queue_free()
+			return
+		global_position = cage.call("knot_pos")
+		var free := bool(level.l1.get("cage_gate", false)) and not bool(cage.get("opened"))
+		if free and not is_in_group("strikeable"):
+			add_to_group("strikeable")
+		elif not free and is_in_group("strikeable"):
+			remove_from_group("strikeable")
+
+	func _on_hit() -> void:
+		remove_from_group("strikeable")
+		cage.call("open_by_arrow")
+
+
 ## A sign of Pilo before the end (TASK_30 row 9): "cry" = a faint high cry + a trail of light motes; "shadow" = a dark little silhouette
 ## dragged along by smoke at the edge of the picture, gone when the hero comes close.
 class Sign extends Node2D:
@@ -552,12 +732,25 @@ class Sign extends Node2D:
 	func _ready() -> void:
 		z_index = 3
 		if String(d.get("kind", "cry")) == "shadow":
+			# TASK_34 row 7: the dark little fox is Pilo's SHADOW carried off by the cage's purple smoke, towards the cave on the right
+			# (where the cage is). It happens once, ahead of the hero, with a whimper; the smoke wraps it so it reads as "dragged", never
+			# as a black animal walking to and fro.
 			_rig = PiloRig.make()
 			_rig.mode = "scared"
 			_rig.scale = Vector2(0.17, 0.17)
-			_rig.modulate = Color(0.06, 0.04, 0.12, 0.0)
+			_rig.modulate = Color(0.16, 0.1, 0.26, 0.0)
 			add_child(_rig)
-			_rig.position = Vector2(300, 0)
+			_rig.position = Vector2(0, -14)
+			for i in 4:
+				var w := Sprite2D.new()
+				w.texture = L1.tex(["smoke_wisp_a", "smoke_puff_a", "smoke_wisp_b", "smoke_puff_b"][i])
+				if w.texture != null:
+					var k := (150.0 if i % 2 == 0 else 110.0) / float(w.texture.get_height())
+					w.scale = Vector2(k, k)
+				w.modulate = Color(0.75, 0.55, 1.0, 0.0)
+				w.z_index = 1 if i < 2 else -1
+				add_child(w)
+				_motes.append(w)
 		else:
 			for i in 7:
 				var m := Sprite2D.new()
@@ -575,15 +768,25 @@ class Sign extends Node2D:
 			return
 		var dist := absf(_hero.global_position.x - global_position.x)
 		if String(d.get("kind", "cry")) == "shadow":
-			if not _done and dist < 750.0:
+			if not _done and _hero.global_position.x > global_position.x - 230.0:
 				_done = true
-				Snd.play("dew", -7.0, 1.7)
+				Snd.play("dew", -7.0, 1.7)                                         # a whimper (a real fox whimper is requested: docs/audio)
 				var tw := create_tween()
-				tw.tween_property(_rig, "modulate:a", 0.8, 0.3)
-				tw.parallel().tween_property(_rig, "position:x", -500.0, 1.6)      # dragged away by the smoke
-				tw.tween_property(_rig, "modulate:a", 0.0, 0.4)
+				tw.tween_property(_rig, "modulate:a", 0.85, 0.35)                 # it shows, struggles a moment in the smoke ...
+				tw.tween_interval(0.5)
+				tw.tween_property(_rig, "position:x", 700.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)     # ... is pulled away
+				tw.parallel().tween_property(_rig, "modulate:a", 0.0, 0.8).set_delay(2.4)
 			if _rig != null and _done:
 				_rig.tick(delta)
+				_rig.scale.x = -absf(_rig.scale.x)                                 # looking back at the hero while it is carried off
+				for i in _motes.size():                                             # the smoke that holds it, moving with it
+					var w: Sprite2D = _motes[i]
+					var ph := _t * 2.0 + float(i) * 1.7
+					w.position = _rig.position + Vector2(-30.0 + float(i) * 22.0 + sin(ph) * 14.0, -40.0 - float(i % 2) * 30.0 + cos(ph) * 8.0)
+					w.rotation = sin(ph * 0.5) * 0.3
+					w.modulate.a = _rig.modulate.a * (0.55 + 0.2 * sin(ph))
+				if _rig.modulate.a <= 0.01 and _t > 4.0:
+					set_process(false)
 		else:
 			var want := 1.0 if dist < 900.0 else 0.0
 			if want > 0.5 and not _done:
