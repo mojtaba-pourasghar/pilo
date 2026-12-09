@@ -7,7 +7,9 @@ extends CanvasLayer
 
 const SIZE := Vector2(1680, 944)
 const MIN_SHOW := 0.8
-const BAR := Rect2(380, 760, 920, 70)
+const BAR := Rect2(500, 760, 680, 62)
+## the environment whose painting is behind each level's loading screen
+const BG := {"ch01_l1_a": "l1_dawn", "ch01_l1_b": "l1_dusk"}
 
 var _paths: Array = []
 var _prog: Array = []             ## the last progress (0..1) of each request
@@ -20,7 +22,7 @@ var _fill: TextureRect
 var _clip: Control
 var _pilo: TextureRect
 var _pct: Label
-var _tip: Label
+var _gears: Array = []
 var _frames: Array = []
 var _scene: PackedScene
 
@@ -30,24 +32,55 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	var s := UI.stage(self, SIZE)
-	var bg := UI.picture(s, V4.painting("hero_bg"), Rect2(Vector2.ZERO, SIZE))
-	bg.modulate = Color(0.7, 0.7, 0.8)
 	var id := Flow.level
-	V4.ribbon(s, Strings.t("lvname_" + id), Vector2(840, 150), 780.0, 54)
-	var sub := UI.text(s, Strings.t("lvsub_" + id), Rect2(440, 232, 800, 52), 32, Color("fff0b8"), 8)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var is_old := id.ends_with("_a")
-	var medal := V4.pic(s, "medal_old" if is_old else "medal_new", Vector2(840, 420), 190.0)
-	V4.pulse(medal, 0.05, 1.6)
-	# the brass bar (V4 kit): track + a fill revealed to the real progress, Pilo runs on its front
-	V4.fit(s, "f_bar", Rect2(BAR.position.x - 40.0, BAR.position.y - 28.0, BAR.size.x + 80.0, BAR.size.y + 56.0))
+	# TASK_34 row 6: the level's OWN painted world (its first environment's far and middle layers), softly darkened - not a flat room
+	_world(s, BG.get(id, "l1_dawn"))
+	V4.banner(s, Strings.t("lvname_" + id), Vector2(840, 92), 108.0, 50, 640.0)
+	var sub := UI.text(s, Strings.t("lvsub_" + id), Rect2(440, 168, 800, 52), 32, Color("fff0b8"), 8)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# the level's hero, big and alive on the left (the live puppet: breath, glances, blinks)
+	var holder := Node2D.new()
+	holder.position = Vector2(330, 845)
+	s.add_child(holder)
+	var rig: Node2D = GrandfatherRig.new() if is_old else ArsamRig.new()
+	rig.call("set_base_scale", 0.62)
+	rig.set("on_floor", true)
+	holder.add_child(rig)
+	for p in ["wing_c", "wing_l", "wing_r"]:
+		var bones = rig.get("bones")
+		if bones is Dictionary and bones.has(p):
+			(bones[p] as Node2D).visible = false
+	# the brass bar, bottom centre: the frame as a 3-slice (its two gears never stretch), the fill revealed to the real progress,
+	# a turning gear on each end, the percentage inside, Pilo running on its front
+	var ft := V4.tex("f_bar")
+	var fk := (BAR.size.y + 56.0) / float(ft.get_height())
+	var frame := NinePatchRect.new()
+	frame.texture = ft
+	frame.patch_margin_left = 92
+	frame.patch_margin_right = 92
+	frame.position = BAR.position - Vector2(46.0, 28.0)
+	frame.size = Vector2((BAR.size.x + 92.0) / fk, ft.get_height())
+	frame.scale = Vector2(fk, fk)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	s.add_child(frame)
 	_clip = Control.new()
 	_clip.clip_contents = true
 	_clip.position = BAR.position
 	_clip.size = Vector2(0.0, BAR.size.y)
 	s.add_child(_clip)
-	_fill = UI.picture(_clip, V4.tex("f_bar_fill"), Rect2(Vector2.ZERO, BAR.size))
-	_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	var fill := NinePatchRect.new()                     # only the golden tube of the fill picture (its leafy ends left out)
+	fill.texture = V4.tex("f_bar_fill")
+	fill.region_rect = Rect2(28, 14, 259, 58)
+	fill.patch_margin_left = 24
+	fill.patch_margin_right = 24
+	fill.size = BAR.size
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clip.add_child(fill)
+	for side in [-1.0, 1.0]:
+		var g := V4.pic(s, "i_gear", Vector2(840.0 + side * (BAR.size.x * 0.5 + 18.0), BAR.get_center().y), 74.0)
+		g.modulate = Color(1, 0.96, 0.85)
+		_gears.append([g, side])
 	for i in 6:
 		var t := L1.tex("pilo_run_%d" % i)
 		if t != null:
@@ -56,16 +89,16 @@ func _ready() -> void:
 	_pilo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_pilo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_pilo.size = Vector2(130, 110)
-	_pilo.position = Vector2(BAR.position.x - 60.0, BAR.position.y - 96.0)
+	_pilo.position = Vector2(BAR.position.x - 60.0, BAR.position.y - 100.0)
 	if not _frames.is_empty():
 		_pilo.texture = _frames[0]
 	s.add_child(_pilo)
-	_pct = UI.text(s, UI.fa(0) + "٪", Rect2(BAR.position.x + BAR.size.x * 0.5 - 120.0, BAR.position.y + 6.0, 240, 58), 40, Color("fff0b8"), 8)
+	_pct = UI.text(s, UI.fa(0) + "٪", Rect2(BAR.position.x + BAR.size.x * 0.5 - 120.0, BAR.position.y + 2.0, 240, BAR.size.y - 4.0), 38, Color("fff8e0"), 9)
 	_pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pct.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# the tip on a small clean ribbon under the bar
 	var tip_key := "loading_tip_%d" % (1 + int(Time.get_ticks_msec() / 997) % 6)
-	_tip = UI.text(s, Strings.t(tip_key), Rect2(280, 850, 1120, 70), 30, Color("fff0b8"), 8)
-	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	V4.banner(s, Strings.t(tip_key), Vector2(840, 892), 66.0, 26)
 	# the real requests: the game scene and the pieces of art of the level's family
 	_paths.append(Flow.GAME)
 	if id.begins_with("ch01_l1_"):
@@ -78,6 +111,26 @@ func _ready() -> void:
 	for p in _paths:
 		_prog.append(0.0)
 		ResourceLoader.load_threaded_request(p)
+
+
+## the level's far (L0) and middle (L3) world layers, each covering the screen, darkened a little so the words read
+func _world(s: Control, env: String) -> void:
+	for l in [["L0", 1.0], ["L3", 1.0]]:
+		var path := "res://art/world/%s_%s.png" % [env, l[0]]
+		if not ResourceLoader.exists(path):
+			continue
+		var t: Texture2D = load(path)
+		var k := maxf(SIZE.x / t.get_width(), SIZE.y / t.get_height())
+		var sz := t.get_size() * k
+		var p := UI.picture(s, t, Rect2(Vector2((SIZE.x - sz.x) * 0.5, SIZE.y - sz.y), sz))
+		p.modulate = Color(0.78, 0.78, 0.86)
+	var shade := ColorRect.new()                        # a soft dark band under the bar and the tip
+	shade.position = Vector2(0, 700)
+	shade.size = Vector2(SIZE.x, 244)
+	shade.color = Color(0.05, 0.04, 0.1, 0.0)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.material = V4.shader("shader_type canvas_item;\nvoid fragment() { COLOR = vec4(0.05, 0.04, 0.1, 0.55 * smoothstep(0.0, 0.6, UV.y)); }")
+	s.add_child(shade)
 
 
 func progress() -> float:
@@ -110,6 +163,8 @@ func _process(delta: float) -> void:
 	_shown = move_toward(_shown, minf(_real, cap), delta * 2.5)
 	_clip.size.x = BAR.size.x * _shown
 	_pilo.position.x = BAR.position.x - 60.0 + BAR.size.x * _shown
+	for g in _gears:
+		(g[0] as Control).rotation = _t * 1.6 * float(g[1])
 	if not _frames.is_empty():
 		_pilo.texture = _frames[int(_t * 12.0) % _frames.size()]
 	_pct.text = UI.fa(int(round(_shown * 100.0))) + "٪"
