@@ -103,6 +103,7 @@ var _bar: Control
 var hud_dist: Label
 var hud: HudV4
 var hint_bar: HintBar
+var hints: L1Hints                       ## TASK_35 row 5: level 1's three layers of help
 var _story_done := {}
 var boss_pending := false            ## TASK_26: a keeper (Antlerion) still has to be freed before the gate opens
 var boss_freed := false
@@ -425,6 +426,9 @@ func _ready() -> void:
 	add_child(_dust)
 	_build_hud()
 	if bool(data.get("l1", false)):
+		hints = L1Hints.new()
+		hints.level = self
+		add_child(hints)
 		l1_goal(String(data.get("goal_start", "")))
 	build_progress = 1.0
 	built.emit()
@@ -880,6 +884,8 @@ func l1_goal(key: String) -> void:
 	if key == "" or _goal_label == null:
 		return
 	_goal_key = key
+	if hints != null:
+		hints.on_goal(key)
 	_goal_label.text = Strings.t(key)
 	var steps: Array = GOAL_STEPS["b" if level_id.ends_with("_b") else "a"]
 	var at := steps.find(key)

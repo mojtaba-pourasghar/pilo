@@ -48,10 +48,18 @@ func _ready() -> void:
 	_tex["cloak"] = load("res://art/rig3/grandfather/cape_3.png")
 	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
 		_rects[n] = _rect(n).grow(6.0)
+	if level != null and bool(level.data.get("l1", false)):          # TASK_35 row 5: the hint lamp (level 1; no penalty)
+		_rects["hint_btn"] = _hint_rect().grow(6.0)
+		_tex["lamp"] = Props.tex("props/items/p06")          # (the glowing time crystal of the kit)
 	hud_dew = _num_label("coin_frame" if false else "dew_frame")
 	hud_coins = _num_label("coin_frame")
 	hero = level.hero
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## the hint lamp: a round button under the pause button (design units 1680 x 944)
+func _hint_rect() -> Rect2:
+	return Rect2(Vector2(34.0, 166.0) * s, Vector2(104.0, 104.0) * s)
 
 
 func _origin(n: String) -> Vector2:
@@ -182,6 +190,29 @@ func _draw() -> void:
 		draw_texture_rect(cloak, Rect2(sr.get_center() - csize * 0.5, csize), false)
 		draw_circle(sr.get_center() + Vector2(0.0, -csize.y * 0.46), hole * 0.14, Color(1.0, 0.8, 0.35))   # the clasp
 	_ring("skill_btn", _skill_cd / SKILL_CD)
+	if _rects.has("hint_btn"):
+		_draw_lamp()
+
+
+## The hint lamp (TASK_35 row 5): a dark glass disc with a gold rim and the lantern of the kit; it glows while a cue is on
+func _draw_lamp() -> void:
+	var r := _hint_rect()
+	var c := r.get_center()
+	var press := 1.0 - 0.08 * float(_press.get("hint_btn", 0.0)) * 4.0
+	var rad := r.size.x * 0.5 * press
+	var on: bool = level.get("hints") != null and int(level.hints.stage) > 0
+	var glow := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006) if on else 0.0
+	draw_circle(c, rad + 5.0 * s, Color(0.0, 0.0, 0.0, 0.32))
+	draw_circle(c, rad, Color(0.1, 0.16, 0.34, 0.92))
+	draw_circle(c, rad * 0.86, Color(0.17, 0.25, 0.5, 0.95))
+	draw_arc(c, rad * 0.97, 0.0, TAU, 48, Color(0.95, 0.72, 0.22), 5.0 * s)
+	if on:
+		draw_circle(c, rad * 0.8, Color(1.0, 0.74, 0.25, 0.18 + 0.22 * glow))
+	var lamp: Texture2D = _tex.get("lamp")
+	if lamp != null:
+		var hgt := rad * 1.2
+		var sz := Vector2(lamp.get_width(), lamp.get_height()) * (hgt / float(lamp.get_height()))
+		draw_texture_rect(lamp, Rect2(c - sz * 0.5, sz), false)
 
 
 ## One clean light arrow (gold shaft, blue fletching, gold head) pointing up-right; `full` 0..1 = how much is loaded.
@@ -251,6 +282,9 @@ func _trigger(n: String) -> void:
 			use_skill()
 		"companion_btn":
 			call_companion()
+		"hint_btn":
+			if level.get("hints") != null:
+				level.hints.request()
 		"pause":
 			var pm := PauseMenu.new()
 			pm.level_id = String(level.level_id)

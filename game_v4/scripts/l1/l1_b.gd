@@ -449,6 +449,7 @@ class Cage extends Node2D:
 
 	func _ready() -> void:
 		z_index = 4
+		add_to_group("l1_cage_b")
 		_back = _layer("cage_back", 0)
 		_pilo = PiloRig.make()
 		_pilo.mode = "scared"
@@ -771,6 +772,7 @@ class Berry extends Target:
 
 	func _ready() -> void:
 		z_index = 4
+		add_to_group("l1_berry")
 		var kind := String(d.get("kind", "blue"))
 		_sp = L1.sprite(self, "berry_" + kind, float(d.get("h", 64.0)))
 		_glow = Sprite2D.new()
