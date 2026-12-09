@@ -45,7 +45,7 @@ func _think(delta: float) -> void:
 			move_and_slide()
 			if (facing > 0.0 and global_position.x > home_x + range_x) or (facing < 0.0 and global_position.x < home_x - range_x):
 				facing = -facing
-			if cooldown <= 0.0 and hero != null and absf(hero.global_position.x - global_position.x) < 620.0 and hero.global_position.y > global_position.y - 140.0 and hero.global_position.y < global_position.y + 700.0:
+			if cooldown <= 0.0 and hero != null and not hero.unseen and absf(hero.global_position.x - global_position.x) < 620.0 and hero.global_position.y > global_position.y - 140.0 and hero.global_position.y < global_position.y + 700.0:
 				_hover_y = global_position.y
 				_n += 1
 				_dive = look == "" and _n % 2 == 0
@@ -56,7 +56,10 @@ func _think(delta: float) -> void:
 			move_and_slide()
 			face_hero()
 			if state_t >= tele_time:
-				if _dive and hero != null:
+				if hero == null or hero.unseen:                  # he slipped into a bush meanwhile: the moth loses him
+					cooldown = 1.2
+					goto("patrol")
+				elif _dive and hero != null:
 					_dive_to = hero.global_position + Vector2(0, -90)
 					goto("dive")
 				else:

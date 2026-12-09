@@ -97,14 +97,33 @@ func walk(x: float) -> Callable:
 			_wedge = 0.0
 		else:
 			_wedge += 1.0 / 60.0
-		if hero.is_on_wall() and (hero.is_on_floor() or _wedge > 1.0) and absf(hx() - x) > 90.0:
+		if stealth and hero.unseen:
+			_wedge = 0.0                              # (hiding in a bush: standing still is the plan, not a wedge)
+		if hero.is_on_wall() and (hero.is_on_floor() or _wedge > 1.0) and absf(hx() - x) > 90.0 and not (stealth and hero.unseen):
 			if _wedge > 1.0:
 				_wedge = 0.0
 			ctl.jump_power = 1.0
 			ctl.jump_dir = dir
-		if stealth and _danger() and not hero.swimming:
-			ctl.run = 0.0
-			if not hero.cloak and hero.is_on_floor() and not hero.unseen:
+		if stealth and _threat(dir) and not hero.swimming:
+			var bush: Node2D = _hold_bush if _hold_bush != null else _near_bush(INF if _wanderer_near() else dir)
+			var dg0 := _danger_guard()
+			if bush != null and dg0 != null and (bush.global_position.x < dg0._x0 - 150.0 or bush.global_position.x > dg0._x1 + 150.0):
+				bush = null                           # a bush far from his patrol is no cover: the cloak instead
+			if bush != null:                          # like a player: slip into the nearest bush and wait there for the guard to pass
+				var bdx: float = bush.global_position.x - hx()
+				ctl.run = 0.0 if bush.inside(hero.global_position) else signf(bdx)
+				var dg := _danger_guard()
+				if dg != null and not hero.unseen and absf(bdx) > 230.0 and dg.facing * (hx() - dg.global_position.x) > 0.0:
+					ctl.run = -signf(dg.global_position.x - hx())          # the bush is too far to reach in 0.45 s: back out of his light first
+				if not hero.unseen and _in_buffer_only():   # not yet in the lamp's reach: do not run into it, wait for him to turn or to come
+					ctl.run = 0.0
+			else:
+				ctl.run = 0.0
+				if not hero.cloak and hero.is_on_floor() and not hero.unseen:
+					hero.cloak = true
+		elif stealth and _trailing(dir):
+			ctl.run = 0.0                              # a guard walking AHEAD of us the same way: stand still under the cloak until his turn passes
+			if hero.is_on_floor():
 				hero.cloak = true
 		elif hero.cloak:
 			hero.cloak = false
@@ -122,6 +141,84 @@ func _fight() -> void:
 				ctl.strike_at = n.hit_center() if n.has_method("hit_center") else n.global_position
 				_shoot_cd = 0.9
 				return
+
+
+var _hide_t := 0.0
+var _hold_bush: Node2D = null
+
+
+## a guard that walks a long patrol is passed from a bush; a guard who stands in one place (the egg island) is passed under the cloak
+func _wanderer_near() -> bool:
+	for g in get_nodes_in_group("l1_guard"):
+		if absf(g.global_position.x - hx()) < g._range + 700.0 and absf(g._x1 - g._x0) > 300.0:
+			return true
+	return false
+
+
+## a guard is a threat while it can see us, or while it is still AHEAD on a patrol that crosses our way (it will turn and come back):
+## then a player waits in a bush until it has walked past (after 40 s of waiting he dashes anyway)
+func _threat(dir: float) -> bool:
+	if _danger():
+		_hide_t = 0.0
+		return true
+	# hidden in a bush on the patrol of a guard who is now AHEAD of us: stay until he has turned and walked back past the bush
+	if not hero.cloak:
+		for g in get_nodes_in_group("l1_guard"):
+			if g._lure == INF and absf(g._x1 - g._x0) > 300.0 and hx() > g._x0 - 60.0 and hx() < g._x1 + 60.0 and (g.global_position.x - hx()) * dir > 0.0:
+				var hb: Node2D = null
+				for b in get_nodes_in_group("l1_bush"):
+					if b.global_position.x > g._x0 - 60.0 and b.global_position.x < g._x1 + 60.0 and absf(b.global_position.y - hy()) < 200.0:
+						if hb == null or absf(b.global_position.x - hx()) < absf(hb.global_position.x - hx()):
+							hb = b
+				if hb != null and (hero.unseen or absf(hb.global_position.x - hx()) < 450.0):
+					_hold_bush = hb
+					_hide_t += 1.0 / 60.0
+					return _hide_t < 90.0
+	_hold_bush = null
+	_hide_t = 0.0
+	return false
+
+
+func _near_bush(ahead_dir := INF) -> Node2D:
+	var best: Node2D = null
+	var bd := 900.0
+	for b in get_nodes_in_group("l1_bush"):
+		if ahead_dir != INF and (b.global_position.x - hx()) * ahead_dir < -20.0:
+			continue
+		var d: float = absf(b.global_position.x - hx())
+		if d < bd and absf(b.global_position.y - hy()) < 200.0:
+			bd = d
+			best = b
+	return best
+
+
+## inside the warning margin of a guard but not yet inside his cone (the margin is 320 px past the cone)
+func _in_buffer_only() -> bool:
+	for g in get_nodes_in_group("l1_guard"):
+		var dx: float = (hx() - g.global_position.x) * g.facing
+		if dx > g._range + 40.0 and dx < g._range + 320.0 and absf(hy() - g.global_position.y) < 300.0:
+			return true
+		if dx > -40.0 and dx <= g._range + 40.0 and absf(hy() - g.global_position.y) < 300.0:
+			return false
+	return false
+
+
+func _trailing(dir: float) -> bool:
+	for g in get_nodes_in_group("l1_guard"):
+		if g._lure != INF or absf(g._x1 - g._x0) < 300.0 or absf(hy() - g.global_position.y) > 300.0:
+			continue
+		var ahead: float = (g.global_position.x - hx()) * dir
+		if ahead > 0.0 and ahead < 270.0 and g.facing * dir > 0.0:
+			return true
+	return false
+
+
+func _danger_guard() -> Node2D:
+	for g in get_nodes_in_group("l1_guard"):
+		var dx: float = (hx() - g.global_position.x) * g.facing
+		if dx > -40.0 and dx < g._range + 320.0 and absf(hy() - g.global_position.y) < 300.0:
+			return g
+	return null
 
 
 func _danger() -> bool:
@@ -311,7 +408,7 @@ func _phys() -> void:
 	if done:
 		step += 1
 		step_t = 0.0
-	elif step_t > float(s.timeout):
+	elif step_t > float(s.timeout) * (4.0 if stealth else 1.0):
 		failures.append("step %d (%s) timed out at (%d, %d) state %s" % [step, s.name, hx(), hy(), hero.state])
 		print("FAIL ", failures[-1])
 		step += 1

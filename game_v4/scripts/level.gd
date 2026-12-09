@@ -44,7 +44,7 @@ var DEW_PATHS: Array = [
 	[[[6600, 480], [6900, 430], [7200, 480], [7400, 470]], 70],
 ]
 ## Enemies (TASK_07): kind, x, y (the ground), patrol range. Level 1 has no lives: they only push the hero back.
-var ENEMIES: Array = [["murkling", 1200, 900, 240], ["barkshield", 2150, 900, 150], ["murkmoth", 5450, 930, 260],
+var ENEMIES: Array = [["murkling", 1200, 900, 240], ["murkling_big", 2150, 900, 150], ["murkmoth", 5450, 930, 260],
 		["murkling", 6700, 560, 200], ["spinroot", 7150, 560, 240]]
 var CAGES: Array = [[2600, 330], [6420, 545], [5600, 1170]]
 var CHECKPOINTS: Array = [[120, 880], [1700, 880], [3850, 700], [5000, 1160], [6150, 540]]
@@ -113,6 +113,8 @@ var _rescuing := false
 var pilo: L1B.Pilo                   ## the baby fox that follows in the new part of level 1
 var _goal_chip: PanelContainer
 var _goal_count: Label
+var _light_chip: PanelContainer
+var _light_count: Label
 var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
@@ -925,6 +927,21 @@ func _place_goal_chip() -> void:
 		cx = pr.get_center().x
 	_goal_chip.pivot_offset = _goal_chip.size * 0.5          # it scales about its centre: the centre is put under the bar's centre
 	_goal_chip.position = (Vector2(cx, top + _goal_chip.size.y * CHIP_S * 0.5) - _goal_chip.pivot_offset).round()
+	_place_light_chip()
+
+
+## the small counter of the points of light: under the right end of the goal chip, drawn at 0.62
+func _place_light_chip() -> void:
+	if _light_chip == null:
+		return
+	_light_count.text = "✦ " + _fa(int(l1.get("points", 0))) + "/" + _fa(light_total())
+	_light_chip.reset_size()
+	_light_chip.size = _light_chip.get_combined_minimum_size()
+	_light_chip.pivot_offset = Vector2(_light_chip.size.x, 0.0)
+	var right := _goal_chip.position.x + _goal_chip.pivot_offset.x + _goal_chip.size.x * CHIP_S * 0.5
+	var bottom := _goal_chip.position.y + _goal_chip.pivot_offset.y + _goal_chip.size.y * CHIP_S * 0.5
+	_light_chip.position = Vector2(right - _light_chip.size.x, bottom + 2.0).round()
+	_light_chip.visible = _goal_chip.visible
 
 
 func _build_goal_chip(layer: CanvasLayer) -> void:
@@ -985,6 +1002,30 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 	_goal_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_chip.visible = false
 	layer.add_child(_goal_chip)
+	if level_id.ends_with("_b"):                       # Q87-4: the points of light stay counted in a small chip to the end of the level
+		_light_chip = PanelContainer.new()
+		var ls := StyleBoxTexture.new()
+		ls.texture = V4.tex("plate_s")
+		ls.texture_margin_left = 40
+		ls.texture_margin_right = 40
+		ls.texture_margin_top = 30
+		ls.texture_margin_bottom = 30
+		ls.content_margin_left = 34
+		ls.content_margin_right = 34
+		ls.content_margin_top = 4
+		ls.content_margin_bottom = 8
+		_light_chip.add_theme_stylebox_override("panel", ls)
+		_light_count = Label.new()
+		_light_count.add_theme_font_size_override("font_size", 40)
+		_light_count.add_theme_color_override("font_color", Color("ffd76a"))
+		_light_count.add_theme_constant_override("outline_size", 7)
+		_light_count.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_light_count, "body")
+		_light_chip.add_child(_light_count)
+		_light_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_light_chip.scale = Vector2(0.62, 0.62)
+		_light_chip.visible = false
+		layer.add_child(_light_chip)
 
 
 ## The pause menu's green flag: show the goal again (a short pulse of the chip, not a card).
@@ -1066,6 +1107,8 @@ func _avoid_rects() -> Array:
 			if g.size.x < 40.0 or g.size.y < 24.0 or g.size.y > get_viewport_rect().size.y * 0.6:
 				continue                              # (a thin pole or rope, standing through the whole picture, is no place to avoid)
 			out.append(g.grow(-12.0))
+	if _light_chip != null and _light_chip.visible:
+		out.append(Rect2(_light_chip.position + Vector2(_light_chip.size.x * (1.0 - 0.62), 0.0), _light_chip.size * 0.62).grow(8.0))
 	if hero != null:
 		var hp: Vector2 = ct * hero.global_position
 		out.append(Rect2(hp.x - 70.0, hp.y - 215.0, 140.0, 225.0))
@@ -1267,6 +1310,7 @@ func light_total() -> int:
 
 
 func on_light_point(_p: Node) -> void:
+	_place_light_chip()
 	if _goal_key != "b_goal_light":
 		return                              # Q83: the later points lie in later scenes: they never pull the goal back
 	if int(l1.get("points", 0)) >= light_total():
