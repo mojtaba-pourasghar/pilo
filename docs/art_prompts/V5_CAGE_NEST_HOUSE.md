@@ -36,3 +36,11 @@ Hand-painted 2D children's-book game art, soft painterly shading, warm clean out
 ```
 Game visual-effect sprite SHEET on a pure solid black background (#000000), no text, no watermark. Soft glowing warm golden-white sparks and a small puff of dust for a hammer hitting wood. Draw 8 separate frames in a 4x2 grid, never touching, each in its own cell: a burst animation in order - tiny flash, 5 sparks spreading, sparks arcing outward, sparks fading, a soft brown-beige dust puff growing, dust puff fading to nothing, 2 leftover tiny sparks, empty faint glimmer. Soft edges, bright centers, no outlines, no hard shapes.
 ```
+
+---
+## V5-5 — پس‌زمینهٔ لودینگ (برای هر مرحله)
+- **ذخیره:** `art_in/ch01/ui_v4/loading_bg_v5.png` (تمام‌قاب، بدون شفافیت)
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, warm gentle colors, no text, no letters, no watermark. A full-bleed wide horizontal painting (16:9) of a magical clockwork forest clearing at golden dawn: huge mossy trees with tiny brass gears and glowing amber lanterns hanging from branches, soft light beams through mist, ferns and small flowers at the ground, a mossy log and rocks resting firmly on the ground. Calm empty ground area across the lower third and an uncluttered soft sky area at the top so interface elements can be placed over it. Rich depth in three layers (near foliage frame at the edges, mid trees, far misty hills). Nothing floats in the air without support.
+```
