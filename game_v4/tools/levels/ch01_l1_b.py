@@ -63,7 +63,7 @@ props += [{"type": "l1_sign", "kind": "cry", "x": 2700, "y": F}, {"type": "l1_si
 for x, fl in [(4150, False), (4350, True)]:
     props.append({"type": "l1_deco", "art": "smoke_col_a", "x": x, "y": F, "h": 300, "z": 6, "raw": True, "sway": 1.0, "flip": fl, "shadow": False})
 # ---- B1 the grey forest
-for x, art, h, fl in [(600, "stump_b", 150, False), (1200, "rock_b", 150, True), (1750, "old_tree", 480, False), (2500, "rock_a", 120, False),
+for x, art, h, fl in [(600, "stump_b", 150, False), (1200, "stone_a", 150, True), (1750, "old_tree", 480, False), (2500, "stone_a", 120, False),
                       (3050, "stump_c", 130, True), (3800, "rock_c", 130, False)]:
     deco(art, x, h, fl, 0.3 if art == "old_tree" else 0.0, -2 if art == "old_tree" else -1, GREYTINT)
 for x in (900, 2250, 3400):
@@ -74,7 +74,7 @@ props += [
     {"type": "l1_light", "x": 3900, "y": F},
 ]
 # ---- B2 the cage cave
-for x, art, h, fl in [(4750, "stump_a", 140, False), (5350, "rock_c", 140, True), (9100, "rock_b", 150, False), (9700, "stump_b", 140, False)]:
+for x, art, h, fl in [(4750, "stump_a", 140, False), (5350, "rock_c", 140, True), (9100, "stone_a", 150, False), (9700, "stump_b", 140, False)]:
     deco(art, x, h, fl, 0.0, -1, [0.8, 0.82, 0.9])
 props += [
     {"type": "l1_spring", "x": 5950, "y": F, "power": 1650},
@@ -100,7 +100,7 @@ for x in (11400, 11880):
     props.append({"type": "l1_deco", "art": "lily_bud", "x": x, "y": WATER + 12, "h": 56, "z": 8, "raw": True, "shadow": False})
 deco("reeds", 11260, 170, False, 1.0)
 deco("reeds", 11990, 170, True, 1.0)
-for x, art, h in [(10300, "rock_a", 120), (12350, "stump_c", 130)]:
+for x, art, h in [(10300, "stone_a", 120), (12350, "stump_c", 130)]:
     deco(art, x, h, x % 2 == 0)
 # ---- B4 the house
 props += [
@@ -110,7 +110,7 @@ props += [
     {"type": "l1_house", "x": 14650, "y": F},
     {"type": "l1_night", "x": 14950},
 ]
-for x, art, h in [(13050, "rock_c", 120), (13550, "stump_a", 130), (14450, "rock_a", 110)]:
+for x, art, h in [(13050, "rock_c", 120), (13550, "stump_a", 130), (14450, "stone_a", 110)]:
     deco(art, x, h, x % 2 == 0)
 # ---- B5 the night: mushrooms that glow when Pilo is near
 for x, c in [(15250, "blue"), (15650, "pink"), (16100, "red"), (16550, "blue"), (16950, "pink"), (17300, "red")]:

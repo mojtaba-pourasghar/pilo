@@ -147,6 +147,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 
 # ------------------------------------------------------------------------------------------------ deco
 class Deco extends Node2D:
+	const SOLID_ARTS := ["stone_a", "stone_b"]
 	var d: Dictionary
 	var level: Node
 	var _sp: Sprite2D
@@ -176,7 +177,8 @@ class Deco extends Node2D:
 		if _sway <= 0.0:
 			set_process(false)
 		# TASK_30 row 10: a rock is an OBSTACLE whose collision follows the visible top edge of the picture (the leaves on top too)
-		if String(d.get("art", "")).begins_with("rock_") and not bool(d.get("raw", false)) and float(d.h) >= 100.0 and bool(d.get("solid", true)):
+		# TASK_34 row 1 / rule 17: only a real STONE is solid (rock_a/b/c/s are ferns, bushes and mushrooms: the hero passes through them)
+		if String(d.get("art", "")) in SOLID_ARTS and not bool(d.get("raw", false)) and float(d.h) >= 80.0 and bool(d.get("solid", true)):
 			_make_solid()
 
 	var top_left := Vector2.ZERO        ## the highest points of the rock's top edge at its two ends (the hero pulls himself up there)

@@ -66,7 +66,7 @@ def deco(art, x, h, flip=False, sway=0.0, z=-1, y=None, shadow=True):
 
 
 # ---- S1 dawn: trees, stumps, rocks, reeds (every piece on the ground line)
-for x, art, h, fl in [(500, "stump_b", 150, False), (1150, "rock_b", 150, False), (1750, "old_tree", 520, False), (2350, "rock_a", 120, True),
+for x, art, h, fl in [(500, "stump_b", 150, False), (1150, "stone_a", 150, False), (1750, "old_tree", 520, False), (2350, "stone_a", 120, True),
                       (2750, "stump_c", 120, False), (3300, "rock_c", 130, False)]:
     deco(art, x, h, fl, 0.5 if art == "old_tree" else 0.0, -2 if art == "old_tree" else -1)
 for x in (900, 2150, 3050):
@@ -74,7 +74,7 @@ for x in (900, 2150, 3050):
 # ---- S2 bushes: hiding bushes (l1_bush), decorative reeds and rocks between them
 for x, art in [(4300, "bush_a"), (5150, "bush_b"), (6300, "bush_a"), (7050, "bush_wide")]:
     props.append({"type": "l1_bush", "x": x, "y": GY(x, 950), "art": art, "h": 235 if art != "bush_wide" else 190})
-for x, art, h in [(4650, "rock_s", 110), (5550, "rock_a", 120), (6650, "stump_a", 140)]:
+for x, art, h in [(4650, "rock_s", 110), (5550, "stone_a", 120), (6650, "stump_a", 140)]:
     deco(art, x, h, x % 2 == 0)
 props.append({"type": "l1_guard", "x": 4800, "y": GY(4800, 950), "x0": 4500, "x1": 5300, "speed": 80, "range": 440, "facing": 1})
 props.append({"type": "l1_guard", "x": 6000, "y": GY(6000, 950), "x0": 5700, "x1": 6900, "speed": 85, "range": 440, "facing": -1})
@@ -118,7 +118,7 @@ props += [
     {"type": "l1_branch", "x": 16250, "y": 1300, "w": 230, "art": "step_stone_a"},
     {"type": "l1_branch", "x": 16500, "y": 1275, "w": 200, "art": "step_stone_a"},
 ]
-deco("rock_a", 16050, 100, False, 0.0, 2, y=ISL)
+deco("stone_a", 16050, 100, False, 0.0, 2, y=ISL)
 deco("reeds", 16700, 160, False, 1.0, -1)
 deco("smoke_col_a", 16900, 300, False, 1.0, -3, shadow=False)
 # ---- S7 the chase: the wall of smoke (starts when the egg is taken), bushes to hide, a guard, a bridge over the ravine
@@ -130,7 +130,7 @@ props += [
     {"type": "l1_bush", "x": 20300, "y": 990, "art": "bush_wide", "h": 190},
     {"type": "l1_guard", "x": 20500, "y": 990, "x0": 20250, "x1": 20850, "speed": 90, "range": 400, "facing": -1},
 ]
-for x, art, h in [(17700, "rock_b", 150), (18050, "stump_b", 140), (20750, "rock_c", 130)]:
+for x, art, h in [(17700, "stone_a", 150), (18050, "stump_b", 140), (20750, "rock_c", 130)]:
     deco(art, x, h, x % 2 == 0)
 deco("cliff_a", 19200, 420, False, 0.0, -2, y=1300)
 # ---- S8 the garden: items for the nest, three berries on their bush, the basket, the sign
@@ -154,7 +154,7 @@ props += [
     {"type": "l1_nest", "x": 24150, "y": 500, "raw": True},
     {"type": "l1_deco", "art": "berry_basket", "x": 24000, "y": GN, "h": 120, "z": 1},
 ]
-for x, art, h in [(21700, "rock_a", 110), (23400, "stump_c", 120), (24400, "rock_c", 120)]:
+for x, art, h in [(21700, "stone_a", 110), (23400, "stump_c", 120), (24400, "rock_c", 120)]:
     deco(art, x, h, x % 2 == 0)
 
 # a few coins / dew along the way (the game draws them as dew drops: art/ch01_items)

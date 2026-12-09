@@ -299,7 +299,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_b",
+   "art": "stone_a",
    "x": 1150,
    "y": 805,
    "h": 150,
@@ -323,7 +323,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_a",
+   "art": "stone_a",
    "x": 2350,
    "y": 797,
    "h": 120,
@@ -435,7 +435,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_a",
+   "art": "stone_a",
    "x": 5550,
    "y": 905,
    "h": 120,
@@ -745,7 +745,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_a",
+   "art": "stone_a",
    "x": 16050,
    "y": 1250,
    "h": 100,
@@ -825,7 +825,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_b",
+   "art": "stone_a",
    "x": 17700,
    "y": 1152,
    "h": 150,
@@ -983,7 +983,7 @@
   },
   {
    "type": "l1_deco",
-   "art": "rock_a",
+   "art": "stone_a",
    "x": 21700,
    "y": 900,
    "h": 110,
