@@ -327,8 +327,7 @@ func _draw() -> void:
 	# the highlight: a pulsing ring around the thing the step is about
 	var sp: Vector2 = get_viewport().get_canvas_transform() * (tg as Node2D).global_position + Vector2(0, -60)
 	var pulse := 0.5 + 0.5 * sin(_ring_t * 5.0)
-	draw_arc(sp, 54.0 + 8.0 * pulse, 0.0, TAU, 40, Color(1.0, 0.9, 0.5, 0.35 + 0.4 * pulse), 5.0)
-	draw_arc(sp, 70.0 + 10.0 * pulse, 0.0, TAU, 40, Color(1.0, 0.9, 0.5, 0.15), 3.0)
+	GuideArt.ring(self, sp, 130.0 + 16.0 * pulse, 0.55 + 0.4 * pulse, float(Time.get_ticks_msec()) * 0.001)       # V4 brass cog ring (TASK_36 row 3)
 
 
 ## The icons of the start card: the time key and the gate.

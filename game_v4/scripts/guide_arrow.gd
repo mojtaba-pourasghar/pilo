@@ -36,12 +36,5 @@ func _draw() -> void:
 		p = sp + Vector2(0, -110.0 + sin(_t * 4.0) * 8.0)
 		dir = Vector2(0, 1)
 	var a := dir.angle()
-	var bob := sin(_t * 4.0) * 6.0
-	var pts := PackedVector2Array([Vector2(36, 0), Vector2(-14, -28), Vector2(-4, 0), Vector2(-14, 28)])
-	var xf := Transform2D(a, p + Vector2.from_angle(a) * bob)
-	var poly := PackedVector2Array()
-	for q in pts:
-		poly.append(xf * q)
-	draw_colored_polygon(poly, Color(1.0, 0.92, 0.55, 0.8))
-	poly.append(poly[0])
-	draw_polyline(poly, Color(1, 1, 1, 0.9), 3.0)
+	var bob := sin(_t * 4.0) * 8.0
+	GuideArt.arrow(self, p + Vector2.from_angle(a) * bob, a, 104.0, 0.95, _t)       # V4 art (TASK_36 row 3)

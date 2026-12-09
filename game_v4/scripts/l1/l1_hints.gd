@@ -149,20 +149,13 @@ func _draw() -> void:
 		var ang := dir.angle()
 		var bobb := 10.0 * sin(_t * 4.0)
 		var base := edge + dir * bobb
-		var pts := PackedVector2Array([Vector2(46, 0), Vector2(-18, -34), Vector2(-6, 0), Vector2(-18, 34)])
-		var poly := PackedVector2Array()
-		for q in pts:
-			poly.append(ct.affine_inverse() * (base + q.rotated(ang)))
-		draw_colored_polygon(poly, Color(gold, 0.9 * _a))
-		poly.append(poly[0])
-		draw_polyline(poly, Color(0.35, 0.2, 0.05, 0.7 * _a), 3.0 / zoom)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		GuideArt.arrow(self, ct.affine_inverse() * base, ang, 110.0 / zoom, _a, _t)       # V4 art (TASK_36 row 3); the world canvas is zoomed
 	# the ring on the target and an arrow bobbing above it
 	var r := 46.0 + 5.0 * sin(_t * 3.0)
-	draw_arc(tg, r, 0.0, TAU, 40, Color(gold, 0.7 * _a), 5.0)
-	draw_arc(tg, r * 0.62, 0.0, TAU, 32, Color(gold, 0.35 * _a), 3.0)
+	GuideArt.ring(self, tg, r * 2.2, 0.85 * _a, _t)
 	var bob := 8.0 * sin(_t * 4.0)
-	var tip := tg + Vector2(0, -r - 10.0 + bob)
-	draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-17, -30), tip + Vector2(17, -30)]), Color(gold, 0.85 * _a))
+	GuideArt.arrow(self, tg + Vector2(0, -r - 70.0 + bob), PI * 0.5, 104.0, _a, _t)       # bobbing over the target, pointing down at it
 	# after 20 s (or the lamp): a dotted line from the hero toward it
 	if stage >= 2:
 		var from := hero.global_position + Vector2(0, -80)
@@ -175,5 +168,6 @@ func _draw() -> void:
 			for i in n:
 				var p := from + dir * (60.0 + float(i) * 38.0 + flow)
 				var k := 1.0 - float(i) / float(maxi(n, 1))
-				draw_circle(p, 8.0, Color(0.35, 0.2, 0.05, (0.3 + 0.4 * k) * _a))
-				draw_circle(p, 6.0, Color(gold, (0.55 + 0.45 * k) * _a))
+				var mote := BowShot._soft_dot()                                 # a soft glowing mote, not a code-drawn disc
+				var ms := Vector2(30.0, 30.0)
+				draw_texture_rect(mote, Rect2(p - ms * 0.5, ms), false, Color(gold, (0.6 + 0.4 * k) * _a))

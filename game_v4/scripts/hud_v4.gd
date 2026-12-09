@@ -202,12 +202,11 @@ func _draw_lamp() -> void:
 	var rad := r.size.x * 0.5 * press
 	var on: bool = level.get("hints") != null and int(level.hints.stage) > 0
 	var glow := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006) if on else 0.0
-	draw_circle(c, rad + 5.0 * s, Color(0.0, 0.0, 0.0, 0.32))
-	draw_circle(c, rad, Color(0.1, 0.16, 0.34, 0.92))
-	draw_circle(c, rad * 0.86, Color(0.17, 0.25, 0.5, 0.95))
-	draw_arc(c, rad * 0.97, 0.0, TAU, 48, Color(0.95, 0.72, 0.22), 5.0 * s)
-	if on:
-		draw_circle(c, rad * 0.8, Color(1.0, 0.74, 0.25, 0.18 + 0.22 * glow))
+	if on:                                                                  # the V4 brass cog ring (g_ring), a soft amber halo while a cue is on
+		var hs := Vector2(rad, rad) * (3.2 + 0.4 * glow)
+		draw_texture_rect(BowShot._soft_dot(), Rect2(c - hs * 0.5, hs), false, Color(1.0, 0.74, 0.25, 0.35 + 0.3 * glow))
+	var rs := Vector2(rad, rad) * 2.3
+	draw_texture_rect(GuideArt.tex("g_ring"), Rect2(c - rs * 0.5, rs), false, Color.WHITE)
 	var lamp: Texture2D = _tex.get("lamp")
 	if lamp != null:
 		var hgt := rad * 1.2
@@ -217,17 +216,9 @@ func _draw_lamp() -> void:
 
 ## One clean light arrow (gold shaft, blue fletching, gold head) pointing up-right; `full` 0..1 = how much is loaded.
 func _arrow_icon(c: Vector2, len: float, full: float) -> void:
-	var a := Color(1, 1, 1, 0.25 + 0.75 * full)
-	var d := Vector2(0.5, -0.86).normalized()
-	var n := d.orthogonal()
-	var tail := c - d * len * 0.5
-	var tip := c + d * len * 0.5
-	draw_line(tail, tip - d * len * 0.12, Color(0.98, 0.8, 0.3) * a, 3.5 * s)
-	draw_colored_polygon(PackedVector2Array([tip, tip - d * len * 0.22 + n * len * 0.08, tip - d * len * 0.22 - n * len * 0.08]), Color(1.0, 0.86, 0.35) * a)
-	for k in 3:
-		var base := tail + d * len * (0.06 + 0.09 * float(k))
-		draw_colored_polygon(PackedVector2Array([base, base + d * len * 0.16 + n * len * 0.11, base + d * len * 0.16]), Color(0.35, 0.65, 1.0) * a)
-		draw_colored_polygon(PackedVector2Array([base, base + d * len * 0.16 - n * len * 0.11, base + d * len * 0.16]), Color(0.25, 0.5, 0.95) * a)
+	var tx: Texture2D = _tex["arrow"]                                       # the kit's arrow icon (art/ui/hud/arrow.png), dimmed while it is not loaded
+	var sz := Vector2(tx.get_width(), tx.get_height()) * (len / float(tx.get_height()))
+	draw_texture_rect(tx, Rect2(c - sz * 0.5, sz), false, Color(1, 1, 1, 0.25 + 0.75 * full))
 
 
 func _ring(n: String, frac: float) -> void:
