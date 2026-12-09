@@ -314,7 +314,8 @@ func _leap(target: Vector2, grounded: bool) -> void:
 func strike_target(world: Vector2) -> bool:
 	var reach := BOW_RANGE if ranged else STRIKE_REACH * 2.2
 	for n in get_tree().get_nodes_in_group("strikeable"):
-		if n.global_position.distance_to(world) < 90.0 and n.global_position.distance_to(global_position + Vector2(0, -60)) < reach:
+		var c: Vector2 = n.hit_center() if n.has_method("hit_center") else n.global_position       # a finger taps what it SEES (the middle of the thing)
+		if (c.distance_to(world) < 110.0 or n.global_position.distance_to(world) < 90.0) and n.global_position.distance_to(global_position + Vector2(0, -60)) < reach:
 			return true
 	return false
 

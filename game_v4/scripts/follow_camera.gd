@@ -12,6 +12,7 @@ var _shake := 0.0
 var look_zones: Array = []
 var _look := 0.0
 var drop := 0.16                    ## the camera looks this share of the view above the ground (the ground sits at 0.5 + drop of the screen)
+var focus_y := INF                  ## a world y that must stay in view (the cage's floor while he is above it: TASK_36 row 1)
 var look_k := 1.0                   ## how strongly the level's look-down hints act
 
 
@@ -43,7 +44,10 @@ func shake(px: float) -> void:
 
 func _target() -> Vector2:
 	var view := get_viewport_rect().size / zoom
-	return Vector2(hero.global_position.x + _ahead, _ground_y - view.y * drop + _look * look_k)
+	var y := _ground_y - view.y * drop + _look * look_k
+	if focus_y != INF:
+		y = maxf(y, focus_y - view.y * 0.40)
+	return Vector2(hero.global_position.x + _ahead, y)
 
 
 func _process(delta: float) -> void:
@@ -80,6 +84,6 @@ func _process(delta: float) -> void:
 	var goal := _target()
 	global_position = global_position.lerp(goal, 1.0 - exp(-delta * 7.0))
 	# never lose him: the hero always stays inside the middle of the view (between 16% and 86% of its height)
-	global_position.y = clampf(global_position.y, hero.global_position.y - view.y * 0.36, hero.global_position.y + view.y * 0.34)
+	global_position.y = clampf(global_position.y, hero.global_position.y - view.y * 0.36, hero.global_position.y + view.y * (0.34 if focus_y == INF else 0.42))
 	_shake = maxf(0.0, _shake - delta * 30.0)
 	offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake

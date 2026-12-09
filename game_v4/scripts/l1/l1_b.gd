@@ -435,6 +435,10 @@ class Cage extends Node2D:
 	var _t := 0.0
 	var opened := false
 	var _hero: HeroBody
+	var _door: Node2D                 ## the door of the cage: 5 wooden bars on a hinge (TASK_36 row 1: it swings open, it does not fade)
+	var _tie: Line2D                  ## the rope that ties the door shut
+	const WOOD := Color(0.62, 0.4, 0.2)
+	const WOOD_HI := Color(0.84, 0.6, 0.33)
 
 	func _layer(name: String, z: int) -> Sprite2D:
 		var sp := Sprite2D.new()
@@ -457,18 +461,80 @@ class Cage extends Node2D:
 		add_child(_pilo)
 		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.80)
 		_pilo.z_index = 1
-		_sp = _layer("cage_front", 2)
+		_sp = _layer("cage_front", 3)
+		_sp.region_enabled = true                                  # only the roof (rope, knot, upper ring) and the base ring are painted: the bars are built below
+		_sp.region_rect = Rect2(0, 0, _sp.texture.get_width(), 200)
+		_sp.offset = Vector2(-_sp.texture.get_width() * 0.5, 0)
+		var base := _layer("cage_front", 3)
+		base.region_enabled = true
+		base.region_rect = Rect2(0, 380, base.texture.get_width(), base.texture.get_height() - 380)
+		base.offset = Vector2(-base.texture.get_width() * 0.5, 380)
+		_build_bars()
 		_t = randf() * 6.0
 		var g := CageGuide.new()                   # TASK_34 row 8: how to open it, shown in the world
 		g.cage = self
 		g.level = level
 		level.add_child.call_deferred(g)
 
+	## bars: 8 wooden bars between the two rings (a barrel curve); the 5 front ones are the door, tied with a rope
+	func _build_bars() -> void:
+		var s := float(d.get("h", 330.0)) / 454.0
+		var y0 := 192.0 * s
+		var y1 := 392.0 * s
+		var holder := Node2D.new()
+		holder.z_index = 2
+		add_child(holder)
+		_door = Node2D.new()
+		_door.position = Vector2(65.0 * s, 0)                    # the hinge: the right edge of the door
+		holder.add_child(_door)
+		for i in 8:
+			var x := (-91.0 + 26.0 * float(i)) * s
+			var in_door := i >= 2 and i <= 6
+			var parent: Node2D = _door if in_door else holder
+			for pass_i in 2:                                      # the bar and its lit edge
+				var ln := Line2D.new()
+				ln.width = (7.0 if pass_i == 0 else 2.2) * maxf(s, 0.6)
+				ln.default_color = WOOD if pass_i == 0 else WOOD_HI
+				ln.begin_cap_mode = Line2D.LINE_CAP_ROUND
+				ln.end_cap_mode = Line2D.LINE_CAP_ROUND
+				for k in 9:
+					var u := float(k) / 8.0
+					var bulge := 1.0 + 0.1 * sin(u * PI)
+					var px := x * bulge + (-1.6 * s if pass_i == 1 else 0.0)
+					ln.add_point(Vector2(px - (65.0 * s if in_door else 0.0), lerpf(y0, y1, u)))
+				parent.add_child(ln)
+		_tie = Line2D.new()                                       # the rope round the door and the post at its middle
+		_tie.width = 6.0
+		_tie.default_color = Color(0.8, 0.58, 0.28)
+		_tie.add_point(Vector2(-110.0 * s, lerpf(y0, y1, 0.42)))
+		_tie.add_point(Vector2(100.0 * s, lerpf(y0, y1, 0.46)))
+		holder.add_child(_tie)
+
+	## the door swings open on its hinge (it turns away from us: its width folds to a sliver), the rope drops
+	func _swing_open() -> void:
+		var sh := create_tween()                                  # the shock of the light: the whole cage jolts
+		for i in 4:
+			sh.tween_property(self, "rotation", 0.05 * (1.0 if i % 2 == 0 else -1.0) * (1.0 - 0.2 * float(i)), 0.07)
+		sh.tween_property(self, "rotation", 0.0, 0.08)
+		if _tie != null:
+			var tt := create_tween()
+			tt.tween_property(_tie, "position:y", 160.0, 0.5).set_ease(Tween.EASE_IN)
+			tt.parallel().tween_property(_tie, "rotation", 0.5, 0.5)
+			tt.tween_callback(func() -> void: _tie.visible = false)
+		var dt := create_tween()
+		dt.tween_interval(0.25)
+		dt.tween_property(_door, "scale:x", 0.1, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		dt.parallel().tween_property(_door, "skew", -0.18, 0.55)
+
 	func _process(delta: float) -> void:
 		_t += delta
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return
+		var cm: Variant = level.get("cam")
+		if cm != null and cm.get("focus_y") != null:
+			var near := absf(_hero.global_position.x - global_position.x) < 900.0 and _hero.global_position.y < global_position.y + float(d.get("h", 330.0)) - 120.0
+			cm.focus_y = global_position.y + float(d.get("h", 330.0)) + 60.0 if near else INF
 		if not opened:
 			rotation = sin(_t * 1.1) * 0.025
 			_pilo.tick(delta)                       # trembling, ears flat, looking out between the bars
@@ -523,11 +589,10 @@ class Cage extends Node2D:
 		await get_tree().create_timer(1.1).timeout
 		Snd.play("dew", -2.0)
 		_back.visible = false
-		var ot := create_tween()                                                                        # the knot is undone: the bars sag open and fade (art gap: a real open-door cage sheet)
-		ot.tween_property(_sp, "rotation", 0.14, 0.5)
-		ot.parallel().tween_property(_sp, "modulate:a", 0.45, 0.9)
+		_swing_open()                                                                                    # the knot is undone: the rope drops, the cage jolts, the door swings on its hinge
 		ft = create_tween()
 		ft.tween_property(flash, "modulate:a", 0.0, 0.5)
+		await get_tree().create_timer(0.55).timeout
 		_pilo.visible = false
 		level.call("on_pilo_freed", global_position + Vector2(0, h * 0.8))
 		var pilo: Node2D = level.get("pilo")
@@ -598,10 +663,24 @@ class CageGuide extends Node2D:
 			dt.scale = Vector2(0.32, 0.32)
 			add_child(dt)
 			_dots.append(dt)
+		var ctl: Variant = level.get("control")
+		if ctl != null:
+			ctl.tapped.connect(_on_tap)
 		_knot = CageKnot.new()
 		_knot.set("cage", cage)
 		_knot.set("level", level)
 		level.add_child.call_deferred(_knot)
+
+	## a tap on the lock while the smoke still seals it must DO something: the knot flashes purple, the smoke pushes back and a line says why (TASK_36 row 1)
+	var _sealed_t := 0.0
+	func _on_tap(world: Vector2) -> void:
+		if bool(cage.get("opened")) or bool(level.l1.get("cage_gate", false)):
+			return
+		var kp: Vector2 = cage.call("knot_pos")
+		if world.distance_to(kp) < 170.0 and _sealed_t <= 0.0:
+			_sealed_t = 1.0
+			Snd.play("hit", -8.0, 0.7)
+			level.call("_banner", Strings.t("b_line_sealed"))
 
 	func _prop(type: String) -> Node2D:
 		for c in level.get_children():
@@ -650,8 +729,9 @@ class CageGuide extends Node2D:
 			_ring.scale = Vector2.ONE * (0.8 + 2.2 * rk)
 			_ring.modulate = Color(1.0, 0.9, 0.55, 0.5 * (1.0 - rk))
 		else:
-			_glow.modulate = Color(0.7, 0.5, 1.0, 0.25 + 0.12 * pulse)     # sealed by the smoke
-			_glow.scale = Vector2.ONE * 0.7
+			_glow.modulate = Color(0.7, 0.5, 1.0, 0.25 + 0.12 * pulse + 0.5 * _sealed_t)     # sealed by the smoke (a tap on it makes it flare)
+			_glow.scale = Vector2.ONE * (0.7 + 0.8 * _sealed_t)
+			_sealed_t = maxf(0.0, _sealed_t - delta * 1.4)
 			_ring.modulate.a = 0.0
 		var st := next_step()
 		_arrow.visible = near
