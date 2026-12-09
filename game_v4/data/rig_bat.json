@@ -1,0 +1,64 @@
+{
+ "who": "murkmoth",
+ "facing": "right",
+ "note": "TASK_36 row 2: the beating flight is drawn by scripts/bat_view.gd from these three pieces (tools/cut_bat.py); the legacy moth rig in rig_en05_* is not shown",
+ "parts": {
+  "body": {
+   "parent": null,
+   "at": [
+    0,
+    0
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/murkmoth/bat_body.png",
+   "pivot": [
+    607.5,
+    882
+   ],
+   "size": [
+    1215,
+    882
+   ]
+  },
+  "wing_n": {
+   "parent": "body",
+   "at": [
+    -13.5,
+    -437
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/murkmoth/bat_wing_n.png",
+   "pivot": [
+    594,
+    445
+   ],
+   "size": [
+    1215,
+    882
+   ]
+  },
+  "wing_f": {
+   "parent": "body",
+   "at": [
+    337.5,
+    -477
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 1.0,
+   "file": "res://art/rig3/murkmoth/bat_wing_f.png",
+   "pivot": [
+    945,
+    405
+   ],
+   "size": [
+    1215,
+    882
+   ]
+  }
+ }
+}

@@ -1,64 +1,126 @@
 {
  "who": "murkmoth",
  "facing": "right",
- "note": "TASK_36 row 2: the beating flight is drawn by scripts/bat_view.gd from these three pieces (tools/cut_bat.py); the legacy moth rig in rig_en05_* is not shown",
+ "units": "assembled-picture px; ground y = 0",
  "parts": {
+  "wing_l": {
+   "file": "res://art/rig/murkmoth/wing_l.png",
+   "size": [
+    270,
+    292
+   ],
+   "pivot": [
+    251,
+    87
+   ],
+   "parent": null,
+   "at": [
+    -38,
+    -300
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
+  "wing_r": {
+   "file": "res://art/rig/murkmoth/wing_r.png",
+   "size": [
+    270,
+    293
+   ],
+   "pivot": [
+    18,
+    87
+   ],
+   "parent": null,
+   "at": [
+    38,
+    -300
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 1.0
+  },
   "body": {
+   "file": "res://art/rig/murkmoth/body.png",
+   "size": [
+    208,
+    467
+   ],
+   "pivot": [
+    104,
+    233
+   ],
+   "parent": null,
+   "at": [
+    0,
+    -250
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "scale": 0.9
+  },
+  "eye_l": {
+   "file": "res://art/rig/murkmoth/eye_l.png",
+   "size": [
+    85,
+    81
+   ],
+   "pivot": [
+    42,
+    40
+   ],
+   "parent": null,
+   "at": [
+    -25,
+    -372
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.42
+  },
+  "eye_r": {
+   "file": "res://art/rig/murkmoth/eye_r.png",
+   "size": [
+    85,
+    81
+   ],
+   "pivot": [
+    42,
+    40
+   ],
+   "parent": null,
+   "at": [
+    25,
+    -372
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.42
+  },
+  "released": {
+   "file": "res://art/rig/murkmoth/released.png",
+   "size": [
+    486,
+    387
+   ],
+   "pivot": [
+    243,
+    375
+   ],
    "parent": null,
    "at": [
     0,
     0
    ],
-   "z": 3,
+   "z": 20,
    "rest_rot": 0.0,
-   "scale": 1.0,
-   "file": "res://art/rig3/murkmoth/bat_body.png",
-   "pivot": [
-    607.5,
-    882
-   ],
-   "size": [
-    1215,
-    882
-   ]
-  },
-  "wing_n": {
-   "parent": "body",
-   "at": [
-    -13.5,
-    -437
-   ],
-   "z": 4,
-   "rest_rot": 0.0,
-   "scale": 1.0,
-   "file": "res://art/rig3/murkmoth/bat_wing_n.png",
-   "pivot": [
-    594,
-    445
-   ],
-   "size": [
-    1215,
-    882
-   ]
-  },
-  "wing_f": {
-   "parent": "body",
-   "at": [
-    337.5,
-    -477
-   ],
-   "z": 2,
-   "rest_rot": 0.0,
-   "scale": 1.0,
-   "file": "res://art/rig3/murkmoth/bat_wing_f.png",
-   "pivot": [
-    945,
-    405
-   ],
-   "size": [
-    1215,
-    882
-   ]
+   "extra": true
   }
- }
+ },
+ "size": [
+  475,
+  387
+ ],
+ "ground": 379.26
 }
