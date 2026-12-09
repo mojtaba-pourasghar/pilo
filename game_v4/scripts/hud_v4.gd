@@ -64,6 +64,11 @@ func _rect(n: String) -> Rect2:
 	return Rect2(_origin(n), Vector2(p[2], p[3]) * s)
 
 
+## TASK_34 row 5: where the progress bar is on the screen (the goal chip sits under it, centred on it, never on it)
+func progress_rect() -> Rect2:
+	return _rect("progress_frame")
+
+
 func _num_label(frame: String) -> Label:
 	var r := _rect(frame)
 	var l := Label.new()

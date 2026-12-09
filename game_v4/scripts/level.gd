@@ -788,17 +788,39 @@ func l1_goal(key: String) -> void:
 	_goal_count.text = _fa(at + 1) + "/" + _fa(steps.size())
 	if key == "b_goal_light":
 		_goal_count.text = _fa(int(l1.get("points", 0))) + "/" + _fa(light_total())      # TASK_33 row 5: the counter = the real points of light
-	_goal_count.visible = at >= 0
+	_goal_count.get_parent().visible = at >= 0
 	_goal_icon.texture = V4.tex("goal_run" if key in ["a_goal_escape", "b_goal_gate"] else ("goal_pilo" if level_id.ends_with("_b") else "goal_egg"))
 	_goal_chip.visible = true
-	_goal_chip.reset_size()
 	_goal_chip.modulate.a = 1.0
-	var vw := get_viewport_rect().size.x
-	_goal_chip.position = Vector2(vw * 0.5 - _goal_chip.size.x * 0.5, 56.0)
+	_place_goal_chip()
 	var tw := create_tween()
-	_goal_chip.scale = Vector2(1.25, 1.25)
-	_goal_chip.pivot_offset = _goal_chip.size * 0.5
-	tw.tween_property(_goal_chip, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_goal_chip.scale = Vector2.ONE * CHIP_S * 1.25
+	tw.tween_property(_goal_chip, "scale", Vector2.ONE * CHIP_S, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## TASK_34 row 5: the chip as wide as its words (never cut: a long goal gets a smaller font), the gears of the plate whole (the words
+## and the counter stay inside the blue, clear of the corner gears), centred under the progress bar with a gap, never over it.
+const CHIP_S := 0.55                    ## the chip is built at the plate's own size (151 px high) and drawn at this scale: 9-slice whole
+
+
+func _place_goal_chip() -> void:
+	var vw := get_viewport_rect().size.x
+	_goal_label.add_theme_font_size_override("font_size", 44)
+	_goal_chip.reset_size()
+	var size_now := 44
+	while _goal_chip.get_combined_minimum_size().x * CHIP_S > vw * 0.52 and size_now > 32:
+		size_now -= 1
+		_goal_label.add_theme_font_size_override("font_size", size_now)
+	_goal_chip.size = _goal_chip.get_combined_minimum_size()
+	_goal_chip.scale = Vector2(CHIP_S, CHIP_S)
+	var top := 56.0
+	var cx := vw * 0.5
+	if hud != null and hud.has_method("progress_rect"):
+		var pr: Rect2 = hud.progress_rect()
+		top = pr.end.y + 6.0
+		cx = pr.get_center().x
+	_goal_chip.pivot_offset = _goal_chip.size * 0.5          # it scales about its centre: the centre is put under the bar's centre
+	_goal_chip.position = (Vector2(cx, top + _goal_chip.size.y * CHIP_S * 0.5) - _goal_chip.pivot_offset).round()
 
 
 func _build_goal_chip(layer: CanvasLayer) -> void:
@@ -809,32 +831,49 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 	sb.texture_margin_right = 62
 	sb.texture_margin_top = 34
 	sb.texture_margin_bottom = 34
-	sb.content_margin_left = 56
-	sb.content_margin_right = 42
-	sb.content_margin_top = 13
-	sb.content_margin_bottom = 13
+	sb.content_margin_left = 96                    # clear of the corner gears (62 px of the plate are gears)
+	sb.content_margin_right = 96
+	sb.content_margin_top = 30
+	sb.content_margin_bottom = 30
 	_goal_chip.add_theme_stylebox_override("panel", sb)
 	_goal_label = Label.new()
-	_goal_label.add_theme_font_size_override("font_size", 24)
+	_goal_label.add_theme_font_size_override("font_size", 44)
 	_goal_label.add_theme_color_override("font_color", Color("fff6dc"))
-	_goal_label.add_theme_constant_override("outline_size", 5)
+	_goal_label.add_theme_constant_override("outline_size", 9)
 	_goal_label.add_theme_color_override("font_outline_color", Color("2a1d12"))
 	GameFont.style(_goal_label, "body")
 	# the permanent goal marker (TASK_28 ب-3): step count, the words, the picture of the goal
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 20)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_goal_chip.add_child(row)
 	_goal_count = Label.new()
-	_goal_count.add_theme_font_size_override("font_size", 22)
+	_goal_count.add_theme_font_size_override("font_size", 38)
 	_goal_count.add_theme_color_override("font_color", Color("ffd76a"))
 	GameFont.style(_goal_count, "body")
 	_goal_count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(_goal_count)
+	_goal_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cbox := PanelContainer.new()               # the counter in its own little glass box
+	var cs := StyleBoxTexture.new()
+	cs.texture = V4.tex("plate_s")
+	cs.texture_margin_left = 40
+	cs.texture_margin_right = 40
+	cs.texture_margin_top = 30
+	cs.texture_margin_bottom = 30
+	cs.content_margin_left = 30
+	cs.content_margin_right = 30
+	cs.content_margin_top = 8
+	cs.content_margin_bottom = 12
+	cbox.add_theme_stylebox_override("panel", cs)
+	cbox.custom_minimum_size = Vector2(150, 92)
+	cbox.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cbox.add_child(_goal_count)
+	row.add_child(cbox)
 	_goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(_goal_label)
 	_goal_icon = TextureRect.new()
-	_goal_icon.custom_minimum_size = Vector2(46, 46)
+	_goal_icon.custom_minimum_size = Vector2(84, 84)
 	_goal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_goal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_goal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -849,11 +888,10 @@ func l1_show_goal() -> void:
 	if _goal_chip == null:
 		return
 	_goal_chip.visible = true
-	_goal_chip.reset_size()
-	_goal_chip.pivot_offset = _goal_chip.size * 0.5
+	_place_goal_chip()
 	var tw := create_tween()
-	_goal_chip.scale = Vector2(1.5, 1.5)
-	tw.tween_property(_goal_chip, "scale", Vector2.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_goal_chip.scale = Vector2.ONE * CHIP_S * 1.5
+	tw.tween_property(_goal_chip, "scale", Vector2.ONE * CHIP_S, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner(_goal_label.text)
 
 
