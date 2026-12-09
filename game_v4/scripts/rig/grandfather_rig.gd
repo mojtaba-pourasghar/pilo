@@ -36,6 +36,14 @@ var w_climb := 0.0
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+var act := "":                     ## TASK_35 row 6: an action made of this puppet's own joints (ActPose): take, place, reach, tap, cheer ...
+	set(v):
+		if v != act:
+			act_t = 0.0
+		act = v
+var act_t := 0.0
+var w_act := 0.0
+var _act_hand := "relaxed"
 var carry := false                  ## TASK_30 row 5: the time egg in his arm (idle, walk, run, jump and land with it)
 var w_carry := 0.0
 var egg_sp: Sprite2D
@@ -185,9 +193,11 @@ func _process(delta: float) -> void:
 	w_work = lerpf(w_work, work, 1.0 - exp(-14.0 * delta))
 	w_measure = lerpf(w_measure, measure, 1.0 - exp(-12.0 * delta))
 	w_carry = lerpf(w_carry, 1.0 if carry else 0.0, 1.0 - exp(-10.0 * delta))
+	act_t = act_t + delta if act != "" else 0.0
+	w_act = lerpf(w_act, 1.0 if (act != "" and ActPose.is_act(act)) else 0.0, 1.0 - exp(-14.0 * delta))
 	if egg_sp != null:
 		egg_sp.visible = carry and swim == ""
-		egg_sp.position = EGG_AT + Vector2(0.0, 5.0 * sin(phase * TAU * 2.0 - 0.8) * w_run)    # it rides a moment late
+		egg_sp.position = ActPose.egg_at(act, act_t, EGG_AT) + Vector2(0.0, 5.0 * sin(phase * TAU * 2.0 - 0.8) * w_run)    # it rides a moment late (and goes down with the hands when set down)
 	if on_floor and not sliding:
 		phase += delta * lerpf(1.0, 2.0, sp) * w_run
 	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1 and w_measure < 0.1:
@@ -350,6 +360,12 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		for k in hold:
 			p[k] = lerpf(float(p[k]), float(hold[k]), w_carry)
 		p["torso"] = float(p["torso"]) - 0.12 * w_carry * w_run
+	if w_act > 0.001:                                  # TASK_35 row 6: the action poses, made of the same joints
+		var ap := ActPose.limbs(act, act_t)
+		_act_hand = String(ap.get("hand", "relaxed"))
+		for k in ap:
+			if k != "hand" and k != "egg" and p.has(k):
+				p[k] = lerpf(float(p[k]), float(ap[k]), w_act * ground_w)
 	p["torso"] = float(p["torso"]) + clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
 	# turn: no T-pose, whatever the run/idle blend was: the arms hang bent beside the body, a small step of the legs
 	var tb := _turn_bump() * ground_w
@@ -523,6 +539,11 @@ func _look_pictures() -> void:
 	if carry and not on_vine:
 		hn = "palm"
 		hf = "palm"
+	if w_act > 0.5 and swim == "":
+		hn = _act_hand
+		hf = "palm" if _act_hand == "palm" else ("relaxed" if _act_hand in ["point", "fist_tight"] else _act_hand)
+		if act == "take" or act == "grab":
+			hf = "relaxed"
 	if swim != "":
 		hn = "tool" if swim_egg else ("spread" if swim == "tread" else "palm")
 		hf = hn

@@ -195,6 +195,8 @@ func _process(delta: float) -> void:
 	w_climb = lerpf(w_climb, 1.0 if climbing else 0.0, 1.0 - exp(-14.0 * delta))
 	w_slide = lerpf(w_slide, 1.0 if sliding else 0.0, 1.0 - exp(-12.0 * delta))
 	w_crouch = lerpf(w_crouch, _crouch_target, 1.0 - exp(-24.0 * delta))
+	act_t = act_t + delta if act != "" else 0.0
+	w_act = lerpf(w_act, 1.0 if (act != "" and ActPose.is_act(act)) else 0.0, 1.0 - exp(-14.0 * delta))
 	if on_floor and not sliding:
 		# cycles per second: a walk is slow, a full run is a 0.5 s cycle
 		phase += delta * lerpf(1.0, 2.0, sp) * w_run
@@ -256,6 +258,14 @@ func _state_name() -> String:
 
 ## The menu (TASK_29): sitting on a ledge, legs over the edge, swinging a little; the seat is SEAT_Y rig px above `position`.
 const SEAT_Y := 450.0
+var act := "":                     ## TASK_35 row 6: an action made of this puppet's own joints (ActPose)
+	set(v):
+		if v != act:
+			act_t = 0.0
+		act = v
+var act_t := 0.0
+var w_act := 0.0
+var _act_hand := "relaxed"
 var seated := false
 
 
@@ -430,6 +440,19 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 		if bow_w > 0.001 and bw.has(k):
 			v = lerpf(v, float(bw[k]), bow_w)
 		p[k] = v
+	if w_act > 0.001:                                  # TASK_35 row 6: the action poses, made of the same joints
+		var ap := ActPose.limbs(act, act_t)
+		_act_hand = String(ap.get("hand", "relaxed"))
+		for k0 in ap:
+			var k: String = k0
+			if k == "hand" or k == "egg":
+				continue
+			if k.begins_with("arm_"):
+				k = "sleeve_" + k.substr(4)
+			elif k == "lift":
+				k = "hips_lift"
+			if p.has(k):
+				p[k] = lerpf(float(p[k]), float(ap[k0]), w_act * ground_w)
 	# inertia: lean into an acceleration, back when braking
 	var lean_in := clampf(_acc.x * 0.00009, -0.2, 0.2) * ground_w
 	p["torso"] = float(p["torso"]) + lean_in
@@ -643,6 +666,9 @@ func _hands() -> void:
 		"slide":
 			n = "spread"
 			f = "palm"
+	if w_act > 0.5 and swim == "":
+		n = _act_hand
+		f = "palm" if _act_hand == "palm" else ("relaxed" if _act_hand in ["point", "fist_tight"] else _act_hand)
 	if swim != "":
 		n = "spread" if swim == "tread" else "palm"
 		f = n

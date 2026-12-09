@@ -30,25 +30,11 @@ const CLIPS := {
 	"egg_fall": [["gf_egg_jump_3"], 1.0, true, 0.68, 0.5, 1.0],
 	"egg_swim": [["gf_egg_swim_0", "gf_egg_swim_1", "gf_egg_swim_2"], 5.0, true, 0.62, 0.5, 0.75],
 	"egg_slide": [["gf_egg_slide"], 1.0, true, 0.6, 0.5, 0.9],
-	"take": [["gf_take_0", "gf_take_1"], 2.2, false, 0.6, 0.35, 1.0],
-	"nest_place": [["gf_nest_0", "gf_nest_1", "gf_nest_2"], 2.0, false, 0.6, 0.5, 1.0],
-	"build": [["gf_build_0", "gf_build_1", "gf_build_2"], 3.0, true, 0.6, 0.5, 1.0],
-	"joy": [["gf_joy_0", "gf_joy_1"], 2.5, true, 0.6, 0.5, 1.0],
 	"look": [["gf_look"], 1.0, true, 0.62, 0.5, 1.0],
 	"blown": [["gf_blown"], 1.0, true, 0.55, 0.45, 1.0],
 	"seen": [["gf_seen_0", "gf_seen_1"], 6.0, true, 0.6, 0.5, 1.0],
 	"tumble": [["gf_tumble"], 1.0, true, 0.6, 0.5, 1.0],
-	# Arsam (care and teaching)
-	"ar_creep": [["ar_creep_0", "ar_creep_1", "ar_creep_2", "ar_creep_3"], 3.0, true, 0.92, 0.5, 1.0],
-	"ar_offer": [["ar_offer_0", "ar_offer_1", "ar_offer_2"], 2.0, true, 0.92, 0.5, 1.0],
-	"ar_show": [["ar_show_0", "ar_show_1", "ar_show_2"], 2.0, true, 0.92, 0.5, 1.0],
-	"ar_moss": [["ar_moss_0", "ar_moss_1", "ar_moss_2"], 2.2, true, 0.92, 0.5, 1.0],
-	"ar_point": [["ar_point"], 1.0, true, 0.92, 0.5, 1.0],
-	"ar_tap": [["ar_tap_0", "ar_tap_1"], 2.0, true, 0.92, 0.5, 1.0],
-	"ar_think": [["ar_think_0", "ar_think_1"], 1.2, true, 0.92, 0.5, 1.0],
-	"ar_idea": [["ar_idea"], 1.0, true, 0.92, 0.5, 1.0],
-	"ar_laugh": [["ar_laugh_0", "ar_laugh_1"], 3.0, true, 0.92, 0.5, 1.0],
-	"ar_cheer": [["ar_cheer_0", "ar_cheer_1"], 2.5, true, 0.92, 0.5, 1.0],
+	# (TASK_35 row 6: the actions of both heroes -- take, place, build, joy, ar_* -- are made of the puppet's own joints now: scripts/rig/act_pose.gd)
 }
 
 var body: HeroBody
@@ -79,8 +65,8 @@ func _ready() -> void:
 ## The clip the hero's situation asks for ("" = the part rig).
 func wanted() -> String:
 	var b := body
-	if b.pose != "":
-		return b.pose
+	if b.pose != "" and not ActPose.is_act(ActPose.from_pose(b.pose)) and CLIPS.has(b.pose):
+		return b.pose                                # (every action now is the puppet's own: ActPose; only unknown names fall back to a painted clip)
 	if who != "grandfather":
 		return ""
 	# TASK_27: climbing, sneaking, sliding and hiding are V3 (part rig / cloak dome); the old whole-body clips stay only for the egg and the water

@@ -539,6 +539,8 @@ class Cage extends Node2D:
 				pilo.global_position = p0.lerp(p1, k) + Vector2(0, -170.0 * sin(k * PI)), 0.0, 1.0, 0.8)
 		await jt.finished
 		pilo.call("set_mode", "happy")
+		hero.pose = "pet"                                                                                   # he crouches and strokes the little fox
+		await get_tree().create_timer(1.1).timeout
 		hero.pose = ""
 		tw = create_tween()
 		tw.tween_property(hero, "global_position", Vector2(global_position.x - 150.0, ground.y), 0.7)    # down again

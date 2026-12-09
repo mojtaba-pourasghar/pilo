@@ -1346,6 +1346,11 @@ func on_berry(kind: String, at: Vector2) -> void:
 
 ## TASK_31 row 6: the place where the carried piece rides: in the arms, in front of the chest.
 func l1_hand_pos() -> Vector2:
+	# TASK_35 row 6: the REAL hand of the puppet (the piece flies to it / from it), not a fixed offset
+	if rig != null and rig.get("rig") != null:
+		var hb: Variant = (rig.rig as PartRig).bones.get("hand_n")
+		if hb is Node2D:
+			return (hb as Node2D).global_position
 	return hero.global_position + Vector2(hero.facing * 30.0, -78.0)
 
 

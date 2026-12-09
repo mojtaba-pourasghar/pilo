@@ -1157,13 +1157,14 @@ class Egg extends Node2D:
 
 	func _pick() -> void:
 		_busy = true
-		_hero.pose = "take"
+		_hero.pose = "take2"                                                  # TASK_35 row 6: bends, both hands under it, rises with it
 		_hero.facing = signf(global_position.x - _hero.global_position.x) if absf(global_position.x - _hero.global_position.x) > 8.0 else _hero.facing
-		await get_tree().create_timer(0.9).timeout
+		await get_tree().create_timer(0.5).timeout
 		taken = true
 		_nest_empty.visible = true
 		_glow.visible = false
-		_hero.egg = true
+		_hero.egg = true                                                      # (it is in his hands now and rises with them)
+		await get_tree().create_timer(0.45).timeout
 		_hero.pose = ""
 		Snd.play("dew", -2.0)
 		level.call("on_egg_taken")
@@ -1292,7 +1293,7 @@ class Item extends Node2D:
 
 	func _pick_up() -> void:
 		var kind := String(d.kind)
-		_hero.pose = "ar_moss" if String(level.get("data").get("hero_id", "arsam")) == "arsam" else "take"
+		_hero.pose = "take"                                                   # (the puppet reaches, grabs and draws it in: ActPose)
 		_sp.visible = false
 		Snd.play("dew", -4.0)
 		await level.call("l1_fly_piece", kind, global_position + Vector2(0, -40), level.call("l1_hand_pos"), 0.5, 62.0, false)

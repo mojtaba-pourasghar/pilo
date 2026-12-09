@@ -104,6 +104,7 @@ func _process(_delta: float) -> void:
 		g.work = 1.0 if (working or striking) else 0.0
 		g.carry = body.egg
 		g.work_swing = sin(Time.get_ticks_msec() * 0.011) * 0.4 if working else (-0.9 + 1.4 * smoothstep(0.32, 0.0, body.strike_t) if striking else 0.0)
+	rig.act = ActPose.from_pose(body.pose) if rig.get("act") != null else ""      # TASK_35 row 6: the hero's own puppet does the action
 	var dark := 0.0
 	if _level != null and _level.get("world") != null:
 		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)
