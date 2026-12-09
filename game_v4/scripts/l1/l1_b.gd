@@ -801,6 +801,7 @@ class HouseKnot extends Target:
 		br.position = Vector2(_px * 0.5, -14.0)
 		br.z_index = -1
 		add_child(br)
+		L1.post(self, level, Vector2(_px * 0.5 - 92.0, -6.0), 30.0)      # TASK_34 row 2: the branch is the arm of a hoist post, not a stick in the sky
 		_rope = Line2D.new()
 		_rope.width = 4.0
 		_rope.default_color = Color(0.5, 0.36, 0.2)

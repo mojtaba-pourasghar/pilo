@@ -41,6 +41,41 @@ static func preload_all() -> void:
 
 
 ## A Sprite2D showing `name`, `h` px tall, its lowest opaque pixel on the origin (bottom centre).
+## TASK_34 row 2 / rule 17: a wooden post (a peeled bark pole) from `top` (local to `parent`) straight down to the ground under it,
+## with a little moss at its foot: what holds up a beam, a branch platform or a hoist. Drawn behind its parent.
+static func post(parent: Node2D, level: Node, top: Vector2, thick := 46.0) -> Sprite2D:
+	var g := parent.global_position + top
+	var floor_y: float = level.floor_below(g.x, g.y + 4.0) if level != null and level.has_method("floor_below") else INF
+	if floor_y == INF:
+		return null
+	var t := tex("log_bark")
+	if t == null:
+		return null
+	var len := floor_y - g.y + 18.0                     # a little into the ground
+	var sp := Sprite2D.new()
+	sp.texture = t
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sp.centered = false
+	sp.rotation = PI * 0.5
+	sp.scale = Vector2(len / float(t.get_width()), thick / float(t.get_height()))
+	sp.position = top + Vector2(thick * 0.5, 0.0)
+	sp.z_index = -1
+	sp.modulate = Color(0.86, 0.8, 0.74)
+	parent.add_child(sp)
+	var m := tex("moss_pile")
+	if m != null:
+		var ms := Sprite2D.new()
+		ms.texture = m
+		var k := (thick * 2.0) / float(m.get_width())
+		ms.scale = Vector2(k, k)
+		ms.centered = false
+		ms.offset = Vector2(-m.get_width() * 0.5, -m.get_height() + float(Props.bottom_pad(m)))
+		ms.position = top + Vector2(0.0, floor_y - g.y + 6.0)
+		ms.z_index = 0
+		parent.add_child(ms)
+	return sp
+
+
 static func sprite(parent: Node, name: String, h: float, flip := false) -> Sprite2D:
 	var sp := Sprite2D.new()
 	var t := tex(name)
@@ -978,7 +1013,7 @@ class Branch extends Node2D:
 	var _sp: Sprite2D
 	## Q55 long branches: {art: [walkable surface as a part of the picture's height (measured on its alpha), picture width / road width]}
 	## (a branch is drawn a little wider than its road, so there is wood under the feet right to both ends)
-	const LOOK := {"branch_leaf": [0.50, 1.06], "branch_tip": [0.54, 1.12], "branch_long": [0.50, 1.08]}
+	const LOOK := {"branch_leaf": [0.50, 1.06], "branch_tip": [0.54, 1.12], "branch_long": [0.50, 1.08], "step_stone_a": [0.20, 1.0]}
 
 	func _ready() -> void:
 		z_index = 2
@@ -998,6 +1033,8 @@ class Branch extends Node2D:
 			add_child(_sp)
 		var body := Props.one_way_body(self, Vector2(-w * 0.5, 0), Vector2(w * 0.5, 0))
 		body.position = Vector2.ZERO
+		for px in d.get("posts", []):                 # rule 17: what holds the branch up
+			L1.post(self, level, Vector2(float(px), 8.0))
 
 
 ## Q55: the bridge is one long mossy log

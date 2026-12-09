@@ -54,7 +54,7 @@ ground += [
     [[19000, 990], [19350, 1280]],
     [[19350, 1280], [19650, 1280], [19900, 1030]],
     # S8 the garden: flat
-    [[21400, 900], [24900, 900]],
+    [[21400, 900], [25900, 900]],
 ]
 
 props = []
@@ -84,9 +84,9 @@ for x in (5400, 6600):
 # ---- S3 canopy: the vine up, the branch, the spring, the high branch; the low way under (a guard and a bush)
 props += [
     {"type": "l1_climb", "x": 7950, "y0": 550, "y1": 950, "art": "vine_a", "exit_dir": 1},
-    {"type": "l1_branch", "x": 8500, "y": 560, "w": 900, "art": "branch_a"},
+    {"type": "l1_branch", "x": 8600, "y": 560, "w": 1100, "art": "branch_long", "posts": [300]},
     {"type": "l1_spring", "x": 9050, "y": 560, "power": 1650},
-    {"type": "l1_branch", "x": 9900, "y": 330, "w": 800, "art": "branch_b", "flip": True},
+    {"type": "l1_branch", "x": 9900, "y": 330, "w": 800, "art": "branch_long", "flip": True, "posts": [-260, 250]},
     {"type": "l1_climb", "x": 10330, "y0": 320, "y1": 700, "art": "vine_b", "exit_dir": -1},
     {"type": "l1_bush", "x": 8750, "y": 950, "art": "bush_b", "h": 235},
     {"type": "l1_guard", "x": 8900, "y": 950, "x0": 8350, "x1": 9500, "speed": 75, "range": 420, "facing": 1},
@@ -115,8 +115,8 @@ props += [
     {"type": "l1_bush", "x": 15320, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
     {"type": "l1_bush", "x": 15930, "y": ISL, "art": "bush_a", "h": 200, "raw": True},
     {"type": "l1_guard", "x": 15400, "y": ISL, "x0": 15360, "x1": 15470, "speed": 60, "range": 300, "facing": 1, "raw": True},
-    {"type": "l1_branch", "x": 16250, "y": 1300, "w": 230, "art": "step_stone_a"},
-    {"type": "l1_branch", "x": 16500, "y": 1275, "w": 200, "art": "step_stone_a"},
+    {"type": "l1_branch", "x": 16250, "y": 1340, "w": 230, "art": "step_stone_a"},
+    {"type": "l1_branch", "x": 16500, "y": 1330, "w": 200, "art": "step_stone_a"},
 ]
 deco("stone_a", 16050, 100, False, 0.0, 2, y=ISL)
 deco("reeds", 16700, 160, False, 1.0, -1)
@@ -148,7 +148,7 @@ props += [
     {"type": "l1_chaser", "x": 21330, "y": GN, "lead": 520, "raw": True},
     {"type": "l1_guard", "x": 22300, "y": GN, "x0": 22050, "x1": 22600, "speed": 80, "range": 420, "facing": -1},
     {"type": "l1_spring", "x": 22780, "y": GN, "power": 1650},
-    {"type": "l1_branch", "x": 23100, "y": 520, "w": 760, "art": "branch_long"},
+    {"type": "l1_branch", "x": 23100, "y": 520, "w": 760, "art": "branch_long", "posts": [-290, 290]},
     {"type": "l1_branch", "x": 24000, "y": 500, "w": 760, "art": "branch_long"},
     {"type": "l1_deco", "art": "tree_hollow", "x": 24150, "y": 500, "h": 460, "z": -2, "sway": 0.2, "raw": True},
     {"type": "l1_nest", "x": 24150, "y": 500, "raw": True},

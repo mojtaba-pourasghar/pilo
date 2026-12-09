@@ -78,7 +78,7 @@ for x, art, h, fl in [(4750, "stump_a", 140, False), (5350, "rock_c", 140, True)
     deco(art, x, h, fl, 0.0, -1, [0.8, 0.82, 0.9])
 props += [
     {"type": "l1_spring", "x": 5950, "y": F, "power": 1650},
-    {"type": "l1_branch", "x": 6850, "y": 470, "w": 1300, "art": "branch_long"},
+    {"type": "l1_branch", "x": 6850, "y": 470, "w": 1300, "art": "branch_long", "posts": [-500]},
     {"type": "l1_log", "x": 6150, "y": F, "x1": 6850, "y1": 750},
     {"type": "l1_rope", "x": 7180, "y": F, "top": LEDGE},
     {"type": "l1_lamp", "x": 7650, "y": F},
@@ -137,7 +137,7 @@ for i, seg in enumerate(ground):
     o = off((pts[0][0] + pts[-1][0]) / 2.0)
     moved = [[a + o, b] for (a, b) in pts]
     ground[i] = dict(seg, pts=moved) if isinstance(seg, dict) else moved
-ground.append([[17500, F], [19200, F]])             # the way on to the gate
+ground.append([[17500, F], [20000, F]])             # the way on to the gate
 XKEYS = ("x", "x1", "x0")
 for pr in props:
     o = off(pr["x"] if "x" in pr else pr["x0"])
