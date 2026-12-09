@@ -1043,7 +1043,7 @@ class Bridge extends Node2D:
 	var level: Node
 
 	func _ready() -> void:
-		z_index = 2
+		z_index = 8 if bool(d.get("over_water", false)) else 2      # TASK_34 row 3: a log over a brook lies IN FRONT of the water line
 		var len := float(d.x1) - float(d.x0)
 		Props.one_way_body(self, Vector2(0, 0), Vector2(len, 0))
 		var t := L1.tex("log_moss")

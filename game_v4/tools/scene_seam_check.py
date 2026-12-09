@@ -46,21 +46,55 @@ def main():
         if c - a < 900:
             print(f"ENV zones at {a} and {c} are {c-a}px apart (< 900)"); bad += 1
     if "--shots" in sys.argv:
-        from PIL import Image
+        # TASK_34 row 3: a more sensitive look. Shots taken with NO_HUD=1 (no button mask needed). A cut is a STRAIGHT hard edge:
+        # a vertical one >= VMIN px or a horizontal one >= HMIN px long, of colour change >= THR (sum of RGB). --mark DIR writes the
+        # candidates with the edge drawn in red, for the manual look the rule asks for.
+        from PIL import Image, ImageDraw
         import numpy as np
         sd = sys.argv[sys.argv.index("--shots") + 1]
+        mark = sys.argv[sys.argv.index("--mark") + 1] if "--mark" in sys.argv else ""
+        thr = float(sys.argv[sys.argv.index("--thr") + 1]) if "--thr" in sys.argv else 60.0
         n = 0
+
+        def longest(mask_1d):
+            best = cur = start = bs = 0; gap = 0
+            for i, v in enumerate(mask_1d):
+                if v:
+                    if cur == 0: start = i
+                    cur += 1 + gap; gap = 0
+                    if cur > best: best, bs = cur, start
+                elif cur and gap < 2:
+                    gap += 1
+                else:
+                    cur = 0; gap = 0
+            return best, bs
+
         for f in sorted(glob.glob(sd + "/0*.png")):
-            im = np.asarray(Image.open(f).convert("L"), dtype=float)
-            H, W = im.shape
-            band = im[int(H * .18):int(H * .88), :]
-            m = np.ones_like(band, bool); m[int(band.shape[0] * .45):, int(W * .74):] = False
-            k = 3
-            diff = np.abs(band[:, 2 * k:] - band[:, :-2 * k]); mm = m[:, 2 * k:] & m[:, :-2 * k]
-            cols = ((diff > 38) & mm).sum(0) / np.maximum(mm.sum(0), 1)
-            hit = np.where(cols > .6)[0]
-            if len(hit):
-                print("IMG candidate (look at it):", os.path.basename(f), int(hit[0] + k)); n += 1
+            rgb = np.asarray(Image.open(f).convert("RGB"), dtype=float)
+            H, W, _ = rgb.shape
+            k = 2
+            dv = np.abs(rgb[:, 2 * k:] - rgb[:, :-2 * k]).sum(2) > thr          # vertical edges (change along x)
+            dh = np.abs(rgb[2 * k:, :] - rgb[:-2 * k, :]).sum(2) > thr          # horizontal edges (change along y)
+            found = []
+            for x in range(0, dv.shape[1], 2):
+                L, y0 = longest(dv[:, x])
+                if L >= 150:
+                    found.append(("V", x + k, y0, L))
+            for y in range(0, dh.shape[0], 2):
+                L, x0 = longest(dh[y, :])
+                if L >= 420:
+                    found.append(("H", x0, y + k, L))
+            if found:
+                n += 1
+                fv = [e for e in found if e[0] == "V"][:3]; fh = [e for e in found if e[0] == "H"][:3]
+                print("IMG candidate (look at it):", os.path.basename(f), " ".join("%s@%d,%d len%d" % e for e in fv + fh))
+                if mark:
+                    os.makedirs(mark, exist_ok=True)
+                    im = Image.open(f).convert("RGB"); dr = ImageDraw.Draw(im)
+                    for t, a1, b1, L in found:
+                        if t == "V": dr.line([(a1, b1), (a1, b1 + L)], fill=(255, 0, 0), width=3)
+                        else: dr.line([(a1, b1), (a1 + L, b1)], fill=(255, 0, 0), width=3)
+                    im.save(os.path.join(mark, os.path.basename(f)))
         print("image candidates:", n)
     print("findings:", bad)
     sys.exit(1 if bad else 0)

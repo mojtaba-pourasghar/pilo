@@ -48,11 +48,10 @@ ground += [
     [[11900, 1410], [12500, 1890], [16420, 1890]],
     # S6 the island's plateau (with walls down to the bed) and the right bank
     [[14800, 1890], [14980, 1640], [15110, 1440], [15210, ISL], [15350, ISL], [15950, ISL], [16050, ISL], [16150, 1440], [16280, 1640], [16420, 1890]],     # the island is a mound, not a block with walls
-    [[16420, 1890], [16560, 1640], [16690, 1440], [16790, BANK], [17400, BANK], [18200, 990], [19000, 990]],
-    # S7 the ravine's far side and the plateau to the garden; the lower way: a slide (36 deg) into the ravine and a climb out
-    [[19900, 990], [21000, 990], [21400, 900]],
-    [[19000, 990], [19350, 1280]],
-    [[19350, 1280], [19650, 1280], [19900, 1030]],
+    # S7 the brook in its hollow under the log bridge and the plateau to the garden. TASK_34 row 3: ONE run from the bank over the hollow
+    # to the garden (three runs met at 19900 with a 40 px step and a straight vertical edge of dark earth = a cut)
+    [[16420, 1890], [16560, 1640], [16690, 1440], [16790, BANK], [17400, BANK], [18200, 990], [19000, 990], [19350, 1280], [19650, 1280],
+     [19900, 990], [21000, 990], [21400, 900]],
     # S8 the garden: flat
     [[21400, 900], [25900, 900]],
 ]
@@ -126,7 +125,9 @@ props += [
     {"type": "l1_smoke", "x0": 15000, "x1": 21200, "y": 1100, "speed": 235},
     {"type": "l1_bush", "x": 17100, "y": BANK, "art": "bush_b", "h": 235},
     {"type": "l1_bush", "x": 18700, "y": 990, "art": "bush_a", "h": 235},
-    {"type": "l1_bridge", "x0": 19000, "x1": 19900, "y": 990},
+    {"type": "l1_bridge", "x0": 19000, "x1": 19900, "y": 990, "over_water": True},
+    # TASK_34 row 3: the hollow under the log bridge is a brook, filled with water well above its bed (no dry V of earth)
+    {"type": "l1_water", "x0": 19050, "x1": 19850, "y": 1050, "floor": 1280},
     {"type": "l1_bush", "x": 20300, "y": 990, "art": "bush_wide", "h": 190},
     {"type": "l1_guard", "x": 20500, "y": 990, "x0": 20250, "x1": 20850, "speed": 90, "range": 400, "facing": -1},
 ]

@@ -79,6 +79,10 @@ func _gasping() -> bool:
 
 
 ## walk toward x: hide from guards, hop over what blocks, hold in water / on vines
+var _wedge := 0.0
+var _wedge_x := 0.0
+
+
 func walk(x: float) -> Callable:
 	return func():
 		var dir := signf(x - hx())
@@ -87,7 +91,15 @@ func walk(x: float) -> Callable:
 		if hero.swimming:
 			ctl.holding = hy() - 70.0 > hero.surface_y + 60.0 or _gasping()
 		_fight()
-		if hero.is_on_floor() and hero.is_on_wall() and absf(hx() - x) > 90.0:
+		# wedged against a stone on a slope (no headway for 1 s, at a wall, not swimming): a player would press jump too
+		if absf(hx() - _wedge_x) > 30.0 or hero.swimming:
+			_wedge_x = hx()
+			_wedge = 0.0
+		else:
+			_wedge += 1.0 / 60.0
+		if hero.is_on_wall() and (hero.is_on_floor() or _wedge > 1.0) and absf(hx() - x) > 90.0:
+			if _wedge > 1.0:
+				_wedge = 0.0
 			ctl.jump_power = 1.0
 			ctl.jump_dir = dir
 		if stealth and _danger() and not hero.swimming:
@@ -246,6 +258,10 @@ func _steps_b() -> Array:
 	r.append(S("B5: to the cage cave", walk(12100), 40.0))
 	r.append(S("B5: log (arrow)", shoot_at(13650, 13100), 30.0))
 	r.append(S("B5: lamp (arrow)", shoot_at(15150, 14750), 30.0))
+	if OS.get_environment("IDLE_HINT") != "":          # TASK_34 row 8: stand still: the dotted line of light shows the way
+		r.append(S("B5: stand still 10 s (the hint)", func():
+			ctl.run = 0.0
+			return step_t > 10.0, 20.0))
 	r.append(S("B5: ride the lift up to the ledge", func():
 		walk(14680).call()
 		return (bool(lv("cage_rope", false)) and hy() < 600.0) or hy() < 520.0, 40.0))     # (up by the branch route counts too: the lift itself is tested by lift_check)
@@ -287,6 +303,11 @@ func _phys() -> void:
 	if rescuing:
 		ctl.run = 0.0
 		return
+	# TASK_34 row 8: SHOT_DIR=/dir (with a display): pictures of the cage steps, one a second, taken while the robot plays with real input
+	var sd := OS.get_environment("SHOT_DIR")
+	if sd != "" and String(s.name).begins_with(OS.get_environment("SHOT_STEPS") if OS.get_environment("SHOT_STEPS") != "" else "B5") and int(t * 1.0) != int((t - dt) * 1.0):
+		DirAccess.make_dir_recursive_absolute(sd)
+		root.get_viewport().get_texture().get_image().save_png("%s/%05.1f_s%02d.png" % [sd, t, step])
 	var done: bool = (s.act as Callable).call()
 	if done:
 		step += 1

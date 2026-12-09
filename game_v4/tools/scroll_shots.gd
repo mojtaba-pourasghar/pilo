@@ -40,6 +40,10 @@ func _run() -> void:
 	var out := OS.get_environment("OUT")
 	DirAccess.make_dir_recursive_absolute(out)
 	var step := float(OS.get_environment("STEP")) if OS.get_environment("STEP") != "" else 400.0
+	if OS.get_environment("NO_HUD") != "":           # TASK_34 row 3: the seam check looks at the picture under the buttons too
+		for c in lv.find_children("*", "CanvasLayer", true, false):
+			if (c as CanvasLayer).layer >= 1:
+				(c as CanvasLayer).visible = false
 	var runs: Array = lv.data["ground"]
 	var b: Array = lv.data["bounds"]
 	var near := 900.0
