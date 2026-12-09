@@ -105,6 +105,8 @@ func _process(_delta: float) -> void:
 		g.carry = body.egg
 		g.work_swing = sin(Time.get_ticks_msec() * 0.011) * 0.4 if working else (-0.9 + 1.4 * smoothstep(0.32, 0.0, body.strike_t) if striking else 0.0)
 	rig.act = ActPose.from_pose(body.pose) if rig.get("act") != null else ""      # TASK_35 row 6: the hero's own puppet does the action
+	if rig.get("act") != null and rig.act == "" and body.unseen and not body.cloak and body.is_on_floor():
+		rig.act = "crouch"                                                      # TASK_36 row 4: hiding behind a bush = crouching (he can still walk on: no forced pose)
 	var dark := 0.0
 	if _level != null and _level.get("world") != null:
 		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)

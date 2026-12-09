@@ -72,8 +72,8 @@ func wanted() -> String:
 	# TASK_27: climbing, sneaking, sliding and hiding are V3 (part rig / cloak dome); the old whole-body clips stay only for the egg and the water
 	if b.swimming:
 		return ""                                    # TASK_27 row 8: swimming is the part rig (SwimPose)
-	if b.cloak or b.unseen:
-		return "dome"
+	if b.cloak:
+		return "dome"                                # (hiding behind a BUSH is the puppet crouching behind the bush picture: unseen without cloak -> part rig, TASK_36 row 4)
 	return ""                                        # TASK_30 row 5: carrying the egg is the part rig too (GrandfatherRig.carry)
 
 

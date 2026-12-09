@@ -319,12 +319,15 @@ class Bush extends Node2D:
 	var half_w := 90.0
 	var _t := 0.0
 	var _hero: HeroBody
+	var _posed := false
+	var _base_sx := 1.0
 
 	func _ready() -> void:
 		z_index = 9
 		add_to_group("l1_bush")
 		var name := String(d.get("art", "bush_a"))
 		_sp = L1.sprite(self, name, float(d.get("h", 230.0)))
+		_base_sx = _sp.scale.x
 		var t := L1.tex(name)
 		if t != null:
 			half_w = t.get_width() * _sp.scale.x * 0.5 * 0.62
@@ -339,9 +342,12 @@ class Bush extends Node2D:
 			_hero = L1.hero_of(self)
 			return
 		var hid := inside(_hero.global_position) and _hero.unseen
-		# a hidden hero is drawn in the bush picture (PoseView "bush"): the bush itself fades so the picture is not doubled
-		_sp.modulate.a = lerpf(_sp.modulate.a, 0.0 if hid else 1.0, 0.2)
-		_sp.skew = sin(_t * 1.2) * 0.012
+		# TASK_36 row 4: the bush is drawn IN FRONT of the hero (z above his) and stays whole; he crouches behind it with his own rig (pose "crouch"),
+		# the egg in his arms covered; its leaves tremble while he hides. It is no obstacle: nothing here collides.
+		_sp.modulate.a = lerpf(_sp.modulate.a, 0.72 if hid else 0.96, 0.15)       # (a little see-through while he hides: he is behind it, partly covered)
+		_sp.skew = sin(_t * 1.2) * 0.012 + (sin(_t * 17.0) * 0.02 if hid else 0.0)
+		_sp.scale.x = _base_sx * (1.0 + (0.012 * sin(_t * 23.0) if hid else 0.0))
+		# (the crouch itself is drawn by HeroView from `unseen`; a forced pose would freeze him, and a hidden hero must be free to walk on)
 
 
 # ------------------------------------------------------------------------------------------------ guard (smoke guard with a lamp cone)
@@ -1198,14 +1204,14 @@ class SmokeWall extends Node2D:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		var lingers: bool = _hero != null and _hero.unseen and _hero.global_position.x > wx - 40.0 and _hero.global_position.x < wx + 500.0
+		var lingers: bool = _hero != null and _hero.unseen and _hero.global_position.x > wx - 40.0 and _hero.global_position.x < wx + 270.0
 		if on and not lingers:         # the smoke only hangs about a hidden hero (bush or cloak): it never rolls over him
 			wx += float(d.get("speed", 230.0)) * delta
 			if wx >= float(d.x1):
 				wx = float(d.x1)
 				_fade = maxf(0.0, _fade - delta * 0.4)
 		position.x = 0.0
-		queue_redraw()
+		_tick_layers(delta)
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return
@@ -1213,42 +1219,85 @@ class SmokeWall extends Node2D:
 			if _hero.global_position.x < wx + 20.0 and not _hero.unseen:
 				level.call("rescue", "smoke")
 
+	const SMOKE_SHADER := """
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(0.30, 0.16, 0.44, 1.0);
+uniform float t = 0.0;
+uniform float fade = 1.0;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float a = 0.5; float s = 0.0; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
+void fragment() {
+	vec2 uv = UV;
+	// every side fades out softly (no straight cut anywhere); the front (right) edge is a wavy, drifting mist
+	float front = 1.0 - smoothstep(0.55, 1.0, uv.x + 0.12 * (fbm(vec2(uv.y * 3.0, t * 0.3)) - 0.5));
+	float back = smoothstep(0.0, 0.45, uv.x);
+	float vert = smoothstep(0.0, 0.3, uv.y) * (1.0 - smoothstep(0.78, 1.0, uv.y));
+	float n = fbm(uv * vec2(3.2, 4.4) + vec2(-t * 0.22, t * 0.07));
+	float m = fbm(uv * vec2(6.5, 8.0) + vec2(-t * 0.4, -t * 0.1) + n);
+	float a = front * back * vert * smoothstep(0.22, 0.85, n * 0.7 + m * 0.5 + 0.12);
+	vec3 col = tint.rgb * (0.55 + 0.9 * m) + vec3(0.12, 0.05, 0.2) * smoothstep(0.5, 0.9, n);
+	COLOR = vec4(col, a * 0.82 * fade);
+}
+"""
+	var _bg: Array = []                 ## two soft shader layers (a big slow one and a smaller quicker one in front)
+	var _beast: CreatureRig             ## the smoke itself has a face: a dark Murkling that creeps at the front of the wall
+	var _rumble := 0.0
+
+	func _make_layers() -> void:
+		var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		var tx := ImageTexture.create_from_image(img)
+		for k in 2:
+			var sp := Sprite2D.new()
+			sp.texture = tx
+			sp.centered = false
+			sp.z_index = -1 if k == 0 else 1
+			sp.material = V4.shader(SMOKE_SHADER)
+			(sp.material as ShaderMaterial).set_shader_parameter("tint", Color(0.28, 0.15, 0.42) if k == 0 else Color(0.36, 0.2, 0.52))
+			add_child(sp)
+			_bg.append(sp)
+		_beast = CreatureRig.make("murkling")
+		_beast.modulate = Color(0.42, 0.26, 0.62)
+		_beast.scale = Vector2(0.62, 0.62)
+		_beast.z_index = 0
+		add_child(_beast)
+
 	func _draw() -> void:
-		if not on and wx <= float(d.x0) + 1.0:
-			return
+		pass
+
+	func _tick_layers(delta: float) -> void:
+		if _bg.is_empty():
+			_make_layers()
+		var vis := on or wx > float(d.x0) + 1.0
 		var y := float(d.y) - position.y
-		var col := Color(1, 1, 1, 0.92 * _fade)
-		# a solid dark back (behind the puffs) so the wall reads as one mass
-		# TASK_34 row 4: no hard rectangle any more (its straight edges read as a purple strip): a soft grid whose alpha fades
-		# out at every side, with a wavy, moving front edge
-		var NX := 8
-		var NY := 6
-		var pts := []
-		for j in NY + 1:
-			var row := []
-			var v := float(j) / float(NY)
-			for i in NX + 1:
-				var u := float(i) / float(NX)
-				var wave := sin(v * 7.0 + _t * 1.3) * 40.0 + sin(v * 13.0 - _t * 0.8) * 18.0
-				var px := wx - 620.0 + u * 640.0 + wave * u
-				var py := y - 950.0 + v * 1150.0
-				var a := 0.55 * smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.7, 1.0, u)) * smoothstep(0.0, 0.3, v) * (1.0 - smoothstep(0.8, 1.0, v))
-				row.append([Vector2(px, py), Color(0.32, 0.17, 0.45, a * _fade)])
-			pts.append(row)
-		for j in NY:
-			for i in NX:
-				var q: Array = [pts[j][i], pts[j][i + 1], pts[j + 1][i + 1], pts[j + 1][i]]
-				draw_polygon(PackedVector2Array([q[0][0], q[1][0], q[2][0], q[3][0]]), PackedColorArray([q[0][1], q[1][1], q[2][1], q[3][1]]))
-		for p in _puffs:
-			var t := L1.tex(String(p.n))
-			if t == null:
-				continue
-			var h := 520.0 * float(p.s)
-			var w := h * float(t.get_width()) / float(t.get_height())
-			var bob := sin(_t * 1.5 + float(p.ph)) * 18.0
-			var px := wx + float(p.dx) - w * 0.4 + sin(_t * 0.9 + float(p.ph)) * 14.0
-			var py := y - 120.0 - float(p.dy) * 820.0 + bob - h * 0.5
-			draw_texture_rect(t, Rect2(px, py, w, h), false, col)
+		for k in 2:
+			var sp: Sprite2D = _bg[k]
+			sp.visible = vis
+			var w := 900.0 if k == 0 else 620.0
+			var h := 1300.0 if k == 0 else 900.0
+			sp.scale = Vector2(w, h) / 2.0
+			sp.position = Vector2(wx - w * (0.86 if k == 0 else 0.78), y - h * (0.8 if k == 0 else 0.66))
+			var m := sp.material as ShaderMaterial
+			m.set_shader_parameter("t", _t * (1.0 if k == 0 else 1.5))
+			m.set_shader_parameter("fade", _fade)
+		# the beast at the front: eyes, a creeping bob, steps; it stops when the hero hides (the smoke only hangs about him)
+		_beast.visible = vis and _fade > 0.1
+		var gy: float = float(level.call("snap_y", wx - 40.0, y))
+		_beast.position = Vector2(wx - 60.0, gy + 6.0)
+		var creeping := on and not (_hero != null and _hero.unseen)
+		_beast.mood = "alert" if creeping else "idle"
+		_beast.speed = float(d.get("speed", 230.0)) if creeping else 0.0
+		_beast.scale = Vector2(0.62 * (1.0 + 0.04 * sin(_t * 3.0)), 0.62 * (1.0 + 0.05 * sin(_t * 2.1 + 1.0)))
+		_beast.tick(delta)
+		_beast.modulate.a = _fade
+		_rumble -= delta
+		if on and vis and _hero != null and _rumble <= 0.0 and absf(_hero.global_position.x - wx) < 900.0:
+			_rumble = 1.6
+			Snd.play("dew", -9.0, 0.45)                       # a low rumble while it creeps near him
 
 
 # ------------------------------------------------------------------------------------------------ carried items and the nest
