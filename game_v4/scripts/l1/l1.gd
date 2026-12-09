@@ -25,7 +25,24 @@ static func tex(name: String) -> Texture2D:
 	if not _cache.has(name):
 		var path := "res://art/l1/n/%s.png" % name
 		_cache[name] = load(path) if ResourceLoader.exists(path) else null
+		if name.begins_with("smoke_") and _cache[name] != null:
+			_cache[name] = _soften(_cache[name])
 	return _cache[name]
+
+
+## TASK_34 row 4: the smoke pieces are small (about 200 px) with an on/off alpha; drawn 3x larger their edges were pixel stairs.
+## Down and back up with smooth filtering: a soft, feathered edge (it is smoke) at twice the size.
+static func _soften(t: Texture2D) -> Texture2D:
+	var im := t.get_image()
+	if im == null:
+		return t
+	if im.is_compressed():
+		im.decompress()
+	var w := im.get_width()
+	var h := im.get_height()
+	im.resize(maxi(8, w / 4), maxi(8, h / 4), Image.INTERPOLATE_BILINEAR)
+	im.resize(w * 2, h * 2, Image.INTERPOLATE_CUBIC)
+	return ImageTexture.create_from_image(im)
 
 
 ## Loads every piece up front (the Compatibility renderer draws a texture loaded inside _draw white).
@@ -1201,8 +1218,26 @@ class SmokeWall extends Node2D:
 		var y := float(d.y) - position.y
 		var col := Color(1, 1, 1, 0.92 * _fade)
 		# a solid dark back (behind the puffs) so the wall reads as one mass
-		var back := PackedVector2Array([Vector2(wx - 520.0, y - 900.0), Vector2(wx, y - 900.0), Vector2(wx, y + 160.0), Vector2(wx - 520.0, y + 160.0)])
-		draw_colored_polygon(back, Color(0.32, 0.17, 0.45, 0.62 * _fade))
+		# TASK_34 row 4: no hard rectangle any more (its straight edges read as a purple strip): a soft grid whose alpha fades
+		# out at every side, with a wavy, moving front edge
+		var NX := 8
+		var NY := 6
+		var pts := []
+		for j in NY + 1:
+			var row := []
+			var v := float(j) / float(NY)
+			for i in NX + 1:
+				var u := float(i) / float(NX)
+				var wave := sin(v * 7.0 + _t * 1.3) * 40.0 + sin(v * 13.0 - _t * 0.8) * 18.0
+				var px := wx - 620.0 + u * 640.0 + wave * u
+				var py := y - 950.0 + v * 1150.0
+				var a := 0.55 * smoothstep(0.0, 0.35, u) * (1.0 - smoothstep(0.7, 1.0, u)) * smoothstep(0.0, 0.3, v) * (1.0 - smoothstep(0.8, 1.0, v))
+				row.append([Vector2(px, py), Color(0.32, 0.17, 0.45, a * _fade)])
+			pts.append(row)
+		for j in NY:
+			for i in NX:
+				var q: Array = [pts[j][i], pts[j][i + 1], pts[j + 1][i + 1], pts[j + 1][i]]
+				draw_polygon(PackedVector2Array([q[0][0], q[1][0], q[2][0], q[3][0]]), PackedColorArray([q[0][1], q[1][1], q[2][1], q[3][1]]))
 		for p in _puffs:
 			var t := L1.tex(String(p.n))
 			if t == null:
