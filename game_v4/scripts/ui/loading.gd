@@ -25,10 +25,12 @@ var _pct: Label
 var _gears: Array = []
 var _frames: Array = []
 var _scene: PackedScene
+var _lv: Node = null                ## Q83: the level being built under this screen (its build is the last share of the bar)
+const RES_SHARE := 0.6              ## the share of the bar for loading the files; the rest is the level's build
 
 
 func _ready() -> void:
-	layer = 80
+	layer = 128                 # (over everything of the level built beneath it, Q83)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	var s := UI.stage(self, SIZE)
@@ -108,6 +110,15 @@ func _ready() -> void:
 				var name := f.trim_suffix(".import")
 				if name.ends_with(".png") and not _paths.has("res://art/l1/n/" + name):
 					_paths.append("res://art/l1/n/" + name)
+	# Q83: the shared prop art Props.preload_all() reads when the level is made (else ~1 s of loading in one frame under this screen)
+	for dir in ["props/items", "props/setpieces", "props/envA_new", "props/envA_old", "props/envB", "props/envC", "props/waterfall", "kit", "art_pass/named"]:
+		var dd := DirAccess.open("res://art/" + dir)
+		if dd == null:
+			continue
+		for f in dd.get_files():
+			var name := f.trim_suffix(".import")
+			if name.ends_with(".png") and not _paths.has("res://art/%s/%s" % [dir, name]):
+				_paths.append("res://art/%s/%s" % [dir, name])
 	for p in _paths:
 		_prog.append(0.0)
 		ResourceLoader.load_threaded_request(p)
@@ -155,9 +166,14 @@ func _process(delta: float) -> void:
 			else:
 				all_done = false
 			sum += float(_prog[i])
-		_real = clampf(sum / maxf(1.0, float(_paths.size())), 0.0, 1.0)
+		var res := clampf(sum / maxf(1.0, float(_paths.size())), 0.0, 1.0)
 		if all_done:
-			_real = 1.0
+			res = 1.0
+			if _lv == null:
+				_start_build()
+		_real = res * RES_SHARE
+		if _lv != null:
+			_real = RES_SHARE + (1.0 - RES_SHARE) * clampf(float(_lv.get("build_progress")), 0.0, 1.0)
 	# the drawn bar follows the real progress; it also never fills faster than MIN_SHOW allows (so 100% is never shown before the minimum)
 	var cap := clampf(_t / MIN_SHOW, 0.0, 1.0)
 	_shown = move_toward(_shown, minf(_real, cap), delta * 2.5)
@@ -175,8 +191,20 @@ func _process(delta: float) -> void:
 		_finish.call_deferred()
 
 
-func _finish() -> void:
+## all files are in: the level is made now, under this screen, held still (no physics, no timers of its own) while it builds
+func _start_build() -> void:
 	var packed := ResourceLoader.load_threaded_get(Flow.GAME) as PackedScene
 	if packed == null:
 		packed = load(Flow.GAME) as PackedScene
-	get_tree().change_scene_to_packed(packed)
+	_lv = packed.instantiate()
+	_lv.set("staged", true)
+	_lv.process_mode = Node.PROCESS_MODE_DISABLED
+	get_tree().root.add_child(_lv)
+
+
+func _finish() -> void:
+	_lv.set("staged", false)
+	_lv.process_mode = Node.PROCESS_MODE_INHERIT
+	get_tree().current_scene = _lv
+	get_tree().set_meta("loading_done_at", done_at)      # (read by tests/loading_check.gd after this screen is gone)
+	queue_free()

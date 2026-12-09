@@ -183,16 +183,40 @@ func _load_level() -> void:
 		key_spot = rng.randi() % KEY_SPOTS.size()
 
 
+## Q83: under the loading screen the level builds in time slices (a frame every ~25 ms of work) so the bar can show the build too;
+## `staged` is set by Loading before add_child. Anywhere else (tests, a retry) _ready runs in one go, exactly as before.
+var staged := false
+var build_progress := 0.0
+var _slice := 0
+signal built
+
+
+func _due(p: float) -> bool:
+	if not staged:
+		return false
+	build_progress = maxf(build_progress, p)
+	if Time.get_ticks_usec() - _slice < 25000:
+		return false
+	_slice = Time.get_ticks_usec()
+	return true
+
+
 func _ready() -> void:
+	_slice = Time.get_ticks_usec()
 	_load_level()
+	if _due(0.02): await get_tree().process_frame
 	Props.preload_all()
+	if _due(0.06): await get_tree().process_frame
 	_build_background()
+	if _due(0.1): await get_tree().process_frame
 	for run in GROUND:
 		if run is Dictionary:
 			_ground(run.pts, float(run.get("depth", 0.0)), bool(run.get("float", false)))
 		else:
 			_ground(run)
+	if _due(0.15): await get_tree().process_frame
 	_ground_looks()
+	if _due(0.35): await get_tree().process_frame
 	for lg in _ledges:
 		_cave_fill(lg[0], float(lg[1]))
 	for zi in range(1, ZONES.size()):
@@ -296,7 +320,10 @@ func _ready() -> void:
 			wall.position = Vector2(float(bx), 0)
 			wall.add_child(ws)
 			add_child(wall)
+	var _pi := 0
 	for pd in PROPS:
+		_pi += 1
+		if _due(0.4 + 0.45 * float(_pi) / float(maxi(1, PROPS.size()))): await get_tree().process_frame
 		var pn := Props.make(pd, self)
 		if pn:
 			if String(pd.type) in ["deco", "spring", "chest", "work", "l1_deco", "l1_bush", "l1_item", "l1_spring", "l1_nest", "l1_house", "l1_mush", "l1_lamp", "l1_train", "l1_log", "l1_rope", "l1_berry_ground", "l1_light_ground"] and not bool(pd.get("raw", false)):
@@ -337,6 +364,7 @@ func _ready() -> void:
 		bush.position = Vector2(bu[0], bu[1])
 		bush.z_index = 20
 		add_child(bush)
+	if _due(0.88): await get_tree().process_frame
 	# the hero
 	control = TouchControl.new()
 	add_child(control)
@@ -398,6 +426,8 @@ func _ready() -> void:
 	_build_hud()
 	if bool(data.get("l1", false)):
 		l1_goal(String(data.get("goal_start", "")))
+	build_progress = 1.0
+	built.emit()
 
 
 var _step_d := 0.0

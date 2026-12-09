@@ -29,6 +29,8 @@ func _run(sc: Node) -> void:
 	var ended_at := 0
 	while is_instance_valid(sc) and sc.is_inside_tree() and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
+		if is_instance_valid(sc) and sc._done and ended_at == 0:      # (Q83: it hands over the level it built in the same frame)
+			ended_at = int(float(sc.done_at) * 1000.0)
 		if not is_instance_valid(sc) or not sc.is_inside_tree() or (current_scene != null and current_scene.scene_file_path == Flow.GAME):
 			break
 		var shown: float = sc._shown
@@ -41,7 +43,7 @@ func _run(sc: Node) -> void:
 		last = shown
 		if sc._done and ended_at == 0:
 			ended_at = Time.get_ticks_msec() - t0
-	ended_at = int(float(sc.done_at) * 1000.0) if is_instance_valid(sc) else ended_at
+	ended_at = int(float(sc.done_at) * 1000.0) if is_instance_valid(sc) else (int(float(get_meta("loading_done_at", 0.0)) * 1000.0) if ended_at == 0 else ended_at)
 	for i in 60:
 		await process_frame
 	var total := Time.get_ticks_msec() - t0
