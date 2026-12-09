@@ -13,6 +13,14 @@
   "note": "game_v4/audio. Effects and music are synthesised by tools/audio/synth_game_audio.py (numpy+ffmpeg, no recordings) - our own work, no third-party licence. Ambience: forest is the public-domain recording above; cave/stream/sky/night are synthesised by tools/audio/synth_ambience*.py. The old v3 sfx/music under assets/audio have NO recorded source and are NOT used.",
   "sfx": "game_v4/audio/sfx/*.ogg (synth_game_audio.py)",
   "music": "game_v4/audio/music/{menu,level}.ogg (synth_game_audio.py)",
-  "ambient": "game_v4/audio/ambient/{forest,cave,stream,sky,night}.ogg (copied from assets/audio/ambient: forest = Public domain recording, others synth_ambience*.py)"
+  "ambient": "game_v4/audio/ambient/{forest,cave,stream,sky,night}.ogg (copied from assets/audio/ambient: forest = Public domain recording, others synth_ambience*.py)",
+  "surfaces": {
+   "files": "game_v4/audio/sfx/step_<grass|stone|wood|dirt|mud|snow|water>_<0..2>.ogg, land_<surface>.ogg, swim_<0..2>.ogg, splash.ogg",
+   "source": "synthesised by tools/audio/synth_surfaces.py (numpy + scipy + ffmpeg, no recording)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_34 row 9)",
+   "made": "2026-12-09",
+   "note": "placeholder quality; real recordings wanted - docs/audio/V5_SURFACE_SOUNDS.md lists them (same file names replace these)"
+  }
  }
 }

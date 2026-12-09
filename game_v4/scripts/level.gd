@@ -402,6 +402,59 @@ func _ready() -> void:
 
 var _step_d := 0.0
 var _last_env := ""
+var _was_swimming := false
+var _swim_t := 0.0
+## TASK_34 row 9: the surfaces (CLAUDE.md rule 17). Each has its own step / landing sounds (audio/sfx/step_<s>_<0..2>, land_<s>,
+## tools/audio/synth_surfaces.py) and the colour of what flies up at the feet. Checked by tests/surface_sound_check.gd.
+const SURFACES := ["grass", "stone", "wood", "dirt", "mud", "snow", "water"]
+const STEP_DB := {"grass": -8.0, "stone": -9.0, "wood": -8.0, "dirt": -8.0, "mud": -7.0, "snow": -8.0, "water": -7.0}
+const SURF_DUST := {"grass": Color(0.62, 0.78, 0.42, 0.75), "stone": Color(0.78, 0.76, 0.72, 0.8), "wood": Color(0.8, 0.66, 0.46, 0.75),
+	"dirt": Color(0.6, 0.47, 0.32, 0.8), "mud": Color(0.36, 0.27, 0.18, 0.85), "snow": Color(0.97, 0.98, 1.0, 0.9), "water": Color(0.75, 0.9, 1.0, 0.85)}
+const SURF_WORDS := [["mud", ["mud", "bog"]], ["snow", ["snow", "ice"]],
+	["stone", ["rock", "stone", "cliff", "boulder", "ruin", "pillar", "arch", "pebble"]],
+	["wood", ["log", "branch", "bridge", "plank", "stump", "trunk", "house", "wood", "lift", "rope", "root", "tree", "post", "stub", "knot"]]]
+## the environments whose bare ground is not grass
+const GROUND_SURF := {"l1_trunk": "wood", "l1_cage": "dirt", "envB": "stone"}
+
+
+## What the hero stands on: water where his feet are under a pond's surface, else the floor he touches - a prop by its type or
+## picture name (rock -> stone, log/branch/bridge -> wood ...), the bare ground by the environment (grass in the open).
+func surface_under() -> String:
+	if hero == null:
+		return "grass"
+	var hp := hero.global_position
+	for w in get_tree().get_nodes_in_group("l1_water"):
+		var d: Dictionary = w.get("d") if w.get("d") is Dictionary else {}
+		if d.has("x0") and hp.x > float(d.x0) and hp.x < float(d.x1) and hp.y > float(d.y) - 4.0:
+			return "water"
+	var col: Object = null
+	for i in hero.get_slide_collision_count():
+		var c := hero.get_slide_collision(i)
+		if c.get_normal().y < -0.5:
+			col = c.get_collider()
+			break
+	if col == null:
+		var q := PhysicsRayQueryParameters2D.create(hp + Vector2(0, -10), hp + Vector2(0, 40))
+		q.exclude = [hero.get_rid()]
+		var r := get_world_2d().direct_space_state.intersect_ray(q)
+		col = r.get("collider")
+	var n := col as Node
+	for k in 4:
+		if n == null or n == self:
+			break
+		if n.has_meta("surface"):
+			return String(n.get_meta("surface"))
+		var words := ""
+		var d = n.get("d")
+		if d is Dictionary:
+			words = (String(d.get("type", "")) + " " + String(d.get("art", ""))).to_lower()
+		words += " " + String(n.name).to_lower()
+		for sw in SURF_WORDS:
+			for w in sw[1]:
+				if words.contains(w):
+					return String(sw[0])
+		n = n.get_parent()
+	return String(GROUND_SURF.get(zone_env(hp.x), "grass"))
 
 
 func _process(_delta: float) -> void:
@@ -414,7 +467,20 @@ func _process(_delta: float) -> void:
 			_step_d += absf(hero.velocity.x) * _delta
 			if _step_d > 150.0:
 				_step_d = 0.0
-				Snd.play("step", -7.0)
+				var surf := surface_under()
+				Snd.play("step_%s_%d" % [surf, randi() % 3], STEP_DB.get(surf, -7.0), randf_range(0.92, 1.08))
+				if surf in ["water", "snow", "mud"]:                   # splashes / powder / clods at the feet
+					_dust.color = SURF_DUST.get(surf, Color(0.92, 0.85, 0.7, 0.8))
+					_puff(hero.global_position, 4)
+		# swimming: a stroke now and then; into the water: a splash (TASK_34 row 9)
+		if hero.swimming and not _was_swimming:
+			Snd.play("splash", -5.0)
+		_was_swimming = hero.swimming
+		if hero.swimming and hero.velocity.length() > 80.0:
+			_swim_t -= _delta
+			if _swim_t <= 0.0:
+				_swim_t = 0.62
+				Snd.play("swim_%d" % (randi() % 3), -9.0, randf_range(0.94, 1.06))
 		var env := zone_env(hero.global_position.x)
 		if env != _last_env:
 			_last_env = env
@@ -466,8 +532,10 @@ func _process(_delta: float) -> void:
 
 
 func _on_landed(speed: float) -> void:
+	var surf := surface_under()
 	if speed > 350.0:
-		Snd.play("land", clampf((speed - 900.0) / 600.0, -9.0, 0.0))
+		Snd.play("land_" + surf, clampf((speed - 900.0) / 600.0, -9.0, 0.0))
+	_dust.color = SURF_DUST.get(surf, Color(0.92, 0.85, 0.7, 0.8))
 	if speed > 500.0:
 		_puff(hero.global_position, int(clampf(speed / 90.0, 6.0, 16.0)))
 		cam.call("shake", clampf((speed - 900.0) / 1500.0, 0.0, 0.5) * 10.0)

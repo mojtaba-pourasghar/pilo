@@ -1,0 +1,23 @@
+  ok   grass: 3 steps + landing [0.2, 0.2, 0.2, 0.32]
+  ok   stone: 3 steps + landing [0.16, 0.16, 0.16, 0.3]
+  ok   wood: 3 steps + landing [0.24, 0.24, 0.24, 0.4]
+  ok   dirt: 3 steps + landing [0.18, 0.18, 0.18, 0.28]
+  ok   mud: 3 steps + landing [0.3, 0.3, 0.3, 0.42]
+  ok   snow: 3 steps + landing [0.26, 0.26, 0.26, 0.36]
+  ok   water: 3 steps + landing [0.3, 0.3, 0.3, 0.45]
+  ok   swim: swim_0
+  ok   swim: swim_1
+  ok   swim: swim_2
+  ok   swim: splash
+  ok   licence: sound_sources.json game_v4.surfaces
+  ok   ch01_l1_a at (2000, 700): grass (want grass) floor=true
+  ok   ch01_l1_a at (1150, 500): stone (want stone) floor=true
+  ok   ch01_l1_a at (8600, 450): wood (want wood) floor=true
+  ok   ch01_l1_a at (19400, 850): wood (want wood) floor=true
+  ok   ch01_l1_a at (16640, 1430): water (want water) floor=true
+  ok   ch01_l1_a at (14000, 1550): swim (want swim) floor=false
+  ok   ch01_l1_b at (2000, 700): grass (want grass) floor=true
+  ok   ch01_l1_b at (1200, 600): stone (want stone) floor=true
+  ok   ch01_l1_b at (14300, 380): wood (want wood) floor=true
+  ok   ch01_l1_b at (15000, 800): dirt (want dirt) floor=true
+surface_sound_check: OK
