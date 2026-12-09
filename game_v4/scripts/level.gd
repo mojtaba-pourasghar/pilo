@@ -1165,9 +1165,11 @@ func light_total() -> int:
 
 
 func on_light_point(_p: Node) -> void:
+	if _goal_key != "b_goal_light":
+		return                              # Q83: the later points lie in later scenes: they never pull the goal back
 	if int(l1.get("points", 0)) >= light_total():
 		l1_goal("b_goal_food")
-	elif _goal_key == "b_goal_light":
+	else:
 		l1_goal("b_goal_light")
 
 

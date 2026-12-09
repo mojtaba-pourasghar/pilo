@@ -221,7 +221,6 @@ func _steps_b() -> Array:
 	var r := []
 	r.append(S("B1: first light", shoot_at(1150, 700), 30.0))
 	r.append(S("B1: up the hill, second light", shoot_at(2450, 1900), 30.0))
-	r.append(S("B1: third light (Murkling on the way)", shoot_at(3900, 3500), 40.0))
 	r.append(S("B1: to the food", walk(4600), 30.0))
 	r.append(S("B2: shoot the hanging berry", shoot_at(5170, 4700), 30.0))
 	r.append(S("B2: pick the blue berry", func():

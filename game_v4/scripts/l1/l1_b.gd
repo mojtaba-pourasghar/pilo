@@ -153,8 +153,8 @@ class Trail extends Node2D:
 			a.texture = BowShot._soft_dot()
 			a.material = BowShot._add()
 			a.position = Vector2(float(q[0]), float(q[1]) - 60.0)
-			a.scale = Vector2(0.34, 0.34)
-			a.modulate = Color(0.85, 1.0, 0.9, 0.0)
+			a.scale = Vector2(0.5, 0.5)                   # Q83: stronger sparks in the air
+			a.modulate = Color(0.95, 1.0, 0.85, 0.0)
 			add_child(a)
 			_air.append(a)
 			_xs.append(float(q[0]))
@@ -179,7 +179,8 @@ class Trail extends Node2D:
 			var air: Sprite2D = _air[i]
 			var rise := fposmod(_t * 0.5 + float(i) * 0.37, 1.0)
 			air.position.y = (_ground[i] as Sprite2D).position.y - 30.0 - rise * 70.0
-			air.modulate.a = minf(1.0, (1.0 - rise) * 1.1 * (0.5 + 0.6 * wave))
+			air.modulate.a = minf(1.0, (1.0 - rise) * 1.5 * (0.65 + 0.6 * wave) + 0.4 * float(_flare[i]))
+			air.scale = Vector2.ONE * (0.42 + 0.16 * wave + 0.3 * float(_flare[i]))
 
 
 ## TASK_31 row 4: the LIFT. A pulley hangs under the branch; a hanging plank (two ropes, a wheel, a stone counterweight) stands at the foot.

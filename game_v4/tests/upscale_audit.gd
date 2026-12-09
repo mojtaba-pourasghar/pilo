@@ -9,6 +9,7 @@ var worst := {}                     ## path -> [magnification, level, x]
 
 
 func _init() -> void:
+	OS.set_environment("SKIP_LOADING", "1")          # (the level, not the loading screen: tests/loading_check.gd covers that)
 	OS.set_environment("PROGRESS_PATH", OS.get_user_data_dir() + "/pilo_audit.json")
 	OS.set_environment("DEEDS_PATH", OS.get_user_data_dir() + "/pilo_audit_deeds.json")
 	_run.call_deferred()

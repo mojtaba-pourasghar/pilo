@@ -68,10 +68,15 @@ for x, art, h, fl in [(600, "stump_b", 150, False), (1200, "stone_a", 150, True)
     deco(art, x, h, fl, 0.3 if art == "old_tree" else 0.0, -2 if art == "old_tree" else -1, GREYTINT)
 for x in (900, 2250, 3400):
     deco("bush_wide", x, 120, x % 2 == 0, 0.8, -1, GREYTINT)
+# Q83: six points of light spread over the scenes up to the cage (2 in the grey forest, 2 by the food, 1 in the night, 1 in the cage cave);
+# the x here is before the scene order shift (off(x) below)
 props += [
     {"type": "l1_light", "x": 1150, "y": F},
     {"type": "l1_light", "x": 2450, "y": GY(2450, 740)},
-    {"type": "l1_light", "x": 3900, "y": F},
+    {"type": "l1_light", "x": 10400, "y": F},
+    {"type": "l1_light", "x": 13300, "y": F},
+    {"type": "l1_light", "x": 16300, "y": F},
+    {"type": "l1_light", "x": 4600, "y": F},
 ]
 # ---- B2 the cage cave
 for x, art, h, fl in [(4750, "stump_a", 140, False), (5350, "rock_c", 140, True), (9100, "stone_a", 150, False), (9700, "stump_b", 140, False)]:
@@ -158,7 +163,7 @@ deco("cliff_a", 19170, 520, False, 0.0, -2)
 
 # ---- TASK_33 row 5: the trail of light, scene to scene, to the cage (a dot every 130 px on the ground he walks)
 _trail = []
-for _x in range(500, 15000, 130):
+for _x in range(500, 15560, 130):          # (Q83: on past the cave's gate, to the foot of the cage's ledge)
     _trail.append([_x, GY(_x, F)])
 props.append({"type": "l1_trail", "x": 0, "y": 0, "pts": _trail})
 
