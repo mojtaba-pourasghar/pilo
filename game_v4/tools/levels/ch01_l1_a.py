@@ -50,14 +50,15 @@ ground += [
     [[14800, 1890], [14980, 1640], [15110, 1440], [15210, ISL], [15350, ISL], [15950, ISL], [16050, ISL], [16150, 1440], [16280, 1640], [16420, 1890]],     # the island is a mound, not a block with walls
     # S7 the brook in its hollow under the log bridge and the plateau to the garden. TASK_34 row 3: ONE run from the bank over the hollow
     # to the garden (three runs met at 19900 with a 40 px step and a straight vertical edge of dark earth = a cut)
-    [[16420, 1890], [16560, 1640], [16690, 1440], [16790, BANK], [17400, BANK], [18200, 990], [19000, 990], [19350, 1280], [19650, 1280],
+    # Q83: the bank out of the pond is 1.5:1 at most (16420-16870)
+    [[16420, 1890], [16560, 1680], [16700, 1470], [16840, 1260], [16870, BANK], [17400, BANK], [18200, 990], [19000, 990], [19350, 1280], [19650, 1280],
      [19900, 990], [21000, 990], [21400, 900]],
     # S8 the garden: flat
     [[21400, 900], [25900, 900]],
 ]
 
 props = []
-cps = [[300, F], [3700, 950], [7600, 950], [10850, 860], [15260, ISL], [16800, BANK], [19950, 990], [21500, 900]]
+cps = [[300, F], [3700, 950], [7600, 950], [10850, 860], [15260, ISL], [16950, BANK], [19950, 990], [21500, 900]]
 
 
 def deco(art, x, h, flip=False, sway=0.0, z=-1, y=None, shadow=True):
@@ -100,7 +101,10 @@ deco("slide_fork", 11550, 420, False, 0.0, -2, y=GY(11550, 1190) + 20)
 props.append({"type": "chest", "x": 11750, "y": 1123, "drops": 6})
 # ---- S5 swim
 props += [
-    {"type": "l1_water", "x0": 11900, "x1": 16650, "y": W, "floor": 1890},
+    {"type": "l1_water", "x0": 11900, "x1": 15200, "y": W, "floor": 1890},
+    # TASK_34 row 3 / Q83: the dip between the island and the right bank is a second basin of the same pond (the builder fills one basin
+    # from its middle out: this one was dry earth seen from the stepping stones)
+    {"type": "l1_water", "x0": 16100, "x1": 16760, "y": W, "floor": 1890},
     {"type": "l1_fish", "x0": 12900, "x1": 13700, "y": 1640, "speed": 95},
     {"type": "l1_fish", "x0": 14100, "x1": 14800, "y": 1560, "speed": 110},
     {"type": "l1_algae", "x": 13300, "y": 1890, "h": 260},
