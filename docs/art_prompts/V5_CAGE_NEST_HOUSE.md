@@ -44,3 +44,27 @@ Game visual-effect sprite SHEET on a pure solid black background (#000000), no t
 ```
 Hand-painted 2D children's-book game art, soft painterly shading, warm gentle colors, no text, no letters, no watermark. A full-bleed wide horizontal painting (16:9) of a magical clockwork forest clearing at golden dawn: huge mossy trees with tiny brass gears and glowing amber lanterns hanging from branches, soft light beams through mist, ferns and small flowers at the ground, a mossy log and rocks resting firmly on the ground. Calm empty ground area across the lower third and an uncluttered soft sky area at the top so interface elements can be placed over it. Rich depth in three layers (near foliage frame at the edges, mid trees, far misty hills). Nothing floats in the air without support.
 ```
+
+---
+## V5-6 — «مهٔ زنده» (هیولای دودی تعقیب‌کننده) — قطعه‌ای
+- **ذخیره:** `art_in/ch01/parts/fog_chaser_v5.png`
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, gentle colors, no text, no watermark. Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid). Do not use magenta, pink or white anywhere in the artwork. A friendly-spooky living violet-grey fog creature for a kids' game (not scary, no teeth, big curious amber eyes), side view, made of soft swirling smoke lobes. Draw as separate parts in a grid with empty space around each: main body mass (large rounded smoke blob), 2 long wispy arm-tendrils, a trailing tail of smoke, 6 amber eye variants (open, half-closed, squint, wide, side-glance, closed), 4 small mouths (neutral, soft grumble, yawn, tiny smile), 5 small loose smoke puffs of different sizes. Soft edges, no outlines, no hard white highlights.
+```
+
+---
+## V5-7 — بوته پنهان‌شدن: لایهٔ پشتی و جلویی
+- **ذخیره:** `art_in/ch01/items/hide_bush_layers_v5.png`
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, warm clean outlines, gentle rich colors, no text, no watermark. Game-asset SHEET on a flat pure magenta background (#FF00FF, solid). Do not use magenta, pink or white anywhere in the artwork. One wide leafy hiding bush with small flowers, same style as a mossy forest, drawn as THREE separate pieces side by side with empty space between: (1) the BACK layer: only the dark inner leaves and branches, hollow in the middle front; (2) the FRONT layer: a lower-front curtain of leaves and flowers meant to cover a crouching child's lower body, with a natural uneven top edge; (3) the full bush as a single piece for when nobody hides. Identical width and ground line for all three, roots and small stones at the base.
+```
+
+---
+## V5-8 — آیکن «پنهان» (چشم بسته) برای HUD
+- **ذخیره:** `art_in/ch01/ui_v4/icon_hidden_v5.png`
+
+```
+Game UI icon in the same style as a clockwork forest brass-and-amber interface (round brass frame with tiny gears and small leaves, glossy amber glass inside), no text. Draw 2 separate icons on a flat pure magenta background (#FF00FF, solid; no magenta or white in the art): (1) a closed eye with long soft lashes in cream-gold on deep green glass, calm; (2) the same frame with an open eye in warm amber, alert. Same size, centered, with empty space around each.
+```
