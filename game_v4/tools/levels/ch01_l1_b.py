@@ -157,8 +157,9 @@ cps[:] = sorted(cps, key=lambda c: c[0])
 # ---- TASK_33 row 4: the ends of the world are a visible cliff, never an invisible wall (rule 16)
 deco("cliff_a", -790, 700, False, 0.0, -1)
 deco("cliff_b", -570, 520, True, 0.0, -2)
-deco("cliff_b", 19390, 700, True, 0.0, -1)
-deco("cliff_a", 19170, 520, False, 0.0, -2)
+CAVETINT = [0.42, 0.45, 0.72]      # Q83: the end cliff stands in the cage cave: its stone takes the cave's cool dark blue, not daylight beige
+deco("cliff_b", 19390, 700, True, 0.0, -1, CAVETINT)
+deco("cliff_a", 19170, 520, False, 0.0, -2, [0.36, 0.38, 0.64])
 
 
 # ---- TASK_33 row 5: the trail of light, scene to scene, to the cage (a dot every 130 px on the ground he walks)

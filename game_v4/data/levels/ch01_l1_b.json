@@ -772,7 +772,12 @@
    "flip": true,
    "sway": 0.0,
    "z": -1,
-   "raw": false
+   "raw": false,
+   "tint": [
+    0.42,
+    0.45,
+    0.72
+   ]
   },
   {
    "type": "l1_deco",
@@ -783,7 +788,12 @@
    "flip": false,
    "sway": 0.0,
    "z": -2,
-   "raw": false
+   "raw": false,
+   "tint": [
+    0.36,
+    0.38,
+    0.64
+   ]
   },
   {
    "type": "l1_trail",
