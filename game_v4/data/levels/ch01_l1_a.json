@@ -464,30 +464,6 @@
    "facing": -1
   },
   {
-   "type": "l1_deco",
-   "art": "smoke_col_b",
-   "x": 5400,
-   "y": 905,
-   "h": 260,
-   "flip": false,
-   "sway": 1.0,
-   "z": -3,
-   "shadow": false,
-   "raw": false
-  },
-  {
-   "type": "l1_deco",
-   "art": "smoke_col_b",
-   "x": 6600,
-   "y": 950,
-   "h": 260,
-   "flip": false,
-   "sway": 1.0,
-   "z": -3,
-   "shadow": false,
-   "raw": false
-  },
-  {
    "type": "l1_climb",
    "x": 7950,
    "y0": 550,
@@ -765,18 +741,6 @@
    "sway": 1.0,
    "z": -1,
    "shadow": true,
-   "raw": false
-  },
-  {
-   "type": "l1_deco",
-   "art": "smoke_col_a",
-   "x": 16900,
-   "y": 1250,
-   "h": 300,
-   "flip": false,
-   "sway": 1.0,
-   "z": -3,
-   "shadow": false,
    "raw": false
   },
   {

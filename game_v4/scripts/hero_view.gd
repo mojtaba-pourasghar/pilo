@@ -45,7 +45,7 @@ func _ready() -> void:
 	_light = Sprite2D.new()
 	_light.texture = BowShot._soft_dot()
 	_light.material = BowShot._add()
-	_light.modulate = Color(1.0, 0.86, 0.6, 0.0)
+	_light.modulate = Color(1.0, 0.68, 0.34, 0.0)      # (rule 18: an amber light, never a white halo)
 	_light.scale = Vector2(3.0, 2.3)
 	_light.position = Vector2(0.0, -70.0)
 	_light.z_index = -1
@@ -107,9 +107,9 @@ func _process(_delta: float) -> void:
 	var dark := 0.0
 	if _level != null and _level.get("world") != null:
 		dark = (_level.world as WorldLayers).darkness_at(body.global_position.x)
-	_light.modulate.a = lerpf(_light.modulate.a, 0.10 + 0.34 * dark, 0.1)
+	_light.modulate.a = lerpf(_light.modulate.a, 0.08 + 0.2 * dark, 0.1)
 	for m in _rim_mats:
-		(m as ShaderMaterial).set_shader_parameter("strength", (0.3 if who == "grandfather" else 0.0) + dark * 0.9)
+		(m as ShaderMaterial).set_shader_parameter("strength", (0.3 if who == "grandfather" else 0.0) + dark * 0.6)
 	# on a vine the hands must be ON the vine: the grip point is a fixed height above the body origin, so the puppet
 	# slides along the body until its hand sits there (smoothly, no jump)
 	var want := 0.0

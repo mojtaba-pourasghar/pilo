@@ -461,15 +461,15 @@ class LightShroom extends Node2D:
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()
 		_glow.material = BowShot._add()
-		_glow.modulate = Color(0.6, 0.8, 1.0, 0.5)
-		_glow.scale = Vector2(4.0, 3.0)
+		_glow.modulate = Color(0.32, 0.55, 0.95, 0.34)           # (rule 18: a blue light, not a white cloud)
+		_glow.scale = Vector2(3.0, 2.2)
 		_glow.position = Vector2(0, -90)
 		add_child(_glow)
 
 	func _process(delta: float) -> void:
 		_t += delta
 		_cool = maxf(0.0, _cool - delta)
-		_glow.modulate.a = lerpf(_glow.modulate.a, 0.25 if _cool > 0.0 else 0.5 + 0.12 * sin(_t * 2.5), 0.1)
+		_glow.modulate.a = lerpf(_glow.modulate.a, 0.25 if _cool > 0.0 else 0.34 + 0.08 * sin(_t * 2.5), 0.1)
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return

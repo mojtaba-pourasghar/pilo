@@ -88,7 +88,7 @@ class LightPoint extends Target:
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()
 		_glow.material = BowShot._add()
-		_glow.modulate = Color(0.75, 1.0, 0.8, 0.55)
+		_glow.modulate = Color(0.4, 0.9, 0.7, 0.42)
 		_glow.scale = Vector2(1.8, 1.8)
 		_glow.position = Vector2(0, -90)
 		add_child(_glow)
@@ -99,7 +99,7 @@ class LightPoint extends Target:
 			var s := 70.0 / float(t.get_height())
 			_core.scale = Vector2(s, s)
 		_core.position = Vector2(0, -90)
-		_core.modulate = Color(0.8, 1.0, 0.85)
+		_core.modulate = Color(0.62, 0.95, 0.72)
 		add_child(_core)
 		_t = randf() * 6.0
 
@@ -146,7 +146,7 @@ class Trail extends Node2D:
 			g.material = BowShot._add()
 			g.position = Vector2(float(q[0]), float(q[1]) - 10.0)
 			g.scale = Vector2(1.05, 0.38)
-			g.modulate = Color(0.55, 1.0, 0.9, 0.6)
+			g.modulate = Color(0.25, 0.75, 0.65, 0.28)           # (rule 18: a teal glow, never white-hot)
 			add_child(g)
 			_ground.append(g)
 			var a := Sprite2D.new()
@@ -154,7 +154,7 @@ class Trail extends Node2D:
 			a.material = BowShot._add()
 			a.position = Vector2(float(q[0]), float(q[1]) - 60.0)
 			a.scale = Vector2(0.5, 0.5)                   # Q83: stronger sparks in the air
-			a.modulate = Color(0.95, 1.0, 0.85, 0.0)
+			a.modulate = Color(1.0, 0.82, 0.42, 0.0)
 			add_child(a)
 			_air.append(a)
 			_xs.append(float(q[0]))
@@ -174,13 +174,13 @@ class Trail extends Node2D:
 					_last_chime = i
 					Snd.play("dew", -13.0)
 			var k: float = 0.45 + 0.55 * wave + 0.5 * float(_flare[i])
-			(_ground[i] as Sprite2D).modulate.a = clampf(k, 0.0, 1.0)
+			(_ground[i] as Sprite2D).modulate.a = clampf(k * 0.7, 0.0, 0.7)
 			(_ground[i] as Sprite2D).scale = Vector2(1.05, 0.38) * (0.85 + 0.35 * wave + 0.5 * float(_flare[i]))
 			var air: Sprite2D = _air[i]
 			var rise := fposmod(_t * 0.5 + float(i) * 0.37, 1.0)
 			air.position.y = (_ground[i] as Sprite2D).position.y - 30.0 - rise * 70.0
-			air.modulate.a = minf(1.0, (1.0 - rise) * 1.5 * (0.65 + 0.6 * wave) + 0.4 * float(_flare[i]))
-			air.scale = Vector2.ONE * (0.42 + 0.16 * wave + 0.3 * float(_flare[i]))
+			air.modulate.a = minf(0.4, (1.0 - rise) * 0.8 * (0.65 + 0.6 * wave) + 0.15 * float(_flare[i]))      # (rule 18: a spark never adds up to white)
+			air.scale = Vector2.ONE * (0.34 + 0.12 * wave + 0.2 * float(_flare[i]))
 
 
 ## TASK_31 row 4: the LIFT. A pulley hangs under the branch; a hanging plank (two ropes, a wheel, a stone counterweight) stands at the foot.
@@ -719,48 +719,26 @@ class CageKnot extends Target:
 		cage.call("open_by_arrow")
 
 
-## A sign of Pilo before the end (TASK_30 row 9): "cry" = a faint high cry + a trail of light motes; "shadow" = a dark little silhouette
-## dragged along by smoke at the edge of the picture, gone when the hero comes close.
+## A sign of Pilo before the end (TASK_30 row 9): a faint high cry + a trail of light motes. (TASK_35 row 4: the dark "shadow" fox and its smoke are GONE;
+## Pilo is felt before the cage only by the light and a far sound.)
 class Sign extends Node2D:
 	var d: Dictionary
 	var level: Node
 	var _hero: HeroBody
 	var _t := 0.0
 	var _done := false
-	var _rig: PiloRig
 	var _motes: Array = []
 
 	func _ready() -> void:
 		z_index = 3
-		if String(d.get("kind", "cry")) == "shadow":
-			# TASK_34 row 7: the dark little fox is Pilo's SHADOW carried off by the cage's purple smoke, towards the cave on the right
-			# (where the cage is). It happens once, ahead of the hero, with a whimper; the smoke wraps it so it reads as "dragged", never
-			# as a black animal walking to and fro.
-			_rig = PiloRig.make()
-			_rig.mode = "scared"
-			_rig.scale = Vector2(0.17, 0.17)
-			_rig.modulate = Color(0.16, 0.1, 0.26, 0.0)
-			add_child(_rig)
-			_rig.position = Vector2(0, -14)
-			for i in 4:
-				var w := Sprite2D.new()
-				w.texture = L1.tex(["smoke_wisp_a", "smoke_puff_a", "smoke_wisp_b", "smoke_puff_b"][i])
-				if w.texture != null:
-					var k := (150.0 if i % 2 == 0 else 110.0) / float(w.texture.get_height())
-					w.scale = Vector2(k, k)
-				w.modulate = Color(0.75, 0.55, 1.0, 0.0)
-				w.z_index = 1 if i < 2 else -1
-				add_child(w)
-				_motes.append(w)
-		else:
-			for i in 7:
-				var m := Sprite2D.new()
-				m.texture = BowShot._soft_dot()
-				m.material = BowShot._add()
-				m.modulate = Color(1.0, 0.85, 0.5, 0.0)
-				m.scale = Vector2(0.45, 0.45)
-				add_child(m)
-				_motes.append(m)
+		for i in 7:
+			var m := Sprite2D.new()
+			m.texture = BowShot._soft_dot()
+			m.material = BowShot._add()
+			m.modulate = Color(1.0, 0.85, 0.5, 0.0)
+			m.scale = Vector2(0.45, 0.45)
+			add_child(m)
+			_motes.append(m)
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -768,36 +746,15 @@ class Sign extends Node2D:
 			_hero = L1.hero_of(self)
 			return
 		var dist := absf(_hero.global_position.x - global_position.x)
-		if String(d.get("kind", "cry")) == "shadow":
-			if not _done and _hero.global_position.x > global_position.x - 230.0:
-				_done = true
-				Snd.play("dew", -7.0, 1.7)                                         # a whimper (a real fox whimper is requested: docs/audio)
-				var tw := create_tween()
-				tw.tween_property(_rig, "modulate:a", 0.85, 0.35)                 # it shows, struggles a moment in the smoke ...
-				tw.tween_interval(0.5)
-				tw.tween_property(_rig, "position:x", 700.0, 3.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)     # ... is pulled away
-				tw.parallel().tween_property(_rig, "modulate:a", 0.0, 0.8).set_delay(2.4)
-			if _rig != null and _done:
-				_rig.tick(delta)
-				_rig.scale.x = -absf(_rig.scale.x)                                 # looking back at the hero while it is carried off
-				for i in _motes.size():                                             # the smoke that holds it, moving with it
-					var w: Sprite2D = _motes[i]
-					var ph := _t * 2.0 + float(i) * 1.7
-					w.position = _rig.position + Vector2(-30.0 + float(i) * 22.0 + sin(ph) * 14.0, -40.0 - float(i % 2) * 30.0 + cos(ph) * 8.0)
-					w.rotation = sin(ph * 0.5) * 0.3
-					w.modulate.a = _rig.modulate.a * (0.55 + 0.2 * sin(ph))
-				if _rig.modulate.a <= 0.01 and _t > 4.0:
-					set_process(false)
-		else:
-			var want := 1.0 if dist < 900.0 else 0.0
-			if want > 0.5 and not _done:
-				_done = true
-				Snd.play("dew", -6.0, 1.9)                                         # a faint cry (a real fox whimper is requested: ART_REQUESTS)
-			for i in _motes.size():
-				var m: Sprite2D = _motes[i]
-				var ph := _t * 0.7 + float(i) * 0.9
-				m.position = Vector2(float(i) * 130.0 - 380.0 + sin(ph) * 20.0, -90.0 - 40.0 * sin(ph * 1.3) - float(i) * 6.0)
-				m.modulate.a = lerpf(m.modulate.a, want * (0.45 + 0.3 * sin(ph * 2.0)), 0.06)
+		var want := 1.0 if dist < 900.0 else 0.0
+		if want > 0.5 and not _done:
+			_done = true
+			Snd.play("dew", -6.0, 1.9)                                         # a faint cry (a real fox whimper is requested: ART_REQUESTS)
+		for i in _motes.size():
+			var m: Sprite2D = _motes[i]
+			var ph := _t * 0.7 + float(i) * 0.9
+			m.position = Vector2(float(i) * 130.0 - 380.0 + sin(ph) * 20.0, -90.0 - 40.0 * sin(ph * 1.3) - float(i) * 6.0)
+			m.modulate.a = lerpf(m.modulate.a, want * (0.45 + 0.3 * sin(ph * 2.0)), 0.06)
 
 
 class Berry extends Target:

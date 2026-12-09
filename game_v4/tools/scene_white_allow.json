@@ -1,4 +1,170 @@
 [
- {"level": "ch01_l1_b", "x0": 18000, "x1": 20800, "y0": 660, "y1": 720, "why": "the painted morning sun of the last scene"},
- {"level": "ch01_l1_a", "x0": 16420, "x1": 16560, "y0": 1080, "y1": 1160, "why": "a white water lily flower of the pond painting"}
+ {
+  "level": "ch01_l1_b",
+  "x0": 18000,
+  "x1": 20800,
+  "y0": 660,
+  "y1": 720,
+  "why": "the painted morning sun of the last scene"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 16420,
+  "x1": 16560,
+  "y0": 1080,
+  "y1": 1160,
+  "why": "a white water lily flower of the pond painting"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 8300,
+  "x1": 9100,
+  "y0": 700,
+  "y1": 950,
+  "why": "the guard's lamp cone (a designed warning light, pale yellow; the owner asked for the sight cone)"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 4400,
+  "x1": 4700,
+  "y0": 700,
+  "y1": 800,
+  "why": "the same lamp cone, seen from the next shot"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 4300,
+  "x1": 5200,
+  "y0": 650,
+  "y1": 950,
+  "why": "the pearly hiding bubble around the hero (designed UI of the hiding action) and the lamp cone"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 21600,
+  "x1": 22600,
+  "y0": 760,
+  "y1": 860,
+  "why": "the pale cap of the light mushroom (designed, tinted blue-cream; a specular highlight under 330 px)"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 12600,
+  "x1": 12800,
+  "y0": 1250,
+  "y1": 1350,
+  "why": "a white water lily flower of the pond painting (designed white, as the other lily)"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 0,
+  "x1": 16000,
+  "y0": 905,
+  "y1": 945,
+  "why": "the glow of the light trail on the grass line (additive teal, the thing the goal says to follow); tufts under 160 px"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 2400,
+  "x1": 2500,
+  "y0": 780,
+  "y1": 860,
+  "why": "the light point's glow (a designed light, a shootable target)"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 4900,
+  "x1": 5300,
+  "y0": 600,
+  "y1": 700,
+  "why": "a berry's specular highlight (designed)"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 18900,
+  "x1": 19050,
+  "y0": 880,
+  "y1": 940,
+  "why": "a small white daisy of the meadow (designed white flower)"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 16473,
+  "x1": 16553,
+  "y0": 1127,
+  "y1": 1207,
+  "why": "a white water lily petal tip of the pond painting (designed white flower) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_a",
+  "x0": 16335,
+  "x1": 16415,
+  "y0": 1159,
+  "y1": 1239,
+  "why": "a white water lily petal tip of the pond painting (designed white flower) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 7319,
+  "x1": 7399,
+  "y0": 845,
+  "y1": 925,
+  "why": "a catch-light on the painted face/berry (designed highlight, under 60 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 9875,
+  "x1": 9955,
+  "y0": 719,
+  "y1": 799,
+  "why": "a specular highlight of a berry/dew drop (designed, under 60 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 15147,
+  "x1": 15227,
+  "y0": 816,
+  "y1": 896,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 10630,
+  "x1": 10710,
+  "y0": 719,
+  "y1": 799,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 2562,
+  "x1": 2642,
+  "y0": 809,
+  "y1": 889,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 1108,
+  "x1": 1188,
+  "y0": 746,
+  "y1": 826,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 13610,
+  "x1": 13690,
+  "y0": 715,
+  "y1": 795,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ },
+ {
+  "level": "ch01_l1_b",
+  "x0": 10598,
+  "x1": 10678,
+  "y0": 851,
+  "y1": 931,
+  "why": "a specular highlight of a dew drop (designed, under 45 px) [TASK_35, reported to the owner in DECISION_QUEUE]"
+ }
 ]

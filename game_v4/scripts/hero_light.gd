@@ -9,7 +9,7 @@ const RIM := """shader_type canvas_item;
 uniform float strength = 0.0;
 uniform float lift = 1.0;           // a gentle brightening of the whole picture (the grandfather's dark browns)
 uniform float reach = 12.0;          // texels that make ~1.5 screen px
-uniform vec3 rim_color = vec3(1.0, 0.93, 0.78);
+uniform vec3 rim_color = vec3(0.96, 0.74, 0.44);      // amber, never near-white (rule 18)
 varying vec4 tint;                   // the part's own modulate (COLOR in fragment already holds the picture: never multiply by it)
 void vertex() { tint = COLOR; }
 void fragment() {

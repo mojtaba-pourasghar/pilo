@@ -104,7 +104,15 @@ func _run() -> void:
 			paused = true
 			await RenderingServer.frame_post_draw
 			var base: Color = get_root().get_viewport().get_texture().get_image().get_pixelv(at)
+			var cands: Array = []
 			for c in level.get_children():
+				cands.append(c)
+				if c == hero:
+					for g in c.get_children():
+						cands.append(g)
+						for g2 in g.get_children():
+							cands.append(g2)
+			for c in cands:
 				if not (c is CanvasItem) or not c.visible:
 					continue
 				c.visible = false

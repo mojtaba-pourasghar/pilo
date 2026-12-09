@@ -88,7 +88,7 @@ static func _soft_dot() -> Texture2D:
 	if _dot != null:
 		return _dot
 	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(0, Color(1, 1, 1, 0.72))        # (rule 18: the centre of every soft light never reaches pure white by itself)
 	g.set_color(1, Color(1, 1, 1, 0))
 	var t := GradientTexture2D.new()
 	t.gradient = g
