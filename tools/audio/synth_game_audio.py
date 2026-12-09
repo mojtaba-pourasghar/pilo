@@ -186,7 +186,8 @@ def musics():
     music("level", 96, 8, ch_menu, mel2, arp=True, vol=0.42)
 
 
-sfx()
-tick()
-musics()
-print("ok")
+if __name__ == "__main__":       # (importable: tools/audio/synth_surfaces.py uses its helpers)
+    sfx()
+    tick()
+    musics()
+    print("ok")
