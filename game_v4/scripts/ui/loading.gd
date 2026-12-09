@@ -100,7 +100,7 @@ func _ready() -> void:
 	_pct.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	# the tip on a small clean ribbon under the bar
 	var tip_key := "loading_tip_%d" % (1 + int(Time.get_ticks_msec() / 997) % 6)
-	V4.banner(s, Strings.t(tip_key), Vector2(840, 892), 66.0, 26)
+	V4.banner(s, Strings.t(tip_key), Vector2(840, 884), 78.0, 34, 0.0, SIZE.x * 0.8)   # (TASK_35: never wider than 80%, a long tip shrinks)
 	# the real requests: the game scene and the pieces of art of the level's family
 	_paths.append(Flow.GAME)
 	if id.begins_with("ch01_l1_"):
@@ -130,18 +130,27 @@ func _world(s: Control, env: String) -> void:
 		var path := "res://art/world/%s_%s.png" % [env, l[0]]
 		if not ResourceLoader.exists(path):
 			continue
-		var t: Texture2D = load(path)
-		var k := maxf(SIZE.x / t.get_width(), SIZE.y / t.get_height())
-		var sz := t.get_size() * k
-		var p := UI.picture(s, t, Rect2(Vector2((SIZE.x - sz.x) * 0.5, SIZE.y - sz.y), sz))
+		# TASK_35 row 2: the painting covers the WHOLE screen (anchored, any aspect ratio), the layout above it stays inside the stage
+		var p := TextureRect.new()
+		p.texture = load(path)
+		p.set_anchors_preset(Control.PRESET_FULL_RECT)
+		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		p.modulate = Color(0.78, 0.78, 0.86)
+		if l[0] == "L3":                                # (rule 18: the layer's pale mist halo is cut away, only the solid trees and rocks stay)
+			p.material = V4.shader("shader_type canvas_item;
+void fragment() { vec4 c = texture(TEXTURE, UV); c.a = smoothstep(0.6, 0.92, c.a); COLOR = c; }")
+		s.get_parent().add_child(p)
+		s.get_parent().move_child(p, 1 + (0 if l[0] == "L0" else 1))
 	var shade := ColorRect.new()                        # a soft dark band under the bar and the tip
-	shade.position = Vector2(0, 700)
-	shade.size = Vector2(SIZE.x, 244)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)      # (the whole width of any screen, the bottom 26%)
+	shade.anchor_top = 0.74
 	shade.color = Color(0.05, 0.04, 0.1, 0.0)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.material = V4.shader("shader_type canvas_item;\nvoid fragment() { COLOR = vec4(0.05, 0.04, 0.1, 0.55 * smoothstep(0.0, 0.6, UV.y)); }")
-	s.add_child(shade)
+	s.get_parent().add_child(shade)
+	s.get_parent().move_child(shade, 3)
 
 
 func progress() -> float:

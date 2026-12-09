@@ -126,12 +126,20 @@ static func ribbon(parent: Control, value: String, at: Vector2, width: float, si
 ## TASK_30 row 8: the scene-name banner as a 3-slice (art/ui/v4/f_banner_l|m|r, tools/build_banner.py): two leafy ends that never change and
 ## a dead-flat middle that stretches with the words. One line, centred, never smaller than `size`; the whole banner is `h` tall and centred
 ## on `at`. Returns the root (a Control of the banner's size, positioned so the band is centred on `at`).
-static func banner(parent: Control, value: String, at: Vector2, h := 84.0, size := 30, min_width := 0.0) -> Control:
+## the text box top, as a share of the ribbon height: puts the words on the middle of the green band (TASK_35 row 1)
+const BANNER_TEXT_Y := -0.015
+
+static func banner(parent: Control, value: String, at: Vector2, h := 84.0, size := 30, min_width := 0.0, max_width := 0.0) -> Control:
 	var tl := tex("f_banner_l")
 	var k := h / float(tl.get_height())
 	var cw := float(tl.get_width()) * k                          # one end cap
-	var text_w := GameFont.font("black").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * maxf(5.0, size * 0.16)
 	var core := cw * 0.5 + 26.0                                  # medallion + leaves, then 26 px of air before the words
+	var text_w := GameFont.font("black").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * maxf(5.0, size * 0.16)
+	var min_size := maxi(14, int(roundf(0.4 * size)))
+	# TASK_35 row 1: a long text shrinks (down to 40%) until the whole ribbon fits max_width, never cut off
+	while max_width > 0.0 and 2.0 * core + text_w > max_width and size > min_size:
+		size -= 1
+		text_w = GameFont.font("black").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0 * maxf(5.0, size * 0.16)
 	var total := maxf(maxf(2.0 * core + text_w, 2.0 * cw + 40.0), min_width)
 	var root := Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -148,7 +156,7 @@ static func banner(parent: Control, value: String, at: Vector2, h := 84.0, size 
 		t.size = Vector2(float(part[2]), h)
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(t)
-	var l := UI.text(root, value, Rect2(core, h * 0.075, total - 2.0 * core, h * 0.32), size, Color("fff0b8"), 12)
+	var l := UI.text(root, value, Rect2(core, h * BANNER_TEXT_Y, total - 2.0 * core, h * 0.32), size, Color("fff0b8"), 12)
 	GameFont.style(l, "title", size)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
