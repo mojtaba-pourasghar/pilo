@@ -469,6 +469,12 @@ class Shot extends Node2D:
 	var hit_hero := false
 	var harm := true            ## TASK_25: takes a heart (the moth's pollen only shoves)
 	var kind := ""
+	var bolt := false           ## TASK_38 row 4 (V5-11 art): the smoke bolt: additive picture, a glow, a spark trail, a four-stage burst, sound
+	var halves := 1             ## how much health the bolt takes (half hearts)
+	var _trail := 0.0
+	var _stage := -1
+	var _glow: Sprite2D
+	var covered := false        ## it died on the bush / cloak that hides him: no harm
 
 	func _ready() -> void:
 		_s = Sprite2D.new()
@@ -476,8 +482,33 @@ class Shot extends Node2D:
 		_s.scale = Vector2.ONE * size
 		add_child(_s)
 		z_index = 28
+		if bolt:
+			var sp := velocity.length()
+			_s.texture = Enemy.v5("shot_bolt_%d" % (2 if sp > 470.0 else (1 if sp > 340.0 else 0)))
+			_s.material = BowShot._add()
+			_s.scale = Vector2.ONE * size * 1.9
+			_glow = Sprite2D.new()
+			_glow.texture = BowShot._soft_dot()
+			_glow.material = BowShot._add()
+			_glow.modulate = Color(1.0, 0.55, 0.9, 0.75)
+			_glow.scale = Vector2.ONE * 0.55
+			add_child(_glow)
+			Snd.play("enemy_shot", -6.0, randf_range(0.95, 1.1))
 
 	func _physics_process(delta: float) -> void:
+		if done and bolt:
+			_f += delta
+			var st := mini(3, int(_f / 0.11))
+			if st != _stage:
+				_stage = st
+				_s.texture = Enemy.v5("shot_hit_%d" % st)
+			_s.rotation = 0.0
+			_s.scale = Vector2.ONE * size * (1.7 if not covered else 1.0) * (0.85 + 0.25 * _f / 0.45)
+			_s.modulate.a = 1.0 - clampf((_f - 0.22) / 0.23, 0.0, 1.0)
+			_glow.modulate.a = 0.75 * _s.modulate.a * (1.0 - clampf(_f / 0.2, 0.0, 1.0))
+			if _f > 0.46:
+				queue_free()
+			return
 		if done:
 			_f += delta
 			_s.scale = Vector2.ONE * size * (1.0 + _f * 3.0)
@@ -488,10 +519,19 @@ class Shot extends Node2D:
 		life += delta
 		velocity.y += gravity * delta
 		global_position += velocity * delta
-		_s.rotation = velocity.angle() if tex_fly.get_width() > tex_fly.get_height() * 1.3 else life * 4.0
-		if hero != null and global_position.distance_to(hero.global_position + Vector2(0, -75)) < 50.0:
+		_s.rotation = velocity.angle() if (bolt or tex_fly.get_width() > tex_fly.get_height() * 1.3) else life * 4.0
+		if bolt:
+			_trail -= delta
+			if _trail <= 0.0:
+				_trail = 0.035
+				_spark(global_position - velocity.normalized() * 26.0, 0.45)
+		var to_hero := global_position.distance_to(hero.global_position + Vector2(0, -75)) if hero != null else 1e9
+		if bolt and hero != null and hero.unseen and to_hero < 120.0:       # he is hidden (bush / cloak): the bolt bursts on the cover, harmless
+			covered = true
+			_end()
+		elif hero != null and to_hero < 50.0:
 			var lv: Node = hero.get_parent()
-			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind, 1)):
+			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind, halves)):
 				hero.velocity = Vector2(signf(velocity.x) * push, -380.0)
 				hero.bumped.emit()
 			hit_hero = true
@@ -510,11 +550,61 @@ class Shot extends Node2D:
 			return true
 		return false
 
+	## one small ember that fades behind the bolt (and flies out of the burst)
+	func _spark(at: Vector2, life_s: float, vel := Vector2.ZERO) -> void:
+		var sp := Sprite2D.new()
+		sp.texture = Enemy.v5("shot_spark_%d" % (randi() % 5))
+		sp.material = BowShot._add()
+		sp.global_position = at + Vector2(randf_range(-6, 6), randf_range(-6, 6))
+		sp.rotation = randf() * TAU
+		sp.scale = Vector2.ONE * randf_range(0.25, 0.5)
+		sp.z_index = 27
+		get_parent().add_child(sp)
+		var tw := sp.create_tween().set_parallel(true)
+		tw.tween_property(sp, "modulate:a", 0.0, life_s)
+		tw.tween_property(sp, "scale", sp.scale * 0.3, life_s)
+		tw.tween_property(sp, "global_position", sp.global_position + vel, life_s)
+		tw.chain().tween_callback(sp.queue_free)
+
 	func _end() -> void:
 		done = true
+		if bolt:
+			_f = 0.0
+			_stage = -1
+			Snd.play("enemy_hit", -4.0 if not covered else -9.0, randf_range(0.92, 1.08))
+			for i in 7:
+				_spark(global_position, 0.5, Vector2.from_angle(randf() * TAU) * randf_range(40.0, 120.0))
+			return
 		_s.texture = tex_hit
 		_s.scale = Vector2.ONE * size
 		_s.rotation = 0.0
+
+
+static var _v5_cache := {}
+
+
+static func v5(name: String) -> Texture2D:
+	if not _v5_cache.has(name):
+		_v5_cache[name] = load("res://art/enemy_fx/v5/%s.png" % name)
+	return _v5_cache[name]
+
+
+## TASK_38 row 4: a smoke bolt of the V5 art (additive picture, glow, spark trail, sound); it takes `halves` of health from the hero unless he hides
+func spawn_bolt(from: Vector2, vel: Vector2, grav: float, sz: float, halves := 1) -> Shot:
+	var s := Shot.new()
+	s.bolt = true
+	s.harm = true
+	s.kind = id
+	s.tex_fly = _fx_tex["smoke_fly"]
+	s.tex_hit = _fx_tex["smoke_hit"]
+	s.hero = hero
+	s.velocity = vel
+	s.gravity = grav
+	s.size = sz
+	s.halves = halves
+	s.global_position = from
+	get_parent().add_child(s)
+	return s
 
 
 func spawn_shot(tex: String, hit_tex: String, from: Vector2, vel: Vector2, grav: float, sz: float, push_power := 460.0, harm := true) -> Shot:

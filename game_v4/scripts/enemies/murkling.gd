@@ -8,6 +8,7 @@ const SPEED := 70.0
 const SHOT_SPEED := 360.0
 
 var big := false
+var _orb: Sprite2D                ## the glow that gathers at its mouth while it winds up (V5 orb, three sizes)
 
 
 func _setup() -> void:
@@ -61,11 +62,40 @@ func _think(delta: float) -> void:
 				goto("patrol")
 
 
+## TASK_38 row 4: the wind-up shows: a swirling ball of smoke grows at the mouth (three sizes of the V5 orb) and rings a rising shimmer
+func _charge_orb(g: float) -> void:
+	if _orb == null:
+		_orb = Sprite2D.new()
+		_orb.material = BowShot._add()
+		_orb.z_index = 30
+		add_child(_orb)
+	if state != "telegraph" or g <= 0.02:
+		_orb.visible = false
+		return
+	if not _orb.visible:
+		Snd.play("enemy_charge", -8.0, 1.1 if not big else 0.9)
+	_orb.visible = true
+	_orb.texture = Enemy.v5("shot_orb_%d" % (0 if g < 0.4 else (1 if g < 0.75 else 2)))
+	_orb.position = Vector2(facing * 36.0, -body_h * 0.62)
+	_orb.rotation = state_t * 5.0
+	_orb.scale = Vector2.ONE * lerpf(0.06, 0.2, g) * (1.35 if big else 1.0)
+	_orb.modulate = Color(1, 1, 1, 0.4 + 0.6 * g)
+
+
 func _spit() -> void:
 	var from := global_position + Vector2(facing * 34.0, -body_h * 0.7)
-	var dx := absf(hero.global_position.x - global_position.x) if hero else 300.0
-	var vx := facing * clampf(dx * 0.9, 220.0, SHOT_SPEED)
-	spawn_shot("smoke_fly", "smoke_hit", from, Vector2(vx, -300.0), 520.0, 0.3)
+	# TASK_38 row 4: it AIMS: a lob that reaches his chest where he stands (a little ahead of him if he runs), so a bolt really lands on a hero who
+	# does not react; he dodges by jumping over it, stepping out of the way, hiding in a bush or under the cloak
+	var target := (hero.global_position + Vector2(0, -75.0)) if hero != null else from + Vector2(facing * 300.0, 60.0)
+	var dx := target.x - from.x
+	var t_fly := clampf(absf(dx) / SHOT_SPEED, 0.5, 1.1)
+	if hero != null:
+		dx += hero.velocity.x * t_fly * 0.55
+	var vx := dx / t_fly
+	var vy := ((target.y - from.y) - 0.5 * 520.0 * t_fly * t_fly) / t_fly
+	spawn_bolt(from, Vector2(vx, vy), 520.0, 0.3 if not big else 0.4, 1 if not big else 2)
+	if _orb != null:
+		_orb.visible = false
 
 
 ## The V3 puff rig (CreatureRig) carries the life (steps, breath, blinks, plumes); here only the attack's swelling is added.
@@ -76,6 +106,7 @@ func _animate(delta: float) -> void:
 		swell = lerpf(0.82, 1.0, clampf(state_t / recover_time, 0.0, 1.0))
 	elif state == "attack":
 		swell = 1.35
+	_charge_orb(g)
 	var puffed := rig as CreatureRig
 	if not puffed.menace:
 		puffed.set_menace(true)                 # TASK_37 row 5: frowning eyes, smoke teeth and smoke arms (until the V5 sheet)
