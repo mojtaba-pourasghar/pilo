@@ -63,6 +63,9 @@ var surface_y := 0.0             ## the water line of the pond he swims in (for 
 const DROWN_EVERY := 2.5           ## seconds between the half hearts lost without air
 const BREATH_MAX := 8.0           ## seconds under water (TASK_27 row 8)
 var breath := BREATH_MAX
+const REED_LEN := 260.0            ## TASK_39 row 3: the reed is this long: deeper than that (head below the surface) it no longer reaches the air
+var reed_ok := false              ## the reed reaches the surface right now
+var _reed_warned := false
 var reed := false                 ## TASK_38 row 5: the breathing reed (found on the shore): under water he breathes through it
 var _drown_t := 0.0
 
@@ -465,7 +468,12 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	state = "swim"
 	# the breath: the head under the surface uses it up; at the surface it comes back at once; empty = the rescue bubble
 	if depth > 55.0:
-		if reed:
+		reed_ok = reed and depth <= REED_LEN
+		if reed and not reed_ok and not _reed_warned:
+			_reed_warned = true                  # (too deep for it: "the reed is short, come up")
+			if get_parent() != null and get_parent().has_method("reed_short"):
+				get_parent().call("reed_short")
+		if reed_ok:
 			breath = BREATH_MAX                  # (the reed reaches the surface: he breathes freely)
 			_drown_t = 0.0
 		else:
@@ -482,6 +490,8 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 					if get_parent() != null and get_parent().has_method("drown_hit"):
 						get_parent().call("drown_hit")
 	else:
+		reed_ok = reed
+		_reed_warned = false
 		_drown_t = 0.0
 		breath = move_toward(breath, BREATH_MAX, delta * 6.0)
 

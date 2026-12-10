@@ -217,6 +217,7 @@ func _swim_view(delta: float) -> void:
 		_egg_sp.visible = kind != "" and body.egg
 	if _swim_w <= 0.0:
 		rig.rotation = 0.0
+		_reed_view(body.facing if body.facing != 0.0 else 1.0, "")
 		return
 	if kind != "":
 		_swim_angle = lerpf(_swim_angle, SwimPose.body_angle(kind, body.velocity), 1.0 - exp(-7.0 * delta))
@@ -230,6 +231,7 @@ func _swim_view(delta: float) -> void:
 	var lying: Vector2 = target - hips.rotated(rig.rotation)
 	rig.position = rig.position.lerp(lying, _swim_w)
 	if kind == "":
+		_reed_view(face, "")
 		return
 	if body.egg:
 		if _egg_sp == null:
@@ -246,9 +248,11 @@ func _swim_view(delta: float) -> void:
 	_reed_view(face, kind)
 
 
-## TASK_38 row 5: the breathing reed in his mouth, pointing up to the air (only while he swims)
+## TASK_38 row 5 + TASK_39 row 3: the breathing reed. On land it is tucked in his belt behind the back (never in the air). In the water it sits in his
+## lips (its lower end at the mouth) and runs straight up: its tip stands out of the water when the head is no deeper than the reed is long
+## (HeroBody.REED_LEN); deeper than that it hangs short of the surface and the air runs out.
 func _reed_view(face: float, kind: String) -> void:
-	if not body.reed or kind == "":
+	if not body.reed:
 		if _reed_sp != null:
 			_reed_sp.visible = false
 		return
@@ -256,16 +260,25 @@ func _reed_view(face: float, kind: String) -> void:
 		_reed_sp = Sprite2D.new()
 		_reed_sp.texture = load("res://art/l1/n/reed_mouth.png")
 		_reed_sp.centered = false
-		_reed_sp.offset = Vector2(0.0, -float(_reed_sp.texture.get_height()) * 0.5)
-		_reed_sp.scale = Vector2(0.26, 0.26)
+		_reed_sp.offset = Vector2(0.0, -float(_reed_sp.texture.get_height()) * 0.5)      # (the left end of the picture is the mouth end)
 		_reed_sp.z_index = 30
 		_reed_sp.top_level = true
 		add_child(_reed_sp)
-	var head: Node2D = rig.bones["head"]
 	_reed_sp.visible = true
-	_reed_sp.flip_h = face < 0.0
-	_reed_sp.global_position = head.global_position + Vector2(face * 18.0, 12.0)
-	_reed_sp.rotation = -1.05 * face
+	var tw := float(_reed_sp.texture.get_width())
+	if kind == "":                                       # on land: in the belt, leaning up behind his back
+		var hips: Node2D = rig.bones["hips"]
+		_reed_sp.global_position = hips.global_position + Vector2(-face * 8.0, -10.0)
+		_reed_sp.rotation = -2.2 if face > 0.0 else -0.94
+		_reed_sp.scale = Vector2(95.0 / tw, 0.22)
+		return
+	var head: Node2D = rig.bones["head"]
+	var mouth: Vector2 = head.global_position + Vector2(face * 18.0, 12.0)
+	var to_air: float = mouth.y - body.surface_y         # how far the mouth is below the surface
+	var length := clampf(to_air + 18.0, 46.0, HeroBody.REED_LEN)
+	_reed_sp.global_position = mouth
+	_reed_sp.rotation = -PI * 0.5 + 0.09 * face
+	_reed_sp.scale = Vector2(length / tw, 0.26)
 
 
 func _gauge(delta: float) -> void:

@@ -660,6 +660,11 @@ func drown_warn() -> void:
 	Snd.play("dew", -4.0, 0.6)
 
 
+func reed_short() -> void:
+	_banner(Strings.t("reed_short"))
+	Snd.play("dew", -4.0, 0.7)
+
+
 func drown_hit() -> void:
 	if hero == null or _defeated or _rescuing or _finished:
 		return

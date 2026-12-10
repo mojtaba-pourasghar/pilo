@@ -92,6 +92,17 @@ func _ready() -> void:
 		l.health = 6
 		await _hold(h, at, _s(15.0))
 		ok(h.breath == HeroBody.BREATH_MAX and l.health == 6, "%s: with the reed 15 s under water cost nothing (breath %.1f, health %d)" % [id, h.breath, l.health])
+		ok(h.reed_ok, "%s: at the allowed depth the reed reaches the air" % id)
+		if id == "ch01_l1_a":                           # TASK_39 row 3: the reed is HeroBody.REED_LEN long; deeper than that it does not reach the surface
+			var deep := Vector2(at.x, float(water.d.y) + 70.0 + HeroBody.REED_LEN + 90.0)
+			h.breath = HeroBody.BREATH_MAX
+			l.health = 6
+			await _hold(h, deep, _s(3.0))
+			ok(not h.reed_ok and h.breath < HeroBody.BREATH_MAX - 1.5, "%s: deeper than the reed is long it does not reach: the air runs down (%.1f)" % [id, h.breath])
+			await _hold(h, deep, _s(7.0))
+			ok(int(l.hits_by.get("drown", 0)) >= 1 and l.health < 6, "%s: and then the hearts go (drowning %d, health %d)" % [id, int(l.hits_by.get("drown", 0)), l.health])
+			await _hold(h, at, _s(1.0))
+			ok(h.reed_ok and h.breath == HeroBody.BREATH_MAX, "%s: back up to the allowed depth the reed works again" % id)
 		h.reed = false
 		# picking it up: walk to it
 		var rd: Node2D = reeds[0]
