@@ -39,5 +39,8 @@
  "pickup_heart_value": 1,
  "heart_price_coins": 50,
  "heart_price_diamonds": 1,
- "_note2": "heart prices are placeholders (NEEDS_OWNER_APPROVAL)"
+ "_note2": "heart prices are placeholders (NEEDS_OWNER_APPROVAL)",
+ "start_arrows": 12,
+ "arrow_packs": [[10, 20], [25, 45], [50, 80]],
+ "_note3": "TASK_37 row 2: Arsam's arrows are spent; packs of [arrows, coins] in the shop (placeholder prices, NEEDS_OWNER_APPROVAL)"
 }

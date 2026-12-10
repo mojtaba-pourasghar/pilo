@@ -397,6 +397,8 @@ func _ready() -> void:
 	hero.landed.connect(_on_landed)
 	hero.jumped.connect(func(): Snd.play("jump", -4.0))
 	hero.shot_requested.connect(func(_at: Vector2, _tg: Node2D): Snd.play("arrow", -3.0))
+	hero.ammo_empty.connect(_on_ammo_empty)
+	_arrows_start.call_deferred()
 	Snd.voice_stop()
 	Snd.music("level")
 	if String(data.get("companion_id", "")) != "":
@@ -498,6 +500,10 @@ func _process(_delta: float) -> void:
 		_last_banner.self_modulate.a = move_toward(_last_banner.self_modulate.a, 0.0 if hero.climbing else 1.0, _delta * 6.0)
 	_tick_text(_delta)
 	health_flash = maxf(0.0, health_flash - _delta)
+	_ammo_t = maxf(0.0, _ammo_t - _delta)
+	ammo_flash = maxf(0.0, ammo_flash - _delta)
+	if hero != null and hero.ranged and _arrows_ready and int(hero.ammo) != Economy.arrows():
+		Economy.set_arrows(int(hero.ammo))      # every arrow spent or found is kept (the quiver goes on to the next level)
 	# sound: footsteps by distance run, the ambience of the zone the hero stands in (it cross-fades at the gate between two)
 	if hero != null and hero.control != null:
 		if hero.is_on_floor() and absf(hero.velocity.x) > 70.0:
@@ -567,6 +573,8 @@ func _process(_delta: float) -> void:
 		if hero.global_position.x > float(CHECKPOINTS[i][0]) and hero.is_on_floor():
 			if i > _checkpoint and bool(data.get("l1", false)):
 				heal(HEALTH_MAX)                  # TASK_37 row 1: a save point of level 1 fills the hearts
+				if hero.ranged and hero.ammo < L1_ARROWS:
+					hero.ammo = L1_ARROWS         # TASK_37 row 2: ... and the quiver
 			_checkpoint = maxi(_checkpoint, i)
 
 
@@ -671,6 +679,71 @@ func _defeat(then_kind: String) -> void:
 	_to_checkpoint()
 	if _econ_on() and Economy.hearts() == 0 and Flow.level != "" and lives_on():
 		_show_hearts_out()
+
+
+## TASK_37 row 2 (rule 20): Arsam's arrows are spent. The quiver starts with what he has (Economy.arrows()); level 1 always gives him at
+## least L1_ARROWS and its save points fill it to that. Empty: a line and a guide arrow toward the nearest pack of arrows.
+const L1_ARROWS := 12.0
+var _arrows_ready := false
+var _ammo_t := 0.0
+var ammo_flash := 0.0                ## the HUD quiver glows after a pack
+
+
+func _arrows_start() -> void:
+	if hero == null or not hero.ranged:
+		return
+	hero.ammo = float(Economy.arrows())
+	if bool(data.get("l1", false)) and hero.ammo < L1_ARROWS:
+		hero.ammo = L1_ARROWS
+	_arrows_ready = true
+
+
+func _on_ammo_empty() -> void:
+	if _ammo_t > 0.0:
+		return
+	_ammo_t = 4.0
+	_banner(Strings.t("ammo_out"))
+	var best: Node2D = null
+	for p in get_tree().get_nodes_in_group("pickup"):
+		if p.get("d") is Dictionary and String(p.d.get("kind", "")) == "arrows" and not bool(p.get("_taken")):
+			if best == null or absf(p.global_position.x - hero.global_position.x) < absf(best.global_position.x - hero.global_position.x):
+				best = p
+	if best != null:
+		var g := AmmoPointer.new()
+		g.hero = hero
+		g.target = best
+		add_child(g)
+
+
+func _float_text(t: String, at: Vector2) -> void:
+	var l := _label(t, 40)
+	l.add_theme_color_override("font_color", Color("ffe9a8"))
+	var sp: Vector2 = cam.get_canvas_transform() * (at + Vector2(-40, -90))
+	l.position = sp
+	var tw := create_tween()
+	tw.tween_property(l, "position:y", sp.y - 70.0, 0.9)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9)
+	tw.tween_callback(l.queue_free)
+
+
+## the art guide arrow over the hero, turned toward the nearest pack of arrows, for 4 s
+class AmmoPointer extends Node2D:
+	var hero: Node2D
+	var target: Node2D
+	var _t := 0.0
+	func _ready() -> void:
+		z_index = 30
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t > 4.0 or not is_instance_valid(target) or not is_instance_valid(hero):
+			queue_free()
+			return
+		var dir := signf(target.global_position.x - hero.global_position.x)
+		global_position = hero.global_position + Vector2(dir * 150.0, -110.0)       # beside him, on the side of the pack
+		queue_redraw()
+	func _draw() -> void:
+		var to := target.global_position - global_position
+		GuideArt.arrow(self, Vector2.ZERO, 0.0 if to.x >= 0.0 else PI, 90.0, minf(1.0, _t * 3.0) * minf(1.0, (4.0 - _t) * 2.0), _t)
 
 
 ## a ring of soft gold motes turning over the head of the defeated hero
@@ -875,8 +948,14 @@ func add_pickup_at(kind: String, at: Vector2) -> void:
 		add_child(pn)
 
 
-func add_pickup(kind: String, at: Vector2) -> void:
+func add_pickup(kind: String, at: Vector2, n_arrows := 4) -> void:
 	Snd.play("heart" if kind == "heart" else "coin", -3.0)
+	if kind == "arrows":                      # TASK_37 row 2: a pack of arrows into the quiver
+		hero.ammo += float(n_arrows)
+		ammo_flash = 0.8
+		_float_text("+" + _fa(n_arrows) + " " + Strings.t("shop_unit_arrows"), at)
+		_puff(at, 6)
+		return
 	if kind == "heart":
 		hearts_got += 1
 		if not heal(2):                       # TASK_37 row 1: a heart heals first; at full health it is a life for later

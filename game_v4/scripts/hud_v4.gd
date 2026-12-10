@@ -45,6 +45,7 @@ func _ready() -> void:
 	# kept here: a picture loaded only inside _draw is freed before it reaches the screen (a white square)
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
+	_tex["quiver"] = load("res://art/ch01_items/pickups/arrows_bundle.png")
 	_tex["cloak"] = load("res://art/rig3/grandfather/cape_3.png")
 	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
 		_rects[n] = _rect(n).grow(6.0)
@@ -104,6 +105,41 @@ func _blit(n: String, mod := Color.WHITE, at := Vector2.INF, scale := 1.0) -> vo
 	r.size *= scale
 	r.position = c - r.size * 0.5
 	draw_texture_rect(t, r, false, mod)
+
+
+## TASK_37 row 2 (rule 20): the quiver beside the fire button - the arrow bundle of the V4 pickups on a brass plate and "×12"; every shot
+## takes one; at 3 or fewer it blinks, at none it is dark red; after a pack it glows. (The old blue bar of 5 recharging arrows is gone.)
+var _quiver_lbl: Label
+
+func _draw_quiver() -> void:
+	var n := int(hero.ammo)
+	var fr := _rect("fire_btn")
+	var plate := Rect2(fr.position + Vector2(-168.0, fr.size.y * 0.58) * Vector2(s, 1.0), Vector2(176.0, 70.0) * s)
+	plate.position.x = fr.position.x - 172.0 * s
+	var low := n <= 3
+	var blink := 0.68 + 0.32 * sin(Time.get_ticks_msec() * 0.012) if low and n > 0 else 1.0
+	var tint := Color(1, 1, 1) if n > 0 else Color(1.0, 0.55, 0.5)
+	draw_texture_rect(V4.tex("plate_s"), plate, false, Color(1, 1, 1, 0.95))
+	var fl: float = float(level.get("ammo_flash")) if level != null and level.get("ammo_flash") != null else 0.0
+	if fl > 0.0:
+		draw_texture_rect(BowShot._soft_dot(), plate.grow(18.0 * s), false, Color(1.0, 0.82, 0.35, fl * 0.6))
+	var ic: Texture2D = _tex["quiver"]
+	var isz := Vector2(ic.get_width(), ic.get_height()) * (92.0 * s / float(ic.get_height()))
+	var ip := Vector2(plate.position.x - isz.x * 0.25, plate.get_center().y - isz.y * 0.55)       # the bundle at the outer end, away from the button
+	draw_texture_rect(ic, Rect2(ip, isz), false, Color(tint.r, tint.g, tint.b, (0.35 if n == 0 else 1.0) * blink))
+	if _quiver_lbl == null:
+		_quiver_lbl = Label.new()
+		_quiver_lbl.add_theme_font_size_override("font_size", int(40.0 * s))
+		_quiver_lbl.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.03))
+		_quiver_lbl.add_theme_constant_override("outline_size", int(8.0 * s))
+		_quiver_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_quiver_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(_quiver_lbl)
+	_quiver_lbl.text = "×" + UI.fa(n)
+	_quiver_lbl.position = plate.position + Vector2(plate.size.x * 0.36, 0)
+	_quiver_lbl.size = Vector2(plate.size.x * 0.6, plate.size.y)
+	_quiver_lbl.add_theme_color_override("font_color", Color("ffe9a8") if n > 3 else (Color("ffb070") if n > 0 else Color("ff8a7a")))
+	_quiver_lbl.modulate.a = blink
 
 
 ## TASK_37 row 1 (rule 20): the hero's health in EVERY level (level 1 too): 3 hearts in the design's heart pill (cut to 3 places: its left
@@ -189,15 +225,8 @@ func _draw() -> void:
 			draw_texture_rect(ff, Rect2(cc - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, cm)
 		var ccd: float = float(level.companion.get("cooldown")) if level.companion != null else 0.0
 		_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
-	if hero != null and hero.ranged:               # the arrows belong to the bow
-		_blit("ammo_frame")
-		var ammo: float = hero.ammo if hero != null else 5.0
-		var amr := _rect("ammo_frame")
-		for i in 5:
-			var full := clampf(ammo - float(i), 0.0, 1.0)
-			var cx := amr.position.x + amr.size.x * (0.14 + 0.18 * float(i))
-			var cy := amr.get_center().y + (-3.0 * s if _empty_t > 0.0 else 0.0)
-			_arrow_icon(Vector2(cx, cy), amr.size.y * 0.62, full)
+	if hero != null and hero.ranged:               # the arrows belong to the bow (the grandfather has none: no quiver)
+		_draw_quiver()
 	# bottom right: fire, jump, skill
 	var fire_scale := 1.0 - 0.08 * float(_press.get("fire_btn", 0.0)) * 4.0
 	_blit("fire_btn", Color.WHITE, Vector2.INF, fire_scale)

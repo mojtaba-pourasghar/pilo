@@ -53,7 +53,7 @@ static func free_mode() -> bool:
 
 
 static func _load() -> void:
-	state = {"coins": int(cfg.start_coins), "diamonds": 0, "hearts": int(cfg.start_hearts), "regen_at": 0.0, "stars": {}, "dew_total": 0, "clockets_total": 0, "finished": {}}
+	state = {"coins": int(cfg.start_coins), "diamonds": 0, "hearts": int(cfg.start_hearts), "regen_at": 0.0, "stars": {}, "dew_total": 0, "clockets_total": 0, "finished": {}, "arrows": int(cfg.get("start_arrows", 12))}
 	if FileAccess.file_exists(_path()):
 		var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path()))
 		if v is Dictionary:
@@ -63,6 +63,8 @@ static func _load() -> void:
 
 static func _save() -> void:
 	var f := FileAccess.open(_path(), FileAccess.WRITE)
+	if f == null:
+		return
 	f.store_string(JSON.stringify(state))
 
 
@@ -140,6 +142,33 @@ static func add_heart(n := 1) -> void:
 	state.hearts = clampi(int(state.hearts) + n, 0, int(cfg.hearts_max) * 2)
 	_save()
 	_emit(listeners)
+
+
+## TASK_37 row 2 (rule 20): Arsam's light arrows are spent, one a shot; found in the levels (packs of 3-5) and bought with coins.
+static func arrows() -> int:
+	_ensure()
+	return int(state.get("arrows", int(cfg.get("start_arrows", 12))))
+
+
+static func set_arrows(n: int) -> void:
+	_ensure()
+	if int(state.get("arrows", -1)) == maxi(n, 0):
+		return
+	state.arrows = maxi(n, 0)
+	_save()
+	_emit(listeners)
+
+
+## a pack of the shop: [arrows, coins]. Returns true when bought.
+static func buy_arrows(pack: int) -> bool:
+	_ensure()
+	var packs: Array = cfg.get("arrow_packs", [])
+	if pack < 0 or pack >= packs.size():
+		return false
+	if not spend_coins(int(packs[pack][1])):
+		return false
+	set_arrows(arrows() + int(packs[pack][0]))
+	return true
 
 
 ## Hearts for coins / diamonds (the prices are placeholders, data/economy.json). Returns true when bought.

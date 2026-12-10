@@ -1253,6 +1253,41 @@
    "kind": "heart",
    "x": 13600,
    "y": 845
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "n": 4,
+   "x": 2600,
+   "y": 865
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "n": 4,
+   "x": 6600,
+   "y": 1060
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "n": 5,
+   "x": 9600,
+   "y": 940
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "n": 4,
+   "x": 12700,
+   "y": 940
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "n": 5,
+   "x": 14950,
+   "y": 560
   }
  ],
  "vines": [],

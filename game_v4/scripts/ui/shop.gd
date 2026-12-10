@@ -5,7 +5,7 @@ extends CanvasLayer
 ## bottom banner (chest, red ribbon, gold button). Text only from strings_fa.json; pack sizes in data/shop.json.
 ##   hearts tab: really buys hearts with coins / diamonds (placeholder prices, data/economy.json).
 ##   coins / diamonds tabs and the banner are real-money items: parent gate, then "soon" (no billing exists).
-##   looks / specials tabs: no content yet -> "soon".
+##   looks tab: no content yet -> "soon"; specials tab: packs of arrows for coins (TASK_37 row 2).
 ## `closed` is emitted when it closes.
 
 signal closed
@@ -108,6 +108,13 @@ func _items() -> Array:
 			out.append({"icon": "i_heart", "name": Strings.t("shop_fill_hearts"), "price": UI.fa(pd * maxi(missing, 1)) + " " + Strings.t("shop_unit_diamonds"), "act": _buy_hearts.bind(0, true)})
 			for k in 2:
 				out.append({"icon": "i_heart", "name": Strings.t("ui_soon"), "price": Strings.t("ui_soon"), "act": soon})
+		4:                                  # TASK_37 row 2: packs of light arrows for coins (placeholder prices, data/economy.json)
+			var packs: Array = Economy.cfg.get("arrow_packs", [])
+			for k in packs.size():
+				out.append({"icon": "i_bow", "name": UI.fa(int(packs[k][0])) + " " + Strings.t("shop_unit_arrows"),
+					"price": UI.fa(int(packs[k][1])) + " " + Strings.t("shop_unit_coins"), "act": _buy_arrows.bind(k)})
+			while out.size() < 6:
+				out.append({"icon": ICONS[_tab], "name": Strings.t("ui_soon"), "price": Strings.t("ui_soon"), "act": soon})
 		_:
 			for k in 6:
 				out.append({"icon": ICONS[_tab], "name": Strings.t("ui_soon"), "price": Strings.t("ui_soon"), "act": soon})
@@ -129,6 +136,14 @@ func _buy_hearts(n: int, with_diamonds: bool) -> void:
 		if not (Economy.buy_heart_diamonds() if with_diamonds else Economy.buy_heart_coins()):
 			break
 	UI.toast(_s, Strings.t("shop_bought"))
+	_pick(_tab)
+
+
+func _buy_arrows(k: int) -> void:
+	if not Economy.buy_arrows(k):
+		UI.toast(_s, Strings.t("ho_need_coins"))
+		return
+	UI.toast(_s, Strings.t("shop_bought_arrows"))
 	_pick(_tab)
 
 

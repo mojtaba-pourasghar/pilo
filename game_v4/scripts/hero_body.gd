@@ -42,8 +42,7 @@ var gliding := false
 var on_wall := 0.0               ## -1 / 1: the wall side while sliding
 var strike_t := 0.0
 var ranged := true               ## Arsam: a tap on a creature shoots the light bow instead of a close strike
-const AMMO_MAX := 5.0
-const AMMO_RECHARGE := 1.2          ## seconds for one more light arrow
+const AMMO_MAX := 12.0             ## TASK_37 row 2: the full quiver (the level sets ammo from Economy.arrows(); arrows are spent, no recharge)
 var ammo := AMMO_MAX
 var bow_busy := false            ## set by the view while a shot is under way
 var land_squash := 0.0
@@ -143,7 +142,6 @@ func _physics_process(delta: float) -> void:
 			position.y += 2.0
 		else:
 			velocity.y = maxf(velocity.y, 900.0)
-	ammo = minf(AMMO_MAX, ammo + delta / AMMO_RECHARGE)
 	if req.strike != Vector2.INF:
 		_strike(req.strike)
 	elif bool(req.fire):

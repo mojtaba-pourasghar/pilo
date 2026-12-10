@@ -873,7 +873,7 @@ class Pickup extends Area2D:
 
 	func _ready() -> void:
 		var kind := String(d.get("kind", "coin"))
-		_tex = load("res://art/ch01_items/pickups/%s.png" % ("heart" if kind == "heart" else "coin_front"))
+		_tex = load("res://art/ch01_items/pickups/%s.png" % {"heart": "heart", "arrows": "arrows_bundle"}.get(kind, "coin_front"))
 		collision_layer = 0
 		collision_mask = 1
 		var sh := CollisionShape2D.new()
@@ -883,14 +883,26 @@ class Pickup extends Area2D:
 		add_child(sh)
 		add_to_group("pickup")
 		_t = position.x * 0.013
+		if kind == "arrows":
+			_rest.call_deferred()
 		z_index = 8
 		body_entered.connect(func(b):
 			if b is HeroBody and not _taken:
 				take())
 
+	## the pack of arrows lies on the real ground under it (rule 17), never in the air
+	func _rest() -> void:
+		if level != null and level.has_method("floor_below"):
+			var fy: float = level.floor_below(global_position.x, global_position.y - 260.0)
+			if fy != INF:
+				global_position.y = fy
+
 	func take() -> void:
 		_taken = true
-		level.call("add_pickup", String(d.get("kind", "coin")), global_position)
+		if String(d.get("kind", "")) == "arrows":
+			level.call("add_pickup", "arrows", global_position, int(d.get("n", 4)))
+		else:
+			level.call("add_pickup", String(d.get("kind", "coin")), global_position)
 		var tw := create_tween()
 		tw.tween_property(self, "position:y", position.y - 60.0, 0.3)
 		tw.parallel().tween_property(self, "scale", Vector2(1.7, 1.7), 0.3)
@@ -905,6 +917,15 @@ class Pickup extends Area2D:
 		if _tex == null:
 			return
 		var k := String(d.get("kind", "coin"))
+		if k == "arrows":                     # TASK_37 row 2: the bundle LIES on the ground (rule 17), leaning; a slow glow says "take me"
+			Props.contact(self, Vector2(0, 2), 90.0)
+			var ah := 78.0
+			var aw := ah * float(_tex.get_width()) / float(_tex.get_height())
+			var pulse := 1.0 + 0.04 * sin(_t * 3.0)
+			draw_set_transform(Vector2(0, -ah * 0.42), 0.55, Vector2(pulse, pulse))
+			draw_texture_rect(_tex, Rect2(-aw * 0.5, -ah * 0.5, aw, ah), false)
+			draw_set_transform(Vector2.ZERO)
+			return
 		var bob := sin(_t * 3.0) * 6.0
 		var h := 84.0 if k == "heart" else 70.0
 		var w := h * float(_tex.get_width()) / float(_tex.get_height())
