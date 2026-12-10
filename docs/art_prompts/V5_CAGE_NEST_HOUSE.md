@@ -68,3 +68,12 @@ Hand-painted 2D children's-book game art, soft painterly shading, warm clean out
 ```
 Game UI icon in the same style as a clockwork forest brass-and-amber interface (round brass frame with tiny gears and small leaves, glossy amber glass inside), no text. Draw 2 separate icons on a flat pure magenta background (#FF00FF, solid; no magenta or white in the art): (1) a closed eye with long soft lashes in cream-gold on deep green glass, calm; (2) the same frame with an open eye in warm amber, alert. Same size, centered, with empty space around each.
 ```
+
+---
+## V5-6b — مهٔ زنده (تهدیدآمیز، بدون چهره روی بدن) — جایگزین V5-6
+- **ذخیره:** `art_in/ch01/parts/fog_chaser_v5b.png`
+- **توضیح:** شیت قبلی بدنِ چهره‌دار با چشم گرد و لبخند داشت (بامزه) و روی سفید بود. این بار بدن **بی‌چهره** و چهره‌ها قطعهٔ جدا و **اخمو** باشند؛ زمینه ماژنتا.
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, no text, no watermark. Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid, no gradient, no texture). Do not use magenta, pink or white anywhere in the artwork (use deep violet, indigo and charcoal-grey smoke colors only). A big menacing-but-kid-safe living smoke creature, side view, built from separate parts, each in its own empty grid cell, never touching. Parts: (1) main body: a large heavy mass of dark indigo-violet swirling smoke with a darker underside and NO face drawn on it, a rounded head-lump on the front side where a face will be attached; (2) two long thick arm-tendrils ending in clawed smoke hands (4 curved wispy fingers), one raised and one reaching forward; (3) a long trailing smoke tail; (4) eight ANGRY eye pieces, glowing amber-yellow, narrow and slanted with heavy dark brow ridges: glare, squint, wide-angry, side-glare, blink half-closed, closed, hurt-flinch, tired; (5) four mouths made of dark gaps with a few small pointed smoke-teeth (not realistic, no blood): snarl, roar wide open, grumble, gritted; (6) five loose dense smoke puffs of different sizes in darker violet; (7) a small spiky smoke crown/ridge piece for the back of the head. Edges soft and misty, strong silhouette, intimidating but cartoon-safe for ages 8-15.
+```
