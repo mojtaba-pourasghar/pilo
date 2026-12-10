@@ -278,3 +278,8 @@
 - Murkling‌های مسیر: همان چهرهٔ اخمو؛ پیش از تف، غرش کوتاه و دهان باز.
 - صدا: `tools/audio/synth_beast.py` (ساختهٔ خود، بدون ضبط)، ثبت در `docs/audio/sound_sources.json`.
 - عکس: `docs/screens/task37/05_beast_menace.jpg` (اخم، دست‌ها، غرش با دهان باز). ابزار: `tests/beast_shot.gd`. rig ۷۴/۰، enemy ۲۸/۰، damage ۲۷/۰؛ ربات A و B `rescues=0 failures=0`.
+
+## گام 47 — TASK_38 ردیف ۱: جعبهٔ قلب HUD با هنر V5-9
+- `tools/cut_v5_hearts.py` (ماژنتا): `art/ui/v4/hud_frame` (قاب برنجی با چرخ‌دنده، شیشهٔ سبز، ۳ جایگاه گرد، برگ)، `hud_heart_full|half|empty`، `hud_spark_gain|crack`.
+- `hud_v4.gd::_draw_health`: قاب تازه به‌جای قاب آبی تخت (بدون لبهٔ بریده)؛ قلب جواهری پر/نیم/خالی در هر جایگاه؛ قلبِ ازدست‌رفته ترک‌خورده با جرقهٔ ترک، تورم و لرزش؛ ترمیم با جرقهٔ طلایی؛ قلب آخر می‌تپد. قاب باریک شد تا به نوار پیشرفت نخورد.
+- عکس: `docs/screens/task38/01_hearts_hud_v5.png` (سه قلب، ضربه با ترک، یک‌ونیم، یک). rig ۷۴/۰، damage ۲۷/۰، `art_alpha_check` ۰ هاله.

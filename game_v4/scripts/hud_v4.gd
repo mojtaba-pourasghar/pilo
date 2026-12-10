@@ -46,6 +46,8 @@ func _ready() -> void:
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
 	_tex["quiver"] = load("res://art/ch01_items/pickups/arrows_bundle.png")
+	for n in ["hud_frame", "hud_heart_full", "hud_heart_half", "hud_heart_empty", "hud_spark_gain", "hud_spark_crack"]:
+		_tex[n] = V4.tex(n)
 	_tex["i_hidden"] = V4.tex("i_hidden")
 	_tex["i_seen"] = V4.tex("i_seen")
 	_tex["cloak"] = load("res://art/rig3/grandfather/cape_3.png")
@@ -174,40 +176,52 @@ func _draw_eye() -> void:
 	draw_texture_rect(tex, Rect2(c - sz * 0.5, sz), false, Color(1, 1, 1, _eye_on))
 
 
-## TASK_37 row 1 (rule 20): the hero's health in EVERY level (level 1 too): 3 hearts in the design's heart pill (cut to 3 places: its left
-## part and its right cap), half hearts shown as a heart filled to its middle. The heart just lost swells and dims.
+## TASK_38 row 1 (V5-9 art): the hero's health in EVERY level: the brass pill with its gear and green glass (3 round slots) and a jewelled
+## heart in each (full / half / empty). The heart just lost cracks (spark + swell + shake), a healed one sparkles, the last heart beats.
+const HF_POS := Vector2(148.0, 24.0)                 ## design px (1680 x 944)
+const HF_W := 392.0
+const HF_SLOTS := [Vector2(346.0, 150.0), Vector2(544.0, 150.0), Vector2(741.0, 150.0)]   ## slot centres inside hud_frame.png
+var _hp_prev := -1
+var _hp_fx: Array = [0.0, 0.0, 0.0]                   ## per heart: > 0 a crack, < 0 a sparkle (seconds left, sign = kind)
+
+
 func _draw_health() -> void:
-	var fr := _rect("hearts_frame")
-	var ft: Texture2D = _tex["hearts_frame"]
-	var fw := float(ft.get_width())
-	var fh := float(ft.get_height())
-	var cut := 170.0                                     # design px of the pill kept on the left, then its right cap
-	var cap := 58.0
-	var k := fr.size.x / fw
-	draw_texture_rect_region(ft, Rect2(fr.position, Vector2(cut * k, fr.size.y)), Rect2(0, 0, cut, fh))
-	draw_texture_rect_region(ft, Rect2(fr.position + Vector2(cut * k, 0), Vector2(cap * k, fr.size.y)), Rect2(fw - cap, 0, cap, fh))
+	var ft: Texture2D = _tex["hud_frame"]
+	var k := HF_W / float(ft.get_width()) * s             # screen px per source px
+	var origin := HF_POS * s
+	draw_texture_rect(ft, Rect2(origin, ft.get_size() * k), false)
 	var hl: int = int(level.get("health")) if level != null and level.get("health") != null else 6
-	var fl: float = float(level.get("health_flash")) if level != null and level.get("health_flash") != null else 0.0
-	var ht: Texture2D = _tex["heart"]
-	var hw := float(ht.get_width())
-	var hh := float(ht.get_height())
-	var sz := Vector2(_lay.heart[2], _lay.heart[3]) * s
-	var dim := Color(0.22, 0.2, 0.32, 0.7)
+	if _hp_prev >= 0 and hl != _hp_prev:                  # a heart changed: note which one (the one whose half just went / came)
+		for h in range(mini(hl, _hp_prev), maxi(hl, _hp_prev)):
+			_hp_fx[clampi(h / 2, 0, 2)] = (0.7 if hl < _hp_prev else -0.7)
+	_hp_prev = hl
+	var t := Time.get_ticks_msec() / 1000.0
 	for i in 3:
-		var hp := Vector2(186.0 + 58.0 * float(i), 32.0) * s
 		var halves := clampi(hl - i * 2, 0, 2)
-		var r := Rect2(hp, sz)
-		if fl > 0.0 and i == hl / 2:
-			var g := 1.0 + 0.25 * sin(fl / 0.6 * PI)          # the heart just lost swells once
-			r = Rect2(r.get_center() - sz * g * 0.5, sz * g)
-		draw_texture_rect(ht, r, false, dim)                    # the empty heart (its shape, dark)
-		if halves == 2:
-			draw_texture_rect(ht, r, false)
-		elif halves == 1:                                       # the left half full
-			draw_texture_rect_region(ht, Rect2(r.position, Vector2(r.size.x * 0.5, r.size.y)), Rect2(0, 0, hw * 0.5, hh))
+		var tex: Texture2D = _tex["hud_heart_full" if halves == 2 else ("hud_heart_half" if halves == 1 else "hud_heart_empty")]
+		var c: Vector2 = origin + (HF_SLOTS[i] as Vector2) * k
+		var fx: float = _hp_fx[i]
+		var g := 1.0
+		var off := Vector2.ZERO
+		if fx > 0.0:                                      # cracked: a quick swell and a shake
+			g = 1.0 + 0.22 * sin(fx / 0.7 * PI)
+			off = Vector2(sin(fx * 70.0), 0.0) * 4.0 * s * (fx / 0.7)
+		elif fx < 0.0:
+			g = 1.0 + 0.18 * sin(-fx / 0.7 * PI)
+		elif hl <= 2 and halves > 0:                      # the last heart beats
+			g = 1.0 + 0.07 * maxf(0.0, sin(t * 7.0))
+		var sz := tex.get_size() * (150.0 / 277.0) * k * g
+		draw_texture_rect(tex, Rect2(c - sz * 0.5 + off, sz), false)
+		if fx != 0.0:
+			var sp: Texture2D = _tex["hud_spark_crack" if fx > 0.0 else "hud_spark_gain"]
+			var ssz := sp.get_size() * (150.0 / 277.0) * k * (1.0 + (0.7 - absf(fx)) * 0.8)
+			draw_texture_rect(sp, Rect2(c - ssz * 0.5, ssz), false, Color(1, 1, 1, clampf(absf(fx) / 0.7 * 1.4, 0.0, 1.0)))
 
 
 func _process(delta: float) -> void:
+	for i in 3:
+		var v: float = _hp_fx[i]
+		_hp_fx[i] = maxf(0.0, v - delta) if v > 0.0 else minf(0.0, v + delta)
 	_skill_cd = maxf(0.0, _skill_cd - delta)
 	_comp_cd = maxf(0.0, _comp_cd - delta)
 	_empty_t = maxf(0.0, _empty_t - delta)
