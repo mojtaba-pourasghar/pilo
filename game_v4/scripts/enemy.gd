@@ -591,20 +591,29 @@ static func v5(name: String) -> Texture2D:
 
 ## TASK_38 row 4: a smoke bolt of the V5 art (additive picture, glow, spark trail, sound); it takes `halves` of health from the hero unless he hides
 func spawn_bolt(from: Vector2, vel: Vector2, grav: float, sz: float, halves := 1) -> Shot:
+	return Enemy.fire_bolt(get_parent(), hero, id, from, vel, grav, sz, halves)
+
+
+## the same for anything that spits smoke (the chasing smoke beast): a lob from `from` that lands on `target` in `t_fly` seconds
+static func fire_bolt(parent: Node, hero: HeroBody, kind: String, from: Vector2, vel: Vector2, grav: float, sz: float, halves := 1) -> Shot:
 	var s := Shot.new()
 	s.bolt = true
 	s.harm = true
-	s.kind = id
-	s.tex_fly = _fx_tex["smoke_fly"]
-	s.tex_hit = _fx_tex["smoke_hit"]
+	s.kind = kind
+	s.tex_fly = v5("shot_bolt_1")
+	s.tex_hit = v5("shot_hit_0")
 	s.hero = hero
 	s.velocity = vel
 	s.gravity = grav
 	s.size = sz
 	s.halves = halves
 	s.global_position = from
-	get_parent().add_child(s)
+	parent.add_child(s)
 	return s
+
+
+static func lob(from: Vector2, target: Vector2, t_fly: float, grav: float) -> Vector2:
+	return Vector2((target.x - from.x) / t_fly, ((target.y - from.y) - 0.5 * grav * t_fly * t_fly) / t_fly)
 
 
 func spawn_shot(tex: String, hit_tex: String, from: Vector2, vel: Vector2, grav: float, sz: float, push_power := 460.0, harm := true) -> Shot:

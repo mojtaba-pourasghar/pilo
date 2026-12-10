@@ -1249,7 +1249,7 @@ class SmokeWall extends Node2D:
 		_t += delta
 		var lingers: bool = _hero != null and _hero.unseen and _hero.global_position.x > wx - 40.0 and _hero.global_position.x < wx + 270.0
 		if on and not lingers:         # the smoke only hangs about a hidden hero (bush or cloak): it never rolls over him
-			wx += float(d.get("speed", 230.0)) * delta
+			wx += _speed() * delta
 			if wx >= float(d.x1):
 				wx = float(d.x1)
 				_fade = maxf(0.0, _fade - delta * 0.4)
@@ -1290,7 +1290,58 @@ void fragment() {
 	var _beast: CreatureRig             ## the smoke itself has a face: a dark Murkling that creeps at the front of the wall
 	var _rumble := 0.0
 	var _roar_t := 1.2
+	var _shoot_t := 3.0                 ## TASK_38 row 7: every ~3 s it spits a smoke bolt at him (a 0.4 s wind-up first); hidden = it does not see him
+	var _tele_t := -1.0
+	var _orb: Sprite2D
 	const BEAST := 0.86                 ## bigger than the little puffs (TASK_37 row 5)
+
+	## it creeps at its own pace but does not let him get far: the further ahead he is, the harder it runs (never faster than he can run)
+	func _speed() -> float:
+		var base := float(d.get("speed", 230.0))
+		if _hero == null or _hero.unseen:
+			return base
+		var gap := _hero.global_position.x - wx
+		return base * (1.0 + 0.5 * clampf((gap - 350.0) / 800.0, 0.0, 1.0))
+
+	## the wind-up (an orb gathers at its mouth, its eyes flare) and the bolt, aimed to land on his chest
+	func _shooting(delta: float, mouth: Vector2) -> void:
+		if _orb == null:
+			_orb = Sprite2D.new()
+			_orb.material = BowShot._add()
+			_orb.z_index = 30
+			add_child(_orb)
+		var sees: bool = on and _fade > 0.5 and _hero != null and not _hero.unseen and level.get("_rescuing") != true
+		var gap: float = _hero.global_position.x - wx if _hero != null else 0.0
+		var in_range: bool = gap > 120.0 and gap < 1000.0
+		if _tele_t >= 0.0:
+			_tele_t += delta
+			var g := clampf(_tele_t / 0.4, 0.0, 1.0)
+			_orb.visible = true
+			_orb.texture = Enemy.v5("shot_orb_%d" % (0 if g < 0.4 else (1 if g < 0.75 else 2)))
+			_orb.position = mouth
+			_orb.rotation = _tele_t * 5.0
+			_orb.scale = Vector2.ONE * lerpf(0.12, 0.34, g)
+			_orb.modulate = Color(1, 1, 1, 0.4 + 0.6 * g)
+			_beast.roar = maxf(_beast.roar, 0.5 * g)
+			if _tele_t >= 0.4:
+				_tele_t = -1.0
+				_orb.visible = false
+				if sees and in_range:
+					var tgt := _hero.global_position + Vector2(0, -75.0)
+					var t_fly := clampf(absf(tgt.x - mouth.x) / 380.0, 0.6, 1.2)
+					tgt.x += _hero.velocity.x * t_fly * 0.55
+					var vel := Enemy.lob(mouth, tgt, t_fly, 520.0)
+					Enemy.fire_bolt(level, _hero, "smoke_beast", mouth, vel, 520.0, 0.36, 2)
+				_shoot_t = randf_range(2.8, 3.4)
+			return
+		_orb.visible = false
+		_shoot_t -= delta
+		if _shoot_t <= 0.0:
+			if sees and in_range:
+				_tele_t = 0.0
+				Snd.play("enemy_charge", -5.0, 0.8)
+			else:
+				_shoot_t = 0.5
 
 	func _make_layers() -> void:
 		var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
@@ -1331,8 +1382,8 @@ void fragment() {
 			m.set_shader_parameter("fade", _fade)
 		# the beast at the front: eyes, a creeping bob, steps; it stops when the hero hides (the smoke only hangs about him)
 		_beast.visible = vis and _fade > 0.1
-		var gy: float = float(level.call("snap_y", wx - 40.0, y))
-		_beast.position = Vector2(wx - 60.0, gy + 6.0)
+		var gy: float = float(level.call("snap_y", wx - 40.0, _hero.global_position.y if _hero != null else y, 900.0))   # (the ground under the beast, wherever the path climbs)
+		_beast.position = Vector2(wx - 60.0, gy - position.y + 6.0)        # (gy is a world y; this node sits at the wall's y)
 		var creeping := on and not (_hero != null and _hero.unseen)
 		_beast.mood = "alert" if creeping else "idle"
 		_beast.speed = float(d.get("speed", 230.0)) if creeping else 0.0
@@ -1350,6 +1401,8 @@ void fragment() {
 			var cam: Variant = level.get("cam")
 			if cam != null:
 				cam.call("shake", 2.0 + 4.0 * k)
+		if vis and _fade > 0.5:
+			_shooting(delta, _beast.position + Vector2(105.0, -165.0) * BEAST)
 		if near and creeping and _roar_t <= 0.0:
 			_roar_t = randf_range(4.0, 6.0)
 			_beast.roar = 1.0

@@ -1901,9 +1901,9 @@ func _seat(pd: Dictionary, pn: Node2D) -> void:
 	Seat.seat(self, pn, branch)
 
 
-func snap_y(x: float, y_near: float) -> float:
+func snap_y(x: float, y_near: float, tol := 70.0) -> float:
 	var best := y_near
-	var bd := 70.0
+	var bd := tol
 	for run in _smooth_runs:
 		for i in run.size() - 1:
 			var a: Vector2 = run[i]
