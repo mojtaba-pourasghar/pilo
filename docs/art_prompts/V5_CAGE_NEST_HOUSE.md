@@ -77,3 +77,43 @@ Game UI icon in the same style as a clockwork forest brass-and-amber interface (
 ```
 Hand-painted 2D children's-book game art, soft painterly shading, no text, no watermark. Game-asset PART SHEET on a flat pure magenta background (#FF00FF, solid, no gradient, no texture). Do not use magenta, pink or white anywhere in the artwork (use deep violet, indigo and charcoal-grey smoke colors only). A big menacing-but-kid-safe living smoke creature, side view, built from separate parts, each in its own empty grid cell, never touching. Parts: (1) main body: a large heavy mass of dark indigo-violet swirling smoke with a darker underside and NO face drawn on it, a rounded head-lump on the front side where a face will be attached; (2) two long thick arm-tendrils ending in clawed smoke hands (4 curved wispy fingers), one raised and one reaching forward; (3) a long trailing smoke tail; (4) eight ANGRY eye pieces, glowing amber-yellow, narrow and slanted with heavy dark brow ridges: glare, squint, wide-angry, side-glare, blink half-closed, closed, hurt-flinch, tired; (5) four mouths made of dark gaps with a few small pointed smoke-teeth (not realistic, no blood): snarl, roar wide open, grumble, gritted; (6) five loose dense smoke puffs of different sizes in darker violet; (7) a small spiky smoke crown/ridge piece for the back of the head. Edges soft and misty, strong silhouette, intimidating but cartoon-safe for ages 8-15.
 ```
+
+---
+## V5-9 — جعبهٔ قلب HUD (قاب + قلب پر/نیم/خالی)
+- **ذخیره:** `art_in/ch01/ui_v4/hearts_hud_v5.png`
+
+```
+Game UI asset sheet in a clockwork-forest style: aged brass, tiny gears, small green leaves, glossy amber glass. Flat pure magenta background (#FF00FF, solid; no magenta, pink or white in the art). Draw separate pieces with empty space around each: (1) a horizontal health-bar frame made of polished brass with a dark green glass inside and three round empty sockets, small gear at the left end and a leaf sprig at the right end, ornamental but clean; (2) a glossy ruby-red heart gem that fits one socket, full; (3) the same heart gem half filled (left half ruby, right half dark glass); (4) the same heart gem empty (dark smoky glass with a thin brass rim); (5) a small golden sparkle burst for gaining a heart; (6) a small crack-and-flash piece for losing a heart. No text.
+```
+
+---
+## V5-10 — نی تنفس، نوار هوا، حباب
+- **ذخیره:** `art_in/ch01/items/reed_air_v5.png`
+
+```
+Hand-painted 2D children's-book game asset sheet on a flat pure magenta background (#FF00FF, solid; no magenta, pink or white in the art). Separate pieces, empty space between them: (1) a hollow green-brown reed straw about as long as a forearm, thin, with a small joint and a tiny leaf, as a floor pickup with a faint soft glow; (2) the same reed shorter, held in a mouth position, side view; (3) a round brass-framed air gauge for a game HUD with small gears, filled with glassy blue bubbles (full); (4) the same gauge with few bubbles (low) and the amber-red tint; (5) the same gauge empty; (6) five small clean air bubbles of different sizes; (7) a bubble-pop burst. No text.
+```
+
+---
+## V5-11 — پرتابهٔ دشمن: تیر دودی و برخورد (افکت افزودنی)
+- **ذخیره:** `art_in/ch01/fx/enemy_shot_v5.png`
+
+```
+Game visual-effect sheet on a pure black background (#000000), to be used with additive blending, no text. Separate pieces with empty space: (1) a violet smoke dart flying right, pointed front, glowing amber core, soft wispy tail; (2) the same dart in two stretched variants; (3) a charging glow orb (small, medium, large) in violet with amber center, for wind-up; (4) a soft impact burst of violet smoke and amber sparks in 4 stages; (5) a short smoke trail strip that can be tiled; (6) five tiny sparks. Soft edges, no white outlines, no hard shapes.
+```
+
+---
+## V5-12 — ماهی شکارچی (قطعات ریگ)
+- **ذخیره:** `art_in/ch01/parts/pond_fish_fierce_v5.png`
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, no text. PART SHEET on a flat pure magenta background (#FF00FF, solid; no magenta, pink or white in the art; use deep teal, indigo, ocean blue, silver-grey and amber only). A fierce but kid-safe pond predator fish, side view, as separate parts in a grid, never touching: (1) the body: sleek muscular fish with scales, darker back and lighter belly, NO eye drawn, NO mouth drawn; (2) a large tail fin; (3) dorsal fin; (4) two side fins; (5) a lower jaw piece and an upper jaw piece with a row of small pointed teeth (cartoon, no blood); (6) five angry glowing amber eyes: glare, wide, squint, blink, hurt; (7) three small air-bubble pieces. Strong silhouette, intimidating but cartoon-safe for ages 8-15.
+```
+
+---
+## V5-13 — آسمان زنده: ابر، پرنده، برگ‌افتان
+- **ذخیره:** `art_in/ch01/backgrounds/sky_life_v5.png`
+
+```
+Hand-painted 2D children's-book game art, soft painterly shading, no text. Sheet on a flat pure magenta background (#FF00FF, solid; no magenta or pink in the art). Separate pieces with empty space: (1) six soft cumulus clouds in different sizes and shapes, warm cream-white with soft peach and pale blue shadows, wide horizontal shapes, clean soft edges; (2) three thin wispy cloud streaks; (3) four small birds in a flying silhouette pose with wings up, wings mid, wings down (one bird, three wing poses) in dark green-brown; (4) eight falling leaves in different shapes and colors (green, gold, orange); (5) six soft dandelion seeds; (6) four small butterflies with open and half-closed wings; (7) five soft dust-light specks. No outlines in white.
+```
