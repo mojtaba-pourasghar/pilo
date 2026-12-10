@@ -13,6 +13,7 @@ var look_zones: Array = []
 var _look := 0.0
 var drop := 0.16                    ## the camera looks this share of the view above the ground (the ground sits at 0.5 + drop of the screen)
 var focus_y := INF                  ## a world y that must stay in view (the cage's floor while he is above it: TASK_36 row 1)
+var ceil_y := INF                   ## a world y that must stay in view BELOW the HUD (the beam the cage hangs from: TASK_37 row 6)
 var look_k := 1.0                   ## how strongly the level's look-down hints act
 
 
@@ -47,6 +48,8 @@ func _target() -> Vector2:
 	var y := _ground_y - view.y * drop + _look * look_k
 	if focus_y != INF:
 		y = maxf(y, focus_y - view.y * 0.40)
+	elif ceil_y != INF:
+		y = minf(y, ceil_y + view.y * 0.5 - 230.0)
 	return Vector2(hero.global_position.x + _ahead, y)
 
 

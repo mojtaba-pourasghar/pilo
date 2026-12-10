@@ -389,18 +389,58 @@ class SmokeGate extends Target:
 		s.position = Vector2(0, -float(d.get("h", 300.0)) * 0.5)
 		_wall.add_child(s)
 		add_child(_wall)
-		for i in 3:
-			var sp := L1.sprite(self, "smoke_cloud", float(d.get("h", 300.0)) * (1.0 - 0.1 * i))
-			sp.position = Vector2((i - 1) * 40.0, 0)
+		# TASK_37 row 6: the smoke is soft, drifting mist (a noise shader), not the blocky upscaled smoke picture
+		var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+		img.fill(Color.WHITE)
+		var tx := ImageTexture.create_from_image(img)
+		var h := float(d.get("h", 300.0))
+		for k in 2:
+			var sp := Sprite2D.new()
+			sp.texture = tx
+			sp.centered = false
+			var w := 300.0 if k == 0 else 220.0
+			var hh := h * (1.25 if k == 0 else 1.1)
+			sp.scale = Vector2(w / 2.0, hh / 2.0)
+			sp.position = Vector2(-w * 0.5, -hh + 30.0)
+			sp.z_index = k
+			sp.material = V4.shader(GATE_SHADER)
+			(sp.material as ShaderMaterial).set_shader_parameter("tint", Color(0.5, 0.3, 0.66) if k == 0 else Color(0.66, 0.42, 0.78))
+			(sp.material as ShaderMaterial).set_shader_parameter("seed", float(k) * 3.7)
+			add_child(sp)
 			_sp.append(sp)
 		_t = randf() * 6.0
+
+	const GATE_SHADER := """
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(0.5, 0.3, 0.66, 1.0);
+uniform float t = 0.0;
+uniform float fade = 1.0;
+uniform float seed = 0.0;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float a = 0.5; float s = 0.0; for (int i = 0; i < 5; i++) { s += a * n2(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
+void fragment() {
+	vec2 uv = UV;
+	float wob = 0.14 * (fbm(vec2(uv.y * 3.0 + seed, t * 0.35)) - 0.5);
+	float side = smoothstep(0.0, 0.38, uv.x + wob) * (1.0 - smoothstep(0.62, 1.0, uv.x + wob));
+	float vert = smoothstep(0.0, 0.32, uv.y + 0.1 * (fbm(vec2(uv.x * 4.0, t * 0.2 + seed)) - 0.5)) * (1.0 - smoothstep(0.86, 1.0, uv.y));
+	float n = fbm(uv * vec2(3.0, 3.6) + vec2(seed, -t * 0.25));
+	float m = fbm(uv * vec2(6.0, 7.0) + vec2(t * 0.12, -t * 0.4) + n);
+	float a = side * vert * smoothstep(0.2, 0.8, n * 0.7 + m * 0.5 + 0.15);
+	vec3 col = tint.rgb * (0.6 + 0.8 * m);
+	COLOR = vec4(col, a * 0.9 * fade);
+}
+"""
 
 	func _process(delta: float) -> void:
 		_t += delta
 		for i in _sp.size():
-			var sp: Sprite2D = _sp[i]
-			sp.position.x = (i - 1) * 40.0 + sin(_t * 0.8 + i * 2.0) * 16.0
-			sp.modulate.a = _alpha * (0.85 + 0.1 * sin(_t * 1.1 + i))
+			var sm: ShaderMaterial = (_sp[i] as Sprite2D).material
+			sm.set_shader_parameter("t", _t)
+			sm.set_shader_parameter("fade", _alpha * (0.9 + 0.08 * sin(_t * 1.1 + i)))
 		if not done and bool(level.l1.get("cage_lamp", false)):
 			_clear()
 		if done:
@@ -437,6 +477,9 @@ class Cage extends Node2D:
 	var _hero: HeroBody
 	var _door: Node2D                 ## the door of the cage: 5 wooden bars on a hinge (TASK_36 row 1: it swings open, it does not fade)
 	var _tie: Line2D                  ## the rope that ties the door shut
+	var _pivot := Vector2.INF         ## TASK_37 row 6: the knot on the hoist beam the cage hangs from (it swings about it as a pendulum)
+	var _swing := 0.0                 ## extra swing: the weight of the hero on it, the jolt of the light
+	const ROPE := 34.0               ## the rope between the beam and the ring on the cage roof
 	const WOOD := Color(0.62, 0.4, 0.2)
 	const WOOD_HI := Color(0.84, 0.6, 0.33)
 
@@ -471,6 +514,13 @@ class Cage extends Node2D:
 		base.offset = Vector2(-base.texture.get_width() * 0.5, 380)
 		_build_bars()
 		_t = randf() * 6.0
+		_pivot = global_position - Vector2(0, ROPE)
+		var ho := CageHoist.new()                  # TASK_37 row 6: what the cage hangs from, all of it in the frame (rule 17)
+		ho.cage = self
+		ho.level = level
+		ho.knot = _pivot
+		ho.position = _pivot + Vector2(CageHoist.POST_DX, 0)
+		level.add_child.call_deferred(ho)
 		var g := CageGuide.new()                   # TASK_34 row 8: how to open it, shown in the world
 		g.cage = self
 		g.level = level
@@ -512,10 +562,7 @@ class Cage extends Node2D:
 
 	## the door swings open on its hinge (it turns away from us: its width folds to a sliver), the rope drops
 	func _swing_open() -> void:
-		var sh := create_tween()                                  # the shock of the light: the whole cage jolts
-		for i in 4:
-			sh.tween_property(self, "rotation", 0.05 * (1.0 if i % 2 == 0 else -1.0) * (1.0 - 0.2 * float(i)), 0.07)
-		sh.tween_property(self, "rotation", 0.0, 0.08)
+		_swing = 0.05                                             # the shock of the light: the whole cage jolts on its rope
 		if _tie != null:
 			var tt := create_tween()
 			tt.tween_property(_tie, "position:y", 160.0, 0.5).set_ease(Tween.EASE_IN)
@@ -535,8 +582,17 @@ class Cage extends Node2D:
 		if cm != null and cm.get("focus_y") != null:
 			var near := absf(_hero.global_position.x - global_position.x) < 900.0 and _hero.global_position.y < global_position.y + float(d.get("h", 330.0)) - 120.0
 			cm.focus_y = global_position.y + float(d.get("h", 330.0)) + 60.0 if near else INF
+			if cm.get("ceil_y") != null:
+				cm.ceil_y = _pivot.y if absf(_hero.global_position.x - global_position.x) < 760.0 and not opened else INF
+		_swing = maxf(0.0, _swing - delta * 0.35)
+		var near_hero := absf(_hero.global_position.x - global_position.x) < 160.0 and _hero.global_position.y < global_position.y + float(d.get("h", 330.0))
+		if near_hero and not _hero.is_on_floor():
+			_swing = minf(_swing + delta * 0.6, 0.05)          # he hangs or climbs beside it: it swings more under the weight
+		if _pivot != Vector2.INF:
+			var th := sin(_t * 1.25) * (0.022 + _swing) if not opened else sin(_t * 1.25) * (0.008 + _swing * 0.5)
+			global_position = _pivot + Vector2(sin(th), cos(th)) * ROPE      # a pendulum about the knot on the beam
+			rotation = -th
 		if not opened:
-			rotation = sin(_t * 1.1) * 0.025
 			_pilo.tick(delta)                       # trembling, ears flat, looking out between the bars
 			var gate_open: bool = bool(level.l1.get("cage_gate", false))
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
@@ -561,7 +617,7 @@ class Cage extends Node2D:
 		var top := Vector2(global_position.x - 70.0, global_position.y + 20.0)
 		hero.frozen = true
 		hero.facing = 1.0
-		rotation = 0.0
+		_swing = 0.0
 		var tw := create_tween()
 		tw.tween_property(hero, "global_position", Vector2(global_position.x - 150.0, ground.y), 0.5)          # to the side of the cage
 		await tw.finished
@@ -617,6 +673,92 @@ class Cage extends Node2D:
 		hero.frozen = false
 		pilo.call("set_mode", "follow")
 		level.call("l1_finale")                                                                          # TASK_32: the two walk off together, fade, the result
+
+
+## TASK_37 row 6 (rule 17): what the cage hangs from. A hoist the smoke creatures put up: a mossy log post planted in the cave floor (a moss pile and
+## stones at its foot), a log beam laid over its top, a forked branch as a brace, and the cage rope knotted round the beam. All of it is in the
+## frame; the rope is drawn every frame from the knot to the ring on the cage roof, so it follows the swing.
+class CageHoist extends Node2D:
+	const POST_DX := 330.0            ## the post stands this far right of the cage (the hero comes from the left)
+	var cage: Node2D
+	var level: Node
+	var knot := Vector2.ZERO          ## global: where the rope is tied
+	var _rope: Line2D
+	var _hi: Line2D
+
+	func _ready() -> void:
+		z_index = 3
+		var post := L1.post(self, level, Vector2(0, -16), 72.0)
+		if post != null:
+			post.modulate = Color(0.78, 0.72, 0.7)
+		var beam_t := L1.tex("log_moss")
+		if beam_t != null:                                   # the beam: from past the post to past the knot, a little crooked
+			var beam := Sprite2D.new()
+			beam.texture = beam_t
+			beam.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			var bh := 66.0
+			var bw := POST_DX + 170.0
+			beam.scale = Vector2(bw / float(beam_t.get_width()), bh / float(beam_t.get_height()))
+			beam.position = Vector2(-POST_DX * 0.5 + 15.0, -4.0)
+			beam.rotation = 0.025
+			beam.modulate = Color(0.8, 0.74, 0.72)
+			beam.z_index = 1
+			add_child(beam)
+		var br := L1.tex("branch_a")
+		if br != null:                                       # the brace between the post and the beam
+			var b := Sprite2D.new()
+			b.texture = br
+			b.flip_h = true
+			var k := 230.0 / float(br.get_width())
+			b.scale = Vector2(k, k)
+			b.position = Vector2(-62.0, 70.0)
+			b.rotation = -0.75
+			b.modulate = Color(0.75, 0.72, 0.72)
+			b.z_index = 0
+			add_child(b)
+		for st in [["stone_a", Vector2(-48, 0), 44.0], ["stone_b", Vector2(52, 0), 36.0]]:
+			var fl: float = level.floor_below(global_position.x + st[1].x, global_position.y) if level.has_method("floor_below") else INF
+			if fl != INF and L1.tex(st[0]) != null:
+				var sp := L1.sprite(self, st[0], st[2])
+				sp.position = Vector2(st[1].x, fl - global_position.y + 6.0)
+				sp.z_index = 1
+		_rope = Line2D.new()
+		_rope.width = 7.0
+		_rope.default_color = Color(0.62, 0.44, 0.26)
+		_rope.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		_rope.end_cap_mode = Line2D.LINE_CAP_ROUND
+		_rope.z_index = 2
+		add_child(_rope)
+		_hi = Line2D.new()
+		_hi.width = 2.0
+		_hi.default_color = Color(0.86, 0.66, 0.4)
+		_hi.z_index = 2
+		add_child(_hi)
+		var kt := L1.tex("rope_end")
+		if kt != null:                                       # the knot: the rope's wrapped end, round the beam
+			var ks := Sprite2D.new()
+			ks.texture = kt
+			ks.flip_v = true
+			var kk := 86.0 / float(kt.get_height())
+			ks.scale = Vector2(kk * 1.25, kk)
+			ks.position = to_local(knot) + Vector2(0, 14.0)
+			ks.z_index = 3
+			add_child(ks)
+
+	func _process(_delta: float) -> void:
+		if cage == null or not is_instance_valid(cage):
+			return
+		var a := to_local(knot) + Vector2(0, 40.0)
+		var b := to_local(cage.global_position) + Vector2(0, 6.0)
+		var pts := PackedVector2Array()
+		var pts2 := PackedVector2Array()
+		for i in 7:                                          # a rope with weight: a faint sag toward the swing
+			var u := float(i) / 6.0
+			var p := a.lerp(b, u) + Vector2((b.x - a.x) * 0.15 * sin(u * PI), 0)
+			pts.append(p)
+			pts2.append(p + Vector2(-1.8, 0))
+		_rope.points = pts
+		_hi.points = pts2
 
 
 ## TASK_34 row 8 "how do I open the cage?": the way is shown in the world, never only in words.
