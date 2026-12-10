@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TASK_38 row 1 / Q95 (V5-9): cuts art_in/ch01/ui_v4/hearts_hud_v5.png (magenta) into the health HUD pieces in art/ui/v4:
+"""TASK_38 row 1 / Q95 (V5-9): cuts art_in/ch01/ui_v4/hearts_hud_v5.png (WHITE ground, v2) into the health HUD pieces in art/ui/v4:
   hud_frame (brass pill, green glass, 3 round slots, gear and leaves), hud_heart_full / _half / _empty, hud_spark_gain, hud_spark_crack
   python tools/cut_v5_hearts.py"""
 import os
@@ -8,13 +8,15 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_ui_v4 import key_magenta
+from key_white import key_white, soft_white
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "..", "art_in", "ch01", "ui_v4", "hearts_hud_v5.png")
 OUT = os.path.join(ROOT, "art", "ui", "v4")
 
-rgba = key_magenta(SRC)
+rgba = key_white(SRC)
+sp = soft_white(SRC)
+rgba[800:] = sp[800:]                                   # the two spark bursts are pure glow: colour to alpha everywhere
 solid = rgba[..., 3] > 24
 lab, n = ndi.label(ndi.binary_dilation(solid, iterations=3))
 blobs = []

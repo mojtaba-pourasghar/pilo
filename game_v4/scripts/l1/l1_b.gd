@@ -475,8 +475,8 @@ class Cage extends Node2D:
 	var _t := 0.0
 	var opened := false
 	var _hero: HeroBody
-	var _door: Node2D                 ## the door of the cage: 5 wooden bars on a hinge (TASK_36 row 1: it swings open, it does not fade)
-	var _tie: Line2D                  ## the rope that ties the door shut
+	var _half: Sprite2D               ## the door ajar
+	var _wide: Sprite2D               ## the door swung wide open
 	var _pivot := Vector2.INF         ## TASK_37 row 6: the knot on the hoist beam the cage hangs from (it swings about it as a pendulum)
 	var _swing := 0.0                 ## extra swing: the weight of the hero on it, the jolt of the light
 	const ROPE := 34.0               ## the rope between the beam and the ring on the cage roof
@@ -489,7 +489,7 @@ class Cage extends Node2D:
 		sp.centered = false
 		var s := float(d.get("h", 330.0)) / float(sp.texture.get_height())
 		sp.scale = Vector2(s, s)
-		sp.offset = Vector2(-sp.texture.get_width() * 0.5, 0)       # the rope end at the top is the origin: the cage hangs
+		sp.offset = Vector2(-sp.texture.get_width() * (0.445 if name.begins_with("cagev5") else 0.5), 0)       # the rope end at the top is the origin: the cage hangs
 		sp.z_index = z
 		add_child(sp)
 		return sp
@@ -497,22 +497,21 @@ class Cage extends Node2D:
 	func _ready() -> void:
 		z_index = 4
 		add_to_group("l1_cage_b")
-		_back = _layer("cage_back", 0)
+		# TASK_39 row 1 (V5-1 v2): the painted cage in three states (closed with smoke, door ajar, door wide open) on one anchor
+		_back = Sprite2D.new()                                     # (the smoke is painted into the cage now; kept only so the old calls stay valid)
+		_back.visible = false
+		add_child(_back)
 		_pilo = PiloRig.make()
 		_pilo.mode = "scared"
 		_pilo.scale = Vector2(0.14, 0.14)
 		add_child(_pilo)
-		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.80)
+		_pilo.position = Vector2(0, float(d.get("h", 330.0)) * 0.72)
 		_pilo.z_index = 1
-		_sp = _layer("cage_front", 3)
-		_sp.region_enabled = true                                  # only the roof (rope, knot, upper ring) and the base ring are painted: the bars are built below
-		_sp.region_rect = Rect2(0, 0, _sp.texture.get_width(), 200)
-		_sp.offset = Vector2(-_sp.texture.get_width() * 0.5, 0)
-		var base := _layer("cage_front", 3)
-		base.region_enabled = true
-		base.region_rect = Rect2(0, 380, base.texture.get_width(), base.texture.get_height() - 380)
-		base.offset = Vector2(-base.texture.get_width() * 0.5, 380)
-		_build_bars()
+		_sp = _layer("cagev5_closed", 3)
+		_half = _layer("cagev5_half", 3)
+		_half.modulate.a = 0.0
+		_wide = _layer("cagev5_open", 3)
+		_wide.modulate.a = 0.0
 		_t = randf() * 6.0
 		_pivot = global_position - Vector2(0, ROPE)
 		var ho := CageHoist.new()                  # TASK_37 row 6: what the cage hangs from, all of it in the frame (rule 17)
@@ -526,52 +525,16 @@ class Cage extends Node2D:
 		g.level = level
 		level.add_child.call_deferred(g)
 
-	## bars: 8 wooden bars between the two rings (a barrel curve); the 5 front ones are the door, tied with a rope
-	func _build_bars() -> void:
-		var s := float(d.get("h", 330.0)) / 454.0
-		var y0 := 192.0 * s
-		var y1 := 392.0 * s
-		var holder := Node2D.new()
-		holder.z_index = 2
-		add_child(holder)
-		_door = Node2D.new()
-		_door.position = Vector2(65.0 * s, 0)                    # the hinge: the right edge of the door
-		holder.add_child(_door)
-		for i in 8:
-			var x := (-91.0 + 26.0 * float(i)) * s
-			var in_door := i >= 2 and i <= 6
-			var parent: Node2D = _door if in_door else holder
-			for pass_i in 2:                                      # the bar and its lit edge
-				var ln := Line2D.new()
-				ln.width = (7.0 if pass_i == 0 else 2.2) * maxf(s, 0.6)
-				ln.default_color = WOOD if pass_i == 0 else WOOD_HI
-				ln.begin_cap_mode = Line2D.LINE_CAP_ROUND
-				ln.end_cap_mode = Line2D.LINE_CAP_ROUND
-				for k in 9:
-					var u := float(k) / 8.0
-					var bulge := 1.0 + 0.1 * sin(u * PI)
-					var px := x * bulge + (-1.6 * s if pass_i == 1 else 0.0)
-					ln.add_point(Vector2(px - (65.0 * s if in_door else 0.0), lerpf(y0, y1, u)))
-				parent.add_child(ln)
-		_tie = Line2D.new()                                       # the rope round the door and the post at its middle
-		_tie.width = 6.0
-		_tie.default_color = Color(0.8, 0.58, 0.28)
-		_tie.add_point(Vector2(-110.0 * s, lerpf(y0, y1, 0.42)))
-		_tie.add_point(Vector2(100.0 * s, lerpf(y0, y1, 0.46)))
-		holder.add_child(_tie)
-
-	## the door swings open on its hinge (it turns away from us: its width folds to a sliver), the rope drops
+	## the knot is undone: the cage jolts, the painted door swings from tied -> ajar -> wide open (three pictures of the same cage), the smoke thins out
 	func _swing_open() -> void:
 		_swing = 0.05                                             # the shock of the light: the whole cage jolts on its rope
-		if _tie != null:
-			var tt := create_tween()
-			tt.tween_property(_tie, "position:y", 160.0, 0.5).set_ease(Tween.EASE_IN)
-			tt.parallel().tween_property(_tie, "rotation", 0.5, 0.5)
-			tt.tween_callback(func() -> void: _tie.visible = false)
 		var dt := create_tween()
-		dt.tween_interval(0.25)
-		dt.tween_property(_door, "scale:x", 0.1, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		dt.parallel().tween_property(_door, "skew", -0.18, 0.55)
+		dt.tween_interval(0.2)
+		dt.tween_property(_half, "modulate:a", 1.0, 0.25)
+		dt.tween_callback(func() -> void: _sp.modulate.a = 0.0)       # (only once the next picture is fully there: never see-through)
+		dt.tween_interval(0.2)
+		dt.tween_property(_wide, "modulate:a", 1.0, 0.3)
+		dt.tween_callback(func() -> void: _half.modulate.a = 0.0)
 
 	func _process(delta: float) -> void:
 		_t += delta

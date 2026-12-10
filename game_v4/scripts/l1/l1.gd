@@ -1291,7 +1291,7 @@ void fragment() {
 }
 """
 	var _bg: Array = []                 ## two soft shader layers (a big slow one and a smaller quicker one in front)
-	var _beast: CreatureRig             ## the smoke itself has a face: a dark Murkling that creeps at the front of the wall
+	var _beast: FogBeast             ## the smoke itself has a face: a dark Murkling that creeps at the front of the wall
 	var _rumble := 0.0
 	var _roar_t := 1.2
 	var _shoot_t := 3.0                 ## TASK_38 row 7: every ~3 s it spits a smoke bolt at him (a 0.4 s wind-up first); hidden = it does not see him
@@ -1327,8 +1327,10 @@ void fragment() {
 			_orb.scale = Vector2.ONE * lerpf(0.12, 0.34, g)
 			_orb.modulate = Color(1, 1, 1, 0.4 + 0.6 * g)
 			_beast.roar = maxf(_beast.roar, 0.5 * g)
+			_beast.wind = g
 			if _tele_t >= 0.4:
 				_tele_t = -1.0
+				_beast.wind = 0.0
 				_orb.visible = false
 				if sees and in_range:
 					var tgt := _hero.global_position + Vector2(0, -75.0)
@@ -1360,8 +1362,7 @@ void fragment() {
 			(sp.material as ShaderMaterial).set_shader_parameter("tint", Color(0.28, 0.15, 0.42) if k == 0 else Color(0.36, 0.2, 0.52))
 			add_child(sp)
 			_bg.append(sp)
-		_beast = CreatureRig.make("murkling")
-		_beast.set_menace(true, Color(0.42, 0.26, 0.62))   # TASK_37 row 5: frowning amber eyes, smoke teeth, long smoke arms
+		_beast = FogBeast.new()                             # TASK_39 row 1 (V5-6b): the painted smoke beast, a rig of its pieces
 		_beast.scale = Vector2(BEAST, BEAST)
 		_beast.z_index = 0
 		add_child(_beast)
@@ -1406,7 +1407,7 @@ void fragment() {
 			if cam != null:
 				cam.call("shake", 2.0 + 4.0 * k)
 		if vis and _fade > 0.5:
-			_shooting(delta, _beast.position + Vector2(105.0, -165.0) * BEAST)
+			_shooting(delta, _beast.position + FogBeast.MOUTH * BEAST)
 		if near and creeping and _roar_t <= 0.0:
 			_roar_t = randf_range(4.0, 6.0)
 			_beast.roar = 1.0
