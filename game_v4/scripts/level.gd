@@ -1877,6 +1877,46 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 			look.fog = Color(0.24, 0.15, 0.09)
 			look.fog_soft = true
 	add_child(look)
+	if under.is_empty() and _branch_start(top[0]):
+		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
+
+
+## TASK_39 row 2 / rule 25: a run that BRANCHES off the surface of another one (its first point lies on it) must not begin with a straight vertical
+## edge: its soil and grass fade in over BRANCH_FADE px and grow out of the surface it leaves.
+const BRANCH_FADE := 520.0
+
+
+func _branch_start(p: Vector2) -> bool:
+	for sr in _smooth_runs:
+		if sr.size() > 1 and p.x > sr[0].x + 40.0 and p.x < sr[sr.size() - 1].x - 40.0:
+			for i in sr.size() - 1:
+				if sr[i].x <= p.x and p.x <= sr[i + 1].x:
+					var y: float = sr[i].y + (sr[i + 1].y - sr[i].y) * (p.x - sr[i].x) / maxf(sr[i + 1].x - sr[i].x, 0.001)
+					if absf(y - p.y) <= 16.0 and absf(y - p.y) > 0.01:
+						return true
+	return false
+
+
+func _fade_in(look: Node, x0: float, x1: float) -> void:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float x0;
+uniform float x1;
+varying float wx;
+void vertex() { wx = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).x; }
+void fragment() { COLOR.a *= smoothstep(x0, x1, wx); }
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("x0", x0)
+	m.set_shader_parameter("x1", x1)
+	(look as CanvasItem).material = m
+	var parts: Array = look.get_children()
+	while not parts.is_empty():
+		var n: Node = parts.pop_back()
+		if n is CanvasItem:
+			(n as CanvasItem).use_parent_material = true
+		parts.append_array(n.get_children())
 
 
 ## Does another run of the ground start/end at (about) this end of a run? (then no cliff column is drawn there)

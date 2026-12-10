@@ -16,6 +16,8 @@ func _init() -> void:
 func _run() -> void:
 	await process_frame
 	get_root().size = Vector2i(1920, 1080) if args.has("hd") else Vector2i(1280, 720)
+	if args.has("clear"):                      # coverage_check (rule 25): whatever nothing paints over shows MAGENTA
+		RenderingServer.set_default_clear_color(Color8(254, 1, 253))
 	var id: String = args.get("level", "ch01_l1_a")
 	Flow.play(self, id, args.has("intro"))
 	if args.has("intro"):                      # the count before a level: a picture of it, then play on
