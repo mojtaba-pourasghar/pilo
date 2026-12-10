@@ -2066,6 +2066,9 @@ func _build_background() -> void:
 	world = WorldLayers.new()
 	world.zones = ZONES
 	add_child(world)
+	var sky := SkyLife.new()                  # TASK_38 row 3 (rule 22): clouds, birds, leaves, seeds, butterflies, stars: always moving
+	sky.level = self
+	add_child(sky)
 
 
 func _add_mist(pl: Node, width: float, y: float, col: Color, drift: float) -> void:

@@ -58,6 +58,7 @@ func _ready() -> void:
 				s.cfg = [-30, 0.10, 0.05, 1.12, 1.07]       # level 1's far picture is a whole painted scene: it drifts a little more
 			s.fore = key == "L6"
 			s.sway = env == "l1_pond" and key == "L3"
+			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey"]
 			s.modulate.a = 0.0
 			if DIM.has(env) and (key == "L1" or key == "L3"):
 				s.dim = DIM[env]
@@ -153,6 +154,7 @@ class Strip extends Node2D:
 	var cfg: Array
 	var fore := false
 	var sway := false                       ## the islands and reeds of the pond ride the water (Q54)
+	var breeze := false                     ## TASK_38 row 3: the tree tops and plants of an outdoor painting move in the wind
 	var dim: Array = []
 	var cam := Vector2.ZERO
 
@@ -165,6 +167,8 @@ class Strip extends Node2D:
 			var m3 := ShaderMaterial.new()
 			m3.shader = WorldLayers.sway_shader()
 			material = m3
+		elif breeze:
+			Living.sway(self, 5.0, 0.8, 1.0)
 		elif not dim.is_empty():
 			var m2 := ShaderMaterial.new()
 			m2.shader = WorldLayers.dim_shader()

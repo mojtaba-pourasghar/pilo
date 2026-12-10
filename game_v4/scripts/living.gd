@@ -111,30 +111,7 @@ static func air(parent: Node, view: Vector2) -> void:
 	grad.set_color(1, Color(1, 1, 0.8, 0.0))
 	pollen.color_ramp = grad
 	layer.add_child(pollen)
-	var leaves := CPUParticles2D.new()
-	leaves.amount = 12
-	leaves.lifetime = 8.0
-	leaves.preprocess = 8.0
-	leaves.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	leaves.emission_rect_extents = Vector2(view.x * 0.6, 10)
-	leaves.position = Vector2(view.x * 0.5, -30)
-	leaves.direction = Vector2(-0.4, 1)
-	leaves.spread = 30.0
-	leaves.gravity = Vector2(-10, 26)
-	leaves.initial_velocity_min = 20.0
-	leaves.initial_velocity_max = 50.0
-	leaves.angular_velocity_min = -120.0
-	leaves.angular_velocity_max = 120.0
-	leaves.texture = load("res://art/l1/n/v3_airleaf.png")
-	var lk := 1.0 / float(leaves.texture.get_height())
-	leaves.scale_amount_min = 16.0 * lk
-	leaves.scale_amount_max = 26.0 * lk
-	var lg := Gradient.new()
-	lg.set_color(0, Color(1, 1, 1, 0.0))
-	lg.add_point(0.1, Color(1, 1, 1, 0.95))
-	lg.set_color(1, Color(1, 1, 1, 0.0))
-	leaves.color_ramp = lg
-	layer.add_child(leaves)
+	# (the falling leaves are SkyLife's painted, tumbling leaves now)
 
 
 ## Birds crossing the far forest now and then (flapping V shapes in the haze colour).
