@@ -161,7 +161,7 @@ class Fish extends Node2D:
 			return
 		match state:
 			"patrol":
-				_open = move_toward(_open, 0.12, delta * 2.0)
+				_open = move_toward(_open, 0.34 + 0.1 * sin(_t * 2.2), delta * 1.2)           # on patrol the mouth is calmly half open, breathing
 				position.x += facing * float(d.get("speed", 90.0)) * delta
 				if position.x > float(d.x1):
 					facing = -1.0
@@ -192,11 +192,16 @@ class Fish extends Node2D:
 					_vel = (_dash_to - position).normalized() * 560.0
 					Snd.play("enemy_shot", -6.0, 0.7)
 			"dash":
+				if not _bit:
+					_open = move_toward(_open, 1.0, delta * 9.0)                   # the jaws fly wide open on the dash ...
+				else:
+					_open = move_toward(_open, 0.0, delta * 16.0)                  # ... and SNAP shut on the bite
 				position += _vel * delta
 				position.y = clampf(position.y, _surface + 60.0, _floor - 40.0)
 				facing = signf(_vel.x) if absf(_vel.x) > 20.0 else facing
 				if not _bit and _under(_hero) and mouth().distance_to(_hero.global_position + Vector2(0, -60.0)) < 85.0:
 					_bit = true
+					_open = minf(_open, 0.55)                                    # (the bite: it closes from here, in the same moment as the hit)
 					bites += 1
 					Snd.play("bump", -3.0)
 					WaterFx.breath(level, mouth(), _surface)
@@ -206,7 +211,7 @@ class Fish extends Node2D:
 					st = 0.0
 					_cool = 1.6
 			"recover":
-				_open = move_toward(_open, 0.0, delta * 2.0)
+				_open = move_toward(_open, 0.2, delta * 3.0)
 				var home := Vector2(clampf(position.x, float(d.x0), float(d.x1)), float(d.y))
 				position = position.move_toward(home, 170.0 * delta)
 				if st >= 1.0 and position.distance_to(home) < 40.0:
