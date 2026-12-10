@@ -117,3 +117,19 @@ Hand-painted 2D children's-book game art, soft painterly shading, no text. PART 
 ```
 Hand-painted 2D children's-book game art, soft painterly shading, no text. Sheet on a flat pure magenta background (#FF00FF, solid; no magenta or pink in the art). Separate pieces with empty space: (1) six soft cumulus clouds in different sizes and shapes, warm cream-white with soft peach and pale blue shadows, wide horizontal shapes, clean soft edges; (2) three thin wispy cloud streaks; (3) four small birds in a flying silhouette pose with wings up, wings mid, wings down (one bird, three wing poses) in dark green-brown; (4) eight falling leaves in different shapes and colors (green, gold, orange); (5) six soft dandelion seeds; (6) four small butterflies with open and half-closed wings; (7) five soft dust-light specks. No outlines in white.
 ```
+
+---
+## V5-4b — جرقهٔ ضربهٔ چکش (بازخواهی؛ نسخهٔ قبل دود تیره روی سفید بود)
+- **ذخیره:** `art_in/ch01/fx/hammer_hit_v5.png`
+
+```
+Game visual-effect sheet on a PURE BLACK background (#000000), to be used with additive blending, no text. There must be NO white, grey, brown or dark smoke areas anywhere: only glowing elements that are brighter than the black background. Separate pieces with empty black space: (1) a small bright golden spark flash; (2) a medium impact burst of golden sparks and orange streaks in a star shape; (3) a large radial burst with long thin spark lines and tiny embers; (4) a fading ring of tiny golden dots; (5) four small stone-chip dust puffs rendered as faint warm amber glow (not dark); (6) six single spark streaks in different lengths; (7) a soft round warm glow for the final fade. Crisp bright cores, soft glowing edges.
+```
+
+---
+## V5-5b — پس‌زمینهٔ لودینگ (بازخواهی؛ آسمان نسخهٔ قبل سفید و خالی بود)
+- **ذخیره:** `art_in/ch01/ui_v4/loading_bg_v5.png`
+
+```
+Hand-painted 2D children's-book full-bleed landscape painting, 16:9, no text. The WHOLE canvas must be painted edge to edge: absolutely no white, blank or unpainted areas anywhere. A clockwork-forest clearing at sunrise: the sky is a warm gradient of peach, soft gold and pale blue with a few soft cream clouds; giant mossy oak trees frame left and right with small brass lanterns and half-hidden brass gears on the trunks; misty river valley and a distant castle on a hill in the center, glowing in the sun; a mossy fallen log and mossy rocks in the foreground, small wildflowers, grass, soft light rays. Leave the lower third calm and slightly darker so a progress bar can sit on it.
+```
