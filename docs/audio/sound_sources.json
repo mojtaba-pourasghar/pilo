@@ -21,6 +21,14 @@
    "author": "project (Claude Code, TASK_34 row 9)",
    "made": "2026-12-09",
    "note": "placeholder quality; real recordings wanted - docs/audio/V5_SURFACE_SOUNDS.md lists them (same file names replace these)"
+  },
+  "beast": {
+   "files": "game_v4/audio/sfx/beast_roar.ogg, beast_thud.ogg",
+   "source": "synthesised by tools/audio/synth_beast.py (numpy + scipy + ffmpeg, no recording)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_37 row 5)",
+   "made": "2026-12-10",
+   "note": "placeholder quality; a real recording with the same file name replaces it"
   }
  }
 }

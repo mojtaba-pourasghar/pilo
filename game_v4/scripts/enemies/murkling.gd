@@ -42,6 +42,9 @@ func _think(delta: float) -> void:
 			velocity.x = 0.0
 			_gravity_step(delta)
 			face_hero()
+			if state_t < delta * 1.5 and rig is CreatureRig:
+				(rig as CreatureRig).roar = 1.0         # it growls before it spits
+				Snd.play("beast_roar", -13.0, 1.35 if not big else 1.1)
 			if state_t >= tele_time:
 				goto("attack")
 		"attack":
@@ -74,6 +77,8 @@ func _animate(delta: float) -> void:
 	elif state == "attack":
 		swell = 1.35
 	var puffed := rig as CreatureRig
+	if not puffed.menace:
+		puffed.set_menace(true)                 # TASK_37 row 5: frowning eyes, smoke teeth and smoke arms (until the V5 sheet)
 	puffed.speed = velocity.x
 	puffed.mood = "alert" if state in ["telegraph", "attack"] else ("walk" if absf(velocity.x) > 10.0 else "idle")
 	puffed.tick(delta)

@@ -1289,6 +1289,8 @@ void fragment() {
 	var _bg: Array = []                 ## two soft shader layers (a big slow one and a smaller quicker one in front)
 	var _beast: CreatureRig             ## the smoke itself has a face: a dark Murkling that creeps at the front of the wall
 	var _rumble := 0.0
+	var _roar_t := 1.2
+	const BEAST := 0.86                 ## bigger than the little puffs (TASK_37 row 5)
 
 	func _make_layers() -> void:
 		var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
@@ -1304,8 +1306,8 @@ void fragment() {
 			add_child(sp)
 			_bg.append(sp)
 		_beast = CreatureRig.make("murkling")
-		_beast.modulate = Color(0.42, 0.26, 0.62)
-		_beast.scale = Vector2(0.62, 0.62)
+		_beast.set_menace(true, Color(0.42, 0.26, 0.62))   # TASK_37 row 5: frowning amber eyes, smoke teeth, long smoke arms
+		_beast.scale = Vector2(BEAST, BEAST)
 		_beast.z_index = 0
 		add_child(_beast)
 
@@ -1334,13 +1336,24 @@ void fragment() {
 		var creeping := on and not (_hero != null and _hero.unseen)
 		_beast.mood = "alert" if creeping else "idle"
 		_beast.speed = float(d.get("speed", 230.0)) if creeping else 0.0
-		_beast.scale = Vector2(0.62 * (1.0 + 0.04 * sin(_t * 3.0)), 0.62 * (1.0 + 0.05 * sin(_t * 2.1 + 1.0)))
+		_beast.scale = Vector2(BEAST * (1.0 + 0.04 * sin(_t * 3.0)), BEAST * (1.0 + 0.05 * sin(_t * 2.1 + 1.0)))
 		_beast.tick(delta)
 		_beast.modulate.a = _fade
+		# heavy steps shake the ground a little while it creeps near him; now and then it roars (mouth wide, arms out)
+		var near: bool = on and vis and _hero != null and absf(_hero.global_position.x - wx) < 900.0
 		_rumble -= delta
-		if on and vis and _hero != null and _rumble <= 0.0 and absf(_hero.global_position.x - wx) < 900.0:
-			_rumble = 1.6
-			Snd.play("dew", -9.0, 0.45)                       # a low rumble while it creeps near him
+		_roar_t -= delta
+		if near and creeping and _rumble <= 0.0:
+			_rumble = 0.8
+			var k := 1.0 - clampf((absf(_hero.global_position.x - wx) - 150.0) / 750.0, 0.0, 1.0)
+			Snd.play("beast_thud", -14.0 + 8.0 * k, randf_range(0.9, 1.05))
+			var cam: Variant = level.get("cam")
+			if cam != null:
+				cam.call("shake", 2.0 + 4.0 * k)
+		if near and creeping and _roar_t <= 0.0:
+			_roar_t = randf_range(4.0, 6.0)
+			_beast.roar = 1.0
+			Snd.play("beast_roar", -6.0, randf_range(0.92, 1.05))
 
 
 # ------------------------------------------------------------------------------------------------ carried items and the nest
