@@ -497,6 +497,7 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(_last_banner) and hero != null:      # Q50: the words never sit on the climbing hands
 		_last_banner.self_modulate.a = move_toward(_last_banner.self_modulate.a, 0.0 if hero.climbing else 1.0, _delta * 6.0)
 	_tick_text(_delta)
+	health_flash = maxf(0.0, health_flash - _delta)
 	# sound: footsteps by distance run, the ambience of the zone the hero stands in (it cross-fades at the gate between two)
 	if hero != null and hero.control != null:
 		if hero.is_on_floor() and absf(hero.velocity.x) > 70.0:
@@ -564,6 +565,8 @@ func _process(_delta: float) -> void:
 		_bar.set("k", clampf((hero.global_position.x - 120.0) / (EXIT.x - 120.0), 0.0, 1.0))
 	for i in CHECKPOINTS.size():
 		if hero.global_position.x > float(CHECKPOINTS[i][0]) and hero.is_on_floor():
+			if i > _checkpoint and bool(data.get("l1", false)):
+				heal(HEALTH_MAX)                  # TASK_37 row 1: a save point of level 1 fills the hearts
 			_checkpoint = maxi(_checkpoint, i)
 
 
@@ -584,9 +587,17 @@ func _puff(at: Vector2, n: int) -> void:
 	_dust.emitting = true
 
 
-## TASK_25 damage: hearts taken in this play (tests read them). Level 1 of both parts is free of lives (CLAUDE.md rule 6): nothing is counted there.
-var lives_lost := 0                  ## hearts lost: hits + falls
+## TASK_25 damage: hits taken in this play (tests read them).
+## TASK_37 row 1 / rule 20: the hero has HEALTH inside a level - 3 hearts, counted in half hearts - shown in the HUD in every level, level 1
+## too. A hit takes a heart (a light one, a spit or a drip, half); at 0 he is defeated: a short fall to his knees, then back to the save point
+## with full hearts. Only in levels after the first does a defeat also cost an economic life (rule 6, Economy.on_death).
+var lives_lost := 0                  ## hits taken (enemies, traps, smoke, falls)
 var hits_by := {}                    ## {kind: n} of the hurts (enemy id, "drip", "pit", "water")
+const HEALTH_MAX := 6                ## half hearts (3 hearts)
+var health := HEALTH_MAX
+var health_flash := 0.0              ## the HUD flashes the heart that was lost
+var _defeated := false
+var defeats := 0
 
 
 func lives_on() -> bool:
@@ -597,23 +608,87 @@ func _econ_on() -> bool:
 	return Flow.level != "" or OS.get_environment("ECON_TEST") != ""
 
 
-## A dangerous touch (an enemy's attack, a drip, a thorn pit): one heart, a short knock-back away from `from_x`, then 1.5 s of blinking safety
-## (no second hurt meanwhile). No blood: a small "ouch" and the blink. Returns true when it hurt.
-func hurt(from_x: float, kind: String) -> bool:
-	if not lives_on() or hero == null or hero.invuln > 0.0:
+## A dangerous touch (an enemy's attack, a drip, a thorn pit): `halves` of health (default: a heart; 1 = half a heart), a short knock-back
+## away from `from_x`, then 1.2 s of blinking safety (no second hurt meanwhile). No blood: a small "ouch", the blink and a little shake.
+func hurt(from_x: float, kind: String, halves := 2) -> bool:
+	if hero == null or hero.invuln > 0.0 or _defeated or _finished or _rescuing or hero.frozen:
 		return false
 	Snd.play("hurt")
 	Snd.play("hit", -4.0)
 	lives_lost += 1
 	hits_by[kind] = int(hits_by.get(kind, 0)) + 1
-	hero.invuln = 1.5
+	health = maxi(0, health - maxi(1, halves))
+	health_flash = 0.6
+	hero.invuln = 1.2
 	hero.hurt_knock(signf(hero.global_position.x - from_x) if absf(hero.global_position.x - from_x) > 4.0 else -hero.facing)
-	cam.call("shake", 5.0)
+	cam.call("shake", 7.0)
 	_banner_ouch()
-	if _econ_on():
-		if Economy.on_hit(level_id) <= 0:
-			_hero_down()
+	if health <= 0:
+		_defeat("down")
 	return true
+
+
+## health back (a heart pickup, a checkpoint of level 1)
+func heal(halves: int) -> bool:
+	if health >= HEALTH_MAX:
+		return false
+	health = mini(HEALTH_MAX, health + halves)
+	return true
+
+
+## No heart left: he sinks to his knees (his own puppet), dizzy motes over his head, then back to the save point with full hearts.
+## Level 1: nothing else is lost (the bubble carries him). Later levels: an economic life too (rule 6) and, at none, the out-of-hearts screen.
+func _defeat(then_kind: String) -> void:
+	if _defeated or hero == null:
+		return
+	_defeated = true
+	defeats += 1
+	var land_t := 0.0
+	while not hero.is_on_floor() and land_t < 1.0 and not hero.swimming and hero.vine == null:      # the knock-back lands first: never frozen in the air
+		await get_tree().physics_frame
+		land_t += get_physics_process_delta_time()
+	hero.frozen = true
+	hero.velocity = Vector2.ZERO
+	hero.pose = "down"
+	Snd.play("hurt", -2.0, 0.8)
+	var dz := DizzyMotes.new()
+	hero.add_child(dz)
+	await get_tree().create_timer(1.4, false).timeout
+	if is_instance_valid(dz):
+		dz.queue_free()
+	if hero == null or _finished:
+		return
+	hero.pose = ""
+	hero.frozen = false
+	health = HEALTH_MAX
+	if bool(data.get("l1", false)):
+		rescue(then_kind)                     # (still _defeated: the carry costs nothing more)
+		_defeated = false
+		return
+	_defeated = false
+	if _econ_on():
+		Economy.on_death(level_id)
+	_to_checkpoint()
+	if _econ_on() and Economy.hearts() == 0 and Flow.level != "" and lives_on():
+		_show_hearts_out()
+
+
+## a ring of soft gold motes turning over the head of the defeated hero
+class DizzyMotes extends Node2D:
+	var _t := 0.0
+	func _ready() -> void:
+		z_index = 20
+		position = Vector2(0, -190)
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+	func _draw() -> void:
+		var dot := BowShot._soft_dot()
+		for i in 4:
+			var a := _t * 4.0 + TAU * float(i) / 4.0
+			var p := Vector2(cos(a) * 46.0, sin(a) * 14.0)
+			var r := 15.0 + 4.0 * sin(a)
+			draw_texture_rect(dot, Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.0, 0.85, 0.4, 0.85))
 
 
 func _banner_ouch() -> void:
@@ -627,13 +702,6 @@ func _banner_ouch() -> void:
 	tw.tween_callback(l.queue_free)
 
 
-## The last heart is gone: back to the checkpoint, and the out-of-hearts screen (Economy: buy, ad, or wait).
-func _hero_down() -> void:
-	_to_checkpoint()
-	if Flow.level != "":
-		_show_hearts_out()
-
-
 func _to_checkpoint() -> void:
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
@@ -645,17 +713,20 @@ func _to_checkpoint() -> void:
 	cam.call("snap")
 
 
+## a fall into an abyss or the water: a heart, and back (level 1: the bubble carries him to the last safe place)
 func respawn() -> void:
+	lives_lost += 1
+	hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
+	health = maxi(0, health - 2)
+	health_flash = 0.6
 	if bool(data.get("l1", false)):
+		if health <= 0:
+			health = HEALTH_MAX                # (a defeat: he is carried to the save point with full hearts)
 		rescue("fall")                    # level 1: no lives, a bubble carries him back (TASK_24 fix 4)
 		return
-	if lives_on():
-		lives_lost += 1
-		hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
-	if _econ_on():
-		var may_continue := Economy.on_death(level_id)
-		if not may_continue and Economy.hearts() == 0 and Flow.level != "":
-			_show_hearts_out()
+	if health <= 0:
+		_defeat("down")
+		return
 	_to_checkpoint()
 
 
@@ -808,7 +879,8 @@ func add_pickup(kind: String, at: Vector2) -> void:
 	Snd.play("heart" if kind == "heart" else "coin", -3.0)
 	if kind == "heart":
 		hearts_got += 1
-		Economy.add_heart(1)
+		if not heal(2):                       # TASK_37 row 1: a heart heals first; at full health it is a life for later
+			Economy.add_heart(1)
 	else:
 		coins_got += 1
 		Economy.add_coins(1)
@@ -1227,6 +1299,15 @@ func l1_carry_changed() -> void:
 func rescue(kind: String) -> void:
 	if _rescuing or _finished or hero == null or hero.frozen:
 		return
+	if kind in ["smoke", "chase"] and not _defeated:     # TASK_37 row 1: the smoke (and its guard) that reach him take a heart
+		lives_lost += 1
+		hits_by[kind] = int(hits_by.get(kind, 0)) + 1
+		health = maxi(0, health - 2)
+		health_flash = 0.6
+		Snd.play("hurt")
+		if health <= 0:
+			_defeat(kind)                 # (his knees first; then this same carry back, with full hearts)
+			return
 	_rescuing = true
 	var target: Vector2
 	var cp: Array = CHECKPOINTS[_checkpoint]

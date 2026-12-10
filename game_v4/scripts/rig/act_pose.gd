@@ -8,7 +8,7 @@ extends RefCounted
 ## Angles: negative arm = raised forward, positive torso = leaning forward, negative head = looking up.
 
 const ACTS := ["take", "take2", "place", "pull", "crouch", "look_up", "reach", "grab", "hold", "tap", "offer", "show", "moss", "point",
-		"think", "idea", "laugh", "cheer", "joy", "creep", "pet"]
+		"think", "idea", "laugh", "cheer", "joy", "creep", "pet", "down"]
 ## how long the one-shot actions last, seconds (the callers wait about as long)
 const LENGTH := {"take": 0.95, "take2": 0.95, "place": 1.25}
 
@@ -131,6 +131,10 @@ static func limbs(act: String, t: float) -> Dictionary:
 		"creep":     # low and quiet
 			var d := {"torso": 0.42, "head": -0.2, "arm_n": -0.4, "forearm_n": -0.6, "arm_f": -0.25, "forearm_f": -0.6, "hand": "relaxed"}
 			_legs(d, 0.7)
+			return d
+		"down":      # TASK_37 row 1: defeated - down on his knees, the body bowed, the head hanging and swaying, the arms limp
+			var d := {"torso": 0.62, "head": 0.35 + 0.08 * sin(t * 2.5), "arm_n": 0.25, "forearm_n": -0.15, "arm_f": 0.3, "forearm_f": -0.1, "hand": "relaxed"}
+			_legs(d, 1.0)
 			return d
 		"idle_ref":  # the standing start the sequences blend from
 			return {"torso": 0.02, "head": 0.0, "arm_n": 0.07, "forearm_n": -0.2, "arm_f": 0.0, "forearm_f": -0.18,

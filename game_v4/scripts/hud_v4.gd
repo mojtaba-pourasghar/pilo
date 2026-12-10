@@ -106,6 +106,39 @@ func _blit(n: String, mod := Color.WHITE, at := Vector2.INF, scale := 1.0) -> vo
 	draw_texture_rect(t, r, false, mod)
 
 
+## TASK_37 row 1 (rule 20): the hero's health in EVERY level (level 1 too): 3 hearts in the design's heart pill (cut to 3 places: its left
+## part and its right cap), half hearts shown as a heart filled to its middle. The heart just lost swells and dims.
+func _draw_health() -> void:
+	var fr := _rect("hearts_frame")
+	var ft: Texture2D = _tex["hearts_frame"]
+	var fw := float(ft.get_width())
+	var fh := float(ft.get_height())
+	var cut := 170.0                                     # design px of the pill kept on the left, then its right cap
+	var cap := 58.0
+	var k := fr.size.x / fw
+	draw_texture_rect_region(ft, Rect2(fr.position, Vector2(cut * k, fr.size.y)), Rect2(0, 0, cut, fh))
+	draw_texture_rect_region(ft, Rect2(fr.position + Vector2(cut * k, 0), Vector2(cap * k, fr.size.y)), Rect2(fw - cap, 0, cap, fh))
+	var hl: int = int(level.get("health")) if level != null and level.get("health") != null else 6
+	var fl: float = float(level.get("health_flash")) if level != null and level.get("health_flash") != null else 0.0
+	var ht: Texture2D = _tex["heart"]
+	var hw := float(ht.get_width())
+	var hh := float(ht.get_height())
+	var sz := Vector2(_lay.heart[2], _lay.heart[3]) * s
+	var dim := Color(0.22, 0.2, 0.32, 0.7)
+	for i in 3:
+		var hp := Vector2(186.0 + 58.0 * float(i), 32.0) * s
+		var halves := clampi(hl - i * 2, 0, 2)
+		var r := Rect2(hp, sz)
+		if fl > 0.0 and i == hl / 2:
+			var g := 1.0 + 0.25 * sin(fl / 0.6 * PI)          # the heart just lost swells once
+			r = Rect2(r.get_center() - sz * g * 0.5, sz * g)
+		draw_texture_rect(ht, r, false, dim)                    # the empty heart (its shape, dark)
+		if halves == 2:
+			draw_texture_rect(ht, r, false)
+		elif halves == 1:                                       # the left half full
+			draw_texture_rect_region(ht, Rect2(r.position, Vector2(r.size.x * 0.5, r.size.y)), Rect2(0, 0, hw * 0.5, hh))
+
+
 func _process(delta: float) -> void:
 	_skill_cd = maxf(0.0, _skill_cd - delta)
 	_comp_cd = maxf(0.0, _comp_cd - delta)
@@ -118,12 +151,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var dark := Color(0.5, 0.5, 0.55, 0.8)
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
-	if not (level != null and bool(level.data.get("l1", false))):       # level 1 has no lives (TASK_24): no hearts on the screen
-		_blit("hearts_frame")
-		var hn: int = Economy.hearts()
-		for i in 5:
-			var hp := (Vector2(186.0 + 58.0 * float(i), 32.0)) * s
-			draw_texture_rect(_tex["heart"], Rect2(hp, Vector2(_lay.heart[2], _lay.heart[3]) * s), false, Color.WHITE if i < hn else Color(0.3, 0.3, 0.4, 0.45))
+	_draw_health()
 	# the progress: a gold fill and the marker
 	var pr := _rect("progress_frame")
 	_blit("progress_frame")

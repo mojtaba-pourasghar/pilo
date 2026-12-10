@@ -1235,6 +1235,24 @@
      940
     ]
    ]
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4000,
+   "y": 845
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 10600,
+   "y": 845
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 13600,
+   "y": 845
   }
  ],
  "vines": [],

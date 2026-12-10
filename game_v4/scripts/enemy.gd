@@ -246,7 +246,7 @@ func _stompable() -> bool:
 func push_hero(dir_x: float, power: float, harm := true) -> void:
 	if hero == null:
 		return
-	# TASK_25: an attack takes one heart (Level.hurt: knock-back + 1.5 s blink; level 1 and the 1.5 s of safety take none), no blood
+	# TASK_37 row 1: an attack takes one heart (Level.hurt: knock-back + 1.2 s blink; the safety takes none), no blood; a spit half
 	if harm and level != null and level.has_method("hurt") and level.hurt(global_position.x, id):
 		pushed_hero.emit(power)
 		return
@@ -491,7 +491,7 @@ class Shot extends Node2D:
 		_s.rotation = velocity.angle() if tex_fly.get_width() > tex_fly.get_height() * 1.3 else life * 4.0
 		if hero != null and global_position.distance_to(hero.global_position + Vector2(0, -75)) < 50.0:
 			var lv: Node = hero.get_parent()
-			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind)):
+			if not (harm and lv != null and lv.has_method("hurt") and lv.hurt(global_position.x - signf(velocity.x), kind, 1)):
 				hero.velocity = Vector2(signf(velocity.x) * push, -380.0)
 				hero.bumped.emit()
 			hit_hero = true

@@ -1,7 +1,7 @@
 extends Node
 ## TASK_25 damage checks (headless): godot --headless --path game_v4 res://tests/damage_check.tscn
 ## The real level scene: a hit takes a heart, blinks 1.5 s (no second hurt), knocks back, the last heart sends him to the checkpoint;
-## level 1 (both parts) has no damage at all; enemies hurt through push_hero, the stump guard (never hostile) does not.
+## level 1 (both parts) has hearts too but no lives (TASK_37 row 1); enemies hurt through push_hero, the stump guard (never hostile) does not.
 var _fails := 0
 var _n := 0
 
@@ -36,47 +36,51 @@ func _ready() -> void:
 	var l: Node = _level("ch01_l3_a")
 	await _frames(20)
 	var h: HeroBody = l.hero
-	ok(l.lives_on(), "level 3 has lives")
+	# TASK_37 row 1 (rule 20): health is 3 hearts (6 halves) inside the level; a hit takes a heart, no economic life
+	ok(l.health == 6, "the level starts with 3 full hearts (%d halves)" % l.health)
 	var x0: float = h.global_position.x
 	ok(l.hurt(x0 + 100.0, "test"), "a dangerous touch hurts")
-	ok(Economy.hearts() == 4, "it took one heart (%d)" % Economy.hearts())
-	ok(h.invuln > 1.4 and h.hurt_t > 0.2, "1.5 s of blinking safety and a short control lock start")
+	ok(l.health == 4 and Economy.hearts() == 5, "it took one heart of health (%d) and no life (%d)" % [l.health, Economy.hearts()])
+	ok(h.invuln > 1.1 and h.hurt_t > 0.2, "1.2 s of blinking safety and a short control lock start")
 	ok(h.velocity.y < -300.0 and h.velocity.x < 0.0, "the knock-back goes away from the danger (up and left)")
 	ok(not l.hurt(x0 + 100.0, "test"), "no second hurt during the safety")
-	ok(Economy.hearts() == 4, "and no second heart is taken")
+	ok(l.health == 4, "and no second heart is taken")
 	await _frames(int(Engine.physics_ticks_per_second * 0.4))
 	ok(h.modulate.a < 1.0, "the hero blinks (alpha %.2f)" % h.modulate.a)
-	await _frames(int(Engine.physics_ticks_per_second * 1.2))
-	ok(h.invuln == 0.0 and h.modulate.a == 1.0, "after 1.5 s the safety ends and he is solid again")
-	ok(l.hurt(x0 - 100.0, "test") and Economy.hearts() == 3, "a new hurt takes the next heart")
+	await _frames(int(Engine.physics_ticks_per_second * 1.0))
+	ok(h.invuln == 0.0 and h.modulate.a == 1.0, "after 1.2 s the safety ends and he is solid again")
+	ok(l.hurt(x0 - 100.0, "drip", 1) and l.health == 3, "a light hit takes half a heart (%d)" % l.health)
 	h.invuln = 0.0
 	# enemies: an attack hurts, the never-hostile stump guard only blocks
 	var bs := Enemy.make("barkshield", h.global_position + Vector2(200, 0), l, 100.0)
 	l.add_child(bs)
 	await _frames(3)
 	bs.hero = h
-	var before: int = Economy.hearts()
+	var before: int = l.health
 	bs.push_hero(1.0, 720.0)
-	ok(Economy.hearts() == before - 1 and int(l.hits_by.get("barkshield", 0)) == 1, "a Barkshield charge takes a heart and is counted by kind")
+	ok(l.health == before - 2 and int(l.hits_by.get("barkshield", 0)) == 1, "a Barkshield charge takes a heart and is counted by kind")
 	h.invuln = 0.0
 	var sg := Enemy.make("stumpguard", h.global_position + Vector2(300, 0), l, 100.0)
 	l.add_child(sg)
 	await _frames(3)
 	sg.hero = h
-	before = Economy.hearts()
+	before = l.health
 	sg.push_hero(1.0, 420.0, false)
-	ok(Economy.hearts() == before and h.velocity.x > 300.0, "the stump guard shoves but never hurts")
-	# the last heart: back to the checkpoint
+	ok(l.health == before and h.velocity.x > 300.0, "the stump guard shoves but never hurts")
+	# the last heart: defeated, back to the checkpoint with full hearts; in this (paid) level a life is lost too
 	h.invuln = 0.0
-	Economy.state.hearts = 1
 	h.global_position += Vector2(900, -100)
+	var lives0: int = Economy.hearts()
 	l.hurt(h.global_position.x, "test")
+	ok(l.health == 0 and l._defeated, "at 0 hearts he is defeated")
+	await _frames(int(Engine.physics_ticks_per_second * 3.0))
 	var cp: Array = l.CHECKPOINTS[l._checkpoint]
-	ok(Economy.hearts() == 0 and h.global_position.distance_to(Vector2(cp[0], cp[1])) < 2.0, "at 0 hearts he is back at the last checkpoint")
+	ok(not l._defeated and l.health == 6 and absf(h.global_position.x - float(cp[0])) < 150.0, "then back at the last checkpoint with full hearts (def %s, hp %d, x %.0f vs %.0f)" % [l._defeated, l.health, h.global_position.x, float(cp[0])])
+	ok(Economy.hearts() == lives0 - 1, "a defeat in a paid level costs one life (%d -> %d)" % [lives0, Economy.hearts()])
 	# a fall (water / abyss) is counted too
 	var lost0: int = l.lives_lost
 	l.respawn()
-	ok(l.lives_lost == lost0 + 1 and int(l.hits_by.get("fall", 0)) == 1, "a fall counts as a lost heart")
+	ok(l.lives_lost == lost0 + 1 and int(l.hits_by.get("fall", 0)) == 1 and l.health == 4, "a fall takes a heart")
 	l.queue_free()
 	await _frames(3)
 	# TASK_26: the moving root lashes out when it becomes solid: under it costs a heart, on top of it nothing
@@ -95,16 +99,16 @@ func _ready() -> void:
 		h4.velocity = Vector2.ZERO
 		h4.global_position = pr.global_position + Vector2(0, 70.0)           # under it
 		h4.invuln = 0.0
-		var b4: int = Economy.hearts()
+		var b4: int = l4.health
 		await _frames(int(Engine.physics_ticks_per_second * 0.4))
-		ok(Economy.hearts() == b4 - 1 and int(l4.hits_by.get("root", 0)) == 1, "the root's lash took a heart from the one under it")
+		ok(l4.health == b4 - 2 and int(l4.hits_by.get("root", 0)) == 1, "the root's lash took a heart from the one under it")
 		h4.invuln = 0.0
 		pr._t = pr.period() - 0.02
 		h4.global_position = pr.global_position + Vector2(0, -60.0)          # on top of it
 		h4.velocity = Vector2.ZERO
-		b4 = Economy.hearts()
+		b4 = l4.health
 		await _frames(int(Engine.physics_ticks_per_second * 0.3))
-		ok(Economy.hearts() == b4, "standing on top of the root is safe")
+		ok(l4.health == b4, "standing on top of the root is safe")
 	h4.invuln = 0.0
 	l4.hurt(h4.global_position.x + 100.0, "test")
 	await _frames(3)
@@ -124,12 +128,20 @@ func _ready() -> void:
 	ok(l4.text_busy() and l4._text_q.size() <= 3, "the queue holds the waiting lines (%d), one shows" % l4._text_q.size())
 	l4.queue_free()
 	await _frames(3)
-	# level 1: nothing at all (both parts)
+	# level 1 (both parts): hearts too (rule 20), but a defeat only carries him back: no life is lost (rule 6)
 	for id in ["ch01_l1_a", "ch01_l1_b"]:
 		Economy.state.hearts = 5
 		var l1: Node = _level(id)
 		await _frames(20)
-		ok(not l1.lives_on() and not l1.hurt(0.0, "test") and Economy.hearts() == 5 and l1.lives_lost == 0, "%s: no lives, no damage" % id)
+		var h1: HeroBody = l1.hero
+		ok(l1.health == 6 and l1.hurt(h1.global_position.x + 100.0, "test") and l1.health == 4, "%s: a hit takes a heart" % id)
+		h1.invuln = 0.0
+		l1.hurt(h1.global_position.x + 100.0, "test")
+		h1.invuln = 0.0
+		l1.hurt(h1.global_position.x + 100.0, "test")
+		ok(l1.health == 0 and l1._defeated, "%s: at 0 hearts he is defeated" % id)
+		await _frames(int(Engine.physics_ticks_per_second * 5.0))
+		ok(not l1._defeated and l1.health == 6 and Economy.hearts() == 5, "%s: back at the save point with full hearts, no life lost" % id)
 		l1.queue_free()
 		await _frames(3)
 	print("%d checks, %d failed" % [_n, _fails])
