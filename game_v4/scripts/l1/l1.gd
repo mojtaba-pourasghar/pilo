@@ -185,6 +185,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = Item.new()
 		"l1_nest":
 			n = Nest.new()
+		"l1_sidemark":
+			n = L1W.SideMark.new()
 		_:
 			n = L1B.make(d, level)
 			if n == null:

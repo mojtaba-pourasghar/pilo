@@ -238,3 +238,41 @@ class Fish extends Node2D:
 			mood = "eye_open"
 		_eye.texture = _eyes[mood]
 		_eye.scale = Vector2.ONE * (0.36 if state != "tele" else 0.36 + 0.04 * sin(_t * 30.0))
+
+
+## ------------------------------------------------------------------------------------------------ the mark of an optional side path (rule 23)
+## A soft golden glow with little motes that keep rising: "up there is something" (the hearts, the pack of arrows and the dew of the side path lie that way).
+## It is only a hint: the main path never needs it.
+class SideMark extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _t := randf() * 6.0
+	var _glow: Sprite2D
+	var _motes: Array = []
+
+	func _ready() -> void:
+		z_index = 2
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.82, 0.4, 0.5)
+		_glow.scale = Vector2(3.2, 3.2)
+		add_child(_glow)
+		for i in 5:
+			var m := Sprite2D.new()
+			m.texture = BowShot._soft_dot()
+			m.material = BowShot._add()
+			m.modulate = Color(1.0, 0.9, 0.55, 0.0)
+			m.scale = Vector2(0.4, 0.4)
+			add_child(m)
+			_motes.append(m)
+		add_to_group("l1_sidemark")
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_glow.modulate.a = 0.38 + 0.14 * sin(_t * 2.1)
+		for i in _motes.size():
+			var u := fmod(_t * 0.45 + float(i) / float(_motes.size()), 1.0)
+			var m: Sprite2D = _motes[i]
+			m.position = Vector2(sin(_t * 1.3 + float(i) * 2.0) * 16.0, -u * 190.0)
+			m.modulate.a = sin(u * PI) * 0.8

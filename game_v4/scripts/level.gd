@@ -589,9 +589,9 @@ func _process(_delta: float) -> void:
 	for i in CHECKPOINTS.size():
 		if hero.global_position.x > float(CHECKPOINTS[i][0]) and hero.is_on_floor():
 			if i > _checkpoint and bool(data.get("l1", false)):
-				heal(HEALTH_MAX)                  # TASK_37 row 1: a save point of level 1 fills the hearts
-				if hero.ranged and hero.ammo < L1_ARROWS:
-					hero.ammo = L1_ARROWS         # TASK_37 row 2: ... and the quiver
+				heal(2)                           # TASK_38 row 8 / rule 23: a save point gives back ONE heart only (it no longer fills them)
+				if hero.ranged and hero.ammo < L1_MIN_ARROWS:
+					hero.ammo = L1_MIN_ARROWS     # ... and a thin quiver (one pack); the arrows are found in the level
 			_checkpoint = maxi(_checkpoint, i)
 
 
@@ -726,6 +726,7 @@ func _defeat(then_kind: String) -> void:
 
 ## TASK_37 row 2 (rule 20): Arsam's arrows are spent. The quiver starts with what he has (Economy.arrows()); level 1 always gives him at
 ## least L1_ARROWS and its save points fill it to that. Empty: a line and a guide arrow toward the nearest pack of arrows.
+const L1_MIN_ARROWS := 3.0         ## TASK_38 row 8: what a save point of level 1 leaves in the quiver at least (one pack)
 const L1_ARROWS := 12.0
 var _arrows_ready := false
 var _ammo_t := 0.0

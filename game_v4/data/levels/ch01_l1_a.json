@@ -1051,9 +1051,29 @@
   {
    "type": "pickup",
    "kind": "heart",
-   "x": 9000,
-   "y": 855
+   "x": 8800,
+   "y": 490
   },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 9950,
+   "y": 262
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 23100,
+   "y": 452
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 24000,
+   "y": 432
+  },
+  {"type": "l1_sidemark", "x": 7950, "y": 800},
+  {"type": "l1_sidemark", "x": 22780, "y": 780},
   {
    "type": "pickup",
    "kind": "heart",
@@ -1063,6 +1083,7 @@
  ],
  "vines": [],
  "dew_paths": [
+  [[[22900, 640], [23100, 600], [23400, 590], [23800, 600], [24100, 560]], 70],
   [
    [
     [

@@ -73,12 +73,12 @@ func _ready() -> void:
 	ok(Economy.buy_arrows(0) and Economy.arrows() == a0 + 10 and Economy.coins() == c0 - int(Economy.cfg.arrow_packs[0][1]), "a pack of 10 is bought for coins")
 	Economy.state.coins = 0
 	ok(not Economy.buy_arrows(2), "without the coins nothing is bought")
-	# a save point of level 1 fills the quiver to 12
+	# TASK_38 row 8: a save point of level 1 tops the quiver up to 3 only
 	h.ammo = 2.0
 	var cp: Array = l.CHECKPOINTS[1]
 	h.global_position = Vector2(float(cp[0]) + 60.0, float(cp[1]) - 40.0)
 	await _frames(40)
-	ok(int(h.ammo) >= 12, "a save point of level 1 fills the quiver (%d)" % int(h.ammo))
+	ok(int(h.ammo) == 3, "a save point of level 1 leaves only a thin quiver of 3 (%d), the rest is found in the level" % int(h.ammo))
 	l.queue_free()
 	await _frames(3)
 	var la: Node = _level("ch01_l1_a")
