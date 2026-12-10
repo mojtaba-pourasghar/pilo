@@ -661,6 +661,25 @@ class Cage extends Node2D:
 				pilo.global_position = p0.lerp(p1, k) + Vector2(0, -170.0 * sin(k * PI)), 0.0, 1.0, 0.8)
 		await jt.finished
 		pilo.call("set_mode", "happy")
+		if int(level.l1.get("berries_held", 0)) > 0:                                                    # TASK_37 row 3: what the berries were for
+			hero.facing = signf(pilo.global_position.x - hero.global_position.x)
+			hero.pose = "ar_offer"
+			var bs := L1.sprite(level, "berry_blue", 40.0)
+			var b0 := hero.global_position + Vector2(-hero.facing * 16.0, -74.0)
+			bs.global_position = b0
+			bs.z_index = 9
+			var bt := create_tween()
+			bt.tween_property(bs, "global_position", level.call("l1_hand_pos") + Vector2(0, 10), 0.35)
+			bt.tween_interval(0.25)
+			bt.tween_property(bs, "global_position", pilo.global_position + Vector2(0, -60), 0.45).set_ease(Tween.EASE_IN_OUT)
+			bt.parallel().tween_property(bs, "scale", bs.scale * 0.4, 0.45)
+			bt.tween_callback(bs.queue_free)
+			await bt.finished
+			level.l1["berries_held"] = int(level.l1.berries_held) - 1
+			level.call("_place_light_chip")
+			level.call_deferred("_place_light_chip")
+			Snd.play("dew", -3.0, 1.2)
+			level.call("_banner", Strings.t("b_line_feed"))
 		hero.pose = "pet"                                                                                   # he crouches and strokes the little fox
 		await get_tree().create_timer(1.1).timeout
 		hero.pose = ""
@@ -1014,6 +1033,12 @@ class Berry extends Target:
 	func _on_hit() -> void:
 		_fall = true
 		remove_from_group("strikeable")
+		# TASK_37 row 3: the berry painted on its branch is the one that falls: the branch is left without it
+		for n in level.get_children():
+			if n.get("d") is Dictionary and String(n.d.get("art", "")) == "berry_branch" and absf(n.position.x - position.x) < 320.0:
+				var sp: Sprite2D = n.get("_sp")
+				if sp != null and L1.tex("berry_branch_empty") != null:
+					sp.texture = L1.tex("berry_branch_empty")
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -1031,10 +1056,40 @@ class Berry extends Target:
 			return
 		if collected or _fall or not done:
 			return
-		if _hero.global_position.distance_to(global_position + Vector2(0, -50)) < 95.0:
-			collected = true
-			level.call("on_berry", String(d.get("kind", "blue")), global_position)
-			queue_free()
+		if _hero.global_position.distance_to(global_position + Vector2(0, -50)) < 95.0 and _hero.is_on_floor() and _hero.pose == "":
+			_pick()
+
+	## TASK_37 row 3: the hero really takes it - his own puppet reaches (ActPose "take"), the berry leaves the branch into his hand, is held
+	## there a moment (it moves with the hand), then goes into the pouch at his belt. Only then the counter and the line.
+	func _pick() -> void:
+		collected = true
+		var h := _hero
+		h.facing = signf(global_position.x - h.global_position.x) if absf(global_position.x - h.global_position.x) > 6.0 else h.facing
+		var low := global_position.y > h.global_position.y - 45.0       # on the ground: he bends down for it
+		h.pose = "take_low" if low else "take"
+		var from := global_position
+		var start_scale := scale
+		Snd.play("leaf", -10.0)
+		var tw := create_tween()
+		tw.tween_method(func(t0: float) -> void:
+			if not is_instance_valid(h):
+				return
+			var hand: Vector2 = level.call("l1_hand_pos")
+			if t0 < 0.42:                                   # the hand reaches it: it is still on the branch, it trembles
+				global_position = from + Vector2(sin(t0 * 60.0) * 2.0, 0)
+			elif t0 < 1.0:                                  # plucked: in the fist, moving with the hand (seen a moment)
+				global_position = global_position.lerp(hand + Vector2(0, 8), minf(1.0, (t0 - 0.42) * 14.0))
+				scale = start_scale * 0.8
+			else:                                           # into the pouch at his belt
+				var pouch := h.global_position + Vector2(-h.facing * 16.0, -74.0)
+				var k := clampf((t0 - 1.0) / 0.2, 0.0, 1.0)
+				global_position = hand.lerp(pouch, k)
+				scale = start_scale * lerpf(0.8, 0.35, k), 0.0, 1.25, 1.25)
+		await tw.finished
+		if is_instance_valid(h) and h.pose in ["take", "take_low"]:
+			h.pose = ""
+		level.call("on_berry", String(d.get("kind", "blue")), global_position)
+		queue_free()
 
 
 class House extends Node2D:

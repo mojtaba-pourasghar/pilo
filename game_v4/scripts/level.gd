@@ -115,6 +115,9 @@ var _goal_chip: PanelContainer
 var _goal_count: Label
 var _light_chip: PanelContainer
 var _light_count: Label
+var _berry_icon: TextureRect
+var _berry_count: Label
+var _pouch_glow: Sprite2D
 var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
@@ -501,6 +504,20 @@ func _process(_delta: float) -> void:
 	_tick_text(_delta)
 	health_flash = maxf(0.0, health_flash - _delta)
 	_ammo_t = maxf(0.0, _ammo_t - _delta)
+	if hero != null and int(l1.get("berries_held", 0)) > 0:      # TASK_37 row 3: the pouch at his belt glows a little while it holds berries
+		if _pouch_glow == null:
+			_pouch_glow = Sprite2D.new()
+			_pouch_glow.texture = BowShot._soft_dot()
+			_pouch_glow.material = BowShot._add()
+			_pouch_glow.z_index = 7
+			hero.add_child(_pouch_glow)
+		_pouch_glow.visible = true
+		_pouch_glow.position = Vector2(-hero.facing * 16.0, -74.0)
+		var pg := 0.32 + 0.05 * float(l1.berries_held) + 0.04 * sin(Time.get_ticks_msec() * 0.004)
+		_pouch_glow.scale = Vector2(pg, pg)
+		_pouch_glow.modulate = Color(0.55, 0.85, 1.0, 0.55)
+	elif _pouch_glow != null:
+		_pouch_glow.visible = false
 	ammo_flash = maxf(0.0, ammo_flash - _delta)
 	if hero != null and hero.ranged and _arrows_ready and int(hero.ammo) != Economy.arrows():
 		Economy.set_arrows(int(hero.ammo))      # every arrow spent or found is kept (the quiver goes on to the next level)
@@ -1086,6 +1103,10 @@ func _place_light_chip() -> void:
 	if _light_chip == null:
 		return
 	_light_count.text = "✦ " + _fa(int(l1.get("points", 0))) + "/" + _fa(light_total())
+	var held := int(l1.get("berries_held", 0))
+	_berry_icon.visible = held > 0 or int(l1.get("berries", 0)) > 0
+	_berry_count.visible = _berry_icon.visible
+	_berry_count.text = _fa(held)
 	_light_chip.reset_size()
 	_light_chip.size = _light_chip.get_combined_minimum_size()
 	_light_chip.pivot_offset = Vector2(_light_chip.size.x, 0.0)
@@ -1172,7 +1193,25 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 		_light_count.add_theme_constant_override("outline_size", 7)
 		_light_count.add_theme_color_override("font_outline_color", Color("2a1d12"))
 		GameFont.style(_light_count, "body")
-		_light_chip.add_child(_light_count)
+		var row2 := HBoxContainer.new()                # TASK_37 row 3: + the light berries in his pouch
+		row2.add_theme_constant_override("separation", 10)
+		_light_chip.add_child(row2)
+		row2.add_child(_light_count)
+		_berry_icon = TextureRect.new()
+		_berry_icon.texture = L1.tex("berry_blue")
+		_berry_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_berry_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_berry_icon.custom_minimum_size = Vector2(44, 44)
+		_berry_icon.visible = false
+		row2.add_child(_berry_icon)
+		_berry_count = Label.new()
+		_berry_count.add_theme_font_size_override("font_size", 40)
+		_berry_count.add_theme_color_override("font_color", Color("bfe6ff"))
+		_berry_count.add_theme_constant_override("outline_size", 7)
+		_berry_count.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_berry_count, "body")
+		_berry_count.visible = false
+		row2.add_child(_berry_count)
 		_light_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_light_chip.scale = Vector2(0.62, 0.62)
 		_light_chip.visible = false
@@ -1543,11 +1582,10 @@ func on_berry(kind: String, at: Vector2) -> void:
 	add_pickup_fx(at)
 	Snd.play("dew", -3.0)
 	if level_id.ends_with("_b"):
-		hero.pose = "ar_offer"                  # (Pilo is not with the hero yet: the berries are kept for whoever cries in the dark)
+		l1["berries_held"] = int(l1.get("berries_held", 0)) + 1     # TASK_37 row 3: in the pouch (for Pilo, after the cage)
+		_place_light_chip()
+		_place_light_chip.call_deferred()                          # (the chip's row takes its new size a frame later)
 		_banner(Strings.t("b_line_eat"))
-		await get_tree().create_timer(1.2).timeout
-		if hero.pose == "ar_offer":
-			hero.pose = ""
 		if int(l1.berries) >= 3:
 			l1_goal("b_goal_house")
 	elif int(l1.berries) >= 2:

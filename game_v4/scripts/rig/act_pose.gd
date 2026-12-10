@@ -8,9 +8,9 @@ extends RefCounted
 ## Angles: negative arm = raised forward, positive torso = leaning forward, negative head = looking up.
 
 const ACTS := ["take", "take2", "place", "pull", "crouch", "look_up", "reach", "grab", "hold", "tap", "offer", "show", "moss", "point",
-		"think", "idea", "laugh", "cheer", "joy", "creep", "pet", "down"]
+		"think", "idea", "laugh", "cheer", "joy", "creep", "pet", "down", "take_low"]
 ## how long the one-shot actions last, seconds (the callers wait about as long)
-const LENGTH := {"take": 0.95, "take2": 0.95, "place": 1.25}
+const LENGTH := {"take": 0.95, "take_low": 0.95, "take2": 0.95, "place": 1.25}
 
 
 static func is_act(a: String) -> bool:
@@ -80,6 +80,19 @@ static func limbs(act: String, t: float) -> Dictionary:
 			if t < 0.6:
 				return _mix(a, b, smoothstep(0.35, 0.5, t))
 			return _mix(b, c, smoothstep(0.6, 0.9, t))
+		"take_low":  # TASK_37 row 3: one hand, low: bend the knees, reach down to it on the ground (0-.4), close (.4-.6), rise with it to the belt pouch
+			var low := {"torso": 0.55, "head": 0.25, "arm_n": -0.55, "forearm_n": -0.1, "arm_f": 0.15, "forearm_f": -0.4, "hand": "spread"}
+			_legs(low, 0.85)
+			var shut := low.duplicate()
+			shut["hand"] = "fist_tight"
+			shut["forearm_n"] = -0.45
+			var c := {"torso": 0.08, "head": 0.0, "arm_n": 0.28, "forearm_n": -1.1, "arm_f": 0.0, "forearm_f": -0.2,
+					"thigh_n": -0.1, "shin_n": 0.1, "thigh_f": 0.1, "shin_f": 0.1, "boot_n": 0.0, "boot_f": -0.2, "hand": "fist_tight"}
+			if t < 0.4:
+				return _mix(limbs("idle_ref", t), low, smoothstep(0.0, 0.36, t))
+			if t < 0.6:
+				return _mix(low, shut, smoothstep(0.4, 0.5, t))
+			return _mix(shut, c, smoothstep(0.6, 0.92, t))
 		"take2":     # two hands: bend down, hands under it, rise with it into the hold
 			var low := {"torso": 0.55, "head": -0.3, "arm_n": -0.5, "forearm_n": -0.45, "arm_f": -0.5, "forearm_f": -0.5, "hand": "palm"}
 			_legs(low, 1.0)
