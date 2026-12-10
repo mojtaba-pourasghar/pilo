@@ -26,6 +26,7 @@ var _level: Node
 var pose_view: PoseView                 ## TASK_24: the whole-body poses of level 1 (scripts/l1/pose_view.gd)
 var _swim_w := 0.0                      ## 0 on land .. 1 swimming (the turn into the water takes a quarter of a second)
 var _swim_angle := 0.0
+var _reed_sp: Sprite2D
 var _swim_kind := ""
 var _egg_sp: Sprite2D                   ## the golden egg held to the chest while swimming
 var _bubble_in := 1.0
@@ -239,12 +240,36 @@ func _swim_view(delta: float) -> void:
 		_egg_sp.position = chest + Vector2(0, 22)
 	_bubble_in -= delta
 	if _bubble_in <= 0.0 and (kind == "under" or kind == "dive"):
-		_bubble_in = randf_range(1.4, 2.4)
-		var head: Node2D = rig.bones["head"]
-		WaterFx.breath(_level, head.global_position + Vector2(face * 16.0, -6.0), body.surface_y)
+		_bubble_in = randf_range(1.4, 2.4) * (1.8 if body.reed else 1.0)
+		var head2: Node2D = rig.bones["head"]
+		WaterFx.breath(_level, head2.global_position + Vector2(face * 16.0, -6.0), body.surface_y)
+	_reed_view(face, kind)
+
+
+## TASK_38 row 5: the breathing reed in his mouth, pointing up to the air (only while he swims)
+func _reed_view(face: float, kind: String) -> void:
+	if not body.reed or kind == "":
+		if _reed_sp != null:
+			_reed_sp.visible = false
+		return
+	if _reed_sp == null:
+		_reed_sp = Sprite2D.new()
+		_reed_sp.texture = load("res://art/l1/n/reed_mouth.png")
+		_reed_sp.centered = false
+		_reed_sp.offset = Vector2(0.0, -float(_reed_sp.texture.get_height()) * 0.5)
+		_reed_sp.scale = Vector2(0.26, 0.26)
+		_reed_sp.z_index = 30
+		_reed_sp.top_level = true
+		add_child(_reed_sp)
+	var head: Node2D = rig.bones["head"]
+	_reed_sp.visible = true
+	_reed_sp.flip_h = face < 0.0
+	_reed_sp.global_position = head.global_position + Vector2(face * 18.0, 12.0)
+	_reed_sp.rotation = -1.05 * face
 
 
 func _gauge(delta: float) -> void:
+	return                                  # (TASK_38: the breath is the brass gauge of the HUD now)
 	if _air == null:
 		if body.breath >= HeroBody.BREATH_MAX - 0.01:
 			return

@@ -1,0 +1,235 @@
+class_name L1W
+extends RefCounted
+## TASK_38 row 5 (rule 21): the water of level 1. The breathing reed (found on the shore BEFORE the pond; both heroes) and the fierce pond fish (V5-12
+## art assembled as a rig: body, tail, fins, two jaws, eyes). Without the reed the breath is 8 s (HeroBody.BREATH_MAX), then half a heart every 2.5 s.
+
+const ART := "res://art/fish/%s.png"
+
+
+static func tex(name: String) -> Texture2D:
+	return load(ART % name)
+
+
+## ------------------------------------------------------------------------------------------------ the reed on the shore
+class Reed extends Node2D:
+	var d: Dictionary
+	var level: Node
+	var _sp: Sprite2D
+	var _glow: Sprite2D
+	var _t := 0.0
+	var _hero: HeroBody
+	var _seen := false
+	var _taken := false
+
+	func _ready() -> void:
+		z_index = 5
+		add_to_group("l1_reed")
+		if bool(level.get("l1").get("reed", false)):
+			set_process(false)
+			queue_free()
+			return
+		_sp = Sprite2D.new()
+		_sp.texture = load("res://art/l1/n/reed_ground.png")
+		_sp.centered = true
+		var k := float(d.get("h", 120.0)) / float(_sp.texture.get_height())
+		_sp.scale = Vector2(k, k)
+		add_child(_sp)
+		_glow = Sprite2D.new()
+		_glow.texture = BowShot._soft_dot()
+		_glow.material = BowShot._add()
+		_glow.modulate = Color(1.0, 0.92, 0.45, 0.5)
+		_glow.scale = Vector2(1.5, 1.1)
+		add_child(_glow)
+		_rest.call_deferred()
+
+	## it lies on the real ground (rule 17), its lower end in the grass
+	func _rest() -> void:
+		var gy: float = float(level.call("floor_below", global_position.x, global_position.y - 400.0))
+		if gy < 1e8:
+			global_position.y = gy - float(_sp.texture.get_height()) * _sp.scale.y * 0.28
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _taken:
+			return
+		_sp.rotation = 0.0
+		_glow.modulate.a = 0.35 + 0.2 * sin(_t * 3.0)
+		_glow.position = Vector2(0, -6)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		var dx := absf(_hero.global_position.x - global_position.x)
+		if not _seen and dx < 520.0 and absf(_hero.global_position.y - global_position.y) < 300.0:
+			_seen = true
+			level.call("_banner", Strings.t("reed_seen"))
+		if dx < 80.0 and absf(_hero.global_position.y - global_position.y) < 140.0 and not _hero.frozen:
+			_take()
+
+	func _take() -> void:
+		_taken = true
+		level.get("l1")["reed"] = true
+		_hero.reed = true
+		Snd.play("heart", -4.0, 1.3)
+		level.call("_banner", Strings.t("reed_got"))
+		_glow.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(_sp, "global_position", _hero.global_position + Vector2(0, -92), 0.45)
+		tw.parallel().tween_property(_sp, "scale", _sp.scale * 0.5, 0.45)
+		tw.tween_callback(queue_free)
+
+
+## ------------------------------------------------------------------------------------------------ the fierce fish
+class Fish extends Node2D:
+	const K := 0.27                          ## the art's pixels -> the game's
+	var d: Dictionary
+	var level: Node
+	var facing := 1.0                        ## +1: swims to the right
+	var state := "patrol"
+	var st := 0.0
+	var _t := 0.0
+	var _hero: HeroBody
+	var _cool := 1.0
+	var _root: Node2D
+	var _tail: Sprite2D
+	var _dorsal: Sprite2D
+	var _pect: Array = []
+	var _jaw_top: Sprite2D
+	var _jaw_bot: Sprite2D
+	var _eye: Sprite2D
+	var _eyes := {}
+	var _open := 0.0                         ## 0..1 mouth
+	var _dash_to := Vector2.ZERO
+	var _vel := Vector2.ZERO
+	var _bit := false
+	var _surface := 0.0
+	var _floor := 0.0
+	var bites := 0
+
+	func _part(name: String, at: Vector2, z: int, pivot := Vector2.ZERO) -> Sprite2D:
+		var sp := Sprite2D.new()
+		sp.texture = L1W.tex(name)
+		sp.centered = false
+		sp.offset = -Vector2(sp.texture.get_width(), sp.texture.get_height()) * pivot
+		sp.position = at
+		sp.z_index = z
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_root.add_child(sp)
+		return sp
+
+	func _ready() -> void:
+		z_index = 6
+		_t = randf() * 6.0
+		_root = Node2D.new()
+		_root.scale = Vector2(K, K)
+		add_child(_root)
+		# (art faces LEFT; the picture is flipped by `facing`) positions in art pixels from the middle of the body
+		_dorsal = _part("dorsal", Vector2(20, -150), -1, Vector2(0.5, 1.0))
+		_tail = _part("tail", Vector2(425, -5), -1, Vector2(0.0, 0.5))
+		_part("body", Vector2.ZERO, 0, Vector2(0.5, 0.5))
+		_pect.append(_part("pect_a", Vector2(-130, 70), 1, Vector2(0.05, 0.2)))
+		_jaw_top = _part("jaw_top", Vector2(-250, 18), 2, Vector2(0.62, 0.7))
+		_jaw_top.scale = Vector2(0.62, 0.62)
+		_jaw_bot = _part("jaw_bottom", Vector2(-258, 48), 3, Vector2(0.62, 0.3))
+		_jaw_bot.scale = Vector2(0.62, 0.62)
+		_eye = _part("eye_half", Vector2(-318, -62), 4, Vector2(0.5, 0.5))
+		_eye.scale = Vector2(0.36, 0.36)
+		for n in ["eye_open", "eye_half", "eye_closed", "eye_angry"]:
+			_eyes[n] = L1W.tex(n)
+		# the shadow of the fish does not exist: it is under water (the water shader tints it)
+		_surface = _water_top()
+		_floor = _surface + 460.0
+
+	func _water_top() -> float:
+		for w in get_tree().get_nodes_in_group("l1_water"):
+			if float(w.d.x0) <= position.x and position.x <= float(w.d.x1):
+				_floor = float(w.d.get("floor", _surface + 460.0))
+				return float(w.d.y)
+		return float(d.y) - 200.0
+
+	func _under(h: HeroBody) -> bool:
+		return h != null and h.swimming and h.global_position.y - 70.0 - h.surface_y > 55.0
+
+	func mouth() -> Vector2:
+		return global_position + Vector2(facing * 118.0, 18.0).rotated(rotation)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		st += delta
+		_cool = maxf(0.0, _cool - delta)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+			return
+		match state:
+			"patrol":
+				_open = move_toward(_open, 0.12, delta * 2.0)
+				position.x += facing * float(d.get("speed", 90.0)) * delta
+				if position.x > float(d.x1):
+					facing = -1.0
+				elif position.x < float(d.x0):
+					facing = 1.0
+				position.y = float(d.y) + sin(_t * 1.6) * 22.0
+				if _cool <= 0.0 and _under(_hero) and absf(_hero.global_position.x - position.x) < 470.0 and absf(_hero.global_position.y - position.y) < 320.0 \
+						and _hero.global_position.x > float(d.x0) - 250.0 and _hero.global_position.x < float(d.x1) + 250.0:
+					state = "tele"
+					st = 0.0
+					_bit = false
+					Snd.play("enemy_charge", -9.0, 0.6)
+					if not bool(level.get("l1").get("fish_warned", false)):
+						level.get("l1")["fish_warned"] = true
+						level.call("_banner", Strings.t("fish_warn"))
+			"tele":
+				facing = signf(_hero.global_position.x - position.x) if absf(_hero.global_position.x - position.x) > 10.0 else facing
+				_open = move_toward(_open, 1.0, delta * 3.0)
+				position += Vector2(sin(_t * 60.0) * 1.2, 0.0)
+				if not _under(_hero):
+					state = "recover"
+					st = 0.0
+				elif st >= 0.55:
+					state = "dash"
+					st = 0.0
+					_dash_to = _hero.global_position + Vector2(0, -60.0)
+					_dash_to.y = clampf(_dash_to.y, _surface + 70.0, _floor - 50.0)
+					_vel = (_dash_to - position).normalized() * 560.0
+					Snd.play("enemy_shot", -6.0, 0.7)
+			"dash":
+				position += _vel * delta
+				position.y = clampf(position.y, _surface + 60.0, _floor - 40.0)
+				facing = signf(_vel.x) if absf(_vel.x) > 20.0 else facing
+				if not _bit and _under(_hero) and mouth().distance_to(_hero.global_position + Vector2(0, -60.0)) < 85.0:
+					_bit = true
+					bites += 1
+					Snd.play("bump", -3.0)
+					WaterFx.breath(level, mouth(), _surface)
+					level.call("hurt", position.x, "fish", 1)
+				if st >= 0.75 or position.distance_to(_dash_to) < 20.0 or _bit:
+					state = "recover"
+					st = 0.0
+					_cool = 1.6
+			"recover":
+				_open = move_toward(_open, 0.0, delta * 2.0)
+				var home := Vector2(clampf(position.x, float(d.x0), float(d.x1)), float(d.y))
+				position = position.move_toward(home, 170.0 * delta)
+				if st >= 1.0 and position.distance_to(home) < 40.0:
+					state = "patrol"
+					st = 0.0
+				elif st >= 2.4:
+					state = "patrol"
+					st = 0.0
+		_animate(delta)
+
+	func _animate(delta: float) -> void:
+		var swim := 5.0 + (9.0 if state == "dash" else 0.0)
+		var f := _t * swim
+		_root.scale = Vector2(-facing * K, K)
+		rotation = atan2(_vel.y, maxf(absf(_vel.x), 80.0)) * facing * 0.7 if state == "dash" else lerpf(rotation, sin(_t * 1.6) * 0.04, minf(1.0, delta * 6.0))
+		_tail.rotation = sin(f) * 0.32
+		_dorsal.rotation = sin(f - 1.2) * 0.08
+		for p in _pect:
+			p.rotation = sin(f * 0.8 + 0.5) * 0.35 + 0.15
+		_jaw_top.rotation = _open * 0.28
+		_jaw_bot.rotation = -_open * 0.42
+		var mood := "eye_half" if state == "patrol" else "eye_angry"
+		if state == "recover":
+			mood = "eye_open"
+		_eye.texture = _eyes[mood]
+		_eye.scale = Vector2.ONE * (0.36 if state != "tele" else 0.36 + 0.04 * sin(_t * 30.0))

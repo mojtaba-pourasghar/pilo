@@ -271,6 +271,7 @@
   ]
  ],
  "props": [
+  {"type": "l1_reed", "x": 11350, "y": 800, "h": 120},
   {
    "type": "l1_deco",
    "art": "stump_b",

@@ -177,6 +177,7 @@
   ]
  ],
  "props": [
+  {"type": "l1_reed", "x": 5150, "y": 900, "h": 120},
   {
    "type": "l1_sign",
    "kind": "cry",

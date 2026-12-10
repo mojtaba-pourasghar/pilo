@@ -46,6 +46,9 @@ func _ready() -> void:
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
 	_tex["quiver"] = load("res://art/ch01_items/pickups/arrows_bundle.png")
+	for n in ["air_full", "air_low", "air_empty"]:
+		_tex[n] = V4.tex(n)
+	_tex["reed_mouth"] = load("res://art/l1/n/reed_mouth.png")
 	for n in ["hud_frame", "hud_heart_full", "hud_heart_half", "hud_heart_empty", "hud_spark_gain", "hud_spark_crack"]:
 		_tex[n] = V4.tex(n)
 	_tex["i_hidden"] = V4.tex("i_hidden")
@@ -218,6 +221,38 @@ func _draw_health() -> void:
 			draw_texture_rect(sp, Rect2(c - ssz * 0.5, ssz), false, Color(1, 1, 1, clampf(absf(fx) / 0.7 * 1.4, 0.0, 1.0)))
 
 
+## TASK_38 row 5 (V5-10 art): the brass porthole of breath under the hearts, only while his head is under water (or the air is not full again):
+## full bubbles / low (orange, it throbs) / empty (dark); with the reed in his mouth it stays full and the small reed shows under it.
+var _air_a := 0.0
+
+
+func _draw_air() -> void:
+	if hero == null:
+		return
+	var under: bool = hero.swimming and hero.global_position.y - 70.0 - hero.surface_y > 30.0
+	var want := 1.0 if (under or hero.breath < HeroBody.BREATH_MAX - 0.05) else 0.0
+	_air_a = move_toward(_air_a, want, get_process_delta_time() * 4.0)
+	if _air_a <= 0.01:
+		return
+	var share := hero.breath / HeroBody.BREATH_MAX
+	var name := "air_full" if share > 0.5 else ("air_low" if share > 0.001 else "air_empty")
+	var tex: Texture2D = _tex[name]
+	var t := Time.get_ticks_msec() / 1000.0
+	var k := 1.0
+	if share < 0.3 and not hero.reed:
+		k = 1.0 + 0.07 * maxf(0.0, sin(t * (7.0 if share > 0.001 else 11.0)))
+	var sz := Vector2(96.0, 96.0 * float(tex.get_height()) / float(tex.get_width())) * s * k
+	var c := Vector2(392.0, 190.0) * s
+	var col := Color(1, 1, 1, _air_a)
+	if share <= 0.001 and not hero.reed:
+		col = Color(1.0, 0.75, 0.75, _air_a)
+	draw_texture_rect(tex, Rect2(c - sz * 0.5, sz), false, col)
+	if hero.reed:
+		var rt: Texture2D = _tex["reed_mouth"]
+		var rs := Vector2(70.0, 70.0 * float(rt.get_height()) / float(rt.get_width())) * s
+		draw_texture_rect(rt, Rect2(c + Vector2(-rs.x * 0.5, sz.y * 0.5 + 2.0 * s), rs), false, Color(1, 1, 1, _air_a))
+
+
 func _process(delta: float) -> void:
 	for i in 3:
 		var v: float = _hp_fx[i]
@@ -235,6 +270,7 @@ func _draw() -> void:
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
 	_draw_health()
 	_draw_eye()
+	_draw_air()
 	# the progress: a gold fill and the marker
 	var pr := _rect("progress_frame")
 	_blit("progress_frame")

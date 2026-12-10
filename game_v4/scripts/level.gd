@@ -653,6 +653,27 @@ func hurt(from_x: float, kind: String, halves := 2) -> bool:
 	return true
 
 
+## TASK_38 row 5 (rule 21): out of air under water: first a warning line, then half a heart every 2.5 s (no knock-back: he is under water);
+## at no hearts he is carried back to the save point with full hearts (nothing else is lost in level 1)
+func drown_warn() -> void:
+	_banner(Strings.t("no_reed"))
+	Snd.play("dew", -4.0, 0.6)
+
+
+func drown_hit() -> void:
+	if hero == null or _defeated or _rescuing or _finished:
+		return
+	Snd.play("hurt", -3.0, 0.8)
+	lives_lost += 1
+	hits_by["drown"] = int(hits_by.get("drown", 0)) + 1
+	health = maxi(0, health - 1)
+	health_flash = 0.6
+	WaterFx.breath(self, hero.global_position + Vector2(hero.facing * 14.0, -84.0), hero.surface_y)
+	cam.call("shake", 3.0)
+	if health <= 0:
+		_defeat("drown")
+
+
 ## health back (a heart pickup, a checkpoint of level 1)
 func heal(halves: int) -> bool:
 	if health >= HEALTH_MAX:

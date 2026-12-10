@@ -60,8 +60,11 @@ var pose := ""                   ## a clip an object forces (take, build, joy, b
 var climb_v := 0.0
 var mantle_t := 0.0             ## just after the top of a vine: the pull over the edge (the puppet shows it)
 var surface_y := 0.0             ## the water line of the pond he swims in (for the pose)
+const DROWN_EVERY := 2.5           ## seconds between the half hearts lost without air
 const BREATH_MAX := 8.0           ## seconds under water (TASK_27 row 8)
 var breath := BREATH_MAX
+var reed := false                 ## TASK_38 row 5: the breathing reed (found on the shore): under water he breathes through it
+var _drown_t := 0.0
 
 var _coyote := 0.0
 var _buffer := 0.0
@@ -462,11 +465,24 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	state = "swim"
 	# the breath: the head under the surface uses it up; at the surface it comes back at once; empty = the rescue bubble
 	if depth > 55.0:
-		breath = maxf(0.0, breath - delta)
-		if breath <= 0.0 and get_parent() != null and get_parent().has_method("rescue"):
-			breath = BREATH_MAX
-			get_parent().call("rescue", "air")
+		if reed:
+			breath = BREATH_MAX                  # (the reed reaches the surface: he breathes freely)
+			_drown_t = 0.0
+		else:
+			var was := breath
+			breath = maxf(0.0, breath - delta)
+			if was > 0.0 and breath <= 0.0:
+				_drown_t = 1.0                   # (out of air: the first sting comes after a second, then every 2.5 s)
+				if get_parent() != null and get_parent().has_method("drown_warn"):
+					get_parent().call("drown_warn")
+			elif breath <= 0.0:
+				_drown_t -= delta
+				if _drown_t <= 0.0:
+					_drown_t = DROWN_EVERY
+					if get_parent() != null and get_parent().has_method("drown_hit"):
+						get_parent().call("drown_hit")
 	else:
+		_drown_t = 0.0
 		breath = move_toward(breath, BREATH_MAX, delta * 6.0)
 
 

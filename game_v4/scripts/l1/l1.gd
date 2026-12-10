@@ -164,7 +164,9 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"l1_water":
 			n = Water.new()
 		"l1_fish":
-			n = Fish.new()
+			n = L1W.Fish.new()                       # TASK_38 row 5: the fierce pond fish (V5-12 art)
+		"l1_reed":
+			n = L1W.Reed.new()
 		"l1_algae":
 			n = Algae.new()
 		"l1_climb":
