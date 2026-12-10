@@ -1030,6 +1030,25 @@ class Berry extends Target:
 			done = true
 		_t = randf() * 6.0
 
+	func _snatch(h: HeroBody) -> void:
+		var tw := create_tween()
+		var from := global_position
+		var start_scale := scale
+		tw.tween_method(func(t0: float) -> void:
+			if not is_instance_valid(h):
+				return
+			var hand: Vector2 = level.call("l1_hand_pos")
+			if t0 < 0.3:
+				global_position = from.lerp(hand, t0 / 0.3)
+				scale = start_scale * lerpf(1.0, 0.8, t0 / 0.3)
+			else:
+				var k := (t0 - 0.3) / 0.2
+				global_position = hand.lerp(h.global_position + Vector2(-h.facing * 16.0, -74.0), k)
+				scale = start_scale * lerpf(0.8, 0.35, k), 0.0, 0.5, 0.5)
+		await tw.finished
+		level.call("on_berry", String(d.get("kind", "blue")), global_position)
+		queue_free()
+
 	func _on_hit() -> void:
 		_fall = true
 		remove_from_group("strikeable")
@@ -1065,6 +1084,9 @@ class Berry extends Target:
 		collected = true
 		var h := _hero
 		h.facing = signf(global_position.x - h.global_position.x) if absf(global_position.x - h.global_position.x) > 6.0 else h.facing
+		if absf(h.velocity.x) > 150.0:                  # running (a chase): he snatches it on the way - the hand still takes it, he does not stop
+			_snatch(h)
+			return
 		var low := global_position.y > h.global_position.y - 45.0       # on the ground: he bends down for it
 		h.pose = "take_low" if low else "take"
 		var from := global_position

@@ -315,22 +315,37 @@ class Deco extends Node2D:
 class Bush extends Node2D:
 	var d: Dictionary
 	var level: Node
-	var _sp: Sprite2D
+	var _sp: Sprite2D                 ## the whole bush (no one inside)
+	var _back: Sprite2D               ## TASK_37 row 4 (V5-7 art): the back of the bush with its round hollow - BEHIND the hero
+	var _front: Sprite2D              ## the short wavy front - IN FRONT of the hero: it covers his legs and body, his head shows over the dip
 	var half_w := 90.0
 	var _t := 0.0
 	var _hero: HeroBody
 	var _posed := false
 	var _base_sx := 1.0
+	var _hid_k := 0.0
+	var _petal_t := 0.0
 
 	func _ready() -> void:
 		z_index = 9
 		add_to_group("l1_bush")
-		var name := String(d.get("art", "bush_a"))
-		_sp = L1.sprite(self, name, float(d.get("h", 230.0)))
+		var h := float(d.get("h", 230.0))
+		if L1.tex("hide_bush_full") != null:
+			h *= 1.12                                    # (the V5 bush has stones at its foot: a little taller to keep the same leafy size)
+			_sp = L1.sprite(self, "hide_bush_full", h)
+			var k := _sp.scale.y
+			_back = L1.sprite(self, "hide_bush_back", h * 512.0 / 518.0)
+			_back.z_as_relative = false
+			_back.z_index = 3                            # (absolute: under the hero, who is at 5)
+			_back.modulate.a = 0.0
+			_front = L1.sprite(self, "hide_bush_front", k * 338.0)
+			_front.z_as_relative = false
+			_front.z_index = 70                          # (absolute: over every part of the hero's puppet, whose parts go up to ~5 + 54)
+			_front.modulate.a = 0.0
+		else:
+			_sp = L1.sprite(self, String(d.get("art", "bush_a")), h)
 		_base_sx = _sp.scale.x
-		var t := L1.tex(name)
-		if t != null:
-			half_w = t.get_width() * _sp.scale.x * 0.5 * 0.62
+		half_w = _sp.texture.get_width() * _sp.scale.x * 0.5 * (0.8 if _back != null else 0.62)      # (the V5 bush is leafy almost to its sides)
 		_t = randf() * 6.0
 
 	func inside(p: Vector2) -> bool:
@@ -342,12 +357,40 @@ class Bush extends Node2D:
 			_hero = L1.hero_of(self)
 			return
 		var hid := inside(_hero.global_position) and _hero.unseen
-		# TASK_36 row 4: the bush is drawn IN FRONT of the hero (z above his) and stays whole; he crouches behind it with his own rig (pose "crouch"),
-		# the egg in his arms covered; its leaves tremble while he hides. It is no obstacle: nothing here collides.
-		_sp.modulate.a = lerpf(_sp.modulate.a, 0.72 if hid else 0.96, 0.15)       # (a little see-through while he hides: he is behind it, partly covered)
-		_sp.skew = sin(_t * 1.2) * 0.012 + (sin(_t * 17.0) * 0.02 if hid else 0.0)
-		_sp.scale.x = _base_sx * (1.0 + (0.012 * sin(_t * 23.0) if hid else 0.0))
-		# (the crouch itself is drawn by HeroView from `unseen`; a forced pose would freeze him, and a hidden hero must be free to walk on)
+		_hid_k = move_toward(_hid_k, 1.0 if hid else 0.0, delta * 5.0)
+		var shake := sin(_t * 17.0) * 0.02 * _hid_k
+		_sp.skew = sin(_t * 1.2) * 0.012 + shake
+		_sp.scale.x = _base_sx * (1.0 + 0.012 * sin(_t * 23.0) * _hid_k)
+		if _back == null:
+			_sp.modulate.a = lerpf(0.96, 0.72, _hid_k)
+			return
+		# the whole bush gives way to its two layers while he is in it: the back behind him, the front before him (no see-through)
+		_sp.modulate.a = 1.0 - _hid_k
+		_back.modulate.a = _hid_k
+		_front.modulate.a = _hid_k
+		_back.skew = sin(_t * 1.2) * 0.012 + shake * 0.6
+		_front.skew = sin(_t * 1.3) * 0.014 + shake
+		_front.scale.x = _sp.scale.x
+		if hid:                                           # leaves and a petal drop while he moves in it
+			_petal_t -= delta
+			if _petal_t <= 0.0:
+				_petal_t = randf_range(0.5, 1.1)
+				_petal()
+
+	func _petal() -> void:
+		var p := Sprite2D.new()
+		p.texture = BowShot._soft_dot()
+		var cols := [Color(1.0, 0.78, 0.2), Color(1.0, 0.5, 0.15), Color(0.35, 0.65, 1.0), Color(0.45, 0.75, 0.3)]
+		p.modulate = cols[randi() % cols.size()]
+		p.scale = Vector2(0.09, 0.06)
+		p.z_index = 2
+		p.position = Vector2(randf_range(-half_w, half_w) * 0.8, -float(d.get("h", 230.0)) * randf_range(0.45, 0.8))
+		add_child(p)
+		var tw := p.create_tween()
+		tw.tween_property(p, "position", p.position + Vector2(randf_range(-30, 30), float(d.get("h", 230.0)) * 0.5), 1.4)
+		tw.parallel().tween_property(p, "rotation", randf_range(-3.0, 3.0), 1.4)
+		tw.parallel().tween_property(p, "modulate:a", 0.0, 1.4).set_ease(Tween.EASE_IN)
+		tw.tween_callback(p.queue_free)
 
 
 # ------------------------------------------------------------------------------------------------ guard (smoke guard with a lamp cone)

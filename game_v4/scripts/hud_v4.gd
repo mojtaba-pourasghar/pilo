@@ -46,6 +46,8 @@ func _ready() -> void:
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
 	_tex["quiver"] = load("res://art/ch01_items/pickups/arrows_bundle.png")
+	_tex["i_hidden"] = V4.tex("i_hidden")
+	_tex["i_seen"] = V4.tex("i_seen")
 	_tex["cloak"] = load("res://art/rig3/grandfather/cape_3.png")
 	for n in ["pause", "jump_btn", "skill_btn", "companion_btn", "fire_btn"]:
 		_rects[n] = _rect(n).grow(6.0)
@@ -142,6 +144,36 @@ func _draw_quiver() -> void:
 	_quiver_lbl.modulate.a = blink
 
 
+## TASK_37 row 4 (V5-8 art): can they see him? Under the hearts, only while a watcher (a guard, the chaser, the smoke) is near or he hides:
+## the green shut eye while he is unseen (bush, still cloak), the amber open eye otherwise. It swaps with a small squash.
+var _eye_k := 0.0
+var _eye_on := 0.0
+
+func _draw_eye() -> void:
+	if hero == null or level == null:
+		return
+	var near := hero.unseen
+	if not near:
+		for g in ["l1_guard", "l1_chaser", "l1_smoke"]:
+			for n in get_tree().get_nodes_in_group(g):
+				if n is Node2D and n.is_visible_in_tree() and absf((n as Node2D).global_position.x - hero.global_position.x) < 1100.0:
+					near = true
+					break
+			if near:
+				break
+	var dt := get_process_delta_time()
+	_eye_on = move_toward(_eye_on, 1.0 if near else 0.0, dt * 4.0)
+	if _eye_on <= 0.01:
+		return
+	_eye_k = move_toward(_eye_k, 1.0 if hero.unseen else 0.0, dt * 6.0)
+	var c := Vector2(232.0, 178.0) * s
+	var side := 92.0 * s * (0.8 + 0.2 * _eye_on)
+	var squash := 1.0 - 0.25 * sin(_eye_k * PI)                 # mid-swap: a blink
+	var tex: Texture2D = _tex["i_hidden"] if _eye_k > 0.5 else _tex["i_seen"]
+	var sz := Vector2(side, side * float(tex.get_height()) / float(tex.get_width()) * squash)
+	draw_texture_rect(tex, Rect2(c - sz * 0.5, sz), false, Color(1, 1, 1, _eye_on))
+
+
 ## TASK_37 row 1 (rule 20): the hero's health in EVERY level (level 1 too): 3 hearts in the design's heart pill (cut to 3 places: its left
 ## part and its right cap), half hearts shown as a heart filled to its middle. The heart just lost swells and dims.
 func _draw_health() -> void:
@@ -188,6 +220,7 @@ func _draw() -> void:
 	var dark := Color(0.5, 0.5, 0.55, 0.8)
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
 	_draw_health()
+	_draw_eye()
 	# the progress: a gold fill and the marker
 	var pr := _rect("progress_frame")
 	_blit("progress_frame")

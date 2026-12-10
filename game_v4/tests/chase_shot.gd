@@ -50,7 +50,12 @@ func _run() -> void:
 		if t > 17.0:
 			level.control.run = 1.0
 			phase = "go"
-		await create_timer(every, true, false, true).timeout
+		var w0 := 0.0
+		while w0 < every:                                 # (checked every frame: he stops IN the bush, not past it)
+			await process_frame
+			w0 += 1.0 / 60.0
+			if phase == "run" and hero.global_position.x >= bx - 10.0:
+				level.control.run = 0.0
 		t += every
 		await RenderingServer.frame_post_draw
 		get_root().get_viewport().get_texture().get_image().save_png("%s/%02d_%s_u%s.png" % [args.out, i, phase, str(hero.unseen)])
