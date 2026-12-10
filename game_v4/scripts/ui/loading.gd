@@ -20,10 +20,10 @@ var _done := false
 var done_at := 0.0               ## seconds on screen when it was ready
 var _fill: TextureRect
 var _clip: Control
-var _pilo: TextureRect
+var _halo: Sprite2D
+var _orb: Sprite2D
 var _pct: Label
 var _gears: Array = []
-var _frames: Array = []
 var _scene: PackedScene
 var _lv: Node = null                ## Q83: the level being built under this screen (its build is the last share of the bar)
 const RES_SHARE := 0.6              ## the share of the bar for loading the files; the rest is the level's build
@@ -54,7 +54,7 @@ func _ready() -> void:
 		if bones is Dictionary and bones.has(p):
 			(bones[p] as Node2D).visible = false
 	# the brass bar, bottom centre: the frame as a 3-slice (its two gears never stretch), the fill revealed to the real progress,
-	# a turning gear on each end, the percentage inside, Pilo running on its front
+	# a turning gear on each end, the percentage inside, a ball of light on its front
 	var ft := V4.tex("f_bar")
 	var fk := (BAR.size.y + 56.0) / float(ft.get_height())
 	var frame := NinePatchRect.new()
@@ -83,18 +83,17 @@ func _ready() -> void:
 		var g := V4.pic(s, "i_gear", Vector2(840.0 + side * (BAR.size.x * 0.5 + 18.0), BAR.get_center().y), 74.0)
 		g.modulate = Color(1, 0.96, 0.85)
 		_gears.append([g, side])
-	for i in 6:
-		var t := L1.tex("pilo_run_%d" % i)
-		if t != null:
-			_frames.append(t)
-	_pilo = TextureRect.new()
-	_pilo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pilo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_pilo.size = Vector2(130, 110)
-	_pilo.position = Vector2(BAR.position.x - 60.0, BAR.position.y - 100.0)
-	if not _frames.is_empty():
-		_pilo.texture = _frames[0]
-	s.add_child(_pilo)
+	# TASK_38 row 2 (owner, Dec 10): no character picture on the loading screen: a ball of light with a spark rides the front of the fill
+	_halo = Sprite2D.new()
+	_halo.texture = BowShot._soft_dot()
+	_halo.material = BowShot._add()
+	_halo.modulate = Color(1.0, 0.72, 0.28, 0.9)
+	_halo.scale = Vector2(1.25, 1.25)
+	s.add_child(_halo)
+	_orb = Sprite2D.new()
+	_orb.texture = V4.tex("hud_spark_gain")
+	_orb.scale = Vector2(0.34, 0.34)
+	s.add_child(_orb)
 	_pct = UI.text(s, UI.fa(0) + "٪", Rect2(BAR.position.x + BAR.size.x * 0.5 - 120.0, BAR.position.y + 2.0, 240, BAR.size.y - 4.0), 38, Color("fff8e0"), 9)
 	_pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pct.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -187,11 +186,14 @@ func _process(delta: float) -> void:
 	var cap := clampf(_t / MIN_SHOW, 0.0, 1.0)
 	_shown = move_toward(_shown, minf(_real, cap), delta * 2.5)
 	_clip.size.x = BAR.size.x * _shown
-	_pilo.position.x = BAR.position.x - 60.0 + BAR.size.x * _shown
+	var oc := Vector2(BAR.position.x + BAR.size.x * _shown, BAR.get_center().y)
+	_halo.position = oc
+	_halo.scale = Vector2.ONE * (1.25 + 0.12 * sin(_t * 6.0))
+	_orb.position = oc
+	_orb.rotation = _t * 0.9
+	_orb.scale = Vector2.ONE * (0.34 + 0.04 * sin(_t * 7.0))
 	for g in _gears:
 		(g[0] as Control).rotation = _t * 1.6 * float(g[1])
-	if not _frames.is_empty():
-		_pilo.texture = _frames[int(_t * 12.0) % _frames.size()]
 	_pct.text = UI.fa(int(round(_shown * 100.0))) + "٪"
 	if not _done and _real >= 1.0 and _shown >= 0.999 and _t >= MIN_SHOW:
 		_done = true
