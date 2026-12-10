@@ -8,7 +8,7 @@ extends SceneTree
 ##   LEVEL=ch01_l1_a godot --headless -s res://tests/floating_check.gd       (VERBOSE=1: every piece and what holds it)
 const GAP := 40.0
 const TOUCH := 6.0
-const SKIP_TYPES := ["l1_guard", "l1_chaser", "l1_fish", "l1_water", "l1_smoke", "l1_light", "l1_trail", "l1_night", "l1_algae", "l1_egg",
+const SKIP_TYPES := ["l1_guard", "l1_chaser", "l1_fish", "l1_water", "l1_smoke", "l1_light", "l1_trail", "l1_night", "l1_algae",
 	"l1_lshroom", "pickup", "l1_gate", "l1_sign"]
 
 

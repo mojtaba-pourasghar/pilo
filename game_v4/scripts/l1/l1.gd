@@ -1180,6 +1180,8 @@ class Egg extends Node2D:
 
 	func _ready() -> void:
 		z_index = 3
+		# TASK_38 row 6 / rule 17: the rock stands ON the ground of the shore (its foot sunk a little into it), never in the air
+		position.y = float(level.call("snap_y", position.x, position.y, 400.0)) + 10.0
 		_island = L1.sprite(self, "egg_island", float(d.get("h", 380.0)))
 		_nest_empty = L1.sprite(self, "egg_nest_empty", 150.0)
 		_nest_empty.position = Vector2(0, -float(d.get("h", 380.0)) * 0.665)
