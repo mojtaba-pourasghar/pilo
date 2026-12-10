@@ -502,6 +502,11 @@ func _look_pictures() -> void:
 		set_variant("mouth", "shout" if ouch_t > 0.15 else "smile")
 	# the ponytail and strands sit differently on each head picture; in the 3/4 head the ponytail is part of the picture
 	var off: Dictionary = _head_off.get(head, {"x": 0, "y": 0})
+	# TASK_39 row 4: the hair offsets belong to head pictures that differ (the v6 sheets); when every state shows the SAME picture (the rig3 head) the
+	# ponytail and strands stay where they are on it, or they come away from the head in a jump, a fall or at work
+	if variants.has("head") and (variants["head"] as Dictionary).has(head) and (variants["head"] as Dictionary).has("calm"):
+		if ((variants["head"][head] as Sprite2D).texture == (variants["head"]["calm"] as Sprite2D).texture):
+			off = {"x": 0, "y": 0}
 	for n in _hair_base:
 		var b := bones[n] as Node2D
 		b.position = (_hair_base[n] as Vector2) + Vector2(float(off.x), float(off.y)) * (scales["head"] as Vector2)
