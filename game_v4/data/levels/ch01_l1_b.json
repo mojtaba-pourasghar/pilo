@@ -1628,7 +1628,7 @@
   {
    "type": "l1_spring",
    "x": 21790,
-   "y": 1200,
+   "y": 1210,
    "power": 1800,
    "raw": true,
    "t40k2": true
@@ -1636,7 +1636,7 @@
   {
    "type": "l1_spring",
    "x": 22890,
-   "y": 1200,
+   "y": 1210,
    "power": 1800,
    "raw": true,
    "t40k2": true

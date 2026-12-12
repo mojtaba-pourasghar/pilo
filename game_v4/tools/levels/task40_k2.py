@@ -34,8 +34,8 @@ d["key_spots"] = [[X0[i] + 3150, F] for i in range(3)]
 x0 = X0[0]
 PIT = 1200
 ground += [[[x0 - 600, F], [x0 + 600, F], [x0 + 640, PIT], [x0 + 940, PIT], [x0 + 980, F], [x0 + 1700, F], [x0 + 1740, PIT], [x0 + 2040, PIT], [x0 + 2080, F], [x0 + 3700, F]]]
-add += [{"type": "l1_spring", "x": x0 + 790, "y": PIT, "power": 1800, "raw": True},
-        {"type": "l1_spring", "x": x0 + 1890, "y": PIT, "power": 1800, "raw": True},
+add += [{"type": "l1_spring", "x": x0 + 790, "y": PIT + 10, "power": 1800, "raw": True},
+        {"type": "l1_spring", "x": x0 + 1890, "y": PIT + 10, "power": 1800, "raw": True},
         {"type": "l1_branch", "x": x0 + 790, "y": 860, "w": 220, "art": "branch_long", "posts": [0]},
         {"type": "l1_branch", "x": x0 + 1890, "y": 850, "w": 220, "art": "branch_long", "posts": [0]},
         {"type": "current", "x0": x0 + 1600, "x1": x0 + 2200, "y": F, "push": -170}]

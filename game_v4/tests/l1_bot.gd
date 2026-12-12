@@ -83,6 +83,11 @@ var _wedge := 0.0
 var _wedge_x := 0.0
 
 
+## the smoke beast is after him (the egg is taken): hiding is no plan then, he runs (the guards are asleep to a runner this fast: stealth_check)
+func _chasing() -> bool:
+	return bool(lv("egg", false)) and get_first_node_in_group("l1_chaser") != null
+
+
 func walk(x: float) -> Callable:
 	return func():
 		var dir := signf(x - hx())
@@ -104,7 +109,7 @@ func walk(x: float) -> Callable:
 				_wedge = 0.0
 			ctl.jump_power = 1.0
 			ctl.jump_dir = dir
-		if stealth and _threat(dir) and not hero.swimming:
+		if stealth and _threat(dir) and not hero.swimming and not _chasing():
 			var bush: Node2D = _hold_bush if _hold_bush != null else _near_bush(INF if _wanderer_near() else dir)
 			var dg0 := _danger_guard()
 			if bush != null and dg0 != null and (bush.global_position.x < dg0._x0 - 150.0 or bush.global_position.x > dg0._x1 + 150.0):
@@ -121,7 +126,7 @@ func walk(x: float) -> Callable:
 				ctl.run = 0.0
 				if not hero.cloak and hero.is_on_floor() and not hero.unseen:
 					hero.cloak = true
-		elif stealth and _trailing(dir):
+		elif stealth and _trailing(dir) and not _chasing():
 			ctl.run = 0.0                              # a guard walking AHEAD of us the same way: stand still under the cloak until his turn passes
 			if hero.is_on_floor():
 				hero.cloak = true
