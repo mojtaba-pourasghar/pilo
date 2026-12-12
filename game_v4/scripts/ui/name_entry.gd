@@ -53,6 +53,6 @@ func _pick(i: int) -> void:
 
 
 func _ok() -> void:
-	Profile.set_name(Strings.raw(Profile.OPTIONS[_sel]))
+	Profile.choose(Strings.raw(Profile.OPTIONS[_sel]))
 	done.emit()
 	queue_free()

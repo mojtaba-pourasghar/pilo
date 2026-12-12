@@ -31,7 +31,7 @@ static func has_name() -> bool:
 	return FileAccess.file_exists(_path())
 
 
-static func set_name(n: String) -> void:
+static func choose(n: String) -> void:
 	_name = n
 	var f := FileAccess.open(_path(), FileAccess.WRITE)
 	f.store_string(JSON.stringify({"name": n}))

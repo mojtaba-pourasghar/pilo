@@ -39,7 +39,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 static func order(level: Node) -> Array:
 	if not level.l1.has("mirror_order"):
 		var rng := RandomNumberGenerator.new()
-		var s := OS.get_environment("KEY_SEED")
+		var s := Dev.env("KEY_SEED")
 		if s != "":
 			rng.seed = int(s) * 7919 + 3
 		else:
@@ -449,7 +449,7 @@ class Mirror extends L1B.Target:
 		crack.position = _shaft.a
 		add_child(crack)
 		var rng := RandomNumberGenerator.new()          # which of its tilts is the right one (seed)
-		var s := OS.get_environment("KEY_SEED")
+		var s := Dev.env("KEY_SEED")
 		if s != "":
 			rng.seed = int(s) * 31 + sym * 101
 		else:

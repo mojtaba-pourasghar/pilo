@@ -46,7 +46,7 @@ const PLAYABLE_NODES := 1
 static func open(node: int, part: int) -> bool:
 	if node >= LEVELS.size():
 		return false
-	if node >= PLAYABLE_NODES and OS.get_environment("DEV_UNLOCK_ALL") == "":
+	if node >= PLAYABLE_NODES and Dev.env("DEV_UNLOCK_ALL") == "":
 		return false
 	if part == 1:
 		return stars(LEVELS[node][0]) > 0

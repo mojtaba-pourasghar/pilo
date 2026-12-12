@@ -183,7 +183,7 @@ func _load_level() -> void:
 	EGG = Vector2.INF
 	# the time key: one of its possible spots, chosen by the seed (KEY_SEED env for tests; else random each play)
 	if not KEY_SPOTS.is_empty():
-		var seed_s := OS.get_environment("KEY_SEED")
+		var seed_s := Dev.env("KEY_SEED")
 		var rng := RandomNumberGenerator.new()
 		if seed_s != "":
 			rng.seed = int(seed_s)

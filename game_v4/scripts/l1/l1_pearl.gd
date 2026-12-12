@@ -226,7 +226,7 @@ class Socket extends Node2D:
 			order = l1.lamp_order
 		else:
 			var rng := RandomNumberGenerator.new()
-			rng.seed = int(OS.get_environment("KEY_SEED")) * 31 + 7 if OS.get_environment("KEY_SEED") != "" else randi()
+			rng.seed = int(Dev.env("KEY_SEED")) * 31 + 7 if Dev.env("KEY_SEED") != "" else randi()
 			order = [0, 1, 2]
 			for i in range(2, 0, -1):
 				var j := rng.randi_range(0, i)

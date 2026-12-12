@@ -8,6 +8,8 @@ extends CanvasLayer
 const SIZE := Vector2(1680, 944)
 const ROW_Y := [289.0, 405.0, 522.0]
 const KEYS := ["sound", "music", "vibration"]
+const PLATE_X := 540.0            ## TASK_41 row 5: «پاک‌کردن اطلاعات و شروع از اول», a plate under the frame (the owner's rows stay as they are)
+const RESET_Y := 872.0
 
 var settings_only := false
 var level_id := ""
@@ -31,6 +33,9 @@ func _ready() -> void:
 		V4.plate(_s, Rect2(636, y - 40.0, 390, 80))
 		UI.text(_s, Strings.t("set_" + KEYS[i]), Rect2(650, y - 40.0, 360, 80), 36, Color("fff3d0"), 6)
 		_switch(i)
+	V4.plate(_s, Rect2(PLATE_X, RESET_Y - 38.0, 600, 76))
+	UI.text(_s, Strings.t("reset_btn"), Rect2(PLATE_X + 10.0, RESET_Y - 38.0, 580, 76), 30, Color("ffd9c0"), 6)
+	UI.hot(_s, Rect2(PLATE_X - 20.0, RESET_Y - 44.0, 640, 88), func(): _confirm("reset_ask", _do_reset))
 	var btns := [[552.0, "resume", "b_orange", "i_play"], [743.0, "restart", "b_blue", "gl_restart"],
 			[934.0, "goal", "b_green", "gl_goal"], [1127.0, "exit", "b_purple", "gl_home"]]
 	for b in btns:
@@ -52,8 +57,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## «خانه» asks first (TASK_31 row 2): a plate over the window with yes / no.
+## «خانه» and «پاک‌کردن اطلاعات» ask first (TASK_31 row 2, TASK_41 row 5): a plate over the window with yes / no.
 func _confirm_home() -> void:
+	_confirm("pause_home_ask", func(): Flow.go(get_tree(), Flow.MAP))
+
+
+func _confirm(text_key: String, on_yes: Callable) -> void:
 	if _s.has_meta("ask"):
 		return
 	var ask := Control.new()
@@ -66,12 +75,21 @@ func _confirm_home() -> void:
 	shade.size = ask.size
 	ask.add_child(shade)
 	V4.frame(ask, Rect2(480, 230, 720, 480), "f_wide")
-	var t := UI.text(ask, Strings.t("pause_home_ask"), Rect2(520, 290, 640, 170), 38, Color("fff3d0"), 6)
+	var t := UI.text(ask, Strings.t(text_key), Rect2(520, 290, 640, 170), 38, Color("fff3d0"), 6)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	V4.button(ask, "b_orange", Vector2(700, 600), 200.0, "", func(): Flow.go(get_tree(), Flow.MAP), Strings.t("pause_yes"), 40)
+	V4.button(ask, "b_orange", Vector2(700, 600), 200.0, "", on_yes, Strings.t("pause_yes" if text_key == "pause_home_ask" else "reset_yes"), 40)
 	V4.button(ask, "b_blue", Vector2(980, 600), 200.0, "", func():
 		_s.remove_meta("ask")
-		ask.queue_free(), Strings.t("pause_no"), 40)
+		ask.queue_free(), Strings.t("pause_no" if text_key == "pause_home_ask" else "reset_no"), 40)
+
+
+## Everything of the player is erased (ResetAll), a line says so, and the game starts again from the menu (hero name, first level).
+func _do_reset() -> void:
+	ResetAll.run()
+	UI.toast(_s, Strings.t("reset_done"))
+	var tw := create_tween()
+	tw.tween_interval(1.4)
+	tw.tween_callback(func(): Flow.go(get_tree(), Flow.MENU))
 
 
 ## The switch: the brass bar of the kit, filled gold when on, with a round knob that slides.

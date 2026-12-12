@@ -15,7 +15,7 @@ static func _path() -> String:
 
 
 static func all() -> Dictionary:
-	var ov := OS.get_environment("DEEDS")
+	var ov := Dev.env("DEEDS")
 	if ov != "":
 		var d := {}
 		if ov != "none":
@@ -35,7 +35,7 @@ static func has(key: String) -> bool:
 
 static func set_done(key: String) -> void:
 	var d := all()
-	if OS.get_environment("DEEDS") != "":
+	if Dev.env("DEEDS") != "":
 		d = {}
 		var f0 := FileAccess.open(_path(), FileAccess.READ) if FileAccess.file_exists(_path()) else null
 		if f0 != null:

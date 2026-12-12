@@ -49,7 +49,7 @@ static func _path() -> String:
 
 static func free_mode() -> bool:
 	_ensure()
-	return OS.get_environment("FREE_MODE") != ""
+	return Dev.env("FREE_MODE") != ""
 
 
 static func _load() -> void:
