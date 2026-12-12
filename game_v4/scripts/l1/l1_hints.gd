@@ -112,7 +112,7 @@ func target() -> Vector2:
 					if int(k.get("slot")) == 2:
 						return (k as Node2D).global_position + Vector2(0, -80)
 			for n in tree.get_nodes_in_group("l1_portal"):                             # on the main path: the foot of the way up
-				if bool(n.d.get("entry", false)) and hero.global_position.x < 11000.0:
+				if bool(n.d.get("entry", false)) and hero.global_position.x < 14000.0:
 					return (n as Node2D).global_position + Vector2(0, -130)
 			for n in tree.get_nodes_in_group("l1_portal"):
 				if int(n.get("idx")) == spot:

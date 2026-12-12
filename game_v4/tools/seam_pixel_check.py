@@ -17,7 +17,12 @@ X0, X1 = 20, 930                      # (the joystick and the buttons are right 
 W = 4                                 # columns averaged on each side of the pair
 
 
+ANY = "--any" in sys.argv            # read the band whatever it shows (dark zones, a raised path: the brown test would skip it)
+
+
 def is_ground(band):
+    if ANY:
+        return True
     """the band is ground (brown dirt) in at least 70 % of its pixels: otherwise the hero hangs above the ground (a swing, a bridge) and there is no ground to read"""
     r, g, b = band[..., 0].astype(int), band[..., 1].astype(int), band[..., 2].astype(int)
     brown = (r > g + 6) & (g > b + 4) & (r < 210) & (r > 50)
@@ -51,6 +56,10 @@ def main():
     d = sys.argv[1]
     jump = float(sys.argv[sys.argv.index("--jump") + 1]) if "--jump" in sys.argv else 40.0
     coh = float(sys.argv[sys.argv.index("--coh") + 1]) if "--coh" in sys.argv else 0.9
+    if "--band" in sys.argv:                          # --band 560:720 (rows y0:y1)
+        y0, y1 = sys.argv[sys.argv.index("--band") + 1].split(":")
+        BANDS.clear()
+        BANDS["band"] = (int(y0), int(y1))
     files = sorted(glob.glob(os.path.join(d, "s_*.png")), key=lambda f: int(re.findall(r"s_(\d+)", f)[0]))
     rows = []
     read = 0

@@ -216,7 +216,7 @@ class Keeper extends Node2D:
 		_hurt = maxf(0.0, _hurt - delta)
 		_fill.size.x = _bar_w * 0.76 * float(stages) / 3.0
 		var dx := _hero.global_position.x - global_position.x
-		var near: bool = absf(dx) < 1500.0 and _hero.global_position.x > 13900.0 and not bool(level.get("_rescuing"))
+		var near: bool = absf(dx) < 1500.0 and _hero.global_position.x > 16350.0 and not bool(level.get("_rescuing"))
 		beast.mood = "alert" if near else "idle"
 		if not near or _hurt > 0.0:
 			beast.wind = 0.0

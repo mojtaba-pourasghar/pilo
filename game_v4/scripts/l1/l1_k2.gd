@@ -8,8 +8,8 @@ extends RefCounted
 ## The symbols (the same carvings as the mirrors): 0 drop = the falls, 1 leaf = the canopy, 2 gear = the hollow log.
 
 const SYM_OF := [1, 2, 0]                        ## space idx -> symbol
-const ALC_X := [10500.0, 11120.0, 11800.0]             ## where each stretch ends (its alcove)
-const X0 := [9850.0, 10620.0, 11230.0]                  ## where the three stretches of the raised path begin (their arches)
+const ALC_X := [11050.0, 12450.0, 13850.0]             ## where each stretch ends (its alcove)
+const X0 := [9880.0, 11280.0, 12680.0]                  ## where the three stretches of the raised path begin (their arches)
 
 
 static func make(d: Dictionary, level: Node) -> Node2D:
@@ -196,6 +196,18 @@ class Fall extends Area2D:
 		sh.position = Vector2(0, -_h * 0.5)
 		add_child(sh)
 		_t = float(d.get("phase", 0.0))
+		# the water itself is the home screen's painted column (art fall_a, scrolling, soft at the sides and the ends), not drawn bars
+		_col = TextureRect.new()
+		_col.texture = V4.tex("fall_a")
+		_col.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_col.size = Vector2(_w, _h)
+		_col.position = Vector2(-_w * 0.5, -_h)
+		_col.material = V4.shader(MenuWorld.WATER)
+		_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_col.modulate.a = 0.0
+		add_child(_col)
+
+	var _col: TextureRect
 
 	func _cycle() -> float:
 		return float(d.get("on", 2.6)) + float(d.get("off", 3.0))
@@ -214,6 +226,8 @@ class Fall extends Area2D:
 		elif _on and overlaps_body(_hero):
 			_hero.velocity.x = -PUSH * signf(float(d.get("dir", 1.0)))          # it shoves him back (no harm, nothing breaks)
 			_hero.velocity.y = maxf(_hero.velocity.y, 120.0)
+		var want := 0.95 if _on else (0.3 if _warning else 0.0)
+		_col.modulate.a = lerpf(_col.modulate.a, want, 1.0 - exp(-delta * 9.0))
 		queue_redraw()
 
 	var _warning := false
@@ -231,13 +245,3 @@ class Fall extends Area2D:
 				var y := fposmod(_t * 160.0 + float(i) * 97.0, _h)
 				draw_circle(Vector2(x, -_h + y), 3.0, Color(0.55, 0.85, 0.9, 0.55))
 			return
-		var cols := 16
-		for i in cols:
-			var x := -_w * 0.5 + _w * (float(i) + 0.5) / float(cols)
-			var off := fposmod(_t * (900.0 + 60.0 * float(i % 3)) + float(i) * 53.0, 140.0)
-			var y := -_h
-			while y < 0.0:
-				var y1 := minf(y + 90.0, 0.0)
-				draw_line(Vector2(x, y + off - 140.0 * 0.0), Vector2(x, minf(y1 + off, 0.0)), Color(0.55, 0.86, 0.95, a * 0.8), _w / float(cols) * 0.5)
-				y += 140.0
-		draw_rect(Rect2(-_w * 0.5, -_h, _w, _h), Color(0.35, 0.65, 0.8, a * 0.12))

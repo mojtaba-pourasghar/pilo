@@ -563,9 +563,9 @@ func _process(_delta: float) -> void:
 			l1_goal("b_goal_blade")         # TASK_40 row 3: the hill with the hollow log: the blade is the goal while he is on it
 		elif _goal_key == "b_goal_food" and not bool(l1.get("key1", false)) and absf(hero.global_position.x - PIT_X) < 330.0 and hero.global_position.y > 1250.0:
 			l1_goal("b_goal_key1")          # TASK_40 row 4: in the pit of the pond the goal is the key of the octopus' lair
-		elif _goal_key == "b_goal_food" and not bool(l1.get("key2", false)) and hero.global_position.x > 7500.0 and hero.global_position.x < 12100.0 and hero.global_position.y < 1100.0:
+		elif _goal_key == "b_goal_food" and not bool(l1.get("key2", false)) and hero.global_position.x > 7500.0 and hero.global_position.x < 14500.0 and hero.global_position.y < 1100.0:
 			l1_goal("b_goal_key2")          # TASK_40 row 5: at the carved stone and the three arches the goal is the second key
-		elif _goal_key == "b_goal_key2" and (bool(l1.get("key2", false)) or (hero.global_position.x < 7300.0 or hero.global_position.x > 12300.0)):
+		elif _goal_key == "b_goal_key2" and (bool(l1.get("key2", false)) or (hero.global_position.x < 7300.0 or hero.global_position.x > 14600.0)):
 			l1_goal("b_goal_food")
 		elif _goal_key == "b_goal_key1" and (bool(l1.get("key1", false)) or absf(hero.global_position.x - PIT_X) > 650.0 or hero.global_position.y < 1100.0):
 			l1_goal("b_goal_food")          # (out of the pit again: the errand he had)

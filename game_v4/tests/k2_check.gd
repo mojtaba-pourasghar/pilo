@@ -81,13 +81,13 @@ func _ready() -> void:
 			await _frames(1)
 		ok(h.global_position.y < 760.0 and h.global_position.x > 9800.0, "walking right from the foot he climbs the ramp and is up on the path (%.0f, %.0f)" % [h.global_position.x, h.global_position.y])
 		# the way down: from the end of the path to the main path, no wall
-		h.global_position = Vector2(11800, 700)
+		h.global_position = Vector2(13900, 700)
 		h.velocity = Vector2.ZERO
 		await _frames(5)
 		for i in 200:
 			h.velocity.x = 320.0
 			await _frames(1)
-		ok(h.global_position.y > 900.0 and h.global_position.x > 12100.0, "the ramp at the end brings him back to the main path (%.0f, %.0f)" % [h.global_position.x, h.global_position.y])
+		ok(h.global_position.y > 900.0 and h.global_position.x > 14300.0, "the ramp at the end brings him back to the main path (%.0f, %.0f)" % [h.global_position.x, h.global_position.y])
 		l.queue_free()
 		await _frames(5)
 	print("%d checks, %d failed" % [_n, _fails])

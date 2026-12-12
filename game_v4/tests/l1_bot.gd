@@ -355,7 +355,7 @@ func key2_space() -> Callable:
 	return func():
 		var idx := int(level.key_spot)
 		var back := bool(lv("key2", false))
-		if back and hx() > 12300.0:
+		if back and hx() > 14700.0:
 			return true
 		if hero.is_on_floor() and hy() < 840.0:
 			for f in get_nodes_in_group("l1_fall"):
@@ -363,7 +363,7 @@ func key2_space() -> Callable:
 				if dx > 0.0 and dx < 330.0 and (f.call("pouring") or dx > 150.0 and f.call("time_to_pour") < 1.5):
 					ctl.run = 0.0
 					return false
-		walk(12400.0 if back else float(L1K2.ALC_X[idx]) + 40.0).call()
+		walk(14800.0 if back else float(L1K2.ALC_X[idx]) + 40.0).call()
 		return false
 
 
@@ -397,7 +397,7 @@ func mirrors() -> Callable:
 				m = n
 		if m == null:
 			return true
-		if hy() < 860.0 and hx() > 13600.0 and hero.is_on_floor():      # up on the log/branch: drop through to the cave floor (the mirrors stand on the floor)
+		if hy() < 860.0 and hx() > 16050.0 and hero.is_on_floor():      # up on the log/branch: drop through to the cave floor (the mirrors stand on the floor)
 			ctl.drop = true
 		if absf(hx() - (m.global_position.x - 90.0)) > 40.0:
 			walk(m.global_position.x - 90.0).call()
@@ -432,7 +432,7 @@ func pearl() -> Callable:
 		if not hero.swimming:
 			ctl.run = 1.0
 			return false
-		var wait_at := Vector2(13600.0, 1720.0)
+		var wait_at := Vector2(16050.0, 1720.0)
 		var away := true
 		for f in get_nodes_in_group("l1_fishguard"):
 			var fx: float = f.global_position.x
@@ -547,20 +547,20 @@ func _steps_b() -> Array:
 	r.append(S("B4: night", func():
 		walk(10900).call()
 		return bool(lv("night_done", false)), 60.0))
-	r.append(S("B5: to the cage cave", walk(12100), 40.0))
-	r.append(S("B5: key 2 if it lies at the cave's mouth", fetch_key(11800, 13000), 30.0))
-	r.append(S("B5: log (arrow)", shoot_at(13650, 13100), 30.0))
-	r.append(S("B5: lamp (arrow)", shoot_at(15150, 14750), 30.0))
+	r.append(S("B5: to the cage cave", walk(14550), 40.0))
+	r.append(S("B5: key 2 if it lies at the cave's mouth", fetch_key(0, 1), 30.0))
+	r.append(S("B5: log (arrow)", shoot_at(16100, 15550), 30.0))
+	r.append(S("B5: lamp (arrow)", shoot_at(17600, 17200), 30.0))
 	r.append(S("B5: the mirrors in the tablet's order: the keeper turns to light", mirrors(), 90.0))
 	if OS.get_environment("IDLE_HINT") != "":          # TASK_34 row 8: stand still: the dotted line of light shows the way
 		r.append(S("B5: stand still 10 s (the hint)", func():
 			ctl.run = 0.0
 			return step_t > 10.0, 20.0))
 	r.append(S("B5: ride the lift up to the ledge", func():
-		walk(14680).call()
+		walk(17130).call()
 		return (bool(lv("cage_rope", false)) and hy() < 600.0) or hy() < 520.0, 40.0))     # (up by the branch route counts too: the lift itself is tested by lift_check)
 	r.append(S("B5: open the cage (Pilo behind the bars)", func():
-		walk(15700).call()
+		walk(18150).call()
 		return bool(lv("pilo", false)), 40.0))
 	r.append(S("B6: the finale: both walk off, the fade, the result screen", func():
 		return bool(level.get("_finished")), 30.0))
