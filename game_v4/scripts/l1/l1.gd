@@ -1136,7 +1136,7 @@ class Branch extends Node2D:
 	const LOOK := {"branch_leaf": [0.50, 1.06], "branch_tip": [0.54, 1.12], "branch_long": [0.50, 1.08], "step_stone_a": [0.20, 1.0]}
 
 	func _ready() -> void:
-		z_index = 2
+		z_index = -1          # TASK_41 row 2: the branch lies BEHIND the hero (at 2 its big leaves covered his body while he stood on or under it)
 		var w := float(d.w)
 		var name := String(d.get("art", "branch_leaf"))
 		var look: Array = LOOK.get(name, [0.30, 1.0])

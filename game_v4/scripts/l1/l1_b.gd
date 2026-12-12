@@ -211,7 +211,7 @@ class Rope extends Target:
 		_top = float(d.get("top", 560.0)) - float(d.y)
 		_wy = _top - 70.0
 		hit_y = _wy
-		_wheel = _piece("pulley_down", Rect2(70, 0, 115, 100), Vector2(0, _wy), Vector2(57.5, 45.0))
+		_wheel = _piece("pulley_wheel", Rect2(0, 0, 76, 100), Vector2(0, _wy), Vector2(27.5, 45.0))      # (TASK_41: the wheel alone, soft-cut; not a box with post wood)
 		for ln in ["_rope", "_rope_l", "_rope_r", "_wrope"]:
 			var l := Line2D.new()
 			l.width = 6.0
