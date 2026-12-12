@@ -667,29 +667,64 @@
     "calm": {
      "file": "res://art/rig3/grandfather/mouth_calm.png",
      "pivot": [
-      68,
-      48
+      52,
+      30
      ]
     },
     "smile": {
      "file": "res://art/rig3/grandfather/mouth_smile.png",
      "pivot": [
-      68,
-      48
+      55,
+      30
      ]
     },
     "talk": {
      "file": "res://art/rig3/grandfather/mouth_talk.png",
      "pivot": [
-      68,
-      48
+      43,
+      30
      ]
     },
     "shout": {
      "file": "res://art/rig3/grandfather/mouth_shout.png",
      "pivot": [
-      68,
-      48
+      55,
+      30
+     ]
+    },
+    "open": {
+     "file": "res://art/rig3/grandfather/mouth_open.png",
+     "pivot": [
+      49,
+      30
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/grandfather/mouth_oh.png",
+     "pivot": [
+      36,
+      30
+     ]
+    },
+    "grit": {
+     "file": "res://art/rig3/grandfather/mouth_grit.png",
+     "pivot": [
+      47,
+      30
+     ]
+    },
+    "puff": {
+     "file": "res://art/rig3/grandfather/mouth_puff.png",
+     "pivot": [
+      52,
+      30
+     ]
+    },
+    "reed": {
+     "file": "res://art/rig3/grandfather/mouth_reed.png",
+     "pivot": [
+      37,
+      30
      ]
     }
    },

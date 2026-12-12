@@ -125,8 +125,13 @@ func _ready() -> void:
 
 ## the level's far (L0) and middle (L3) world layers, each covering the screen, darkened a little so the words read
 func _world(s: Control, env: String) -> void:
-	for l in [["L0", 1.0], ["L3", 1.0]]:
-		var path := "res://art/world/%s_%s.png" % [env, l[0]]
+	# Q100 (V5-5b): the owner's own loading painting (a painted sky, no fox; a calm green lower third for the bar) for every level
+	var own := "res://art/ui/v4/loading_bg_v5.png"
+	var layers: Array = [["L0", 1.0], ["L3", 1.0]]
+	if ResourceLoader.exists(own):
+		layers = [["OWN", 1.0]]
+	for l in layers:
+		var path := own if l[0] == "OWN" else "res://art/world/%s_%s.png" % [env, l[0]]
 		if not ResourceLoader.exists(path):
 			continue
 		# TASK_35 row 2: the painting covers the WHOLE screen (anchored, any aspect ratio), the layout above it stays inside the stage
@@ -136,12 +141,12 @@ func _world(s: Control, env: String) -> void:
 		p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		p.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		p.modulate = Color(0.78, 0.78, 0.86)
+		p.modulate = Color(0.78, 0.78, 0.86) if l[0] != "OWN" else Color(0.92, 0.92, 0.95)
 		if l[0] == "L3":                                # (rule 18: the layer's pale mist halo is cut away, only the solid trees and rocks stay)
 			p.material = V4.shader("shader_type canvas_item;
 void fragment() { vec4 c = texture(TEXTURE, UV); c.a = smoothstep(0.6, 0.92, c.a); COLOR = c; }")
 		s.get_parent().add_child(p)
-		s.get_parent().move_child(p, 1 + (0 if l[0] == "L0" else 1))
+		s.get_parent().move_child(p, 1 + (1 if l[0] == "L3" else 0))
 	var shade := ColorRect.new()                        # a soft dark band under the bar and the tip
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)      # (the whole width of any screen, the bottom 26%)
 	shade.anchor_top = 0.74
@@ -149,7 +154,7 @@ void fragment() { vec4 c = texture(TEXTURE, UV); c.a = smoothstep(0.6, 0.92, c.a
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.material = V4.shader("shader_type canvas_item;\nvoid fragment() { COLOR = vec4(0.05, 0.04, 0.1, 0.55 * smoothstep(0.0, 0.6, UV.y)); }")
 	s.get_parent().add_child(shade)
-	s.get_parent().move_child(shade, 3)
+	s.get_parent().move_child(shade, 1 + layers.size())
 
 
 func progress() -> float:

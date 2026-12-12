@@ -286,7 +286,10 @@ func _power_for() -> int:
 
 ## A strike that does not free it yet: a white blink, a start backwards, a spark.
 func _struck(by: Node) -> void:
-	_spark(hit_center())
+	if by != null and by.get("ranged") == false:          # Q100: the grandfather's hammer: the owner's golden hit + our stone dust
+		HammerHit.spawn(get_parent(), hit_center(), 2)
+	else:
+		_spark(hit_center())
 	Snd.play("arrow", -2.0)
 	var from_x: float = (by as Node2D).global_position.x if by is Node2D else (hero.global_position.x if hero != null else global_position.x - 1.0)
 	var tw := create_tween()

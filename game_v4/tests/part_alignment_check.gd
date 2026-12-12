@@ -35,7 +35,8 @@ func _rim_vs_head(part: Dictionary, head_img: Image, hs: float, name: String, v:
 	var centre := tl + Vector2(img.get_width(), img.get_height()) * 0.5 * k
 	var cx := clampi(int(centre.x), 0, head_img.get_width() - 1)
 	var cy := clampi(int(centre.y), 0, head_img.get_height() - 1)
-	ok(_skin(head_img.get_pixel(cx, cy)), "%s: its middle lies on the skin of the head picture" % name)
+	if name != "mouth_reed":                 # (the reed of v8 pokes out in front of the lips: the picture's middle is in the air by design)
+		ok(_skin(head_img.get_pixel(cx, cy)), "%s: its middle lies on the skin of the head picture" % name)
 	var dr := PackedFloat32Array()
 	var dg := PackedFloat32Array()
 	var db := PackedFloat32Array()
@@ -85,7 +86,7 @@ func _ready() -> void:
 	var hs := float(parts.head.scale)
 	for n in ["eye_open", "eye_half", "eye_closed"]:
 		_rim_vs_head(parts.eye, head_img, hs, n, parts.eye.variants[n.trim_prefix("eye_")])
-	for n in ["mouth_calm", "mouth_smile", "mouth_talk", "mouth_shout"]:
+	for n in ["mouth_calm", "mouth_smile", "mouth_talk", "mouth_shout", "mouth_open", "mouth_oh", "mouth_grit", "mouth_puff", "mouth_reed"]:   # (v8: Q97d)
 		_rim_vs_head(parts.mouth, head_img, hs, n, parts.mouth.variants[n.trim_prefix("mouth_")])
 	# the ponytail's hair vs the head's hair
 	var pony_img := _img(String(parts.pony.file))

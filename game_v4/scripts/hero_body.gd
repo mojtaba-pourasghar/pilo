@@ -346,6 +346,8 @@ func _fire() -> void:
 	else:
 		strike_t = 0.32
 		struck.emit(global_position + Vector2(facing * 90.0, -60.0))
+		if is_on_floor():                                    # Q100: the hammer meets the ground ahead: a small hit and dust
+			HammerHit.spawn(get_parent(), global_position + Vector2(facing * 95.0, -8.0), 0)
 
 
 func _strike(at: Vector2) -> void:
