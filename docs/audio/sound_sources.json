@@ -30,5 +30,13 @@
    "made": "2026-12-10",
    "note": "placeholder quality; a real recording with the same file name replaces it"
   }
+ },
+ "blade_bell": {
+  "files": "game_v4/audio/sfx/bell_ring.ogg, blade.ogg",
+  "source": "synthesised by tools/audio/synth_blade.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, TASK_40 row 3)",
+  "made": "2026-12-12",
+  "note": "placeholder quality; a real recording with the same file name replaces it"
  }
 }

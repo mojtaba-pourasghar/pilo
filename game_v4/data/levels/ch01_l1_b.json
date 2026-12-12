@@ -1394,6 +1394,24 @@
    "y": 1660,
    "w": 270,
    "t40": true
+  },
+  {
+   "type": "l1_hollowlog",
+   "x": 1930,
+   "y": 740,
+   "t40": true
+  },
+  {
+   "type": "l1_bladekeeper",
+   "x": 1690,
+   "y": 740,
+   "t40": true
+  },
+  {
+   "type": "l1_bell",
+   "x": 1020,
+   "y": 876,
+   "t40": true
   }
  ],
  "vines": [],

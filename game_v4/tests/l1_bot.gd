@@ -314,6 +314,36 @@ func shoot_at(x: float, from_x: float, tol := 90.0) -> Callable:
 		return false
 
 
+## TASK_40 row 3: stand beside the bell mushroom and ring it by hand
+func bell() -> Callable:
+	return func():
+		var b: Node2D = get_first_node_in_group("l1_bell")
+		if b == null or L1Bl.keeper_here(self) == null:
+			return true
+		var tx: float = b.global_position.x - 70.0
+		if absf(hx() - tx) > 40.0:
+			walk(tx).call()
+			return false
+		ctl.run = 0.0
+		hero.facing = 1.0
+		_shoot_cd -= 1.0 / 60.0
+		if _shoot_cd <= 0.0:
+			ctl.strike_at = b.hit_center()
+			_shoot_cd = 1.2
+		return false
+
+
+## TASK_40 row 3: into the hollow log's mouth: the blade
+func blade() -> Callable:
+	return func():
+		var lg: Node2D = get_first_node_in_group("l1_hollowlog")
+		if lg == null or bool(lv("blade", false)):
+			return true
+		var tx: float = lg.mouth().x - 30.0
+		walk(tx).call()
+		return bool(lv("blade", false))
+
+
 ## TASK_40 row 6: the seeded key 2 of the cage, if it lies between x0 and x1: walk under it and hop for it
 func fetch_key(x0: float, x1: float) -> Callable:
 	return func():
@@ -436,6 +466,8 @@ func _steps_b() -> Array:
 	## TASK_30 row 9: light trail -> food -> house -> night -> (cage cave LAST) -> Pilo freed -> gate
 	var r := []
 	r.append(S("B1: first light", shoot_at(1150, 700), 30.0))
+	r.append(S("B1: the bell mushroom (by hand) scares the keeper of the blade", bell(), 40.0))
+	r.append(S("B1: the blade from the hollow log", blade(), 40.0))
 	r.append(S("B1: up the hill, second light", shoot_at(2450, 1900), 30.0))
 	r.append(S("B1: key 2 if it lies in the grey forest", fetch_key(0, 4400), 30.0))
 	r.append(S("B1: to the food", walk(4600), 30.0))

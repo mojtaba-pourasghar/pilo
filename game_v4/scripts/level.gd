@@ -122,8 +122,9 @@ var _pouch_glow: Sprite2D
 var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
+const BLADE_HILL_X := 1800.0          ## TASK_40 row 3: the hill of the hollow log in B
 const GOAL_STEPS := {"a": ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
-	"b": ["b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
+	"b": ["b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -555,8 +556,12 @@ func _process(_delta: float) -> void:
 	if hero != null and level_id.ends_with("_b") and _goal_key != "" and not bool(l1.get("pilo", false)):
 		if zone_env(hero.global_position.x) == "l1_cage" and not (_goal_key in ["b_goal_keeper", "b_goal_cage", "b_goal_gate"]):
 			l1_goal(_cage_goal())
-		elif _goal_key == "b_goal_light" and zone_env(hero.global_position.x) != "l1_grey":
-			l1_goal("b_goal_food")          # the first scene is behind him: the light goal never holds him back
+		elif _goal_key in ["b_goal_light", "b_goal_blade"] and zone_env(hero.global_position.x) != "l1_grey":
+			l1_goal("b_goal_food")
+		elif _goal_key == "b_goal_light" and not bool(l1.get("blade", false)) and _has_blade_log() and absf(hero.global_position.x - BLADE_HILL_X) < 800.0:
+			l1_goal("b_goal_blade")         # TASK_40 row 3: the hill with the hollow log: the blade is the goal while he is on it
+		elif _goal_key == "b_goal_blade" and absf(hero.global_position.x - BLADE_HILL_X) > 1500.0:
+			l1_goal("b_goal_light")         # (he walked on without it: the trail of light is his goal again; the blade stays there)          # the first scene is behind him: the light goal never holds him back
 	# a soft light trail under the finger
 	_trail.clear_points()
 	for q in control.trail:
@@ -1561,6 +1566,14 @@ func light_total() -> int:
 	return n
 
 
+## TASK_40 row 3: does this level have the hollow log with the blade (and is the blade still there)?
+func _has_blade_log() -> bool:
+	for pd in PROPS:
+		if String(pd.type) == "l1_hollowlog":
+			return true
+	return false
+
+
 func on_light_point(_p: Node) -> void:
 	_place_light_chip()
 	if _goal_key != "b_goal_light":
@@ -1584,6 +1597,10 @@ func on_puzzle_step(step: String) -> void:
 		"keeper":                                # TASK_38 row 9: the keeper turned to light: now the two locks
 			l1_goal("b_goal_cage")
 			_place_light_chip()
+		"blade":                                 # TASK_40 row 3: the blade in his hand: the cut button is there
+			_banner(Strings.t("b_line_blade_got"))
+			if _goal_key == "b_goal_blade":
+				l1_goal("b_goal_light")
 		"pearl":                                 # TASK_40 row 2: the pearl in his hand: to the socket on the island
 			_banner(Strings.t("a_line_pearl_got"))
 			l1_goal("a_goal_lamps")

@@ -233,6 +233,7 @@ func _swim_view(delta: float) -> void:
 	if _swim_w <= 0.0:
 		rig.rotation = 0.0
 		_reed_view(body.facing if body.facing != 0.0 else 1.0, "")
+		_blade_view()                                                          # (on dry land the swing is drawn too)
 		return
 	if kind != "":
 		_swim_angle = lerpf(_swim_angle, SwimPose.body_angle(kind, body.velocity), 1.0 - exp(-7.0 * delta))
@@ -247,6 +248,7 @@ func _swim_view(delta: float) -> void:
 	rig.position = rig.position.lerp(lying, _swim_w)
 	if kind == "":
 		_reed_view(face, "")
+		_blade_view()                                                          # (on land the swing is drawn too)
 		return
 	if body.egg:
 		if _egg_sp == null:
@@ -304,21 +306,23 @@ func _blade_view() -> void:
 		_blade_arc.gradient = gr
 		add_child(_blade_arc)
 	var hand: Node2D = rig.bones["hand_n"]
-	var fore: Node2D = rig.bones["forearm_n"] if rig.bones.has("forearm_n") else hand
-	var dir := (hand.global_position - fore.global_position)
-	if dir.length() < 1.0:
-		dir = Vector2(body.facing, 0)
+	# the blade is a CHILD of the hand bone (it can never lag a frame behind the fist); its edge runs along the forearm (the arm art hangs down: +y)
+	if _blade_sp.get_parent() != hand:
+		_blade_sp.reparent(hand, false)
+		_blade_sp.top_level = false
+		_blade_sp.position = Vector2.ZERO
+		_blade_sp.rotation = PI * 0.5
+		_blade_sp.scale = Vector2.ONE * (110.0 / float(_blade_sp.texture.get_width())) / maxf(absf(hand.global_scale.x), 0.01)
+		_blade_sp.z_index = 3
 	_blade_sp.visible = true
-	_blade_sp.global_position = hand.global_position
-	_blade_sp.rotation = dir.angle()
-	_blade_sp.flip_v = dir.x < 0.0
-	var tip: Vector2 = hand.global_position + dir.normalized() * 95.0
+	var tip: Vector2 = _blade_sp.global_transform * Vector2(_blade_sp.texture.get_width() * 0.72 + _blade_sp.offset.x, 0.0)
 	_blade_tips.append(tip)
-	if _blade_tips.size() > 9:
+	if _blade_tips.size() > 14:
 		_blade_tips.pop_front()
 	_blade_arc.clear_points()
 	for q in _blade_tips:
 		_blade_arc.add_point(q)
+	_blade_arc.modulate.a = clampf(body.slash_t / 0.2, 0.0, 1.0)
 
 
 func _pearl_view() -> void:

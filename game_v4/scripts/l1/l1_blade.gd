@@ -300,7 +300,7 @@ class Bell extends Node2D:
 	var _tx_lit: Texture2D = load("res://art/rig/en07_stumpguard/bell_lit.png")
 	const MUSH_H := 230.0
 	const HOOK := Vector2(58.0, -150.0)          ## where the cord hangs from the cap's rim (relative to the stem's foot)
-	const CORD := 26.0
+	const CORD := 40.0
 	const REACH := 1100.0
 
 	func _enter_tree() -> void:
