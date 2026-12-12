@@ -309,6 +309,49 @@ func shoot_at(x: float, from_x: float, tol := 90.0) -> Callable:
 		return false
 
 
+## TASK_40 row 6: the seeded key 2 of the cage, if it lies between x0 and x1: walk under it and hop for it
+func fetch_key(x0: float, x1: float) -> Callable:
+	return func():
+		var k: Node2D = null
+		for n in get_nodes_in_group("l1_ckey"):
+			if int(n.get("slot")) == 2 and n.global_position.x >= x0 and n.global_position.x <= x1:
+				k = n
+		if k == null or bool(lv("key2", false)):
+			return true
+		walk(k.global_position.x).call()
+		if absf(hx() - k.global_position.x) < 60.0 and hero.is_on_floor() and k.global_position.y < hy() - 120.0:
+			ctl.jump_power = 0.8
+			ctl.jump_dir = 0.0
+		return bool(lv("key2", false))
+
+
+## TASK_38 row 9: the mirrors, in the order the tablet shows: stand beside each, turn it by hand until its light holds the keeper
+var _turn_cd := 0.0
+func mirrors() -> Callable:
+	return func():
+		if bool(lv("keeper_freed", false)):
+			return true
+		var ord: Array = L1K.order(level)
+		var want := int(ord[mini(int(lv("mirror_next", 0)), 2)])
+		var m: Node2D = null
+		for n in get_nodes_in_group("l1_mirror"):
+			if int(n.get("sym")) == want:
+				m = n
+		if m == null:
+			return true
+		if hy() < 860.0 and hx() > 13600.0 and hero.is_on_floor():      # up on the log/branch: drop through to the cave floor (the mirrors stand on the floor)
+			ctl.drop = true
+		if absf(hx() - (m.global_position.x - 90.0)) > 40.0:
+			walk(m.global_position.x - 90.0).call()
+			return false
+		ctl.run = 0.0
+		_turn_cd -= 1.0 / 60.0
+		if _turn_cd <= 0.0 and not bool(m.get("locked")) and float(m.get("_settle")) <= 0.0 and float(m.get("_back_t")) <= 0.0:
+			ctl.strike_at = m.hit_center()
+			_turn_cd = 0.8
+		return false
+
+
 func gone_past(x: float) -> Callable:
 	return func(): return hx() > x
 
@@ -318,6 +361,7 @@ func _steps_b() -> Array:
 	var r := []
 	r.append(S("B1: first light", shoot_at(1150, 700), 30.0))
 	r.append(S("B1: up the hill, second light", shoot_at(2450, 1900), 30.0))
+	r.append(S("B1: key 2 if it lies in the grey forest", fetch_key(0, 4400), 30.0))
 	r.append(S("B1: to the food", walk(4600), 30.0))
 	r.append(S("B2: shoot the hanging berry", shoot_at(5170, 4700), 30.0))
 	r.append(S("B2: pick the blue berry", func():
@@ -330,6 +374,12 @@ func _steps_b() -> Array:
 			ctl.jump_power = 1.0
 			ctl.jump_dir = 1.0
 		return int(lv("berries", 0)) >= 2, 40.0))
+	r.append(S("B2: dive to the pond bed for key 1", func():
+		ctl.run = clampf((6150.0 - hx()) / 200.0, -1.0, 1.0)
+		if not hero.swimming and hero.is_on_floor() and hy() < 1000.0 and hx() > 5900.0:
+			ctl.run = 1.0                    # (still on the stepping stone: step off it into the water)
+		ctl.holding = hero.swimming and _gasping()
+		return bool(lv("key1", false)), 40.0))
 	r.append(S("B2: to the far bank", func():
 		ctl.run = 1.0
 		ctl.holding = hero.swimming and hy() - 70.0 > hero.surface_y + 50.0
@@ -348,12 +398,15 @@ func _steps_b() -> Array:
 		if int(lv("house", 0)) >= 4:
 			return true
 		return shoot_at(9300, 9000).call(), 40.0))
+	r.append(S("B3: key 2 if it lies by the food or the house", fetch_key(6800, 9300), 30.0))
 	r.append(S("B4: night", func():
 		walk(10900).call()
 		return bool(lv("night_done", false)), 60.0))
 	r.append(S("B5: to the cage cave", walk(12100), 40.0))
+	r.append(S("B5: key 2 if it lies at the cave's mouth", fetch_key(11800, 13000), 30.0))
 	r.append(S("B5: log (arrow)", shoot_at(13650, 13100), 30.0))
 	r.append(S("B5: lamp (arrow)", shoot_at(15150, 14750), 30.0))
+	r.append(S("B5: the mirrors in the tablet's order: the keeper turns to light", mirrors(), 90.0))
 	if OS.get_environment("IDLE_HINT") != "":          # TASK_34 row 8: stand still: the dotted line of light shows the way
 		r.append(S("B5: stand still 10 s (the hint)", func():
 			ctl.run = 0.0
@@ -382,7 +435,7 @@ func _phys() -> void:
 	var rescuing: bool = bool(level.get("_rescuing"))
 	if rescuing and not _was_rescuing:
 		rescues += 1
-		print("   RESCUE #%d at (%d, %d) in step %d (%s) breath=%.1f" % [rescues, hx(), hy(), step, steps[step].name, hero.breath])
+		print("   RESCUE #%d (%s) at (%d, %d) in step %d (%s) breath=%.1f hits=%s" % [rescues, str(level.get("rescue_kind")), hx(), hy(), step, steps[step].name, hero.breath, str(level.get("hits_by"))])
 	_was_rescuing = rescuing
 	var s: Dictionary = steps[step]
 	if trace and (int(t * 5.0) != int((t - dt) * 5.0) or (trace_fine and t > 1.0 and t < 1.9 and int(t * 30.0) != int((t - dt) * 30.0))):

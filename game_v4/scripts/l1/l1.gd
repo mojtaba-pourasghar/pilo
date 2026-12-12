@@ -192,6 +192,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			if n == null:
 				n = L1S.make(d, level)
 			if n == null:
+				n = L1K.make(d, level)                   # TASK_38 r9-10 / TASK_40 r6: the cage keeper, mirrors, tablet, cage keys
+			if n == null:
 				push_warning("unknown l1 prop " + String(d.type))
 				return null
 			return n

@@ -9,7 +9,7 @@ extends SceneTree
 const GAP := 40.0
 const TOUCH := 6.0
 const SKIP_TYPES := ["l1_guard", "l1_chaser", "l1_fish", "l1_water", "l1_smoke", "l1_light", "l1_trail", "l1_night", "l1_algae",
-	"l1_lshroom", "pickup", "l1_gate", "l1_sign"]
+	"l1_lshroom", "pickup", "l1_gate", "l1_sign", "l1_ckey"]
 
 
 func _init() -> void:
@@ -44,7 +44,8 @@ func _pieces(p: Node) -> Array:
 		out.append([_rect(sp), sp.texture.resource_path.get_file().get_basename()])
 	for l in p.find_children("*", "Line2D", true, false):
 		var ln := l as Line2D
-		if ln.points.size() < 2 or not ln.is_visible_in_tree() or ln.width < 3.0:
+		if ln.points.size() < 2 or not ln.is_visible_in_tree() or ln.width < 3.0 or ln.material is CanvasItemMaterial \
+				or (ln.get_parent() is CanvasItem and (ln.get_parent() as CanvasItem).material is CanvasItemMaterial):      # (a beam of light)
 			continue
 		var u := Rect2(ln.global_transform * ln.points[0], Vector2.ZERO)
 		for q in ln.points:

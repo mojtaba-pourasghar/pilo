@@ -479,6 +479,12 @@ class Cage extends Node2D:
 	var _wide: Sprite2D               ## the door swung wide open
 	var _pivot := Vector2.INF         ## TASK_37 row 6: the knot on the hoist beam the cage hangs from (it swings about it as a pendulum)
 	var _swing := 0.0                 ## extra swing: the weight of the hero on it, the jolt of the light
+	var _plate: Sprite2D              ## TASK_40 row 6: the two-key lock plate on the door (closed)
+	var _plate_lit: Sprite2D          ## ... and its lit picture, shown hole by hole as the keys go in
+	var _lit_holes := 0
+	var _need_t := 0.0
+	const PLATE_W := 150.0
+	const PLATE_Y := 0.66
 	const ROPE := 34.0               ## the rope between the beam and the ring on the cage roof
 	const WOOD := Color(0.62, 0.4, 0.2)
 	const WOOD_HI := Color(0.84, 0.6, 0.33)
@@ -512,6 +518,21 @@ class Cage extends Node2D:
 		_half.modulate.a = 0.0
 		_wide = _layer("cagev5_open", 3)
 		_wide.modulate.a = 0.0
+		# TASK_40 row 6: the cage door has TWO locks (the V5-15 plate): key 1 and key 2, each lights its own keyhole
+		_plate = Sprite2D.new()
+		_plate.texture = L1K.uw("lock_closed")
+		_plate_lit = Sprite2D.new()
+		_plate_lit.texture = L1K.uw("lock_lit")
+		for i in 2:
+			var pl: Sprite2D = _plate if i == 0 else _plate_lit
+			if pl.texture != null:
+				var ks := PLATE_W / float(pl.texture.get_width())
+				pl.scale = Vector2(ks, ks)
+			pl.position = Vector2(0, float(d.get("h", 330.0)) * PLATE_Y)
+			pl.z_index = 4 + i
+			add_child(pl)
+		_plate_lit.region_enabled = true
+		_plate_lit.region_rect = Rect2(0, 0, 0, 0)
 		_t = randf() * 6.0
 		_pivot = global_position - Vector2(0, ROPE)
 		var ho := CageHoist.new()                  # TASK_37 row 6: what the cage hangs from, all of it in the frame (rule 17)
@@ -557,17 +578,45 @@ class Cage extends Node2D:
 			rotation = -th
 		if not opened:
 			_pilo.tick(delta)                       # trembling, ears flat, looking out between the bars
-			var gate_open: bool = bool(level.l1.get("cage_gate", false))
+			var gate_open: bool = reachable()
 			var c := global_position + Vector2(0, float(d.get("h", 330.0)) * 0.8)
+			_need_t = maxf(0.0, _need_t - delta)
 			if gate_open and absf(_hero.global_position.x - c.x) < 150.0 and absf(_hero.global_position.y - (global_position.y + float(d.get("h", 330.0)))) < 170.0:
-				_rescue()                                # he touches the cage
+				if open_ok():
+					_rescue()                            # he touches the cage with both keys
+				elif _need_t <= 0.0:
+					_need_t = 4.0                        # (one key short: the plate's empty hole flashes and a line says so)
+					level.call("_banner", Strings.t("b_line_need_keys").replace("{n}", UI.fa(int(level.l1.get("keys", 0)))))
+					Snd.play("hit", -8.0, 0.6)
+					var fl := create_tween()
+					_plate.modulate = Color(1.6, 1.2, 0.8)
+					fl.tween_property(_plate, "modulate", Color.WHITE, 0.6)
 
-	## the knot that holds the door: where the arrow or the hand opens it
+	## the lock on the door: where the hand puts the keys (TASK_40 row 6; it was the knot on the roof)
 	func knot_pos() -> Vector2:
-		return global_position + Vector2(0, float(d.get("h", 330.0)) * 0.13)
+		return global_position + Vector2(0, float(d.get("h", 330.0)) * PLATE_Y).rotated(rotation)
+
+	## the way to the cage is open (the smoke gate cleared and the keeper turned to light)
+	func reachable() -> bool:
+		var kp := get_tree().get_first_node_in_group("l1_keeper")
+		return bool(level.l1.get("cage_gate", false)) and (kp == null or bool(level.l1.get("keeper_freed", false)))
+
+	## and both keys are in his pouch: it can open
+	func open_ok() -> bool:
+		return reachable() and int(level.l1.get("keys", 0)) >= 2
+
+	## light keyhole n (1 = left, 2 = right) of the plate
+	func light_hole(n: int) -> void:
+		_lit_holes = maxi(_lit_holes, n)
+		var t := _plate_lit.texture
+		if t == null:
+			return
+		var w := float(t.get_width()) * (0.5 if n == 1 else 1.0)
+		_plate_lit.region_rect = Rect2(0, 0, w, t.get_height())
+		_plate_lit.offset = Vector2(-(float(t.get_width()) - w) * 0.5, 0)
 
 	func open_by_arrow() -> void:
-		if not opened and _hero != null:
+		if not opened and _hero != null and open_ok():
 			_rescue()
 
 	## TASK_31 row 5: Arsam climbs the bars to the top of the cage, crouches at the lock, a beam of light opens it, the cage opens, Pilo
@@ -577,35 +626,48 @@ class Cage extends Node2D:
 		var h := float(d.get("h", 330.0))
 		var hero := _hero
 		var ground := hero.global_position
-		var top := Vector2(global_position.x - 70.0, global_position.y + 20.0)
 		hero.frozen = true
 		hero.facing = 1.0
 		_swing = 0.0
 		var tw := create_tween()
-		tw.tween_property(hero, "global_position", Vector2(global_position.x - 150.0, ground.y), 0.5)          # to the side of the cage
-		await tw.finished
-		hero.climbing = true                                                                              # up the bars
-		tw = create_tween()
-		tw.tween_property(hero, "global_position", Vector2(global_position.x - 120.0, top.y + 30.0), 1.5)
-		await tw.finished
-		hero.climbing = false
-		tw = create_tween()
-		tw.tween_property(hero, "global_position", top, 0.35)                                             # over the edge, onto the top
+		tw.tween_property(hero, "global_position", Vector2(global_position.x - 118.0, ground.y), 0.5)          # to the door of the cage
 		await tw.finished
 		hero.facing = 1.0
-		hero.pose = "ar_tap"                                                                              # crouching at the lock
+		# TASK_40 row 6: the two keys go into the two keyholes, one after the other (each hole lights)
+		for n in [1, 2]:
+			hero.pose = "ar_offer"
+			var ks := L1.sprite(level, "key", 10.0)
+			ks.texture = L1K.uw("key")
+			if ks.texture != null:
+				var kk := 54.0 / float(ks.texture.get_height())
+				ks.scale = Vector2(kk, kk)
+				ks.offset = Vector2(-ks.texture.get_width() * 0.5, -ks.texture.get_height() * 0.5)
+			ks.z_index = 12
+			ks.global_position = hero.global_position + Vector2(30.0, -96.0)
+			var hole := knot_pos() + Vector2((-0.2 if n == 1 else 0.2) * PLATE_W, 0.0)
+			var kt := create_tween()
+			kt.tween_property(ks, "global_position", hole, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			kt.tween_property(ks, "rotation", PI * 0.5, 0.25)                                            # (the key turns)
+			kt.tween_callback(func() -> void:
+				light_hole(n)
+				Snd.play("key", -4.0, 0.9 + 0.15 * float(n)))
+			kt.tween_property(ks, "modulate:a", 0.0, 0.3)
+			kt.tween_callback(ks.queue_free)
+			await kt.finished
+			hero.pose = "ar_tap"
+			await get_tree().create_timer(0.25).timeout
 		var flash := Sprite2D.new()
 		flash.texture = BowShot._soft_dot()
 		flash.material = BowShot._add()
 		flash.modulate = Color(1.0, 0.9, 0.5, 0.0)
 		flash.scale = Vector2(2.2, 2.2)
-		flash.position = Vector2(0, 30)
+		flash.position = Vector2(0, float(d.get("h", 330.0)) * PLATE_Y)
 		flash.z_index = 6
 		add_child(flash)
 		Snd.play("dew", -4.0, 1.3)
 		var ft := create_tween()
-		ft.tween_property(flash, "modulate:a", 0.95, 0.9)
-		await get_tree().create_timer(1.1).timeout
+		ft.tween_property(flash, "modulate:a", 0.95, 0.6)
+		await get_tree().create_timer(0.7).timeout
 		Snd.play("dew", -2.0)
 		_back.visible = false
 		_swing_open()                                                                                    # the knot is undone: the rope drops, the cage jolts, the door swings on its hinge
@@ -798,7 +860,7 @@ class CageGuide extends Node2D:
 	## a tap on the lock while the smoke still seals it must DO something: the knot flashes purple, the smoke pushes back and a line says why (TASK_36 row 1)
 	var _sealed_t := 0.0
 	func _on_tap(world: Vector2) -> void:
-		if bool(cage.get("opened")) or bool(level.l1.get("cage_gate", false)):
+		if bool(cage.get("opened")) or bool(cage.call("open_ok")):
 			return
 		var kp: Vector2 = cage.call("knot_pos")
 		if world.distance_to(kp) < 170.0 and _sealed_t <= 0.0:
@@ -823,8 +885,24 @@ class CageGuide extends Node2D:
 			var lp := _prop("l1_lamp")
 			if lp != null:
 				return ["lamp", lp.global_position + Vector2(0, -290), false]
+		# TASK_38 row 9: the keeper in front of the cage: the next mirror in the tablet's order
+		var keeper := level.get_tree().get_first_node_in_group("l1_keeper")
+		if keeper != null and not bool(level.l1.get("keeper_freed", false)):
+			var ord: Array = L1K.order(level)
+			var want := int(ord[mini(int(level.l1.get("mirror_next", 0)), 2)])
+			for m in level.get_tree().get_nodes_in_group("l1_mirror"):
+				if int(m.get("sym")) == want:
+					return ["mirror", (m as Node2D).global_position + Vector2(0, -330), false]
+		# TASK_40 row 6: a key still missing: the nearest one left in the world
+		if int(level.l1.get("keys", 0)) < 2:
+			var best: Node2D = null
+			for k in level.get_tree().get_nodes_in_group("l1_ckey"):
+				if best == null or (k as Node2D).global_position.distance_to(_hero.global_position) < best.global_position.distance_to(_hero.global_position):
+					best = k
+			if best != null:
+				return ["key", best.global_position + Vector2(0, -190), false]
 		var kp: Vector2 = cage.call("knot_pos")
-		if _hero.global_position.y > kp.y + 520.0:            # still on the cave floor: up the lift first
+		if _hero.global_position.y > kp.y + 340.0:            # still on the cave floor: up the lift first (the lock is ~120 px over the ledge)
 			var rp := _prop("l1_rope")
 			if rp != null:
 				return ["climb", rp.global_position + Vector2(0, -260), true]
@@ -841,7 +919,7 @@ class CageGuide extends Node2D:
 				queue_free()
 			return
 		var near := _hero.global_position.x > float(cage.global_position.x) - 3200.0
-		var free := bool(level.l1.get("cage_gate", false))
+		var free := bool(cage.call("open_ok"))
 		var kp: Vector2 = cage.call("knot_pos")
 		_glow.global_position = kp
 		_ring.global_position = kp
@@ -915,7 +993,7 @@ class CageKnot extends Target:
 			queue_free()
 			return
 		global_position = cage.call("knot_pos")
-		var free := bool(level.l1.get("cage_gate", false)) and not bool(cage.get("opened"))
+		var free := bool(cage.call("open_ok")) and not bool(cage.get("opened"))
 		if free and not is_in_group("strikeable"):
 			add_to_group("strikeable")
 		elif not free and is_in_group("strikeable"):

@@ -8,7 +8,7 @@ extends Node2D
 
 const SHOW1 := 8.0
 const SHOW2 := 20.0
-const COMMENTS := ["a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_cage", "b_goal_gate"]
+const COMMENTS := ["a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
 
 var level: Node2D
 var hero: HeroBody
@@ -97,7 +97,21 @@ func target() -> Vector2:
 		"b_goal_house", "b_goal_night":
 			for n in tree.get_nodes_in_group("l1_house"):
 				return (n as Node2D).global_position + Vector2(0, -170)
+		"b_goal_keeper":                                     # TASK_38 row 9: the mirror whose turn it is (the tablet's order)
+			var ord: Array = L1K.order(level)
+			var want := int(ord[mini(int(level.l1.get("mirror_next", 0)), 2)])
+			for m in tree.get_nodes_in_group("l1_mirror"):
+				if int(m.get("sym")) == want:
+					return (m as Node2D).global_position + Vector2(0, -230)
 		"b_goal_cage", "b_goal_gate":
+			if int(level.l1.get("keys", 0)) < 2:                 # TASK_40 row 6: a key still lying somewhere
+				for k in tree.get_nodes_in_group("l1_ckey"):
+					var dd := absf((k as Node2D).global_position.x - hero.global_position.x)
+					if dd < bd:
+						bd = dd
+						best = (k as Node2D).global_position + Vector2(0, -80)
+				if best != Vector2.INF:
+					return best
 			for n in tree.get_nodes_in_group("l1_cage_b"):
 				return (n as Node2D).global_position + Vector2(0, float(n.d.get("h", 330.0)) * 0.6)
 	return Vector2.INF

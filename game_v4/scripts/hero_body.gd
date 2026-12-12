@@ -330,6 +330,13 @@ func _fire() -> void:
 	var best: Node2D = null
 	var bd := INF
 	var reach := BOW_RANGE if ranged else STRIKE_REACH * 1.4
+	# TASK_38 row 9: a thing he can turn by hand (a mirror) right beside him: the hand, not an arrow (arrows are scarce)
+	for n in get_tree().get_nodes_in_group("strikeable"):
+		if n.has_method("by_hand") and absf(n.global_position.x - global_position.x) < 150.0 and absf(n.global_position.y - global_position.y) < 120.0:
+			facing = signf(n.global_position.x - global_position.x) if absf(n.global_position.x - global_position.x) > 4.0 else facing
+			strike_t = 0.3
+			n.hit(self)
+			return
 	for n in get_tree().get_nodes_in_group("strikeable"):
 		if n is Enemy and n.released:
 			continue
@@ -352,6 +359,11 @@ func _fire() -> void:
 
 func _strike(at: Vector2) -> void:
 	facing = signf(at.x - global_position.x) if absf(at.x - global_position.x) > 4.0 else facing
+	for n in get_tree().get_nodes_in_group("strikeable"):        # a tap on a mirror he stands beside: he turns it by hand
+		if n.has_method("by_hand") and (n.hit_center() as Vector2).distance_to(at) < 130.0 and absf(n.global_position.x - global_position.x) < 150.0 and absf(n.global_position.y - global_position.y) < 120.0:
+			strike_t = 0.3
+			n.hit(self)
+			return
 	if ranged:
 		if ammo < 1.0 or bow_busy:
 			if ammo < 1.0:

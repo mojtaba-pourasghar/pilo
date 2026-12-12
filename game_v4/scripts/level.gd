@@ -114,6 +114,7 @@ var pilo: L1B.Pilo                   ## the baby fox that follows in the new par
 var _goal_chip: PanelContainer
 var _goal_count: Label
 var _light_chip: PanelContainer
+var _key_count: Label
 var _light_count: Label
 var _berry_icon: TextureRect
 var _berry_count: Label
@@ -122,7 +123,7 @@ var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
 const GOAL_STEPS := {"a": ["a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
-	"b": ["b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_cage", "b_goal_gate"]}
+	"b": ["b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -337,7 +338,11 @@ func _ready() -> void:
 			add_child(pn)
 			if bool(data.get("l1", false)):
 				_seat(pd, pn)
-	if key_spot >= 0:
+	if key_spot >= 0 and bool(data.get("l1", false)) and level_id.ends_with("_b"):
+		# TASK_40 row 6: in level B the seeded key (one of three places, rule 3) is the second key of Pilo's cage
+		key_node = L1K.make({"type": "l1_ckey", "x": KEY_SPOTS[key_spot][0], "y": KEY_SPOTS[key_spot][1], "slot": 2}, self)
+		add_child(key_node)
+	elif key_spot >= 0:
 		key_node = TimeKey.new()
 		key_node.position = Vector2(KEY_SPOTS[key_spot][0], KEY_SPOTS[key_spot][1])
 		key_node.set("level", self)
@@ -548,8 +553,8 @@ func _process(_delta: float) -> void:
 	# TASK_33 row 6: the goal follows the place too. The cage is only in the last scene; whoever stands in it (having skipped the
 	# earlier errands) is told what to do here, never the first goal («ردّ نور») while he stands beside the cage.
 	if hero != null and level_id.ends_with("_b") and _goal_key != "" and not bool(l1.get("pilo", false)):
-		if zone_env(hero.global_position.x) == "l1_cage" and not (_goal_key in ["b_goal_cage", "b_goal_gate"]):
-			l1_goal("b_goal_cage")
+		if zone_env(hero.global_position.x) == "l1_cage" and not (_goal_key in ["b_goal_keeper", "b_goal_cage", "b_goal_gate"]):
+			l1_goal(_cage_goal())
 		elif _goal_key == "b_goal_light" and zone_env(hero.global_position.x) != "l1_grey":
 			l1_goal("b_goal_food")          # the first scene is behind him: the light goal never holds him back
 	# a soft light trail under the finger
@@ -1134,6 +1139,8 @@ func _place_light_chip() -> void:
 	_berry_icon.visible = held > 0 or int(l1.get("berries", 0)) > 0
 	_berry_count.visible = _berry_icon.visible
 	_berry_count.text = _fa(held)
+	if _key_count != null:                             # TASK_40 row 6: the two keys of the cage, 0/2 .. 2/2
+		_key_count.text = _fa(int(l1.get("keys", 0))) + "/" + _fa(2)
 	_light_chip.reset_size()
 	_light_chip.size = _light_chip.get_combined_minimum_size()
 	_light_chip.pivot_offset = Vector2(_light_chip.size.x, 0.0)
@@ -1239,6 +1246,19 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 		GameFont.style(_berry_count, "body")
 		_berry_count.visible = false
 		row2.add_child(_berry_count)
+		var kic := TextureRect.new()                   # TASK_40 row 6: the cage's two keys (the V5-15 key icon)
+		kic.texture = L1K.uw("key_icon")
+		kic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		kic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		kic.custom_minimum_size = Vector2(48, 48)
+		row2.add_child(kic)
+		_key_count = Label.new()
+		_key_count.add_theme_font_size_override("font_size", 40)
+		_key_count.add_theme_color_override("font_color", Color("ffd76a"))
+		_key_count.add_theme_constant_override("outline_size", 7)
+		_key_count.add_theme_color_override("font_outline_color", Color("2a1d12"))
+		GameFont.style(_key_count, "body")
+		row2.add_child(_key_count)
 		_light_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_light_chip.scale = Vector2(0.62, 0.62)
 		_light_chip.visible = false
@@ -1441,6 +1461,7 @@ func l1_carry_changed() -> void:
 
 
 ## A fall, a catch by a guard or the smoke: the rescue bubble (RescueBubble) floats the hero to the last safe place.
+var rescue_kind := ""
 func rescue(kind: String) -> void:
 	if _rescuing or _finished or hero == null or hero.frozen:
 		return
@@ -1454,6 +1475,7 @@ func rescue(kind: String) -> void:
 			_defeat(kind)                 # (his knees first; then this same carry back, with full hearts)
 			return
 	_rescuing = true
+	rescue_kind = kind
 	var target: Vector2
 	var cp: Array = CHECKPOINTS[_checkpoint]
 	target = Vector2(float(cp[0]), float(cp[1]))
@@ -1555,6 +1577,28 @@ func on_puzzle_step(step: String) -> void:
 			_banner(Strings.t("b_line_lamp"))
 		"gate":
 			l1["cage_gate"] = true
+		"keeper":                                # TASK_38 row 9: the keeper turned to light: now the two locks
+			l1_goal("b_goal_cage")
+			_place_light_chip()
+
+
+## TASK_38 row 9: in the cage cave the goal is the keeper first (while he stands in front of the cage), then the two locks
+func _cage_goal() -> String:
+	if get_tree().get_first_node_in_group("l1_keeper") != null and not bool(l1.get("keeper_freed", false)):
+		return "b_goal_keeper"
+	return "b_goal_cage"
+
+
+## TASK_40 row 6: a key of the cage's two locks (slot 1 under water, slot 2 by the seed)
+func on_cage_key(slot: int) -> void:
+	l1["key%d" % slot] = true
+	l1["keys"] = int(l1.get("keys", 0)) + 1
+	var stale := Strings.t("b_line_need_keys").split("{n}")[0]
+	_text_q = _text_q.filter(func(it): return not String(it.text).begins_with(stale))     # (an old "you have n of 2" line no longer holds)
+	Snd.play("key")
+	_banner(Strings.t("b_line_key").replace("{n}", _fa(int(l1.keys))))
+	_place_light_chip()
+	cam.call("shake", 2.0)
 
 
 func on_pilo_freed(at: Vector2) -> void:
@@ -1685,7 +1729,7 @@ func on_night() -> void:
 	l1["night_done"] = true
 	if pilo != null:
 		pilo.set_mode("follow")
-	l1_goal("b_goal_cage")
+	l1_goal(_cage_goal())
 
 
 func on_train_ready() -> void:
