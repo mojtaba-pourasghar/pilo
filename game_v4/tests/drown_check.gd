@@ -40,7 +40,7 @@ func _hold(h: HeroBody, at: Vector2, frames: int) -> void:
 
 func _kill_fish(l: Node) -> void:  # fish and every other enemy (only the water is under test here)
 	for c in l.get_children():
-		if c is L1W.Fish or c is Enemy:
+		if c is L1W.Fish or c is Enemy or c.is_in_group("l1_octo"):         # (the octopus of the lair has his own test: octopus_check)
 			c.queue_free()
 
 

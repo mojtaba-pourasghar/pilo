@@ -8,7 +8,7 @@ extends Node2D
 
 const SHOW1 := 8.0
 const SHOW2 := 20.0
-const COMMENTS := ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
+const COMMENTS := ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_blade", "b_goal_key1", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
 
 var level: Node2D
 var hero: HeroBody
@@ -103,6 +103,10 @@ func target() -> Vector2:
 					return (n as Node2D).call("hit_center") + Vector2(0, -20)
 			for n in tree.get_nodes_in_group("l1_hollowlog"):
 				return (n as Node2D).call("mouth") + Vector2(0, -60)
+		"b_goal_key1":                                        # the key in the niche (the octopus lurks beside it)
+			for k in tree.get_nodes_in_group("l1_ckey"):
+				if int(k.get("slot")) == 1:
+					return (k as Node2D).global_position + Vector2(0, -80)
 		"b_goal_food":
 			for n in tree.get_nodes_in_group("l1_berry"):
 				if not bool(n.get("collected")):

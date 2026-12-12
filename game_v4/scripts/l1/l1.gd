@@ -196,7 +196,9 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 				if n == null:
 					n = L1P.make(d, level)
 			if n == null:
-				n = L1Bl.make(d, level)                  # TASK_40 row 3: the hollow log with the light blade, its keeper, the bell mushroom
+				n = L1Bl.make(d, level)
+			if n == null:
+				n = L1O.make(d, level)                   # TASK_40 row 4: the octopus of the lair                  # TASK_40 row 3: the hollow log with the light blade, its keeper, the bell mushroom
 			if n == null:
 				n = L1K.make(d, level)                   # TASK_38 r9-10 / TASK_40 r6: the cage keeper, mirrors, tablet, cage keys
 			if n == null:

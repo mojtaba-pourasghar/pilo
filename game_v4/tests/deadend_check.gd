@@ -127,7 +127,7 @@ func _run() -> void:
 				await reset_hero(x, y)
 				var l := await _try(-1.0, 3.0)
 				res += " L%d" % int(l)
-				if l < 120.0 and hero.global_position.x > float(b[0]) + 120.0:
+				if l < 120.0 and hero.global_position.x > float(b[0]) + 120.0 and hero.grip_drain <= 0.0:       # (held by the octopus of the lair: freed by cuts or arrows, tested by octopus_check)
 					dead.append("x=%d y=%d  %s  [state=%s floor=%s wall=%s rescuing=%s frozen=%s pos=%s vel=%s]" % [x, y, res, hero.state, hero.is_on_floor(), hero.is_on_wall(), level.get("_rescuing"), hero.frozen, hero.global_position, hero.velocity])
 		x += step
 	print("DEADEND positions=%d dead=%d" % [n, dead.size()])

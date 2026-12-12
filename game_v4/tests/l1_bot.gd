@@ -482,8 +482,16 @@ func _steps_b() -> Array:
 			ctl.jump_power = 1.0
 			ctl.jump_dir = 1.0
 		return int(lv("berries", 0)) >= 2, 40.0))
-	r.append(S("B2: dive to the pond bed for key 1", func():
-		ctl.run = clampf((6290.0 - hx()) / 200.0, -1.0, 1.0)
+	r.append(S("B2: dive to the pond bed for key 1 (the octopus seizes him: the timed cuts on the lit rings)", func():
+		var oc: Node2D = get_first_node_in_group("l1_octo")
+		if oc != null and String(oc.get("state")) == "held":
+			ctl.run = 0.0
+			ctl.holding = false
+			for rg in get_nodes_in_group("l1_bladeable"):          # (the button «ببُر» = HeroBody.slash: swing when a ring glows gold)
+				if rg.call("active") and hero.slash_t <= 0.0:
+					hero.slash()
+			return false
+		ctl.run = clampf((6310.0 - hx()) / 200.0, -1.0, 1.0)
 		if not hero.swimming and hero.is_on_floor() and hy() < 1000.0 and hx() > 5900.0:
 			ctl.run = 1.0                    # (still on the stepping stone: step off it into the water)
 		ctl.holding = hero.swimming and _gasping()

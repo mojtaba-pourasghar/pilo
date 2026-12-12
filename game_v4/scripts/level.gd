@@ -122,9 +122,10 @@ var _pouch_glow: Sprite2D
 var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
+const PIT_X := 6400.0                ## TASK_40 row 4: the pit of the pond with the octopus's lair in B
 const BLADE_HILL_X := 1800.0          ## TASK_40 row 3: the hill of the hollow log in B
 const GOAL_STEPS := {"a": ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
-	"b": ["b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
+	"b": ["b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_key1", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -560,6 +561,10 @@ func _process(_delta: float) -> void:
 			l1_goal("b_goal_food")
 		elif _goal_key == "b_goal_light" and not bool(l1.get("blade", false)) and _has_blade_log() and absf(hero.global_position.x - BLADE_HILL_X) < 800.0:
 			l1_goal("b_goal_blade")         # TASK_40 row 3: the hill with the hollow log: the blade is the goal while he is on it
+		elif _goal_key == "b_goal_food" and not bool(l1.get("key1", false)) and absf(hero.global_position.x - PIT_X) < 330.0 and hero.global_position.y > 1250.0:
+			l1_goal("b_goal_key1")          # TASK_40 row 4: in the pit of the pond the goal is the key of the octopus' lair
+		elif _goal_key == "b_goal_key1" and (bool(l1.get("key1", false)) or absf(hero.global_position.x - PIT_X) > 650.0 or hero.global_position.y < 1100.0):
+			l1_goal("b_goal_food")          # (out of the pit again: the errand he had)
 		elif _goal_key == "b_goal_blade" and absf(hero.global_position.x - BLADE_HILL_X) > 1500.0:
 			l1_goal("b_goal_light")         # (he walked on without it: the trail of light is his goal again; the blade stays there)          # the first scene is behind him: the light goal never holds him back
 	# a soft light trail under the finger

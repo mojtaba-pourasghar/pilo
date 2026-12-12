@@ -619,8 +619,17 @@ class CKey extends Area2D:
 		add_child(_sp)
 		body_entered.connect(_on_body)
 
+	## TASK_40 row 4: key 1 lies in the octopus's niche: while he lurks, winds up or holds, the key cannot be taken (reaching for it wakes him)
+	func _guarded() -> bool:
+		if slot != 1:
+			return false
+		for o in get_tree().get_nodes_in_group("l1_octo"):
+			if String(o.get("state")) != "gone":
+				return true
+		return false
+
 	func _on_body(b: Node) -> void:
-		if b is HeroBody and not _taken:
+		if b is HeroBody and not _taken and not _guarded():
 			_taken = true
 			level.call("on_cage_key", slot)
 			var tw := create_tween()
@@ -631,6 +640,14 @@ class CKey extends Area2D:
 
 	func _process(delta: float) -> void:
 		_t += delta
+		if not _taken:
+			for b in get_overlapping_bodies():
+				if b is HeroBody:
+					if _guarded():
+						for o in get_tree().get_nodes_in_group("l1_octo"):
+							o.call("provoke")               # (his hand on the key: the arm comes)
+					else:
+						_on_body(b)
 		_sp.position.y = -60.0 + sin(_t * 2.2) * 6.0
 		_sp.rotation = sin(_t * 1.4) * 0.12
 		_gl.scale = Vector2.ONE * (1.5 + 0.15 * sin(_t * 3.0))

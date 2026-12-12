@@ -69,6 +69,7 @@ var _reed_warned := false
 var blade := false                 ## TASK_40 row 3: the light blade (B): the «ببُر» button swings it (slash)
 var slash_t := 0.0                 ## > 0 while the blade swings (the view shows it in his hand and the arc of light)
 var pearl := false                 ## TASK_40 row 2: the pearl of light in his hand (A)
+var grip_drain := 0.0              ## TASK_40 row 4: > 0 while the octopus holds him: the air runs down this fast, reed or no reed
 var reed_out := false             ## TASK_40 row 1: too deep for the reed: he takes it out of his lips (to the belt) and holds his breath
 var in_pocket: Node = null         ## TASK_40 row 1: the air pocket under a rock arch his head is in (he breathes there)
 var reed := false                 ## TASK_38 row 5: the breathing reed (found on the shore): under water he breathes through it
@@ -421,9 +422,9 @@ func slash() -> bool:
 		return false
 	slash_t = SLASH_TIME
 	Snd.play("blade", -4.0, randf_range(0.95, 1.08))
-	var at := global_position + Vector2(facing * 70.0, -70.0)
+	var at := global_position + Vector2(0.0, -70.0)          # (the swing reaches all round his chest: the rings of an arm may lie on either side)
 	var best: Node2D = null
-	var bd := SLASH_REACH
+	var bd := SLASH_REACH + 20.0
 	for n in get_tree().get_nodes_in_group("l1_bladeable"):
 		var c: Vector2 = n.call("blade_center") if n.has_method("blade_center") else (n as Node2D).global_position
 		var dd := c.distance_to(at)
@@ -530,15 +531,15 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 			_reed_warned = true                  # (too deep for it: "the reed is out, the air runs down")
 			if get_parent() != null and get_parent().has_method("reed_short"):
 				get_parent().call("reed_short")
-		if reed_ok:
+		if reed_ok and grip_drain <= 0.0:
 			breath = BREATH_MAX                  # (the reed reaches the surface: he breathes freely)
 			_drown_t = 0.0
-		elif in_pocket != null:
+		elif in_pocket != null and grip_drain <= 0.0:
 			breath = minf(BREATH_MAX, breath + float(in_pocket.call("breathe", delta)))     # (a gulp of the air under the arch)
 			_drown_t = 0.0
 		else:
 			var was := breath
-			breath = maxf(0.0, breath - delta)
+			breath = maxf(0.0, breath - delta * maxf(1.0, grip_drain))
 			if was > 0.0 and breath <= 0.0:
 				_drown_t = 1.0                   # (out of air: the first sting comes after a second, then every 2.5 s)
 				if get_parent() != null and get_parent().has_method("drown_warn"):
