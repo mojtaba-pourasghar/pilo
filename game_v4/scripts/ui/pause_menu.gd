@@ -76,6 +76,8 @@ func _confirm(text_key: String, on_yes: Callable) -> void:
 	ask.add_child(shade)
 	V4.frame(ask, Rect2(480, 230, 720, 480), "f_wide")
 	var t := UI.text(ask, Strings.t(text_key), Rect2(520, 290, 640, 170), 38, Color("fff3d0"), 6)
+	if text_key == "reset_ask":
+		Snd.voice("hp_reset_ask")
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	V4.button(ask, "b_orange", Vector2(700, 600), 200.0, "", on_yes, Strings.t("pause_yes" if text_key == "pause_home_ask" else "reset_yes"), 40)
 	V4.button(ask, "b_blue", Vector2(980, 600), 200.0, "", func():
@@ -87,6 +89,7 @@ func _confirm(text_key: String, on_yes: Callable) -> void:
 func _do_reset() -> void:
 	ResetAll.run()
 	UI.toast(_s, Strings.t("reset_done"))
+	Snd.voice("hp_reset_done")
 	var tw := create_tween()
 	tw.tween_interval(1.4)
 	tw.tween_callback(func(): Flow.go(get_tree(), Flow.MENU))

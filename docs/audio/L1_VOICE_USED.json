@@ -1,0 +1,1752 @@
+{
+ "note": "ساخته‌شده با STRINGS_USED در اجرای کامل ربات A و B (کلیدهایی که واقعاً از Strings.t خواسته شدند) + پنل‌های داستان مرحله‌ها (ربات رد می‌کند). «تأییدنشده» = جمله در strings_fa.json نیست (جملهٔ تازهٔ فایل صداگذاری؛ باید در بازی هم پخش شود) یا در اجرای ربات خوانده نشد.",
+ "used": [
+  {
+   "id": "vo_nar_story_ch01_l1_a_1",
+   "text": "سال‌ها پیش، پدربزرگ که ساعت‌ساز جوانی بود، تخم نورانی زمان را دید.",
+   "keys": [
+    "story_l1_2",
+    "story_ch01_l1_a_1"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_ch01_l1_a_2",
+   "text": "دود بنفشِ «مورک» از ریشه‌ها بالا آمد تا نور تخم را بخورد.",
+   "keys": [
+    "story_l1_3",
+    "story_ch01_l1_a_2"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_ch01_l1_a_3",
+   "text": "ساعت‌ساز جوان تخم را در شنلش پیچید و با همهٔ توان دوید.",
+   "keys": [
+    "story_l1_4",
+    "story_ch01_l1_a_3"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_ch01_l1_b_1",
+   "text": "جنگل خاکستری شده و همهٔ ساعت‌ها از کار افتاده‌اند.",
+   "keys": [
+    "story_l1_1",
+    "story_ch01_l1_b_1"
+   ],
+   "seen_in": [
+    "story_ch01_l1_b"
+   ]
+  },
+  {
+   "id": "vo_nar_story_ch01_l1_b_2",
+   "text": "سال‌ها بعد، تو ردّ کم‌رنگی از همان نور روی زمین پیدا کرده‌ای.",
+   "keys": [
+    "story_l1_5",
+    "story_ch01_l1_b_2"
+   ],
+   "seen_in": [
+    "story_ch01_l1_b"
+   ]
+  },
+  {
+   "id": "vo_nar_story_ch01_l1_b_3",
+   "text": "ته ردّ، ناله‌ای از دل دود می‌آید. راه را در گذشته بساز تا امروز نجاتش دهی.",
+   "keys": [
+    "story_ch01_l1_b_3"
+   ],
+   "seen_in": [
+    "story_ch01_l1_b"
+   ]
+  },
+  {
+   "id": "vo_nar_story_l1_1",
+   "text": "جنگل خاکستری شده و همهٔ ساعت‌ها از کار افتاده‌اند.",
+   "keys": [
+    "story_l1_1",
+    "story_ch01_l1_b_1"
+   ],
+   "seen_in": [
+    "story_ch01_l1_b"
+   ]
+  },
+  {
+   "id": "vo_nar_story_l1_2",
+   "text": "سال‌ها پیش، پدربزرگ که ساعت‌ساز جوانی بود، تخم نورانی زمان را دید.",
+   "keys": [
+    "story_l1_2",
+    "story_ch01_l1_a_1"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_l1_3",
+   "text": "دود بنفشِ «مورک» از ریشه‌ها بالا آمد تا نور تخم را بخورد.",
+   "keys": [
+    "story_l1_3",
+    "story_ch01_l1_a_2"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_l1_4",
+   "text": "ساعت‌ساز جوان تخم را در شنلش پیچید و با همهٔ توان دوید.",
+   "keys": [
+    "story_l1_4",
+    "story_ch01_l1_a_3"
+   ],
+   "seen_in": [
+    "story_ch01_l1_a"
+   ]
+  },
+  {
+   "id": "vo_nar_story_l1_5",
+   "text": "سال‌ها بعد، تو ردّ کم‌رنگی از همان نور روی زمین پیدا کرده‌ای.",
+   "keys": [
+    "story_l1_5",
+    "story_ch01_l1_b_2"
+   ],
+   "seen_in": [
+    "story_ch01_l1_b"
+   ]
+  },
+  {
+   "id": "vo_gf_reed_seen",
+   "text": "اینجا نی توخالی هست؛ شاید زیر آب به کارم بیاید",
+   "keys": [
+    "reed_seen"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_gf_reed_got",
+   "text": "نی تنفس را برداشتم؛ زیر آب با آن نفس می‌کشم",
+   "keys": [
+    "reed_got"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_gf_reed_short",
+   "text": "اینجا عمیق است؛ نی به سطح نمی‌رسد. نی را برداشتم؛ هوایم کم می‌شود!",
+   "keys": [
+    "reed_short"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_hide",
+   "text": "پشت بوته یا زیر شنل پنهان شو تا نگهبان رد شود",
+   "keys": [
+    "a_line_hide"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_cloak",
+   "text": "دکمهٔ مهارت: شنل را پهن کن و بی‌حرکت بمان",
+   "keys": [
+    "a_line_cloak"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_climb",
+   "text": "انگشتت را روی صفحه نگه دار تا از پیچک بالا بروی",
+   "keys": [
+    "a_line_climb"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_slide",
+   "text": "سُر بخور و از دوراهی یکی را انتخاب کن",
+   "keys": [
+    "a_line_slide"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_swim",
+   "text": "در برکه شنا کن؛ با کشیدن به بالا و پایین",
+   "keys": [
+    "a_line_swim"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_island",
+   "text": "تخم روی جزیره است؛ نگهبان‌ها را دور بزن",
+   "keys": [
+    "a_line_island"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_alarm",
+   "text": "دودی‌ها بیدار شدند! فرار کن!",
+   "keys": [
+    "a_line_alarm"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_nest_done",
+   "text": "تخم در آشیانه نشست و می‌درخشد؛ در امان است",
+   "keys": [
+    "a_line_nest_done"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_chase",
+   "text": "دودیِ نگهبان دنبالت می‌دود! پشت بوته یا کنار قارچ نورانی گیجش کن؛ یا از قارچ فنری بالا برو",
+   "keys": [
+    "a_line_chase"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_walk",
+   "text": "تخم در لانه‌اش می‌درخشد؛ به‌سوی دروازه می‌روند",
+   "keys": [
+    "a_line_walk"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_hint_a_goal_escape",
+   "text": "تخم را محکم نگه دار و برو؛ از دشمن پنهان شو.",
+   "keys": [
+    "hint_a_goal_escape"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_hint_a_goal_nest",
+   "text": "تخم را آرام بگذار روی لانه.",
+   "keys": [
+    "hint_a_goal_nest"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_air_pocket_seen",
+   "text": "حباب‌های ریز از زیر آن طاق سنگی بالا می‌آیند؛ آنجا هوا هست!",
+   "keys": [
+    "air_pocket_seen"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_gf_hint_a_goal_pearl",
+   "text": "صدف ته برکه گاهی باز می‌شود؛ وقتی ماهی‌ها نگاه نمی‌کنند مروارید را بردار.",
+   "keys": [
+    "hint_a_goal_pearl"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_hint_a_goal_lamps",
+   "text": "مروارید را در جایگاه سنگی بگذار. نورش پاسدار را می‌کشد؛ همان لحظه پشت بوته‌ی کنارش قایم شو (آهسته برو داخل بوته) تا تو را نبیند.",
+   "keys": [
+    "hint_a_goal_lamps"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_pearl",
+   "text": "پاسدار تخم به نور می‌چسبد؛ مروارید نور ته برکه است. باید فریبش بدهم.",
+   "keys": [
+    "a_line_pearl"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_pearl_got",
+   "text": "مروارید نور! حالا به جزیره، کنار جایگاه سنگی.",
+   "keys": [
+    "a_line_pearl_got"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_socket_empty",
+   "text": "جایگاهی خالی بین سه قارچ… انگار برای چیزی نورانی است.",
+   "keys": [
+    "a_line_socket_empty"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_socket_set",
+   "text": "مروارید می‌درخشد! پاسدار دارد می‌آید؛ توی بوته قایم شو!",
+   "keys": [
+    "a_line_socket_set"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_gf_a_line_keeper_lured",
+   "text": "پاسدار پیش نور ماند! حالا تخم را بردار.",
+   "keys": [
+    "a_line_keeper_lured"
+   ],
+   "seen_in": [
+    "bot_A"
+   ]
+  },
+  {
+   "id": "vo_ar_reed_seen",
+   "text": "اینجا نی توخالی هست؛ شاید زیر آب به کارم بیاید",
+   "keys": [
+    "reed_seen"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_reed_got",
+   "text": "نی تنفس را برداشتم؛ زیر آب با آن نفس می‌کشم",
+   "keys": [
+    "reed_got"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_reed_short",
+   "text": "اینجا عمیق است؛ نی به سطح نمی‌رسد. نی را برداشتم؛ هوایم کم می‌شود!",
+   "keys": [
+    "reed_short"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_cage",
+   "text": "قفس دودی! نقشه‌ای برای فرار بچین",
+   "keys": [
+    "b_line_cage"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_rope",
+   "text": "بالابر: روی تخته بایست تا تو را بالا ببرد",
+   "keys": [
+    "b_line_rope"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_log",
+   "text": "کنده غلتید و رمپ شد",
+   "keys": [
+    "b_line_log"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_lamp",
+   "text": "قارچ‌چراغ روشن شد؛ دود کنار رفت",
+   "keys": [
+    "b_line_lamp"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_walk",
+   "text": "هر دو با هم به‌سوی نور می‌روند",
+   "keys": [
+    "b_line_walk"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_free",
+   "text": "پیلو آزاد شد؛ می‌لرزد و پشت تو پنهان می‌شود",
+   "keys": [
+    "b_line_free"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_eat",
+   "text": "توت نورانی در کیسه است؛ برای پیلو نگهش دار",
+   "keys": [
+    "b_line_eat"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_feed",
+   "text": "پیلو توت نورانی را خورد و گرم شد",
+   "keys": [
+    "b_line_feed"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_house_done",
+   "text": "خانهٔ کوچک آماده است",
+   "keys": [
+    "b_line_house_done"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_night",
+   "text": "شب شد... قارچ‌ها کنار تو روشن شدند؛ یک جایی ناله‌ای می‌آید",
+   "keys": [
+    "b_line_night"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_berry",
+   "text": "سه توت نورانی پیدا کن: بالا، کنار آب، پشت نگهبان",
+   "keys": [
+    "b_line_berry"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_light",
+   "text": "ردّ نور را دنبال کن؛ نقطه‌های روشن را با تیر بزن.",
+   "keys": [
+    "hint_b_goal_light"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_food",
+   "text": "سه توت نورانی پیدا کن؛ بالا، کنار آب، پشت بوته.",
+   "keys": [
+    "hint_b_goal_food"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_house",
+   "text": "دو گرهٔ طناب را با تیر ببر تا خانه آماده شود.",
+   "keys": [
+    "hint_b_goal_house"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_night",
+   "text": "کنار قارچ‌های نورانی بایست تا شب بگذرد.",
+   "keys": [
+    "hint_b_goal_night"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_cage",
+   "text": "با هر دو کلید کنار قفل قفس برو.",
+   "keys": [
+    "hint_b_goal_cage"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_gate",
+   "text": "پیلو را بردار و برو؛ دروازه نزدیک است.",
+   "keys": [
+    "hint_b_goal_gate"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_keeper",
+   "text": "پاسدار جلوی قفس ایستاده؛ از نورِ بازتاب می‌ترسد. سنگ‌نگاره ترتیب آینه‌ها را می‌گوید",
+   "keys": [
+    "b_line_keeper"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_keeper_free",
+   "text": "پاسدار به نور تبدیل شد؛ راه قفس باز است",
+   "keys": [
+    "b_line_keeper_free"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_keeper",
+   "text": "آینه‌ها را به ترتیب سنگ‌نگاره بچرخان تا نور به سینهٔ پاسدار بخورد.",
+   "keys": [
+    "hint_b_goal_keeper"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_air_pocket_seen",
+   "text": "حباب‌های ریز از زیر آن طاق سنگی بالا می‌آیند؛ آنجا هوا هست!",
+   "keys": [
+    "air_pocket_seen"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_bladekeeper_bell",
+   "text": "از صدای زنگ ترسید و در مه رفت!",
+   "keys": [
+    "b_line_bladekeeper_bell"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_hint_b_goal_key1",
+   "text": "ته چاله‌ی برکه لانهٔ هشت‌پاست و کلید در طاقچه‌اش. هوا را نگه دار و با تیغ آماده باش.",
+   "keys": [
+    "hint_b_goal_key1"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_octo_wind",
+   "text": "چشم‌های هشت‌پا باز شد! بازوش دارد می‌آید.",
+   "keys": [
+    "b_line_octo_wind"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_octo_grab",
+   "text": "گرفتتم! هوا دارد تمام می‌شود؛ وقتی حلقهٔ مه می‌درخشد «ببُر»!",
+   "keys": [
+    "b_line_octo_grab"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_octo_free",
+   "text": "رها شدم! هشت‌پا در ابر مرکب به لانه‌اش رفت (آسیبی ندید).",
+   "keys": [
+    "b_line_octo_free"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_carve",
+   "text": "سنگ‌نگاره: فقط یک نماد روشن است؛ کلید ۲ همان‌جاست.",
+   "keys": [
+    "b_line_carve"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_entry",
+   "text": "از شیب بالا برو؛ کلید ۲ در بخشی است که نمادش روشن بود.",
+   "keys": [
+    "b_line_entry"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_portal_right",
+   "text": "نماد این بخش روی سنگ‌نگاره روشن بود: کلید ۲ در همین بخش است! تا انتهایش برو.",
+   "keys": [
+    "b_line_portal_right"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_portal_wrong",
+   "text": "نماد این بخش روشن نبود؛ کلید ۲ این‌جا نیست. از آن بگذر و جلوتر برو.",
+   "keys": [
+    "b_line_portal_wrong"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_space_key_got",
+   "text": "کلید ۲ دستم است! راه را ادامه بدهم تا به مسیر اصلی برسم.",
+   "keys": [
+    "b_line_space_key_got"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_decoy",
+   "text": "اینجا کلید نیست؛ پاداش راه است. نماد روشنِ سنگ‌نگاره را دوباره ببین.",
+   "keys": [
+    "b_line_decoy"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_ar_b_line_blade_got",
+   "text": "تیغ نور! حالا دکمهٔ «ببُر» دارم؛ حلقه‌های مه را می‌برد.",
+   "keys": [
+    "b_line_blade_got"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_hp_v4_hint_move",
+   "text": "انگشت را بکش تا بدوی",
+   "keys": [
+    "v4_hint_move",
+    "tut_move"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_hp_v4_hint_jump",
+   "text": "انگشت را سریع به بالا بکش تا بپری",
+   "keys": [
+    "v4_hint_jump"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_hp_v4_hint_glide",
+   "text": "در هوا انگشت را نگه دار؛ شنل باز می‌شود",
+   "keys": [
+    "v4_hint_glide"
+   ],
+   "seen_in": [
+    "bot_B"
+   ]
+  },
+  {
+   "id": "vo_hp_tut_move",
+   "text": "انگشت را بکش تا بدوی",
+   "keys": [
+    "v4_hint_move",
+    "tut_move"
+   ],
+   "seen_in": [
+    "bot_A",
+    "bot_B"
+   ]
+  }
+ ],
+ "not_shown": [
+  {
+   "id": "vo_nar_ch01_intro_2",
+   "text": "صبح بعد، در جنگل خاکستری، تخمی درخشان پیدا می‌شود.",
+   "keys": [
+    "ch01.intro.2"
+   ],
+   "when": "آغاز فصل ۱"
+  },
+  {
+   "id": "vo_nar_ch01_intro_3",
+   "text": "قلب‌ها در گذشته پنهان‌اند. پدربزرگ جوان گذشته را می‌سازد، تو امروز را.",
+   "keys": [
+    "ch01.intro.3"
+   ],
+   "when": "آغاز فصل ۱"
+  },
+  {
+   "id": "vo_nar_story_l1_6",
+   "text": "ته ردّ، بچه‌روباهی نورانی در بند دود است. راه را در گذشته بساز تا امروز نجاتش دهی.",
+   "keys": [
+    "story_l1_6"
+   ],
+   "when": "داستان شش‌پنلی"
+  },
+  {
+   "id": "vo_nar_ch01_birth_1",
+   "text": "چیزی در جنگل خاموش می‌درخشد…",
+   "keys": [
+    "ch01.birth.1"
+   ],
+   "when": "تولد پیلو"
+  },
+  {
+   "id": "vo_nar_ch01_birth_2",
+   "text": "تخم ترک خورد! پیلو بیرون می‌آید.",
+   "keys": [
+    "ch01.birth.2"
+   ],
+   "when": "تولد پیلو"
+  },
+  {
+   "id": "vo_gf_ch01_lv01_a_1",
+   "text": "این نور… انگار نفس می‌کشد. باید جایی امن برایش پیدا کنم.",
+   "keys": [
+    "ch01.lv01.a.1"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_ch01_lv01_a_2",
+   "text": "همین‌جا بمان. روزی کسی پیدایت می‌کند.",
+   "keys": [
+    "ch01.lv01.a.2"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_c1_l1a_s1",
+   "text": "این تیک‌تاک… از زیر ریشه است.",
+   "keys": [
+    "c1_l1a_s1"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_c1_l1a_s2",
+   "text": "ریشه‌ها را ببند؛ پلی می‌شوند برای فردا",
+   "keys": [
+    "c1_l1a_s2"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_c1_l1a_s3",
+   "text": "سه راه: زیر ریشه‌ها، قارچ‌ها، یا شاخهٔ بالا",
+   "keys": [
+    "c1_l1a_s3"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_c1_l1a_s4",
+   "text": "دوست کوچک روی شاخهٔ پهن است؛ با چکش بزن",
+   "keys": [
+    "c1_l1a_s4",
+    "c1_l2a_s4"
+   ],
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_gf_a_line_nest_stage",
+   "text": "آشیانه کامل‌تر شد",
+   "keys": [
+    "a_line_nest_stage"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_a_line_item",
+   "text": "این را به آشیانه ببر",
+   "keys": [
+    "a_line_item"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_hint_a_goal_approach",
+   "text": "آن تخمِ نورانی را ببین؛ آرام نزدیکش شو.",
+   "keys": [
+    "hint_a_goal_approach"
+   ],
+   "when": "راهنمای لایه ۱"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_approach",
+   "text": "تخم نورانی روی زمین است؛ نزدیکش برو تا دو دستی برش داری.",
+   "keys": [
+    "hintstuck_a_goal_approach"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_hint_a_goal_take",
+   "text": "تخم را با دو دست بردار.",
+   "keys": [
+    "hint_a_goal_take"
+   ],
+   "when": "راهنمای لایه ۱"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_take",
+   "text": "کنار تخم بایست؛ خودش در دست‌هایت می‌آید.",
+   "keys": [
+    "hintstuck_a_goal_take"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_escape",
+   "text": "این صخره بلند است؛ از کنده بالا برو یا از زیر بوته رد شو.",
+   "keys": [
+    "hintstuck_a_goal_escape"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_nest",
+   "text": "لانه بالای درخت است؛ از پیچک یا فنر بالا برو و تخم را بگذار.",
+   "keys": [
+    "hintstuck_a_goal_nest"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_air_pocket_in",
+   "text": "زیر طاق هوا گیر افتاده؛ نفس بگیر و برگرد",
+   "keys": [
+    "air_pocket_in"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_pearl",
+   "text": "در علف‌های آب پنهان شو تا ماهی رد شود؛ هوا که کم شد زیر طاق سنگی نفس بگیر.",
+   "keys": [
+    "hintstuck_a_goal_pearl"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_hintstuck_a_goal_lamps",
+   "text": "اول مروارید را کنار جایگاه سنگی بگذار. بعد زود برو داخل بوته و آرام بمان تا پاسدار از کنارت رد شود و پیش نور بایستد. دیدت؟ باید دوباره امتحان کنی.",
+   "keys": [
+    "hintstuck_a_goal_lamps"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_gf_a_line_shell_wait",
+   "text": "صدف بسته است؛ صبر کن تا باز شود.",
+   "keys": [
+    "a_line_shell_wait"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_a_line_shell_seen",
+   "text": "ماهی‌ها می‌بینند! صدف بسته شد؛ در علف‌ها پنهان شو.",
+   "keys": [
+    "a_line_shell_seen"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_a_line_lamp_dark",
+   "text": "قارچ‌ها خاموش‌اند؛ نوری لازم دارند: مروارید را در جایگاه سنگی بگذار.",
+   "keys": [
+    "a_line_lamp_dark"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_a_line_lamp_wrong",
+   "text": "ترتیبش این نبود؛ دوباره به مروارید نگاه کن.",
+   "keys": [
+    "a_line_lamp_wrong"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_a_line_egg_guarded",
+   "text": "پاسدار جلوی تخم است؛ اول با نور فریبش بده.",
+   "keys": [
+    "a_line_egg_guarded"
+   ],
+   "when": "کامنت/راهنما در A"
+  },
+  {
+   "id": "vo_gf_l1_lured",
+   "text": "پاسدار از نور دل نمی‌کَند؛ حالا تخم را بردار",
+   "keys": [
+    "l1_lured"
+   ],
+   "when": "رویداد"
+  },
+  {
+   "id": "vo_gf_l1_snared",
+   "text": "پیچک گرفتت! دفعهٔ بعد از رویش بپر",
+   "keys": [
+    "l1_snared"
+   ],
+   "when": "رویداد"
+  },
+  {
+   "id": "vo_gf_l1_bridge_lit",
+   "text": "پل پیدا شد!",
+   "keys": [
+    "l1_bridge_lit"
+   ],
+   "when": "رویداد"
+  },
+  {
+   "id": "vo_gf_l1_gate_over",
+   "text": "راه دیگر: پیچک را بگیر و از روی شاخه برو",
+   "keys": [
+    "l1_gate_over"
+   ],
+   "when": "رویداد"
+  },
+  {
+   "id": "vo_ar_ch01_lv01_b_1",
+   "text": "همه‌جا بی‌رنگ شده… این نور چیست؟",
+   "keys": [
+    "ch01.lv01.b.1"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_ch01_lv01_b_2",
+   "text": "از این طرف! ردی می‌بینم.",
+   "keys": [
+    "c1_l1b_s1",
+    "ch01.lv01.b.2"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_ch01_lv01_b_3",
+   "text": "یکی دیگر مانده…",
+   "keys": [
+    "c1_l1b_s6",
+    "ch01.lv01.b.3"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s1",
+   "text": "از این طرف! ردی می‌بینم.",
+   "keys": [
+    "c1_l1b_s1",
+    "ch01.lv01.b.2"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s2",
+   "text": "ریشه‌ها همان‌اند که بسته شده بودند…",
+   "keys": [
+    "c1_l1b_s2"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s3",
+   "text": "سه راه: غار پایین، قارچ‌ها، یا ریشه‌های بالا",
+   "keys": [
+    "c1_l1b_s3"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s5",
+   "text": "قفس دوست کوچک! گرهٔ بنفش را بزن",
+   "keys": [
+    "c1_l1b_s5"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s6",
+   "text": "یکی دیگر مانده…",
+   "keys": [
+    "c1_l1b_s6",
+    "ch01.lv01.b.3"
+   ],
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_b_line_light",
+   "text": "با تیر نور به نقطهٔ نور بزن",
+   "keys": [
+    "b_line_light"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_gust",
+   "text": "باد برگ‌ها تیر را برد! وقتی آرام شد بزن، یا نزدیک‌تر برو",
+   "keys": [
+    "b_line_gust"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_roof_first",
+   "text": "اول گرهٔ سقف؛ بعد پردهٔ برگ",
+   "keys": [
+    "b_line_roof_first"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_knot_roof",
+   "text": "با تیر گرهٔ طناب را ببر؛ سقف روی خانه می‌افتد",
+   "keys": [
+    "b_line_knot_roof"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_house_stage",
+   "text": "خانهٔ کوچک ساخته می‌شود",
+   "keys": [
+    "b_line_house_stage"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_train",
+   "text": "لامپ را لمس کن؛ پیلو تقلید می‌کند",
+   "keys": [
+    "b_line_train"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_fail",
+   "text": "پیلو هنوز یاد نگرفته؛ دوباره",
+   "keys": [
+    "b_line_fail"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_ok",
+   "text": "پیلو توانست! اولین رنگ سبز برگشت",
+   "keys": [
+    "b_line_ok"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_item",
+   "text": "این را به خانه ببر",
+   "keys": [
+    "b_line_item"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_light",
+   "text": "روی نقطهٔ روشن، تیر نور بزن؛ ردّ نور راه را نشان می‌دهد.",
+   "keys": [
+    "hintstuck_b_goal_light"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_food",
+   "text": "توت‌ها پنهان‌اند؛ به شاخه‌های بالا و کنار آب نگاه کن.",
+   "keys": [
+    "hintstuck_b_goal_food"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_house",
+   "text": "به گره‌های طناب خانه تیر بزن؛ هر دو را ببر.",
+   "keys": [
+    "hintstuck_b_goal_house"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_night",
+   "text": "پیش‌تر برو، کنار قارچ‌ها؛ شب خودش می‌گذرد.",
+   "keys": [
+    "hintstuck_b_goal_night"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_cage",
+   "text": "اگر کلیدی کم است، دنبال پیکان طلایی برو؛ بعد با هر دو کلید کنار قفل بایست.",
+   "keys": [
+    "hintstuck_b_goal_cage"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_gate",
+   "text": "پیلو آزاد است؛ همراهش به راست برو.",
+   "keys": [
+    "hintstuck_b_goal_gate"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_b_line_sealed",
+   "text": "دود قفل را بسته است؛ اول چراغ غار را روشن کن.",
+   "keys": [
+    "b_line_sealed"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_keeper_wrong",
+   "text": "این آینه نوبتش نیست؛ سنگ‌نگاره را ببین",
+   "keys": [
+    "b_line_keeper_wrong"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_keeper_arrow",
+   "text": "تیر به او اثر ندارد؛ نور آینه را به سینه‌اش بتابان",
+   "keys": [
+    "b_line_keeper_arrow"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_keeper",
+   "text": "روی سنگ‌نگاره سه نماد هست؛ آینه‌ای که همان نماد را دارد کنارش بایست و بچرخان.",
+   "keys": [
+    "hintstuck_b_goal_keeper"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_air_pocket_in",
+   "text": "زیر طاق هوا گیر افتاده؛ نفس بگیر و برگرد",
+   "keys": [
+    "air_pocket_in"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_hint_b_goal_blade",
+   "text": "تیغی در دهانهٔ کندهٔ توخالی بالای تپه برق می‌زند؛ مه‌ی کوچک جلویش ایستاده. صدای زنگ را از او بپرس.",
+   "keys": [
+    "hint_b_goal_blade"
+   ],
+   "when": "راهنمای لایه ۱"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_blade",
+   "text": "قارچ زنگ‌دار پایین شیب است؛ کنارش بایست و دکمهٔ تیر را بزن (یا از دور با تیر). صدایش پاسدار را فراری می‌دهد.",
+   "keys": [
+    "hintstuck_b_goal_blade"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_b_line_blade_guarded",
+   "text": "مه‌ی کوچک جلوی کنده را بسته؛ باید دورش کنم.",
+   "keys": [
+    "b_line_blade_guarded"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_bladekeeper_free",
+   "text": "سومین تیر؛ پاسدار به نور تبدیل شد و رها شد.",
+   "keys": [
+    "b_line_bladekeeper_free"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_bell_far",
+   "text": "صدای زنگ رفت، ولی تا کندهٔ بالا نرسید؛ جلوتر بیا.",
+   "keys": [
+    "b_line_bell_far"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_key1",
+   "text": "وقتی هشت‌پا گرفتت، حلقه‌های مه یکی‌یکی می‌درخشند؛ همان لحظه «ببُر» را بزن. تیغ نداری؟ پنج تیر به چشم‌هایش.",
+   "keys": [
+    "hintstuck_b_goal_key1"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_b_line_octo_grab_noblade",
+   "text": "گرفتتم و تیغ ندارم! پنج تیر نور به چشم‌هایش!",
+   "keys": [
+    "b_line_octo_grab_noblade"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_miss",
+   "text": "زود بود؛ وقتی حلقه طلایی شد ببُر.",
+   "keys": [
+    "b_line_octo_miss"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_free_arrows",
+   "text": "هشت‌پا چشم‌هایش را بست و ول کرد؛ کلید را بردار و برو بالا!",
+   "keys": [
+    "b_line_octo_free_arrows"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_hint_b_goal_key2",
+   "text": "روی سنگ‌نگاره یکی از سه نماد روشن است؛ درگاهی که همان نماد را دارد راه کلید ۲ است.",
+   "keys": [
+    "hint_b_goal_key2"
+   ],
+   "when": "راهنمای لایه ۱"
+  },
+  {
+   "id": "vo_ar_hintstuck_b_goal_key2",
+   "text": "وسط درگاه بایست تا ببرد؛ در آن فضا تا آخرش برو، آنجا کلید است. کلید نبود؟ فضای دیگر.",
+   "keys": [
+    "hintstuck_b_goal_key2"
+   ],
+   "when": "راهنمای گیرکردن (۲۰ث)"
+  },
+  {
+   "id": "vo_ar_b_line_portal_back",
+   "text": "این درگاه تو را به راه اصلی برمی‌گرداند؛ لحظه‌ای وسطش بایست.",
+   "keys": [
+    "b_line_portal_back"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_space_in",
+   "text": "این راه تازه است؛ همین‌طور تا آخرش برو، کلید ۲ آن‌جاست. درگاه انتهای راه تو را بیرون می‌برد.",
+   "keys": [
+    "b_line_space_in"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_space_in_wrong",
+   "text": "این راه کلید ندارد، فقط پاداشی کوچک. می‌خواهی برگرد: درگاه آغاز راه پشت سر توست.",
+   "keys": [
+    "b_line_space_in_wrong"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_space_out",
+   "text": "به راه اصلی برگشتم.",
+   "keys": [
+    "b_line_space_out"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_portal_hint",
+   "text": "برای رفتن، لحظه‌ای وسط درگاه بایست.",
+   "keys": [
+    "b_line_portal_hint"
+   ],
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_l1_pilo_gap",
+   "text": "فقط پیلو از زیر در رد می‌شود؛ صبر کن تا دلش قرص شود",
+   "keys": [
+    "l1_pilo_gap"
+   ],
+   "when": "رویداد"
+  },
+  {
+   "id": "vo_hp_v4_hint_shoot",
+   "text": "روی دشمن بزن؛ تیر نور شلیک می‌شود",
+   "keys": [
+    "v4_hint_shoot"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_v4_hint_down",
+   "text": "پایین قهرمان بزن تا از پل پایین بروی",
+   "keys": [
+    "v4_hint_down"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_swim",
+   "text": "رو به پایین بکش تا شیرجه بزنی",
+   "keys": [
+    "tut_swim"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_vine",
+   "text": "انگشت را نگه دار تا بالا بروی",
+   "keys": [
+    "tut_vine"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_hide",
+   "text": "دکمهٔ شنل را بزن تا پنهان شوی",
+   "keys": [
+    "tut_hide"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_bow",
+   "text": "روی موجود بزن تا تیر نور برود",
+   "keys": [
+    "tut_bow"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_v4_hint_work",
+   "text": "روی نقطهٔ کار بایست؛ انگشت را نگه دار",
+   "keys": [
+    "v4_hint_work"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_v4_hint_strike",
+   "text": "نزدیک دشمن برو و روی آن بزن",
+   "keys": [
+    "v4_hint_strike"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_jump",
+   "text": "سریع بالا بکش تا بپری",
+   "keys": [
+    "tut_jump"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_dew",
+   "text": "شبنم‌ها را جمع کن",
+   "keys": [
+    "tut_dew"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_spring",
+   "text": "روی قارچ فنری برو؛ بالا می‌پری",
+   "keys": [
+    "tut_spring"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_strike",
+   "text": "نزدیک دشمن برو و بزن؛ آزاد می‌شود",
+   "keys": [
+    "tut_strike"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_key",
+   "text": "کلید زمان را پیدا کن",
+   "keys": [
+    "tut_key"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_gate",
+   "text": "حالا به دروازه برو",
+   "keys": [
+    "tut_gate"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_tut_skip",
+   "text": "ضربه: رد کن",
+   "keys": [
+    "tut_skip"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_ammo_out",
+   "text": "تیر نداری؛ بستهٔ تیر نزدیک است",
+   "keys": [
+    "ammo_out"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_ammo_got",
+   "text": "تیر گرفتی",
+   "keys": [
+    "ammo_got"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_1",
+   "text": "نکته: انگشتت را بکش و رها کن تا بپری؛ هرچه بیشتر بکشی، بلندتر می‌پری.",
+   "keys": [
+    "loading_tip_1"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_2",
+   "text": "نکته: روی دشمن بزن؛ تیر نور او را آزاد می‌کند، نه اینکه ببرد.",
+   "keys": [
+    "loading_tip_2"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_3",
+   "text": "نکته: هر مانع یک راه دور‌زدن دارد؛ اگر گیر کردی، دور و بر را خوب نگاه کن.",
+   "keys": [
+    "loading_tip_3"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_4",
+   "text": "نکته: پیلو دوست توست؛ هرجا ردّ نور دیدی، دنبالش برو.",
+   "keys": [
+    "loading_tip_4"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_5",
+   "text": "نکته: در آب نفست تمام می‌شود؛ گاهی بالا بیا و هوا بگیر.",
+   "keys": [
+    "loading_tip_5"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_loading_tip_6",
+   "text": "نکته: کارهای تو در بخش قدیم، بخش جدید را آسان‌تر می‌کند.",
+   "keys": [
+    "loading_tip_6"
+   ],
+   "when": "آموزش/نکته"
+  },
+  {
+   "id": "vo_hp_death_title",
+   "text": "قلب‌هایت تمام شد؛ ادامه می‌دهی؟",
+   "keys": [
+    "death_title"
+   ],
+   "when": "پنجرهٔ شکست"
+  },
+  {
+   "id": "vo_hp_reset_ask",
+   "text": "همهٔ اطلاعات پاک شود و بازی از اول شروع شود؟",
+   "keys": [
+    "reset_ask"
+   ],
+   "when": "پنجرهٔ ریست دمو"
+  },
+  {
+   "id": "vo_hp_reset_done",
+   "text": "همه‌چیز پاک شد؛ از اول شروع می‌کنیم.",
+   "keys": [
+    "reset_done"
+   ],
+   "when": "پس از ریست"
+  }
+ ],
+ "unmatched": [
+  {
+   "id": "vo_nar_ch01_intro_1",
+   "text": "ساعت بزرگ رنگارستان ایستاده است. می‌گویند شاه‌سایه قلب‌های زمان را دزدیده.",
+   "when": "آغاز فصل ۱"
+  },
+  {
+   "id": "vo_gf_c1_l1a_s5",
+   "text": "دودک گشت می‌زند؛ از رویش بپر",
+   "when": "صحنه‌های A"
+  },
+  {
+   "id": "vo_ar_c1_l1b_s4",
+   "text": "دودک را از دور با تیر آزاد کن",
+   "when": "صحنه‌های B"
+  },
+  {
+   "id": "vo_ar_b_line_keeper_hit_1",
+   "text": "نور به سینه‌اش خورد! (یک از سه)",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_keeper_hit_2",
+   "text": "نور به سینه‌اش خورد! (دو از سه)",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_keeper_hit_3",
+   "text": "نور به سینه‌اش خورد! (سه از سه)",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_key_1",
+   "text": "یک کلید قفس! (یک از دو)",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_key_2",
+   "text": "یک کلید قفس! (دو از دو)",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_need_keys_1",
+   "text": "قفس دو قفل دارد؛ یک از دو کلید داری",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_need_keys_2",
+   "text": "قفس دو قفل دارد؛ دو از دو کلید داری",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_bladekeeper_hit_1",
+   "text": "تیر نور خورد! یک از سه؛ این راه گران است.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_bladekeeper_hit_2",
+   "text": "تیر نور خورد! دو از سه؛ این راه گران است.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_bladekeeper_hit_3",
+   "text": "تیر نور خورد! سه از سه؛ این راه گران است.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_cut_1",
+   "text": "حلقهٔ مه باز شد! یک از سه.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_cut_2",
+   "text": "حلقهٔ مه باز شد! دو از سه.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_cut_3",
+   "text": "حلقهٔ مه باز شد! سه از سه.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_arrow_1",
+   "text": "تیر به چشم! یک از پنج.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_arrow_2",
+   "text": "تیر به چشم! دو از پنج.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_arrow_3",
+   "text": "تیر به چشم! سه از پنج.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_arrow_4",
+   "text": "تیر به چشم! چهار از پنج.",
+   "when": "کامنت/راهنما در B"
+  },
+  {
+   "id": "vo_ar_b_line_octo_arrow_5",
+   "text": "تیر به چشم! پنج از پنج.",
+   "when": "کامنت/راهنما در B"
+  }
+ ],
+ "used_keys_without_voice": [
+  "a_goal_approach",
+  "a_goal_done",
+  "a_goal_escape",
+  "a_goal_lamps",
+  "a_goal_nest",
+  "a_goal_pearl",
+  "b_goal_blade",
+  "b_goal_cage",
+  "b_goal_food",
+  "b_goal_gate",
+  "b_goal_house",
+  "b_goal_keeper",
+  "b_goal_key1",
+  "b_goal_light",
+  "b_goal_night",
+  "b_line_keeper_hit",
+  "b_line_key",
+  "b_line_need_keys",
+  "b_line_octo_cut",
+  "fish_warn",
+  "hud_blade",
+  "l1_q",
+  "ouch",
+  "scene_l1_cage",
+  "scene_l1_dawn",
+  "scene_l1_dusk",
+  "scene_l1_garden",
+  "scene_l1_grey",
+  "scene_l1_k2_canopy",
+  "scene_l1_k2_fall",
+  "scene_l1_k2_hollow",
+  "scene_l1_night",
+  "scene_l1_pond",
+  "scene_l1_trunk",
+  "shop_unit_arrows",
+  "v4_again",
+  "v4_done",
+  "v4_key"
+ ],
+ "limits": [
+  "ربات‌ها (headless) پنل‌های داستان، حباب‌های راهنما/گیرکردن و کامنت‌های شخصیت را رد می‌کنند؛ بنابراین «not_shown» یعنی «در اجرای ربات خوانده نشد»، نه «هرگز نمایش داده نمی‌شود». برای قطعی‌شدن هر خط باید یک بار با بازی واقعی (FORCE_UI) دستی/عکس‌به‌عکس دیده شود.",
+  "پنل‌های داستان (`level_stories.json`) هر بار پیش از مرحله نمایش داده می‌شوند و در «used» با seen_in=story_* آمده‌اند.",
+  "خطوط تازهٔ پنجرهٔ شکست/ریست (hp_death_*, hp_reset_*) واقعاً نمایش داده می‌شوند (death_window / pause_menu) و پخش می‌کنند."
+ ],
+ "now_shown_new": [
+  "vo_hp_death_title",
+  "vo_hp_death_shop",
+  "vo_hp_death_ad",
+  "vo_hp_death_wait",
+  "vo_hp_death_ready",
+  "vo_hp_reset_ask",
+  "vo_hp_reset_done"
+ ]
+}

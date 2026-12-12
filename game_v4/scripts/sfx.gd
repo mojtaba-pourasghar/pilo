@@ -123,11 +123,21 @@ func _process(_d: float) -> void:
 
 ## The file of a voice line: res://audio/voice/<id with dots as underscores>.ogg (or .mp3/.wav), "" when none was recorded yet.
 ## The line's id is its strings_fa.json key (ch01.lv02.a.1 -> ch01_lv02_a_1), so the subtitle always exists and the clip is optional.
+static func voice_names(id: String) -> Array:
+	var n := id.replace(".", "_")
+	var out := [n, "vo_" + n]                       # the recorded files are named vo_<speaker>_<id> (docs/audio/L1_VOICE_SCRIPT.md)
+	if not n.begins_with("vo_"):
+		for who in ["nar", "gf", "ar", "hp"]:
+			out.append("vo_%s_%s" % [who, n])
+	return out
+
+
 static func voice_path(id: String) -> String:
-	var base := "res://audio/voice/%s" % id.replace(".", "_")
-	for ext in [".ogg", ".mp3", ".wav"]:
-		if ResourceLoader.exists(base + ext):
-			return base + ext
+	for nm in voice_names(id):
+		var base := "res://audio/voice/%s" % nm
+		for ext in [".ogg", ".mp3", ".wav"]:
+			if ResourceLoader.exists(base + ext):
+				return base + ext
 	return ""
 
 
