@@ -432,7 +432,7 @@ func pearl() -> Callable:
 		if not hero.swimming:
 			ctl.run = 1.0
 			return false
-		var wait_at := Vector2(16050.0, 1720.0)
+		var wait_at := Vector2(13600.0, 1720.0)      # (pond of A, level A was never shifted: step 75 moved this one by mistake)
 		var away := true
 		for f in get_nodes_in_group("l1_fishguard"):
 			var fx: float = f.global_position.x
