@@ -42,6 +42,13 @@ func _pieces(p: Node) -> Array:
 		if sp.texture.get_width() < 24 or sp.get_rect().size.x * absf(sp.global_scale.x) < 14.0:      # glints, dots, sparks
 			continue
 		out.append([_rect(sp), sp.texture.resource_path.get_file().get_basename()])
+	# TASK_41 row 1: the water curtain of a fall (a TextureRect, drawn even when its alpha rests at 0): its foot must reach the ground/pool and
+	# its top must hang from the lip of a cliff, so the water neither starts nor ends in the air
+	for tr in p.find_children("*", "TextureRect", true, false):
+		var r := tr as TextureRect
+		if r.texture == null or not (p.get("d") is Dictionary) or String(p.get("d").get("type", "")) != "l1_fall":
+			continue
+		out.append([Rect2(r.global_position, r.size * r.get_global_transform().get_scale()), "fall_curtain"])
 	for l in p.find_children("*", "Line2D", true, false):
 		var ln := l as Line2D
 		if ln.points.size() < 2 or not ln.is_visible_in_tree() or ln.width < 3.0 or ln.material is CanvasItemMaterial \
@@ -166,5 +173,19 @@ func _run(lv: Node) -> void:
 			if not seen.has(key):
 				seen[key] = true
 				print("  FLOATING: %s art=%s at (%d, %d) piece=%s foot=%d" % [String(d.type), String(d.get("art", d.get("kind", ""))), float(d.get("x", 0)), float(d.get("y", 0)), nodes[i][3], u.end.y])
+	# the TOP of every water curtain must lie inside a (grounded) cliff piece whose top is above it: the water pours from a lip
+	for i in nodes.size():
+		if String(nodes[i][3]) != "fall_curtain":
+			continue
+		var cu: Rect2 = nodes[i][2]
+		var held := false
+		for j in nodes.size():
+			if j != i and String(nodes[j][3]).begins_with("cliff") and ok[j]:
+				var cr: Rect2 = nodes[j][2]
+				if cr.has_point(Vector2(cu.get_center().x, cu.position.y + 4.0)) and cr.position.y <= cu.position.y - 4.0 and cr.position.y > cu.position.y - 120.0:
+					held = true
+		if not held:
+			bad += 1
+			print("  FLOATING: water curtain at x=%d starts in the air (no cliff lip above its top, y=%d)" % [cu.get_center().x, cu.position.y])
 	print("floating_check %s: %d pieces, %d floating -> %s" % [Flow.level, nodes.size(), bad, "OK" if bad == 0 else "FAIL"])
 	quit(1 if bad > 0 else 0)

@@ -162,6 +162,23 @@ class Alcove extends Node2D:
 
 
 ## ------------------------------------------------------------------------------------------------- the falls: a curtain pouring in turns
+## TASK_41 row 1: the home screen's water column, but it keeps its body down to the foot (the home piece fades out below the middle, which let
+## the curtain end in the air): full from the lip to the pool, only the sides are soft.
+const FALL_WATER := """shader_type canvas_item;
+uniform float speed = 0.55;
+void fragment() {
+	float x = mix(0.17, 0.83, UV.x);
+	float a = fract(UV.y * 0.8 - TIME * speed);
+	float b = fract(a + 0.5);
+	vec4 ca = texture(TEXTURE, vec2(x, 0.05 + a * 0.8));
+	vec4 cb = texture(TEXTURE, vec2(x, 0.05 + b * 0.8));
+	vec4 c = mix(cb, ca, 1.0 - abs(a * 2.0 - 1.0));
+	c.a = min(1.0, c.a * 1.5) * smoothstep(0.0, 0.24, UV.x) * smoothstep(1.0, 0.76, UV.x) * smoothstep(0.0, 0.06, UV.y);
+	COLOR = c;
+}
+"""
+
+
 class Fall extends Area2D:
 	var d: Dictionary
 	var level: Node
@@ -196,18 +213,26 @@ class Fall extends Area2D:
 		sh.position = Vector2(0, -_h * 0.5)
 		add_child(sh)
 		_t = float(d.get("phase", 0.0))
+		# TASK_41 row 1 / rule 17: the water pours from the LIP of a real cliff that stands on the ground (a painted mossy cliff behind the
+		# hero, its top at the top of the curtain) and ends in a pool at its foot (mist, ripples): it neither starts nor ends in the air
+		_cliff = L1.sprite(self, "cliff_b" if int(d.get("variant", 0)) == 1 else "cliff_a", _h + 26.0, int(d.get("variant", 0)) == 1)
+		if _cliff != null:
+			_cliff.scale *= Vector2(maxf(1.0, (_w + 120.0) / (float(_cliff.texture.get_width()) * absf(_cliff.scale.x))), 1.0)
+			_cliff.z_as_relative = false
+			_cliff.z_index = -1
 		# the water itself is the home screen's painted column (art fall_a, scrolling, soft at the sides and the ends), not drawn bars
 		_col = TextureRect.new()
 		_col.texture = V4.tex("fall_a")
 		_col.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_col.size = Vector2(_w, _h)
-		_col.position = Vector2(-_w * 0.5, -_h)
-		_col.material = V4.shader(MenuWorld.WATER)
+		_col.size = Vector2(_w, _h - 8.0)
+		_col.position = Vector2(-_w * 0.5, -_h + 4.0)
+		_col.material = V4.shader(FALL_WATER)
 		_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_col.modulate.a = 0.0
 		add_child(_col)
 
 	var _col: TextureRect
+	var _cliff: Sprite2D
 
 	func _cycle() -> float:
 		return float(d.get("on", 2.6)) + float(d.get("off", 3.0))
@@ -232,12 +257,29 @@ class Fall extends Area2D:
 
 	var _warning := false
 
+	## the pool at the foot: a darker-teal pool with ripples, and mist puffs rising while it pours (never white: a blue-green haze)
+	func _draw_pool() -> void:
+		var k := 1.0 if _on else (0.45 if _warning else 0.25)
+		draw_set_transform(Vector2(0, 2), 0.0, Vector2(1.0, 0.16))
+		draw_circle(Vector2.ZERO, _w * 0.5, Color(0.16, 0.45, 0.5, 0.28))
+		draw_circle(Vector2.ZERO, _w * 0.36, Color(0.3, 0.66, 0.68, 0.3))
+		for i in 3:
+			var ph := fposmod(_t * 0.9 + float(i) / 3.0, 1.0)
+			draw_arc(Vector2.ZERO, _w * (0.14 + 0.46 * ph), 0.0, TAU, 40, Color(0.62, 0.86, 0.86, 0.5 * (1.0 - ph) * k), 6.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if k > 0.3:
+			for i in 7:
+				var f := fposmod(_t * 0.35 + float(i) * 0.143, 1.0)
+				var x := sin(float(i) * 2.3 + _t * 0.5) * _w * 0.32
+				draw_circle(Vector2(x, -10.0 - f * 120.0), 26.0 + 22.0 * f, Color(0.55, 0.8, 0.82, 0.22 * (1.0 - f) * k))
+
 	func _draw() -> void:
 		var a := 0.0
 		if _on:
 			a = 0.62
 		elif _warning:
 			a = 0.18 + 0.12 * sin(_t * 30.0)                 # (a trickle and a shiver: it is about to pour)
+		_draw_pool()
 		if a <= 0.0:
 			# a thin dripping edge while it rests: the place is known
 			for i in 5:
