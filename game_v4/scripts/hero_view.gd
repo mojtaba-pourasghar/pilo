@@ -107,6 +107,8 @@ func _process(_delta: float) -> void:
 		g.carry = body.egg
 		g.work_swing = sin(Time.get_ticks_msec() * 0.011) * 0.4 if working else (-0.9 + 1.4 * smoothstep(0.32, 0.0, body.strike_t) if striking else 0.0)
 	rig.act = ActPose.from_pose(body.pose) if rig.get("act") != null else ""      # TASK_35 row 6: the hero's own puppet does the action
+	if body.slash_t > 0.0 and rig.get("act") != null:
+		rig.act = "slash"                                                      # TASK_40 row 3: the swing of the light blade
 	if rig.get("act") != null and rig.act == "" and body.unseen and not body.cloak and body.is_on_floor():
 		rig.act = "crouch"                                                      # TASK_36 row 4: hiding behind a bush = crouching (he can still walk on: no forced pose)
 	var dark := 0.0
@@ -254,6 +256,7 @@ func _swim_view(delta: float) -> void:
 		var chest: Vector2 = target + Vector2(0.0, -34.0).rotated(rig.rotation) + Vector2(face * 20.0, 14.0).rotated(rig.rotation * 0.2)
 		_egg_sp.position = chest + Vector2(0, 22)
 	_pearl_view()
+	_blade_view()
 	_bubble_in -= delta
 	if _bubble_in <= 0.0 and (kind == "under" or kind == "dive"):
 		_bubble_in = randf_range(1.4, 2.4) * (1.8 if body.reed else 1.0)
@@ -265,6 +268,59 @@ func _swim_view(delta: float) -> void:
 ## TASK_40 row 2: the pearl of light glows in his front hand (on land and in the water)
 var _pearl_sp: Sprite2D
 var _pearl_gl: Sprite2D
+## TASK_40 row 3: the light blade in his near hand while it swings (handle in the fist, the edge along the forearm), and an arc of light
+## behind its tip that fades (gold with a teal edge: never white, rule 18).
+var _blade_sp: Sprite2D
+var _blade_arc: Line2D
+var _blade_tips: Array = []
+func _blade_view() -> void:
+	if body.slash_t <= 0.0 or not rig.bones.has("hand_n"):
+		if _blade_sp != null:
+			_blade_sp.visible = false
+			_blade_tips.clear()
+			_blade_arc.clear_points()
+		return
+	if _blade_sp == null:
+		_blade_sp = Sprite2D.new()
+		_blade_sp.texture = load("res://art/l1/uw/blade.png")
+		_blade_sp.centered = false
+		_blade_sp.scale = Vector2.ONE * (110.0 / float(_blade_sp.texture.get_width()))
+		_blade_sp.offset = Vector2(-60.0, -_blade_sp.texture.get_height() * 0.5)        # (the grip, past the pommel, sits in the fist)
+		_blade_sp.top_level = true
+		_blade_sp.z_index = 31
+		add_child(_blade_sp)
+		_blade_arc = Line2D.new()
+		_blade_arc.top_level = true
+		_blade_arc.z_index = 30
+		_blade_arc.material = BowShot._add()
+		_blade_arc.width = 26.0
+		var wc := Curve.new()
+		wc.add_point(Vector2(0, 0.1))
+		wc.add_point(Vector2(1, 1))
+		_blade_arc.width_curve = wc
+		var gr := Gradient.new()
+		gr.set_color(0, Color(L1Bl.BLADE_EDGE.r, L1Bl.BLADE_EDGE.g, L1Bl.BLADE_EDGE.b, 0.0))
+		gr.set_color(1, Color(L1Bl.BLADE_GLOW.r, L1Bl.BLADE_GLOW.g, L1Bl.BLADE_GLOW.b, 0.6))
+		_blade_arc.gradient = gr
+		add_child(_blade_arc)
+	var hand: Node2D = rig.bones["hand_n"]
+	var fore: Node2D = rig.bones["forearm_n"] if rig.bones.has("forearm_n") else hand
+	var dir := (hand.global_position - fore.global_position)
+	if dir.length() < 1.0:
+		dir = Vector2(body.facing, 0)
+	_blade_sp.visible = true
+	_blade_sp.global_position = hand.global_position
+	_blade_sp.rotation = dir.angle()
+	_blade_sp.flip_v = dir.x < 0.0
+	var tip: Vector2 = hand.global_position + dir.normalized() * 95.0
+	_blade_tips.append(tip)
+	if _blade_tips.size() > 9:
+		_blade_tips.pop_front()
+	_blade_arc.clear_points()
+	for q in _blade_tips:
+		_blade_arc.add_point(q)
+
+
 func _pearl_view() -> void:
 	if not body.pearl:
 		if _pearl_sp != null:

@@ -59,10 +59,36 @@ func _ready() -> void:
 	if level != null and bool(level.data.get("l1", false)):          # TASK_35 row 5: the hint lamp (level 1; no penalty)
 		_rects["hint_btn"] = _hint_rect().grow(6.0)
 		_tex["lamp"] = Props.tex("props/items/p06")          # (the glowing time crystal of the kit)
+		_rects["blade_btn"] = _blade_rect().grow(4.0)
+		_tex["blade_icon"] = load("res://art/l1/uw/blade_icon.png")
+		_blade_lbl = Label.new()
+		_blade_lbl.text = Strings.t("hud_blade")
+		_blade_lbl.add_theme_font_size_override("font_size", int(26.0 * s / 0.762))
+		_blade_lbl.add_theme_color_override("font_color", Color("fff6dc"))
+		_blade_lbl.add_theme_constant_override("outline_size", 6)
+		_blade_lbl.add_theme_color_override("font_outline_color", Color("1a2a55"))
+		GameFont.style(_blade_lbl, "title")
+		var br := _blade_rect()
+		_blade_lbl.position = Vector2(br.position.x, br.end.y - br.size.y * 0.2)
+		_blade_lbl.size = Vector2(br.size.x, br.size.y * 0.3)
+		_blade_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_blade_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_blade_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_blade_lbl.visible = false
 	hud_dew = _num_label("coin_frame" if false else "dew_frame")
 	hud_coins = _num_label("coin_frame")
 	hero = level.hero
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## TASK_40 row 3: the «ببُر» (cut) button of the light blade: above the jump button, left of the skill (design units 1680 x 944)
+func _blade_rect() -> Rect2:
+	return Rect2(Vector2(1272.0, 418.0) * s, Vector2(150.0, 150.0) * s)
+
+
+var _blade_lbl: Label
+func _has_blade() -> bool:
+	return hero != null and hero.blade
 
 
 ## the hint lamp: a round button under the pause button (design units 1680 x 944)
@@ -361,6 +387,27 @@ func _draw() -> void:
 	_ring("skill_btn", _skill_cd / SKILL_CD)
 	if _rects.has("hint_btn"):
 		_draw_lamp()
+	if _rects.has("blade_btn"):
+		_draw_blade()
+
+
+## TASK_40 row 3: the «ببُر» button (the blade icon of the V5 kit with its own brass ring); it shows once he has the blade
+func _draw_blade() -> void:
+	var on := _has_blade()
+	if _blade_lbl != null and _blade_lbl.get_parent() == null:
+		add_child(_blade_lbl)
+	if _blade_lbl != null:
+		_blade_lbl.visible = on
+	if not on:
+		return
+	var r := _blade_rect()
+	var press := 1.0 - 0.08 * float(_press.get("blade_btn", 0.0)) * 4.0
+	var busy: bool = hero.slash_t > 0.0
+	var ic: Texture2D = _tex["blade_icon"]
+	var side := r.size.x * press
+	var sz := ic.get_size() * (side / maxf(ic.get_width(), ic.get_height()))
+	var c := r.get_center() + Vector2(0, -r.size.y * 0.06)
+	draw_texture_rect(ic, Rect2(c - sz * 0.5, sz), false, Color(1, 1, 1) if not busy else Color(1.1, 1.05, 0.9))
 
 
 ## The hint lamp (TASK_35 row 5): a dark glass disc with a gold rim and the lantern of the kit; it glows while a cue is on
@@ -419,6 +466,8 @@ func _input(event: InputEvent) -> void:
 		for n in _rects:
 			if n == "companion_btn" and level.companion == null:
 				continue
+			if n == "blade_btn" and not _has_blade():
+				continue
 			if (_rects[n] as Rect2).has_point(pos):
 				_fingers[idx] = n
 				_press[n] = 0.25
@@ -442,6 +491,9 @@ func _trigger(n: String) -> void:
 			use_skill()
 		"companion_btn":
 			call_companion()
+		"blade_btn":
+			if hero != null:
+				hero.slash()
 		"hint_btn":
 			if level.get("hints") != null:
 				level.hints.request()

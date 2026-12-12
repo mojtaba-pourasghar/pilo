@@ -66,6 +66,8 @@ var breath := BREATH_MAX
 const REED_LEN := 260.0            ## TASK_39 row 3: the reed is this long: deeper than that (head below the surface) it no longer reaches the air
 var reed_ok := false              ## the reed reaches the surface right now
 var _reed_warned := false
+var blade := false                 ## TASK_40 row 3: the light blade (B): the «ببُر» button swings it (slash)
+var slash_t := 0.0                 ## > 0 while the blade swings (the view shows it in his hand and the arc of light)
 var pearl := false                 ## TASK_40 row 2: the pearl of light in his hand (A)
 var reed_out := false             ## TASK_40 row 1: too deep for the reed: he takes it out of his lips (to the belt) and holds his breath
 var in_pocket: Node = null         ## TASK_40 row 1: the air pocket under a rock arch his head is in (he breathes there)
@@ -130,6 +132,7 @@ func _physics_process(delta: float) -> void:
 	elif modulate.a < 1.0:
 		modulate.a = 1.0
 	strike_t = maxf(0.0, strike_t - delta)
+	slash_t = maxf(0.0, slash_t - delta)
 	land_squash = maxf(0.0, land_squash - delta * 4.0)
 	if _drop_t > 0.0:
 		_drop_t -= delta
@@ -407,6 +410,31 @@ func _strike(at: Vector2) -> void:
 		velocity.x = facing * RUN_MAX * 1.2
 		return
 	best.hit(self)
+
+
+## TASK_40 row 3: the «ببُر» button. One swing of the light blade ahead of him (0.32 s); whatever is cuttable within its reach
+## (the group l1_bladeable: the mist rings of the octopus' arm) takes it. Returns whether something was cut.
+const SLASH_TIME := 0.32
+const SLASH_REACH := 150.0
+func slash() -> bool:
+	if not blade or slash_t > 0.0:
+		return false
+	slash_t = SLASH_TIME
+	Snd.play("blade", -4.0, randf_range(0.95, 1.08))
+	var at := global_position + Vector2(facing * 70.0, -70.0)
+	var best: Node2D = null
+	var bd := SLASH_REACH
+	for n in get_tree().get_nodes_in_group("l1_bladeable"):
+		var c: Vector2 = n.call("blade_center") if n.has_method("blade_center") else (n as Node2D).global_position
+		var dd := c.distance_to(at)
+		if dd < bd:
+			bd = dd
+			best = n
+	if best != null:
+		if absf(best.global_position.x - global_position.x) > 4.0:
+			facing = signf(best.global_position.x - global_position.x)
+		return bool(best.call("blade_hit", self))
+	return false
 
 
 ## A bounce mushroom / flower throws him up.

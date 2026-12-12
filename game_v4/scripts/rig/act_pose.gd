@@ -8,9 +8,9 @@ extends RefCounted
 ## Angles: negative arm = raised forward, positive torso = leaning forward, negative head = looking up.
 
 const ACTS := ["take", "take2", "place", "pull", "crouch", "look_up", "reach", "grab", "hold", "tap", "offer", "show", "moss", "point",
-		"think", "idea", "laugh", "cheer", "joy", "creep", "pet", "down", "take_low"]
+		"think", "idea", "laugh", "cheer", "joy", "creep", "pet", "down", "take_low", "slash"]
 ## how long the one-shot actions last, seconds (the callers wait about as long)
-const LENGTH := {"take": 0.95, "take_low": 0.95, "take2": 0.95, "place": 1.25}
+const LENGTH := {"slash": 0.32, "take": 0.95, "take_low": 0.95, "take2": 0.95, "place": 1.25}
 
 
 static func is_act(a: String) -> bool:
@@ -149,6 +149,14 @@ static func limbs(act: String, t: float) -> Dictionary:
 			var d := {"torso": 0.62, "head": 0.35 + 0.08 * sin(t * 2.5), "arm_n": 0.25, "forearm_n": -0.15, "arm_f": 0.3, "forearm_f": -0.1, "hand": "relaxed"}
 			_legs(d, 1.0)
 			return d
+		"slash":     # TASK_40 row 3: the light blade: the near arm up overhead (0-.08), one swing forward and down (.08-.22), held a moment
+			var up := {"torso": -0.06, "head": -0.1, "arm_n": -2.7, "forearm_n": -0.45, "arm_f": 0.25, "forearm_f": -0.6,
+					"thigh_n": -0.25, "shin_n": 0.25, "thigh_f": 0.15, "shin_f": 0.15, "boot_n": 0.0, "boot_f": -0.25, "hand": "fist_tight"}
+			var down := {"torso": 0.3, "head": 0.08, "arm_n": -0.55, "forearm_n": -0.05, "arm_f": 0.35, "forearm_f": -0.7,
+					"thigh_n": -0.6, "shin_n": 0.55, "thigh_f": 0.35, "shin_f": 0.2, "boot_n": 0.05, "boot_f": -0.5, "hand": "fist_tight"}
+			if t < 0.08:
+				return _mix(limbs("idle_ref", t), up, smoothstep(0.0, 0.08, t))
+			return _mix(up, down, smoothstep(0.08, 0.22, t))
 		"idle_ref":  # the standing start the sequences blend from
 			return {"torso": 0.02, "head": 0.0, "arm_n": 0.07, "forearm_n": -0.2, "arm_f": 0.0, "forearm_f": -0.18,
 					"thigh_n": -0.05, "shin_n": 0.05, "thigh_f": 0.06, "shin_f": 0.06, "boot_n": 0.0, "boot_f": -0.12, "hand": "relaxed"}
