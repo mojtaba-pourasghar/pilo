@@ -43,6 +43,7 @@ var w_climb := 0.0
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+var breath_mode := ""                ## TASK_40 row 1 under water: "reed" / "puff" (lips pressed: he has no cheek picture) / "gasp" / ""
 const OUCH := 0.6
 var ouch_t := 0.0                  ## > 0: just knocked (Q54: eyes shut, mouth open, the body jolts back, scarf / cloak shaken)
 
@@ -597,6 +598,12 @@ func _face(delta: float) -> void:
 			mouth = "grin" if absf(vel.x) > 380.0 else "smile"
 		"turn":
 			mouth = "smile"
+	match breath_mode:
+		"reed", "puff":
+			mouth = "firm"
+		"gasp":
+			mouth = "oh"
+			eye = "wide"
 	if ouch_t > 0.15:
 		eye = "closed"
 		mouth = "oh"

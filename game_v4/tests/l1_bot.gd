@@ -375,7 +375,7 @@ func _steps_b() -> Array:
 			ctl.jump_dir = 1.0
 		return int(lv("berries", 0)) >= 2, 40.0))
 	r.append(S("B2: dive to the pond bed for key 1", func():
-		ctl.run = clampf((6150.0 - hx()) / 200.0, -1.0, 1.0)
+		ctl.run = clampf((6290.0 - hx()) / 200.0, -1.0, 1.0)
 		if not hero.swimming and hero.is_on_floor() and hy() < 1000.0 and hx() > 5900.0:
 			ctl.run = 1.0                    # (still on the stepping stone: step off it into the water)
 		ctl.holding = hero.swimming and _gasping()

@@ -93,16 +93,39 @@ func _ready() -> void:
 		await _hold(h, at, _s(15.0))
 		ok(h.breath == HeroBody.BREATH_MAX and l.health == 6, "%s: with the reed 15 s under water cost nothing (breath %.1f, health %d)" % [id, h.breath, l.health])
 		ok(h.reed_ok, "%s: at the allowed depth the reed reaches the air" % id)
-		if id == "ch01_l1_a":                           # TASK_39 row 3: the reed is HeroBody.REED_LEN long; deeper than that it does not reach the surface
-			var deep := Vector2(at.x, float(water.d.y) + 70.0 + HeroBody.REED_LEN + 90.0)
-			h.breath = HeroBody.BREATH_MAX
-			l.health = 6
-			await _hold(h, deep, _s(3.0))
-			ok(not h.reed_ok and h.breath < HeroBody.BREATH_MAX - 1.5, "%s: deeper than the reed is long it does not reach: the air runs down (%.1f)" % [id, h.breath])
-			await _hold(h, deep, _s(7.0))
-			ok(int(l.hits_by.get("drown", 0)) >= 1 and l.health < 6, "%s: and then the hearts go (drowning %d, health %d)" % [id, int(l.hits_by.get("drown", 0)), l.health])
-			await _hold(h, at, _s(1.0))
-			ok(h.reed_ok and h.breath == HeroBody.BREATH_MAX, "%s: back up to the allowed depth the reed works again" % id)
+		# TASK_39 row 3 + TASK_40 row 1 (rule 26, BOTH heroes): deeper than the reed is long it does not reach the surface: he takes it out of his lips
+		# (to the belt), holds his breath (cheeks / pressed lips), the brass gauge counts the air down, then the hearts go; the air pocket gives it back
+		var deep_x := {"ch01_l1_a": at.x, "ch01_l1_b": 6400.0}
+		var deep := Vector2(float(deep_x[id]), float(water.d.y) + 70.0 + HeroBody.REED_LEN + 90.0)
+		h.breath = HeroBody.BREATH_MAX
+		l.health = 6
+		var hits0 := int(l.hits_by.get("drown", 0))
+		await _hold(h, deep, _s(3.0))
+		ok(not h.reed_ok and h.reed_out and h.breath < HeroBody.BREATH_MAX - 1.5, "%s: deeper than the reed is long: the reed is OUT and the air runs down (%.1f)" % [id, h.breath])
+		ok(String(l.rig.rig.get("breath_mode")) == "puff", "%s: he holds his breath (mouth '%s')" % [id, String(l.rig.rig.get("breath_mode"))])
+		ok(float(l.rig.get("_reed_belt")) > 0.95, "%s: the reed has gone to his belt" % id)
+		ok(l.hud._air_a > 0.9, "%s: the brass air gauge shows in the water" % id)
+		await _hold(h, deep, _s(3.0))
+		var low_share: float = h.breath / HeroBody.BREATH_MAX
+		ok(low_share < 0.5 and low_share > 0.0, "%s: past half (%.2f): the gauge is amber and shakes" % [id, low_share])
+		await _hold(h, deep, _s(5.0))
+		ok(int(l.hits_by.get("drown", 0)) > hits0 and l.health < 6, "%s: and then the hearts go (drowning %d, health %d)" % [id, int(l.hits_by.get("drown", 0)), l.health])
+		# the air pocket under the arch
+		var pk: Node = get_tree().get_nodes_in_group("l1_airpocket")[0]
+		var pr: Rect2 = pk.call("_air_rect")
+		l.health = 6
+		h.breath = 1.0
+		var head_in := pr.get_center() + Vector2(0, 70.0)
+		await _hold(h, head_in, _s(1.6))
+		ok(h.in_pocket != null and h.breath > HeroBody.BREATH_MAX - 0.5, "%s: his head in the air pocket under the arch: the air comes back (%.1f)" % [id, h.breath])
+		ok(float(pk.get("air")) < pk.STOCK, "%s: the pocket gives up some of its air (%.1f of %.0f s)" % [id, float(pk.get("air")), pk.STOCK])
+		await _hold(h, at, _s(1.0))
+		ok(h.reed_ok and not h.reed_out and h.breath == HeroBody.BREATH_MAX, "%s: back up to the allowed depth the reed is in his lips again and works" % id)
+		ok(String(l.rig.rig.get("breath_mode")) == "reed", "%s: (mouth '%s')" % [id, String(l.rig.rig.get("breath_mode"))])
+		h.global_position = Vector2(at.x - 1400.0, 700.0)
+		h.velocity = Vector2.ZERO
+		await _frames(_s(1.5))
+		ok(l.hud._air_a < 0.05, "%s: out of the water the gauge is gone (%.2f)" % [id, l.hud._air_a])
 		h.reed = false
 		# picking it up: walk to it
 		var rd: Node2D = reeds[0]

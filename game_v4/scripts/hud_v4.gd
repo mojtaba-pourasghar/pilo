@@ -226,28 +226,57 @@ func _draw_health() -> void:
 var _air_a := 0.0
 
 
+## the screen rectangle of the air gauge and its row of bubbles while it shows (the words keep off it), else an empty one
+func air_rect() -> Rect2:
+	if _air_a <= 0.05:
+		return Rect2()
+	var c := Vector2(392.0, 190.0) * s
+	return Rect2(c - Vector2(60.0, 60.0) * s, Vector2(60.0 + 62.0 + 8.0 * 19.0 + 20.0, 120.0) * s)
+
+
 func _draw_air() -> void:
 	if hero == null:
 		return
+	# TASK_40 row 1 (rule 26): only IN the water (and while the air is not full again just after it)
 	var under: bool = hero.swimming and hero.global_position.y - 70.0 - hero.surface_y > 30.0
-	var want := 1.0 if (under or hero.breath < HeroBody.BREATH_MAX - 0.05) else 0.0
+	var want := 1.0 if (under or (hero.swimming and hero.breath < HeroBody.BREATH_MAX - 0.05)) else 0.0
 	_air_a = move_toward(_air_a, want, get_process_delta_time() * 4.0)
 	if _air_a <= 0.01:
 		return
 	var share := hero.breath / HeroBody.BREATH_MAX
+	var breathing: bool = hero.reed_ok or hero.in_pocket != null
 	var name := "air_full" if share > 0.5 else ("air_low" if share > 0.001 else "air_empty")
 	var tex: Texture2D = _tex[name]
 	var t := Time.get_ticks_msec() / 1000.0
 	var k := 1.0
-	if share < 0.3 and not hero.reed:
+	var off := Vector2.ZERO
+	if share <= 0.5 and not breathing:                 # half gone: amber, it throbs and shakes (faster when empty)
 		k = 1.0 + 0.07 * maxf(0.0, sin(t * (7.0 if share > 0.001 else 11.0)))
+		off = Vector2(sin(t * 47.0), sin(t * 31.0) * 0.5) * (2.0 if share > 0.25 else 3.5) * s
 	var sz := Vector2(96.0, 96.0 * float(tex.get_height()) / float(tex.get_width())) * s * k
-	var c := Vector2(392.0, 190.0) * s
+	var c := Vector2(392.0, 190.0) * s + off
 	var col := Color(1, 1, 1, _air_a)
-	if share <= 0.001 and not hero.reed:
+	if share <= 0.001 and not breathing:
 		col = Color(1.0, 0.75, 0.75, _air_a)
 	draw_texture_rect(tex, Rect2(c - sz * 0.5, sz), false, col)
-	if hero.reed:
+	# the eight bubbles of air in an arc beside the porthole: one goes for every eighth of the breath that is used
+	var bt: Texture2D = _tex.get("air_bubble", null)
+	var left := ceili(share * 8.0 - 0.001)
+	for i in 8:
+		var bp := c + Vector2(sz.x * 0.62 + float(i) * 19.0 * s, sin(float(i) * 0.9 + t * 2.0) * 2.0 * s)
+		var on := i < left
+		var r := (8.5 if on else 6.0) * s
+		var bc := Color(0.55, 0.85, 0.95, 0.95 * _air_a) if on else Color(0.25, 0.3, 0.36, 0.55 * _air_a)
+		if on and share <= 0.5 and not breathing:
+			bc = Color(1.0, 0.72, 0.3, 0.95 * _air_a)
+		if bt != null:
+			draw_texture_rect(bt, Rect2(bp - Vector2(r, r), Vector2(r, r) * 2.0), false, bc)
+		else:
+			draw_circle(bp, r, bc)
+			draw_arc(bp, r, 0.0, TAU, 16, Color(0.85, 0.66, 0.3, _air_a), 1.6 * s)
+			if on:
+				draw_circle(bp + Vector2(-r * 0.35, -r * 0.35), r * 0.28, Color(0.7, 0.92, 0.98, 0.7 * _air_a))
+	if hero.reed and hero.reed_ok:
 		var rt: Texture2D = _tex["reed_mouth"]
 		var rs := Vector2(70.0, 70.0 * float(rt.get_height()) / float(rt.get_width())) * s
 		draw_texture_rect(rt, Rect2(c + Vector2(-rs.x * 0.5, sz.y * 0.5 + 2.0 * s), rs), false, Color(1, 1, 1, _air_a))

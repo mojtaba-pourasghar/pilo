@@ -66,6 +66,8 @@ var breath := BREATH_MAX
 const REED_LEN := 260.0            ## TASK_39 row 3: the reed is this long: deeper than that (head below the surface) it no longer reaches the air
 var reed_ok := false              ## the reed reaches the surface right now
 var _reed_warned := false
+var reed_out := false             ## TASK_40 row 1: too deep for the reed: he takes it out of his lips (to the belt) and holds his breath
+var in_pocket: Node = null         ## TASK_40 row 1: the air pocket under a rock arch his head is in (he breathes there)
 var reed := false                 ## TASK_38 row 5: the breathing reed (found on the shore): under water he breathes through it
 var _drown_t := 0.0
 
@@ -481,14 +483,22 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	move_and_slide()
 	state = "swim"
 	# the breath: the head under the surface uses it up; at the surface it comes back at once; empty = the rescue bubble
+	in_pocket = null
+	for pk in get_tree().get_nodes_in_group("l1_airpocket"):
+		if pk.call("holds", global_position + Vector2(0, -70.0)):     # (the head, as for the depth below)
+			in_pocket = pk
 	if depth > 55.0:
 		reed_ok = reed and depth <= REED_LEN
+		reed_out = reed and not reed_ok          # (the reed no longer reaches: out of the lips, to the belt; the air from now on is counted)
 		if reed and not reed_ok and not _reed_warned:
-			_reed_warned = true                  # (too deep for it: "the reed is short, come up")
+			_reed_warned = true                  # (too deep for it: "the reed is out, the air runs down")
 			if get_parent() != null and get_parent().has_method("reed_short"):
 				get_parent().call("reed_short")
 		if reed_ok:
 			breath = BREATH_MAX                  # (the reed reaches the surface: he breathes freely)
+			_drown_t = 0.0
+		elif in_pocket != null:
+			breath = minf(BREATH_MAX, breath + float(in_pocket.call("breathe", delta)))     # (a gulp of the air under the arch)
 			_drown_t = 0.0
 		else:
 			var was := breath
@@ -505,6 +515,7 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 						get_parent().call("drown_hit")
 	else:
 		reed_ok = reed
+		reed_out = false
 		_reed_warned = false
 		_drown_t = 0.0
 		breath = move_toward(breath, BREATH_MAX, delta * 6.0)

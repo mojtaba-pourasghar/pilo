@@ -1349,6 +1349,10 @@ func _avoid_rects() -> Array:
 	if hero != null:
 		var hp: Vector2 = ct * hero.global_position
 		out.append(Rect2(hp.x - 70.0, hp.y - 215.0, 140.0, 225.0))
+	if hud != null and hud.has_method("air_rect"):          # TASK_40 row 1: nor on the brass air gauge and its bubbles (in the water)
+		var ar: Rect2 = hud.call("air_rect")
+		if ar.size.x > 0.0:
+			out.append(ar)
 	return out
 
 

@@ -36,6 +36,7 @@ var w_climb := 0.0
 var sliding := false
 var swim := ""                      ## "" or a SwimPose kind (set by HeroView in water)
 var swim_egg := false
+var breath_mode := ""                ## TASK_40 row 1 under water: "reed" (in the lips), "puff" (holding his breath), "gasp" (out of air), "" otherwise
 var act := "":                     ## TASK_35 row 6: an action made of this puppet's own joints (ActPose): take, place, reach, tap, cheer ...
 	set(v):
 		if v != act:
@@ -499,7 +500,8 @@ func _look_pictures() -> void:
 		lid = "closed"
 	set_variant("eye", lid)
 	if variants.has("mouth"):
-		set_variant("mouth", "shout" if ouch_t > 0.15 else "smile")
+		var bm_mouth: String = {"reed": "reed", "puff": "puff", "gasp": "oh"}.get(breath_mode, "smile")
+		set_variant("mouth", "shout" if ouch_t > 0.15 else bm_mouth)
 	# the ponytail and strands sit differently on each head picture; in the 3/4 head the ponytail is part of the picture
 	var off: Dictionary = _head_off.get(head, {"x": 0, "y": 0})
 	# TASK_39 row 4: the hair offsets belong to head pictures that differ (the v6 sheets); when every state shows the SAME picture (the rig3 head) the

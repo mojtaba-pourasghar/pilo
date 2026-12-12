@@ -276,3 +276,117 @@ class SideMark extends Node2D:
 			var m: Sprite2D = _motes[i]
 			m.position = Vector2(sin(_t * 1.3 + float(i) * 2.0) * 16.0, -u * 190.0)
 			m.modulate.a = sin(u * PI) * 0.8
+
+
+## ------------------------------------------------------------------------------------------------ TASK_40 row 1: the air pocket under a rock arch
+## A rock arch (V5 underwater kit `air_arch`) on the pond bed with a dome of trapped air under its roof (rule 26). His head inside it = he breathes:
+## the air gauge fills again (fast). The pocket holds STOCK seconds of air; breathing uses it up (the dome shrinks) and it slowly gathers again from the
+## small bubbles rising out of the bed (so he cannot live down there for ever). Tiny bubbles rise from it all the time: it is seen from afar.
+class AirPocket extends Node2D:
+	var d: Dictionary
+	var level: Node
+	const STOCK := 10.0                 ## seconds of air it holds
+	const REFILL := 6.5                 ## breath gained per second inside (the gauge fills in < 2 s)
+	const REGROW := 0.6                 ## its own air coming back per second
+	var air := STOCK
+	var _arch: Sprite2D
+	var _dome: Sprite2D
+	var _shine: Sprite2D
+	var _t := 0.0
+	var _bub := 0.0
+	var _w := 300.0
+	var _h := 150.0
+	var _hero: HeroBody
+	var _told := false
+	var _told_in := false
+	var _used := 0.0
+
+	func _ready() -> void:
+		z_index = 8                     # (in the water, in front of its painted bed: z 7)
+		add_to_group("l1_airpocket")
+		_rest.call_deferred()
+		_w = float(d.get("w", 320.0))
+		var t: Texture2D = load("res://art/l1/uw/air_arch.png")
+		_arch = Sprite2D.new()
+		_arch.texture = t
+		_arch.centered = false
+		var k := _w / float(t.get_width())
+		_h = float(t.get_height()) * k
+		_arch.scale = Vector2(k, k)
+		_arch.position = Vector2(-_w * 0.5, -_h + 6.0)            # (its foot a little into the sand)
+		_arch.modulate = Color(0.62, 0.82, 0.86)      # (seen through the water: a little blue-green)
+		add_child(_arch)
+		_dome = Sprite2D.new()                                    # the trapped air: a pale blue-green dome (never white: rule 18)
+		_dome.texture = BowShot._soft_dot()
+		_dome.material = BowShot._add()
+		_dome.modulate = Color(0.35, 0.75, 0.85, 0.5)
+		_dome.position = Vector2(0, -_h * 0.52)
+		add_child(_dome)
+		_shine = Sprite2D.new()
+		_shine.texture = BowShot._soft_dot()
+		_shine.material = BowShot._add()
+		_shine.modulate = Color(0.55, 0.9, 0.95, 0.35)
+		_shine.position = Vector2(-_w * 0.08, -_h * 0.66)
+		add_child(_shine)
+
+	func _rest() -> void:
+		var gy: float = float(level.call("floor_below", global_position.x, global_position.y - 300.0))
+		if gy < 1e8:
+			global_position.y = gy
+
+	## the centre of the air and its size (the hollow of the arch)
+	func _air_rect() -> Rect2:
+		var share := 0.35 + 0.65 * air / STOCK
+		var c := global_position + Vector2(0, -_h * 0.55)
+		var r := Vector2(_w * 0.26, _h * 0.42) * (0.75 + 0.25 * share)
+		return Rect2(c - r, r * 2.0)
+
+	func holds(p: Vector2) -> bool:
+		if air <= 0.2:
+			return false
+		var r := _air_rect()
+		var c := r.get_center()
+		var q := (p - c) / (r.size * 0.5)
+		return q.length() <= 1.0
+
+	## a breath inside: what it gives (and what it costs the pocket)
+	func breathe(delta: float) -> float:
+		if air <= 0.0:
+			return 0.0
+		air = maxf(0.0, air - delta)
+		_used = 0.4
+		if not _told_in:
+			_told_in = true
+			_told = true
+			level.call("_banner", Strings.t("air_pocket_in"))
+			Snd.play("dew", -6.0, 1.2)
+		return REFILL * delta
+
+	func _process(delta: float) -> void:
+		_t += delta
+		_used = maxf(0.0, _used - delta)
+		if _used <= 0.0:
+			air = minf(STOCK, air + REGROW * delta)
+		var share := air / STOCK
+		var r := _air_rect()
+		var wob := 1.0 + 0.04 * sin(_t * 2.3)
+		_dome.scale = r.size / 64.0 * Vector2(wob, 1.0 / wob) * 1.2
+		_dome.position = r.get_center() - global_position
+		_dome.modulate.a = 0.18 + 0.38 * share
+		_shine.scale = r.size / 64.0 * 0.35
+		_shine.modulate.a = 0.12 + 0.25 * share + 0.06 * sin(_t * 3.1)
+		_bub -= delta
+		if _bub <= 0.0 and level != null:                       # tiny bubbles rise from it all the time: it is seen from afar
+			_bub = randf_range(0.5, 1.0) * (1.6 if share < 0.3 else 1.0)
+			var sy := INF
+			for w in get_tree().get_nodes_in_group("l1_water"):
+				var wd: Variant = w.get("d")
+				if wd is Dictionary and global_position.x >= float(wd.x0) and global_position.x <= float(wd.x1):
+					sy = float(wd.y)
+			if sy < INF:
+				WaterFx.breath(level, global_position + Vector2(randf_range(-_w * 0.22, _w * 0.22), -_h * 0.95), sy)
+		if _hero == null:
+			_hero = L1.hero_of(self)
+		elif not _told and _hero.swimming and global_position.distance_to(_hero.global_position) < 520.0 and _hero.breath < HeroBody.BREATH_MAX - 1.0:
+			_told = true
+			level.call("_banner", Strings.t("air_pocket_seen"))

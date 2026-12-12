@@ -28,6 +28,7 @@ var _swim_w := 0.0                      ## 0 on land .. 1 swimming (the turn int
 var _swim_angle := 0.0
 var _reed_sp: Sprite2D
 var _swim_kind := ""
+var _reed_belt := 1.0                   ## 0 the reed in his lips .. 1 in his belt (TASK_40 row 1)
 var _egg_sp: Sprite2D                   ## the golden egg held to the chest while swimming
 var _bubble_in := 1.0
 var _drip := 0.0
@@ -207,6 +208,18 @@ func _swim_view(delta: float) -> void:
 	_swim_kind = kind
 	rig.set("swim", kind)
 	rig.set("swim_egg", body.egg)
+	var under_now: bool = kind == "under" or kind == "dive"           # TASK_40 row 1: the face under water: the reed in his lips, his cheeks full, or gasping
+	var bm := ""
+	if under_now:
+		if body.reed and body.reed_ok:
+			bm = "reed"
+		elif body.in_pocket != null:
+			bm = ""
+		elif body.breath <= 0.0:
+			bm = "gasp"
+		else:
+			bm = "puff"
+	rig.set("breath_mode", bm)
 	_swim_w = move_toward(_swim_w, 1.0 if kind != "" else 0.0, delta * 4.0)
 	if _drip > 0.0:
 		_drip -= delta
@@ -266,19 +279,36 @@ func _reed_view(face: float, kind: String) -> void:
 		add_child(_reed_sp)
 	_reed_sp.visible = true
 	var tw := float(_reed_sp.texture.get_width())
-	if kind == "":                                       # on land: in the belt, leaning up behind his back
-		var hips: Node2D = rig.bones["hips"]
-		_reed_sp.global_position = hips.global_position + Vector2(-face * 8.0, -10.0)
-		_reed_sp.rotation = -2.2 if face > 0.0 else -0.94
-		_reed_sp.scale = Vector2(95.0 / tw, 0.22)
-		return
+	# TASK_40 row 1: on land, and in the deep water where it no longer reaches the air, it is in the belt behind his back; his hand takes it out of
+	# the lips (and puts it back) in a quarter of a second, so it never jumps
+	var to_belt := kind == "" or body.reed_out
+	_reed_belt = move_toward(_reed_belt, 1.0 if to_belt else 0.0, get_process_delta_time() * 4.0)
+	var hips: Node2D = rig.bones["hips"]
+	var b_pos: Vector2 = hips.global_position + Vector2(-face * 8.0, -10.0)
+	var b_rot := -2.2 if face > 0.0 else -0.94
+	var b_scale := Vector2(95.0 / tw, 0.22)
 	var head: Node2D = rig.bones["head"]
+	if kind != "":                                       # in the water the belt lies along his spine (hips toward the shoulders), never sticking up
+		var spine: Vector2 = head.global_position - hips.global_position
+		b_rot = spine.angle()
+		b_pos = hips.global_position + spine.normalized() * 6.0 + spine.orthogonal().normalized() * (-6.0 * face)
+		b_scale = Vector2(minf(90.0, spine.length() * 0.8) / tw, 0.2)
 	var mouth: Vector2 = head.global_position + Vector2(face * 18.0, 12.0)
 	var to_air: float = mouth.y - body.surface_y         # how far the mouth is below the surface
 	var length := clampf(to_air + 18.0, 46.0, HeroBody.REED_LEN)
-	_reed_sp.global_position = mouth
-	_reed_sp.rotation = -PI * 0.5 + 0.09 * face
-	_reed_sp.scale = Vector2(length / tw, 0.26)
+	var m_rot := -PI * 0.5 + 0.09 * face
+	var m_scale := Vector2(length / tw, 0.26)
+	var e := _reed_belt * _reed_belt * (3.0 - 2.0 * _reed_belt)
+	if e > 0.0 and e < 1.0:                              # (on its way: an arc past his hand at the chest)
+		var hand: Vector2 = (rig.bones["hand_f"] as Node2D).global_position if rig.bones.has("hand_f") else (mouth + b_pos) * 0.5
+		var mid := hand + Vector2(0, -10)
+		var a := mouth.lerp(mid, e)
+		var b := mid.lerp(b_pos, e)
+		_reed_sp.global_position = a.lerp(b, e)
+	else:
+		_reed_sp.global_position = mouth.lerp(b_pos, e)
+	_reed_sp.rotation = lerp_angle(m_rot, b_rot, e)
+	_reed_sp.scale = m_scale.lerp(b_scale, e)
 
 
 func _gauge(delta: float) -> void:

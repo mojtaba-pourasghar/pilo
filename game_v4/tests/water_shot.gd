@@ -1,74 +1,87 @@
 extends SceneTree
-## TASK_38 row 5 photos FROM THE GAME (level 1 A): --what=reed (the reed on the shore, picking it up) | fish (the fierce fish winds up, dashes and bites) |
-## air (the brass gauge while he is under water without / with the reed)
-##   godot --path game_v4 --resolution 1280x720 --fixed-fps 60 -s res://tests/water_shot.gd -- --what=fish --out=C:/dir [--every=0.25] [--reed]
-var args := {}
+## TASK_40 row 1 (rule 26): real pictures of the water for BOTH heroes: the reed zone (reed in the lips, the gauge full with the reed under it),
+## the deep zone (reed in the belt, cheeks full, the gauge half = amber), empty air, and the air pocket under the rock arch.
+## godot --rendering-driver opengl3 --path game_v4 -s res://tests/water_shot.gd -- --level=ch01_l1_b --out=DIR
+var out := "/tmp/water_shot"
+var id := "ch01_l1_b"
+var level: Node2D
+var hero: HeroBody
+var hold := Vector2.INF
 
 
 func _init() -> void:
 	OS.set_environment("SKIP_LOADING", "1")
 	for a in OS.get_cmdline_user_args():
-		var kv := a.trim_prefix("--").split("=", true, 1)
-		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+		if a.begins_with("--out="):
+			out = a.trim_prefix("--out=")
+		if a.begins_with("--level="):
+			id = a.trim_prefix("--level=")
 	OS.set_environment("PROGRESS_PATH", OS.get_user_data_dir() + "/pilo_shot.json")
-	OS.set_environment("DEEDS_PATH", OS.get_user_data_dir() + "/pilo_shot_deeds.json")
+	OS.set_environment("DEEDS_PATH", OS.get_user_data_dir() + "/pilo_shot_deeds_w.json")
+	physics_frame.connect(func():
+		if hero != null and hold != Vector2.INF:
+			hero.global_position = hold
+			hero.velocity = Vector2.ZERO)
 	_run.call_deferred()
 
 
-func _wait(sec: float) -> void:
-	var t := 0.0
-	while t < sec:
-		await process_frame
-		t += get_root().get_process_delta_time()
+func wait(s: float) -> void:
+	await create_timer(s, true, false, true).timeout
 
 
-func _shot(i: int, tag: String) -> void:
-	await RenderingServer.frame_post_draw
-	get_root().get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [args.out, i, tag])
+func shot(n: String) -> void:
+	await process_frame
+	get_root().get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, n])
+	print("shot ", n)
 
 
 func _run() -> void:
 	await process_frame
-	DirAccess.make_dir_recursive_absolute(String(args.out))
-	Flow.play(self, String(args.get("level", "ch01_l1_a")), false)
-	await _wait(2.0)
-	var level: Node2D = current_scene
-	var hero: HeroBody = level.hero
+	get_root().size = Vector2i(1280, 720)
+	DirAccess.make_dir_recursive_absolute(out)
+	Flow.play(self, id, false)
+	await wait(2.0)
+	level = current_scene
+	hero = level.hero
 	level.control.set_process(false)
-	var every := float(args.get("every", 0.25))
-	var what := String(args.get("what", "fish"))
-	if what == "reed":
-		var reed: Node2D = get_first_node_in_group("l1_reed")
-		var x := reed.global_position.x - 420.0
-		hero.global_position = Vector2(x, float(level.call("snap_y", x, 800.0)) - 4.0)
-		await _wait(1.0)
-		for i in 10:
-			level.control.run = 0.6 if absf(hero.global_position.x - reed.global_position.x) > 60.0 else 0.0
-			await _wait(every)
-			await _shot(i, "reed_%s" % str(hero.reed))
-		quit()
-		return
-	if args.has("reed"):
-		hero.reed = true
-	var fx := float(args.get("x", 13000.0))
-	hero.global_position = Vector2(fx, 1520.0)
-	hero.velocity = Vector2.ZERO
-	var t := 0.0
-	var i := 0
-	var hp0: int = level.health
-	var total := float(args.get("t", 7.0))
-	while t < total:
-		var w0 := 0.0
-		while w0 < every:
-			await process_frame
-			w0 += get_root().get_process_delta_time()
-			if what == "fish" and hero.swimming and level.health == hp0:
-				hero.velocity.x = 0.0
-		t += every
-		var fs := get_nodes_in_group("l1_water")
-		await _shot(i, what)
-		i += 1
-		if level.health != hp0:
-			print("health ", hp0, " -> ", level.health, " at ", snappedf(t, 0.01), " breath ", snappedf(hero.breath, 0.1))
-			hp0 = level.health
+	for c in level.get_children():
+		if c is L1W.Fish or c is Enemy:
+			c.queue_free()
+	hero.reed = true
+	level.l1["reed"] = true
+	level.health = level.HEALTH_MAX
+	var water: Node = get_nodes_in_group("l1_water")[0]
+	var wy := float(water.d.y)
+	var pk: Node2D = get_nodes_in_group("l1_airpocket")[0]
+	var deep_x := pk.global_position.x - 230.0 if id == "ch01_l1_b" else pk.global_position.x + 260.0
+	var reed_x := float(water.d.x0) + 380.0 if id == "ch01_l1_b" else pk.global_position.x + 260.0
+	# 1. the reed zone: just under the surface, the reed in his lips and its tip in the air
+	hold = Vector2(reed_x, wy + 70.0 + 150.0)
+	hero.global_position = hold
+	level.cam.call("snap")
+	await wait(2.0)
+	await shot("1_reed_zone")
+	# 2. deep: the reed goes to the belt, he holds his breath; the gauge counts down (half = amber)
+	hold = Vector2(deep_x, wy + 70.0 + HeroBody.REED_LEN + 120.0)
+	hero.global_position = hold
+	level.cam.call("snap")
+	await wait(0.6)
+	await shot("2_deep_reed_out")
+	hero.breath = HeroBody.BREATH_MAX * 0.4
+	await wait(0.4)
+	await shot("3_deep_half_amber")
+	var rs: Sprite2D = level.rig.get("_reed_sp")
+	print("REED ", rs.global_position, " ", rs.scale, " ", rs.visible, " rot ", rs.rotation, " hero ", hero.global_position, " belt ", level.rig.get("_reed_belt"), " out ", hero.reed_out, " z ", rs.z_index, " mod ", rs.modulate)
+	hero.breath = 0.05
+	await wait(1.6)
+	await shot("4_deep_empty")
+	# 3. the air pocket under the arch: his head in the trapped air
+	level.health = level.HEALTH_MAX
+	var pr: Rect2 = pk.call("_air_rect")
+	hold = pr.get_center() + Vector2(0, 70.0)
+	hero.breath = 1.5
+	await wait(0.7)
+	await shot("5_air_pocket")
+	await wait(1.2)
+	await shot("6_air_pocket_full")
 	quit()
