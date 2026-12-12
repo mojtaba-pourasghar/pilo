@@ -64,10 +64,12 @@ func target() -> Vector2:
 			for n in tree.get_nodes_in_group("l1_socket"):
 				if not bool(n.get("placed")):
 					return (n as Node2D).global_position + Vector2(0, -80)
-				var ord: Array = n.get("order")
-				var nx := int(n.get("next"))
-				if nx < 3:
-					return ((n.get("lamps") as Array)[int(ord[nx])] as Node2D).global_position + Vector2(0, -150)
+				for b in tree.get_nodes_in_group("l1_bush"):          # then the bush to hide in (the nearest to the socket)
+					var bn := b as Node2D
+					if best == Vector2.INF or absf(bn.global_position.x - (n as Node2D).global_position.x) < bd:
+						bd = absf(bn.global_position.x - (n as Node2D).global_position.x)
+						best = bn.global_position + Vector2(0, -150)
+				return best
 		"a_goal_approach", "a_goal_take":
 			for n in tree.get_nodes_in_group("l1_egg"):
 				if not bool(n.get("taken")):

@@ -275,6 +275,7 @@ class Socket extends Node2D:
 			_pearl.visible = true
 			for lp in lamps:
 				lp.set_lit(1.0)
+			_pull_guards.call_deferred(true)
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -293,11 +294,7 @@ class Socket extends Node2D:
 		_pglow.modulate.a = 0.45 + 0.1 * sin(_t * 4.0) if not done else 0.6
 		if done:
 			return
-		# the pearl shows the order in the lamps' colours: three pulses, a rest, again
-		_show_t -= delta
-		if _show_t <= 0.0:
-			_show_t = 4.2
-			_play_order()
+		# (the lamps' colours are only light now: the pearl itself draws the keeper)
 
 	func _play_order() -> void:
 		for i in 3:
@@ -319,8 +316,8 @@ class Socket extends Node2D:
 		if is_instance_valid(_hero):
 			_hero.pose = ""
 		for lp in lamps:
-			lp.set_lit(0.25)
-		_show_t = 0.6
+			lp.set_lit(1.0)
+		_solved()
 
 	func tapped(i: int) -> void:
 		if done or not placed:
@@ -343,13 +340,25 @@ class Socket extends Node2D:
 				lp.set_lit(0.25)
 			_show_t = 1.0
 
+	## the pearl's light is seen: the keeper of the egg walks to it (the hero must hide meanwhile, rule 24) and stays there
 	func _solved() -> void:
 		done = true
-		level.get("l1")["keeper_lured"] = true
 		Snd.play("spring", -6.0)
+		_pull_guards(false)
+
+	func _pull_guards(snap: bool) -> void:
+		var n := 0
 		for g in get_tree().get_nodes_in_group("l1_guard"):
 			if absf(g.global_position.x - global_position.x) < 700.0 and absf(g.global_position.y - global_position.y) < 220.0:
-				g.lure(global_position.x)
+				n += 1
+				g.lure(global_position.x, Callable(self, "_arrived"), snap)
+		if n == 0 and not snap:
+			_arrived()
+
+	func _arrived() -> void:
+		if bool(level.get("l1").get("keeper_lured", false)):
+			return
+		level.get("l1")["keeper_lured"] = true
 		level.call("on_puzzle_step", "lamps")
 
 
@@ -364,7 +373,6 @@ class Lamp extends Node2D:
 	var _hand := 0.0
 
 	func _ready() -> void:
-		add_to_group("strikeable")
 		_sp = L1.sprite(self, "mush_blue_on", 76.0 if idx != 1 else 104.0)
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()

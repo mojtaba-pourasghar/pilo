@@ -36,8 +36,8 @@ func _ready() -> void:
 	e.state.regen_at = 0.0
 	ok(e.next_heart_in() == 0.0, "full hearts: no timer")
 	e.state.hearts = 1
-	e.state.regen_at = Time.get_unix_time_from_system() - 100.0
-	ok(absf(e.next_heart_in() - (float(e.cfg.heart_regen_seconds) - 100.0)) < 3.0, "next_heart_in counts down")
+	e.state.regen_at = Time.get_unix_time_from_system() - 0.4 * float(e.cfg.heart_regen_seconds)
+	ok(absf(e.next_heart_in() - (0.6 * float(e.cfg.heart_regen_seconds))) < 0.5, "next_heart_in counts down")
 	# stars and rewards
 	var c0: int = e.coins()
 	e.state.hearts = 3

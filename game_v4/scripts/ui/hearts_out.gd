@@ -17,6 +17,9 @@ var _got := false
 var _wait: Label
 var _coins: Label
 var _dia: Label
+var _ad: Control                   ## the test ad (no ad service is connected yet): a dark cover with a countdown, then one heart
+var _ad_left := 0.0
+var _ad_lbl: Label
 
 
 func _ready() -> void:
@@ -46,8 +49,36 @@ func _ready() -> void:
 	V4.button(_s, "f_close", Vector2(1190, 196), 100.0, "", _close)
 
 
-func _process(_d: float) -> void:
+func _process(d: float) -> void:
 	_refresh()
+	if _got:
+		return
+	if _ad != null:
+		_ad_left -= d
+		_ad_lbl.text = Strings.t("ho_ad_left").replace("{t}", UI.fa(int(ceil(maxf(_ad_left, 0.0)))))
+		if _ad_left <= 0.0:
+			_ad.queue_free()
+			_ad = null
+			Economy.add_heart(1)                    # one heart per video
+			_gave()
+		return
+	if Economy.hearts() > 0:                        # the timer ran out: the next heart came, the game goes on
+		_gave()
+
+
+## TEST ad (to be replaced by the real rewarded video): covers the screen and counts down; one video = one heart
+func _play_ad() -> void:
+	if _ad != null:
+		return
+	_ad_left = float(Economy.cfg.get("ad_test_seconds", 5.0))
+	_ad = ColorRect.new()
+	(_ad as ColorRect).color = Color(0.04, 0.03, 0.09, 0.97)
+	_ad.position = Vector2.ZERO
+	_ad.size = SIZE
+	_ad.mouse_filter = Control.MOUSE_FILTER_STOP
+	_s.add_child(_ad)
+	UI.text(_ad, Strings.t("ho_ad_playing"), Rect2(240, 340, 1200, 110), 58, Color("fff3d0"), 8)
+	_ad_lbl = UI.text(_ad, "", Rect2(240, 480, 1200, 90), 40, Color("ffd76a"), 8)
 
 
 func _refresh() -> void:
@@ -60,7 +91,7 @@ func _refresh() -> void:
 func _row(i: int) -> void:
 	match i:
 		0:
-			UI.toast(_s, Strings.t("ui_soon"))              # rewarded video: not connected yet
+			_play_ad()                                      # rewarded video (a test ad until a real one is connected): one heart each
 		1:
 			if Economy.hearts() >= int(Economy.cfg.hearts_max):
 				UI.toast(_s, Strings.t("ho_full"))

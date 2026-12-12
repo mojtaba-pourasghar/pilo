@@ -1,7 +1,8 @@
 {
  "_note": "TASK_17: all numbers are tunable (NEEDS_OWNER_APPROVAL, docs/ECONOMY_AND_PROGRESSION.md section 16). Real payments, ads and the shop are NOT here: only placeholders.",
  "hearts_max": 5,
- "heart_regen_seconds": 1200,
+ "heart_regen_seconds": 10,
+ "ad_test_seconds": 5,
  "start_coins": 30,
  "start_hearts": 5,
  "free_levels": [

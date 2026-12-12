@@ -621,19 +621,27 @@ class Guard extends Node2D:
 		add_child(_q)
 		_t = randf() * 4.0
 
-	var _lure := INF                    ## the x of a lit lamp he cannot leave (A6, the guard's secret)
+	var _lure := INF                    ## the x of a light he cannot leave (A6, the guard's secret)
+	var _drawn := false                 ## on his way to the light: his eyes are still open (the hero must hide), then he stays
+	var _on_arrive: Callable
 
-	func lure(x: float) -> void:
+	## the pearl's light draws him: he walks to it (a bush or the cloak hides the hero meanwhile) and stays; `snap` = already there
+	func lure(x: float, on_arrive: Callable = Callable(), snap := false) -> void:
 		_lure = x
-		_blind = 999.0
 		_wait = 0.0
+		_on_arrive = on_arrive
+		_drawn = not snap
+		_blind = 0.0 if _drawn else 999.0
 		_mark.visible = false
 		_q.visible = false
+		if snap:
+			position.x = _lure + 78.0 * (1.0 if position.x > _lure else -1.0)
 
 	func _bask(delta: float) -> void:
 		var stand := _lure + 78.0 * (1.0 if position.x > _lure else -1.0)
 		var way := signf(stand - position.x)
-		if absf(stand - position.x) > 6.0:
+		var walking := absf(stand - position.x) > 6.0
+		if walking:
 			facing = way
 			position.x += way * _speed * 1.3 * delta
 			global_position.y = level.call("snap_y", global_position.x, global_position.y)
@@ -645,7 +653,37 @@ class Guard extends Node2D:
 			_body.mood = "idle"
 		_body.scale = Vector2(BODY_SIZE * facing, BODY_SIZE)
 		_body.tick(delta)
-		_cone.modulate.a = move_toward(_cone.modulate.a, 0.0, delta * 2.0)
+		if _drawn:
+			if walking:
+				_watch(delta)
+			else:                                   # he has arrived: he stays by the light, eyes on it only
+				_drawn = false
+				_blind = 999.0
+				_mark.visible = false
+				_q.visible = false
+				if _on_arrive.is_valid():
+					_on_arrive.call()
+		if _drawn:
+			_cone.scale.x = absf(_cone.scale.x) * facing
+			_cone.position.x = 56.0 * facing
+			_cone.modulate.a = lerpf(_cone.modulate.a, 0.97, 0.2)
+		else:
+			_cone.modulate.a = move_toward(_cone.modulate.a, 0.0, delta * 2.0)
+
+	## walking to the light with his eyes open: a hero in the open is caught, one in a bush (or still under the cloak) is not
+	func _watch(delta: float) -> void:
+		var near: bool = level.get("_rescuing") != true and not bool(level.get("_finished")) and _sees(_hero)
+		var seen: bool = near and not _hero.unseen
+		_q.visible = near and _hero.unseen
+		_mark.visible = seen
+		if seen:
+			_seen_t += delta
+			if _seen_t > 0.45:
+				_seen_t = 0.0
+				alerted = true
+				level.call("rescue", "caught")
+		else:
+			_seen_t = maxf(0.0, _seen_t - delta * 2.0)
 
 	func reset() -> void:
 		if _lure < INF:

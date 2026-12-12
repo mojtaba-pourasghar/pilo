@@ -137,22 +137,22 @@ func _ready() -> void:
 	h.velocity = Vector2.ZERO
 	await _frames(_s(1.2))
 	ok(bool(so.get("placed")) and not h.pearl, "beside the socket the pearl goes into it")
-	var ord: Array = so.get("order")
-	ok(ord.size() == 3 and ord.has(0) and ord.has(1) and ord.has(2), "the pearl shows an order of the three lamps (%s)" % str(ord))
-	var lamps: Array = so.get("lamps")
-	(lamps[int(ord[0])] as Node).call("hit", h)
-	var wrong: int = int(ord[2])
-	(lamps[wrong] as Node).call("hit", h)
-	ok(int(so.get("next")) == 0, "a wrong lamp puts them out again")
-	for i in 3:
-		(lamps[int(ord[i])] as Node).call("hit", h)
-		await _frames(2)
-	ok(bool(l.l1.get("keeper_lured", false)), "the right order: all three burn and the keeper is lured")
 	var lured := false
 	for g in get_tree().get_nodes_in_group("l1_guard"):
 		if float(g.get("_lure")) < INF:
 			lured = true
-	ok(lured, "the keeper of the egg goes to the light")
+	ok(lured, "the pearl's light draws the keeper of the egg (he walks to it)")
+	ok(not bool(l.l1.get("keeper_lured", false)), "he is not at the light yet: the egg is still his")
+	# the hero hides in the bush between the socket and the egg while the keeper passes
+	var bush: Node2D = null
+	for b in get_tree().get_nodes_in_group("l1_bush"):
+		if bush == null or absf(b.global_position.x - so.global_position.x) < absf(bush.global_position.x - so.global_position.x):
+			bush = b
+	h.global_position = bush.global_position + Vector2(0, -10)
+	h.velocity = Vector2.ZERO
+	await _frames(_s(10.0))
+	ok(bool(l.l1.get("keeper_lured", false)), "hidden in the bush he is not caught: the keeper reaches the light and stays")
+	ok(not bool(l.get("_rescuing")), "the hero was not caught")
 	await _frames(5)
 	ok(String(l.get("_goal_key")) == "a_goal_approach", "the goal turns to the egg (%s)" % String(l.get("_goal_key")))
 	h.global_position = egg.global_position + Vector2(-60, -20)

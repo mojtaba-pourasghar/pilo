@@ -487,17 +487,22 @@ func lamps() -> Callable:
 		var so: Node = get_first_node_in_group("l1_socket")
 		if so == null:
 			return true
-		var ord: Array = so.get("order")
-		var nx := int(so.get("next"))
-		var lp: Node2D = (so.get("lamps") as Array)[int(ord[mini(nx, 2)])]
-		if absf(hx() - lp.global_position.x) > 90.0:
-			walk(lp.global_position.x - 40.0).call()
+		if not bool(so.get("placed")):
+			var sx: float = (so as Node2D).global_position.x
+			if absf(hx() - sx) > 60.0:
+				walk(sx - 30.0).call()
+			else:
+				ctl.run = 0.0
 			return false
-		ctl.run = 0.0
-		_turn_cd -= 1.0 / 60.0
-		if _turn_cd <= 0.0:
-			ctl.strike_at = lp.hit_center()
-			_turn_cd = 0.7
+		# the keeper walks to the light: hide in the nearest bush and keep still until he stays there
+		var bush: Node2D = null
+		for b in get_nodes_in_group("l1_bush"):
+			if bush == null or absf(b.global_position.x - so.global_position.x) < absf(bush.global_position.x - so.global_position.x):
+				bush = b
+		if absf(hx() - bush.global_position.x) > 25.0:
+			walk(bush.global_position.x).call()
+		else:
+			ctl.run = 0.0
 		return false
 
 
