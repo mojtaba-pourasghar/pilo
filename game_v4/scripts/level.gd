@@ -1172,12 +1172,12 @@ func _build_goal_chip(layer: CanvasLayer) -> void:
 	_goal_chip = PanelContainer.new()
 	var sb := StyleBoxTexture.new()                 # the brass-and-blue plate of the V4 kit
 	sb.texture = V4.tex("plate_wide")
-	sb.texture_margin_left = 62
-	sb.texture_margin_right = 62
-	sb.texture_margin_top = 34
-	sb.texture_margin_bottom = 34
-	sb.content_margin_left = 96                    # clear of the corner gears (62 px of the plate are gears)
-	sb.content_margin_right = 96
+	sb.texture_margin_left = 92                    # the corner gear clusters (~88 x 75 px) must lie wholly in the corner cells (not stretched)
+	sb.texture_margin_right = 92
+	sb.texture_margin_top = 75
+	sb.texture_margin_bottom = 75
+	sb.content_margin_left = 100                   # clear of the corner gears
+	sb.content_margin_right = 100
 	sb.content_margin_top = 30
 	sb.content_margin_bottom = 30
 	_goal_chip.add_theme_stylebox_override("panel", sb)
