@@ -107,15 +107,15 @@ func target() -> Vector2:
 				return (n as Node2D).call("mouth") + Vector2(0, -60)
 		"b_goal_key2":                                        # on the main path: the carved stone, then the right arch; in a space: the end of it
 			var spot := int(level.get("key_spot"))
-			if hero.global_position.x > 20000.0:
+			if hero.global_position.y < 840.0 and hero.global_position.x > 9500.0:       # on the raised path: the key at the end of the right stretch
 				for k in tree.get_nodes_in_group("l1_ckey"):
 					if int(k.get("slot")) == 2:
 						return (k as Node2D).global_position + Vector2(0, -80)
-				for n in tree.get_nodes_in_group("l1_portal"):
-					if bool(n.d.get("back", false)) and absf((n as Node2D).global_position.x - hero.global_position.x) < 2200.0:
-						return (n as Node2D).global_position + Vector2(0, -120)
+			for n in tree.get_nodes_in_group("l1_portal"):                             # on the main path: the foot of the way up
+				if bool(n.d.get("entry", false)) and hero.global_position.x < 11000.0:
+					return (n as Node2D).global_position + Vector2(0, -130)
 			for n in tree.get_nodes_in_group("l1_portal"):
-				if not bool(n.d.get("back", false)) and int(n.get("idx")) == spot:
+				if int(n.get("idx")) == spot:
 					return (n as Node2D).global_position + Vector2(0, -130)
 		"b_goal_key1":                                        # the key in the niche (the octopus lurks beside it)
 			for k in tree.get_nodes_in_group("l1_ckey"):

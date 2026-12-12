@@ -8,7 +8,8 @@ extends RefCounted
 ## The symbols (the same carvings as the mirrors): 0 drop = the falls, 1 leaf = the canopy, 2 gear = the hollow log.
 
 const SYM_OF := [1, 2, 0]                        ## space idx -> symbol
-const X0 := [21000.0, 26000.0, 31000.0]                 ## where the three spaces lie (far right of the main path, reached by the arches)
+const ALC_X := [10500.0, 11120.0, 11800.0]             ## where each stretch ends (its alcove)
+const X0 := [9850.0, 10620.0, 11230.0]                  ## where the three stretches of the raised path begin (their arches)
 
 
 static func make(d: Dictionary, level: Node) -> Node2D:
@@ -65,18 +66,17 @@ class Carve extends Node2D:
 				level.call("_banner", Strings.t("b_line_carve"))
 
 
-## ------------------------------------------------------------------------------------------------- an arch to a space
+## ------------------------------------------------------------------------------------------------- the foot of a way
+## GEP-41: no teleport. The way is a real raised path (a loop that climbs from the main path and comes back down further on); this arch
+## stands at its foot with its symbol and says whether the key is up there.
 class Portal extends Area2D:
 	var d: Dictionary
 	var level: Node
 	var idx := 0
 	var _hero: HeroBody
-	var _stay := 0.0
-	var _busy := false
 	var _t := 0.0
 	var _told := false
 	var _glow: Sprite2D
-	const NEED := 0.55
 
 	func _ready() -> void:
 		idx = int(d.get("idx", 0))
@@ -86,9 +86,9 @@ class Portal extends Area2D:
 		collision_mask = 1
 		var sh := CollisionShape2D.new()
 		var r := RectangleShape2D.new()
-		r.size = Vector2(170, 200)
+		r.size = Vector2(300, 220)
 		sh.shape = r
-		sh.position = Vector2(0, -100)
+		sh.position = Vector2(0, -110)
 		add_child(sh)
 		var arch := Sprite2D.new()
 		arch.texture = L1K.uw("cave")
@@ -97,12 +97,13 @@ class Portal extends Area2D:
 		arch.position = Vector2(0, -float(arch.texture.get_height()) * k * 0.5 + 6.0)
 		arch.modulate = Color(0.85, 0.86, 0.95)
 		add_child(arch)
-		var sym := Sprite2D.new()
-		sym.texture = L1K.sym_tex(int(L1K2.SYM_OF[idx]))
-		sym.scale = Vector2.ONE * 46.0 / float(sym.texture.get_height())
-		sym.position = Vector2(0, -float(arch.texture.get_height()) * k * 0.52)
-		sym.modulate = Color(1.0, 0.86, 0.5)
-		add_child(sym)
+		if not bool(d.get("entry", false)):
+			var sym := Sprite2D.new()
+			sym.texture = L1K.sym_tex(int(L1K2.SYM_OF[idx]))
+			sym.scale = Vector2.ONE * 46.0 / float(sym.texture.get_height())
+			sym.position = Vector2(0, -float(arch.texture.get_height()) * k * 0.52)
+			sym.modulate = Color(1.0, 0.86, 0.5)
+			add_child(sym)
 		_glow = Sprite2D.new()
 		_glow.texture = BowShot._soft_dot()
 		_glow.material = BowShot._add()
@@ -113,58 +114,15 @@ class Portal extends Area2D:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		_glow.modulate.a = 0.2 + 0.08 * sin(_t * 2.4) + (0.25 * clampf(_stay / NEED, 0.0, 1.0))
+		var entry := bool(d.get("entry", false))
+		var right := idx == int(level.get("key_spot"))
+		_glow.modulate.a = (0.3 + 0.12 * sin(_t * 2.4)) if (right or entry) else 0.06
 		if _hero == null:
 			_hero = L1.hero_of(self)
 			return
-		if _busy:
-			return
-		var inside := overlaps_body(_hero)
-		if inside and not _told:
+		if not _told and overlaps_body(_hero):
 			_told = true
-			var key := "b_line_portal_back" if bool(d.get("back", false)) else ("b_line_portal_right" if idx == int(level.get("key_spot")) else "b_line_portal_wrong")
-			level.call("_banner", Strings.t(key))
-		if inside and _hero.is_on_floor() and absf(_hero.velocity.x) < 90.0:
-			_stay += delta
-			if _stay >= NEED:
-				_go()
-		else:
-			_stay = maxf(0.0, _stay - delta * 2.0)
-
-	func _go() -> void:
-		_busy = true
-		var to := Vector2(float(d.to[0]), float(d.to[1]))
-		var layer := CanvasLayer.new()
-		layer.layer = 90
-		var cr := ColorRect.new()
-		cr.set_anchors_preset(Control.PRESET_FULL_RECT)
-		cr.color = Color(0.01, 0.02, 0.04, 0.0)
-		cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.add_child(cr)
-		level.add_child(layer)
-		var tw := create_tween()
-		tw.tween_property(cr, "color:a", 1.0, 0.8)
-		tw.tween_callback(func() -> void:
-			_hero.global_position = to
-			_hero.velocity = Vector2.ZERO
-			level.cam.call("snap")
-			var l1: Dictionary = level.get("l1")
-			if bool(d.get("back", false)):
-				l1["k2_at"] = -1
-				l1.erase("cp_override")
-			else:
-				l1["k2_at"] = idx
-				l1["cp_override"] = to)
-		tw.tween_interval(0.25)
-		tw.tween_property(cr, "color:a", 0.0, 0.9)
-		tw.tween_callback(func() -> void:
-			if bool(d.get("back", false)):
-				level.call("_banner", Strings.t("b_line_space_out"))
-			else:
-				level.call("say_queued", Strings.t("b_line_space_in" if idx == int(level.get("key_spot")) else "b_line_space_in_wrong"), 5.0)
-			layer.queue_free()
-			_busy = false
-			_stay = -1.0)                       # (he has to step away and come again)
+			level.call("_banner", Strings.t("b_line_entry" if entry else ("b_line_portal_right" if right else "b_line_portal_wrong")))
 
 
 ## ------------------------------------------------------------------------------------------------- the end of a space
