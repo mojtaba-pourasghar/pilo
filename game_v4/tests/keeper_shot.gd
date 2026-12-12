@@ -54,15 +54,15 @@ func _run() -> void:
 	var ord: Array = L1K.order(level)
 	# 1. the tablet: the order of the three symbols
 	print("order ", ord)
-	await put(13000, 940)
+	await put(15450, 940)
 	await wait(1.5)
 	await shot("01_tablet")
 	# 2. the mirrors (none turned yet) and the keeper waiting behind them
-	await put(14450, 940)
+	await put(16900, 940)
 	await wait(1.5)
 	await shot("02_mirrors")
 	# 3. the keeper in front of the cage, on the ledge: his bar, his body before the bars
-	await put(15250, 560)
+	await put(17700, 560)
 	level.health = level.HEALTH_MAX
 	await wait(0.3)
 	keeper._cd = 0.25
@@ -95,7 +95,7 @@ func _run() -> void:
 		if i < 2:
 			await put(m.global_position.x - 90.0, 940)
 		else:
-			await put(15300, 560)                # (the last light: watch it from the ledge)
+			await put(17750, 560)                # (the last light: watch it from the ledge)
 		await wait(0.4)
 		m.tilt = m.right
 		m._settle = 0.45
@@ -115,7 +115,7 @@ func _run() -> void:
 	for k in ["key1", "key2"]:
 		level.l1.erase(k)
 	level.l1["keys"] = 0
-	await put(15560, 560)
+	await put(18010, 560)
 	await wait(0.8)
 	await shot("14_lock_0of2")
 	await wait(3.0)
@@ -125,7 +125,7 @@ func _run() -> void:
 	level.on_cage_key(2)
 	await wait(3.0)
 	await shot("16_lock_2of2_chip")
-	await put(15600, 560)
+	await put(18050, 560)
 	for t in range(10):
 		await wait(0.6)
 		await shot("17_open_%02d" % t)
