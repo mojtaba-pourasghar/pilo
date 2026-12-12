@@ -1,0 +1,170 @@
+extends SceneTree
+## TASK_41 row 4: the window of the three ways to go on after the hearts run out, driven ONLY by real mouse events (Input.parse_input_event at the
+## on-screen centre of every row) after a real defeat (level.hurt until health 0). Also: a non-free level shows the "one life" row; map button.
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --fixed-fps 60 -s res://tests/death_window_click_check.gd -- [--out=dir]
+var level: Node
+var fails := 0
+var checks := 0
+var out := ""
+
+
+func ok(c: bool, what: String) -> void:
+	checks += 1
+	if not c:
+		fails += 1
+	print(("ok   " if c else "FAIL ") + what)
+
+
+func click(p: Vector2) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = p
+		ev.global_position = p
+		Input.parse_input_event(ev)
+		await create_timer(0.08, true, false, true).timeout
+
+
+func wait(t: float) -> void:
+	await create_timer(t, true, false, true).timeout
+
+
+func shot(name: String) -> void:
+	if out != "":
+		DirAccess.make_dir_recursive_absolute(out)
+		root.get_viewport().get_texture().get_image().save_png(out + "/" + name + ".png")
+
+
+func _init() -> void:
+	OS.set_environment("DEEDS_PATH", "/tmp/dw_deeds.json")
+	OS.set_environment("PROGRESS_PATH", "/tmp/dw_progress.json")
+	OS.set_environment("EC_PATH", "/tmp/dw_economy.json")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out = a.substr(6)
+	_run.call_deferred()
+
+
+func _win() -> DeathWindow:
+	for c in level.get_children():
+		if c is DeathWindow:
+			return c
+	return null
+
+
+func _start() -> void:
+	if level != null:
+		level.queue_free()
+		await wait(0.3)
+	Flow.level = "ch01_l1_b"
+	level = load("res://scenes/main.tscn").instantiate()
+	root.add_child(level)
+	for c in level.get_children():
+		if c is GoalCard:
+			c._go()
+	await wait(3.0)
+	for c in level.get_children():
+		if c is Countdown:
+			c.queue_free()
+	await wait(0.5)
+
+
+func _knock_out() -> void:
+	for i in 4:
+		level.hero.invuln = 0.0
+		level.hurt(level.hero.global_position.x + 50.0, "test", 2)
+		if level.health <= 0:
+			break
+		await wait(0.1)
+
+
+func _run() -> void:
+	DirAccess.remove_absolute("/tmp/dw_economy.json")
+	Economy.cfg = {}
+	Economy._ready_done = false
+	Economy._ensure()
+	Economy.cfg["death_wait_free_seconds"] = 2
+	Economy.cfg["ad_test_seconds"] = 1
+	await _start()
+	var hero: Node = level.hero
+	# ---- 1. defeat -> window, hero kneeling behind it, paused
+	await _knock_out()
+	ok(level.health <= 0, "hearts at zero")
+	await wait(3.4)
+	var w := _win()
+	ok(w != null and paused, "a defeat opens the window and pauses the level")
+	if w == null:
+		print("death_window_click_check: %d checks, %d FAIL" % [checks, fails]); quit(1); return
+	ok(w.free and w.row_center("life") == Vector2.INF, "level 1 is free: no 'one life' row")
+	await wait(0.6)
+	shot("1_window_main")
+	# ---- 2. shop: coins
+	Economy.add_coins(100)
+	var coins0 := Economy.coins()
+	var hearts0 := Economy.hearts()
+	await click(w.row_center("shop"))
+	ok(w._mode == "shop", "clicking the shop plate opens the shop screen")
+	await wait(0.4)
+	shot("2_window_shop")
+	await click(w.back_button_center())
+	ok(w._mode == "main", "the back button returns to the three rows")
+	await click(w.row_center("shop"))
+	Economy.state.hearts = 3
+	await click(w.row_center("buy_coins"))
+	ok(Economy.coins() == coins0 - int(Economy.cfg.heart_price_coins) and Economy.hearts() == 4, "50 coins -> one heart (coins %d -> %d)" % [coins0, Economy.coins()])
+	await wait(1.4)
+	ok(_win() == null and not paused and level.health == level.HEALTH_MAX, "after the purchase the window closes, the level runs, hearts are full")
+	await wait(2.0)
+	# ---- 3. video
+	await _knock_out()
+	await wait(3.4)
+	w = _win()
+	ok(w != null, "second defeat opens it again")
+	await wait(0.6)
+	var h1 := Economy.hearts()
+	await click(w.row_center("video"))
+	await wait(0.4)
+	ok(w._ad != null, "the video row plays the test ad")
+	shot("3_window_ad")
+	await wait(2.2)
+	ok(_win() == null and not paused, "after the ad the window closes and the level goes on")
+	ok(Economy.hearts() == mini(h1 + 1, int(Economy.cfg.hearts_max)), "the video gave one heart (%d -> %d)" % [h1, Economy.hearts()])
+	await wait(2.0)
+	# ---- 4. wait
+	await _knock_out()
+	await wait(3.4)
+	w = _win()
+	await wait(0.6)
+	await click(w.row_center("wait"))
+	await wait(0.5)
+	ok(w._wait_left > 0.0, "the wait row starts the countdown")
+	shot("4_window_wait")
+	await wait(2.4)
+	ok(_win() == null and not paused and level.health == level.HEALTH_MAX, "after the wait: 'ready' and he goes on with full hearts")
+	await wait(2.0)
+	# ---- 5. map button
+	await _knock_out()
+	await wait(3.4)
+	w = _win()
+	await wait(0.6)
+	var flow_going := false
+	await click(w.map_button_center())
+	await wait(0.5)
+	ok(_win() == null and not paused, "the map button closes the window (and leaves to the map)")
+	# ---- 6. non-free level: the 'one life' row, wait = heart regeneration time
+	paused = false
+	var w2 := DeathWindow.new()
+	w2.level_id = "ch01_l2_a"
+	w2.pause = false
+	root.add_child(w2)
+	await wait(0.6)
+	ok(not w2.free and w2.row_center("life") != Vector2.INF, "a non-free level shows the 'one life' row")
+	shot("5_window_nonfree")
+	var got := []
+	w2.closed.connect(func(g): got.append(g))
+	await click(w2.row_center("life"))
+	await wait(0.2)
+	ok(got == [true], "'one life' goes on")
+	print("death_window_click_check: %d checks, %d FAIL" % [checks, fails])
+	quit(1 if fails > 0 else 0)

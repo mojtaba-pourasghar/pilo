@@ -3,6 +3,7 @@
  "hearts_max": 5,
  "heart_regen_seconds": 10,
  "ad_test_seconds": 5,
+ "death_wait_free_seconds": 10,
  "start_coins": 30,
  "start_hearts": 5,
  "free_levels": [

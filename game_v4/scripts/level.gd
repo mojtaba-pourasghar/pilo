@@ -788,6 +788,17 @@ func _defeat(then_kind: String) -> void:
 		dz.queue_free()
 	if hero == null or _finished:
 		return
+	if death_window_on():                     # TASK_41 row 4: he stays on his knees behind the window until a way to go on is chosen
+		var dw := DeathWindow.new()
+		dw.level_id = level_id
+		add_child(dw)
+		var go_on: bool = await dw.closed
+		if not go_on:
+			_defeated = false
+			Flow.go(get_tree(), Flow.MAP)
+			return
+		if hero == null or _finished:
+			return
 	hero.pose = ""
 	hero.frozen = false
 	health = HEALTH_MAX
@@ -799,8 +810,11 @@ func _defeat(then_kind: String) -> void:
 	if _econ_on():
 		Economy.on_death(level_id)
 	_to_checkpoint()
-	if _econ_on() and Economy.hearts() == 0 and Flow.level != "" and lives_on():
-		_show_hearts_out()
+
+
+## The window of the three ways to go on (shop / video / wait) only in a real game; the bots and tests (Flow.level == "") skip it.
+func death_window_on() -> bool:
+	return Flow.level != "" and not bool(get_meta("no_death_window", false))
 
 
 ## TASK_37 row 2 (rule 20): Arsam's arrows are spent. The quiver starts with what he has (Economy.arrows()); level 1 always gives him at
