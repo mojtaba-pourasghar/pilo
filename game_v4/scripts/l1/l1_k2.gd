@@ -122,7 +122,8 @@ class Portal extends Area2D:
 		var inside := overlaps_body(_hero)
 		if inside and not _told:
 			_told = true
-			level.call("_banner", Strings.t("b_line_portal_hint"))
+			var key := "b_line_portal_back" if bool(d.get("back", false)) else ("b_line_portal_right" if idx == int(level.get("key_spot")) else "b_line_portal_wrong")
+			level.call("_banner", Strings.t(key))
 		if inside and _hero.is_on_floor() and absf(_hero.velocity.x) < 90.0:
 			_stay += delta
 			if _stay >= NEED:
@@ -142,7 +143,7 @@ class Portal extends Area2D:
 		layer.add_child(cr)
 		level.add_child(layer)
 		var tw := create_tween()
-		tw.tween_property(cr, "color:a", 1.0, 0.45)
+		tw.tween_property(cr, "color:a", 1.0, 0.8)
 		tw.tween_callback(func() -> void:
 			_hero.global_position = to
 			_hero.velocity = Vector2.ZERO
@@ -155,8 +156,12 @@ class Portal extends Area2D:
 				l1["k2_at"] = idx
 				l1["cp_override"] = to)
 		tw.tween_interval(0.25)
-		tw.tween_property(cr, "color:a", 0.0, 0.6)
+		tw.tween_property(cr, "color:a", 0.0, 0.9)
 		tw.tween_callback(func() -> void:
+			if bool(d.get("back", false)):
+				level.call("_banner", Strings.t("b_line_space_out"))
+			else:
+				level.call("say_queued", Strings.t("b_line_space_in" if idx == int(level.get("key_spot")) else "b_line_space_in_wrong"), 5.0)
 			layer.queue_free()
 			_busy = false
 			_stay = -1.0)                       # (he has to step away and come again)
@@ -185,7 +190,12 @@ class Alcove extends Node2D:
 
 	func _process(delta: float) -> void:
 		_t += delta
-		if _told or idx == int(level.get("key_spot")):
+		if idx == int(level.get("key_spot")):
+			if not _told and bool(level.get("l1").get("key2", false)):      # the key is in his hand: the way out is the arch at the end
+				_told = true
+				level.call("_banner", Strings.t("b_line_space_key_got"))
+			return
+		if _told:
 			return
 		var h := L1.hero_of(self)
 		if h != null and absf(h.global_position.x - global_position.x) < 140.0:
