@@ -56,7 +56,7 @@ func _ready() -> void:
 		for z in main_a:
 			ma = maxi(ma, int(main_a[z]))
 		ok(mh <= 1, "%s: at most 1 heart per zone on the main path (max %d)" % [id, mh])
-		ok(ma <= 1 or id == "ch01_l1_b", "%s: arrow packs on the main path (max %d per zone)" % [id, ma])
+		ok(ma <= 1, "%s: at most 1 pack of arrows per zone on the main path (max %d), Q98 answer (a)" % [id, ma])
 		ok(marks.size() >= 1 and side_h >= 2, "%s: %d marked side path(s) hold %d hearts" % [id, marks.size(), side_h])
 	# a save point gives back one heart
 	OS.set_environment("LEVEL", "ch01_l1_b")
