@@ -41,7 +41,7 @@ func _run() -> void:
 	# in the levels
 	for case in [["ch01_l1_a", [["grass", Vector2(2000, 700)], ["stone", Vector2(1150, 500)], ["wood", Vector2(8600, 450)], ["wood", Vector2(19400, 850)],
 			["water", Vector2(16640, 1430)], ["swim", Vector2(14000, 1550)]]],
-			["ch01_l1_b", [["grass", Vector2(2000, 700)], ["stone", Vector2(1200, 600)], ["wood", Vector2(14300, 380)], ["dirt", Vector2(15000, 800)]]]]:
+			["ch01_l1_b", [["grass", Vector2(2000, 700)], ["stone", Vector2(1200, 600)], ["wood", Vector2(16750, 380)], ["dirt", Vector2(17450, 800)]]]]:
 		Flow.level = case[0]
 		var lv: Node = load("res://scenes/main.tscn").instantiate()
 		root.add_child(lv)
