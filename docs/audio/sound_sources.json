@@ -29,6 +29,15 @@
    "author": "project (Claude Code, TASK_37 row 5)",
    "made": "2026-12-10",
    "note": "placeholder quality; a real recording with the same file name replaces it"
+  },
+  "water": {
+   "files": "game_v4/audio/sfx/waterfall_loop_near|far, waterfall_mist_drip, splash_enter_0..2, splash_exit, swim_surface_stroke_0..3, swim_under_stroke_0..3, underwater_amb_loop, bubbles_small, bubbles_big, air_gasp, drown_pulse, reed_pull_out, air_pocket_refill (.ogg)",
+   "source": "synthesised by tools/audio/synth_water.py (numpy + scipy + ffmpeg, no recording; loops built in the frequency domain, periodic)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_41 row 3)",
+   "made": "2026-12-12",
+   "status": "placeholder",
+   "note": "PLACEHOLDER: a studio recording with the same file name (audio_in/sfx/<name>.wav -> ogg in game_v4/audio/sfx) replaces each; list: docs/audio/L1_SFX_NEEDED.md"
   }
  },
  "blade_bell": {

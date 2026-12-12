@@ -491,3 +491,9 @@
 - معمای A: مروارید + کشاندن پاسدار به نور (گام ۷۱) — ربات A با اصلاح `wait_at` (گام ۷۷) تا آخر می‌رود (`ROUTE DONE failures=0`).
 - سه‌لایهٔ سرنخ برای b_goal_keeper و b_goal_cage در `docs/HINTS_L1.md` هست.
 - **انجام نشد/باز:** عکس «وضعیت غلط» برای معمای مروارید A گرفته نشده؛ قارچ‌چراغ‌های A حذف شده‌اند (گام ۷۱) و فقط در سند سناریو هنوز نام‌شان هست.
+
+## گام ۸۰: TASK_41 ردیف ۳ — صدای آب (جانگهدار) (۱۲ دسامبر)
+- **ساخت:** `tools/audio/synth_water.py` (numpy+scipy+ffmpeg، بی‌ضبط): `waterfall_loop_near/far`، `waterfall_mist_drip`، `splash_enter_0..2`، `splash_exit`، `swim_surface_stroke_0..3`، `swim_under_stroke_0..3`، `underwater_amb_loop`، `bubbles_small/big`، `air_gasp`، `drown_pulse`، `reed_pull_out`، `air_pocket_refill`. لوپ‌ها در حوزهٔ بسامد ساخته شده‌اند (تناوبی؛ پرش درز ≤ گام معمول نمونه: ۷۳/۱۹۴ و ۱۰۱/۵۸ و ۵۱۸/۱۰۲۸). ثبت «placeholder» در `sound_sources.json` ← `game_v4.water`؛ فهرست ★ در `L1_SFX_NEEDED.md` علامت خورد.
+- **کد:** `Sfx.make_loop`، `Sfx.set_underwater` (فیلتر پایین‌گذر ۹۰۰Hz روی باس Master + لوپ زیر آب؛ در `stop_all` و `_exit_tree` مرحله خاموش)، ambience «پشت آبشار» = `waterfall_loop_far`؛ `Fall` سه لوپ دارد و **با فاصله از آبشار** بلند/آرام می‌شود؛ در استراحت فقط چکه. `level._water_sounds`: ورود (سه حالت)، خروج، ضربهٔ سطح/زیر آب، حباب نی، درآوردن نی، نفس، کیسهٔ هوا، ضربان کمبود هوا. `Snd.log` برای آزمون.
+- **آزمون:** `tests/water_sound_check.gd` ۳۱ مورد OK؛ `tests/sfx_water_live_check.gd` (پخش‌کنندهٔ واقعی: سه لوپ می‌زنند، دور از آبشار ۵۴dB کم می‌شود، فیلتر به ۹۰۰Hz و بازگشت ۲۰۵۰۰Hz) OK؛ `surface_sound_check` OK. فهرست رویداد ← فایل: `docs/audio/L1_WATER_EVENTS.md`.
+- **انجام نشد:** گوش‌دادن انسانی (من نمی‌شنوم؛ فقط طیف/سطح و منطق)؛ تنظیم نهایی ترازها پس از شنیدن مالک.

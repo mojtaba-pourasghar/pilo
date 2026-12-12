@@ -230,9 +230,20 @@ class Fall extends Area2D:
 		_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_col.modulate.a = 0.0
 		add_child(_col)
+		# TASK_41 row 3: the roar grows as he comes near and the far roar fills the space; it pours only in turns, so does the roar (resting: a drip)
+		_near = Snd.loop("waterfall_loop_near")
+		_far = Snd.loop("waterfall_loop_far")
+		_drip = Snd.loop("waterfall_mist_drip")
+		for p in [_near, _far, _drip]:
+			if p != null:
+				add_child(p)
+				p.play()
 
 	var _col: TextureRect
 	var _cliff: Sprite2D
+	var _near: AudioStreamPlayer
+	var _far: AudioStreamPlayer
+	var _drip: AudioStreamPlayer
 
 	func _cycle() -> float:
 		return float(d.get("on", 2.6)) + float(d.get("off", 3.0))
@@ -251,11 +262,35 @@ class Fall extends Area2D:
 		elif _on and overlaps_body(_hero):
 			_hero.velocity.x = -PUSH * signf(float(d.get("dir", 1.0)))          # it shoves him back (no harm, nothing breaks)
 			_hero.velocity.y = maxf(_hero.velocity.y, 120.0)
+		_sound(delta)
 		var want := 0.95 if _on else (0.3 if _warning else 0.0)
 		_col.modulate.a = lerpf(_col.modulate.a, want, 1.0 - exp(-delta * 9.0))
 		queue_redraw()
 
 	var _warning := false
+	var _vol := {"near": -80.0, "far": -80.0, "drip": -80.0}
+
+	## the loudness by distance: near -4 dB at the curtain falling to silence at ~1400 px; the far roar is steady within 1600 px and fades by 3200;
+	## while it rests the roar eases away (a 0.35 s swell either way) and only the drip of the mist stays
+	func volumes(dist: float, pouring: bool, warning: bool) -> Dictionary:
+		var near_db := lerpf(-4.0, -42.0, smoothstep(120.0, 1400.0, dist))
+		var far_db := lerpf(-13.0, -60.0, smoothstep(1600.0, 3200.0, dist))
+		var drip_db := lerpf(-15.0, -50.0, smoothstep(100.0, 900.0, dist))
+		return {"near": near_db if pouring else (near_db - 22.0 if warning else -80.0),
+			"far": far_db - (0.0 if pouring else 7.0), "drip": drip_db if not pouring else -80.0}
+
+	func _sound(delta: float) -> void:
+		if _near == null:
+			return
+		if _hero == null:
+			return
+		var v := volumes(absf(_hero.global_position.x - global_position.x), _on, _warning)
+		for k in ["near", "far", "drip"]:
+			var pl: AudioStreamPlayer = {"near": _near, "far": _far, "drip": _drip}[k]
+			if pl == null:
+				continue
+			_vol[k] = lerpf(float(_vol[k]), float(v[k]), 1.0 - exp(-delta * 6.0))
+			pl.volume_db = float(_vol[k])
 
 	## the pool at the foot: a darker-teal pool with ripples, and mist puffs rising while it pours (never white: a blue-green haze)
 	func _draw_pool() -> void:

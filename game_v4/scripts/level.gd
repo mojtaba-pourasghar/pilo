@@ -452,6 +452,72 @@ var _step_d := 0.0
 var _last_env := ""
 var _was_swimming := false
 var _swim_t := 0.0
+var _was_head_under := false
+var _was_reed_out := false
+var _was_pocket := false
+var _bubble_t := 0.0
+var _pulse_t := 0.0
+var _air_low := false
+var _max_fall := 0.0
+
+
+## TASK_41 row 3 (rule 17: every thing its own sound). Into the water: a splash (small / medium / dive by the speed of the fall); out of it: a
+## splash_exit; strokes differ at the surface and under it; the head under water: the low-pass filter + the underwater ambience; the reed in his
+## lips: small bubbles in a steady beat; the reed out of the lips: reed_pull_out + a big bubble; a gasp on reaching the air after a held breath;
+## the air under an arch refilling; a pulse that quickens while the air runs out (up to the half heart). The event list is in docs/audio/.
+func _exit_tree() -> void:
+	Snd.underwater(false)                                 # (never leave the low-pass on when the level goes)
+
+
+func _water_sounds(delta: float) -> void:
+	var sw: bool = hero.swimming
+	var depth: float = hero.global_position.y - 70.0 - hero.surface_y if sw else -999.0
+	var head_under: bool = sw and depth > 30.0
+	if sw and not _was_swimming:
+		var k := 0 if _max_fall < 380.0 else (1 if _max_fall < 800.0 else 2)      # (how fast he was falling just before the water)
+		Snd.play("splash_enter_%d" % k, -5.0, randf_range(0.96, 1.04))
+	elif not sw and _was_swimming:
+		Snd.play("splash_exit", -6.0, randf_range(0.96, 1.04))
+	if not sw:
+		_max_fall = maxf(hero.velocity.y, _max_fall * maxf(0.0, 1.0 - 4.0 * delta))
+	_was_swimming = sw
+	if head_under != _was_head_under:
+		Snd.underwater(head_under)
+		if not head_under and sw and float(hero.breath) < hero.BREATH_MAX * 0.7 and not hero.reed_ok:
+			Snd.play("air_gasp", -4.0)                       # the held breath is let go at the surface
+		_was_head_under = head_under
+	if sw and hero.velocity.length() > 80.0:
+		_swim_t -= delta
+		if _swim_t <= 0.0:
+			_swim_t = 0.62 if not head_under else 0.8
+			if head_under:
+				Snd.play("swim_under_stroke_%d" % (randi() % 4), -8.0, randf_range(0.94, 1.06))
+			else:
+				Snd.play("swim_surface_stroke_%d" % (randi() % 4), -8.0, randf_range(0.94, 1.06))
+	# the reed
+	if sw and head_under and hero.reed_ok and hero.reed:
+		_bubble_t -= delta
+		if _bubble_t <= 0.0:
+			_bubble_t = 1.25
+			Snd.play("bubbles_small", -12.0, randf_range(0.95, 1.08))
+	if hero.reed_out and not _was_reed_out:
+		Snd.play("reed_pull_out", -6.0)
+		Snd.play("bubbles_big", -9.0)
+	_was_reed_out = hero.reed_out
+	# the air under an arch
+	var pocket: bool = hero.in_pocket != null
+	if pocket and not _was_pocket:
+		Snd.play("air_pocket_refill", -6.0)
+	_was_pocket = pocket
+	# the air running out: a pulse that quickens (from a quarter of the breath until the half heart goes)
+	var low: bool = sw and head_under and not hero.reed_ok and hero.in_pocket == null and float(hero.breath) < hero.BREATH_MAX * 0.3
+	if low:
+		_pulse_t -= delta
+		if _pulse_t <= 0.0:
+			_pulse_t = lerpf(0.35, 0.95, clampf(float(hero.breath) / (hero.BREATH_MAX * 0.3), 0.0, 1.0))
+			Snd.play("drown_pulse", -7.0)
+	_air_low = low
+
 ## TASK_34 row 9: the surfaces (CLAUDE.md rule 17). Each has its own step / landing sounds (audio/sfx/step_<s>_<0..2>, land_<s>,
 ## tools/audio/synth_surfaces.py) and the colour of what flies up at the feet. Checked by tests/surface_sound_check.gd.
 const SURFACES := ["grass", "stone", "wood", "dirt", "mud", "snow", "water"]
@@ -539,15 +605,7 @@ func _process(_delta: float) -> void:
 				if surf in ["water", "snow", "mud"]:                   # splashes / powder / clods at the feet
 					_dust.color = SURF_DUST.get(surf, Color(0.92, 0.85, 0.7, 0.8))
 					_puff(hero.global_position, 4)
-		# swimming: a stroke now and then; into the water: a splash (TASK_34 row 9)
-		if hero.swimming and not _was_swimming:
-			Snd.play("splash", -5.0)
-		_was_swimming = hero.swimming
-		if hero.swimming and hero.velocity.length() > 80.0:
-			_swim_t -= _delta
-			if _swim_t <= 0.0:
-				_swim_t = 0.62
-				Snd.play("swim_%d" % (randi() % 3), -9.0, randf_range(0.94, 1.06))
+		_water_sounds(_delta)
 		var env := zone_env(hero.global_position.x)
 		if env != _last_env:
 			_last_env = env

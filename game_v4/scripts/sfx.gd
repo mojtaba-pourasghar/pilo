@@ -4,7 +4,8 @@ extends Node
 ## read here. Files: game_v4/audio (see docs/audio/sound_sources.json). Everything is called through `Snd` (a safe static front that does
 ## nothing where the autoload is absent, e.g. the headless test robots).
 
-const AMBIENT := {"envA_old": "forest", "envA_new": "forest", "envB": "cave", "envC": "stream", "envD": "night", "envE": "sky"}
+const AMBIENT := {"envA_old": "forest", "envA_new": "forest", "envB": "cave", "envC": "stream", "envD": "night", "envE": "sky",
+	"l1_k2_fall": "waterfall_loop_far"}          ## (TASK_41 row 3: behind the falls the far roar is the ambience; the file lives in audio/sfx)
 const AMBIENT_DB := -9.0
 const MUSIC_DB := -13.0
 const VOICE_DB := -2.0
@@ -77,7 +78,8 @@ func ambient(env: String, fade := 1.6) -> void:
 	_amb_cur = 1 - _amb_cur
 	var nw: AudioStreamPlayer = _amb[_amb_cur]
 	if want != "":
-		nw.stream = _stream("res://audio/ambient/%s.ogg" % want, true)
+		var ap := "res://audio/ambient/%s.ogg" % want
+		nw.stream = _stream(ap if ResourceLoader.exists(ap) else "res://audio/sfx/%s.ogg" % want, true)
 		nw.volume_db = -80.0
 		nw.play()
 		create_tween().tween_property(nw, "volume_db", AMBIENT_DB, fade)
@@ -169,6 +171,47 @@ func stop_voice() -> void:
 
 
 func stop_all() -> void:
+	set_underwater(false)
 	stop_voice()
 	ambient("", 0.4)
 	music("", 0.4)
+
+
+## TASK_41 row 3: a looping player of a sound effect (a waterfall); the caller adds it to its own node and sets its volume. null: no file.
+func make_loop(name: String) -> AudioStreamPlayer:
+	var path := "res://audio/sfx/%s.ogg" % name
+	var s := _stream(path, true)
+	if s == null:
+		return null
+	var p := AudioStreamPlayer.new()
+	p.stream = s
+	p.volume_db = -80.0
+	return p
+
+
+## TASK_41 row 3: the head is under water: everything (the music too) goes through a low-pass filter, and the underwater ambience fades in.
+var _uw := false
+var _uw_player: AudioStreamPlayer
+var _uw_fx: AudioEffectLowPassFilter
+
+func set_underwater(on: bool) -> void:
+	if on == _uw:
+		return
+	_uw = on
+	if _uw_fx == null:
+		_uw_fx = AudioEffectLowPassFilter.new()
+		_uw_fx.cutoff_hz = 20500.0
+		AudioServer.add_bus_effect(0, _uw_fx)
+	if _uw_player == null:
+		_uw_player = make_loop("underwater_amb_loop")
+		if _uw_player != null:
+			add_child(_uw_player)
+			_uw_player.play()
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_uw_fx, "cutoff_hz", 900.0 if on else 20500.0, 0.25)
+	if _uw_player != null:
+		tw.tween_property(_uw_player, "volume_db", -9.0 if on else -80.0, 0.4)
+
+
+func is_underwater() -> bool:
+	return _uw
