@@ -193,6 +193,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 			n = L1B.make(d, level)
 			if n == null:
 				n = L1S.make(d, level)
+				if n == null:
+					n = L1P.make(d, level)
 			if n == null:
 				n = L1K.make(d, level)                   # TASK_38 r9-10 / TASK_40 r6: the cage keeper, mirrors, tablet, cage keys
 			if n == null:
@@ -1181,6 +1183,7 @@ class Egg extends Node2D:
 	var _glow: Sprite2D
 	var _t := 0.0
 	var taken := false
+	var _guard_t := 0.0
 	var _hero: HeroBody
 	var _busy := false
 
@@ -1212,6 +1215,13 @@ class Egg extends Node2D:
 			_hero = L1.hero_of(self)
 			return
 		if not taken and not _busy and absf(_hero.global_position.x - global_position.x) < 120.0 and absf(_hero.global_position.y - global_position.y) < 140.0 and _hero.is_on_floor():
+			# TASK_40 row 2 (rule 24): while the keeper is not lured to the lamps, the egg is his: no taking it by stealth
+			if get_tree().get_first_node_in_group("l1_socket") != null and not bool(level.get("l1").get("keeper_lured", false)):
+				_guard_t -= get_process_delta_time()
+				if _guard_t <= 0.0:
+					_guard_t = 4.0
+					level.call("_banner", Strings.t("a_line_egg_guarded"))
+				return
 			_pick()
 
 	func _pick() -> void:

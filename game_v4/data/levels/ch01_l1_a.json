@@ -8,7 +8,7 @@
  "hero_id": "grandfather",
  "companion_id": "",
  "objective": "c1_l1a_goal",
- "goal_start": "a_goal_approach",
+ "goal_start": "a_goal_pearl",
  "duration_target": 120,
  "difficulty": 1,
  "deeds": {
@@ -625,16 +625,18 @@
   {
    "type": "l1_fish",
    "x0": 12900,
-   "x1": 13700,
-   "y": 1640,
-   "speed": 95
+   "x1": 13330,
+   "y": 1720,
+   "speed": 70,
+   "guard": true
   },
   {
    "type": "l1_fish",
-   "x0": 14100,
-   "x1": 14800,
-   "y": 1560,
-   "speed": 110
+   "x0": 13570,
+   "x1": 14050,
+   "y": 1690,
+   "speed": 110,
+   "guard": true
   },
   {
    "type": "l1_algae",
@@ -686,7 +688,7 @@
   },
   {
    "type": "l1_bush",
-   "x": 15320,
+   "x": 15420,
    "y": 1250,
    "art": "bush_a",
    "h": 200,
@@ -702,12 +704,12 @@
   },
   {
    "type": "l1_guard",
-   "x": 15400,
+   "x": 15560,
    "y": 1250,
-   "x0": 15360,
-   "x1": 15470,
+   "x0": 15500,
+   "x1": 15650,
    "speed": 60,
-   "range": 300,
+   "range": 230,
    "facing": 1,
    "raw": true
   },
@@ -1106,6 +1108,48 @@
    "y": 1890,
    "w": 300,
    "t40": true
+  },
+  {
+   "type": "l1_shell",
+   "x": 13450,
+   "y": 1890,
+   "h": 118,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13180,
+   "y": 1890,
+   "art": "weed_a",
+   "h": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13720,
+   "y": 1890,
+   "art": "weed_b",
+   "h": 270,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13600,
+   "y": 1890,
+   "art": "weed_c",
+   "h": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_socket",
+   "x": 15272,
+   "y": 1250,
+   "lamps": [
+    -50,
+    0,
+    50
+   ],
+   "t40": true
   }
  ],
  "vines": [],
@@ -1404,6 +1448,10 @@
   [
    11950,
    "a_line_swim"
+  ],
+  [
+   12250,
+   "a_line_pearl"
   ],
   [
    14900,

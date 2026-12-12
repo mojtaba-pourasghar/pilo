@@ -122,7 +122,7 @@ var _pouch_glow: Sprite2D
 var _goal_key := ""
 var _goal_icon: TextureRect
 ## the steps of level 1's goal, for the little count on the marker
-const GOAL_STEPS := {"a": ["a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
+const GOAL_STEPS := {"a": ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
 	"b": ["b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
@@ -1584,6 +1584,14 @@ func on_puzzle_step(step: String) -> void:
 		"keeper":                                # TASK_38 row 9: the keeper turned to light: now the two locks
 			l1_goal("b_goal_cage")
 			_place_light_chip()
+		"pearl":                                 # TASK_40 row 2: the pearl in his hand: to the socket on the island
+			_banner(Strings.t("a_line_pearl_got"))
+			l1_goal("a_goal_lamps")
+		"socket":
+			_banner(Strings.t("a_line_socket_set"))
+		"lamps":                                 # the keeper goes to the light: the egg is free
+			_banner(Strings.t("a_line_keeper_lured"))
+			l1_goal("a_goal_approach")
 
 
 ## TASK_38 row 9: in the cage cave the goal is the keeper first (while he stands in front of the cage), then the two locks

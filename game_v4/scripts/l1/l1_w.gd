@@ -138,6 +138,19 @@ class Fish extends Node2D:
 		# the shadow of the fish does not exist: it is under water (the water shader tints it)
 		_surface = _water_top()
 		_floor = _surface + 460.0
+		if bool(d.get("guard", false)):                  # TASK_40 row 2: a guard of the shell: it looks ahead in a cone, the weed hides from it
+			add_to_group("l1_fishguard")
+			_cone = Sprite2D.new()
+			_cone.texture = L1.tex("lamp_cone")
+			_cone.centered = false
+			if _cone.texture != null:
+				var s := VIEW / float(_cone.texture.get_width())
+				_cone.scale = Vector2(s, s * 0.8)
+				_cone.offset = Vector2(0, -_cone.texture.get_height() * 0.5)
+			_cone.material = BowShot._add()
+			_cone.modulate = Color(0.95, 0.62, 0.3, 0.5)
+			_cone.z_index = -1
+			add_child(_cone)
 
 	func _water_top() -> float:
 		for w in get_tree().get_nodes_in_group("l1_water"):
@@ -148,6 +161,21 @@ class Fish extends Node2D:
 
 	func _under(h: HeroBody) -> bool:
 		return h != null and h.swimming and h.global_position.y - 70.0 - h.surface_y > 55.0
+
+	var _cone: Sprite2D
+	const VIEW := 440.0                      ## how far a guard fish sees ahead
+
+	## the guard fish sees him: under water, in its cone ahead, not hidden in a weed (or it is already coming at him)
+	func sees_hero() -> bool:
+		if _hero == null or not _under(_hero):
+			return false
+		if state == "tele" or state == "dash":
+			return true
+		if L1P.hidden_in_weed(get_tree(), _hero):
+			return false
+		var rel := _hero.global_position + Vector2(0, -60.0) - global_position
+		var ahead := rel.x * facing
+		return ahead > -40.0 and ahead < VIEW and absf(rel.y) < 70.0 + ahead * 0.42
 
 	func mouth() -> Vector2:
 		return global_position + Vector2(facing * 118.0, 18.0).rotated(rotation)
@@ -168,8 +196,9 @@ class Fish extends Node2D:
 				elif position.x < float(d.x0):
 					facing = 1.0
 				position.y = float(d.y) + sin(_t * 1.6) * 22.0
-				if _cool <= 0.0 and _under(_hero) and absf(_hero.global_position.x - position.x) < 470.0 and absf(_hero.global_position.y - position.y) < 320.0 \
-						and _hero.global_position.x > float(d.x0) - 250.0 and _hero.global_position.x < float(d.x1) + 250.0:
+				var spot: bool = sees_hero() if _cone != null else (_under(_hero) and absf(_hero.global_position.x - position.x) < 470.0 and absf(_hero.global_position.y - position.y) < 320.0 \
+						and _hero.global_position.x > float(d.x0) - 250.0 and _hero.global_position.x < float(d.x1) + 250.0)
+				if _cool <= 0.0 and spot:
 					state = "tele"
 					st = 0.0
 					_bit = false
@@ -237,6 +266,12 @@ class Fish extends Node2D:
 		if state == "recover":
 			mood = "eye_open"
 		_eye.texture = _eyes[mood]
+		if _cone != null:
+			_cone.scale.x = absf(_cone.scale.x) * facing
+			_cone.position = Vector2(facing * 70.0, 0.0)
+			_cone.rotation = -rotation
+			var hot := state == "tele" or state == "dash"
+			_cone.modulate = _cone.modulate.lerp(Color(1.0, 0.35, 0.25, 0.75) if hot else Color(0.95, 0.62, 0.3, 0.42 + 0.05 * sin(_t * 3.0)), minf(1.0, delta * 6.0))
 		_eye.scale = Vector2.ONE * (0.36 if state != "tele" else 0.36 + 0.04 * sin(_t * 30.0))
 
 

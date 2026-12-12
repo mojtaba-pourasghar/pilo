@@ -8,7 +8,7 @@ extends Node2D
 
 const SHOW1 := 8.0
 const SHOW2 := 20.0
-const COMMENTS := ["a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
+const COMMENTS := ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
 
 var level: Node2D
 var hero: HeroBody
@@ -57,6 +57,17 @@ func target() -> Vector2:
 	var best := Vector2.INF
 	var bd := INF
 	match goal:
+		"a_goal_pearl":                                   # TASK_40 row 2: the shell on the bed of the lake
+			for n in tree.get_nodes_in_group("l1_shell"):
+				return (n as Node2D).global_position + Vector2(0, -90)
+		"a_goal_lamps":                                   # the socket, then the next lamp of the order
+			for n in tree.get_nodes_in_group("l1_socket"):
+				if not bool(n.get("placed")):
+					return (n as Node2D).global_position + Vector2(0, -80)
+				var ord: Array = n.get("order")
+				var nx := int(n.get("next"))
+				if nx < 3:
+					return ((n.get("lamps") as Array)[int(ord[nx])] as Node2D).global_position + Vector2(0, -150)
 		"a_goal_approach", "a_goal_take":
 			for n in tree.get_nodes_in_group("l1_egg"):
 				if not bool(n.get("taken")):

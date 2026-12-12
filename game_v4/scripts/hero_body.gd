@@ -66,6 +66,7 @@ var breath := BREATH_MAX
 const REED_LEN := 260.0            ## TASK_39 row 3: the reed is this long: deeper than that (head below the surface) it no longer reaches the air
 var reed_ok := false              ## the reed reaches the surface right now
 var _reed_warned := false
+var pearl := false                 ## TASK_40 row 2: the pearl of light in his hand (A)
 var reed_out := false             ## TASK_40 row 1: too deep for the reed: he takes it out of his lips (to the belt) and holds his breath
 var in_pocket: Node = null         ## TASK_40 row 1: the air pocket under a rock arch his head is in (he breathes there)
 var reed := false                 ## TASK_38 row 5: the breathing reed (found on the shore): under water he breathes through it
@@ -361,11 +362,18 @@ func _fire() -> void:
 
 func _strike(at: Vector2) -> void:
 	facing = signf(at.x - global_position.x) if absf(at.x - global_position.x) > 4.0 else facing
-	for n in get_tree().get_nodes_in_group("strikeable"):        # a tap on a mirror he stands beside: he turns it by hand
-		if n.has_method("by_hand") and (n.hit_center() as Vector2).distance_to(at) < 130.0 and absf(n.global_position.x - global_position.x) < 150.0 and absf(n.global_position.y - global_position.y) < 120.0:
-			strike_t = 0.3
-			n.hit(self)
-			return
+	var hand_n: Node = null                                     # a tap on a mirror / lamp he stands beside: his hand does it (the nearest to the tap)
+	var hand_d := 130.0
+	for n in get_tree().get_nodes_in_group("strikeable"):
+		if n.has_method("by_hand") and absf(n.global_position.x - global_position.x) < 150.0 and absf(n.global_position.y - global_position.y) < 120.0:
+			var dd: float = (n.hit_center() as Vector2).distance_to(at)
+			if dd < hand_d:
+				hand_d = dd
+				hand_n = n
+	if hand_n != null:
+		strike_t = 0.3
+		hand_n.hit(self)
+		return
 	if ranged:
 		if ammo < 1.0 or bow_busy:
 			if ammo < 1.0:

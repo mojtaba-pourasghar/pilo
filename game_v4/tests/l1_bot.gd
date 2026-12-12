@@ -252,12 +252,17 @@ func _steps_a() -> Array:
 	r.append(S("S2: past two guards (hide)", walk(7550), 80.0))
 	r.append(S("S3 low way: under the canopy to the trunk door", walk(10850), 40.0))
 	r.append(S("S4: slide into the pond", walk(11900), 14.0))
+	r.append(S("S5: the pearl: wait in the weed (reed zone), take it when the shell is open and both fish look away", pearl(), 120.0))
 	r.append(S("S5: swim to the island's foot", func():
 		ctl.run = 1.0
 		ctl.holding = (hy() - 70.0 > hero.surface_y + 90.0 or _gasping()) if hero.swimming else false
 		if hero.swimming and hx() > 15100 and hy() > 1350:
 			ctl.holding = true
 		return hx() > 15150.0 and hy() < 1300.0, 70.0))
+	r.append(S("S6: the socket: the pearl in it", func():
+		walk(15275).call()
+		return bool(_socket_placed()), 30.0))
+	r.append(S("S6: the lamps in the pearl's order: the keeper goes to the light", lamps(), 60.0))
 	r.append(S("S6: to the egg", walk(15440), 40.0))
 	r.append(S("S6: take the egg (touch)", func():
 		walk(15620).call()
@@ -349,6 +354,77 @@ func mirrors() -> Callable:
 		if _turn_cd <= 0.0 and not bool(m.get("locked")) and float(m.get("_settle")) <= 0.0 and float(m.get("_back_t")) <= 0.0:
 			ctl.strike_at = m.hit_center()
 			_turn_cd = 0.8
+		return false
+
+
+## TASK_40 row 2: the pearl of light (A)
+func _shell() -> Node2D:
+	return get_first_node_in_group("l1_shell")
+
+
+func _socket_placed() -> bool:
+	var so: Node = get_first_node_in_group("l1_socket")
+	return so == null or bool(so.get("placed"))
+
+
+func _keep_depth(y: float) -> void:
+	ctl.holding = hy() > y
+
+
+func pearl() -> Callable:
+	return func():
+		if bool(lv("pearl", false)) or _shell() == null:
+			return true
+		var sh := _shell()
+		if not hero.swimming:
+			ctl.run = 1.0
+			return false
+		var wait_at := Vector2(13600.0, 1720.0)
+		var away := true
+		for f in get_nodes_in_group("l1_fishguard"):
+			var fx: float = f.global_position.x
+			# the whole way from here to the shell must lie BEHIND it (and it is not already coming)
+			var lo := minf(hx(), sh.global_position.x) - 60.0
+			var hi := maxf(hx(), sh.global_position.x) + 60.0
+			var behind: bool = (f.facing > 0.0 and hi < fx - 40.0) or (f.facing < 0.0 and lo > fx + 40.0)
+			if not behind or String(f.state) in ["tele", "dash"]:
+				away = false
+		var go: bool = away and ((bool(sh.call("is_open")) and float(sh.get("st")) < 0.5) or (String(sh.state) == "shut" and float(sh.get("st")) > sh.SHUT - 1.3))      # (as a player learns the rhythm: go just before it opens)
+		if int(step_t * 2.0) != int((step_t - 1.0 / 60.0) * 2.0) and OS.get_environment("PTRACE") != "":
+			var fs := ""
+			for f in get_nodes_in_group("l1_fishguard"):
+				fs += " fish(%d,%d f%d %s sees=%s)" % [f.global_position.x, f.global_position.y, f.facing, f.state, str(f.sees_hero())]
+			print("  t=%.1f hero(%d,%d) shell=%s st=%.1f away=%s go=%s hid=%s%s" % [step_t, hx(), hy(), sh.state, sh.st, str(away), str(go), str(L1P.hidden_in_weed(self, hero)), fs])
+		if go or (_going and (bool(sh.call("is_open")) or float(sh.get("st")) > sh.SHUT - 1.3)):
+			_going = true
+			ctl.run = clampf((sh.global_position.x - hx()) / 120.0, -1.0, 1.0)
+			ctl.holding = false
+		else:
+			_going = false
+			ctl.run = clampf((wait_at.x - hx()) / 160.0, -1.0, 1.0) * (1.0 if absf(wait_at.x - hx()) > 25.0 else 0.0)
+			_keep_depth(wait_at.y)
+		return false
+var _going := false
+
+
+func lamps() -> Callable:
+	return func():
+		if bool(lv("keeper_lured", false)):
+			return true
+		var so: Node = get_first_node_in_group("l1_socket")
+		if so == null:
+			return true
+		var ord: Array = so.get("order")
+		var nx := int(so.get("next"))
+		var lp: Node2D = (so.get("lamps") as Array)[int(ord[mini(nx, 2)])]
+		if absf(hx() - lp.global_position.x) > 90.0:
+			walk(lp.global_position.x - 40.0).call()
+			return false
+		ctl.run = 0.0
+		_turn_cd -= 1.0 / 60.0
+		if _turn_cd <= 0.0:
+			ctl.strike_at = lp.hit_center()
+			_turn_cd = 0.7
 		return false
 
 

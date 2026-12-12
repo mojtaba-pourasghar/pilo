@@ -253,12 +253,46 @@ func _swim_view(delta: float) -> void:
 		_egg_sp.visible = true
 		var chest: Vector2 = target + Vector2(0.0, -34.0).rotated(rig.rotation) + Vector2(face * 20.0, 14.0).rotated(rig.rotation * 0.2)
 		_egg_sp.position = chest + Vector2(0, 22)
+	_pearl_view()
 	_bubble_in -= delta
 	if _bubble_in <= 0.0 and (kind == "under" or kind == "dive"):
 		_bubble_in = randf_range(1.4, 2.4) * (1.8 if body.reed else 1.0)
 		var head2: Node2D = rig.bones["head"]
 		WaterFx.breath(_level, head2.global_position + Vector2(face * 16.0, -6.0), body.surface_y)
 	_reed_view(face, kind)
+
+
+## TASK_40 row 2: the pearl of light glows in his front hand (on land and in the water)
+var _pearl_sp: Sprite2D
+var _pearl_gl: Sprite2D
+func _pearl_view() -> void:
+	if not body.pearl:
+		if _pearl_sp != null:
+			_pearl_sp.visible = false
+			_pearl_gl.visible = false
+		return
+	if _pearl_sp == null:
+		_pearl_gl = Sprite2D.new()
+		_pearl_gl.texture = BowShot._soft_dot()
+		_pearl_gl.material = BowShot._add()
+		_pearl_gl.modulate = Color(1.0, 0.85, 0.5, 0.75)
+		_pearl_gl.scale = Vector2(1.9, 1.9)
+		_pearl_gl.top_level = true
+		_pearl_gl.z_index = 29
+		add_child(_pearl_gl)
+		_pearl_sp = Sprite2D.new()
+		_pearl_sp.texture = load("res://art/l1/uw/pearl.png")
+		_pearl_sp.scale = Vector2.ONE * (30.0 / float(_pearl_sp.texture.get_height()))
+		_pearl_sp.top_level = true
+		_pearl_sp.z_index = 31
+		add_child(_pearl_sp)
+	_pearl_sp.visible = true
+	_pearl_gl.visible = true
+	var hand: Node2D = rig.bones["hand_f"] if rig.bones.has("hand_f") else rig.bones["head"]
+	var at: Vector2 = hand.global_position + Vector2(0, -6)
+	_pearl_sp.global_position = at
+	_pearl_gl.global_position = at
+	_pearl_gl.modulate.a = 0.6 + 0.15 * sin(Time.get_ticks_msec() / 1000.0 * 4.0)
 
 
 ## TASK_38 row 5 + TASK_39 row 3: the breathing reed. On land it is tucked in his belt behind the back (never in the air). In the water it sits in his
