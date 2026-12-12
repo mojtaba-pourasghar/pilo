@@ -9,10 +9,10 @@ extends Node
 const DIR := "res://art/world/sky_life/"
 ## which environments show what: [clouds+birds, leaves, seeds+butterflies, night, wisps, rays]
 const DAYSKY := ["l1_dawn", "l1_dusk", "l1_mdawn"]
-const LEAFY := ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_pond", "l1_trunk"]
+const LEAFY := ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_pond", "l1_trunk", "l1_k2_canopy"]
 const MEADOW := ["l1_dawn", "l1_mdawn", "l1_garden"]
-const WISPY := {"l1_grey": 1.0, "l1_cage": 1.0, "l1_pond": 0.4}
-const RAYS := {"l1_trunk": 1.0, "l1_pond": 0.8, "l1_garden": 0.6}
+const WISPY := {"l1_grey": 1.0, "l1_cage": 1.0, "l1_pond": 0.4, "l1_k2_hollow": 0.9, "l1_k2_fall": 0.7, "l1_k2_canopy": 0.4}
+const RAYS := {"l1_trunk": 1.0, "l1_pond": 0.8, "l1_garden": 0.6, "l1_k2_canopy": 0.8, "l1_k2_hollow": 0.8}
 
 var level: Node
 var _far: CanvasLayer

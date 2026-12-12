@@ -344,6 +344,44 @@ func blade() -> Callable:
 		return bool(lv("blade", false))
 
 
+## TASK_40 row 5: key 2 in the space the carved stone shows: to its arch (stand still in it), across the space (a jump at each gap of the canopy,
+## the rest of the curtain of the falls), the key, then the arch at the end (stand still) back to the main path
+func key2_space() -> Callable:
+	return func():
+		var idx := int(level.key_spot)
+		var x0: float = L1K2.X0[idx]
+		if bool(lv("key2", false)) and hx() < 20000.0:
+			return true
+		if hx() < 20000.0 and not bool(lv("key2", false)):
+			var arch_x := 8150.0 + 250.0 * float(idx)
+			if absf(hx() - arch_x) > 35.0:
+				walk(arch_x).call()
+			else:
+				ctl.run = 0.0                                # (standing still inside the arch)
+				ctl.holding = false
+			return false
+		var back := bool(lv("key2", false))
+		var tx := (x0 + 3400.0) if back else (x0 + 3150.0)
+		if back and absf(hx() - tx) < 35.0:
+			ctl.run = 0.0
+			return false
+		if idx == 0 and hero.is_on_floor() and not back:
+			for ex in [x0 + 570.0, x0 + 1670.0]:
+				if absf(hx() - ex) < 30.0:
+					ctl.jump_power = 1.0
+					ctl.jump_dir = 1.0
+		if idx == 2 and not back:
+			for f in get_nodes_in_group("l1_fall"):
+				var dx: float = f.global_position.x - hx()
+				if dx > -160.0 and dx < 330.0 and f.call("time_to_pour") < 1.5 and dx > -20.0:
+					ctl.run = 0.0 if dx < 330.0 and dx > 120.0 else ctl.run
+					if dx > 120.0 or f.call("pouring"):
+						ctl.run = 0.0
+						return false
+		walk(tx).call()
+		return false
+
+
 ## TASK_40 row 6: the seeded key 2 of the cage, if it lies between x0 and x1: walk under it and hop for it
 func fetch_key(x0: float, x1: float) -> Callable:
 	return func():
@@ -506,6 +544,7 @@ func _steps_b() -> Array:
 	r.append(S("B2: the Barkshield and the green berry", func():
 		walk(7300).call()
 		return int(lv("berries", 0)) >= 3, 60.0))
+	r.append(S("B3: key 2: the carved stone's symbol, its arch, the space, the key, back by the arch at its end", key2_space(), 120.0))
 	r.append(S("B3: the roof knot (arrow) - the beam falls onto the frame", func():
 		if int(lv("house", 0)) >= 2:
 			return true

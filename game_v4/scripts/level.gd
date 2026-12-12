@@ -125,7 +125,7 @@ var _goal_icon: TextureRect
 const PIT_X := 6400.0                ## TASK_40 row 4: the pit of the pond with the octopus's lair in B
 const BLADE_HILL_X := 1800.0          ## TASK_40 row 3: the hill of the hollow log in B
 const GOAL_STEPS := {"a": ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_escape", "a_goal_nest", "a_goal_done"],
-	"b": ["b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_key1", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
+	"b": ["b_goal_light", "b_goal_blade", "b_goal_food", "b_goal_key1", "b_goal_key2", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]}
 var _goal_label: Label
 var _safe: Array = []                ## recent safe standing places (the rescue bubble's targets after a fall)
 var _safe_t := 0.0
@@ -462,7 +462,7 @@ const SURF_WORDS := [["mud", ["mud", "bog"]], ["snow", ["snow", "ice"]],
 	["stone", ["rock", "stone", "cliff", "boulder", "ruin", "pillar", "arch", "pebble"]],
 	["wood", ["log", "branch", "bridge", "plank", "stump", "trunk", "house", "wood", "lift", "rope", "root", "tree", "post", "stub", "knot"]]]
 ## the environments whose bare ground is not grass
-const GROUND_SURF := {"l1_trunk": "wood", "l1_cage": "dirt", "envB": "stone"}
+const GROUND_SURF := {"l1_trunk": "wood", "l1_cage": "dirt", "envB": "stone", "l1_k2_canopy": "wood", "l1_k2_hollow": "wood", "l1_k2_fall": "stone"}
 
 
 ## What the hero stands on: water where his feet are under a pond's surface, else the floor he touches - a prop by its type or
@@ -563,6 +563,10 @@ func _process(_delta: float) -> void:
 			l1_goal("b_goal_blade")         # TASK_40 row 3: the hill with the hollow log: the blade is the goal while he is on it
 		elif _goal_key == "b_goal_food" and not bool(l1.get("key1", false)) and absf(hero.global_position.x - PIT_X) < 330.0 and hero.global_position.y > 1250.0:
 			l1_goal("b_goal_key1")          # TASK_40 row 4: in the pit of the pond the goal is the key of the octopus' lair
+		elif _goal_key == "b_goal_food" and not bool(l1.get("key2", false)) and hero.global_position.x > 7500.0 and hero.global_position.x < 8900.0 and hero.global_position.y < 1100.0:
+			l1_goal("b_goal_key2")          # TASK_40 row 5: at the carved stone and the three arches the goal is the second key
+		elif _goal_key == "b_goal_key2" and (bool(l1.get("key2", false)) or (hero.global_position.x < 7300.0 or (hero.global_position.x > 9000.0 and hero.global_position.x < 20000.0))):
+			l1_goal("b_goal_food")
 		elif _goal_key == "b_goal_key1" and (bool(l1.get("key1", false)) or absf(hero.global_position.x - PIT_X) > 650.0 or hero.global_position.y < 1100.0):
 			l1_goal("b_goal_food")          # (out of the pit again: the errand he had)
 		elif _goal_key == "b_goal_blade" and absf(hero.global_position.x - BLADE_HILL_X) > 1500.0:
@@ -582,6 +586,8 @@ func _process(_delta: float) -> void:
 	if _combo_label:
 		_combo_label.modulate.a = clampf(_combo_t * 2.0, 0.0, 1.0)
 	for i in range(SECTIONS.size() - 1, -1, -1):
+		if int(l1.get("k2_at", -1)) >= 0:
+			break                                    # (inside a space of key 2 the main path's sections do not run)
 		if hero.global_position.x >= float(SECTIONS[i][0]):
 			if i > _section:
 				_section = i
@@ -837,6 +843,8 @@ func _banner_ouch() -> void:
 func _to_checkpoint() -> void:
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
+	if l1.has("cp_override") and l1.has("k2_at") and int(l1["k2_at"]) >= 0:        # TASK_40 row 5: defeated inside a space of key 2: back at its entrance
+		hero.global_position = l1["cp_override"]
 	hero.velocity = Vector2.ZERO
 	hero.invuln = 1.5
 	if hero.vine:
@@ -2201,7 +2209,7 @@ func ground_era(x: float) -> String:
 		if x + 1.0 >= float(z[0]):
 			env = String(z[1])
 	if String(env).begins_with("l1_"):
-		return "l1g" if env in ["l1_grey", "l1_cage"] else "l1c"
+		return "l1g" if env in ["l1_grey", "l1_cage", "l1_k2_hollow"] else "l1c"
 	return "old" if env in ["envC", "envA_old", "envD", "envE"] else "new"
 
 

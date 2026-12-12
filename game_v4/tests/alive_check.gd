@@ -6,7 +6,7 @@ extends SceneTree
 var args := {}
 const SCENES := {
 	"ch01_l1_a": [["dawn", 1800.0], ["trunk", 11200.0], ["pond", 13000.0], ["dawn_2", 18500.0], ["garden", 22500.0]],
-	"ch01_l1_b": [["grey", 1500.0], ["dusk", 6500.0], ["night", 10500.0], ["cage", 12600.0]],
+	"ch01_l1_b": [["grey", 1500.0], ["dusk", 6500.0], ["night", 10500.0], ["cage", 12600.0], ["k2_canopy", 22000.0], ["k2_hollow", 27000.0], ["k2_fall", 32000.0]],
 }
 const COLS := 6
 const ROWS := 4

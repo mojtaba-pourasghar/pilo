@@ -8,7 +8,7 @@ extends Node2D
 
 const SHOW1 := 8.0
 const SHOW2 := 20.0
-const COMMENTS := ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_blade", "b_goal_key1", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
+const COMMENTS := ["a_goal_pearl", "a_goal_lamps", "a_goal_approach", "a_goal_take", "a_goal_escape", "a_goal_nest", "b_goal_light", "b_goal_blade", "b_goal_key1", "b_goal_key2", "b_goal_food", "b_goal_house", "b_goal_night", "b_goal_keeper", "b_goal_cage", "b_goal_gate"]
 
 var level: Node2D
 var hero: HeroBody
@@ -103,6 +103,18 @@ func target() -> Vector2:
 					return (n as Node2D).call("hit_center") + Vector2(0, -20)
 			for n in tree.get_nodes_in_group("l1_hollowlog"):
 				return (n as Node2D).call("mouth") + Vector2(0, -60)
+		"b_goal_key2":                                        # on the main path: the carved stone, then the right arch; in a space: the end of it
+			var spot := int(level.get("key_spot"))
+			if hero.global_position.x > 20000.0:
+				for k in tree.get_nodes_in_group("l1_ckey"):
+					if int(k.get("slot")) == 2:
+						return (k as Node2D).global_position + Vector2(0, -80)
+				for n in tree.get_nodes_in_group("l1_portal"):
+					if bool(n.d.get("back", false)) and absf((n as Node2D).global_position.x - hero.global_position.x) < 2200.0:
+						return (n as Node2D).global_position + Vector2(0, -120)
+			for n in tree.get_nodes_in_group("l1_portal"):
+				if not bool(n.d.get("back", false)) and int(n.get("idx")) == spot:
+					return (n as Node2D).global_position + Vector2(0, -130)
 		"b_goal_key1":                                        # the key in the niche (the octopus lurks beside it)
 			for k in tree.get_nodes_in_group("l1_ckey"):
 				if int(k.get("slot")) == 1:

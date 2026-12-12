@@ -112,7 +112,7 @@ func _run() -> void:
 	var dead: Array = []
 	# the finale pocket (smoke gate -> cage) is solid until the lamp clears it: the test ends at the gate (the bot tests the rest)
 	for pd in level.data["props"]:
-		if String(pd.type) == "l1_gate":
+		if String(pd.type) == "l1_gate" and x < float(pd.x):
 			xmax = minf(xmax, float(pd.x) - 100.0)
 	var n := 0
 	while x < xmax:

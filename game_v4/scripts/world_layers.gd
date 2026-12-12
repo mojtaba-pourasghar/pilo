@@ -17,7 +17,7 @@ const LAYERS := {
 	"L3": [-28, 0.42, 0.26, 0.98, 0.99],
 	"L6": [6, 1.15, 0.0, 1.12, 1.06],
 }
-const DARK := {"envB": 0.62, "l1_cage": 0.5, "l1_night": 0.3, "l1_trunk": 0.28}           ## vignette strength of dark environments
+const DARK := {"envB": 0.62, "l1_cage": 0.5, "l1_night": 0.3, "l1_trunk": 0.28, "l1_k2_hollow": 0.5}           ## vignette strength of dark environments
 ## The far and middle layers of a dark environment are dimmed and desaturated so the hero stands out from them
 ## (TASK_09 item 2): [brightness, desaturation]. The sky and the foreground keep their painting.
 const DIM := {"envB": [0.78, 0.30]}
@@ -49,7 +49,7 @@ func _ready() -> void:
 			continue
 		for key in LAYERS:
 			var path := DIR % [env, key]
-			if not ResourceLoader.exists(path) or ((Quality.low or String(env).begins_with("l1_")) and key == "L6"):
+			if not ResourceLoader.exists(path) or ((Quality.low or (String(env).begins_with("l1_") and not String(env).begins_with("l1_k2_"))) and key == "L6"):
 				continue                      # low quality: no foreground layer
 			var s := Strip.new()
 			s.tex = load(path)
@@ -57,8 +57,9 @@ func _ready() -> void:
 			if String(env).begins_with("l1_") and key == "L0":
 				s.cfg = [-30, 0.10, 0.05, 1.12, 1.07]       # level 1's far picture is a whole painted scene: it drifts a little more
 			s.fore = key == "L6"
+			s.mirror = String(env).begins_with("l1_k2_")       # (one painting per layer, not seamless: every other repeat is mirrored so no seam shows)
 			s.sway = env == "l1_pond" and key == "L3"
-			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey"]
+			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey", "l1_k2_canopy", "l1_k2_fall", "l1_k2_hollow"]
 			s.modulate.a = 0.0
 			if DIM.has(env) and (key == "L1" or key == "L3"):
 				s.dim = DIM[env]
@@ -154,6 +155,7 @@ class Strip extends Node2D:
 	var cfg: Array
 	var fore := false
 	var sway := false                       ## the islands and reeds of the pond ride the water (Q54)
+	var mirror := false                     ## TASK_40 row 5: alternate repeats are mirrored (the three painted spaces of key 2)
 	var breeze := false                     ## TASK_38 row 3: the tree tops and plants of an outdoor painting move in the wind
 	var dim: Array = []
 	var cam := Vector2.ZERO
@@ -185,10 +187,18 @@ class Strip extends Node2D:
 		var h: float = tex.get_height() * s
 		var bottom: float = view.y * float(cfg[4]) - cam.y * float(cfg[2])
 		# the pictures are made seamless left-right by tools/build_world.py (cross-faded ends): plain repeat
-		var x: float = -fposmod(cam.x * float(cfg[1]), w)
+		var raw: float = cam.x * float(cfg[1])
+		var x: float = -fposmod(raw, w)
+		var tile: int = int(floor(raw / w)) if mirror else 0
 		while x < view.x:
-			draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
+			if mirror and (tile & 1) == 1:
+				draw_set_transform(Vector2(x + w + 0.5, 0.0), 0.0, Vector2(-1.0, 1.0))
+				draw_texture_rect(tex, Rect2(0.0, bottom - h, w + 1.0, h), false)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			else:
+				draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
 			x += w
+			tile += 1
 
 
 static var _sway_shader: Shader
@@ -241,7 +251,7 @@ func darkness_at(x: float) -> float:
 	return clampf(d, 0.0, 1.0)
 
 
-const DARK_FOR_HERO := {"envB": 1.0, "envA_new": 0.25, "l1_cage": 0.8, "l1_night": 0.6, "l1_trunk": 0.5, "l1_under": 0.4, "l1_grey": 0.2}
+const DARK_FOR_HERO := {"l1_k2_hollow": 0.7, "envB": 1.0, "envA_new": 0.25, "l1_cage": 0.8, "l1_night": 0.6, "l1_trunk": 0.5, "l1_under": 0.4, "l1_grey": 0.2}
 
 static var _fore_shader: Shader
 
