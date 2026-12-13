@@ -64,3 +64,6 @@
 | Market: companions + evolution | `assets/art/v3/v3_ui_companions_shop.png` | ✅ built |
 | Market: coins / video / daily gift | `assets/art/v3/v3_ui_coins_shop.png` | ✅ built (hearts tab) |
 | Market: heroes | `assets/art/v3/v3_ui_heroes_shop.png` | ⏸ Q17 (heroes not in the story) |
+
+## V6 — فروشگاه همراه/یاور/پدربزرگ، پنجرهٔ آماده‌سازی، ردِّ زمان، دفتر خاطره (۱۳ دسامبر ۲۰۲۶ — طرح مدیر پروژه ✅ تأییدشده)
+مرجع: `docs/design_sheets/SCREENS_V6_SHOP_PREP.md` (S1–S5). هنر نهایی با کیت موجود؛ جانگهدار تا آن موقع.
