@@ -523,3 +523,7 @@
 ## گام ۸۴ — جاروی `run_all_checks` (لینوکس، xvfb) — قرمز، رفع‌نشده
 OK: art_alpha (۰ هاله)، terrain_seam، anim_audit، water_check، pause_click، story_first_time. **FAIL (رفع نشد):** soft_audit (۱۰ مشکل)، collision_visual_check («برخورد پل به‌تفکیک قطعه پیاده نشده»)، contact_check (۱۰ مورد؛ همان ۹ مورد Q89 + یکی)، rock_check (۲ از ۱۰)، scene_white_check (۳۲ لکهٔ سفید در ۱۲۰ عکس)، screenshot_review (عکس‌ها را انسان ندیده). بخشی از این‌ها پیش از این نشست بوده؛ علت هر کدام را بررسی نکردم.
 Q90 (۴): contact_check هنوز ۱۰ مورد دارد؛ Q87 (شمارندهٔ ردّ نور، هم‌پوشانی بنر، بخش ج سناریو) در این نشست شروع نشد.
+
+## گام ۸۵ — Q90 (۴): contact_check، ۶ از ۱۰ مورد رفع شد (ادامه دارد)
+- `tests/contact_check.gd --search`: برای هر موردِ ناموفق جابه‌جایی کوچک (dx, dy) را امتحان و اولین جابه‌جایی قبولی را چاپ می‌کند.
+- اعمال‌شده: old_tree A (y+10)، stone_a A (x−20)، reeds B 5660 (y+4)، سه تابلوی ایست‌بازرسی A (نادج در `level.gd`). **رفع‌نشده (۴):** reeds A ۱۶۷۰۰، reeds B ۶۱۵۰، stump_c B ۶۷۵۰، enemy murkling B ۶۷۰۷ (جابه‌جایی کوچک کافی نیست؛ زمین آنجا ناهموار/لبه است؛ بررسی عکس‌ها در جریان). هنوز contact_check کامل بعد از این تغییرها اجرا و تأیید نشده است.

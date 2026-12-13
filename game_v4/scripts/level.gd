@@ -363,6 +363,8 @@ func _ready() -> void:
 		if bool(data.get("l1", false)):
 			var sign_sp := L1.sprite(self, "sign_clock", 150.0)
 			sign_sp.position = Vector2(float(cp[0]) - 60.0, snap_y(float(cp[0]) - 60.0, float(cp[1]) + 22.0) + 2.0)
+			if level_id == "ch01_l1_a":                   # contact_check: these three stand on uneven ground, nudged until they touch it
+				sign_sp.position += {15260: Vector2(60, 0), 16950: Vector2(0, 14), 19950: Vector2(10, 22)}.get(int(cp[0]), Vector2.ZERO)
 			sign_sp.z_index = 1
 			continue
 		var lantern := Sprite2D.new()

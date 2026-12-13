@@ -305,7 +305,7 @@
    "type": "l1_deco",
    "art": "old_tree",
    "x": 1750,
-   "y": 700,
+   "y": 710,
    "h": 520,
    "flip": false,
    "sway": 0.5,
@@ -730,7 +730,7 @@
   {
    "type": "l1_deco",
    "art": "stone_a",
-   "x": 16050,
+   "x": 16030,
    "y": 1250,
    "h": 100,
    "flip": false,

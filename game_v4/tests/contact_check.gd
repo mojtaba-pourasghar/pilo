@@ -62,6 +62,8 @@ func _run() -> void:
 				continue
 			checked += 1
 			var ok: bool = r.sink >= SINK_MIN and r.sink <= SINK_MAX and r.air <= AIR_MAX
+			if not ok and args.has("search"):
+				await _search(level, cam, o, id)
 			if not ok:
 				bad += 1
 				print("CONTACT %s %-26s x=%5d  into ground %5.1f px, foot in the air %5.1f px" % [id, o.name, int(o.pos.x), r.sink, r.air])
@@ -199,6 +201,26 @@ func _measure(level: Node2D, cam: Camera2D, o: Dictionary) -> Dictionary:
 	if sink == -INF:
 		return {}
 	return {"sink": sink, "air": maxf(air, 0.0), "at": at}
+
+
+## --search: for a failing thing, try small moves (dx along the ground, dy down) and print the first that passes (sink and air both ok)
+func _search(level: Node2D, cam: Camera2D, o: Dictionary, id: String) -> void:
+	var n: Node2D = o.nodes[0]
+	var home: Vector2 = n.global_position
+	var best := []
+	for dx in [0, -10, 10, -20, 20, -30, 30, -40, 40, -60, 60, -80, 80, -120, 120]:
+		for dy in [0, 2, 4, 6, 8, 10, 14, 18, 22]:
+			n.global_position = home + Vector2(dx, dy)
+			var o2: Dictionary = o.duplicate()
+			o2.pos = n.global_position
+			var r: Dictionary = await _measure(level, cam, o2)
+			if not r.is_empty() and r.sink >= SINK_MIN + 1.0 and r.sink <= SINK_MAX - 3.0 and r.air <= AIR_MAX - 1.0:
+				best.append([dx, dy])
+				break
+		if not best.is_empty():
+			break
+	n.global_position = home
+	print("   SEARCH %s %s x=%d -> %s" % [id, o.name, int(home.x), str(best)])
 
 
 func _surface(level: Node2D, x: float, o: Dictionary) -> float:
