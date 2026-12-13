@@ -45,29 +45,6 @@ GRANDFATHER = {
     },
 }
 
-TIKKIT = {
-    "sheet_dil": 3, "sheet_min": 600,
-    "parts": {
-        "body":      ("characters/tikkit_parts_v2", 2, None, (170, 215), None, (0, -300), 20, 0.0),
-        "tail":      ("characters/tikkit_parts_v2", 24, None, (20, 160), "body", (70, 350), 4, 0.0),
-        "wing_l1":   ("characters/tikkit_parts_v2", 0, None, (212, 188), "body", (90, 170), 6, 0.0),
-        "wing_l2":   ("characters/tikkit_parts_v2", 5, None, (212, 38), "body", (95, 215), 5, 0.0),
-        "wing_l3":   ("characters/tikkit_parts_v2", 8, None, (165, 20), "body", (100, 255), 4, 0.0),
-        "wing_r1":   ("characters/tikkit_parts_v2", 1, None, (20, 188), "body", (250, 170), 6, 0.0),
-        "wing_r2":   ("characters/tikkit_parts_v2", 6, None, (14, 38), "body", (245, 215), 5, 0.0),
-        "wing_r3":   ("characters/tikkit_parts_v2", 9, None, (12, 20), "body", (240, 255), 4, 0.0),
-        "dial":      ("characters/tikkit_parts_v2", 3, None, (151, 153), "body", (170, 262), 10, 0.0),
-        "hour_hand": ("characters/tikkit_parts_v2", 4, None, (30, 185), "dial", (151, 153), 12, -0.5),
-        "minute_hand": ("characters/tikkit_parts_v2", 7, None, (30, 118), "dial", (151, 153), 13, 1.2),
-        "eye_l":     ("characters/tikkit_parts_v2", 16, None, (73, 73), "body", (115, 145), 14, 0.0),
-        "eye_r":     ("characters/tikkit_parts_v2", 17, None, (73, 73), "body", (240, 145), 14, 0.0),
-        "brow_l":    ("characters/tikkit_parts_v2", 10, None, (32, 14), "body", (115, 62), 15, 0.0),
-        "brow_r":    ("characters/tikkit_parts_v2", 11, None, (32, 14), "body", (240, 62), 15, 0.0),
-        "paw_l":     ("characters/tikkit_parts_v2", 22, None, (78, 12), "body", (110, 405), 8, 0.0),
-        "paw_r":     ("characters/tikkit_parts_v2", 23, None, (76, 12), "body", (235, 405), 8, 0.0),
-    },
-}
-
 _cache = {}
 
 
@@ -188,7 +165,7 @@ def contact(who, manifest):
 
 
 if __name__ == "__main__":
-    for who, spec in (("grandfather", GRANDFATHER), ("tikkit", TIKKIT)):
+    for who, spec in (("grandfather", GRANDFATHER)):
         if len(sys.argv) < 2 or who in sys.argv[1:]:
             build(who, spec)
 

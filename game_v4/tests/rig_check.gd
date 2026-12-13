@@ -96,7 +96,7 @@ func _boot_report(w: String) -> void:
 
 
 func _manifests() -> void:
-	for who in ["arsam", "grandfather", "tikkit"]:
+	for who in ["arsam", "grandfather"]:
 		var path := "res://data/rig_%s.json" % who
 		ok(FileAccess.file_exists(path), "manifest %s exists" % who)
 		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -112,7 +112,6 @@ func _manifests() -> void:
 		ok(orphans.is_empty(), "%s: every parent exists %s" % [who, orphans])
 	var rig := PartRig.new()
 	add_child(rig)
-	ok(rig.build("tikkit") and rig.bones.size() == 17, "Tikkit builds into 17 joints")
 	rig.build("grandfather")
 	ok(rig.bones.size() == 23 and rig.variants.has("eye") and rig.variants.has("cape") and rig.variants["head"].size() == 5 and rig.variants["hand_n"].size() == 10, "the grandfather (v6 profile rig) builds into 23 joints (with the eyelids): 5 heads, 10 hands, a cape")
 	rig.queue_free()

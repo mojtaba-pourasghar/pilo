@@ -189,7 +189,7 @@ func _route() -> Array:
 ## cage (shot free), the time key (wherever the seed put it: all three spots are on this route), the gate.
 func _route_l1b() -> Array:
 	var r := []
-	r.append({"name": "follow Tikkit through the dead forest", "run": 1.0, "done": func(h): return h.global_position.x > 2170.0, "timeout": 8.0})
+	r.append({"name": "follow Pilo through the dead forest", "run": 1.0, "done": func(h): return h.global_position.x > 2170.0, "timeout": 8.0})
 	r.append({"name": "jump the springing root", "run": 1.0, "jump": [1.0, 1.0], "done": func(h): return h.global_position.x > 2560.0 and h.is_on_floor(), "timeout": 4.0})
 	r.append({"name": "over the root bridge (or the two root stumps without the deed)", "run": 1.0, "act": func(h, c, st):
 		# without the bridge: hop stump to stump (jumps at the bank's edge and on each stump)
@@ -450,7 +450,7 @@ func _route_l2a(which: String) -> Array:
 ## (a rope bridge with the deed, six shaky logs without), the far ledge, the rotten and the sound log, the far bank.
 func _route_l2b(which: String) -> Array:
 	var r := []
-	r.append({"name": "follow Tikkit through the dead forest", "run": 1.0, "done": func(h): return h.global_position.x > 3900.0, "timeout": 14.0})
+	r.append({"name": "follow Pilo through the dead forest", "run": 1.0, "done": func(h): return h.global_position.x > 3900.0, "timeout": 14.0})
 	r.append({"name": "to the cracked root and over it (it shakes)", "run": 1.0, "done": func(h): return h.global_position.x > 5200.0, "timeout": 8.0})
 	r.append({"name": "to J1, just before the spring", "run": 1.0, "done": func(h): return h.global_position.x > 6200.0, "timeout": 8.0})
 	if which == "upper":
