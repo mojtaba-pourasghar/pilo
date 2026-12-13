@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""PLACEHOLDER rigs (rule 27): every moving thing that has no painted art yet is a REAL part rig (joints and pivots) drawn
+with flat shapes. Writes data/blank_rigs.json. Never final art (rule 10): art parts replace the shapes, joint for joint."""
+import json, os
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "blank_rigs.json")
+
+
+def part(parent, at, kind, size, color, z=0, off=(0, 0)):
+    """joint at `at` (px from the parent's joint; y up is negative); the shape's centre is `off` from the joint (the pivot)."""
+    return {"parent": parent, "at": list(at), "shape": kind, "size": list(size), "color": color, "z": z, "off": list(off)}
+
+
+def person(body, legs, hair, skin, tool, tool_color, tall=1.0, wide=1.0, extra=None):
+    w, t = wide, tall
+    p = {
+        "hips": part(None, (0, -62 * t), "ellipse", (40 * w, 26), legs, 2),
+        "torso": part("hips", (0, -6), "capsule", (46 * w, 62 * t), body, 3, (0, -28 * t)),
+        "neck": part("torso", (2, -56 * t), "capsule", (14, 16), skin, 3, (0, -5)),
+        "head": part("neck", (0, -10), "ellipse", (44, 46), skin, 5, (3, -18)),
+        "hair": part("head", (0, -34), "ellipse", (48, 26), hair, 6, (-4, -2)),
+        "eye": part("head", (16, -20), "ellipse", (7, 9), "#2a1d12", 7),
+        "brow": part("head", (16, -28), "capsule", (13, 4), hair, 7),
+        "mouth": part("head", (16, -6), "capsule", (11, 4), "#7a3a30", 7),
+    }
+    for s, z in (("n", 4), ("f", 1)):
+        x = 6 if s == "n" else -6
+        p["upperarm_" + s] = part("torso", (x, -46 * t), "capsule", (15 * w, 34), body, z + (2 if s == "n" else -1), (0, 14))
+        p["forearm_" + s] = part("upperarm_" + s, (0, 30), "capsule", (13 * w, 32), body, z + (2 if s == "n" else -1), (0, 13))
+        p["hand_" + s] = part("forearm_" + s, (0, 29), "ellipse", (15, 15), skin, z + (3 if s == "n" else -1), (0, 4))
+        p["thigh_" + s] = part("hips", (x, 4), "capsule", (19 * w, 36 * t), legs, z - 1, (0, 14 * t))
+        p["shin_" + s] = part("thigh_" + s, (0, 30 * t), "capsule", (15 * w, 34 * t), legs, z - 1, (0, 13 * t))
+        p["foot_" + s] = part("shin_" + s, (0, 28 * t), "capsule", (30, 13), "#4a2f1c", z - 1, (8, 2))
+    if tool == "axe":
+        p["tool"] = part("hand_n", (0, 4), "capsule", (8, 58), "#6b4522", 8, (0, -10))
+        p["tool_head"] = part("tool", (0, -32), "poly", (30, 26), tool_color, 9, (9, -4))
+    elif tool == "staff":
+        p["tool"] = part("hand_n", (0, 4), "capsule", (7, 92), "#6b4522", 8, (0, -14))
+        p["tool_head"] = part("tool", (0, -58), "ellipse", (20, 20), tool_color, 9)
+    elif tool == "sling":
+        p["tool"] = part("hand_n", (0, 4), "capsule", (6, 40), "#8a6a3a", 8, (0, 16))
+        p["tool_head"] = part("tool", (0, 36), "ellipse", (16, 12), tool_color, 9)
+    else:
+        p["tool"] = part("hand_n", (0, 4), "capsule", (8, 46), "#6b4522", 8, (0, -10))
+        p["tool_head"] = part("tool", (0, -26), "poly", (34, 16), tool_color, 9, (0, 0))
+    # secondary motion (rule 27): a scarf / braid chain of its own
+    p["tail_a"] = part("torso", (-18, -48 * t), "capsule", (13, 30), extra or hair, 1, (-12, 4))
+    p["tail_b"] = part("tail_a", (-24, 8), "capsule", (10, 26), extra or hair, 1, (-10, 3))
+    return {"kind": "person", "height": int(172 * t), "parts": p}
+
+
+def fox_elder():
+    fur, pale, mark = "#8a7a66", "#e6dcc4", "#c9932e"
+    p = {
+        "body": part(None, (0, -38), "ellipse", (72, 40), fur, 2),
+        "belly": part("body", (0, 8), "ellipse", (48, 20), pale, 3),
+        "neck": part("body", (26, -10), "capsule", (22, 28), fur, 3, (0, -10)),
+        "head": part("neck", (4, -20), "ellipse", (40, 34), fur, 5, (8, -6)),
+        "muzzle": part("head", (26, -2), "ellipse", (22, 15), pale, 6),
+        "eye": part("head", (14, -10), "ellipse", (6, 8), "#2a1d12", 7),
+        "ear_n": part("head", (4, -20), "poly", (16, 30), fur, 6, (0, -12)),
+        "ear_f": part("head", (-10, -18), "poly", (14, 26), fur, 1, (0, -10)),
+        "mark": part("head", (6, -20), "ellipse", (8, 8), mark, 7),
+        "tail_a": part("body", (-30, -4), "capsule", (22, 40), fur, 1, (-14, -8)),
+        "tail_b": part("tail_a", (-28, -16), "ellipse", (30, 22), pale, 1, (-6, -4)),
+    }
+    for n, x, z in (("leg_f_near", 22, 4), ("leg_b_near", -22, 4), ("leg_f_far", 14, 1), ("leg_b_far", -30, 1)):
+        p[n] = part("body", (x, 10), "capsule", (13, 32), fur if z > 1 else "#6e604f", z, (0, 12))
+    return {"kind": "beast", "height": 92, "parts": p}
+
+
+RIGS = {
+    "tamrel": person("#7a5230", "#4c5a34", "#b4622c", "#e2b48c", "axe", "#a8b2b8", 0.96, 1.22, "#b4622c"),
+    "fenwyl": person("#4f7a66", "#2f4a44", "#d8d2c0", "#d9a87e", "staff", "#8fe6c8", 1.04, 0.92, "#86b59a"),
+    "quorin": person("#3f5a7a", "#35384a", "#2e2622", "#c99470", "sling", "#c8a15a", 1.0, 0.96, "#c0553a"),
+    "dravo": person("#8a3f34", "#4a3a30", "#6e6a66", "#d6a47e", "hammer", "#8d949c", 1.1, 1.18, "#c9932e"),
+    "pilo_elder": fox_elder(),
+}
+
+json.dump(RIGS, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("wrote", len(RIGS), "rigs:", ", ".join(RIGS))

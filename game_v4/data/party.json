@@ -1,0 +1,22 @@
+{
+ "_note": "TASK_44 row 1 (V6_01). Every helper has 3 powers: utility (puzzles), active (arena), special (charged).",
+ "switch": {"cooldown": 6.0, "work_seconds": 12.0, "work_radius": 600.0, "zone": 150.0, "revive_hold": 3.0, "hearts_halves": 6},
+ "helpers": {
+  "tamrel": {"name": "helper_tamrel", "rig": "tamrel", "color": "c9933f", "roles": ["build", "combat"],
+   "utility": {"id": "build", "name": "power_build"},
+   "active": {"id": "axe_throw", "name": "power_axe", "cooldown": 9.0, "role": "shield", "halves": 0},
+   "special": {"id": "quick_wall", "name": "power_wall", "charge": 24.0}},
+  "fenwyl": {"name": "helper_fenwyl", "rig": "fenwyl", "color": "5fb89a", "roles": ["puzzle", "heal"],
+   "utility": {"id": "read", "name": "power_read"},
+   "active": {"id": "slow_song", "name": "power_song", "cooldown": 12.0, "role": "calm", "halves": 0},
+   "special": {"id": "heal_all", "name": "power_heal", "charge": 30.0}},
+  "quorin": {"name": "helper_quorin", "rig": "quorin", "color": "4f7fb8", "roles": ["scout", "combat"],
+   "utility": {"id": "sling", "name": "power_sling"},
+   "active": {"id": "flash", "name": "power_flash", "cooldown": 8.0, "role": "distract", "halves": 0},
+   "special": {"id": "volley", "name": "power_volley", "charge": 26.0}},
+  "dravo": {"name": "helper_dravo", "rig": "dravo", "color": "b0533f", "roles": ["build", "puzzle"],
+   "utility": {"id": "forge", "name": "power_forge"},
+   "active": {"id": "anvil", "name": "power_anvil", "cooldown": 10.0, "role": "shield", "halves": 0},
+   "special": {"id": "quick_wall", "name": "power_wall", "charge": 24.0}}
+ }
+}

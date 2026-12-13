@@ -19,7 +19,9 @@ var _target: Node2D = null
 var _hits_left := 1
 var _atk_hit_done := false
 var cooldown := 0.0
-var _rig: FoxRig
+var _rig: Node2D                     ## FoxRig (Pilo) or the placeholder BlankRig (the elder Pilo of the old world)
+var kind_id := "pilo"                 ## "pilo" (the new world) or "pilo_elder" (the old world's)
+var order_stay := false               ## TASK_45: "بمان": it waits where it is (a weight plate) until "بیا"
 var _cfg := {}
 var _vel := Vector2.ZERO
 var _t := 0.0
@@ -44,8 +46,14 @@ func _ready() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	stage = stage_for_progress()
 	_cfg = d.stage_rules[str(stage)]
-	_rig = FoxRig.new()
-	_rig.build(d.stages[stage - 1].rig)
+	if kind_id == "pilo_elder":
+		_cfg = (_cfg as Dictionary).duplicate()
+		_cfg.scale = 1.0
+		_rig = BlankRig.make("pilo_elder")
+	else:
+		var fox := FoxRig.new()
+		fox.build(d.stages[stage - 1].rig)
+		_rig = fox
 	_rig.scale = Vector2.ONE * float(_cfg.scale)
 	add_child(_rig)
 	if hero:
@@ -180,6 +188,8 @@ func _physics_process(delta: float) -> void:
 	_act_t += delta
 	var speed := float(_cfg.speed)
 	var goal_x := hero.global_position.x - hero.facing * 120.0
+	if order_stay and act == "follow":
+		goal_x = global_position.x
 	if act == "attack":
 		if _target == null or not is_instance_valid(_target) or (_target is Enemy and _target.released):
 			act = "follow"
@@ -233,6 +243,9 @@ func _physics_process(delta: float) -> void:
 		elif act != "attack" and absf(dx) > 20.0:
 			# a real step (not a slope - slopes are followed by the ground snap): jump it
 			var ahead := _ground_at(global_position.x + signf(_vel.x) * 70.0, global_position.y - 200.0)
+			if ahead == INF and level != null and level.get("v6") != null and absf(dx) > 150.0 and not order_stay:
+				global_position = hero.global_position + Vector2(-70, -20)      # a gap between them: Pilo's short flight
+				_vel = Vector2.ZERO
 			if ahead != INF and ahead < global_position.y - 130.0:
 				_vel.y = -700.0
 		# while attacking it never leaps: it runs along the ground (under/through the hero) straight at the target
@@ -240,7 +253,7 @@ func _physics_process(delta: float) -> void:
 		_vel.y = minf(_vel.y + 2300.0 * delta, 1500.0)
 	global_position += _vel * delta
 	# too far (fell behind, a gap): come to the hero
-	if global_position.distance_to(hero.global_position) > 1000.0 or global_position.y > hero.global_position.y + 900.0:
+	if (global_position.distance_to(hero.global_position) > 1000.0 and not order_stay) or global_position.y > hero.global_position.y + 900.0:
 		global_position = hero.global_position + Vector2(-90, -20)
 		_vel = Vector2.ZERO
 	if absf(_vel.x) > 30.0:
