@@ -1,0 +1,26 @@
+{
+ "_note": "V6_03 §3.2 (chapter 1). type: W = required past work, P = piece found in A, Q = piece found in B. made_in = where it is done / found, needed_in = the levels whose part stays closed without it. auto = granted on entering that level (§3.7: L1 is closed). L4..L8 rows are data only: those levels are not built yet.",
+ "pieces": {
+  "P1": {"type": "P", "made_in": "ch01_l1_a", "needed_in": ["ch01_l2_a"], "auto": "ch01_l2_a"},
+  "Q1": {"type": "Q", "made_in": "ch01_l1_b", "needed_in": ["ch01_l2_b"], "auto": "ch01_l2_b"},
+  "W2": {"type": "W", "made_in": "ch01_l2_a", "needed_in": ["ch01_l2_b"], "at": 3880},
+  "P2": {"type": "P", "made_in": "ch01_l2_a", "needed_in": ["ch01_l3_a"]},
+  "Q2": {"type": "Q", "made_in": "ch01_l2_b", "needed_in": ["ch01_l3_b"]},
+  "W3": {"type": "W", "made_in": "ch01_l3_a", "needed_in": ["ch01_l3_b"]},
+  "P3": {"type": "P", "made_in": "ch01_l3_a", "needed_in": ["ch01_l4_a"]},
+  "Q3": {"type": "Q", "made_in": "ch01_l3_b", "needed_in": ["ch01_l4_b"]},
+  "W4": {"type": "W", "made_in": "ch01_l4_a", "needed_in": ["ch01_l4_b"]},
+  "P4": {"type": "P", "made_in": "ch01_l4_a", "needed_in": ["ch01_l5_a"]},
+  "Q4": {"type": "Q", "made_in": "ch01_l4_b", "needed_in": ["ch01_l5_b"]},
+  "W5": {"type": "W", "made_in": "ch01_l5_a", "needed_in": ["ch01_l5_b"]},
+  "P5": {"type": "P", "made_in": "ch01_l5_a", "needed_in": ["ch01_l6_a"]},
+  "Q5": {"type": "Q", "made_in": "ch01_l5_b", "needed_in": ["ch01_l6_b"]},
+  "W6": {"type": "W", "made_in": "ch01_l6_a", "needed_in": ["ch01_l6_b"]},
+  "P6": {"type": "P", "made_in": "ch01_l6_a", "needed_in": ["ch01_l7_a"]},
+  "Q6": {"type": "Q", "made_in": "ch01_l6_b", "needed_in": ["ch01_l7_b"]},
+  "W7": {"type": "W", "made_in": "ch01_l7_a", "needed_in": ["ch01_l7_b"]},
+  "P7": {"type": "P", "made_in": "ch01_l7_a", "needed_in": ["ch01_l8_a"]},
+  "Q7": {"type": "Q", "made_in": "ch01_l7_b", "needed_in": ["ch01_l8_b"]},
+  "W8": {"type": "W", "made_in": "ch01_l8_a", "needed_in": ["ch01_l8_b"]}
+ }
+}
