@@ -214,8 +214,14 @@ class Rope extends Target:
 		_wheel = _piece("pulley_wheel", Rect2(0, 0, 76, 100), Vector2(0, _wy), Vector2(27.5, 45.0))      # (TASK_41: the wheel alone, soft-cut; not a box with post wood)
 		for ln in ["_rope", "_rope_l", "_rope_r", "_wrope"]:
 			var l := Line2D.new()
-			l.width = 6.0
-			l.default_color = Color(0.74, 0.52, 0.3)
+			l.width = 11.0
+			# the painted rope (the straight part of rope_end), tiled along the line - not a flat brown bar
+			var img := L1.tex("rope_end").get_image()
+			if img.is_compressed():
+				img.decompress()
+			l.texture = ImageTexture.create_from_image(img.get_region(Rect2i(int(img.get_width() * 0.28), 0, int(img.get_width() * 0.5), int(img.get_height() * 0.6))))
+			l.texture_mode = Line2D.LINE_TEXTURE_TILE
+			l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 			l.z_index = -1
 			add_child(l)
 			set(ln, l)

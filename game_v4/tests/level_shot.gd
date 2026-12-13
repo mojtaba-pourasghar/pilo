@@ -37,6 +37,7 @@ func _run() -> void:
 	level.control.set_process(false)
 	if args.has("key") and level.key_node != null:      # stand beside the time key of this play
 		args["xs"] = "%d:%d" % [int(level.key_node.global_position.x - 170.0), int(level.key_node.global_position.y - 20.0)]
+	var index: Array = []                      # which part of the world each photo shows (scene_white_check, seam_allow)
 	for xs in String(args.get("xs", "300")).split(","):
 		var p2 := String(xs).split(":")
 		var x := float(p2[0])
@@ -133,7 +134,14 @@ func _run() -> void:
 				print("seq %d hero=%s %s" % [i, hero.global_position.round(), hero.state])
 		await RenderingServer.frame_post_draw
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
-		get_root().get_viewport().get_texture().get_image().save_png("%s/s_%d%s.png" % [args.out, int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")])
+		var shot := "s_%d%s.png" % [int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")]
+		get_root().get_viewport().get_texture().get_image().save_png("%s/%s" % [args.out, shot])
+		var w := (get_root().get_final_transform() * get_root().get_canvas_transform()).affine_inverse()
+		var tl: Vector2 = w * Vector2.ZERO
+		var br: Vector2 = w * Vector2(get_root().size)
+		index.append({"shot": shot, "level": id, "x0": tl.x, "y0": tl.y, "x1": br.x, "y1": br.y})
+	var f := FileAccess.open("%s/index.json" % args.out, FileAccess.WRITE)
+	f.store_string(JSON.stringify(index))
 	quit()
 
 

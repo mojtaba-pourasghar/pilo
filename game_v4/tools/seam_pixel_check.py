@@ -6,6 +6,7 @@ A seam is a straight vertical edge in the ground: a column pair whose colour dif
 A band fails when the edge is coherent for >= COHERENCE of its rows and the mean colour jump is > JUMP.
   python tools/seam_pixel_check.py DIR [--jump 28] [--coh 0.8]"""
 import glob
+import json
 import os
 import re
 import sys
@@ -15,6 +16,7 @@ from PIL import Image
 BANDS = {"dirt": (650, 720)}
 X0, X1 = 20, 930                      # (the joystick and the buttons are right of 930)
 W = 4                                 # columns averaged on each side of the pair
+THIN = 26                             # an upright thing narrower than this is a rope or a post, not a seam (persists)
 
 
 ANY = "--any" in sys.argv            # read the band whatever it shows (dark zones, a raised path: the brown test would skip it)
@@ -29,6 +31,19 @@ def is_ground(band):
     return brown.mean() >= 0.7
 
 
+def persists(band, x, jump):
+    """a SEAM is a step that stays. A thin upright thing drawn on purpose (a rope, a post, 4..24 px wide) has the same ground on both sides:
+    within THIN columns the colour comes back to what it was before the edge (or had been so just before it). That is not a seam."""
+    n = band.shape[1]
+    left = band[:, max(0, x - W):x].mean(axis=1)
+    right = band[:, x + 1:x + 1 + W].mean(axis=1)
+    for k in range(5, THIN):
+        for ref, at in ((left, x + k), (right, x - k - W)):
+            if 0 <= at and at + W <= n and np.median(np.abs(ref - band[:, at:at + W].mean(axis=1)).sum(axis=1)) < jump * 1.4:
+                return False
+    return True
+
+
 def edges(a, y0, y1, jump, coh):
     out = []
     band = a[y0:y1, X0:X1].astype(float)
@@ -39,7 +54,7 @@ def edges(a, y0, y1, jump, coh):
         right = band[:, x + 1:x + 1 + W].mean(axis=1)
         d = np.abs(left - right).sum(axis=1)                          # per row: the colour jump
         big = d > jump * 1.4
-        if big.mean() >= coh and d.mean() > jump:
+        if big.mean() >= coh and d.mean() > jump and persists(band, x, jump):
             out.append((x + X0, float(d.mean()), float(big.mean())))
     # one seam is a few neighbouring columns: keep the strongest of each group
     res = []
@@ -70,6 +85,21 @@ def main():
             read += int(is_ground(a[y0:y1, X0:X1]))
             for (x, dj, cf) in edges(a, y0, y1, jump, coh):
                 rows.append((hx, name, x, "colour edge jump %.0f coherent %.0f%%" % (dj, cf * 100)))
+    # drawn upright things a person looked at (a rope, a trunk, a post) - tools/seam_allow.json [{"level", "x0", "x1" (world x), "why"}]
+    here = os.path.dirname(os.path.abspath(__file__))
+    allow = json.load(open(os.path.join(here, "seam_allow.json"), encoding="utf-8")) if os.path.exists(os.path.join(here, "seam_allow.json")) else []
+    index = os.path.join(d, "index.json")
+    boxes = {e["shot"]: e for e in json.load(open(index, encoding="utf-8"))} if os.path.exists(index) else {}
+    kept = []
+    for r in rows:
+        e = boxes.get("s_%d.png" % r[0])
+        wx = e["x0"] + r[2] / 1280.0 * (e["x1"] - e["x0"]) if e else None
+        if wx is not None and any(q["level"] == e["level"] and q["x0"] <= wx <= q["x1"] for q in allow):
+            continue
+        kept.append(r[:3] + (r[3] + ("" if wx is None else " (world x %.0f)" % wx),))
+    if len(rows) != len(kept):
+        print("seam_pixel_check: %d finding(s) allowed by seam_allow.json" % (len(rows) - len(kept)))
+    rows = kept
     print("seam_pixel_check %s: %d photos, %d read as ground, %d findings" % (d, len(files), read, len(rows)))
     for r in rows:
         print("  FAIL hero x=%d  %-5s screen col %d: %s" % r)

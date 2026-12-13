@@ -35,7 +35,7 @@ ROWS = [
     (3, "movement and jump", [("bot", "l1_bot", L1)]),
     (4, "backgrounds, no seams", [("shots", "coverage_check", LV), ("shots", "seam_pixel_check", LV)]),
     (5, "living world", [("draw", "alive_check", L1)]),
-    (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", set())]),     # (needs the camera boxes of contact_check --shots, which plays L1-A only)
+    (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", LV)]),
     (7, "sound", [("gd", "surface_sound_check", L1)]),
     (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", {L1A})]),
     (9, "death and continue", [("draw", "death_window_click_check", {L1B, "ch01_l2_a"})]),
