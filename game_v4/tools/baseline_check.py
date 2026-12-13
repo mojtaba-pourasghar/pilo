@@ -37,11 +37,11 @@ ROWS = [
     (5, "living world", [("draw", "alive_check", L1)]),
     (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", LV)]),
     (7, "sound", [("gd", "surface_sound_check", L1)]),
-    (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", {L1A})]),
+    (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", LV)]),
     (9, "death and continue", [("draw", "death_window_click_check", {L1B, "ch01_l2_a"})]),
     (10, "arrows", [("tscn", "ammo_check", L1)]),
     (11, "swim and oxygen", [("tscn", "drown_check", L1)]),
-    (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}), ("tscn", "enemy_check", ANY)]),
+    (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}, "l1_bush"), ("tscn", "enemy_check", ANY)]),
     (13, "guardian and puzzle", [("bot", "l1_bot", L1)]),
     (14, "scarcity and side paths", [("tscn", "scarcity_check", L1)]),
     (15, "hints", [("manual", "docs/HINTS and photos", ANY)]),
@@ -49,7 +49,7 @@ ROWS = [
     (17, "interface", [("manual", "HUD photos", ANY)]),
     (18, "loading and story", [("manual", "photos", ANY)]),
     (19, "shop and economy", [("tscn", "economy_check", ANY)]),
-    (20, "old/new pair (deeds)", [("missing", "deed_check", ANY)]),
+    (20, "old/new pair (deeds)", [("tscn", "deed_check", LV)]),
     (21, "reset and debug", [("draw", "reset_click_check", ANY)]),
 ]
 
@@ -93,7 +93,7 @@ def shots(level):
     return d
 
 
-def check(kind, name, level, cache):
+def check(kind, name, level, cache, per_level=False):
     g = godot()
     base = [g, "--path", G, "--fixed-fps", "60"]
     if kind == "py":
@@ -101,7 +101,7 @@ def check(kind, name, level, cache):
     if kind == "gd":
         return run(base + ["--headless", "-s", "res://tests/%s.gd" % name], level)
     if kind == "tscn":
-        return run(base + ["--headless", "res://tests/%s.tscn" % name])
+        return run(base + ["--headless", "res://tests/%s.tscn" % name], level if per_level else None)
     if kind == "draw":
         return run(base + ["--rendering-driver", "opengl3", "--resolution", "1280x720", "-s", "res://tests/%s.gd" % name])
     if kind == "bot":
@@ -114,6 +114,11 @@ def check(kind, name, level, cache):
         args = ["--any"] if name == "seam_pixel_check" else []
         return run([sys.executable, os.path.join(T, name + ".py"), cache["dir"]] + args)
     return 1, "?"
+
+
+def has_prop(level, kind):
+    data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
+    return any(p.get("type") == kind for p in data.get("props", []))
 
 
 def main():
@@ -136,7 +141,10 @@ def main():
         if only and num not in only:
             continue
         notes, ok = [], True
-        for kind, name, covers in checks:
+        for kind, name, covers, *needs in checks:
+            if needs and not has_prop(level, needs[0]):      # (said out loud: the level has nothing of the kind this tool looks at)
+                notes.append("n/a %s: no %s in the level's data" % (name, needs[0]))
+                continue
             if kind == "manual":
                 s = seen.get(level, {}).get(str(num))
                 good = bool(s) and s["state"] == state(level)
@@ -152,7 +160,7 @@ def main():
                 notes.append("NOCOVER %s plays only %s" % (name, "/".join(sorted(covers))))
                 continue
             if (kind, name) not in done:
-                done[(kind, name)] = check(kind, name, level, cache)
+                done[(kind, name)] = check(kind, name, level, cache, covers == LV)
             code, last = done[(kind, name)]
             ok &= code == 0
             notes.append("%s %s: %s" % ("ok" if code == 0 else "FAIL", name, last))

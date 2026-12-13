@@ -33,10 +33,11 @@ func _sound_playing(file: String) -> bool:
 func _ready() -> void:
 	OS.unset_environment("FREE_MODE")
 	OS.set_environment("ECON_TEST", "1")
-	OS.set_environment("EC_PATH", "/tmp/projectile_hit_check_econ.json")
+	OS.set_environment("EC_PATH", OS.get_user_data_dir() + "/projectile_hit_check_econ.json")
 	OS.set_environment("NO_CARD", "1")
 	OS.set_environment("NO_INTRO", "1")
-	OS.set_environment("LEVEL", "ch01_l1_a")
+	if OS.get_environment("LEVEL") == "":
+		OS.set_environment("LEVEL", "ch01_l1_a")
 	Economy._ensure()
 	var l: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(l)
