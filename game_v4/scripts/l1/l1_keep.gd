@@ -551,7 +551,7 @@ class Tablet extends Node2D:
 
 	func _ready() -> void:
 		z_index = -1
-		var st := L1.sprite(self, "stone_b", 200.0)
+		var st := L1.sprite(self, "tablet_rock", 210.0)
 		st.modulate = Color(0.5, 0.52, 0.72)              # (the cave's cool stone)
 		var ord: Array = L1K.order(level)
 		for i in 3:

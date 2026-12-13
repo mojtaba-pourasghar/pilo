@@ -42,7 +42,7 @@ class Carve extends Node2D:
 	func _ready() -> void:
 		add_to_group("l1_carve")
 		z_index = -1
-		var st := L1.sprite(self, "stone_b", 230.0)
+		var st := L1.sprite(self, "tablet_rock", 230.0)
 		st.modulate = Color(0.62, 0.62, 0.7)
 		for i in 3:
 			var c := Sprite2D.new()
@@ -137,7 +137,7 @@ class Alcove extends Node2D:
 		idx = int(d.get("idx", 0))
 		add_to_group("l1_alcove")
 		z_index = -1
-		var st := L1.sprite(self, "stone_b", 120.0)
+		var st := L1.sprite(self, "tablet_rock", 130.0)
 		st.modulate = Color(0.7, 0.7, 0.78)
 		st.position = Vector2(0, 0)
 		if idx != int(level.get("key_spot")):                                   # not here: a small reward (coins, arrows)
