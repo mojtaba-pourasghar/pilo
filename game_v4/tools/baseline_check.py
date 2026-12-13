@@ -38,7 +38,7 @@ ROWS = [
     (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", LV)]),
     (7, "sound", [("gd", "surface_sound_check", L1)]),
     (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", LV)]),
-    (9, "death and continue", [("draw", "death_window_click_check", {L1A, L1B, "ch01_l2_a"})]),
+    (9, "death and continue", [("draw", "death_window_click_check", {L1A, L1B, "ch01_l2_a", "ch01_l2_b"})]),
     (10, "arrows", [("tscn", "ammo_check", L1)]),
     (11, "swim and oxygen", [("tscn", "drown_check", L1)]),
     (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}, "l1_bush"), ("tscn", "enemy_check", ANY)]),
@@ -53,6 +53,17 @@ ROWS = [
     (21, "reset and debug", [("draw", "reset_click_check", ANY)]),
 ]
 
+# TASK_45: the V6 levels (level 2 and on) have their own player and checks for these rows. A row not listed here is checked as above:
+# where only a level-1 tool exists it stays NOCOVER (never counted as a pass).
+V6 = {"ch01_l2_a", "ch01_l2_b"}
+ECON = [("tscn", "economy_check", ANY), ("tscn", "shop_check", ANY), ("tscn", "companion_check", ANY)]
+V6_ROWS = {
+    3: [("bot", "v6_bot", V6)],
+    13: [("gd", "arena_check", ANY), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    19: ECON + [("gd", "purchase_gate_check", ANY)],
+    20: [("tscn", "deed_check", LV), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
+}
+
 
 def state(level):
     h = hashlib.sha1()
@@ -63,8 +74,9 @@ def state(level):
     return h.hexdigest()
 
 
-def run(cmd, level=None):
+def run(cmd, level=None, extra=None):
     env = dict(os.environ)
+    env.update(extra or {})
     env.pop("LEVEL", None)          # (LEVEL only for the tools that read it: set elsewhere it changes how the game starts)
     if level:
         env["LEVEL"] = level
@@ -89,7 +101,9 @@ def shots(level):
     end = int(data.get("exit", [max(data.get("bounds", [6000]))])[0])
     xs = ",".join(str(x) for x in range(300, end + 1, 400))
     run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--path", G, "-s", "res://tests/level_shot.gd", "--",
-         "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"])
+         "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"],
+        extra={"NO_INTRO": "1", "PIECES_PATH": d + "_pieces.json", "CARDS_PATH": d + "_cards.json", "EC_PATH": d + "_eco.json"}
+        if level in V6 else None)     # (else level 2's windows cover every photo; and the player's own save is left alone)
     return d
 
 
@@ -141,6 +155,8 @@ def main():
     for num, title, checks in ROWS:
         if only and num not in only:
             continue
+        if level in V6:
+            checks = V6_ROWS.get(num, checks)
         notes, ok = [], True
         for kind, name, covers, *needs in checks:
             if needs and not has_prop(level, needs[0]):      # (said out loud: the level has nothing of the kind this tool looks at)

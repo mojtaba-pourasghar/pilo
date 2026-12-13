@@ -12,6 +12,7 @@ func ok(c: bool, w: String) -> void:
 
 
 func _ready() -> void:
+	OS.set_environment("EC_PATH", OS.get_user_data_dir() + "/economy_check_save.json")      # (never the player's own save)
 	var e = Economy
 	Economy._ensure()
 	e.state = {"coins": 30, "diamonds": 0, "hearts": 5, "regen_at": 0.0, "stars": {}, "dew_total": 0, "clockets_total": 0, "finished": {}}
