@@ -237,7 +237,7 @@ func _ready() -> void:
 				var b: Vector2 = run[i + 1]
 				if a.x <= bx and bx <= b.x:
 					gyv = minf(gyv, a.y + (b.y - a.y) * (bx - a.x) / maxf(b.x - a.x, 0.001))
-		var l1_mouth := bool(data.get("l1", false))
+		var l1_mouth := has_system("painted_ground")
 		if l1_mouth and not (String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"] or (String(ZONES[zi][1]) == "l1_dusk" and String(ZONES[zi - 1][1]) == "l1_cage")):
 			continue                       # level 1: a gate only where a real cave / hollow trunk is entered or left (the other borders are soft painted blends)
 		if gyv < INF:
@@ -245,7 +245,7 @@ func _ready() -> void:
 			mouth.bx = bx
 			mouth.gy = gyv
 			mouth.dark = String(ZONES[zi][1]) == "envB" or String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"]
-			var new_world := String(ZONES[0][1]).ends_with("new") or bool(data.get("l1", false)) and String(data.get("era", "")) == "new"
+			var new_world := String(ZONES[0][1]).ends_with("new") or has_system("painted_ground") and String(data.get("era", "")) == "new"
 			var into_cave: bool = String(ZONES[zi][1]) in ["envB", "l1_trunk", "l1_cage"]
 			mouth.gate = ("roots" if into_cave else "rock") if new_world else ("tree" if into_cave else "stone")
 			add_child(mouth)
@@ -397,7 +397,7 @@ func _ready() -> void:
 	cam.set_script(load("res://scripts/follow_camera.gd"))
 	cam.set("hero", hero)
 	add_child(cam)
-	if bool(data.get("l1", false)):
+	if has_system("camera"):
 		# Q49: the hero is ~30% of the screen height, and little empty earth is under the path
 		cam.zoom = Vector2.ONE * 1.22
 		cam.set("drop", 0.26)
@@ -669,7 +669,7 @@ func _process(_delta: float) -> void:
 		_bar.set("k", clampf((hero.global_position.x - 120.0) / (EXIT.x - 120.0), 0.0, 1.0))
 	for i in CHECKPOINTS.size():
 		if hero.global_position.x > float(CHECKPOINTS[i][0]) and hero.is_on_floor():
-			if i > _checkpoint and bool(data.get("l1", false)):
+			if i > _checkpoint and has_system("scarcity"):
 				heal(2)                           # TASK_38 row 8 / rule 23: a save point gives back ONE heart only (it no longer fills them)
 				if hero.ranged and hero.ammo < L1_MIN_ARROWS:
 					hero.ammo = L1_MIN_ARROWS     # ... and a thin quiver (one pack); the arrows are found in the level
@@ -704,6 +704,16 @@ var health := HEALTH_MAX
 var health_flash := 0.0              ## the HUD flashes the heart that was lost
 var _defeated := false
 var defeats := 0
+
+
+## TASK_42 row 2 (Q121): which SHARED systems a level switches on. `l1: true` (level 1, as approved) means all of them; a later level lists
+## the ones it uses in its data: "systems": ["camera", "scarcity", "painted_ground"]. Being free of the life economy is NOT one of them:
+## only economy.json's free_levels says that (rule 6), so a later level with every system still costs lives.
+const SHARED_SYSTEMS := ["camera", "scarcity", "painted_ground"]
+
+
+func has_system(sys_name: String) -> bool:
+	return bool(data.get("l1", false)) or (data.get("systems", []) as Array).has(sys_name)
 
 
 func lives_on() -> bool:
@@ -804,7 +814,7 @@ func _defeat(then_kind: String) -> void:
 	hero.pose = ""
 	hero.frozen = false
 	health = HEALTH_MAX
-	if bool(data.get("l1", false)):
+	if not lives_on():
 		rescue(then_kind)                     # (still _defeated: the carry costs nothing more)
 		_defeated = false
 		return
@@ -832,7 +842,7 @@ func _arrows_start() -> void:
 	if hero == null or not hero.ranged:
 		return
 	hero.ammo = float(Economy.arrows())
-	if bool(data.get("l1", false)) and hero.ammo < L1_ARROWS:
+	if has_system("scarcity") and hero.ammo < L1_ARROWS:
 		hero.ammo = L1_ARROWS
 	_arrows_ready = true
 
@@ -933,7 +943,7 @@ func respawn() -> void:
 	hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
 	health = maxi(0, health - 2)
 	health_flash = 0.6
-	if bool(data.get("l1", false)):
+	if not lives_on():
 		if health <= 0:
 			health = HEALTH_MAX                # (a defeat: he is carried to the save point with full hearts)
 		rescue("fall")                    # level 1: no lives, a bubble carries him back (TASK_24 fix 4)
@@ -1962,7 +1972,7 @@ func _ground(run: Array, depth := 0.0, floating := false) -> void:
 	col.polygon = poly
 	body.add_child(col)
 	add_child(body)
-	if depth <= 0.0 and bool(data.get("l1", false)):
+	if depth <= 0.0 and has_system("painted_ground"):
 		_to_draw.append(top)                  # level 1: runs that continue each other are painted as ONE strip (no hairline seam)
 		return
 	_ground_look(top, depth)
