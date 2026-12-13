@@ -1,0 +1,9 @@
+{
+ "ch01_l2": {
+  "in": ["story_ch01_l2_in_1", "story_ch01_l2_in_2", "story_ch01_l2_in_3"],
+  "mid": ["story_ch01_l2_mid_1", "story_ch01_l2_mid_2"],
+  "mid_partial": ["story_ch01_l2_mid_1", "story_ch01_l2_mid_partial_2"],
+  "out": ["story_ch01_l2_out_1", "story_ch01_l2_out_2"],
+  "full_needs": ["W2"]
+ }
+}

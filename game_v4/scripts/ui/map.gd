@@ -51,6 +51,8 @@ func _chrome() -> void:
 		var p := PauseMenu.new()
 		p.settings_only = true
 		add_child(p), "", 40, 0.4)
+	if not Cards.seen().is_empty():                  # TASK_44 row 6 (S5): the memory book, once there is a memory in it
+		V4.button(_s, "b_blue", Vector2(1592, 716), 132.0, "", func(): Cards.open_book(self), Strings.t("book_open"), 24)
 	gear.set_meta("turns", true)
 	set_meta("gear", gear.get_meta("icon"))
 	V4.plate(_s, Rect2(162, 50, 190, 60))
