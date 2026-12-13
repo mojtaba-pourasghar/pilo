@@ -88,7 +88,7 @@ def shots(level):
     data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
     end = int(data.get("exit", [max(data.get("bounds", [6000]))])[0])
     xs = ",".join(str(x) for x in range(300, end + 1, 400))
-    run([godot(), "--rendering-driver", "opengl3", "--path", G, "-s", "res://tests/level_shot.gd", "--",
+    run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--path", G, "-s", "res://tests/level_shot.gd", "--",
          "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"])
     return d
 
