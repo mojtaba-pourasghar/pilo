@@ -63,9 +63,9 @@ def build_a():
            task(4080, 1100, "tamrel", "w2_stones", "beam", 2.0, carry="pierstone", say="l2a_say_pier"),
            task(4200, 1100, "hero", "w2_done", "pier", 2.0, needs=["w2_stones"], grant="W2", say="l2a_say_pier_done")]
     # S4: the optional upper branch (a side path with the only heart of this part)
-    pr += [{"type": "v6_solid", "x0": 4520, "x1": 4680, "x": 4520, "y": 730, "needs": []},
-           {"type": "v6_solid", "x0": 4730, "x1": 4900, "x": 4730, "y": 560, "needs": []},
-           {"type": "pickup", "kind": "heart", "x": 4830, "y": 505}]
+    pr += [{"type": "v6_solid", "x0": 4520, "x1": 4680, "x": 4520, "y": 698, "needs": []},
+           {"type": "v6_solid", "x0": 4730, "x1": 4900, "x": 4730, "y": 530, "needs": []},
+           {"type": "pickup", "kind": "heart", "x": 4830, "y": 475}]
     # S5: the weight puzzle (sun 2 grooves, moon 3), the lowered bridge, the guardian
     pr += [task(4900, 900, "tamrel", "s5_pan", "beam", 2.0, say="l2a_say_pan"),
            {"type": "v6_say", "x": 4780, "y": 880, "key": "l2a_say_grooves"},
@@ -142,9 +142,9 @@ def build_b():
            task(5420, 1100, "quorin", "b_light", "lamp", 1.4, r=220, say="l2b_say_light"),
            {"type": "v6_gate", "x": 5540, "y": 1060, "needs": ["b_light"], "why": "why_dark"}]
     # S4: the optional upper branch (the only arrows of this part)
-    pr += [{"type": "v6_solid", "x0": 5760, "x1": 5920, "x": 5760, "y": 740, "needs": []},
-           {"type": "v6_solid", "x0": 5990, "x1": 6150, "x": 5990, "y": 570, "needs": []},
-           {"type": "pickup", "kind": "arrows", "x": 6070, "y": 515}]
+    pr += [{"type": "v6_solid", "x0": 5760, "x1": 5920, "x": 5760, "y": 718, "needs": []},
+           {"type": "v6_solid", "x0": 5990, "x1": 6150, "x": 5990, "y": 548, "needs": []},
+           {"type": "pickup", "kind": "arrows", "x": 6070, "y": 493}]
     # S5: the polluted guardian
     pr += [{"type": "v6_say", "x": 6150, "y": 900, "key": "l2b_say_guardian"},
            {"type": "v6_arena", "x": 6520, "y": 920, "arena": "arena_l2_b", "flag": "boss_free", "needs": [], "rig": "en02_barkshield_murk", "scale": 0.66}]

@@ -88,3 +88,43 @@ func prop(type: String, pick: Callable = Callable()) -> Node2D:
 
 func task(flag: String) -> Node2D:
 	return prop("v6_task", func(d): return String(d.flag) == flag)
+
+
+## a simple arena player: steps out of the warnings (dodging late), gets behind it, uses the chain ("win"); "stand",
+## "hit_only" and "dodge_only" are the other behaviours arena_check compares
+func arena_drive(a: Arena, mode: String) -> void:
+	var h: Dictionary = a.hero()
+	a.move = Vector2.ZERO
+	if mode == "stand":
+		# right in front of it, never moving
+		h.pos = (a.boss.pos as Vector2) + Vector2(float(a.boss.face) * 1.2, 0.0)
+		return
+	if a.in_danger(h.pos) and mode != "hit_only":
+		var away := Vector2(0.0, 1.0 if h.pos.y < 2.0 else -1.0)
+		if String(a.boss.attack.shape) == "radius":
+			away = (h.pos - (a.boss.pos as Vector2)).normalized()
+		elif String(a.boss.attack.shape) == "circles":
+			away = Vector2(-1.0 if h.pos.x > 3.5 else 1.0, away.y)
+		a.move = away
+		if float(a.boss.t) < 0.3:
+			a.do_dodge()
+		return
+	if mode == "dodge_only":
+		return
+	var back := Vector2(float(a.boss.pos.x) - float(a.boss.face) * (1.2 if String(a.d.hero) != "arsam" else 2.0), a.boss.pos.y)
+	if back.x < 0.4 or back.x > 6.6:
+		back = Vector2(clampf(back.x, 0.4, 6.6), a.boss.pos.y)
+	var chain: Array = a.d.chain
+	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 else {}
+	if mode == "win" and not step.is_empty():
+		if String(step.by) == "helper":
+			a.do_helper()
+		elif String(step.by) == "companion":
+			a.do_companion()
+	var to: Vector2 = back - h.pos
+	a.move = to.limit_length(1.0) if to.length() > 0.2 else Vector2.ZERO
+	var close_enough: bool = (h.pos - (a.boss.pos as Vector2)).length() < (1.65 if String(a.d.hero) != "arsam" else 4.0)
+	var hero_step: bool = not step.is_empty() and String(step.by) == "hero"
+	if close_enough and (a.window_t > 0.0 or (hero_step and a._behind(h.pos)) or mode == "hit_only"):
+		a.do_attack()
+		a.do_special()
