@@ -1,0 +1,1491 @@
+{
+ "id": "CH01_LV01_A",
+ "chapter_id": 1,
+ "level_id": 1,
+ "era": "old",
+ "l1": true,
+ "cloak": true,
+ "hero_id": "grandfather",
+ "companion_id": "",
+ "objective": "c1_l1a_goal",
+ "goal_start": "a_goal_pearl",
+ "duration_target": 120,
+ "difficulty": 1,
+ "deeds": {
+  "nest_built": "the egg is carried up to the nest in the tree (TASK_32)",
+  "berries_stored": "two berries kept next to it"
+ },
+ "bottom": 2600,
+ "zones": [
+  [
+   -100000,
+   "l1_dawn"
+  ],
+  [
+   10500,
+   "l1_trunk"
+  ],
+  [
+   11900,
+   "l1_pond"
+  ],
+  [
+   17300,
+   "l1_dawn"
+  ],
+  [
+   21200,
+   "l1_garden"
+  ]
+ ],
+ "ground": [
+  [
+   [
+    -2000,
+    940
+   ],
+   [
+    700,
+    940
+   ],
+   [
+    1500,
+    700
+   ],
+   [
+    2000,
+    700
+   ],
+   [
+    2900,
+    950
+   ],
+   [
+    3800,
+    950
+   ]
+  ],
+  [
+   [
+    3800,
+    950
+   ],
+   [
+    4600,
+    950
+   ],
+   [
+    4900,
+    905
+   ],
+   [
+    5600,
+    905
+   ],
+   [
+    5900,
+    950
+   ],
+   [
+    7600,
+    950
+   ]
+  ],
+  [
+   [
+    7600,
+    950
+   ],
+   [
+    9800,
+    950
+   ],
+   [
+    10300,
+    860
+   ],
+   [
+    10900,
+    860
+   ]
+  ],
+  [
+   [
+    10900,
+    860
+   ],
+   [
+    11000,
+    880
+   ],
+   [
+    11900,
+    1410
+   ]
+  ],
+  [
+   [
+    11401,
+    1115
+   ],
+   [
+    12100,
+    1130
+   ],
+   [
+    12300,
+    1300
+   ],
+   [
+    12450,
+    1600
+   ],
+   [
+    12600,
+    1850
+   ],
+   [
+    12700,
+    1890
+   ]
+  ],
+  [
+   [
+    11900,
+    1410
+   ],
+   [
+    12500,
+    1890
+   ],
+   [
+    16420,
+    1890
+   ]
+  ],
+  [
+   [
+    14800,
+    1890
+   ],
+   [
+    14980,
+    1640
+   ],
+   [
+    15110,
+    1440
+   ],
+   [
+    15210,
+    1250
+   ],
+   [
+    15350,
+    1250
+   ],
+   [
+    15950,
+    1250
+   ],
+   [
+    16050,
+    1250
+   ],
+   [
+    16150,
+    1440
+   ],
+   [
+    16280,
+    1640
+   ],
+   [
+    16420,
+    1890
+   ]
+  ],
+  [
+   [
+    16420,
+    1890
+   ],
+   [
+    16560,
+    1680
+   ],
+   [
+    16700,
+    1470
+   ],
+   [
+    16840,
+    1260
+   ],
+   [
+    16870,
+    1250
+   ],
+   [
+    17400,
+    1250
+   ],
+   [
+    18200,
+    990
+   ],
+   [
+    19000,
+    990
+   ],
+   [
+    19350,
+    1280
+   ],
+   [
+    19650,
+    1280
+   ],
+   [
+    19900,
+    990
+   ],
+   [
+    21000,
+    990
+   ],
+   [
+    21400,
+    900
+   ]
+  ],
+  [
+   [
+    21400,
+    900
+   ],
+   [
+    25900,
+    900
+   ]
+  ]
+ ],
+ "props": [
+  {
+   "type": "l1_reed",
+   "x": 11350,
+   "y": 800,
+   "h": 120
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_b",
+   "x": 500,
+   "y": 940,
+   "h": 150,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 1150,
+   "y": 805,
+   "h": 150,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "old_tree",
+   "x": 1750,
+   "y": 700,
+   "h": 520,
+   "flip": false,
+   "sway": 0.5,
+   "z": -2,
+   "shadow": true,
+   "raw": false,
+   "dy": 10
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 2350,
+   "y": 797,
+   "h": 120,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_c",
+   "x": 2750,
+   "y": 908,
+   "h": 120,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "rock_c",
+   "x": 3300,
+   "y": 950,
+   "h": 130,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "bush_wide",
+   "x": 900,
+   "y": 880,
+   "h": 120,
+   "flip": true,
+   "sway": 1.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "bush_wide",
+   "x": 2150,
+   "y": 742,
+   "h": 120,
+   "flip": true,
+   "sway": 1.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "bush_wide",
+   "x": 3050,
+   "y": 950,
+   "h": 120,
+   "flip": true,
+   "sway": 1.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_bush",
+   "x": 4300,
+   "y": 950,
+   "art": "bush_a",
+   "h": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 5150,
+   "y": 905,
+   "art": "bush_b",
+   "h": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 6300,
+   "y": 950,
+   "art": "bush_a",
+   "h": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 7050,
+   "y": 950,
+   "art": "bush_wide",
+   "h": 190
+  },
+  {
+   "type": "l1_deco",
+   "art": "rock_s",
+   "x": 4650,
+   "y": 942,
+   "h": 110,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 5550,
+   "y": 905,
+   "h": 120,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_a",
+   "x": 6650,
+   "y": 950,
+   "h": 140,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_guard",
+   "x": 4800,
+   "y": 920,
+   "x0": 4500,
+   "x1": 5300,
+   "speed": 80,
+   "range": 440,
+   "facing": 1
+  },
+  {
+   "type": "l1_guard",
+   "x": 6000,
+   "y": 950,
+   "x0": 5700,
+   "x1": 6900,
+   "speed": 85,
+   "range": 440,
+   "facing": -1
+  },
+  {
+   "type": "l1_climb",
+   "x": 7950,
+   "y0": 550,
+   "y1": 950,
+   "art": "vine_a",
+   "exit_dir": 1
+  },
+  {
+   "type": "l1_branch",
+   "x": 8600,
+   "y": 560,
+   "w": 1100,
+   "art": "branch_long",
+   "posts": [
+    300
+   ]
+  },
+  {
+   "type": "l1_spring",
+   "x": 9050,
+   "y": 560,
+   "power": 1650
+  },
+  {
+   "type": "l1_branch",
+   "x": 9900,
+   "y": 330,
+   "w": 800,
+   "art": "branch_long",
+   "flip": true,
+   "posts": [
+    -260,
+    250
+   ]
+  },
+  {
+   "type": "l1_climb",
+   "x": 10330,
+   "y0": 320,
+   "y1": 700,
+   "art": "vine_b",
+   "exit_dir": -1
+  },
+  {
+   "type": "l1_bush",
+   "x": 8750,
+   "y": 950,
+   "art": "bush_b",
+   "h": 235
+  },
+  {
+   "type": "l1_guard",
+   "x": 8900,
+   "y": 950,
+   "x0": 8350,
+   "x1": 9500,
+   "speed": 75,
+   "range": 420,
+   "facing": 1
+  },
+  {
+   "type": "l1_deco",
+   "art": "old_tree",
+   "x": 8000,
+   "y": 950,
+   "h": 560,
+   "flip": false,
+   "sway": 0.4,
+   "z": -3,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "old_tree",
+   "x": 9500,
+   "y": 950,
+   "h": 600,
+   "flip": true,
+   "sway": 0.4,
+   "z": -3,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_b",
+   "x": 7750,
+   "y": 950,
+   "h": 140,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "rock_c",
+   "x": 9750,
+   "y": 950,
+   "h": 130,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "trunk_stub",
+   "x": 10640,
+   "y": 860,
+   "h": 300,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "slide_fork",
+   "x": 11550,
+   "y": 1224,
+   "h": 420,
+   "flip": false,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": true
+  },
+  {
+   "type": "chest",
+   "x": 11750,
+   "y": 1123,
+   "drops": 6
+  },
+  {
+   "type": "l1_water",
+   "x0": 11900,
+   "x1": 15200,
+   "y": 1400,
+   "floor": 1890
+  },
+  {
+   "type": "l1_water",
+   "x0": 16100,
+   "x1": 16760,
+   "y": 1400,
+   "floor": 1890
+  },
+  {
+   "type": "l1_fish",
+   "x0": 12900,
+   "x1": 13330,
+   "y": 1720,
+   "speed": 70,
+   "guard": true
+  },
+  {
+   "type": "l1_fish",
+   "x0": 13570,
+   "x1": 14050,
+   "y": 1690,
+   "speed": 110,
+   "guard": true
+  },
+  {
+   "type": "l1_algae",
+   "x": 13300,
+   "y": 1890,
+   "h": 260
+  },
+  {
+   "type": "l1_algae",
+   "x": 14450,
+   "y": 1890,
+   "h": 300
+  },
+  {
+   "type": "l1_deco",
+   "art": "lily_bud",
+   "x": 12600,
+   "y": 1414,
+   "h": 60,
+   "z": 8,
+   "raw": true,
+   "shadow": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "lily_bud",
+   "x": 13850,
+   "y": 1414,
+   "h": 60,
+   "z": 8,
+   "raw": true,
+   "shadow": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "lily_bud",
+   "x": 15000,
+   "y": 1414,
+   "h": 60,
+   "z": 8,
+   "raw": true,
+   "shadow": false
+  },
+  {
+   "type": "l1_egg",
+   "x": 15600,
+   "y": 1250,
+   "h": 300
+  },
+  {
+   "type": "l1_bush",
+   "x": 15420,
+   "y": 1250,
+   "art": "bush_a",
+   "h": 200,
+   "raw": true
+  },
+  {
+   "type": "l1_bush",
+   "x": 15930,
+   "y": 1250,
+   "art": "bush_a",
+   "h": 200,
+   "raw": true
+  },
+  {
+   "type": "l1_guard",
+   "x": 15560,
+   "y": 1250,
+   "x0": 15500,
+   "x1": 15650,
+   "speed": 60,
+   "range": 230,
+   "facing": 1,
+   "raw": true
+  },
+  {
+   "type": "l1_branch",
+   "x": 16250,
+   "y": 1340,
+   "w": 230,
+   "art": "step_stone_a"
+  },
+  {
+   "type": "l1_branch",
+   "x": 16500,
+   "y": 1330,
+   "w": 200,
+   "art": "step_stone_a"
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 16030,
+   "y": 1250,
+   "h": 100,
+   "flip": false,
+   "sway": 0.0,
+   "z": 2,
+   "shadow": true,
+   "raw": true
+  },
+  {
+   "type": "l1_deco",
+   "art": "reeds",
+   "x": 16700,
+   "y": 1470,
+   "h": 160,
+   "flip": false,
+   "sway": 1.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false,
+   "dy": 20
+  },
+  {
+   "type": "l1_smoke",
+   "x0": 15000,
+   "x1": 21200,
+   "y": 1100,
+   "speed": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 17100,
+   "y": 1250,
+   "art": "bush_b",
+   "h": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 18700,
+   "y": 990,
+   "art": "bush_a",
+   "h": 235
+  },
+  {
+   "type": "l1_bridge",
+   "x0": 19000,
+   "x1": 19900,
+   "y": 990,
+   "over_water": true
+  },
+  {
+   "type": "l1_water",
+   "x0": 19050,
+   "x1": 19850,
+   "y": 1050,
+   "floor": 1280
+  },
+  {
+   "type": "l1_bush",
+   "x": 20300,
+   "y": 990,
+   "art": "bush_wide",
+   "h": 190
+  },
+  {
+   "type": "l1_guard",
+   "x": 20500,
+   "y": 990,
+   "x0": 20250,
+   "x1": 20850,
+   "speed": 90,
+   "range": 400,
+   "facing": -1
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 17700,
+   "y": 1152,
+   "h": 150,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_b",
+   "x": 18050,
+   "y": 1039,
+   "h": 140,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "rock_c",
+   "x": 20750,
+   "y": 990,
+   "h": 130,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_a",
+   "x": 19200,
+   "y": 1300,
+   "h": 420,
+   "flip": false,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": true
+  },
+  {
+   "type": "l1_deco",
+   "art": "berry_bush",
+   "x": 21560,
+   "y": 900,
+   "h": 150,
+   "z": -1,
+   "sway": 0.5
+  },
+  {
+   "type": "l1_berry",
+   "kind": "blue",
+   "x": 21460,
+   "y": 900,
+   "h": 60
+  },
+  {
+   "type": "l1_berry",
+   "kind": "pink",
+   "x": 21570,
+   "y": 900,
+   "h": 60
+  },
+  {
+   "type": "l1_berry",
+   "kind": "green",
+   "x": 21680,
+   "y": 900,
+   "h": 60
+  },
+  {
+   "type": "l1_bush",
+   "x": 21900,
+   "y": 900,
+   "art": "bush_b",
+   "h": 235
+  },
+  {
+   "type": "l1_lshroom",
+   "x": 21780,
+   "y": 900,
+   "h": 150
+  },
+  {
+   "type": "l1_lshroom",
+   "x": 22500,
+   "y": 900,
+   "h": 150
+  },
+  {
+   "type": "l1_chaser",
+   "x": 21330,
+   "y": 900,
+   "lead": 520,
+   "raw": true
+  },
+  {
+   "type": "l1_guard",
+   "x": 22300,
+   "y": 900,
+   "x0": 22050,
+   "x1": 22600,
+   "speed": 80,
+   "range": 420,
+   "facing": -1
+  },
+  {
+   "type": "l1_spring",
+   "x": 22780,
+   "y": 900,
+   "power": 1650
+  },
+  {
+   "type": "l1_branch",
+   "x": 23100,
+   "y": 520,
+   "w": 760,
+   "art": "branch_long",
+   "posts": [
+    -290,
+    290
+   ]
+  },
+  {
+   "type": "l1_branch",
+   "x": 24000,
+   "y": 500,
+   "w": 760,
+   "art": "branch_long"
+  },
+  {
+   "type": "l1_deco",
+   "art": "tree_hollow",
+   "x": 24150,
+   "y": 500,
+   "h": 460,
+   "z": -2,
+   "sway": 0.2,
+   "raw": true
+  },
+  {
+   "type": "l1_nest",
+   "x": 24150,
+   "y": 500,
+   "raw": true
+  },
+  {
+   "type": "l1_deco",
+   "art": "berry_basket",
+   "x": 24000,
+   "y": 900,
+   "h": 120,
+   "z": 1
+  },
+  {
+   "type": "l1_deco",
+   "art": "stone_a",
+   "x": 21700,
+   "y": 900,
+   "h": 110,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "stump_c",
+   "x": 23400,
+   "y": 900,
+   "h": 120,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "rock_c",
+   "x": 24400,
+   "y": 900,
+   "h": 120,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_a",
+   "x": -790,
+   "y": 940,
+   "h": 700,
+   "flip": false,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_b",
+   "x": -570,
+   "y": 940,
+   "h": 520,
+   "flip": true,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_b",
+   "x": 25290,
+   "y": 900,
+   "h": 700,
+   "flip": true,
+   "sway": 0.0,
+   "z": -1,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "l1_deco",
+   "art": "cliff_a",
+   "x": 25070,
+   "y": 900,
+   "h": 520,
+   "flip": false,
+   "sway": 0.0,
+   "z": -2,
+   "shadow": true,
+   "raw": false
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 5600,
+   "y": 810
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 8800,
+   "y": 490
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 9950,
+   "y": 262
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 23100,
+   "y": 452
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 24000,
+   "y": 432
+  },
+  {
+   "type": "l1_sidemark",
+   "x": 7950,
+   "y": 800
+  },
+  {
+   "type": "l1_sidemark",
+   "x": 22780,
+   "y": 780
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 18400,
+   "y": 895
+  },
+  {
+   "type": "l1_airpocket",
+   "x": 12750,
+   "y": 1890,
+   "w": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_airpocket",
+   "x": 14000,
+   "y": 1890,
+   "w": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_shell",
+   "x": 13450,
+   "y": 1890,
+   "h": 118,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13180,
+   "y": 1890,
+   "art": "weed_a",
+   "h": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13720,
+   "y": 1890,
+   "art": "weed_b",
+   "h": 270,
+   "t40": true
+  },
+  {
+   "type": "l1_uwweed",
+   "x": 13600,
+   "y": 1890,
+   "art": "weed_c",
+   "h": 300,
+   "t40": true
+  },
+  {
+   "type": "l1_socket",
+   "x": 15272,
+   "y": 1250,
+   "lamps": [
+    -50,
+    0,
+    50
+   ],
+   "t40": true
+  }
+ ],
+ "vines": [],
+ "dew_paths": [
+  [
+   [
+    [
+     22900,
+     640
+    ],
+    [
+     23100,
+     600
+    ],
+    [
+     23400,
+     590
+    ],
+    [
+     23800,
+     600
+    ],
+    [
+     24100,
+     560
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     600,
+     880
+    ],
+    [
+     1000,
+     820
+    ],
+    [
+     1400,
+     740
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     2200,
+     640
+    ],
+    [
+     2600,
+     700
+    ],
+    [
+     3000,
+     900
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     4200,
+     880
+    ],
+    [
+     4700,
+     840
+    ],
+    [
+     5200,
+     840
+    ],
+    [
+     5700,
+     840
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     8250,
+     480
+    ],
+    [
+     8700,
+     480
+    ],
+    [
+     9000,
+     480
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     9700,
+     260
+    ],
+    [
+     10100,
+     260
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     11100,
+     1050
+    ],
+    [
+     11300,
+     1070
+    ],
+    [
+     11500,
+     1090
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     12900,
+     1560
+    ],
+    [
+     13400,
+     1600
+    ],
+    [
+     13900,
+     1560
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     16900,
+     1160
+    ],
+    [
+     17300,
+     1160
+    ],
+    [
+     17800,
+     1090
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     19300,
+     870
+    ],
+    [
+     19600,
+     870
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     21600,
+     800
+    ],
+    [
+     22000,
+     800
+    ],
+    [
+     22400,
+     800
+    ]
+   ],
+   80
+  ]
+ ],
+ "enemies": [
+  [
+   "murkmoth",
+   9250,
+   430,
+   280
+  ]
+ ],
+ "cages": [],
+ "checkpoints": [
+  [
+   300,
+   940
+  ],
+  [
+   3700,
+   950
+  ],
+  [
+   7600,
+   950
+  ],
+  [
+   10850,
+   860
+  ],
+  [
+   15260,
+   1250
+  ],
+  [
+   16950,
+   1250
+  ],
+  [
+   19950,
+   990
+  ],
+  [
+   21500,
+   900
+  ]
+ ],
+ "key_spots": [
+  [
+   1700,
+   640
+  ],
+  [
+   7250,
+   860
+  ],
+  [
+   22700,
+   820
+  ]
+ ],
+ "exit": [
+  24500,
+  900
+ ],
+ "bounds": [
+  -300,
+  24800
+ ],
+ "camera_look": [
+  [
+   300,
+   3700,
+   140
+  ],
+  [
+   11900,
+   15000,
+   40
+  ],
+  [
+   16700,
+   21200,
+   190
+  ]
+ ],
+ "sections": [
+  [
+   3850,
+   "a_line_hide"
+  ],
+  [
+   4500,
+   "a_line_cloak"
+  ],
+  [
+   7700,
+   "a_line_climb"
+  ],
+  [
+   10900,
+   "a_line_slide"
+  ],
+  [
+   11950,
+   "a_line_swim"
+  ],
+  [
+   12250,
+   "a_line_pearl"
+  ],
+  [
+   14900,
+   "a_line_island"
+  ]
+ ],
+ "stars": [
+  20,
+  35,
+  50
+ ],
+ "story_events": [],
+ "paths": {
+  "main": [
+   "S1",
+   "S2",
+   "S3",
+   "S4",
+   "S5",
+   "S6",
+   "S7",
+   "S8",
+   "gate"
+  ],
+  "upper": [
+   "S3canopy"
+  ],
+  "lower": [
+   "S3ground"
+  ],
+  "hidden": [
+   "dry_roots"
+  ]
+ }
+}
