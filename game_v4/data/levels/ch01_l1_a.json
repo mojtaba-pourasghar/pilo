@@ -305,13 +305,14 @@
    "type": "l1_deco",
    "art": "old_tree",
    "x": 1750,
-   "y": 710,
+   "y": 700,
    "h": 520,
    "flip": false,
    "sway": 0.5,
    "z": -2,
    "shadow": true,
-   "raw": false
+   "raw": false,
+   "dy": 10
   },
   {
    "type": "l1_deco",
@@ -749,7 +750,8 @@
    "sway": 1.0,
    "z": -1,
    "shadow": true,
-   "raw": false
+   "raw": false,
+   "dy": 20
   },
   {
    "type": "l1_smoke",

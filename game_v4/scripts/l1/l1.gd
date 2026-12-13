@@ -240,6 +240,7 @@ class Deco extends Node2D:
 			_lean = L1.slope_at(level, position)
 			_sp.rotation = _lean
 			_sp.position.y += absf(_lean) * 14.0
+		_sp.position.y += float(d.get("dy", 0.0))          # contact_check: sink a thing that stands a little high on uneven ground
 		_t = randf() * 6.0
 		set_physics_process(false)
 		if _sway <= 0.0:

@@ -637,23 +637,13 @@
    "type": "l1_deco",
    "art": "reeds",
    "x": 5660,
-   "y": 1133,
+   "y": 1129,
    "h": 170,
    "flip": false,
    "sway": 1.0,
    "z": -1,
-   "raw": false
-  },
-  {
-   "type": "l1_deco",
-   "art": "reeds",
-   "x": 6150,
-   "y": 1400,
-   "h": 170,
-   "flip": true,
-   "sway": 1.0,
-   "z": -1,
-   "raw": false
+   "raw": false,
+   "dy": 8
   },
   {
    "type": "l1_deco",
@@ -669,7 +659,7 @@
   {
    "type": "l1_deco",
    "art": "stump_c",
-   "x": 6750,
+   "x": 7000,
    "y": 940,
    "h": 130,
    "flip": true,
@@ -1800,7 +1790,7 @@
   ],
   [
    "murkling_big",
-   6850,
+   7050,
    940,
    250
   ]

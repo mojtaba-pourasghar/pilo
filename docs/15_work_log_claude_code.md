@@ -527,3 +527,8 @@ Q90 (۴): contact_check هنوز ۱۰ مورد دارد؛ Q87 (شمارندهٔ 
 ## گام ۸۵ — Q90 (۴): contact_check، ۶ از ۱۰ مورد رفع شد (ادامه دارد)
 - `tests/contact_check.gd --search`: برای هر موردِ ناموفق جابه‌جایی کوچک (dx, dy) را امتحان و اولین جابه‌جایی قبولی را چاپ می‌کند.
 - اعمال‌شده: old_tree A (y+10)، stone_a A (x−20)، reeds B 5660 (y+4)، سه تابلوی ایست‌بازرسی A (نادج در `level.gd`). **رفع‌نشده (۴):** reeds A ۱۶۷۰۰، reeds B ۶۱۵۰، stump_c B ۶۷۵۰، enemy murkling B ۶۷۰۷ (جابه‌جایی کوچک کافی نیست؛ زمین آنجا ناهموار/لبه است؛ بررسی عکس‌ها در جریان). هنوز contact_check کامل بعد از این تغییرها اجرا و تأیید نشده است.
+
+## گام ۸۶ — Q90 (۴): contact_check سبز (۱۰۶ چیز، ۰ مورد)
+- `Deco` پشتیبانی کلید `dy` (فرو بردن شیء روی زمین ناهموار). old_tree A dy10، reeds A ۱۶۷۰۰ dy20، reeds B ۵۶۶۰ dy8؛ stone_a A به x−20؛ سه تابلوی ایست‌بازرسی A نادج شدند.
+- ۳ مورد روی دیوارهٔ تند حوضچهٔ B (x≈۶۱۰۰–۷۰۰۰): reeds ۶۱۵۰ حذف، stump_c به x۷۰۰۰، گشت murkling_big از ۶۸۵۰ به ۷۰۵۰ (جای صاف). ربات A و B هنوز کامل (rescues 0 / failures 0)؛ floating_check A 0/158، B 0/205.
+- باقی جاروی run_all_checks (soft_audit، collision_visual، rock_check، scene_white، screenshot_review) هنوز قرمز است؛ Q87 شروع نشده.
