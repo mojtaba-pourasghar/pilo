@@ -218,5 +218,9 @@ func _draw() -> void:
 				var p := from + dir * (60.0 + float(i) * 38.0 + flow)
 				var k := 1.0 - float(i) / float(maxi(n, 1))
 				var mote := BowShot._soft_dot()                                 # a soft glowing mote, not a code-drawn disc
-				var ms := Vector2(30.0, 30.0)
-				draw_texture_rect(mote, Rect2(p - ms * 0.5, ms), false, Color(gold, (0.6 + 0.4 * k) * _a))
+				# a dark halo under a doubled gold heart: one faint gold mote was lost on the bright sky and grass (Q124, row 15)
+				var size := 30.0 / zoom
+				draw_texture_rect(mote, Rect2(p - Vector2.ONE * size * 0.85, Vector2.ONE * size * 1.7), false, Color(0.2, 0.08, 0.0, _a))
+				draw_texture_rect(mote, Rect2(p - Vector2.ONE * size * 0.85, Vector2.ONE * size * 1.7), false, Color(0.2, 0.08, 0.0, _a))
+				for twice in 3:
+					draw_texture_rect(mote, Rect2(p - Vector2.ONE * size * 0.45, Vector2.ONE * size * 0.9), false, Color(gold, (0.75 + 0.25 * k) * _a))
