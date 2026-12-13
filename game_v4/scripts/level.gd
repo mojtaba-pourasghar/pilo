@@ -1206,7 +1206,11 @@ func _place_goal_chip() -> void:
 	_goal_label.add_theme_font_size_override("font_size", 44)
 	_goal_chip.reset_size()
 	var size_now := 44
-	while _goal_chip.get_combined_minimum_size().x * CHIP_S > vw * 0.52 and size_now > 32:
+	var max_w := vw * 0.52
+	if hud != null and hud.has_method("progress_rect"):        # Q107/Q87: the chip never reaches over the third heart (the hearts' frame ends left of it)
+		var hr: Rect2 = hud._rect("hearts_frame")
+		max_w = minf(max_w, 2.0 * (hud.progress_rect().get_center().x - hr.end.x - 10.0))
+	while _goal_chip.get_combined_minimum_size().x * CHIP_S > max_w and size_now > 24:
 		size_now -= 1
 		_goal_label.add_theme_font_size_override("font_size", size_now)
 	_goal_chip.size = _goal_chip.get_combined_minimum_size()
