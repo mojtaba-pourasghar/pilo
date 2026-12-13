@@ -1,0 +1,50 @@
+extends Node
+## TASK_43 row 7: the rules of the companions (data/companions.json through CompanionState).
+##   godot --headless --path game_v4 --fixed-fps 60 res://tests/companion_check.tscn
+var fails := 0
+var checks := 0
+
+
+func ok(c: bool, what: String) -> void:
+	checks += 1
+	if not c:
+		fails += 1
+	print(("ok   " if c else "FAIL ") + what)
+
+
+func _ready() -> void:
+	for k in ["PROGRESS_PATH", "EC_PATH"]:
+		var f := OS.get_user_data_dir() + "/cc_%s.json" % k.to_lower()
+		DirAccess.remove_absolute(f)
+		OS.set_environment(k, f)
+	Economy._ready_done = false
+	var d := Inventory.companions()
+	for id in d.companions:
+		var def: Dictionary = d.companions[id]
+		for n in def.names:
+			ok(Strings.t(String(n)) != String(n), "%s: the name %s is in strings_fa.json" % [id, n])
+		for p in def.powers:
+			ok((def.powers[p].value as Array).size() == int(d.power_levels), "%s.%s has a value for every level" % [id, p])
+	var c := CompanionState.new("pilo", 1)
+	ok(c.size_px() < CompanionState.new("pilo", 3).size_px(), "three sizes, growing")
+	ok(c.can_use("small_gap") and not c.can_use("hold_platform"), "stage 1: small gap yes, holding a platform not yet")
+	ok(c.use("spark") == 2.0 and c.state == "attack", "the spark stuns 2 s and shows the attack state")
+	c.update(2.0)
+	ok(c.state == "calm", "the attack state ends")
+	while c.can_use("spark"):
+		c.use("spark")
+	ok(c.energy < 25.0 and c.can_use("weight_plate"), "no energy: no spark, the puzzle power still works")
+	c.collect_spark()
+	ok(c.can_use("spark"), "a time spark fills the bar")
+	ok(c.order("stay") and c.command == "stay" and not c.order("sing"), "stay and come are the only commands")
+	c.update(2.0, true)
+	ok(c.state == "calm", "a companion told to stay does not take the moving shape")
+	ok(c.evolve() and c.state == "evolve" and c.stage == 2 and not c.can_use("spark"), "evolving: stage 2, no power while it lasts")
+	c.update(3.0)
+	c.collect_spark()
+	ok(c.can_use("hold_platform") and not c.can_use("small_gap"), "stage 2: holds a platform, no longer fits the small gap")
+	ok(Inventory.stage("pilo") == 1 and Inventory.stage("pilo_elder") == 0, "Pilo comes with the story; the old-world cub must be woken")
+	Flow.complete("ch01_l2_b", 1, 0)
+	ok(Inventory.stage("pilo") == 2, "stage 2 is the free gift at the end of L2B")
+	print("companion_check: %d checks, %d failed" % [checks, fails])
+	get_tree().quit(1 if fails > 0 else 0)

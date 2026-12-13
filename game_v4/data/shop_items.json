@@ -1,0 +1,32 @@
+{
+ "_note": "TASK_43 rows 5 and 8: coins only, no real money, no chance boxes. All prices are placeholders (NEEDS_OWNER_APPROVAL, Q123). A missing item never blocks entering a level: the role gate inside shows it and leads back to the shop.",
+ "tabs": ["companions", "heroes", "tools", "supplies", "grandfather"],
+ "tools": {
+  "hammer": {"hero": "grandfather", "from_story": true, "coins": 0},
+  "cloak": {"hero": "grandfather", "from_story": true, "coins": 0},
+  "rope": {"hero": "grandfather", "from_story": true, "coins": 0},
+  "wedge_rope_kit": {"hero": "grandfather", "coins": 80},
+  "lever_hook": {"hero": "grandfather", "coins": 150},
+  "rhythm_hammer": {"hero": "grandfather", "coins": 180},
+  "gutter_kit": {"hero": "grandfather", "coins": 200},
+  "seed_pouch": {"hero": "grandfather", "coins": 220},
+  "lantern_bell": {"hero": "grandfather", "coins": 250},
+  "song_mark": {"hero": "grandfather", "coins": 280}
+ },
+ "tool_max_level": 3,
+ "tool_upgrade_coins": {"2": 400, "3": 900},
+ "self_upgrades": {
+  "extra_heart": {"hero": "grandfather", "coins": [300]},
+  "speed_jump": {"hero": "grandfather", "coins": [250, 500]},
+  "carry": {"hero": "grandfather", "coins": [200, 400]}
+ },
+ "required": {
+  "ch01_l2_a": {"tools": ["wedge_rope_kit"], "companions": ["pilo_elder"]},
+  "ch01_l3_a": {"tools": ["lever_hook"]},
+  "ch01_l4_a": {"tools": ["rhythm_hammer"]},
+  "ch01_l5_a": {"tools": ["gutter_kit"]},
+  "ch01_l6_a": {"tools": ["seed_pouch"]},
+  "ch01_l7_a": {"tools": ["lantern_bell"]},
+  "ch01_l8_a": {"tools": ["song_mark"]}
+ }
+}

@@ -48,7 +48,7 @@ ROWS = [
     (16, "actions on the same rig", [("tscn", "part_alignment_check", ANY)]),
     (17, "interface", [("manual", "HUD photos", ANY)]),
     (18, "loading and story", [("manual", "photos", ANY)]),
-    (19, "shop and economy", [("tscn", "economy_check", ANY)]),
+    (19, "shop and economy", [("tscn", "economy_check", ANY), ("tscn", "shop_check", ANY), ("tscn", "companion_check", ANY)]),
     (20, "old/new pair (deeds)", [("tscn", "deed_check", LV)]),
     (21, "reset and debug", [("draw", "reset_click_check", ANY)]),
 ]

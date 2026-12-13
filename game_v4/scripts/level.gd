@@ -658,7 +658,7 @@ func _process(_delta: float) -> void:
 		if hero.global_position.x >= float(ev.at) and not _story_done.has(ev.line):
 			_story_done[ev.line] = true
 			var vid := String(ev.line)                       # the line's id is also its voice clip (audio/voice/<id>.ogg, optional)
-			if String(ev.who) in ["fox", "tikkit"] and companion != null and companion.visible:
+			if String(ev.who) == "fox" and companion != null and companion.visible:
 				say_queued(Strings.t(vid), 4.0, vid)
 			elif String(ev.who) in ["grandfather", "hero"]:
 				_banner(Strings.t(vid), vid)

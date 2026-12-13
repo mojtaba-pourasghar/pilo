@@ -36,12 +36,7 @@ static func stage_for_progress() -> int:
 	var env := OS.get_environment("FOX_STAGE")
 	if env != "":
 		return clampi(int(env), 1, 3)
-	var st := 1
-	if Flow.stars("ch01_l1_b") > 0:
-		st = 2
-	if Flow.stars("ch01_l2_b") > 0:
-		st = 3
-	return st
+	return maxi(1, Inventory.stage("pilo"))           # V6: stage 2 is the gift after L2B, stage 3 after L8B, or bought
 
 
 func _ready() -> void:
@@ -85,7 +80,7 @@ func cheer() -> void:
 func command_attack() -> bool:
 	if cooldown > 0.0 or hero == null or act == "attack":
 		return false
-	# a dark ledge nearby: the fox lights it (the job Tikkit's clock used to do)
+	# a dark ledge nearby: the fox lights it (the job of the old clock companion)
 	for n in get_tree().get_nodes_in_group("fox_light"):
 		if not n.lit and absf(n.global_position.x - hero.global_position.x) < 700.0 and absf(n.global_position.y - hero.global_position.y) < 600.0:
 			n.light()
@@ -102,7 +97,7 @@ func command_attack() -> bool:
 			bd = dd
 			best = n
 	if best == null:
-		# a glyph puzzle nearby: the fox's short light shows the next mark (the job Tikkit's light did)
+		# a glyph puzzle nearby: the fox's short light shows the next mark (the job of the old clock companion)
 		for n in get_tree().get_nodes_in_group("glyph"):
 			if n.is_next() and absf(n.global_position.x - hero.global_position.x) < 1200.0:
 				n.pulse()

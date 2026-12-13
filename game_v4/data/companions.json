@@ -1,0 +1,42 @@
+{
+ "_note": "TASK_43 rows 2-4. Numbers and the evolution names are placeholders (NEEDS_OWNER_APPROVAL, Q123). The morph pictures of the states are art work and are not here.",
+ "states": ["calm", "move", "attack", "evolve"],
+ "state_seconds": {"attack": 1.2, "evolve": 2.5},
+ "morph_seconds": 0.3,
+ "sizes_px": [58, 92, 145],
+ "commands": ["come", "stay"],
+ "energy_max": 100,
+ "energy_per_time_spark": 25,
+ "power_levels": 3,
+ "power_upgrade_coins": {"2": 400, "3": 900},
+ "growth": {
+  "2": {"xp": 100, "coins": 1200, "seeds": 0},
+  "3": {"xp": 300, "coins": 2500, "seeds": 1}
+ },
+ "companions": {
+  "pilo": {
+   "hero": "arsam",
+   "from_story": true,
+   "awaken_coins": 0,
+   "names": ["companion_pilo_1", "companion_pilo_2", "companion_pilo_3"],
+   "free_stage_after": {"ch01_l2_b": 2, "ch01_l8_b": 3},
+   "powers": {
+    "weight_plate": {"stage": 1, "energy": 0, "value": [1.0, 1.5, 2.0]},
+    "small_gap": {"stage": 1, "energy": 0, "value": [1.0, 1.0, 1.0], "only_stage": 1},
+    "spark": {"stage": 1, "energy": 25, "value": [2.0, 2.5, 3.0]},
+    "hold_platform": {"stage": 2, "energy": 50, "value": [3.0, 4.0, 5.0]}
+   }
+  },
+  "pilo_elder": {
+   "hero": "grandfather",
+   "from_story": false,
+   "awaken_coins": 120,
+   "names": ["companion_elder_1", "companion_elder_2", "companion_elder_3"],
+   "free_stage_after": {},
+   "powers": {
+    "weight_plate": {"stage": 1, "energy": 0, "value": [0.75, 1.0, 1.5]},
+    "spark": {"stage": 1, "energy": 34, "value": [1.5, 2.0, 2.5]}
+   }
+  }
+ }
+}
