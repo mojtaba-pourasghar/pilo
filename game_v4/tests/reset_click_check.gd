@@ -7,7 +7,7 @@ var level: Node
 var fails := 0
 var checks := 0
 var out := ""
-const T := "/tmp/rs_"
+var T := OS.get_user_data_dir() + "/rs_"          # (not /tmp: it does not exist on Windows)
 
 
 func ok(c: bool, what: String) -> void:

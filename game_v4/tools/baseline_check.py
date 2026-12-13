@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""baseline_check (TASK_42 row 3, docs/GAME_SYSTEMS_BASELINE.md §3): the 21 shared systems, checked for ONE level.
+
+  python tools/baseline_check.py ch01_l1_b                 every row
+  python tools/baseline_check.py ch01_l1_b --rows 1,4,8    only these rows
+  python tools/baseline_check.py ch01_l1_b --reviewed 2 "what was seen"     a person looked (rows that only eyes can judge)
+
+A row is OK only when it has a check that REALLY plays this level and every one of its checks passes. A tool that only plays another
+level counts as NOCOVER (never as a pass). Exit code 0 only when all asked rows are OK. GODOT env var overrides the Godot console exe.
+Photos go to <repo>/../pilo_review/baseline/<level> (outside git)."""
+import glob, hashlib, json, os, re, shutil, subprocess, sys
+
+T = os.path.dirname(os.path.abspath(__file__))
+G = os.path.dirname(T)
+STAMP = os.path.join(T, "baseline_review.json")
+
+
+def godot():
+    for c in (os.environ.get("GODOT"), shutil.which("godot4"), shutil.which("godot"),
+              r"C:\Programs\Godot_v4.3-stable_win64.exe\Godot_v4.3-stable_win64_console.exe"):
+        if c and os.path.exists(c):
+            return c
+    sys.exit("Godot not found: set the GODOT environment variable")
+
+
+L1A, L1B = "ch01_l1_a", "ch01_l1_b"
+L1 = {L1A, L1B}
+ANY = None        # does not depend on the level
+LV = "param"      # reads the LEVEL environment variable
+
+# (kind, name, covers)   kind: tscn | gd | draw (needs a window) | py | shots (photos of this level, then an image tool)
+ROWS = [
+    (1, "physics and collision", [("gd", "floating_check", LV), ("gd", "collision_visual_check", LV)]),
+    (2, "camera", [("manual", "photos of the level", ANY), ("shots", "coverage_check", LV)]),
+    (3, "movement and jump", [("bot", "l1_bot", L1)]),
+    (4, "backgrounds, no seams", [("shots", "coverage_check", LV), ("shots", "seam_pixel_check", LV)]),
+    (5, "living world", [("draw", "alive_check", L1)]),
+    (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", set())]),     # (needs the camera boxes of contact_check --shots, which plays L1-A only)
+    (7, "sound", [("gd", "surface_sound_check", L1)]),
+    (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", {L1A})]),
+    (9, "death and continue", [("draw", "death_window_click_check", {L1B, "ch01_l2_a"})]),
+    (10, "arrows", [("tscn", "ammo_check", L1)]),
+    (11, "swim and oxygen", [("tscn", "drown_check", L1)]),
+    (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}), ("tscn", "enemy_check", ANY)]),
+    (13, "guardian and puzzle", [("bot", "l1_bot", L1)]),
+    (14, "scarcity and side paths", [("tscn", "scarcity_check", L1)]),
+    (15, "hints", [("manual", "docs/HINTS and photos", ANY)]),
+    (16, "actions on the same rig", [("tscn", "part_alignment_check", ANY)]),
+    (17, "interface", [("manual", "HUD photos", ANY)]),
+    (18, "loading and story", [("manual", "photos", ANY)]),
+    (19, "shop and economy", [("tscn", "economy_check", ANY)]),
+    (20, "old/new pair (deeds)", [("missing", "deed_check", ANY)]),
+    (21, "reset and debug", [("draw", "reset_click_check", ANY)]),
+]
+
+
+def state(level):
+    h = hashlib.sha1()
+    files = [os.path.join(G, "data", "levels", level + ".json")] + glob.glob(os.path.join(G, "scripts", "**", "*.gd"), recursive=True)
+    for f in sorted(files):
+        if os.path.exists(f):
+            h.update(open(f, "rb").read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+def run(cmd, level=None):
+    env = dict(os.environ)
+    env.pop("LEVEL", None)          # (LEVEL only for the tools that read it: set elsewhere it changes how the game starts)
+    if level:
+        env["LEVEL"] = level
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=G, env=env, timeout=900)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+    out = r.stdout + r.stderr
+    lines = [l.strip() for l in out.splitlines() if l.strip()]
+    key = [l for l in lines if re.search(r"FAIL|checks|OK|findings|photos|dead=|failures=|floating", l) and "leaked" not in l]
+    code = r.returncode
+    if "SCRIPT ERROR" in out:
+        code = code or 1
+    return code, (key or lines or [""])[-1][:110]
+
+
+def shots(level):
+    """photos every 400 px along the level, with the clear colour magenta (so a hole shows)"""
+    d = os.path.normpath(os.path.join(G, "..", "..", "pilo_review", "baseline", level))
+    shutil.rmtree(d, ignore_errors=True)
+    data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
+    end = int(data.get("exit", [max(data.get("bounds", [6000]))])[0])
+    xs = ",".join(str(x) for x in range(300, end + 1, 400))
+    run([godot(), "--rendering-driver", "opengl3", "--path", G, "-s", "res://tests/level_shot.gd", "--",
+         "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"])
+    return d
+
+
+def check(kind, name, level, cache):
+    g = godot()
+    base = [g, "--path", G, "--fixed-fps", "60"]
+    if kind == "py":
+        return run([sys.executable, os.path.join(T, name + ".py")])
+    if kind == "gd":
+        return run(base + ["--headless", "-s", "res://tests/%s.gd" % name], level)
+    if kind == "tscn":
+        return run(base + ["--headless", "res://tests/%s.tscn" % name])
+    if kind == "draw":
+        return run(base + ["--rendering-driver", "opengl3", "--resolution", "1280x720", "-s", "res://tests/%s.gd" % name])
+    if kind == "bot":
+        return run(base + ["--headless", "-s", "res://tests/%s.gd" % name, "--", "--quiet"], level)
+    if kind == "shots":
+        if "dir" not in cache:
+            cache["dir"] = shots(level)
+        if not glob.glob(os.path.join(cache["dir"], "s_*.png")):
+            return 1, "no photos were taken"
+        args = ["--any"] if name == "seam_pixel_check" else []
+        return run([sys.executable, os.path.join(T, name + ".py"), cache["dir"]] + args)
+    return 1, "?"
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    level = sys.argv[1]
+    if not os.path.exists(os.path.join(G, "data", "levels", level + ".json")):
+        sys.exit("no such level: " + level)
+    seen = json.load(open(STAMP, encoding="utf-8")) if os.path.exists(STAMP) else {}
+    if "--reviewed" in sys.argv:
+        i = sys.argv.index("--reviewed")
+        seen.setdefault(level, {})[sys.argv[i + 1]] = {"state": state(level), "notes": sys.argv[i + 2]}
+        json.dump(seen, open(STAMP, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("recorded")
+        return 0
+    only = [int(x) for x in sys.argv[sys.argv.index("--rows") + 1].split(",")] if "--rows" in sys.argv else None
+    cache, done, bad = {}, {}, 0
+    print("baseline_check %s" % level)
+    for num, title, checks in ROWS:
+        if only and num not in only:
+            continue
+        notes, ok = [], True
+        for kind, name, covers in checks:
+            if kind == "manual":
+                s = seen.get(level, {}).get(str(num))
+                good = bool(s) and s["state"] == state(level)
+                ok &= good
+                notes.append("seen: " + s["notes"] if good else "MANUAL not reviewed (%s)" % name)
+                continue
+            if kind == "missing":
+                ok = False
+                notes.append("MISSING tool %s" % name)
+                continue
+            if covers not in (ANY, LV) and level not in covers:
+                ok = False
+                notes.append("NOCOVER %s plays only %s" % (name, "/".join(sorted(covers))))
+                continue
+            if (kind, name) not in done:
+                done[(kind, name)] = check(kind, name, level, cache)
+            code, last = done[(kind, name)]
+            ok &= code == 0
+            notes.append("%s %s: %s" % ("ok" if code == 0 else "FAIL", name, last))
+        bad += not ok
+        print("%2d %-28s %s  %s" % (num, title, "OK  " if ok else "FAIL", " | ".join(notes)), flush=True)
+    print("%d row(s) not OK" % bad)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

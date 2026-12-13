@@ -90,6 +90,8 @@ func ambient(env: String, fade := 1.6) -> void:
 
 
 func music(name: String, fade := 1.2) -> void:
+	if _music == null:                # (asked before this node is in the tree: a test run with -s) - nothing to play yet
+		return
 	if name == _music_name:
 		return
 	_music_name = name
