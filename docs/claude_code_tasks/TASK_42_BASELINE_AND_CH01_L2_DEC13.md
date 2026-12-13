@@ -10,3 +10,4 @@
 6. **تحویل:** `baseline_check` هر دو سبز؛ ربات A و B با deed و بدون deed؛ ۳ seed؛ عکس هر ۴۰۰px؛ `L2_VOICE_SCRIPT.md` و `L2_SFX_NEEDED.md`.
 
 قواعد: قبل از هر چیز شکست‌هایی که قبلاً سبز کاذب داده‌اند را با بازی واقعی ببین؛ هر ناهماهنگی را در `comms/DECISION_QUEUE.md` بپرس، حدس نزن.
+- در TASK_42 ردیف ۵ و TASK_43: نقش‌ها، role_gate_check، swap_required_check را اجرا کن (Q112).
