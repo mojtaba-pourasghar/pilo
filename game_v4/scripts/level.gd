@@ -650,6 +650,8 @@ func _process(_delta: float) -> void:
 		respawn()
 	if bool(data.get("l1", false)):
 		_l1_tick(_delta)
+	elif v6 != null:
+		_v6_hide()
 	golden_t = maxf(0.0, golden_t - _delta)
 	_combo_t -= _delta
 	if _combo_t <= 0.0:
@@ -1261,6 +1263,17 @@ func return_to_future() -> void:
 func arena_lost() -> void:
 	health = 0
 	_defeat("down")
+
+
+## level 2 on: a bush hides whoever the player is steering while they go slowly inside it
+func _v6_hide() -> void:
+	var who: HeroBody = v6.actor()
+	var in_bush := false
+	for b in get_tree().get_nodes_in_group("l1_bush"):
+		if b.call("inside", who.global_position):
+			in_bush = true
+			break
+	who.unseen = in_bush and absf(who.velocity.x) < 230.0 and who.is_on_floor()
 
 
 # ---------------------------------------------------------------- level 1 (TASK_24)

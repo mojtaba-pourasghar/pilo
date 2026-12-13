@@ -280,6 +280,7 @@ class Solid extends Base:
 			col.shape = rect
 			col.position = Vector2(w * 0.5, 13.0)
 			body.add_child(col)
+			body.set_meta("surface", "wood")
 			add_child(body)
 			Snd.play("gate", -8.0, 0.8)
 		if up:
@@ -431,7 +432,13 @@ class Span extends Base:
 		col.shape = rect
 		col.position = Vector2(w * 0.5, 13.0)
 		body.add_child(col)
+		body.set_meta("surface", "wood")
 		add_child(body)
+		if held():                                       # the old world's stone pier stands under it
+			for k in 3:
+				var stone := L1.sprite(self, "stone_b", 66.0 + k * 9.0, k % 2 == 1)
+				stone.position = Vector2(w * 0.5, 96.0 + k * 58.0)
+				stone.show_behind_parent = true
 
 	## firm for good: the old world's deed or a job done here
 	func held() -> bool:
@@ -500,9 +507,6 @@ class Span extends Base:
 			draw_rect(Rect2(px - 40, -10 + down, 80, 12), Color("c8a15a"))
 			if not firm():
 				V6.marker(self, Vector2(px, -96), _t)
-		if held():
-			for k in 3:                              # the old world's stone pier stands under it
-				draw_circle(Vector2(w * 0.5, 70 + k * 56), 34.0 + k * 5.0, Color("6f7f6a").darkened(0.06 * k))
 
 
 ## TASK_44 row 3 (V6_03 §3.4): a part the past did not finish: the ghost of what is missing, an hourglass, and the "trace of

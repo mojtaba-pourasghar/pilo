@@ -23,7 +23,20 @@
  "cages": [],
  "key_spots": [],
  "vines": [],
- "enemies": [],
+ "enemies": [
+  [
+   "murkling",
+   5950,
+   910,
+   150
+  ],
+  [
+   "murkling",
+   8400,
+   910,
+   120
+  ]
+ ],
  "sections": [],
  "zones": [
   [
@@ -454,6 +467,9 @@
   }
  ],
  "rules": [],
+ "deeds": {
+  "bridge_wedges": false
+ },
  "goals": [
   {
    "key": "l2b_goal_rope",
@@ -614,8 +630,5 @@
    ],
    110
   ]
- ],
- "deeds": {
-  "bridge_wedges": false
- }
+ ]
 }

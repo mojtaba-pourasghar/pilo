@@ -68,13 +68,21 @@ func _ready() -> void:
 	await _frames(140)
 	ok(l.health == 6, "a bolt that passes over him is harmless")
 	# 3: hidden (bush / cloak): it bursts on the cover
-	h.cloak = true                                        # (the grandfather's cloak: still for 0.45 s -> unseen; a bush does the same)
+	var bush: Node2D = null
+	if bool(l.data.get("cloak", false)):
+		h.cloak = true                                    # (the grandfather's cloak: still for 0.45 s -> unseen; a bush does the same)
+	else:                                                 # (no cloak in this level: a bush round him)
+		bush = Props.make({"type": "l1_bush", "x": h.global_position.x, "y": h.global_position.y, "art": "bush_a", "h": 235}, l)
+		bush.position = h.global_position
+		l.add_child(bush)
 	await _frames(100)
 	ok(h.unseen, "under the spread cloak he is unseen")
 	var cov := host.spawn_bolt(chest + Vector2(300, 0), Vector2(-420, 0), 0.0, 0.3, 1)
 	await _frames(140)
 	ok(l.health == 6 and cov.covered, "hidden behind a bush: the bolt bursts on the cover, no heart lost")
 	h.cloak = false
+	if bush != null:
+		bush.queue_free()
 	await _frames(120)
 	# 4: the whole attack of a Murkling that sees him
 	h.invuln = 0.0

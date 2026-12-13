@@ -80,6 +80,10 @@ def build_a():
            task(7360, 900, "hero", "wedge_b", "wedge", 1.4, mark="moon", carry="wedge_moon", tool="wedge_rope_kit"),
            {"type": "v6_gate", "x": 7560, "y": 900, "needs": ["bridge_ok"], "why": "why_wedges"},
            {"type": "v6_at", "x": 7800, "y": 900, "flag": "bridge_tested", "needs": ["bridge_ok"], "say": "l2a_say_done"}]
+    # the small ones (freed with one blow) and the bushes to hide in: under the bridge and before the way out
+    d["enemies"] = [["murkling", 3200, 1090, 60], ["murkling", 7800, 890, 120]]
+    pr += [{"type": "l1_bush", "x": 4240, "y": 1100, "art": "bush_a", "h": 235},
+           {"type": "l1_bush", "x": 6330, "y": 900, "art": "bush_b", "h": 235}]
     d["rules"] = [{"all": ["sun_ok", "moon_ok"], "set": "weights_ok"},
                   {"all": ["wedge_a", "wedge_b"], "set": "bridge_ok", "deed": "bridge_wedges"}]
     d["goals"] = [{"key": "l2a_goal_tamrel", "x": 1060, "until": "s1_beam"},
@@ -159,6 +163,8 @@ def build_b():
     pr += [task(7900, 920, "hero", "b_escaped", "lever", 0.5),
            {"type": "v6_gate", "x": 8150, "y": 920, "needs": ["b_escaped"], "why": "why_escape"}]
     d["rules"] = []
+    d["enemies"] = [["murkling", 5950, 910, 150], ["murkling", 8400, 910, 120]]
+    d["deeds"] = {"bridge_wedges": True}          # the old part's wedges: the middle span stands on its stone pier
     d["goals"] = [{"key": "l2b_goal_rope", "x": 1420, "until": "b_rope"},
                   {"key": "l2b_goal_pipe", "x": 2720, "until": "b_pipe"},
                   {"key": "l2b_goal_knot", "x": 3760, "until": "b_knot"},

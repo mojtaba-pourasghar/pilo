@@ -13,10 +13,30 @@ var _checks := 0
 func _ready() -> void:
 	await get_tree().process_frame
 	_manifests()
+	_placeholder_rigs()
 	await _arsam()
 	await _grandfather()
 	print("\n%d checks, %d failed" % [_checks, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## rule 27 (level 2): the placeholder people and Pilo the elder are real joint trees that move, not one sliding picture
+func _placeholder_rigs() -> void:
+	for who in BlankRig.db():
+		var r := BlankRig.make(String(who))
+		add_child(r)
+		var turned := {}
+		var rest := {}
+		for i in 90:
+			r.anim("run", float(i) / 60.0, 1.0 / 60.0)
+			for n in r.bones:
+				var a: float = (r.bones[n] as Node2D).rotation
+				if not rest.has(n):
+					rest[n] = a
+				elif absf(a - float(rest[n])) > 0.05:
+					turned[n] = true
+		ok(r.bones.size() >= 12 and turned.size() >= 5, "placeholder rig %s: %d joints, %d of them turn while running" % [who, r.bones.size(), turned.size()])
+		r.queue_free()
 
 
 func ok(cond: bool, what: String) -> void:

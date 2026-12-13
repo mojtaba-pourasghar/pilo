@@ -5,6 +5,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
+	OS.set_environment("KEY_SEED", "3")          # (a fixed seed: otherwise P2 may lie on the path this test walks)
 	Economy.add_coins(1000)
 	Inventory.buy_tool("wedge_rope_kit")
 	ok(not Pieces.has("P1") and not Pieces.has("Q1"), "a new save has no pieces")

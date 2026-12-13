@@ -18,6 +18,7 @@ func ok(c: bool, what: String) -> void:
 
 
 func click(p: Vector2) -> void:
+	p = root.get_final_transform() * p          # (canvas -> window: a small screen shrinks the window)
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_BUTTON_LEFT

@@ -21,7 +21,8 @@ func run() -> void:
 	Economy.add_coins(1000)
 	Inventory.buy_tool("wedge_rope_kit")
 	Inventory.awaken("pilo_elder")
-	var only := String(args.get("only", ""))
+	var env_level := OS.get_environment("LEVEL")                   # (tools/baseline_check.py names one level)
+	var only := String(args.get("only", env_level.right(1) if env_level.begins_with("ch01_l2") else ""))
 	if only != "b":
 		await play_a()
 	if only != "a":
@@ -66,6 +67,7 @@ func play_a() -> void:
 	await finish_line(8000.0)
 	ok(level._finished and Deeds.has("bridge_wedges") and Pieces.has("W2") and Pieces.has("P2"),
 		"L2-A played to the end in %.0f s: deed %s, W2 %s, P2 %s, hearts lost %d" % [t, Deeds.has("bridge_wedges"), Pieces.has("W2"), Pieces.has("P2"), level.lives_lost])
+	print("  hits by: ", level.hits_by)
 
 
 # ------------------------------------------------------------------------------------------------ level B
@@ -102,6 +104,7 @@ func play_b() -> void:
 	await job("b_escaped")
 	await finish_line(8600.0)
 	ok(level._finished, "L2-B played to the end in %.0f s (deed %s): hearts lost %d, spans fallen %d" % [t, Deeds.has("bridge_wedges"), level.lives_lost - falls_before, fallen()])
+	print("  hits by: ", level.hits_by)
 	ok(Pieces.has("Q2"), "Q2 (the fish hatch key) was found on the way")
 
 
@@ -182,10 +185,22 @@ func walk(x: float, tol := 30.0, what := "", limit := 25.0) -> void:
 		elif hop <= 0.0 and a.is_on_floor() and drop > 170.0 and drop < 1e7 and a.velocity.x * dir > 300.0 and level.level_id == "ch01_l2_a" and a.global_position.x < 1900.0:
 			level.control.jump_power = 1.0
 			hop = 0.6
+		_strike(a, dir)
 		await tick()
 		time += 1.0 / 60.0
 	level.control.run = 0.0
 	check(false, "walking to %.0f (%s)" % [x, what])
+
+
+## a small one in the way: the fire button, as a player would (the hammer is short, the bow long)
+func _strike(a: HeroBody, dir: float) -> void:
+	if a.swimming or Engine.get_process_frames() % 12 != 0:
+		return
+	for c in level.get_children():
+		if c is Enemy and not (c is Enemy.Shot):
+			var dx: float = (c.global_position.x - a.global_position.x) * dir
+			if dx > 0.0 and dx < (420.0 if a.ranged else 170.0) and absf(c.global_position.y - a.global_position.y) < 120.0:
+				level.control.fire = true
 
 
 func until(cond: Callable, limit: float, what: String, quiet := false) -> void:

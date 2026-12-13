@@ -16,6 +16,7 @@ func ok(c: bool, what: String) -> void:
 
 
 func click(p: Vector2) -> void:
+	p = root.get_final_transform() * p          # (canvas -> window: a small screen shrinks the window)
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_BUTTON_LEFT
@@ -37,6 +38,7 @@ func shot(name: String) -> void:
 
 
 func _init() -> void:
+	OS.set_environment("NO_INTRO", "1")          # (level 2 opens with its preparation window and story cards)
 	for k in ["DEEDS_PATH", "PROGRESS_PATH", "EC_PATH"]:
 		OS.set_environment(k, OS.get_user_data_dir() + "/dw_%s.json" % k.to_lower())
 	for a in OS.get_cmdline_user_args():
@@ -96,7 +98,8 @@ func _run() -> void:
 	ok(w != null and paused, "a defeat opens the window and pauses the level")
 	if w == null:
 		print("death_window_click_check: %d checks, %d FAIL" % [checks, fails]); quit(1); return
-	ok(w.free and w.row_center("life") == Vector2.INF, "level 1 is free: no 'one life' row")
+	var free := Economy.is_free(level.level_id)
+	ok(w.free == free and (w.row_center("life") == Vector2.INF) == free, "%s: the 'one life' row only when the level is not free (free=%s)" % [level.level_id, free])
 	await wait(0.6)
 	shot("1_window_main")
 	# ---- 2. shop: coins
@@ -129,7 +132,8 @@ func _run() -> void:
 	shot("3_window_ad")
 	await wait(2.2)
 	ok(_win() == null and not paused, "after the ad the window closes and the level goes on")
-	ok(Economy.hearts() == mini(h1 + 1, int(Economy.cfg.hearts_max)), "the video gave one heart (%d -> %d)" % [h1, Economy.hearts()])
+	var want := mini(h1 + 1, int(Economy.cfg.hearts_max)) - (0 if free else 1)          # (not free: going on spends a life, rule 6)
+	ok(Economy.hearts() == want, "the video gave one heart%s (%d -> %d)" % ["" if free else ", spent on going on", h1, Economy.hearts()])
 	await wait(2.0)
 	# ---- 4. wait
 	await _knock_out()
@@ -140,7 +144,8 @@ func _run() -> void:
 	await wait(0.5)
 	ok(w._wait_left > 0.0, "the wait row starts the countdown")
 	shot("4_window_wait")
-	await wait(2.4)
+	await wait(2.4 if free else float(Economy.cfg.heart_regen_seconds) + 1.4)
+	print("   window=", _win() != null, " paused=", paused, " health=", level.health, " hearts=", Economy.hearts())
 	ok(_win() == null and not paused and level.health == level.HEALTH_MAX, "after the wait: 'ready' and he goes on with full hearts")
 	await wait(2.0)
 	# ---- 5. map button
