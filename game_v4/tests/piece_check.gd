@@ -1,0 +1,68 @@
+extends "res://tests/v6_base.gd"
+## TASK_44 row 3 (V6_03 §3.4-3.5): B without the old world's work W2 is closed at the middle span (ghost + window), the window
+## takes you to the past near the unfinished work, doing it offers the way back, and B then goes on from where you were.
+## With W2 the way is open; the automatic pieces P1 / Q1 are given on entry; a piece left unfound stays missing for chapter 2.
+
+
+func run() -> void:
+	Economy.add_coins(1000)
+	Inventory.buy_tool("wedge_rope_kit")
+	ok(not Pieces.has("P1") and not Pieces.has("Q1"), "a new save has no pieces")
+	await load_level("ch01_l2_b")
+	ok(Pieces.has("Q1") and Pieces.missing("ch01_l2_b") == ["W2"], "entering L2-B gives Q1; only W2 is missing %s" % str(Pieces.missing("ch01_l2_b")))
+	var trace := prop("v6_trace")
+	ok(trace.body != null and not trace.open, "without W2 the middle span is closed")
+	level.v6.set_flag("b_pipe")
+	put(2830.0)
+	await secs(0.6)
+	var w := get_nodes_in_group("trace_window")
+	ok(w.size() == 1 and paused, "the «trace of time» window opens there")
+	ok(w.size() == 1 and w[0].target_level() == "ch01_l2_a", "it names the old part of level 2")
+	if w.size() == 1:
+		w[0].go_button.pressed.emit()
+	level.queue_free()
+	level = null
+	await secs(0.8)
+	ok(String(Pieces.back().get("level", "")) == "ch01_l2_b" and current_scene != null and String(current_scene.get("level_id")) == "ch01_l2_a",
+		"the button loads L2-A and remembers where to come back")
+	level = current_scene
+	current_scene = null
+	await secs(0.5)
+	level.control.set_process(false)
+	for c in get_nodes_in_group("prep_window"):
+		c._close(true)
+	ok(absf(level.hero.global_position.x - 3880.0) < 60.0 and level.v6.has("s1_beam") and level.v6.has("s2_platform"),
+		"L2-A starts beside the unfinished pier, the jobs before it done (x=%.0f)" % level.hero.global_position.x)
+	ok(get_nodes_in_group("return_button").is_empty(), "no way back offered before the work is done")
+	var stone := prop("v6_item", func(d): return String(d.id) == "pierstone")
+	put(stone.global_position.x, stone.global_position.y - 120.0)
+	await secs(0.5)
+	var p: Party = level.v6.party
+	put(3960.0, 900.0)
+	await secs(0.5)
+	p.switch_to_near()
+	put(4080.0, 900.0)
+	await secs(3.0)
+	p.switch_back("button")
+	put(4200.0, 900.0)
+	await secs(3.0)
+	ok(level.v6.has("w2_done") and Pieces.has("W2"), "the pier is built (W2)")
+	ok(get_nodes_in_group("return_button").size() == 1, "«back to Arsam» is offered")
+	level.return_to_future()
+	level.queue_free()
+	level = null
+	await secs(0.8)
+	level = current_scene
+	current_scene = null
+	level.control.set_process(false)
+	await secs(0.5)
+	ok(String(level.level_id) == "ch01_l2_b" and absf(level.hero.global_position.x - 2650.0) < 80.0, "L2-B goes on from where he was (x=%.0f)" % level.hero.global_position.x)
+	ok(prop("v6_trace").open and Pieces.missing("ch01_l2_b").is_empty(), "the way is open now")
+	ok(level.v6.has("b_rope") and not level.v6.has("b_pipe"), "the job behind him stays done; the pipe, ahead of him, is still to do")
+	ok(Pieces.missing("ch01_l3_a") == ["P2"], "P2 (the lever handle) not found yet: chapter level 3 will ask for it")
+	await load_level("ch01_l2_a")
+	var p2 := prop("v6_piece")
+	put(p2.global_position.x, p2.global_position.y - 60.0)
+	await secs(0.6)
+	ok(Pieces.has("P2") and Pieces.missing("ch01_l3_a").is_empty(), "found in its seeded spot (x=%.0f): no longer missing" % p2.global_position.x)
+	await unload()

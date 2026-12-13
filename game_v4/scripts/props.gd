@@ -79,6 +79,8 @@ static func preload_all() -> void:
 static func make(d: Dictionary, level: Node) -> Node2D:
 	if String(d.type).begins_with("l1_"):
 		return L1.make(d, level)
+	if String(d.type).begins_with("v6_"):
+		return V6.make(d, level)
 	var n: Node2D
 	match String(d.type):
 		"deco":

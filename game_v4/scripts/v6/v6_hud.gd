@@ -1,0 +1,154 @@
+class_name V6Hud
+extends CanvasLayer
+## TASK_44/45 HUD of a V6 level: the goal chip with a guide arrow, the ⇄ switch button (the helper's colour and role), Pilo's
+## "stay / come" button, what is carried, and the hourglass of W / P / Q pieces. Placeholder look in the V4 colours.
+
+var level: Node2D
+var st: V6State
+var switch_rect := Rect2()
+var order_rect := Rect2()
+var _pad: Pad
+var _k := 1.0
+var _view := Vector2.ZERO
+
+
+func _ready() -> void:
+	layer = 22
+	_view = get_viewport().get_visible_rect().size
+	_k = _view.y / 720.0
+	switch_rect = Rect2(Vector2(_view.x - 372.0 * _k, _view.y - 160.0 * _k), Vector2(108, 108) * _k)
+	order_rect = Rect2(Vector2(196.0 * _k, _view.y - 232.0 * _k), Vector2(128, 72) * _k)
+	_pad = Pad.new()
+	_pad.hud = self
+	add_child(_pad)
+
+
+func has_order_button() -> bool:
+	return String(level.data.get("companion_id", "")) == "companion_fox" and level.companion != null
+
+
+func press_switch() -> bool:
+	if st.party == null:
+		return false
+	if st.party.is_switched():
+		st.party.switch_back("button")
+		return true
+	return st.party.switch_to_near()
+
+
+func press_order() -> void:
+	if not has_order_button():
+		return
+	level.companion.order_stay = not level.companion.order_stay
+	Snd.play("dew", -6.0, 1.4 if level.companion.order_stay else 1.0)
+
+
+## a finger on one of these buttons is not a finger of the walking control
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventScreenTouch and event.pressed):
+		return
+	var shown := st.party != null and (st.party.is_switched() or st.party.can_switch())
+	if shown and switch_rect.has_point(event.position):
+		press_switch()
+		get_viewport().set_input_as_handled()
+	elif has_order_button() and order_rect.has_point(event.position):
+		press_order()
+		get_viewport().set_input_as_handled()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_Q:
+			press_switch()
+		elif event.physical_keycode == KEY_E:
+			press_order()
+
+
+class Pad extends Control:
+	var hud: V6Hud
+	var _t := 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = hud._view
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _text(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
+		V6.text(self, at, value, size, color)
+
+	func _draw() -> void:
+		var k := hud._k
+		var st := hud.st
+		var level := hud.level
+		var view := hud._view
+		# the goal chip (rule 19): what to do now, under the progress bar, and an arrow toward it when it is out of sight
+		var g := st.goal()
+		if not g.is_empty():
+			var value := Strings.t(String(g.key))
+			var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, int(24 * k)).x + 40 * k
+			var r := Rect2((view.x - w) * 0.5, 124 * k, w, 40 * k)
+			draw_rect(r, Color(0.06, 0.12, 0.3, 0.86))
+			draw_rect(r, Color("e8b94a"), false, 2.0)
+			_text(r.get_center() + Vector2(0, 8 * k), value, int(24 * k))
+			if level.cam != null:
+				var at: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)) - 90.0)
+				if at.x < 0.0 or at.x > view.x:
+					var side := 1.0 if at.x > view.x else -1.0
+					GuideArt.arrow(self, Vector2(view.x * 0.5 + side * (w * 0.5 + 56 * k), r.get_center().y), 0.0 if side > 0.0 else PI, 56.0 * k, 1.0, _t)
+		# what is carried
+		var x := 24.0 * k
+		for kind in st.carry:
+			var n := int(st.carry[kind])
+			if n <= 0:
+				continue
+			var r := Rect2(x, 250 * k, 108 * k, 44 * k)
+			draw_rect(r, Color(0.06, 0.12, 0.3, 0.86))
+			draw_rect(r, Color("e8b94a"), false, 2.0)
+			if String(kind) == "stone":
+				draw_circle(r.position + Vector2(24, 22) * k, 12 * k, Color("8a978a"))
+			else:
+				draw_colored_polygon(PackedVector2Array([r.position + Vector2(10, 32) * k, r.position + Vector2(40, 22) * k, r.position + Vector2(10, 12) * k]), Color("b98a52"))
+			_text(r.position + Vector2(76, 31) * k, "×" + UI.fa(n), int(26 * k))
+			x += 116.0 * k
+		# the hourglass: the works and pieces this level holds (gold = done)
+		var mine: Array = []
+		for id in Pieces.table():
+			if String(Pieces.table()[id].made_in) == String(level.level_id):
+				mine.append(id)
+		if not mine.is_empty():
+			var o := Vector2(view.x - 190 * k, 150 * k)
+			draw_colored_polygon(PackedVector2Array([o, o + Vector2(24, 0) * k, o + Vector2(12, 16) * k]), Color("ffd27a"))
+			draw_colored_polygon(PackedVector2Array([o + Vector2(12, 16) * k, o + Vector2(24, 32) * k, o + Vector2(0, 32) * k]), Color("ffd27a"))
+			var i := 0
+			for id in mine:
+				var c := o + Vector2(50 + i * 46, 16) * k
+				draw_circle(c, 18 * k, Color("c9932e") if Pieces.has(id) else Color(0.1, 0.16, 0.3, 0.9))
+				draw_arc(c, 18 * k, 0, TAU, 24, Color("e8b94a"), 2.0)
+				_text(c + Vector2(0, 7) * k, String(id).left(1), int(18 * k))
+				i += 1
+		# the switch button: only where it can be used, or while the helper works
+		if st.party != null and (st.party.is_switched() or st.party.can_switch()):
+			var p: Dictionary = st.party.active if st.party.is_switched() else st.party.near_post()
+			var c := hud.switch_rect.get_center()
+			var rad := hud.switch_rect.size.x * 0.5
+			draw_circle(c, rad, Color("101c36"))
+			draw_circle(c, rad - 7 * k, Color(String(p.h.color)))
+			draw_arc(c, rad - 3 * k, 0, TAU, 40, Color("e8b94a"), 5.0)
+			for s in [-1.0, 1.0]:                        # ⇄
+				var y: float = c.y - 8 * k + float(s) * 12 * k
+				draw_line(Vector2(c.x - 24 * k, y), Vector2(c.x + 24 * k, y), Color("fff6dc"), 6.0 * k)
+				var tip := Vector2(c.x - float(s) * 24 * k, y)
+				draw_colored_polygon(PackedVector2Array([tip + Vector2(-float(s) * 14 * k, 0), tip + Vector2(0, -10 * k), tip + Vector2(0, 10 * k)]), Color("fff6dc"))
+			_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
+			_text(Vector2(c.x, c.y - rad - 12 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
+			if st.party.is_switched():
+				draw_arc(c, rad + 8 * k, -PI / 2, -PI / 2 + TAU * clampf(st.party.work_left / float(st.party.cfg.switch.work_seconds), 0.0, 1.0), 40, Color("9fe6c8"), 7.0)
+		if hud.has_order_button():
+			var r := hud.order_rect
+			var stay: bool = level.companion.order_stay
+			draw_rect(r, Color("2f5a7d") if not stay else Color("8a5a2b"))
+			draw_rect(r, Color("e8b94a"), false, 3.0)
+			_text(r.get_center() + Vector2(0, 9 * k), Strings.t("order_come" if stay else "order_stay"), int(28 * k))

@@ -1,27 +1,41 @@
 {
- "id": "CH01_LV02_A",
+ "id": "CH01_L2_A",
  "chapter_id": 1,
  "level_id": 2,
  "era": "old",
  "hero_id": "grandfather",
- "companion_id": "",
+ "companion_id": "pilo_elder",
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
  "objective": "c1_l2a_goal",
- "duration_target": 90,
  "difficulty": 2,
- "deeds": {
-  "bridge_wedges": "two work spots: the wedge at each pier (hold 1.2 s each)"
- },
+ "duration_target": 90,
+ "bottom": 1600,
+ "stars": [
+  30,
+  60,
+  90
+ ],
+ "cages": [],
+ "key_spots": [],
+ "vines": [],
+ "enemies": [],
+ "sections": [],
  "zones": [
   [
    -100000,
    "envA_old"
   ],
   [
-   4000,
+   3000,
    "envB"
   ],
   [
-   9400,
+   4500,
    "envD"
   ]
  ],
@@ -32,899 +46,615 @@
     960
    ],
    [
-    800,
+    1450,
     960
    ],
    [
-    1150,
-    840
+    1750,
+    860
    ],
    [
-    1700,
-    845
-   ],
-   [
-    2050,
-    960
-   ],
-   [
-    2450,
-    960
-   ],
-   [
-    2800,
-    965
-   ],
-   [
-    3050,
-    1120
-   ],
-   [
-    3400,
-    1120
-   ],
-   [
-    3650,
-    965
-   ],
-   [
-    3900,
-    930
-   ],
-   [
-    4200,
-    950
-   ],
-   [
-    4300,
-    950
-   ]
-  ],
-  {
-   "pts": [
-    [
-     4300,
-     950
-    ],
-    [
-     4650,
-     950
-    ]
-   ],
-   "depth": 200
-  },
-  {
-   "pts": [
-    [
-     5250,
-     880
-    ],
-    [
-     5600,
-     880
-    ],
-    [
-     5900,
-     960
-    ],
-    [
-     6400,
-     960
-    ],
-    [
-     6700,
-     880
-    ],
-    [
-     6900,
-     880
-    ]
-   ],
-   "depth": 200
-  },
-  {
-   "pts": [
-    [
-     7300,
-     880
-    ],
-    [
-     7500,
-     960
-    ],
-    [
-     8000,
-     960
-    ],
-    [
-     8300,
-     900
-    ],
-    [
-     8800,
-     925
-    ]
-   ],
-   "depth": 200
-  },
-  [
-   [
-    9500,
-    950
-   ],
-   [
-    9800,
-    950
-   ],
-   [
-    10000,
-    870
-   ],
-   [
-    10500,
-    870
-   ],
-   [
-    10800,
-    960
-   ],
-   [
-    11300,
-    960
-   ],
-   [
-    11600,
-    1040
-   ],
-   [
-    12000,
-    1040
-   ],
-   [
-    12300,
-    950
-   ],
-   [
-    12800,
-    950
-   ],
-   [
-    13100,
-    880
-   ],
-   [
-    13600,
-    880
-   ],
-   [
-    14200,
-    950
+    2000,
+    860
    ]
   ],
   [
    [
-    4300,
-    1420
+    2620,
+    860
    ],
    [
-    5000,
-    1420
+    2850,
+    860
    ],
    [
-    5400,
-    1345
+    3150,
+    1100
    ],
    [
-    6000,
-    1345
+    3270,
+    1100
    ],
    [
-    6300,
-    1440
-   ],
-   [
-    7000,
-    1440
-   ],
-   [
-    7300,
-    1360
-   ],
-   [
-    7800,
-    1360
-   ],
-   [
-    8100,
-    1440
-   ],
-   [
-    8500,
-    1440
-   ],
-   [
-    8800,
+    3380,
     1400
    ],
    [
-    9100,
-    1260
+    3750,
+    1400
    ],
    [
-    9300,
-    1170
+    3860,
+    1100
    ],
    [
-    9500,
-    1130
+    4300,
+    1100
+   ],
+   [
+    4600,
+    900
+   ],
+   [
+    5600,
+    900
    ]
   ],
   [
    [
-    4660,
-    1120
+    6220,
+    900
    ],
    [
-    4750,
-    1110
-   ],
-   [
-    4840,
-    1125
+    8300,
+    900
    ]
   ]
  ],
+ "party": {
+  "hero": "grandfather",
+  "companion": "pilo_elder",
+  "helper": "tamrel",
+  "posts": [
+   {
+    "id": "a1",
+    "helper": "tamrel",
+    "x": 880,
+    "y": 940
+   },
+   {
+    "id": "a2",
+    "helper": "tamrel",
+    "x": 1780,
+    "y": 840
+   },
+   {
+    "id": "a3",
+    "helper": "tamrel",
+    "x": 3960,
+    "y": 1080
+   },
+   {
+    "id": "a5",
+    "helper": "tamrel",
+    "x": 4700,
+    "y": 880
+   }
+  ]
+ },
  "props": [
   {
-   "type": "log",
-   "x0": 2800,
-   "x1": 3650,
-   "y": 962,
-   "y1": 962
-  },
-  {
-   "type": "crumble",
-   "x": 4800,
-   "y": 944,
-   "w": 240
-  },
-  {
-   "type": "crumble",
-   "x": 5090,
-   "y": 912,
-   "w": 240
-  },
-  {
-   "type": "crumble",
-   "x": 7000,
-   "y": 880,
-   "w": 240
-  },
-  {
-   "type": "crumble",
-   "x": 7250,
-   "y": 880,
-   "w": 240
-  },
-  {
-   "type": "work",
-   "x": 4480,
-   "y": 950,
-   "deed": "bridge_wedges",
-   "kind": "wedge",
-   "part": 1,
-   "parts": 2,
-   "hold": 1.2
-  },
-  {
-   "type": "work",
-   "x": 9680,
-   "y": 950,
-   "deed": "bridge_wedges",
-   "kind": "wedge",
-   "part": 2,
-   "parts": 2,
-   "hold": 1.2
-  },
-  {
-   "type": "spring",
-   "x": 5560,
-   "y": 880,
-   "power": 1650
-  },
-  {
-   "type": "walkway",
-   "x0": 5650,
-   "x1": 6500,
-   "y": 560,
-   "y1": 545
-  },
-  {
-   "type": "hide_moss",
-   "x": 6900,
-   "y": 1180,
-   "h": 300
-  },
-  {
-   "type": "log",
-   "x0": 8800,
-   "x1": 9520,
-   "y": 930,
-   "y1": 948,
-   "mark": true
-  },
-  {
-   "type": "chest",
-   "x": 8400,
-   "y": 1454,
-   "drops": 4
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p18",
-   "x": 600,
-   "y": 960,
-   "h": 200,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p24",
-   "x": 1500,
-   "y": 843,
-   "h": 150,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p30",
-   "x": 2250,
-   "y": 960,
-   "h": 130,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p12",
-   "x": 2500,
-   "y": 961,
-   "h": 120,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p27",
-   "x": 3800,
-   "y": 944,
-   "h": 110,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p14",
-   "x": 4100,
-   "y": 943,
-   "h": 110,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p18",
-   "x": 4450,
-   "y": 950,
-   "h": 170,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p19",
-   "x": 5600,
-   "y": 1345,
-   "h": 180,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p21",
-   "x": 7500,
-   "y": 1360,
-   "h": 300,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p15",
-   "x": 6200,
-   "y": 1408,
-   "h": 230,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p11",
-   "x": 8000,
-   "y": 1413,
-   "h": 420,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envB/p18",
-   "x": 7000,
-   "y": 1440,
-   "h": 150,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p25",
-   "x": 9800,
-   "y": 950,
-   "h": 110,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p31",
-   "x": 10300,
-   "y": 870,
-   "h": 120,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p12",
-   "x": 11000,
-   "y": 960,
-   "h": 120,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envC/p05",
-   "x": 11800,
-   "y": 1040,
-   "h": 220,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p24",
-   "x": 12100,
-   "y": 1010,
-   "h": 150,
-   "flip": false
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p14",
-   "x": 13200,
-   "y": 880,
-   "h": 110,
-   "flip": true
-  },
-  {
-   "type": "deco",
-   "art": "props/envA_old/p27",
-   "x": 13700,
-   "y": 892,
-   "h": 110,
-   "flip": false
-  },
-  {
-   "type": "hang_root",
-   "x": 5000,
-   "y": 680,
-   "h": 1100
-  },
-  {
-   "type": "hang_root",
-   "x": 6000,
-   "y": 660,
-   "h": 1100
-  },
-  {
-   "type": "hang_root",
-   "x": 6800,
-   "y": 700,
-   "h": 1100
-  },
-  {
-   "type": "hang_root",
-   "x": 7600,
-   "y": 740,
-   "h": 1100
-  },
-  {
-   "type": "hang_root",
-   "x": 8300,
-   "y": 740,
-   "h": 1100
-  },
-  {
-   "type": "life",
-   "kind": "mist",
-   "x": 1200,
-   "y": 830,
-   "w": 1500,
-   "thick": 100,
-   "color": [
-    1.0,
-    0.95,
-    0.82,
-    0.15
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "mist",
-   "x": 3300,
-   "y": 1110,
-   "w": 1500,
-   "thick": 100,
-   "color": [
-    1.0,
-    0.95,
-    0.82,
-    0.15
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "rays",
-   "x": 900,
-   "y": 100,
-   "h": 800,
-   "w": 180,
-   "color": [
-    1.0,
-    0.93,
-    0.7
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "rays",
-   "x": 2200,
-   "y": 100,
-   "h": 800,
-   "w": 180,
-   "color": [
-    1.0,
-    0.93,
-    0.7
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 5700,
-   "y": 907,
-   "color": [
-    0.35,
-    0.9,
-    0.85
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 6500,
-   "y": 933,
-   "color": [
-    0.35,
-    0.9,
-    0.85
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 7300,
-   "y": 880,
-   "color": [
-    0.35,
-    0.9,
-    0.85
-   ]
-  },
-  {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 8100,
+   "type": "v6_say",
+   "x": 260,
    "y": 940,
-   "color": [
-    0.35,
-    0.9,
-    0.85
+   "key": "l2a_say_start"
+  },
+  {
+   "type": "v6_say",
+   "x": 720,
+   "y": 940,
+   "key": "l2a_say_tamrel"
+  },
+  {
+   "type": "v6_task",
+   "x": 1060,
+   "y": 960,
+   "who": "tamrel",
+   "flag": "s1_beam",
+   "look": "beam",
+   "hold": 1.6,
+   "say": "l2a_say_beam"
+  },
+  {
+   "type": "v6_gate",
+   "x": 1320,
+   "y": 960,
+   "needs": [
+    "s1_beam"
+   ],
+   "why": "why_beam"
+  },
+  {
+   "type": "v6_task",
+   "x": 1950,
+   "y": 860,
+   "who": "tamrel",
+   "flag": "s2_platform",
+   "look": "beam",
+   "hold": 2.0,
+   "say": "l2a_say_platform"
+  },
+  {
+   "type": "v6_solid",
+   "x0": 2000,
+   "x1": 2620,
+   "x": 2000,
+   "y": 860,
+   "needs": [
+    "s2_platform"
    ]
   },
   {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 8700,
-   "y": 920,
-   "color": [
-    0.35,
-    0.9,
-    0.85
+   "type": "v6_item",
+   "id": "wedge_sun",
+   "kind": "wedge_sun",
+   "spots": [
+    [
+     1620,
+     900
+    ],
+    [
+     2760,
+     860
+    ],
+    [
+     4230,
+     1100
+    ]
+   ],
+   "say": "l2a_say_wedge"
+  },
+  {
+   "type": "v6_item",
+   "id": "stones1",
+   "kind": "stone",
+   "n": 2,
+   "spots": [
+    [
+     1520,
+     930
+    ],
+    [
+     2700,
+     860
+    ],
+    [
+     2950,
+     940
+    ]
+   ],
+   "say": "l2a_say_stone"
+  },
+  {
+   "type": "v6_item",
+   "id": "stones2",
+   "kind": "stone",
+   "n": 2,
+   "spots": [
+    [
+     2900,
+     900
+    ],
+    [
+     4180,
+     1100
+    ],
+    [
+     4460,
+     990
+    ]
    ]
   },
   {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 5400,
-   "y": 1349,
-   "color": [
-    0.9,
-    0.5,
-    0.95
+   "type": "v6_item",
+   "id": "stones3",
+   "kind": "stone",
+   "n": 1,
+   "spots": [
+    [
+     3240,
+     1100
+    ],
+    [
+     5450,
+     900
+    ],
+    [
+     4780,
+     900
+    ]
    ]
   },
   {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 6400,
-   "y": 1444,
-   "color": [
-    0.9,
-    0.5,
-    0.95
+   "type": "l1_reed",
+   "x": 3060,
+   "y": 1028,
+   "h": 120
+  },
+  {
+   "type": "l1_water",
+   "x0": 3330,
+   "x1": 3800,
+   "y": 1106,
+   "floor": 1400
+  },
+  {
+   "type": "l1_fish",
+   "x0": 3440,
+   "x1": 3700,
+   "y": 1270,
+   "speed": 70,
+   "guard": true
+  },
+  {
+   "type": "l1_airpocket",
+   "x": 3700,
+   "y": 1400,
+   "w": 220,
+   "t40": true
+  },
+  {
+   "type": "v6_piece",
+   "id": "P2",
+   "spots": [
+    [
+     3560,
+     1400
+    ],
+    [
+     3900,
+     1100
+    ],
+    [
+     4120,
+     1100
+    ]
    ]
   },
   {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 7700,
-   "y": 1364,
-   "color": [
-    0.9,
-    0.5,
-    0.95
+   "type": "v6_say",
+   "x": 3900,
+   "y": 1080,
+   "key": "l2a_say_unfinished"
+  },
+  {
+   "type": "v6_item",
+   "id": "pierstone",
+   "kind": "pierstone",
+   "spots": [
+    [
+     3900,
+     1100
+    ],
+    [
+     3200,
+     1100
+    ],
+    [
+     4380,
+     1040
+    ]
    ]
   },
   {
-   "type": "life",
-   "kind": "glow_flower",
-   "x": 8600,
-   "y": 1431,
-   "color": [
-    0.9,
-    0.5,
-    0.95
+   "type": "v6_task",
+   "x": 4080,
+   "y": 1100,
+   "who": "tamrel",
+   "flag": "w2_stones",
+   "look": "beam",
+   "hold": 2.0,
+   "carry": "pierstone",
+   "say": "l2a_say_pier"
+  },
+  {
+   "type": "v6_task",
+   "x": 4200,
+   "y": 1100,
+   "who": "hero",
+   "flag": "w2_done",
+   "look": "pier",
+   "hold": 2.0,
+   "needs": [
+    "w2_stones"
+   ],
+   "grant": "W2",
+   "say": "l2a_say_pier_done"
+  },
+  {
+   "type": "v6_solid",
+   "x0": 4520,
+   "x1": 4680,
+   "x": 4520,
+   "y": 730,
+   "needs": []
+  },
+  {
+   "type": "v6_solid",
+   "x0": 4730,
+   "x1": 4900,
+   "x": 4730,
+   "y": 560,
+   "needs": []
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4830,
+   "y": 505
+  },
+  {
+   "type": "v6_task",
+   "x": 4900,
+   "y": 900,
+   "who": "tamrel",
+   "flag": "s5_pan",
+   "look": "beam",
+   "hold": 2.0,
+   "say": "l2a_say_pan"
+  },
+  {
+   "type": "v6_say",
+   "x": 4780,
+   "y": 880,
+   "key": "l2a_say_grooves"
+  },
+  {
+   "type": "v6_basket",
+   "x": 5130,
+   "y": 900,
+   "need": 2,
+   "mark": "sun",
+   "flag": "sun_ok",
+   "lock": "weights_ok",
+   "needs": [
+    "s5_pan"
    ]
   },
   {
-   "type": "life",
-   "kind": "drip",
-   "x": 5700,
-   "y": 1135,
-   "h": 210
+   "type": "v6_basket",
+   "x": 5420,
+   "y": 900,
+   "need": 3,
+   "mark": "moon",
+   "flag": "moon_ok",
+   "lock": "weights_ok",
+   "needs": [
+    "s5_pan"
+   ]
   },
   {
-   "type": "life",
-   "kind": "drip",
-   "x": 6700,
-   "y": 1108,
-   "h": 332
-  },
-  {
-   "type": "life",
-   "kind": "drip",
-   "x": 7600,
-   "y": 1188,
-   "h": 172
-  },
-  {
-   "type": "life",
-   "kind": "drip",
-   "x": 8500,
-   "y": 1138,
-   "h": 302
-  },
-  {
-   "type": "column",
+   "type": "v6_solid",
+   "x0": 5600,
+   "x1": 6220,
    "x": 5600,
-   "y": 1092,
-   "y1": 1355,
-   "w": 150
-  },
-  {
-   "type": "column",
-   "x": 7000,
-   "y": 1652,
-   "y1": 1450,
-   "w": 150
-  },
-  {
-   "type": "column",
-   "x": 8300,
-   "y": 1112,
-   "y1": 1450,
-   "w": 150
-  },
-  {
-   "type": "life",
-   "kind": "butterflies",
-   "x": 10400,
-   "y": 870,
-   "r": 240,
-   "n": 4,
-   "color": [
-    1.0,
-    0.85,
-    0.5
+   "y": 900,
+   "needs": [
+    "weights_ok"
    ]
   },
   {
-   "type": "life",
-   "kind": "butterflies",
-   "x": 12900,
-   "y": 927,
-   "r": 240,
-   "n": 4,
-   "color": [
-    1.0,
-    0.85,
-    0.5
+   "type": "v6_say",
+   "x": 6330,
+   "y": 880,
+   "key": "l2a_say_guardian"
+  },
+  {
+   "type": "v6_arena",
+   "x": 6620,
+   "y": 900,
+   "arena": "arena_l2_a",
+   "flag": "boss_free",
+   "needs": [
+    "weights_ok"
    ]
   },
   {
-   "type": "life",
-   "kind": "rays",
-   "x": 11300,
-   "y": 80,
-   "h": 900,
-   "w": 200,
-   "color": [
-    1.0,
-    0.9,
-    0.55
+   "type": "v6_item",
+   "id": "wedge_moon",
+   "kind": "wedge_moon",
+   "x": 6760,
+   "y": 900,
+   "needs": [
+    "boss_free"
    ]
   },
   {
-   "type": "life",
-   "kind": "rays",
-   "x": 13400,
-   "y": 80,
-   "h": 900,
-   "w": 200,
-   "color": [
-    1.0,
-    0.9,
-    0.55
-   ]
+   "type": "v6_task",
+   "x": 7050,
+   "y": 900,
+   "who": "hero",
+   "flag": "wedge_a",
+   "look": "wedge",
+   "hold": 1.4,
+   "mark": "sun",
+   "carry": "wedge_sun",
+   "tool": "wedge_rope_kit"
   },
   {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 1000,
-   "y": 741
+   "type": "v6_task",
+   "x": 7360,
+   "y": 900,
+   "who": "hero",
+   "flag": "wedge_b",
+   "look": "wedge",
+   "hold": 1.4,
+   "mark": "moon",
+   "carry": "wedge_moon",
+   "tool": "wedge_rope_kit"
   },
   {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 1200,
-   "y": 690
+   "type": "v6_gate",
+   "x": 7560,
+   "y": 900,
+   "needs": [
+    "bridge_ok"
+   ],
+   "why": "why_wedges"
   },
   {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 2200,
-   "y": 810
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 3300,
-   "y": 970
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 5500,
-   "y": 730
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 5900,
-   "y": 480
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 6200,
-   "y": 480
-  },
-  {
-   "type": "pickup",
-   "kind": "heart",
-   "x": 6300,
-   "y": 480
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 5200,
-   "y": 1262
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 6100,
-   "y": 1257
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 7600,
-   "y": 1240
-  },
-  {
-   "type": "pickup",
-   "kind": "heart",
-   "x": 8900,
-   "y": 1233
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 9900,
-   "y": 760
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 11000,
-   "y": 810
-  },
-  {
-   "type": "pickup",
-   "kind": "coin",
-   "x": 12400,
-   "y": 800
+   "type": "v6_at",
+   "x": 7800,
+   "y": 900,
+   "flag": "bridge_tested",
+   "needs": [
+    "bridge_ok"
+   ],
+   "say": "l2a_say_done"
   }
  ],
- "vines": [],
+ "rules": [
+  {
+   "all": [
+    "sun_ok",
+    "moon_ok"
+   ],
+   "set": "weights_ok"
+  },
+  {
+   "all": [
+    "wedge_a",
+    "wedge_b"
+   ],
+   "set": "bridge_ok",
+   "deed": "bridge_wedges"
+  }
+ ],
+ "goals": [
+  {
+   "key": "l2a_goal_tamrel",
+   "x": 1060,
+   "until": "s1_beam"
+  },
+  {
+   "key": "l2a_goal_platform",
+   "x": 1950,
+   "until": "s2_platform"
+  },
+  {
+   "key": "l2a_goal_pan",
+   "x": 4900,
+   "until": "s5_pan"
+  },
+  {
+   "key": "l2a_goal_stones",
+   "x": 5270,
+   "until": "weights_ok"
+  },
+  {
+   "key": "l2a_goal_guardian",
+   "x": 6620,
+   "until": "boss_free"
+  },
+  {
+   "key": "l2a_goal_wedges",
+   "x": 7050,
+   "until": "bridge_ok"
+  },
+  {
+   "key": "l2a_goal_exit",
+   "x": 8000,
+   "until": "never"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "s1_beam",
+   "x": 1060
+  },
+  {
+   "flag": "s2_platform",
+   "x": 1950
+  }
+ ],
+ "checkpoints": [
+  [
+   120,
+   940
+  ],
+  [
+   1400,
+   940
+  ],
+  [
+   2680,
+   840
+  ],
+  [
+   4640,
+   880
+  ],
+  [
+   6300,
+   880
+  ]
+ ],
+ "exit": [
+  8000,
+  900
+ ],
+ "bounds": [
+  -300,
+  8200
+ ],
+ "camera_look": [
+  [
+   1900,
+   2700,
+   90
+  ],
+  [
+   3200,
+   3900,
+   200
+  ]
+ ],
  "dew_paths": [
   [
    [
     [
-     900,
-     836
+     300,
+     880
     ],
     [
-     1050,
-     784
+     600,
+     860
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     2150,
+     790
     ],
     [
-     1200,
-     750
+     2450,
+     790
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     4540,
+     660
     ],
     [
-     1350,
-     752
-    ],
-    [
-     1500,
-     753
-    ],
-    [
-     1650,
-     755
-    ],
-    [
-     1800,
-     788
-    ],
-    [
-     1950,
-     837
-    ],
-    [
-     2100,
-     870
+     4860,
+     500
     ]
    ],
    80
@@ -932,99 +662,12 @@
   [
    [
     [
-     3700,
-     868
-    ],
-    [
-     3850,
-     847
-    ],
-    [
-     4000,
-     847
-    ],
-    [
-     4150,
-     857
-    ],
-    [
-     4300,
-     860
-    ]
-   ],
-   100
-  ],
-  [
-   [
-    [
-     4700,
-     860
-    ],
-    [
-     4850,
-     800
-    ],
-    [
-     5000,
-     790
-    ],
-    [
-     5150,
-     800
-    ],
-    [
-     5250,
-     820
-    ]
-   ],
-   100
-  ],
-  [
-   [
-    [
      5700,
-     817
+     830
     ],
     [
-     5890,
-     867
-    ],
-    [
-     6080,
-     870
-    ],
-    [
-     6270,
-     870
-    ],
-    [
-     6460,
-     854
-    ],
-    [
-     6650,
-     803
-    ],
-    [
-     6840,
-     790
-    ]
-   ],
-   120
-  ],
-  [
-   [
-    [
-     6900,
-     840
-    ],
-    [
-     7100,
-     790
-    ],
-    [
-     7300,
-     840
+     6100,
+     830
     ]
    ],
    100
@@ -1032,345 +675,15 @@
   [
    [
     [
-     7350,
-     810
+     7650,
+     830
     ],
     [
-     7540,
-     870
-    ],
-    [
-     7730,
-     870
-    ],
-    [
-     7920,
-     870
-    ],
-    [
-     8110,
-     848
-    ],
-    [
-     8300,
-     810
-    ],
-    [
-     8490,
-     820
-    ],
-    [
-     8680,
-     829
-    ],
-    [
-     8870,
-     1277
-    ],
-    [
-     9060,
-     1189
+     7900,
+     830
     ]
    ],
-   120
-  ],
-  [
-   [
-    [
-     9800,
-     860
-    ],
-    [
-     9990,
-     784
-    ],
-    [
-     10180,
-     780
-    ],
-    [
-     10370,
-     780
-    ],
-    [
-     10560,
-     798
-    ],
-    [
-     10750,
-     855
-    ],
-    [
-     10940,
-     870
-    ],
-    [
-     11130,
-     870
-    ]
-   ],
-   120
-  ],
-  [
-   [
-    [
-     11700,
-     950
-    ],
-    [
-     11920,
-     950
-    ],
-    [
-     12140,
-     908
-    ],
-    [
-     12360,
-     860
-    ],
-    [
-     12580,
-     860
-    ],
-    [
-     12800,
-     860
-    ],
-    [
-     13020,
-     809
-    ],
-    [
-     13240,
-     790
-    ],
-    [
-     13460,
-     790
-    ],
-    [
-     13680,
-     799
-    ]
-   ],
-   130
-  ],
-  [
-   [
-    [
-     5700,
-     480
-    ],
-    [
-     6400,
-     470
-    ]
-   ],
-   120
-  ],
-  [
-   [
-    [
-     4400,
-     1350
-    ],
-    [
-     4730,
-     1350
-    ],
-    [
-     5060,
-     1339
-    ],
-    [
-     5390,
-     1277
-    ],
-    [
-     5720,
-     1275
-    ],
-    [
-     6050,
-     1291
-    ],
-    [
-     6380,
-     1370
-    ],
-    [
-     6710,
-     1370
-    ],
-    [
-     7040,
-     1359
-    ],
-    [
-     7370,
-     1290
-    ],
-    [
-     7700,
-     1290
-    ],
-    [
-     8030,
-     1351
-    ],
-    [
-     8360,
-     1370
-    ],
-    [
-     8690,
-     1345
-    ]
-   ],
-   220
+   90
   ]
- ],
- "enemies": [
-  [
-   "barkshield",
-   10300,
-   870,
-   330
-  ]
- ],
- "cages": [
-  [
-   11500,
-   1013
-  ],
-  [
-   6100,
-   560
-  ],
-  [
-   6900,
-   1450,
-   "hidden"
-  ]
- ],
- "checkpoints": [
-  [
-   700,
-   940
-  ],
-  [
-   3650,
-   955
-  ],
-  [
-   4300,
-   930
-  ],
-  [
-   9600,
-   930
-  ]
- ],
- "key_spots": [
-  [
-   1700,
-   840
-  ],
-  [
-   3600,
-   991
-  ],
-  [
-   11200,
-   955
-  ]
- ],
- "exit": [
-  13500,
-  870
- ],
- "bounds": [
-  -300,
-  14300
- ],
- "camera_look": [
-  [
-   4500,
-   5200,
-   230
-  ],
-  [
-   5200,
-   9000,
-   160
-  ]
- ],
- "sections": [
-  [
-   700,
-   "c1_l2a_s1"
-  ],
-  [
-   2300,
-   "c1_l2a_s2"
-  ],
-  [
-   4200,
-   "c1_l2a_s3"
-  ],
-  [
-   5700,
-   "c1_l2a_s4"
-  ],
-  [
-   9700,
-   "c1_l2a_s5"
-  ]
- ],
- "stars": [
-  20,
-  35,
-  50
- ],
- "story_events": [
-  {"at": 700, "who": "grandfather", "line": "ch01.lv02.a.1"},
-  {"at": 13500, "who": "grandfather", "line": "ch01.lv02.a.2"}
- ],
- "paths": {
-  "main": [
-   "P0",
-   "P1",
-   "P2",
-   "J1",
-   "logs",
-   "P3",
-   "logs2",
-   "P6",
-   "P5",
-   "P7",
-   "gate"
-  ],
-  "lower": [
-   "J1",
-   "cave",
-   "ramp",
-   "P6"
-  ],
-  "upper": [
-   "J1",
-   "logs",
-   "spring",
-   "branch",
-   "clock1",
-   "ledge",
-   "P6"
-  ],
-  "hidden": [
-   "cave",
-   "moss",
-   "clock2",
-   "cave"
-  ]
- }
+ ]
 }

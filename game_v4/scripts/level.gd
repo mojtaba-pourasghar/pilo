@@ -108,6 +108,8 @@ var _story_done := {}
 var boss_pending := false            ## TASK_26: a keeper (Antlerion) still has to be freed before the gate opens
 var boss_freed := false
 var deed_flags := {}                 ## the deeds done in this play (for tests and the result)
+var v6: V6State                      ## TASK_44/45: flags, carried things, party of a V6 level (null in level 1)
+var _return_offered := false
 var l1 := {}                         ## TASK_24: the shared state of level 1's objects (scripts/l1): egg, carry, nest, berries, house ...
 var _rescuing := false
 var pilo: L1B.Pilo                   ## the baby fox that follows in the new part of level 1
@@ -329,6 +331,12 @@ func _ready() -> void:
 			wall.position = Vector2(float(bx), 0)
 			wall.add_child(ws)
 			add_child(wall)
+	if bool(data.get("v6", false)):
+		v6 = V6State.new()
+		v6.level = self
+		add_child(v6)
+		_v6_given = Pieces.on_enter(level_id)
+		v6.flag_set.connect(_v6_flag)
 	var _pi := 0
 	for pd in PROPS:
 		_pi += 1
@@ -415,12 +423,15 @@ func _ready() -> void:
 	Snd.music("level")
 	if String(data.get("companion_id", "")) != "":
 		companion = Companion.new()
+		companion.kind_id = "pilo_elder" if String(data.companion_id) == "pilo_elder" else "pilo"
 		companion.hero = hero
 		companion.level = self
 		add_child(companion)
 	if bool(data.get("l1", false)):
 		_l1_setup()
 		_walker_shadows.call_deferred()
+	if v6 != null:
+		_v6_setup()
 	Living.air(self, get_viewport_rect().size)
 	hero.jumped.connect(func(): _puff(hero.global_position, 6))
 	_dust = CPUParticles2D.new()
@@ -729,6 +740,8 @@ func _econ_on() -> bool:
 func hurt(from_x: float, kind: String, halves := 2) -> bool:
 	if hero == null or hero.invuln > 0.0 or _defeated or _finished or _rescuing or hero.frozen:
 		return false
+	if v6 != null and v6.party != null and v6.party.is_switched():
+		return false                      # TASK_44: the hero is safe while the helper works
 	Snd.play("hurt")
 	Snd.play("hit", -4.0)
 	lives_lost += 1
@@ -1144,6 +1157,10 @@ func finish() -> void:
 		var shown := int(res.stars)            # the stars of the economy rules (they also decide the rewards)
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
+		if v6 != null and level_id.ends_with("_b"):
+			var cards := Cards.open(self, level_id.trim_suffix("_b"), "out")
+			if cards != null:
+				await cards.done
 		var chapter_end: bool = level_id == "ch01_l8_b"
 		if chapter_end and OS.get_environment("NO_CHAPTER_END") == "":
 			var ce := ChapterEnd.new()
@@ -1171,6 +1188,79 @@ func finish() -> void:
 	for c in get_children():
 		if c is CanvasLayer and c.layer == 20:
 			c.add_child(panel)
+
+
+# ---------------------------------------------------------------- V6 levels (TASK_44 / TASK_45)
+var _v6_given: Array = []
+
+
+func _v6_setup() -> void:
+	if data.has("party"):
+		var party := Party.new()
+		party.level = self
+		add_child(party)
+		v6.party = party
+	var hud6 := V6Hud.new()
+	hud6.level = self
+	hud6.st = v6
+	add_child(hud6)
+	v6.set_meta("hud", hud6)
+	var x := Pieces.take_resume(level_id)
+	if x != INF:                              # back from the past: from where he was stopped
+		for f in data.get("resume_flags", []):
+			if float(f.x) < x:
+				v6.set_flag(String(f.flag))
+		var y := floor_below(x, -2000.0)
+		hero.global_position = Vector2(x, (y if y < 1e8 else hero.global_position.y) - 2.0)
+		cam.call("snap")
+	var real := (Flow.level != "" or OS.get_environment("STORY") != "") and OS.get_environment("NO_INTRO") == ""
+	if real:
+		_v6_intro.call_deferred()
+
+
+## S3 (the preparation window, before an A part), then the story cards (entry before A, middle before B)
+func _v6_intro() -> void:
+	var pair := level_id.trim_suffix("_a").trim_suffix("_b")
+	var part := "in" if level_id.ends_with("_a") else "mid"
+	if level_id.ends_with("_a") and Pieces.back().is_empty():
+		var prep := PrepWindow.new()
+		prep.level_id = level_id
+		add_child(prep)
+		var go: bool = await prep.closed
+		if not go:
+			Flow.go(get_tree(), Flow.MAP)
+			return
+	Cards.open(self, pair, part, "story_%s_given" % pair if not _v6_given.is_empty() and part == "in" else "")
+
+
+## after a trip to the past: once everything the later part needs is done, offer the way back (V6_03 §3.4 step 3)
+func _v6_flag(_flag: String) -> void:
+	var back := Pieces.back()
+	if back.is_empty() or _return_offered or not Pieces.missing(String(back.level)).is_empty():
+		return
+	_return_offered = true
+	var layer := CanvasLayer.new()
+	layer.layer = 24
+	layer.add_to_group("return_button")
+	add_child(layer)
+	var view := get_viewport_rect().size
+	var b := Cards.button(layer, Strings.t("trace_back"), Vector2(view.x * 0.5 - 180.0, 150.0), Vector2(360.0, 72.0), Color("2f7d4f"))
+	b.pressed.connect(return_to_future)
+
+
+func return_to_future() -> void:
+	var back := Pieces.back()
+	if back.is_empty():
+		return
+	Pieces.clear_back()
+	Pieces.set_resume(String(back.level), float(back.x))
+	Flow.play(get_tree(), String(back.level))
+
+
+## the arena was lost: the hero has no hearts (the death window / the save point, as everywhere)
+func arena_lost() -> void:
+	health = 0
+	_defeat("down")
 
 
 # ---------------------------------------------------------------- level 1 (TASK_24)
@@ -2373,9 +2463,10 @@ func _build_hud() -> void:
 	hint_bar = HintBar.new()
 	layer.add_child(hint_bar)
 	hint_bar.setup(hero)
-	var guide := Guidance.new()
-	guide.level = self
-	layer.add_child(guide)
+	if v6 == null:                                  # (a V6 level has its own goal chip, arrow and story cards)
+		var guide := Guidance.new()
+		guide.level = self
+		layer.add_child(guide)
 	if Flow.intro:                                  # started by the player: the card, the count 3-2-1, and the lesson in level 1
 		Flow.intro = false
 		if bool(data.get("l1", false)):
@@ -2386,7 +2477,7 @@ func _build_hud() -> void:
 			card.level_id = level_id
 			card.started.connect(func(): add_child(Countdown.new()))
 			add_child.call_deferred(card)
-		else:
+		elif v6 == null:
 			add_child.call_deferred(Countdown.new())
 
 
