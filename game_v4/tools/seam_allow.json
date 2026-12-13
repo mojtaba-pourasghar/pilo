@@ -1,5 +1,14 @@
 [
  {"level": "ch01_l1_b", "x0": 16260, "x1": 16340, "why": "a painted trunk post under the branch of the cage cave (drawn upright thing, looked at 13 Dec)"},
  {"level": "ch01_l1_b", "x0": 17112, "x1": 17148, "why": "the two ropes of the lift (painted rope, looked at 13 Dec)"},
- {"level": "ch01_l1_b", "x0": 17305, "x1": 17330, "why": "a light ray over the ground (not an edge of a piece, looked at 13 Dec)"}
+ {"level": "ch01_l1_b", "x0": 17295, "x1": 17330, "why": "a light ray over the ground (not an edge of a piece, looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 8030, "x1": 8065, "why": "the sawn end of a painted log over a lit hollow (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 8870, "x1": 8935, "why": "the painted trunk post under the long branch (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 10305, "x1": 10355, "why": "the edge of the painted hollow trunk he climbs (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 22750, "x1": 22845, "why": "the painted trunk post under the branch (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 23395, "x1": 23420, "why": "the painted trunk post under the branch (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 23660, "x1": 23940, "why": "the painted stone pillars of the arch (looked at 13 Dec)"},
+ {"level": "ch01_l1_a", "x0": 9260, "x1": 9290, "why": "the edge of the on-screen hint box, not of the world (looked at 13 Dec)"},
+ {"level": "ch01_l1_b", "x0": 16800, "x1": 16825, "why": "a diagonal light ray (looked at 13 Dec)"},
+ {"level": "ch01_l1_b", "x0": 16970, "x1": 17000, "why": "a diagonal light ray (looked at 13 Dec)"}
 ]

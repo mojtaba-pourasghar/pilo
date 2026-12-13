@@ -37,9 +37,8 @@ func shot(name: String) -> void:
 
 
 func _init() -> void:
-	OS.set_environment("DEEDS_PATH", "/tmp/dw_deeds.json")
-	OS.set_environment("PROGRESS_PATH", "/tmp/dw_progress.json")
-	OS.set_environment("EC_PATH", "/tmp/dw_economy.json")
+	for k in ["DEEDS_PATH", "PROGRESS_PATH", "EC_PATH"]:
+		OS.set_environment(k, OS.get_user_data_dir() + "/dw_%s.json" % k.to_lower())
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
@@ -57,7 +56,8 @@ func _start() -> void:
 	if level != null:
 		level.queue_free()
 		await wait(0.3)
-	Flow.level = "ch01_l1_b"
+	var want := OS.get_environment("LEVEL")
+	Flow.level = want if want != "" else "ch01_l1_b"
 	level = load("res://scenes/main.tscn").instantiate()
 	root.add_child(level)
 	for c in level.get_children():
@@ -80,7 +80,7 @@ func _knock_out() -> void:
 
 
 func _run() -> void:
-	DirAccess.remove_absolute("/tmp/dw_economy.json")
+	DirAccess.remove_absolute(OS.get_environment("EC_PATH"))
 	Economy.cfg = {}
 	Economy._ready_done = false
 	Economy._ensure()

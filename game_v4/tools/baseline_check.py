@@ -38,7 +38,7 @@ ROWS = [
     (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", LV)]),
     (7, "sound", [("gd", "surface_sound_check", L1)]),
     (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", LV)]),
-    (9, "death and continue", [("draw", "death_window_click_check", {L1B, "ch01_l2_a"})]),
+    (9, "death and continue", [("draw", "death_window_click_check", {L1A, L1B, "ch01_l2_a"})]),
     (10, "arrows", [("tscn", "ammo_check", L1)]),
     (11, "swim and oxygen", [("tscn", "drown_check", L1)]),
     (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}, "l1_bush"), ("tscn", "enemy_check", ANY)]),
@@ -103,7 +103,8 @@ def check(kind, name, level, cache, per_level=False):
     if kind == "tscn":
         return run(base + ["--headless", "res://tests/%s.tscn" % name], level if per_level else None)
     if kind == "draw":
-        return run(base + ["--rendering-driver", "opengl3", "--resolution", "1280x720", "-s", "res://tests/%s.gd" % name])
+        return run(base + ["--rendering-driver", "opengl3", "--resolution", "1280x720", "-s", "res://tests/%s.gd" % name],
+                   level if per_level else None)
     if kind == "bot":
         return run(base + ["--headless", "-s", "res://tests/%s.gd" % name, "--", "--quiet"], level)
     if kind == "shots":
@@ -160,7 +161,7 @@ def main():
                 notes.append("NOCOVER %s plays only %s" % (name, "/".join(sorted(covers))))
                 continue
             if (kind, name) not in done:
-                done[(kind, name)] = check(kind, name, level, cache, covers == LV)
+                done[(kind, name)] = check(kind, name, level, cache, covers == LV or name == "death_window_click_check")
             code, last = done[(kind, name)]
             ok &= code == 0
             notes.append("%s %s: %s" % ("ok" if code == 0 else "FAIL", name, last))

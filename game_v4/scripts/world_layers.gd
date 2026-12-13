@@ -204,7 +204,8 @@ class Strip extends Node2D:
 static var _sway_shader: Shader
 
 
-## Each third of the picture (one island or cluster) bobs on its own; the tall reeds bend in the breeze, more near their tips.
+## The islands and clusters bob out of step with each other; the tall reeds bend in the breeze, more near their tips.
+## Every offset is continuous in x and repeats with the tile (rule 25: thirds that bobbed on their own cut a straight vertical line).
 static func sway_shader() -> Shader:
 	if _sway_shader == null:
 		_sway_shader = Shader.new()
@@ -212,11 +213,11 @@ static func sway_shader() -> Shader:
 varying vec4 tint;
 void vertex() { tint = COLOR; }
 void fragment() {
-	float part = floor(UV.x * 3.0);
+	float part = sin(UV.x * 6.2832);
 	vec2 uv = UV;
-	uv.y += sin(TIME * 1.15 + part * 2.1) * 0.0065 + sin(TIME * 2.3 + UV.x * 40.0) * 0.0012 * step(0.8, UV.y);
+	uv.y += sin(TIME * 1.15 + part * 2.1) * 0.0065 + sin(TIME * 2.3 + UV.x * 37.699) * 0.0012 * smoothstep(0.76, 0.84, UV.y);
 	float tall = max(0.0, 0.78 - UV.y);
-	uv.x += sin(TIME * 1.3 + UV.x * 23.0 + UV.y * 5.0) * 0.011 * tall;
+	uv.x += sin(TIME * 1.3 + UV.x * 25.133 + UV.y * 5.0) * 0.011 * tall;
 	COLOR = texture(TEXTURE, uv) * tint;
 }
 """

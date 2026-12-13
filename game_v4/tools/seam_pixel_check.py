@@ -39,7 +39,7 @@ def persists(band, x, jump):
     right = band[:, x + 1:x + 1 + W].mean(axis=1)
     for k in range(5, THIN):
         for ref, at in ((left, x + k), (right, x - k - W)):
-            if 0 <= at and at + W <= n and np.median(np.abs(ref - band[:, at:at + W].mean(axis=1)).sum(axis=1)) < jump * 1.4:
+            if 0 <= at and at + W <= n and np.median(np.abs(ref - band[:, at:at + W].mean(axis=1)).sum(axis=1)) < jump * 0.6:
                 return False
     return True
 
