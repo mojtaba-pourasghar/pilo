@@ -1,0 +1,792 @@
+class_name Arena
+extends CanvasLayer
+## TASK_44 row 2 (V6_02): the 3/4 arena of a guardian, one controller for every boss, all of it from data/arenas/<id>.json
+## (boss rigs, hero/companion/helper, phases, attacks with telegraph, the role chain, the secret). The floor is 7 x 4 squares
+## (u, v); the party: the hero (the player), the companion and the helper (AI allies; their portraits/button use their powers).
+## Rules: telegraph >= 0.7 s; without the chain at most 30 % of the bar falls; the chain opens a 4 s window and takes 20 %;
+## 3 hearts each; an ally at 0 kneels (the hero revives it); the hero at 0 = the arena is lost. Nobody is killed: the murk
+## leaves. ⇄ does not exist here (Q116). PLACEHOLDER floor, effects and helper; the guardian and the heroes use their rigs.
+
+signal ended(win: bool)
+
+const W := 7.0
+const H := 4.0
+const FREE_CAP := 30.0           ## share of the bar (of 100) that plain hits can take
+const CHAIN_DAMAGE := 20.0
+const CHAIN_WINDOW := 4.0
+
+var d := {}
+var level: Node
+var members: Array = []          ## {id, rig, pos (u,v), hp, face, invuln, downed, revive, kind, cool}
+var boss := {}                   ## rig, pos, face, state, t, attack, open, stun, distract, hp
+var free_damage := 0.0
+var phase := 1
+var chain_i := 0                 ## next step of the role chain
+var chain_t := 0.0
+var window_t := 0.0
+var window_damage := 0.0
+var chains_done := 0
+var dodge_cool := 0.0
+var attack_cool := 0.0
+var special := 0.0               ## the hero's special, 0..1
+var shots: Array = []
+var move := Vector2.ZERO         ## the joystick
+var over := false
+var won := false
+var manual := false              ## tests step it themselves
+var stats := {"hero_hits": 0, "ally_hits": 0, "dodged": 0, "attacks": 0, "tele_min": 99.0, "secret": 0, "reflected": 0}
+var _rng := RandomNumberGenerator.new()
+var _view := Vector2(1280, 720)
+var _k := 1.0
+var _draw_node: Floor
+var _world: Node2D
+var _end_t := 0.0
+var _stick_finger := -1
+var _stick_at := Vector2.ZERO
+var _said := ""
+var _say_t := 0.0
+var _log_cool := 0.0
+
+
+static func load_data(id: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/arenas/%s.json" % id))
+
+
+static func make(id: String, lvl: Node) -> Arena:
+	var a := Arena.new()
+	a.d = load_data(id)
+	a.level = lvl
+	return a
+
+
+func _ready() -> void:
+	layer = 28
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("arena")
+	get_tree().paused = true
+	_rng.seed = int(Dev.env("KEY_SEED")) if Dev.env("KEY_SEED") != "" else randi()
+	_view = get_viewport().get_visible_rect().size
+	_k = _view.y / 720.0
+	_draw_node = Floor.new()
+	_draw_node.a = self
+	add_child(_draw_node)
+	_world = Node2D.new()
+	_world.y_sort_enabled = true
+	add_child(_world)
+	var front := Front.new()
+	front.a = self
+	add_child(front)
+	_add_member("hero", String(d.hero), Vector2(1.2, 2.4), 1.0)
+	_add_member("companion", String(d.companion), Vector2(0.6, 3.2), 1.0)
+	_add_member("helper", String(d.helper), Vector2(0.7, 1.4), 1.0)
+	var rig := PartRig.new()
+	_world.add_child(rig)
+	rig.build(String(d.boss.rig))
+	boss = {"rig": rig, "pos": Vector2(5.2, 2.0), "face": -1.0, "state": "idle", "t": 1.6, "attack": {}, "stun": 0.0, "distract": 0.0, "hp": 100.0, "stuck": 0.0, "goto": Vector2.INF}
+	if d.has("intro"):
+		say(String(d.intro))
+	_place()
+
+
+func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
+	var rig: Node2D
+	var s := 1.0
+	match who:
+		"arsam":
+			var r := ArsamRig.new()
+			r.set_base_scale(0.2)
+			rig = r
+		"grandfather":
+			var r := GrandfatherRig.new()
+			r.set_base_scale(0.214)
+			rig = r
+		"pilo":
+			var f := FoxRig.new()
+			var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+			var stage := Companion.stage_for_progress()
+			f.build(cfg.stages[stage - 1].rig)
+			s = float(cfg.stage_rules[str(stage)].scale) * 0.72
+			rig = f
+		_:
+			rig = BlankRig.make(who)
+	_world.add_child(rig)
+	members.append({"kind": kind, "who": who, "rig": rig, "scale": s, "pos": pos, "hp": 6, "face": face, "invuln": 0.0, "downed": false, "revive": 0.0, "speed": 0.0, "cool": 0.0, "act": 0.0})
+
+
+func hero() -> Dictionary:
+	return members[0]
+
+
+func companion() -> Dictionary:
+	return members[1]
+
+
+func helper() -> Dictionary:
+	return members[2]
+
+
+# ------------------------------------------------------------------------------------------------ geometry
+func screen(p: Vector2) -> Vector2:
+	var persp := 0.84 + 0.2 * p.y / H
+	return Vector2(_view.x * 0.5 + (p.x - W * 0.5) * 150.0 * _k * persp, (250.0 + p.y * 96.0) * _k)
+
+
+func _clamp(p: Vector2) -> Vector2:
+	return Vector2(clampf(p.x, 0.35, W - 0.35), clampf(p.y, 0.3, H - 0.2))
+
+
+func say(key: String) -> void:
+	_said = Strings.t(key)
+	_say_t = 3.4
+
+
+# ------------------------------------------------------------------------------------------------ the player's actions
+func do_dodge() -> bool:
+	var h := hero()
+	if over or dodge_cool > 0.0:
+		return false
+	dodge_cool = 1.0
+	h.invuln = 0.3
+	var dir := move.normalized() if move.length() > 0.2 else Vector2(-h.face, 0)
+	h.pos = _clamp(h.pos + dir * 1.25)
+	Snd.play("jump", -6.0, 1.4)
+	return true
+
+
+func do_attack() -> bool:
+	var h := hero()
+	if over or attack_cool > 0.0 or h.downed:
+		return false
+	attack_cool = 0.55
+	h.act = 0.3
+	var dist: float = (boss.pos - h.pos).length()
+	h.face = signf(boss.pos.x - h.pos.x) if absf(boss.pos.x - h.pos.x) > 0.05 else h.face
+	var secret: Dictionary = d.get("secret", {})
+	if not secret.is_empty() and _log_cool <= 0.0 and (h.pos - Vector2(secret.log[0], secret.log[1])).length() < 0.9:
+		_hit_log(secret)
+		return true
+	if String(d.hero) == "arsam":
+		Snd.play("arrow", -3.0)
+		shots.append({"pos": h.pos, "vel": (boss.pos - h.pos).normalized() * 9.0, "t": 0.0, "from_back": _behind(h.pos)})
+		return true
+	Snd.play("hit", -2.0, 0.8)
+	if dist < 1.7:
+		_strike_boss(7.0, _behind(h.pos))
+	return true
+
+
+func do_special() -> bool:
+	var h := hero()
+	if over or special < 1.0 or h.downed:
+		return false
+	special = 0.0
+	h.act = 0.6
+	Snd.play("gate", -4.0, 1.5)
+	if (boss.pos - h.pos).length() < 2.6 or String(d.hero) == "arsam":
+		_strike_boss(12.0, _behind(h.pos))
+	return true
+
+
+## the companion button: the role the chain waits for, else a short distraction
+func do_companion() -> bool:
+	var c := companion()
+	if over or c.cool > 0.0 or c.downed:
+		return false
+	c.cool = 2.0
+	c.act = 0.7
+	Snd.play("dew", -3.0, 1.5)
+	var step := _step()
+	if not step.is_empty() and String(step.by) == "companion":
+		if String(step.act) == "distract":
+			boss.distract = 3.0
+		_advance_chain()
+	else:
+		boss.distract = 1.5
+	return true
+
+
+## the helper's portrait: its active power
+func do_helper() -> bool:
+	var p := helper()
+	if over or p.cool > 0.0 or p.downed:
+		return false
+	var cfg: Dictionary = Party.load_cfg().helpers[String(d.helper)]
+	p.cool = float(cfg.active.cooldown)
+	p.act = 0.7
+	Snd.play("hit", -3.0, 1.3)
+	if String(cfg.active.role) == "distract":
+		boss.stun = maxf(boss.stun, 2.0)
+		if String(boss.state) == "tele" and String(boss.attack.get("shape", "")) == "reflect":
+			boss.state = "idle"
+			boss.t = 1.0
+	var step := _step()
+	if not step.is_empty() and String(step.by) == "helper":
+		_advance_chain()
+	return true
+
+
+func _hit_log(secret: Dictionary) -> void:
+	_log_cool = 9.0
+	Snd.play("gate", -2.0, 0.5)
+	say(String(secret.say))
+	boss.state = "rush"
+	boss.goto = Vector2(secret.log[0], secret.log[1])
+	stats.secret += 1
+
+
+func _step() -> Dictionary:
+	var c: Array = d.chain
+	return c[chain_i] if window_t <= 0.0 and chain_i < c.size() else {}
+
+
+func _advance_chain() -> void:
+	chain_i += 1
+	chain_t = 4.0
+	if chain_i >= (d.chain as Array).size():
+		chain_i = 0
+		chains_done += 1
+		window_t = CHAIN_WINDOW * (2.0 if float(boss.stuck) > 0.0 else 1.0)
+		window_damage = 0.0
+		boss.stun = window_t
+		boss.state = "idle"
+		boss.t = 1.0
+		_lower(CHAIN_DAMAGE)
+		say("arena_chain")
+
+
+## behind it: on the side its face is turned away from
+func _behind(p: Vector2) -> bool:
+	return (p.x - float(boss.pos.x)) * float(boss.face) < 0.0
+
+
+func _strike_boss(amount: float, from_back: bool) -> void:
+	var step := _step()
+	if not step.is_empty() and String(step.by) == "hero" and (String(step.act) != "attack_back" or from_back):
+		_advance_chain()
+		return
+	if window_t > 0.0:
+		var extra := minf(amount, 8.0 - window_damage)
+		window_damage += maxf(0.0, extra)
+		if extra > 0.0:
+			_lower(extra)
+	else:
+		var free := minf(amount * 0.5, FREE_CAP - free_damage)
+		if free > 0.0:
+			free_damage += free
+			_lower(free)
+	special = minf(1.0, special + 0.16)
+	boss.rig.modulate = Color(1.0, 0.75, 0.6)
+
+
+func _lower(amount: float) -> void:
+	boss.hp = maxf(0.0, float(boss.hp) - amount)
+	var next := phase
+	for i in (d.phases as Array).size():
+		if float(boss.hp) <= float(d.phases[i].at):
+			next = maxi(next, i + 1)
+	if next != phase:
+		phase = next
+		say(String(d.phases[phase - 1].get("say", "arena_phase")))
+	if float(boss.hp) <= 0.0:
+		_win()
+
+
+func _win() -> void:
+	if over:
+		return
+	over = true
+	won = true
+	_end_t = 2.0
+	shots.clear()
+	var at: Vector2 = boss.rig.position
+	boss.rig.build(String(d.boss.freed))
+	boss.rig.position = at
+	Snd.play("heart", -2.0, 1.1)
+	say("arena_freed")
+
+
+func _lose() -> void:
+	if over:
+		return
+	over = true
+	_end_t = 2.0
+	say("arena_lost")
+
+
+func hurt(m: Dictionary, halves: int) -> bool:
+	if over or m.downed:
+		return false
+	if m.invuln > 0.0:
+		stats.dodged += 1
+		return false
+	m.invuln = 1.0
+	m.hp = maxi(0, int(m.hp) - halves)
+	Snd.play("hurt", -4.0)
+	if m.kind == "hero":
+		stats.hero_hits += 1
+		if m.hp <= 0:
+			m.downed = true
+			_lose()
+	else:
+		stats.ally_hits += 1
+		if m.hp <= 0:
+			m.downed = true
+	return true
+
+
+# ------------------------------------------------------------------------------------------------ one frame
+func _process(delta: float) -> void:
+	if not manual:
+		_keys()
+		step(delta)
+
+
+func step(delta: float) -> void:
+	_say_t = maxf(0.0, _say_t - delta)
+	if over:
+		_end_t -= delta
+		if boss.rig != null and won:
+			boss.pos.x += delta * 1.1
+		_place()
+		_animate(delta)
+		if _end_t <= 0.0 and not is_queued_for_deletion():
+			get_tree().paused = false
+			ended.emit(won)
+			queue_free()
+		return
+	dodge_cool = maxf(0.0, dodge_cool - delta)
+	attack_cool = maxf(0.0, attack_cool - delta)
+	_log_cool = maxf(0.0, _log_cool - delta)
+	window_t = maxf(0.0, window_t - delta)
+	if chain_i > 0:
+		chain_t -= delta
+		if chain_t <= 0.0:
+			chain_i = 0
+	for m in members:
+		m.invuln = maxf(0.0, m.invuln - delta)
+		m.cool = maxf(0.0, m.cool - delta)
+		m.act = maxf(0.0, m.act - delta)
+	_move_hero(delta)
+	_allies(delta)
+	_boss(delta)
+	_shots(delta)
+	boss.rig.modulate = boss.rig.modulate.lerp(Color.WHITE, 1.0 - exp(-delta * 6.0))
+	_place()
+	_animate(delta)
+
+
+func _move_hero(delta: float) -> void:
+	var h := hero()
+	var v := move.limit_length(1.0) * 3.0
+	h.pos = _clamp(h.pos + v * delta)
+	h.speed = v.length()
+	if absf(v.x) > 0.2:
+		h.face = signf(v.x)
+
+
+## is the place inside what the telegraphed attack will hit
+func in_danger(p: Vector2) -> bool:
+	if String(boss.state) != "tele":
+		return false
+	var a: Dictionary = boss.attack
+	match String(a.shape):
+		"line":
+			return absf(p.y - float(a.row)) < 0.55 and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4
+		"radius":
+			return (p - (boss.pos as Vector2)).length() < float(a.r)
+		"circles":
+			for c in a.spots:
+				if (p - (c as Vector2)).length() < float(a.r):
+					return true
+		"cone":
+			var to: Vector2 = p - (boss.pos as Vector2)
+			return to.length() < 4.5 and absf(angle_difference(to.angle(), float(a.angle))) < 0.55
+	return false
+
+
+func _allies(delta: float) -> void:
+	var h := hero()
+	for m in members.slice(1):
+		if m.downed:
+			if (h.pos - m.pos).length() < 0.9 and move.length() < 0.2:
+				m.revive += delta
+				if m.revive >= 3.0:
+					m.downed = false
+					m.hp = 3
+					m.revive = 0.0
+			else:
+				m.revive = 0.0
+			m.speed = 0.0
+			continue
+		var want: Vector2 = h.pos + Vector2(-0.8, 0.8 if m.kind == "companion" else -0.8)
+		if in_danger(m.pos):
+			want = m.pos + Vector2(-1.2 * signf(boss.pos.x - m.pos.x), 1.2 if m.pos.y < 2.0 else -1.2)
+		elif m.kind == "helper" and String(boss.state) == "recover":
+			want = boss.pos + Vector2(-float(boss.face) * 1.3, 0.0)
+		var to: Vector2 = _clamp(want) - m.pos
+		var v := to.limit_length(1.0) * (2.6 if to.length() > 0.15 else 0.0)
+		m.pos = _clamp(m.pos + v * delta)
+		m.speed = v.length()
+		m.face = signf(boss.pos.x - m.pos.x) if absf(boss.pos.x - m.pos.x) > 0.05 else m.face
+		if m.kind == "helper" and m.act <= 0.0 and m.cool <= 0.0 and (boss.pos - m.pos).length() < 1.6 and String(boss.state) == "recover":
+			m.act = 0.5                                    # its own small blows (they count in the 30 %)
+			var free := minf(1.5, FREE_CAP - free_damage)
+			if free > 0.0 and fmod(float(boss.t), 1.0) < delta * 2.0:
+				free_damage += free
+				_lower(free)
+
+
+func _pick_attack() -> Dictionary:
+	var list: Array = d.phases[phase - 1].attacks
+	var a: Dictionary = (list[_rng.randi() % list.size()] as Dictionary).duplicate(true)
+	var target := hero()
+	if boss.distract > 0.0 and not companion().downed:
+		target = companion()
+	boss.face = signf(target.pos.x - boss.pos.x) if absf(target.pos.x - boss.pos.x) > 0.05 else boss.face
+	match String(a.shape):
+		"line":
+			a.row = target.pos.y
+			a.dir = boss.face
+		"circles":
+			var spots: Array = [target.pos]
+			for i in 2:
+				spots.append(_clamp(target.pos + Vector2(_rng.randf_range(-1.6, 1.6), _rng.randf_range(-1.2, 1.2))))
+			a.spots = spots
+		"cone":
+			a.angle = (target.pos - (boss.pos as Vector2)).angle()
+	return a
+
+
+func _boss(delta: float) -> void:
+	boss.distract = maxf(0.0, float(boss.distract) - delta)
+	if float(boss.stuck) > 0.0:
+		boss.stuck = float(boss.stuck) - delta
+		return
+	if float(boss.stun) > 0.0:
+		boss.stun = float(boss.stun) - delta
+		return
+	if String(boss.state) == "rush":                       # the hollow log calls it: over the weight basket it sticks
+		var secret: Dictionary = d.get("secret", {})
+		var basket := Vector2(secret.basket[0], secret.basket[1])
+		boss.face = signf(boss.goto.x - boss.pos.x) if absf(boss.goto.x - boss.pos.x) > 0.05 else boss.face
+		var before: Vector2 = boss.pos
+		boss.pos = (boss.pos as Vector2).move_toward(boss.goto, delta * 3.4)
+		if Geometry2D.get_closest_point_to_segment(basket, before, boss.pos).distance_to(basket) < float(secret.r):
+			boss.pos = basket
+			boss.stuck = 3.0
+			boss.state = "idle"
+			boss.t = 0.8
+			say("arena_stuck")
+		elif (boss.pos as Vector2).distance_to(boss.goto) < 0.2:
+			boss.state = "idle"
+			boss.t = 0.8
+		return
+	boss.t = float(boss.t) - delta
+	match String(boss.state):
+		"idle":
+			# patrol toward its side of the floor
+			var home := Vector2(5.2 if hero().pos.x < 4.0 else 1.8, clampf(hero().pos.y, 0.8, 3.2))
+			boss.pos = (boss.pos as Vector2).move_toward(home, delta * 0.55)
+			if boss.t <= 0.0:
+				boss.attack = _pick_attack()
+				boss.state = "tele"
+				boss.t = maxf(0.7, float(boss.attack.tele))
+				stats.tele_min = minf(float(stats.tele_min), float(boss.t))
+				stats.attacks += 1
+				Snd.play("hit", -8.0, 0.5)
+		"tele":
+			if boss.t <= 0.0:
+				_strike()
+		"recover":
+			if boss.t <= 0.0:
+				boss.state = "idle"
+				boss.t = float(d.phases[phase - 1].get("pause", 1.2))
+
+
+func _strike() -> void:
+	var a: Dictionary = boss.attack
+	var shape := String(a.shape)
+	if shape != "reflect":
+		for m in members:
+			if in_danger(m.pos):
+				if hurt(m, int(a.halves)) and shape == "line":
+					m.pos = _clamp(m.pos + Vector2(float(a.dir) * 1.1, 0))
+	if shape == "line":
+		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))
+	Snd.play("gate", -6.0, 0.7)
+	boss.state = "recover"
+	boss.t = float(a.window)
+
+
+func _shots(delta: float) -> void:
+	for s in shots.duplicate():
+		s.pos += s.vel * delta
+		s.t += delta
+		var reflecting := String(boss.state) == "tele" and String(boss.attack.get("shape", "")) == "reflect"
+		if s.vel.dot(boss.pos - s.pos) > 0.0 or s.get("back_to_hero", false):
+			if not s.get("back_to_hero", false) and (boss.pos - s.pos).length() < 0.55:
+				if reflecting:                            # the raised shield sends the arrow back
+					s.vel = (hero().pos - s.pos).normalized() * 6.0
+					s["back_to_hero"] = true
+					stats.reflected += 1
+					say("arena_reflect")
+					continue
+				shots.erase(s)
+				_strike_boss(6.0, bool(s.from_back))
+				continue
+		if s.get("back_to_hero", false) and (hero().pos - s.pos).length() < 0.4:
+			shots.erase(s)
+			hurt(hero(), 1)
+			continue
+		if s.t > 2.0:
+			shots.erase(s)
+
+
+func _place() -> void:
+	for m in members:
+		var rig: Node2D = m.rig
+		rig.position = screen(m.pos)
+		var persp: float = 0.9 + 0.18 * m.pos.y / H
+		if rig is BlankRig:
+			rig.scale = Vector2.ONE * persp * _k
+		elif rig is FoxRig:
+			rig.scale = Vector2.ONE * float(m.scale) * persp * _k
+		else:
+			(rig as PartRig).call("set_base_scale", (0.2 if m.who == "arsam" else 0.214) * persp * _k)
+		rig.modulate.a = 1.0 if m.invuln <= 0.0 else 0.45 + 0.55 * absf(sin(m.invuln * 20.0))
+	var b: PartRig = boss.rig
+	var bp: float = (0.9 + 0.18 * boss.pos.y / H) * float(d.boss.get("scale", 0.62)) * _k
+	b.position = screen(boss.pos)
+	b.scale = Vector2(float(boss.face) * bp, bp)
+
+
+func _animate(delta: float) -> void:
+	for m in members:
+		var rig: Node2D = m.rig
+		var moving: bool = m.speed > 0.2
+		if rig is BlankRig:
+			rig.facing = m.face
+			rig.pose = "down" if m.downed else ("attack" if m.act > 0.0 else ("run" if moving else "idle"))
+			rig.tick(delta, m.speed * 150.0)
+		elif rig is FoxRig:
+			rig.scale.x = absf(rig.scale.x) * m.face
+			m["phase_t"] = float(m.get("phase_t", 0.0)) + delta * (1.6 if moving else 1.0)
+			rig.anim("hit" if m.downed else ("attack" if m.act > 0.0 else ("run" if moving else "idle")), m.phase_t, delta)
+		else:
+			var h := rig as PartRig
+			h.set("facing", m.face)
+			h.set("vel", Vector2(m.face * m.speed * 160.0, 0.0))
+			h.set("on_floor", true)
+	# the guardian breathes, leans back while it warns, rocks while it walks
+	var b: PartRig = boss.rig
+	var t := Time.get_ticks_msec() / 1000.0
+	b.rotation = sin(t * 2.0) * 0.015
+	if String(boss.state) == "tele":
+		b.rotation = -float(boss.face) * 0.09 + sin(t * 40.0) * 0.012
+	elif float(boss.stuck) > 0.0 or float(boss.stun) > 0.0:
+		b.rotation = sin(t * 11.0) * 0.05
+	b.position.y += sin(t * 2.6) * 3.0 * _k
+	_draw_node.queue_redraw()
+
+
+func _keys() -> void:
+	var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+	if _stick_finger == -1:
+		move = k
+
+
+# ------------------------------------------------------------------------------------------------ touch
+## rect of a button: attack / special / dodge / companion bottom right, the portraits top left
+func button_rect(name: String) -> Rect2:
+	var k := _k
+	var r := {"attack": Vector3(150, 140, 70), "dodge": Vector3(300, 100, 54), "special": Vector3(140, 300, 52), "companion": Vector3(290, 240, 52)}
+	if r.has(name):
+		var v: Vector3 = r[name]
+		var c := Vector2(_view.x - v.x * k, _view.y - v.y * k)
+		return Rect2(c - Vector2.ONE * v.z * k, Vector2.ONE * v.z * 2.0 * k)
+	return Rect2(Vector2(24, 92 + (78 if name == "helper" else 0)) * k, Vector2(70, 70) * k)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			for n in ["attack", "dodge", "special", "companion", "helper"]:
+				if button_rect(n).grow(8.0).has_point(event.position):
+					call("do_" + n)
+					get_viewport().set_input_as_handled()
+					return
+			if event.position.x < _view.x * 0.45 and event.position.y > _view.y * 0.4:
+				_stick_finger = event.index
+				_stick_at = event.position
+		elif event.index == _stick_finger:
+			_stick_finger = -1
+			move = Vector2.ZERO
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		if event.index == _stick_finger:
+			move = ((event.position - _stick_at) / (70.0 * _k)).limit_length(1.0)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_X: do_attack()
+			KEY_C: do_special()
+			KEY_Z: do_dodge()
+			KEY_V: do_companion()
+			KEY_B: do_helper()
+
+
+# ------------------------------------------------------------------------------------------------ drawing (placeholder)
+class Floor extends Node2D:
+	var a: Arena
+
+	func _draw() -> void:
+		var v := a._view
+		var t := Time.get_ticks_msec() / 1000.0
+		var old := String(a.d.get("era", "old")) == "old"
+		draw_rect(Rect2(Vector2.ZERO, v), Color("2f4a44") if old else Color("26333f"))
+		for i in 5:                                     # far hills and slow clouds (rule 22)
+			var x := fmod(i * 330.0 + t * 9.0, v.x + 260.0) - 130.0
+			draw_circle(Vector2(x, 60.0 * a._k + i * 8.0), 44.0 * a._k, Color(0.75, 0.82, 0.8, 0.16))
+			draw_circle(Vector2(i * v.x / 4.0, 232.0 * a._k), 130.0 * a._k, Color("3f6350") if old else Color("3a4a55"))
+		draw_rect(Rect2(0, 232.0 * a._k, v.x, v.y - 232.0 * a._k), Color("4a5a36") if old else Color("39443c"))
+		var corners := PackedVector2Array([a.screen(Vector2(0, 0)), a.screen(Vector2(Arena.W, 0)), a.screen(Vector2(Arena.W, Arena.H)), a.screen(Vector2(0, Arena.H))])
+		draw_colored_polygon(corners, Color("8a7a50") if old else Color("5d5a4c"))
+		for i in 8:
+			draw_line(a.screen(Vector2(i, 0)), a.screen(Vector2(i, Arena.H)), Color(0, 0, 0, 0.16), 2.0)
+		for j in 5:
+			draw_line(a.screen(Vector2(0, j)), a.screen(Vector2(Arena.W, j)), Color(0, 0, 0, 0.16), 2.0)
+		if a.d.has("water"):                            # a water edge along the near side
+			var w := PackedVector2Array([a.screen(Vector2(0, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H + 0.4)), a.screen(Vector2(0, Arena.H + 0.4))])
+			draw_colored_polygon(w, Color(0.2, 0.55, 0.7, 0.75 + 0.1 * sin(t * 2.0)))
+		var secret: Dictionary = a.d.get("secret", {})
+		if not secret.is_empty():
+			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
+			draw_rect(Rect2(lg + Vector2(-42, -34) * a._k, Vector2(84, 34) * a._k), Color("7a5230"))
+			draw_circle(lg + Vector2(42, -17) * a._k, 17 * a._k, Color("2a1d12"))
+			var bk := a.screen(Vector2(secret.basket[0], secret.basket[1]))
+			draw_arc(bk, 46 * a._k, 0, TAU, 28, Color("c8a15a"), 5.0)
+			draw_circle(bk, 40 * a._k, Color(0.5, 0.38, 0.18, 0.5))
+		# telegraphs: where it will hit, filling as the moment comes
+		if String(a.boss.state) == "tele":
+			var at: Dictionary = a.boss.attack
+			var k := clampf(1.0 - float(a.boss.t) / maxf(0.7, float(at.tele)), 0.0, 1.0)
+			var col := Color(1.0, 0.35, 0.2, 0.22 + 0.34 * k)
+			match String(at.shape):
+				"line":
+					var x0 := float(a.boss.pos.x)
+					var x1: float = Arena.W if float(at.dir) > 0.0 else 0.0
+					var r := float(at.row)
+					draw_colored_polygon(PackedVector2Array([a.screen(Vector2(x0, r - 0.55)), a.screen(Vector2(x1, r - 0.55)), a.screen(Vector2(x1, r + 0.55)), a.screen(Vector2(x0, r + 0.55))]), col)
+				"radius":
+					_oval(a.boss.pos, float(at.r), col, k)
+				"circles":
+					for c in at.spots:
+						_oval(c, float(at.r), col, k)
+				"cone":
+					var pts := PackedVector2Array([a.screen(a.boss.pos)])
+					for i in 9:
+						var an := float(at.angle) - 0.55 + 1.1 * i / 8.0
+						pts.append(a.screen((a.boss.pos as Vector2) + Vector2.from_angle(an) * 4.5))
+					draw_colored_polygon(pts, col)
+				"reflect":
+					draw_arc(a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 40.0, -110.0) * a._k, 90.0 * a._k, -1.3 if a.boss.face > 0 else PI - 1.3, 1.3 if a.boss.face > 0 else PI + 1.3, 24, Color(0.6, 0.85, 1.0, 0.5 + 0.4 * k), 10.0)
+		for m in a.members:
+			_shadow(a.screen(m.pos), 46.0)
+		_shadow(a.screen(a.boss.pos), 120.0)
+
+	func _shadow(at: Vector2, w: float) -> void:
+		draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(w, w * 0.28) * a._k, Vector2(w, w * 0.28) * 2.0 * a._k), false, Color(0.02, 0.04, 0.03, 0.55))
+
+	func _oval(c: Vector2, r: float, col: Color, k: float) -> void:
+		var pts := PackedVector2Array()
+		for i in 28:
+			var an := TAU * i / 28.0
+			pts.append(a.screen(c + Vector2.from_angle(an) * r))
+		draw_colored_polygon(pts, col)
+		var inner := PackedVector2Array()
+		for i in 29:
+			inner.append(a.screen(c + Vector2.from_angle(TAU * i / 28.0) * r * maxf(0.05, k)))
+		draw_polyline(inner, Color(1.0, 0.8, 0.4, 0.85), 3.0)
+
+
+## the words, bars, hearts, chain icons and buttons
+class Front extends Node2D:
+	var a: Arena
+
+	func _ready() -> void:
+		z_index = 50
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _t(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
+		V6.text(self, at, value, size, color)
+
+	func _draw() -> void:
+		var k := a._k
+		var v := a._view
+		var bar := Rect2(v.x * 0.5 - 260 * k, 26 * k, 520 * k, 26 * k)
+		draw_rect(bar.grow(4), Color("101c36"))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(a.boss.hp) / 100.0, bar.size.y)), Color("c0533f"))
+		draw_rect(bar.grow(4), Color("e8b94a"), false, 3.0)
+		_t(Vector2(v.x * 0.5, 80 * k), Strings.t(String(a.d.boss.name)), int(26 * k), Color("ffe9a8"))
+		# the chain: the icons of the roles in their order (the next one lit)
+		var chain: Array = a.d.chain
+		for i in chain.size():
+			var c := Vector2(v.x * 0.5 + (i - (chain.size() - 1) * 0.5) * 96.0 * k, 118 * k)
+			var lit: bool = i == a.chain_i and a.window_t <= 0.0
+			draw_circle(c, (26.0 if lit else 21.0) * k, Color("e8b94a") if i < a.chain_i or a.window_t > 0.0 else (Color("2f7d4f") if lit else Color("26334f")))
+			_t(c + Vector2(0, 7 * k), Strings.t("chain_" + String(chain[i].icon)), int(18 * k))
+		if a.window_t > 0.0:
+			_t(Vector2(v.x * 0.5, 166 * k), Strings.t("arena_window"), int(28 * k), Color("9fe6c8"))
+		# portraits and hearts (rule 20): every member 3
+		for i in a.members.size():
+			var m: Dictionary = a.members[i]
+			var at := Vector2(24, 14 + i * 78) * k
+			if i > 0:
+				at = a.button_rect("companion" if i == 1 else "helper").position
+			var col := Color("7a5230") if i == 0 else (Color("c9932e") if i == 1 else Color(String(Party.load_cfg().helpers[String(a.d.helper)].color)))
+			if i != 1:
+				draw_circle(at + Vector2(35, 35) * k, 33 * k, Color("101c36"))
+				draw_circle(at + Vector2(35, 35) * k, 27 * k, col if not m.downed else Color("444444"))
+				if i == 2:
+					_t(at + Vector2(35, 43) * k, Strings.t("helper_%s_short" % a.d.helper), int(20 * k))
+					if m.cool > 0.0:
+						draw_arc(at + Vector2(35, 35) * k, 33 * k, -PI / 2, -PI / 2 + TAU * clampf(m.cool / 10.0, 0.0, 1.0), 32, Color("101c36"), 9.0)
+			var hx := 130.0 * k
+			var hy := (22.0 + i * 30.0) * k
+			draw_circle(Vector2(108.0 * k, hy + 8 * k), 8 * k, col)          # whose row it is (the colour of the portrait)
+			for h in 3:
+				var halves := clampi(int(m.hp) - h * 2, 0, 2)
+				var p := Vector2(hx + h * 34.0 * k, hy + 8 * k)
+				draw_circle(p, 12 * k, Color("40202a"))
+				if halves > 0:
+					draw_circle(p, (11.0 if halves == 2 else 7.0) * k, Color("e0485a"))
+			if m.downed and i > 0:
+				_t(a.screen(m.pos) + Vector2(0, -130 * k), Strings.t("arena_revive"), int(20 * k), Color("ffd27a"))
+		for n in ["attack", "dodge", "special", "companion"]:
+			var r := a.button_rect(n)
+			var c := r.get_center()
+			var ready_now := true
+			if n == "special":
+				ready_now = a.special >= 1.0
+			elif n == "dodge":
+				ready_now = a.dodge_cool <= 0.0
+			elif n == "companion":
+				ready_now = a.companion().cool <= 0.0
+			draw_circle(c, r.size.x * 0.5, Color("101c36", 0.92))
+			draw_circle(c, r.size.x * 0.5 - 7 * k, Color("2f5a7d") if ready_now else Color("3c4048"))
+			draw_arc(c, r.size.x * 0.5 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
+			if n == "special":
+				draw_arc(c, r.size.x * 0.5 + 6 * k, -PI / 2, -PI / 2 + TAU * a.special, 32, Color("9fe6c8"), 6.0)
+			_t(c + Vector2(0, 8 * k), Strings.t("btn_" + n), int(24 * k))
+		var stick := Vector2(150 * k, v.y - 140 * k)
+		draw_circle(stick, 72 * k, Color(0.06, 0.11, 0.22, 0.5))
+		draw_circle(stick + a.move.limit_length(1.0) * 40.0 * k, 32 * k, Color(0.9, 0.85, 0.7, 0.75))
+		for s in a.shots:
+			var p := a.screen(s.pos) + Vector2(0, -80 * k)
+			draw_line(p - (s.vel as Vector2).normalized() * 34.0 * k, p, Color("ffe9a8") if not s.get("back_to_hero", false) else Color("ff8a7a"), 6.0)
+		if a._say_t > 0.0 and a._said != "":
+			var w := GameFont.font("title").get_string_size(a._said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(26 * k)).x + 40 * k
+			draw_rect(Rect2((v.x - w) * 0.5, 190 * k, w, 42 * k), Color(0.03, 0.07, 0.1, 0.7))
+			_t(Vector2(v.x * 0.5, 219 * k), a._said, int(26 * k), Color("ffe9a8"))
