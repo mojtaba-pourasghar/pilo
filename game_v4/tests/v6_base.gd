@@ -101,6 +101,11 @@ func arena_drive(a: Arena, mode: String) -> void:
 		# right in front of it, never moving
 		h.pos = (a.boss.pos as Vector2) + Vector2(float(a.boss.face) * 1.2, 0.0)
 		return
+	# Q127: "alone" / "with_helper" / "with_companion" = the chain-using player, pressing only those allies' buttons
+	var helper_ok := mode != "alone" and mode != "with_companion"
+	var companion_ok := mode != "alone" and mode != "with_helper"
+	if mode in ["alone", "with_helper", "with_companion"]:
+		mode = "win"
 	# "skilled": a good but human player: it answers a warning only after its reaction time
 	var seen := true
 	if mode == "skilled":
@@ -126,9 +131,9 @@ func arena_drive(a: Arena, mode: String) -> void:
 	var chain: Array = a.d.chain
 	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 else {}
 	if mode == "win" and not step.is_empty():
-		if String(step.by) == "helper" and (a.chain_i > 0 or a.is_open()):
+		if helper_ok and String(step.by) == "helper" and (a.chain_i > 0 or a.is_open()):
 			a.do_helper()
-		elif String(step.by) == "companion" and (a.chain_i > 0 or a.is_open()):
+		elif companion_ok and String(step.by) == "companion" and (a.chain_i > 0 or a.is_open()):
 			a.do_companion()
 	for m in [a.companion(), a.helper()]:          # a kneeling ally first: stand by it until it gets up
 		if bool(m.downed):

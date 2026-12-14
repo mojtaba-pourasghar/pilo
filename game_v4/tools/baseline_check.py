@@ -66,7 +66,7 @@ V6_ROWS = {
     12: [("gd", "hide_chase_check", LV, "l1_bush"), ("tscn", "enemy_check", ANY)],
     14: [("tscn", "scarcity_check", LV)],
     3: [("bot", "v6_bot", V6)],
-    13: [("gd", "arena_check", ANY), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
     19: ECON + [("gd", "purchase_gate_check", ANY)],
     20: [("tscn", "deed_check", LV), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
 }
