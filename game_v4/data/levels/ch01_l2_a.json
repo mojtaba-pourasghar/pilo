@@ -1,0 +1,881 @@
+{
+ "id": "CH01_L2_A",
+ "chapter_id": 1,
+ "level_id": 2,
+ "era": "old",
+ "hero_id": "grandfather",
+ "companion_id": "pilo_elder",
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
+ "objective": "c1_l2a_goal",
+ "difficulty": 2,
+ "duration_target": 90,
+ "bottom": 1760,
+ "stars": [
+  30,
+  60,
+  90
+ ],
+ "cages": [],
+ "key_spots": [],
+ "vines": [
+  [
+   5080,
+   216,
+   280,
+   0.35
+  ]
+ ],
+ "enemies": [
+  [
+   "murkling",
+   3200,
+   1090,
+   60
+  ],
+  [
+   "murkling",
+   7800,
+   890,
+   120
+  ]
+ ],
+ "sections": [],
+ "zones": [
+  [
+   -100000,
+   "envA_old"
+  ],
+  [
+   3000,
+   "envB"
+  ],
+  [
+   4500,
+   "envD"
+  ]
+ ],
+ "ground": [
+  [
+   [
+    -400,
+    960
+   ],
+   [
+    420,
+    960
+   ],
+   [
+    550,
+    1065
+   ],
+   [
+    600,
+    1065
+   ],
+   [
+    730,
+    960
+   ],
+   [
+    1450,
+    960
+   ],
+   [
+    1750,
+    860
+   ],
+   [
+    2000,
+    860
+   ]
+  ],
+  [
+   [
+    2620,
+    860
+   ],
+   [
+    2850,
+    860
+   ],
+   [
+    3150,
+    1100
+   ],
+   [
+    3270,
+    1100
+   ],
+   [
+    3460,
+    1560
+   ],
+   [
+    3670,
+    1560
+   ],
+   [
+    3860,
+    1100
+   ],
+   [
+    4300,
+    1100
+   ],
+   [
+    4600,
+    900
+   ],
+   [
+    5600,
+    900
+   ]
+  ],
+  [
+   [
+    6220,
+    900
+   ],
+   [
+    8300,
+    900
+   ]
+  ]
+ ],
+ "party": {
+  "hero": "grandfather",
+  "companion": "pilo_elder",
+  "helper": "tamrel",
+  "posts": [
+   {
+    "id": "a1",
+    "helper": "tamrel",
+    "x": 880,
+    "y": 940,
+    "line": "l2a_help_a1"
+   },
+   {
+    "id": "a2",
+    "helper": "tamrel",
+    "x": 1780,
+    "y": 840,
+    "line": "l2a_help_a2"
+   },
+   {
+    "id": "a3",
+    "helper": "tamrel",
+    "x": 3960,
+    "y": 1080,
+    "line": "l2a_help_a3"
+   },
+   {
+    "id": "a5",
+    "helper": "tamrel",
+    "x": 4700,
+    "y": 880,
+    "line": "l2a_help_a5"
+   }
+  ]
+ },
+ "props": [
+  {
+   "type": "v6_say",
+   "x": 260,
+   "y": 940,
+   "key": "l2a_say_start"
+  },
+  {
+   "type": "v6_loose",
+   "x0": 420,
+   "x1": 730,
+   "x": 420,
+   "y": 960
+  },
+  {
+   "type": "v6_say",
+   "x": 790,
+   "y": 940,
+   "key": "l2a_say_tamrel"
+  },
+  {
+   "type": "v6_task",
+   "x": 1060,
+   "y": 960,
+   "who": "tamrel",
+   "flag": "s1_beam",
+   "look": "beam",
+   "hold": 1.6,
+   "say": "l2a_say_beam"
+  },
+  {
+   "type": "v6_trace",
+   "x": 1850,
+   "y": 860,
+   "need": [
+    "P1"
+   ],
+   "lock": true
+  },
+  {
+   "type": "v6_gate",
+   "x": 1320,
+   "y": 960,
+   "needs": [
+    "s1_beam"
+   ],
+   "why": "why_beam"
+  },
+  {
+   "type": "v6_task",
+   "x": 1950,
+   "y": 860,
+   "who": "tamrel",
+   "flag": "s2_platform",
+   "look": "beam",
+   "hold": 2.0,
+   "say": "l2a_say_platform"
+  },
+  {
+   "type": "v6_solid",
+   "x0": 2000,
+   "x1": 2620,
+   "x": 2000,
+   "y": 860,
+   "needs": [
+    "s2_platform"
+   ]
+  },
+  {
+   "type": "v6_item",
+   "id": "wedge_sun",
+   "kind": "wedge_sun",
+   "spots": [
+    [
+     1620,
+     900
+    ],
+    [
+     2760,
+     860
+    ],
+    [
+     4230,
+     1100
+    ]
+   ],
+   "say": "l2a_say_wedge"
+  },
+  {
+   "type": "v6_item",
+   "id": "stones1",
+   "kind": "stone",
+   "n": 2,
+   "spots": [
+    [
+     1520,
+     930
+    ],
+    [
+     2700,
+     860
+    ],
+    [
+     1880,
+     860
+    ]
+   ],
+   "say": "l2a_say_stone",
+   "looks": [
+    "hollow",
+    "branch",
+    "nest"
+   ]
+  },
+  {
+   "type": "v6_item",
+   "id": "stones2",
+   "kind": "stone",
+   "n": 2,
+   "spots": [
+    [
+     2790,
+     860
+    ],
+    [
+     4180,
+     1100
+    ],
+    [
+     4720,
+     900
+    ]
+   ],
+   "looks": [
+    "branch",
+    "nest",
+    "hollow"
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 1380,
+   "y": 960,
+   "spots": [
+    [
+     1380,
+     960
+    ],
+    [
+     2660,
+     860
+    ],
+    [
+     4780,
+     900
+    ]
+   ],
+   "who": "pilo",
+   "flag": "a_crack",
+   "look": "crack",
+   "hold": 1.2,
+   "give": {
+    "stone": 1
+   },
+   "sound": "stone_take",
+   "say": "l2a_say_crack"
+  },
+  {
+   "type": "l1_reed",
+   "x": 2740,
+   "y": 860,
+   "h": 120,
+   "art": "res://art/l2/reed_ground.png"
+  },
+  {
+   "type": "v6_say",
+   "x": 2740,
+   "y": 840,
+   "key": "l2a_say_reed"
+  },
+  {
+   "type": "l1_water",
+   "x0": 3330,
+   "x1": 3800,
+   "y": 1106,
+   "floor": 1560,
+   "bed_tint": [
+    0.56,
+    0.49,
+    0.44
+   ],
+   "rim": true
+  },
+  {
+   "type": "l1_fish",
+   "x0": 3440,
+   "x1": 3700,
+   "y": 1400,
+   "speed": 70,
+   "guard": true,
+   "cone_clip": true,
+   "standoff": true,
+   "size": 0.78
+  },
+  {
+   "type": "l1_airpocket",
+   "x": 3600,
+   "y": 1560,
+   "w": 220,
+   "t40": true
+  },
+  {
+   "type": "v6_sound",
+   "x": 3560,
+   "y": 1200,
+   "sound": "water_flow_loop"
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 3640,
+   "y": 1540
+  },
+  {
+   "type": "v6_secret",
+   "x": 3490,
+   "y": 1550
+  },
+  {
+   "type": "v6_piece",
+   "id": "P2",
+   "spots": [
+    [
+     3560,
+     1560
+    ],
+    [
+     3900,
+     1100
+    ],
+    [
+     4120,
+     1100
+    ]
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3860,
+   "y": 1100,
+   "who": "tamrel",
+   "flag": "p2_hooked",
+   "look": "hook",
+   "hold": 1.6,
+   "alt_for": "P2",
+   "tag": "v6_hook_tag",
+   "say": "l2a_say_hooked"
+  },
+  {
+   "type": "v6_say",
+   "x": 3900,
+   "y": 1080,
+   "key": "l2a_say_unfinished"
+  },
+  {
+   "type": "v6_item",
+   "id": "pierstone",
+   "kind": "pierstone",
+   "spots": [
+    [
+     3900,
+     1100
+    ],
+    [
+     3200,
+     1100
+    ],
+    [
+     4380,
+     1040
+    ]
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 4080,
+   "y": 1100,
+   "who": "tamrel",
+   "flag": "w2_stones",
+   "look": "beam",
+   "hold": 2.0,
+   "carry": "pierstone",
+   "say": "l2a_say_pier"
+  },
+  {
+   "type": "v6_task",
+   "x": 4200,
+   "y": 1100,
+   "who": "hero",
+   "flag": "w2_done",
+   "look": "pier",
+   "hold": 2.0,
+   "needs": [
+    "w2_stones"
+   ],
+   "grant": "W2",
+   "say": "l2a_say_pier_done"
+  },
+  {
+   "type": "v6_solid",
+   "x0": 4520,
+   "x1": 4680,
+   "x": 4520,
+   "y": 698,
+   "needs": []
+  },
+  {
+   "type": "v6_solid",
+   "x0": 4730,
+   "x1": 4900,
+   "x": 4730,
+   "y": 530,
+   "needs": []
+  },
+  {
+   "type": "v6_wall",
+   "x": 4880,
+   "y": 530,
+   "h": 240,
+   "w": 54
+  },
+  {
+   "type": "v6_secret",
+   "x": 4880,
+   "y": 290
+  },
+  {
+   "type": "v6_solid",
+   "x0": 5030,
+   "x1": 5170,
+   "x": 5030,
+   "y": 190,
+   "needs": [],
+   "trunk": 114
+  },
+  {
+   "type": "l1_sidemark",
+   "x": 4470,
+   "y": 905
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4600,
+   "y": 650
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4830,
+   "y": 475
+  },
+  {
+   "type": "v6_task",
+   "x": 4900,
+   "y": 900,
+   "who": "tamrel",
+   "flag": "s5_pan",
+   "look": "beam",
+   "hold": 2.0,
+   "say": "l2a_say_pan"
+  },
+  {
+   "type": "v6_say",
+   "x": 4780,
+   "y": 880,
+   "key": "l2a_say_grooves"
+  },
+  {
+   "type": "v6_basket",
+   "x": 5130,
+   "y": 900,
+   "need": 2,
+   "mark": "sun",
+   "flag": "sun_ok",
+   "lock": "weights_ok",
+   "needs": [
+    "s5_pan"
+   ]
+  },
+  {
+   "type": "v6_basket",
+   "x": 5420,
+   "y": 900,
+   "need": 3,
+   "mark": "moon",
+   "flag": "moon_ok",
+   "lock": "weights_ok",
+   "needs": [
+    "s5_pan"
+   ]
+  },
+  {
+   "type": "v6_solid",
+   "x0": 5600,
+   "x1": 6220,
+   "x": 5600,
+   "y": 900,
+   "needs": [
+    "weights_ok"
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 6330,
+   "y": 880,
+   "key": "l2a_say_guardian"
+  },
+  {
+   "type": "v6_arena",
+   "x": 6620,
+   "y": 900,
+   "arena": "arena_l2_a",
+   "flag": "boss_free",
+   "needs": [
+    "weights_ok"
+   ],
+   "after": "l2a_say_after_guardian"
+  },
+  {
+   "type": "v6_item",
+   "id": "wedge_moon",
+   "kind": "wedge_moon",
+   "x": 6760,
+   "y": 900,
+   "needs": [
+    "boss_free"
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 6920,
+   "y": 880,
+   "key": "l2a_say_marks"
+  },
+  {
+   "type": "v6_task",
+   "x": 7050,
+   "y": 900,
+   "who": "hero",
+   "flag": "wedge_a",
+   "look": "wedge",
+   "hold": 1.4,
+   "mark": "sun",
+   "carry": "wedge_sun",
+   "tool": "wedge_rope_kit"
+  },
+  {
+   "type": "v6_task",
+   "x": 7360,
+   "y": 900,
+   "who": "hero",
+   "flag": "wedge_b",
+   "look": "wedge",
+   "hold": 1.4,
+   "mark": "moon",
+   "carry": "wedge_moon",
+   "tool": "wedge_rope_kit"
+  },
+  {
+   "type": "v6_gate",
+   "x": 7560,
+   "y": 900,
+   "needs": [
+    "bridge_ok"
+   ],
+   "why": "why_wedges"
+  },
+  {
+   "type": "v6_at",
+   "x": 7800,
+   "y": 900,
+   "flag": "bridge_tested",
+   "needs": [
+    "bridge_ok"
+   ],
+   "say": "l2a_say_done"
+  },
+  {
+   "type": "l1_bush",
+   "x": 4240,
+   "y": 1100,
+   "art": "bush_a",
+   "h": 235
+  },
+  {
+   "type": "l1_bush",
+   "x": 6330,
+   "y": 900,
+   "art": "bush_b",
+   "h": 235
+  }
+ ],
+ "rules": [
+  {
+   "all": [
+    "sun_ok",
+    "moon_ok"
+   ],
+   "set": "weights_ok"
+  },
+  {
+   "all": [
+    "wedge_a",
+    "wedge_b"
+   ],
+   "set": "bridge_ok",
+   "deed": "bridge_wedges"
+  }
+ ],
+ "goals": [
+  {
+   "key": "l2a_goal_tamrel",
+   "x": 1060,
+   "until": "s1_beam"
+  },
+  {
+   "key": "l2a_goal_platform",
+   "x": 1950,
+   "until": "s2_platform"
+  },
+  {
+   "key": "l2a_goal_pan",
+   "x": 4900,
+   "until": "s5_pan"
+  },
+  {
+   "key": "l2a_goal_crack",
+   "x": 1380,
+   "until": "a_crack",
+   "at_task": "a_crack"
+  },
+  {
+   "key": "l2a_goal_stones",
+   "x": 5270,
+   "until": "weights_ok"
+  },
+  {
+   "key": "l2a_goal_guardian",
+   "x": 6620,
+   "until": "boss_free"
+  },
+  {
+   "key": "l2a_goal_wedges",
+   "x": 7050,
+   "until": "bridge_ok"
+  },
+  {
+   "key": "l2a_goal_exit",
+   "x": 8000,
+   "until": "never"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "s1_beam",
+   "x": 1060
+  },
+  {
+   "flag": "s2_platform",
+   "x": 1950
+  }
+ ],
+ "checkpoints": [
+  [
+   120,
+   940
+  ],
+  [
+   1400,
+   940
+  ],
+  [
+   2680,
+   840
+  ],
+  [
+   4640,
+   880
+  ],
+  [
+   6300,
+   880
+  ]
+ ],
+ "exit": [
+  8000,
+  900
+ ],
+ "bounds": [
+  -300,
+  8200
+ ],
+ "camera_look": [
+  [
+   1900,
+   2700,
+   90
+  ],
+  [
+   3200,
+   3900,
+   200
+  ]
+ ],
+ "dew_paths": [
+  [
+   [
+    [
+     300,
+     880
+    ],
+    [
+     600,
+     860
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     2150,
+     790
+    ],
+    [
+     2450,
+     790
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     4540,
+     660
+    ],
+    [
+     4860,
+     500
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     5700,
+     830
+    ],
+    [
+     6100,
+     830
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     7650,
+     830
+    ],
+    [
+     7900,
+     830
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     5120,
+     520
+    ],
+    [
+     5330,
+     760
+    ]
+   ],
+   90
+  ]
+ ],
+ "cloak": true
+}
