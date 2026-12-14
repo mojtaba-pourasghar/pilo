@@ -14,6 +14,7 @@ const H := 4.0
 const FREE_CAP := 30.0           ## share of the bar (of 100) that plain hits can take
 const CHAIN_DAMAGE := 20.0
 const CHAIN_WINDOW := 4.0
+const ALLY_UP := 9.0
 
 var d := {}
 var level: Node
@@ -145,7 +146,7 @@ func do_dodge() -> bool:
 	var h := hero()
 	if over or dodge_cool > 0.0:
 		return false
-	dodge_cool = 1.0
+	dodge_cool = float(d.get("dodge_cool", 1.3))
 	h.invuln = 0.3
 	var dir := move.normalized() if move.length() > 0.2 else Vector2(-h.face, 0)
 	h.pos = _clamp(h.pos + dir * 1.25)
@@ -196,7 +197,7 @@ func do_companion() -> bool:
 	c.act = 0.7
 	Snd.play("dew", -3.0, 1.5)
 	var step := _step()
-	if not step.is_empty() and String(step.by) == "companion":
+	if not step.is_empty() and String(step.by) == "companion" and (chain_i > 0 or is_open()):
 		if String(step.act) == "distract":
 			boss.distract = 3.0
 		_advance_chain()
@@ -211,6 +212,10 @@ func do_helper() -> bool:
 	if over or p.cool > 0.0 or p.downed:
 		return false
 	var cfg: Dictionary = Party.load_cfg().helpers[String(d.helper)]
+	var first := _step()
+	if String(cfg.active.role) != "distract" and not first.is_empty() and String(first.by) == "helper" and chain_i == 0 and not is_open():
+		say("arena_wait_opening")          # its shield is up: nothing is spent; the chain starts in the opening after its attack
+		return false
 	p.cool = float(cfg.active.cooldown)
 	p.act = 0.7
 	Snd.play("hit", -3.0, 1.3)
@@ -221,8 +226,14 @@ func do_helper() -> bool:
 			boss.t = 1.0
 	var step := _step()
 	if not step.is_empty() and String(step.by) == "helper":
-		_advance_chain()
+		if chain_i > 0 or is_open():
+			_advance_chain()
 	return true
+
+
+## the opening: just after an attack, or while it is dazed / stuck
+func is_open() -> bool:
+	return String(boss.state) == "recover" or float(boss.stun) > 0.0 or float(boss.stuck) > 0.0
 
 
 func _hit_log(secret: Dictionary) -> void:
@@ -245,12 +256,12 @@ func _advance_chain() -> void:
 	if chain_i >= (d.chain as Array).size():
 		chain_i = 0
 		chains_done += 1
-		window_t = CHAIN_WINDOW * (2.0 if float(boss.stuck) > 0.0 else 1.0)
+		window_t = float(d.get("chain_window", CHAIN_WINDOW)) * (2.0 if float(boss.stuck) > 0.0 else 1.0)
 		window_damage = 0.0
 		boss.stun = window_t
 		boss.state = "idle"
 		boss.t = 1.0
-		_lower(CHAIN_DAMAGE)
+		_lower(float(d.get("chain_damage", CHAIN_DAMAGE)))
 		say("arena_chain")
 
 
@@ -265,7 +276,7 @@ func _strike_boss(amount: float, from_back: bool) -> void:
 		_advance_chain()
 		return
 	if window_t > 0.0:
-		var extra := minf(amount, 8.0 - window_damage)
+		var extra := minf(amount, float(d.get("window_extra", 8.0)) - window_damage)
 		window_damage += maxf(0.0, extra)
 		if extra > 0.0:
 			_lower(extra)
@@ -319,7 +330,7 @@ func hurt(m: Dictionary, halves: int) -> bool:
 	if m.invuln > 0.0:
 		stats.dodged += 1
 		return false
-	m.invuln = 1.0
+	m.invuln = 1.0 if m.kind == "hero" else 3.0      # (an ally is not worn down by one combo)
 	m.hp = maxi(0, int(m.hp) - halves)
 	Snd.play("hurt", -4.0)
 	if m.kind == "hero":
@@ -391,7 +402,7 @@ func in_danger(p: Vector2) -> bool:
 	var a: Dictionary = boss.attack
 	match String(a.shape):
 		"line":
-			return absf(p.y - float(a.row)) < 0.55 and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4
+			return absf(p.y - float(a.row)) < float(a.get("w", 0.55)) and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4
 		"radius":
 			return (p - (boss.pos as Vector2)).length() < float(a.r)
 		"circles":
@@ -408,12 +419,18 @@ func _allies(delta: float) -> void:
 	var h := hero()
 	for m in members.slice(1):
 		if m.downed:
-			if (h.pos - m.pos).length() < 0.9 and move.length() < 0.2:
+			m.down_t = float(m.get("down_t", 0.0)) + delta
+			if m.down_t >= ALLY_UP:                  # it gets up by itself after a while: a fight never deadlocks
+				m.downed = false
+				m.hp = 3
+				m.down_t = 0.0
+			elif (h.pos - m.pos).length() < 0.9 and move.length() < 0.2:
 				m.revive += delta
 				if m.revive >= 3.0:
 					m.downed = false
 					m.hp = 3
 					m.revive = 0.0
+					m.down_t = 0.0
 			else:
 				m.revive = 0.0
 			m.speed = 0.0
@@ -488,19 +505,29 @@ func _boss(delta: float) -> void:
 			var home := Vector2(5.2 if hero().pos.x < 4.0 else 1.8, clampf(hero().pos.y, 0.8, 3.2))
 			boss.pos = (boss.pos as Vector2).move_toward(home, delta * 0.55)
 			if boss.t <= 0.0:
-				boss.attack = _pick_attack()
-				boss.state = "tele"
-				boss.t = maxf(0.7, float(boss.attack.tele))
-				stats.tele_min = minf(float(stats.tele_min), float(boss.t))
-				stats.attacks += 1
-				Snd.play("hit", -8.0, 0.5)
+				boss.combo = int(d.phases[phase - 1].get("combo", 1)) - 1
+				_warn()
 		"tele":
 			if boss.t <= 0.0:
 				_strike()
 		"recover":
 			if boss.t <= 0.0:
-				boss.state = "idle"
-				boss.t = float(d.phases[phase - 1].get("pause", 1.2))
+				if int(boss.get("combo", 0)) > 0:
+					boss.combo = int(boss.combo) - 1
+					_warn(true)
+				else:
+					boss.state = "idle"
+					boss.t = float(d.phases[phase - 1].get("pause", 1.2))
+
+
+func _warn(follow_up := false) -> void:
+	boss.attack = _pick_attack()
+	boss.state = "tele"
+	boss.t = maxf(0.7, float(d.get("follow_tele", 0.8))) if follow_up else maxf(0.7, float(boss.attack.tele))      # (a follow-up comes faster, never under 0.7 s)
+	boss.attack.tele = boss.t
+	stats.tele_min = minf(float(stats.tele_min), float(boss.t))
+	stats.attacks += 1
+	Snd.play("hit", -8.0, 0.5)
 
 
 func _strike() -> void:
@@ -515,7 +542,7 @@ func _strike() -> void:
 		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))
 	Snd.play("gate", -6.0, 0.7)
 	boss.state = "recover"
-	boss.t = float(a.window)
+	boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
 
 
 func _shots(delta: float) -> void:

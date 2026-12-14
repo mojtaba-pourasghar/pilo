@@ -12,7 +12,7 @@ func run() -> void:
 	for id in ["arena_l2_a", "arena_l2_b"]:
 		print("--- " + id)
 		var a := await open(host, id, 11)
-		var t := play(a, "win", 240.0)
+		var t := play(a, "win", 300.0)
 		ok(a.won, "%s: the guardian is freed by a player who uses the chain (%.0f s, %d chains, hero hearts %.1f)" % [id, t, a.chains_done, a.hero().hp / 2.0])
 		ok(a.stats.attacks >= 3 and float(a.stats.tele_min) >= 0.7, "%s: %d attacks, the shortest warning %.2f s (>= 0.7)" % [id, a.stats.attacks, a.stats.tele_min])
 		ok(a.phase == (a.d.phases as Array).size(), "%s: phase %d reached" % [id, a.phase])
@@ -30,6 +30,22 @@ func run() -> void:
 		play(a, "dodge_only", 45.0)
 		ok(int(a.hero().hp) >= 4, "%s: a player who only dodges keeps %.1f of 3 hearts after 45 s" % [id, a.hero().hp / 2.0])
 		await close(a)
+	# Q127: how hard it is. "skilled" = the same player with a human reaction time (0.2 .. 0.55 s); 20 seeded fights per arena
+	for id in ["arena_l2_a", "arena_l2_b"]:
+		var wins := 0
+		var bitten := 0
+		var times: Array = []
+		for s in 20:
+			var a := await open(host, id, 100 + s)
+			var t := play(a, "skilled", 300.0)
+			wins += int(a.won)
+			bitten += int(int(a.hero().hp) <= 5)
+			times.append(t)
+			await close(a)
+		times.sort()
+		ok(wins >= 16, "%s: a skilled player wins most fights (%d of 20)" % [id, wins])
+		ok(bitten >= 14, "%s: and still loses at least half a heart in %d of 20 (>= 14)" % [id, bitten])
+		ok(times[10] >= 90.0 and times[10] <= 150.0, "%s: the middle fight takes %.0f s (90 .. 150)" % [id, times[10]])
 	print("--- extras")
 	var a := await open(host, "arena_l2_a", 3)
 	a.boss.pos = Vector2(5.2, 1.6)

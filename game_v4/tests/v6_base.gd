@@ -90,6 +90,8 @@ func task(flag: String) -> Node2D:
 	return prop("v6_task", func(d): return String(d.flag) == flag)
 
 
+const REACTION := Vector2(0.2, 0.55)
+
 ## a simple arena player: steps out of the warnings (dodging late), gets behind it, uses the chain ("win"); "stand",
 ## "hit_only" and "dodge_only" are the other behaviours arena_check compares
 func arena_drive(a: Arena, mode: String) -> void:
@@ -99,7 +101,14 @@ func arena_drive(a: Arena, mode: String) -> void:
 		# right in front of it, never moving
 		h.pos = (a.boss.pos as Vector2) + Vector2(float(a.boss.face) * 1.2, 0.0)
 		return
-	if a.in_danger(h.pos) and mode != "hit_only":
+	# "skilled": a good but human player: it answers a warning only after its reaction time
+	var seen := true
+	if mode == "skilled":
+		mode = "win"
+		var rng := RandomNumberGenerator.new()          # its reaction differs from warning to warning (0.2 .. 0.55 s), seeded
+		rng.seed = hash("%s %d" % [Dev.env("KEY_SEED"), int(a.stats.attacks)])
+		seen = String(a.boss.state) == "tele" and float(a.boss.attack.tele) - float(a.boss.t) >= rng.randf_range(REACTION.x, REACTION.y)
+	if seen and a.in_danger(h.pos) and mode != "hit_only":
 		var away := Vector2(0.0, 1.0 if h.pos.y < 2.0 else -1.0)
 		if String(a.boss.attack.shape) == "radius":
 			away = (h.pos - (a.boss.pos as Vector2)).normalized()
@@ -117,10 +126,15 @@ func arena_drive(a: Arena, mode: String) -> void:
 	var chain: Array = a.d.chain
 	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 else {}
 	if mode == "win" and not step.is_empty():
-		if String(step.by) == "helper":
+		if String(step.by) == "helper" and (a.chain_i > 0 or a.is_open()):
 			a.do_helper()
-		elif String(step.by) == "companion":
+		elif String(step.by) == "companion" and (a.chain_i > 0 or a.is_open()):
 			a.do_companion()
+	for m in [a.companion(), a.helper()]:          # a kneeling ally first: stand by it until it gets up
+		if bool(m.downed):
+			var go: Vector2 = (m.pos as Vector2) - (h.pos as Vector2)
+			a.move = go.limit_length(1.0) if go.length() > 0.6 else Vector2.ZERO
+			return
 	var to: Vector2 = back - h.pos
 	a.move = to.limit_length(1.0) if to.length() > 0.2 else Vector2.ZERO
 	var close_enough: bool = (h.pos - (a.boss.pos as Vector2)).length() < (1.65 if String(a.d.hero) != "arsam" else 4.0)

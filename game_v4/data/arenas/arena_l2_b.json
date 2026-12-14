@@ -1,14 +1,90 @@
 {
- "era": "new", "hero": "arsam", "companion": "pilo", "helper": "quorin", "intro": "arena_intro_b", "water": true,
- "boss": {"name": "boss_barkshield_murk", "rig": "en02_barkshield_murk", "freed": "en02_barkshield_freed", "scale": 0.66},
- "chain": [{"by": "companion", "act": "spark", "icon": "spark"}, {"by": "companion", "act": "small", "icon": "tool"}, {"by": "hero", "act": "attack_back", "icon": "aim"}],
+ "era": "new",
+ "hero": "arsam",
+ "companion": "pilo",
+ "helper": "quorin",
+ "intro": "arena_intro_b",
+ "water": true,
+ "boss": {
+  "name": "boss_barkshield_murk",
+  "rig": "en02_barkshield_murk",
+  "freed": "en02_barkshield_freed",
+  "scale": 0.66
+ },
+ "chain": [
+  {
+   "by": "companion",
+   "act": "spark",
+   "icon": "spark"
+  },
+  {
+   "by": "companion",
+   "act": "small",
+   "icon": "tool"
+  },
+  {
+   "by": "hero",
+   "act": "attack_back",
+   "icon": "aim"
+  }
+ ],
  "phases": [
-  {"at": 100, "pause": 1.2, "attacks": [
-   {"id": "push", "shape": "line", "tele": 0.8, "halves": 1, "window": 1.2},
-   {"id": "shards", "shape": "cone", "tele": 0.7, "halves": 1, "window": 1.0}]},
-  {"at": 60, "pause": 1.0, "say": "arena_phase2", "attacks": [
-   {"id": "push", "shape": "line", "tele": 0.8, "halves": 1, "window": 1.2},
-   {"id": "shards", "shape": "cone", "tele": 0.7, "halves": 1, "window": 1.0},
-   {"id": "reflect", "shape": "reflect", "tele": 1.0, "halves": 1, "window": 1.0}]}
- ]
+  {
+   "at": 100,
+   "pause": 1.2,
+   "attacks": [
+    {
+     "id": "push",
+     "shape": "line",
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.2,
+     "w": 0.7
+    },
+    {
+     "id": "shards",
+     "shape": "cone",
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.0
+    }
+   ],
+   "combo": 2
+  },
+  {
+   "at": 60,
+   "pause": 1.0,
+   "say": "arena_phase2",
+   "attacks": [
+    {
+     "id": "push",
+     "shape": "line",
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.2,
+     "w": 0.7
+    },
+    {
+     "id": "shards",
+     "shape": "cone",
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.0
+    },
+    {
+     "id": "reflect",
+     "shape": "reflect",
+     "tele": 1.0,
+     "halves": 1,
+     "window": 1.0
+    }
+   ],
+   "combo": 3
+  }
+ ],
+ "chain_damage": 6,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.85,
+ "dodge_cool": 1.3
 }

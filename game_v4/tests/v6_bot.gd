@@ -306,7 +306,7 @@ func guardian() -> void:
 	arena.manual = true
 	time = 0.0
 	var hearts := 6
-	while is_instance_valid(arena) and not arena.is_queued_for_deletion() and time < 240.0:
+	while is_instance_valid(arena) and not arena.is_queued_for_deletion() and time < 300.0:
 		arena_drive(arena, "win")
 		arena.step(1.0 / 60.0)
 		hearts = int(arena.hero().hp)
