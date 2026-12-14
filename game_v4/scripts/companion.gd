@@ -10,6 +10,8 @@ extends Node2D
 const MAGNET := 170.0
 const ELDER_SIZE := 0.86
 const ELDER_TINT := Color(0.46, 0.38, 0.44)
+const MIN_CUB_SCALE := 0.083           ## Q134: the cub is never under 80 px on the screen (at the level zoom 1.22)
+const ARENA_CUB_SCALE := 0.1           ## ... and in the arena (its own units, times the perspective)
 var hero: HeroBody
 var level: Node
 var stage := 1
@@ -53,7 +55,7 @@ func _ready() -> void:
 	if kind_id == "pilo_elder":                        # the old world's cub (Q131): the same fox shape, smaller and dark
 		stage = 1
 		_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
-		_cfg.scale = float(_cfg.scale) * ELDER_SIZE
+		_cfg.scale = maxf(float(_cfg.scale) * ELDER_SIZE, MIN_CUB_SCALE)
 		var cub := FoxRig.new()
 		cub.build(d.stages[0].rig)
 		cub.modulate = ELDER_TINT

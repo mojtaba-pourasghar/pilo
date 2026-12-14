@@ -67,6 +67,7 @@ V6_ROWS = {
     14: [("tscn", "scarcity_check", LV)],
     3: [("bot", "v6_bot", V6)],
     13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    16: [("tscn", "part_alignment_check", ANY), ("gd", "pilo_size_check", V6)],
     19: ECON + [("gd", "purchase_gate_check", ANY), ("gd", "helper_upgrade_check", ANY)],
     20: [("tscn", "deed_check", LV), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
 }

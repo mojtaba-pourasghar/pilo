@@ -106,7 +106,7 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 			var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 			var stage := Companion.stage_for_progress()
 			f.build(cfg.stages[stage - 1].rig)
-			s = float(cfg.stage_rules[str(stage)].scale) * 0.72
+			s = maxf(float(cfg.stage_rules[str(stage)].scale) * 0.72, Companion.ARENA_CUB_SCALE)
 			rig = f
 		_:
 			rig = BlankRig.make(who)
