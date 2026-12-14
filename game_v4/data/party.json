@@ -1,6 +1,8 @@
 {
  "_note": "TASK_44 row 1 (V6_01). Every helper has 3 powers: utility (puzzles), active (arena), special (charged).",
  "switch": {"cooldown": 6.0, "work_seconds": 12.0, "work_radius": 600.0, "zone": 150.0, "revive_hold": 3.0, "hearts_halves": 6},
+ "upgrade": {"_note": "V6_01 §1.8 (Q129), placeholder prices. Level 1: active cooldown x cooldown_k. 2: +halves of a heart in the arena and +work_seconds in the switch. 3: special charge x charge_k (no helper special is built yet) and the active effect x effect_k.",
+    "coins": [80, 160, 300], "cooldown_k": 0.85, "halves": 2, "work_seconds": 3.0, "charge_k": 0.8, "effect_k": 1.25},
  "helpers": {
   "tamrel": {"name": "helper_tamrel", "world": "old", "join_after": "ch01_l1_a", "rig": "tamrel", "color": "c9933f", "roles": ["build", "combat"],
    "utility": {"id": "build", "name": "power_build"},

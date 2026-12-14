@@ -733,5 +733,10 @@
  "power_weight_plate": "وزنهٔ سبک",
  "power_small_gap": "گذر از شکاف",
  "power_spark": "جرقه",
- "power_hold_platform": "نگه‌داشتن سکو"
+ "power_hold_platform": "نگه‌داشتن سکو",
+ "shop_level": "سطح {n} از ۳",
+ "shop_helper_next": "سطح بعد:",
+ "shop_helper_fx_1": "توان فعال ۱۵٪ زودتر آماده می‌شود",
+ "shop_helper_fx_2": "یک قلب بیشتر و ۳ ثانیه زمان کار بیشتر",
+ "shop_helper_fx_3": "توان فعال ۲۵٪ قوی‌تر (توان ویژه: به‌زودی)"
 }

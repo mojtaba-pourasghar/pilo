@@ -26,7 +26,7 @@ static func _st() -> Dictionary:
 	if not Economy.state.has("inv"):
 		Economy.state.inv = {}
 	var inv: Dictionary = Economy.state.inv
-	for k in ["companions", "tools", "self", "power", "xp", "seeds"]:
+	for k in ["companions", "tools", "self", "power", "xp", "seeds", "helpers"]:
 		if not inv.has(k):
 			inv[k] = {}
 	return inv
@@ -47,6 +47,37 @@ static func party() -> Dictionary:
 
 static func helper_def(id: String) -> Dictionary:
 	return party().helpers.get(id, {})
+
+
+static func helper_level(id: String) -> int:
+	return int(_st().helpers.get(id, 0))
+
+
+## the card opens (free) once the story has reached the meeting
+static func helper_open(id: String) -> bool:
+	var join := String(helper_def(id).get("join_after", ""))
+	return join == "" or Flow.stars(join) > 0
+
+
+static func upgrade_helper(id: String) -> bool:
+	var lv := helper_level(id)
+	var coins: Array = party().upgrade.coins
+	if helper_def(id).is_empty() or not helper_open(id) or lv >= coins.size() or not _pay(int(coins[lv])):
+		return false
+	_st().helpers[id] = lv + 1
+	Economy._save()
+	return true
+
+
+## what the bought levels change (V6_01 §1.8), each level keeping the ones before it
+static func helper_fx(id: String) -> Dictionary:
+	var up: Dictionary = party().upgrade
+	var lv := helper_level(id)
+	return {"cooldown_k": float(up.cooldown_k) if lv >= 1 else 1.0,
+		"halves": int(up.halves) if lv >= 2 else 0,
+		"work_seconds": float(up.work_seconds) if lv >= 2 else 0.0,
+		"charge_k": float(up.charge_k) if lv >= 3 else 1.0,
+		"effect_k": float(up.effect_k) if lv >= 3 else 1.0}
 
 
 # ------------------------------------------------------------ companions

@@ -111,7 +111,8 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 		_:
 			rig = BlankRig.make(who)
 	_world.add_child(rig)
-	members.append({"kind": kind, "who": who, "rig": rig, "scale": s, "pos": pos, "hp": 6, "face": face, "invuln": 0.0, "downed": false, "revive": 0.0, "speed": 0.0, "cool": 0.0, "act": 0.0})
+	var hp := 6 + (int(Inventory.helper_fx(who).halves) if kind == "helper" else 0)      # (helper upgrade 2)
+	members.append({"kind": kind, "who": who, "rig": rig, "scale": s, "pos": pos, "hp": hp, "max": hp, "face": face, "invuln": 0.0, "downed": false, "revive": 0.0, "speed": 0.0, "cool": 0.0, "act": 0.0})
 
 
 func hero() -> Dictionary:
@@ -216,11 +217,12 @@ func do_helper() -> bool:
 	if String(cfg.active.role) != "distract" and not first.is_empty() and String(first.by) == "helper" and chain_i == 0 and not is_open():
 		say("arena_wait_opening")          # its shield is up: nothing is spent; the chain starts in the opening after its attack
 		return false
-	p.cool = float(cfg.active.cooldown)
+	var fx := Inventory.helper_fx(String(d.helper))      # the bought levels (V6_01 §1.8)
+	p.cool = float(cfg.active.cooldown) * float(fx.cooldown_k)
 	p.act = 0.7
 	Snd.play("hit", -3.0, 1.3)
 	if String(cfg.active.role) == "distract":
-		boss.stun = maxf(boss.stun, 2.0)
+		boss.stun = maxf(boss.stun, 2.0 * float(fx.effect_k))
 		if String(boss.state) == "tele" and String(boss.attack.get("shape", "")) == "reflect":
 			boss.state = "idle"
 			boss.t = 1.0
@@ -228,6 +230,8 @@ func do_helper() -> bool:
 	if not step.is_empty() and String(step.by) == "helper":
 		if chain_i > 0 or is_open():
 			_advance_chain()
+			if chain_i > 0:
+				chain_t *= float(fx.effect_k)      # (its blow holds the guardian off longer: more time for the next step)
 	return true
 
 
@@ -783,7 +787,7 @@ class Front extends Node2D:
 			var hx := 130.0 * k
 			var hy := (22.0 + i * 30.0) * k
 			draw_circle(Vector2(108.0 * k, hy + 8 * k), 8 * k, col)          # whose row it is (the colour of the portrait)
-			for h in 3:
+			for h in ceili(int(m.max) / 2.0):
 				var halves := clampi(int(m.hp) - h * 2, 0, 2)
 				var p := Vector2(hx + h * 34.0 * k, hy + 8 * k)
 				draw_circle(p, 12 * k, Color("40202a"))

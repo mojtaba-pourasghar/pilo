@@ -4,7 +4,7 @@ extends CanvasLayer
 ## part rigs stand in for creature portraits and tool pictures (rule 10).
 ## Right column, top to bottom: companions | helpers | hero (the grandfather, S2) | tools | hearts and arrows | looks | coins and diamonds.
 ## Game things cost coins only (scripts/inventory.gd); the coin / diamond packs are real money: parent gate, then "soon" (no billing exists).
-## Helper upgrades have no prices or rules yet, so that tab only shows the helpers. Text only from strings_fa.json.
+## Helpers upgrade in three levels (V6_01 §1.8, data/party.json "upgrade"). Text only from strings_fa.json.
 ## `closed` is emitted when it closes. `spot(key)` gives the middle of a button, for the click test.
 
 signal closed
@@ -333,11 +333,6 @@ func _companion_info() -> void:
 
 
 # ------------------------------------------------------------ tab: helpers (no upgrade data yet: show only)
-func _helper_open(id: String) -> bool:
-	var join := String(Inventory.helper_def(id).get("join_after", ""))
-	return join == "" or Flow.stars(join) > 0
-
-
 func _page_helpers() -> void:
 	var ids: Array = Inventory.party().helpers.keys()
 	_first = clampi(_first, 0, maxi(ids.size() - 3, 0))
@@ -347,10 +342,11 @@ func _page_helpers() -> void:
 		var r := Rect2(1150.0 - 340.0 * k, 232, 320, 330)
 		_frame(r, 0.6, id == _helper)
 		var c := _creature(id, 1, r.position + Vector2(160, 262), 1.1)
-		if not _helper_open(id):
+		if not Inventory.helper_open(id):
 			c.modulate = DIM
 			_lock(r.position + Vector2(262, 68), 48.0)
 		_text(Strings.t(String(h.name)), Rect2(r.position.x + 20, r.position.y + 270, 280, 42), 28)
+		_dots(r.position + Vector2(92, 40), Inventory.helper_level(id))
 		_hot("card_" + id, r, func():
 			_helper = id
 			_redraw())
@@ -368,7 +364,7 @@ func _page_helpers() -> void:
 
 func _helper_info() -> void:
 	var h := Inventory.helper_def(_helper)
-	var open := _helper_open(_helper)
+	var open := Inventory.helper_open(_helper)
 	_frame(Rect2(86, 590, 1500, 440), 0.9)
 	_text(Strings.t(String(h.name)), Rect2(1120, 620, 420, 52), 36, Color("ffe9a8"))
 	_text(Strings.t("shop_world_old" if h.get("world", "old") == "old" else "shop_world_new"), Rect2(1120, 674, 420, 40), 24)
@@ -385,11 +381,28 @@ func _helper_info() -> void:
 		_text(Strings.t(String(p.name)), Rect2(r.position.x + 190, r.position.y + 16, 320, 52), 30)
 		_text(Strings.t("shop_power_" + kinds[i]), Rect2(r.position.x + 30, r.position.y + 20, 150, 44), 22, Color("ffd98a"))
 	if open:
-		_text(Strings.t("shop_helper_story"), Rect2(100, 740, 350, 50), 27, Color("b8f08a"))
-		_text(Strings.t("shop_helper_soon"), Rect2(100, 800, 350, 80), 22).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_helper_upgrade()
 	else:
 		_lock(Vector2(275, 750), 90.0)
 		_text(Strings.t("shop_locked_" + _helper), Rect2(100, 820, 350, 90), 26).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+## The left column of the helper card: the level (1..3), what the next one gives, its price (V6_01 §1.8).
+func _helper_upgrade() -> void:
+	var coins: Array = Inventory.party().upgrade.coins
+	var lv := Inventory.helper_level(_helper)
+	_text(Strings.t("shop_level").replace("{n}", UI.fa(lv)), Rect2(150, 620, 250, 46), 28, Color("ffe9a8"))
+	_dots(Vector2(309, 686), lv, coins.size())
+	if lv >= coins.size():
+		_text(Strings.t("shop_max"), Rect2(100, 780, 350, 60), 30, Color("b8f08a"))
+		return
+	_text(Strings.t("shop_helper_next"), Rect2(100, 708, 350, 36), 22, Color("ffd98a"))
+	var l := _text(Strings.t("shop_helper_fx_%d" % (lv + 1)), Rect2(132, 746, 322, 96), 21)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var id := _helper
+	_buy("helper_up", Vector2(318, 908), 220.0, Strings.t("shop_upgrade"), int(coins[lv]), func(): return Inventory.upgrade_helper(id))
+	if int(coins[lv]) > Economy.coins():
+		_earn("helper_earn", Vector2(146, 898))
 
 
 # ------------------------------------------------------------ tab: the young grandfather (S2)

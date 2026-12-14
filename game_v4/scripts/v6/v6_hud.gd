@@ -145,7 +145,7 @@ class Pad extends Control:
 			_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
 			_text(Vector2(c.x, c.y - rad - 12 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
 			if st.party.is_switched():
-				draw_arc(c, rad + 8 * k, -PI / 2, -PI / 2 + TAU * clampf(st.party.work_left / float(st.party.cfg.switch.work_seconds), 0.0, 1.0), 40, Color("9fe6c8"), 7.0)
+				draw_arc(c, rad + 8 * k, -PI / 2, -PI / 2 + TAU * clampf(st.party.work_left / st.party.work_total, 0.0, 1.0), 40, Color("9fe6c8"), 7.0)
 		if hud.has_order_button():
 			var r := hud.order_rect
 			var stay: bool = level.companion.order_stay
