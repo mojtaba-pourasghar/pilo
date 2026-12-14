@@ -24,6 +24,8 @@ var cooldown := 0.0
 var _rig: Node2D                     ## FoxRig (Pilo) or the placeholder BlankRig (the elder Pilo of the old world)
 var kind_id := "pilo"                 ## "pilo" (the new world) or "pilo_elder" (the old world's)
 var order_stay := false               ## TASK_45: "بمان": it waits where it is (a weight plate) until "بیا"
+var waiting := false                  ## the hero is in the water: it sits on the bank (Q132 6)
+var _dry := Vector2.INF               ## the last place the hero stood on dry ground
 var _cfg := {}
 var _vel := Vector2.ZERO
 var _t := 0.0
@@ -171,6 +173,21 @@ func _update_bubble(delta: float) -> void:
 	_bubble.position = Vector2(clampf(sp.x - _bubble.size.x * 0.5, 8.0, get_viewport_rect().size.x - _bubble.size.x - 8.0), clampf(sp.y - _bubble.size.y, 190.0, 640.0))
 
 
+## is this point under the surface of a pond? (feet; the banks above it are dry)
+func _in_water(at: Vector2) -> bool:
+	for w in get_tree().get_nodes_in_group("l1_water"):
+		if at.x > float(w.left) and at.x < float(w.right) and at.y > float(w.d.y) + 4.0:
+			return true
+	return false
+
+
+func _water_between(a: float, b: float) -> bool:
+	for w in get_tree().get_nodes_in_group("l1_water"):
+		if minf(a, b) < float(w.right) - 20.0 and maxf(a, b) > float(w.left) + 20.0:
+			return true
+	return false
+
+
 ## The ground under the fox: the first solid (layer 1) below `from_y` at x.
 func _ground_at(x: float, from_y: float) -> float:
 	var space := get_world_2d().direct_space_state
@@ -194,6 +211,18 @@ func _physics_process(delta: float) -> void:
 	_act_t += delta
 	var speed := float(_cfg.speed)
 	var goal_x := hero.global_position.x - hero.facing * 120.0
+	var wet := hero.swimming or _in_water(hero.global_position)
+	if not wet and hero.is_on_floor():
+		_dry = hero.global_position
+	waiting = wet and _dry != Vector2.INF and act != "attack"
+	if waiting:
+		goal_x = _dry.x
+		if _in_water(global_position):                 # it never floats over the pond: straight back to the bank
+			global_position = _dry
+			_vel = Vector2.ZERO
+	elif not wet and hero.is_on_floor() and act == "follow" and not order_stay and _water_between(global_position.x, hero.global_position.x):
+		global_position = hero.global_position + Vector2(-hero.facing * 60.0, -10.0)      # he came out on the other bank: it joins him
+		_vel = Vector2.ZERO
 	if order_stay and act == "follow":
 		goal_x = global_position.x
 	if act == "attack":
@@ -249,7 +278,7 @@ func _physics_process(delta: float) -> void:
 		elif act != "attack" and absf(dx) > 20.0:
 			# a real step (not a slope - slopes are followed by the ground snap): jump it
 			var ahead := _ground_at(global_position.x + signf(_vel.x) * 70.0, global_position.y - 200.0)
-			if ahead == INF and level != null and level.get("v6") != null and absf(dx) > 150.0 and not order_stay:
+			if ahead == INF and level != null and level.get("v6") != null and absf(dx) > 150.0 and not order_stay and not waiting:
 				global_position = hero.global_position + Vector2(-70, -20)      # a gap between them: Pilo's short flight
 				_vel = Vector2.ZERO
 			if ahead != INF and ahead < global_position.y - 130.0:
@@ -259,7 +288,7 @@ func _physics_process(delta: float) -> void:
 		_vel.y = minf(_vel.y + 2300.0 * delta, 1500.0)
 	global_position += _vel * delta
 	# too far (fell behind, a gap): come to the hero
-	if (global_position.distance_to(hero.global_position) > 1000.0 and not order_stay) or global_position.y > hero.global_position.y + 900.0:
+	if (global_position.distance_to(hero.global_position) > 1000.0 and not order_stay and not waiting) or global_position.y > hero.global_position.y + 900.0:
 		global_position = hero.global_position + Vector2(-90, -20)
 		_vel = Vector2.ZERO
 	if absf(_vel.x) > 30.0:
@@ -286,6 +315,8 @@ func _physics_process(delta: float) -> void:
 		st = "run"
 	elif absf(_vel.x) > 40.0:
 		st = "walk"
+	elif waiting and _rig is FoxRig:
+		st = "sit"
 	if st != _anim:
 		_anim = st
 		_anim_t = 0.0
@@ -297,5 +328,5 @@ func _physics_process(delta: float) -> void:
 		rate = 0.6 + absf(_vel.x) / 600.0
 	_phase += delta * rate
 	_rig.scale = Vector2(_face * float(_cfg.scale), float(_cfg.scale))
-	_rig.anim(st, _phase if st in ["idle", "walk", "run", "happy", "jump", "fall"] else _anim_t, delta)
+	_rig.anim(st, _phase if st in ["idle", "walk", "run", "happy", "jump", "fall", "sit"] else _anim_t, delta)
 	_update_bubble(delta)

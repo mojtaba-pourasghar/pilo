@@ -49,6 +49,16 @@ func anim(st: String, t: float, delta := 0.016) -> void:
 			ear = 0.10 * maxf(0.0, sin(t * TAU * 0.23 + 1.0)) * 2.0
 			wing = 0.06 * b
 			dy = -1.5 * b
+		"sit":                               # on its haunches, the fore legs straight, the tail on the ground, waiting
+			var br := sin(t * TAU * 0.5)
+			body = -0.50
+			legs = {"leg_f_near": 0.36, "leg_f_far": 0.28, "leg_b_near": -0.95, "leg_b_far": -0.82}
+			neck = 0.10
+			head = 0.38 + 0.03 * br
+			tail = 0.30 + 0.03 * br
+			tail_wave = 0.08 * sin(t * TAU * 0.35)
+			ear = 0.08 * maxf(0.0, sin(t * TAU * 0.23))
+			dy = 62.0 - 2.0 * br
 		"walk", "run":
 			var k := 1.0 if st == "walk" else 1.6
 			var f := t * TAU * (1.0 if st == "walk" else 1.5)

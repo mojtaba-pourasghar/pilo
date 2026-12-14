@@ -62,6 +62,43 @@ static func tag(ci: CanvasItem, at: Vector2, value: String, size := 24, color :=
 	text(ci, at, value, size, color)
 
 
+const GAP := 24.0
+static var _placed: Array = []          ## screen rects taken by labels already laid out in this frame
+static var _placed_at := -1
+
+
+## Where a label of `rect` (screen px) goes so it keeps GAP from the line at the top of the screen, the goal chip and the other
+## labels: returns how far it moves down (+) or up (-).
+static func clear_of(level: Node, rect: Rect2) -> float:
+	var frame := Engine.get_process_frames()
+	if frame != _placed_at:
+		_placed_at = frame
+		_placed.clear()
+	var view := level.get_viewport().get_visible_rect().size
+	var top: Array = [Rect2(view.x * 0.25, 0.0, view.x * 0.5, 170.0 * view.y / 720.0)]     # progress bar and goal chip
+	var line: Variant = level.get("_last_banner")
+	if line != null and is_instance_valid(line) and (line as Control).visible:
+		top.append((line as Control).get_global_rect())
+	var comp: Variant = level.get("companion")
+	if comp != null and comp.get("_bubble") != null and (comp._bubble as Control).visible:
+		top.append((comp._bubble as Control).get_global_rect())
+	var r := rect
+	for i in 8:
+		var hit := false
+		for o in top:                                            # under what holds the top of the screen
+			if (o as Rect2).grow(GAP - 1.0).intersects(r):
+				r.position.y = (o as Rect2).end.y + GAP
+				hit = true
+		for o in _placed:
+			if (o as Rect2).grow(GAP - 1.0).intersects(r):
+				r.position.y = (o as Rect2).end.y + GAP           # (downwards only: it can never bounce back under the top line)
+				hit = true
+		if not hit:
+			break
+	_placed.append(r)
+	return r.position.y - rect.position.y
+
+
 ## The labels of a thing, drawn on their own layer above heroes and helpers: owner.labels() -> [[at, words, size, colour]].
 class Labels extends Node2D:
 	var of: Node2D
@@ -74,8 +111,17 @@ class Labels extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		var to_screen := get_global_transform_with_canvas()
+		var zoom := to_screen.get_scale().y
 		for l in of.call("labels"):
-			V6.tag(self, l[0], l[1], l[2], l[3])
+			var size := int(l[2])
+			var at: Vector2 = l[0]
+			var w := GameFont.font("title").get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 28.0
+			var box := Rect2(at + Vector2(-w * 0.5, -size * 1.05), Vector2(w, size * 1.5))
+			var on: Rect2 = to_screen * box
+			if on.end.x > 0.0 and on.position.x < get_viewport_rect().size.x:
+				at.y += V6.clear_of(of.get("level"), on) / zoom
+			V6.tag(self, at, l[1], size, l[3])
 
 
 ## a soft pulsing gold marker: "something can be done here" (rule 16)
@@ -258,7 +304,9 @@ class Task extends Base:
 		if done:
 			return out
 		var who := String(d.get("who", "hero"))
-		if who != "hero":
+		var p: Variant = st().party if level != null else null
+		var offered: bool = p != null and ((p.is_switched() and String(p.active.d.helper) == who) or (p.can_switch() and String(p.near_post().d.helper) == who))
+		if who != "hero" and not offered:
 			out.append([Vector2(0, -214), Strings.t(("companion_" if who == "pilo" else "helper_") + who + "_short"), 22, Color("ffd27a")])
 		if level != null and near_actor(float(d.get("r", 95.0)) * 2.2):
 			if why == "tool":

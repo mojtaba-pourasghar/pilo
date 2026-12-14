@@ -62,7 +62,7 @@ V6_ROWS = {
     7: [("gd", "surface_sound_check", LV)],
     8: [("tscn", "damage_check", LV), ("tscn", "projectile_hit_check", LV)],
     10: [("tscn", "ammo_check", LV)],
-    11: [("tscn", "drown_check", LV)],
+    11: [("tscn", "drown_check", LV), ("gd", "swim_wait_check", V6)],
     12: [("gd", "hide_chase_check", LV, "l1_bush"), ("tscn", "enemy_check", ANY)],
     14: [("tscn", "scarcity_check", LV)],
     3: [("bot", "v6_bot", V6)],

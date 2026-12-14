@@ -63,10 +63,11 @@ func story_to(x: float) -> void:
 
 func camera() -> void:
 	for spec in [["a", [["zone_shade", 2900.0], ["pond", 3330.0], ["zone_night", 4600.0], ["guardian", 6450.0]]],
-			["b", [["first_bridge", 1900.0], ["zone_dark", 4350.0], ["back_to_light", 5850.0], ["falling_bridge", 7150.0]]]]:
+			["b", [["first_bridge", 1900.0], ["zone_dark", 5380.0], ["back_to_light", 5850.0], ["falling_bridge", 7150.0]]]]:
 		await part("ch01_l2_" + spec[0])
 		var n := 1
 		for p in spec[1]:
+			story_to(float(p[1]))
 			await at(float(p[1]), 2.2)
 			await shot("row02_%s_%02d_%s" % [spec[0], n, p[0]])
 			n += 1
@@ -173,6 +174,10 @@ func story() -> void:
 		if is_instance_valid(loading):          # (it frees itself once the level is loaded)
 			loading.queue_free()
 		await frames(5)
+		if current_scene != null:               # (the loading screen opens the level by itself: it must not stay behind)
+			current_scene.queue_free()
+			current_scene = null
+			await frames(3)
 	Flow.level = ""
 	await load_level("ch01_l2_a")
 	var prep := PrepWindow.new()

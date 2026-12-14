@@ -16,8 +16,8 @@ func _ready() -> void:
 	layer = 22
 	_view = get_viewport().get_visible_rect().size
 	_k = _view.y / 720.0
-	switch_rect = Rect2(Vector2(_view.x - 372.0 * _k, _view.y - 160.0 * _k), Vector2(108, 108) * _k)
-	order_rect = Rect2(Vector2(196.0 * _k, _view.y - 232.0 * _k), Vector2(128, 72) * _k)
+	switch_rect = Rect2(Vector2(_view.x - 470.0 * _k, _view.y - 262.0 * _k), Vector2(108, 108) * _k)
+	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
 	_pad = Pad.new()
 	_pad.hud = self
 	add_child(_pad)

@@ -356,7 +356,9 @@ func _draw() -> void:
 		_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
 		# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
 		var ff: Texture2D = Props.ap("fox_face")
-		if ff != null and level.companion.get("kind_id") != "pilo_elder":      # (the old world's cub has no portrait yet: the leaf, not the fox)
+		if ff != null:
+			if level.companion.get("kind_id") == "pilo_elder":                 # (Q132 3: the old world's cub, dark like it is in the world)
+				cm = cm * Companion.ELDER_TINT.lightened(0.12)
 			var cr := _rect("companion_btn")
 			var pk := 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0
 			var cc := cr.get_center() + Vector2(-cr.size.x * 0.03, cr.size.y * 0.0)

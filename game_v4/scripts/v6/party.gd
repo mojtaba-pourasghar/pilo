@@ -8,6 +8,8 @@ extends Node2D
 signal switched(helper: String)
 signal returned(reason: String)
 
+const APART := 105.0            ## a waiting helper keeps this far from the hero
+
 var level: Node2D
 var cfg := {}
 var posts: Array = []           ## {d, node (Node2D), rig (BlankRig)}
@@ -80,7 +82,7 @@ func switch_to_near() -> bool:
 	body = HeroBody.new()
 	body.name = "HelperBody"
 	body.control = level.control
-	body.position = p.node.position + Vector2(0, -2)
+	body.position = p.node.position + Vector2((p.rig as Node2D).position.x, -2)
 	body.z_index = 5
 	level.add_child(body)
 	body.remove_from_group("hero")            # nothing (enemies, pickups, water lines) takes it for the hero
@@ -129,6 +131,14 @@ func _physics_process(delta: float) -> void:
 		var rig: BlankRig = p.rig
 		rig.pose = "idle"
 		if hero != null:
+			var off: float = hero.global_position.x - (p.node as Node2D).global_position.x
+			var side := float(p.get("side", 0.0))
+			if absf(off) >= APART:
+				side = 0.0
+			elif side == 0.0:
+				side = -signf(off) if absf(off) > 6.0 else 1.0
+			p["side"] = side                                   # (kept while he is near, so it does not hop to and fro)
+			rig.position.x = move_toward(rig.position.x, 0.0 if side == 0.0 else off + side * APART, 320.0 * delta)
 			rig.facing = 1.0 if hero.global_position.x > p.node.global_position.x else -1.0
 		rig.tick(delta)
 	if body == null:
