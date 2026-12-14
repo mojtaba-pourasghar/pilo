@@ -902,6 +902,13 @@ void fragment() {
 		mud.uv = uv
 		mud.color = Color(1.15, 1.02, 0.74)
 		mud.z_index = -4
+		if d.has("bed_tint"):               # a pond in other rock (L2): the band takes its tone and fades out downwards, no bright rim
+			var tint: Array = d.bed_tint
+			var on := Color(float(tint[0]), float(tint[1]), float(tint[2]))
+			var cols := PackedColorArray()
+			for i in poly.size():
+				cols.append(on if i < bed.size() else Color(on, 0.0))
+			mud.vertex_colors = cols
 		add_child(mud)
 		var length := bed.size()
 		var on_bed := func(i: float) -> Vector2:

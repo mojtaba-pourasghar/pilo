@@ -163,6 +163,44 @@ class Fish extends Node2D:
 		return h != null and h.swimming and h.global_position.y - 70.0 - h.surface_y > 55.0
 
 	var _cone: Sprite2D
+	var _clipped := false
+	const CLIP_SHADER := """shader_type canvas_item;
+render_mode blend_add;
+uniform float left;
+uniform float right;
+uniform float top;
+uniform float bed[48];
+varying vec2 at;
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+void fragment() {
+	float k = clamp((at.x - left) / (right - left), 0.0, 1.0) * 47.0;
+	float floor_y = mix(bed[int(k)], bed[min(int(k) + 1, 47)], fract(k));
+	COLOR.a *= step(left, at.x) * step(at.x, right) * step(top, at.y) * smoothstep(0.0, 30.0, floor_y - at.y);
+}
+"""
+
+	## the light of its eyes stops at the rock: in a narrow pond (L2) it showed as a brown beam through the wall
+	func _clip_cone() -> void:
+		for w in get_tree().get_nodes_in_group("l1_water"):
+			if float(w.d.x0) <= position.x and position.x <= float(w.d.x1) and w.surf != null:
+				var bed := PackedFloat32Array()
+				for i in 48:
+					var f: float = w.floor_at(lerpf(w.left, w.right, i / 47.0))
+					bed.append(f if f < INF else float(w.d.y))
+				var sh := Shader.new()
+				sh.code = CLIP_SHADER
+				var m := ShaderMaterial.new()
+				m.shader = sh
+				m.set_shader_parameter("left", w.left)
+				m.set_shader_parameter("right", w.right)
+				m.set_shader_parameter("top", float(w.d.y))
+				m.set_shader_parameter("bed", bed)
+				_cone.material = m
+				_cone.z_index = 2                # over the water (which would hide it), inside its banks
+				_clipped = true
+				return
 	const VIEW := 440.0                      ## how far a guard fish sees ahead
 
 	## the guard fish sees him: under water, in its cone ahead, not hidden in a weed (or it is already coming at him)
@@ -267,6 +305,8 @@ class Fish extends Node2D:
 			mood = "eye_open"
 		_eye.texture = _eyes[mood]
 		if _cone != null:
+			if d.has("cone_clip") and not _clipped:
+				_clip_cone()
 			_cone.scale.x = absf(_cone.scale.x) * facing
 			_cone.position = Vector2(facing * 70.0, 0.0)
 			_cone.rotation = -rotation
