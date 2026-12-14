@@ -9,7 +9,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "leve
 def pond(x0, x1, y, floor):
     """the ground points of a basin from the bank at y down to floor, and its water prop"""
     pts = [[x0 - 60, y], [x0 + 130, floor], [x1 - 130, floor], [x1 + 60, y]]      # (sloped banks: no straight wall, rule 25)
-    return pts, {"type": "l1_water", "x0": x0, "x1": x1, "y": y + 6, "floor": floor, "bed_tint": [0.56, 0.49, 0.44]}
+    return pts, {"type": "l1_water", "x0": x0, "x1": x1, "y": y + 6, "floor": floor, "bed_tint": [0.56, 0.49, 0.44], "rim": True}
 
 
 def task(x, y, who, flag, look="beam", hold=1.4, **kw):
@@ -53,9 +53,9 @@ def build_a():
            {"type": "v6_item", "id": "stones2", "kind": "stone", "n": 2, "spots": [[2900, 900], [4180, 1100], [4460, 990]]},
            {"type": "v6_item", "id": "stones3", "kind": "stone", "n": 1, "spots": [[3240, 1100], [5450, 900], [4780, 900]]}]
     # S3: under the bridge: the reed BEFORE the water, the pool, the lever handle (P2), the unfinished stone pier (W2)
-    pr += [{"type": "l1_reed", "x": 3060, "y": 1028, "h": 120},
+    pr += [{"type": "l1_reed", "x": 3060, "y": 1028, "h": 120, "art": "res://art/l2/reed_ground.png"},
            water,
-           {"type": "l1_fish", "x0": 3440, "x1": 3700, "y": 1400, "speed": 70, "guard": True, "cone_clip": True},
+           {"type": "l1_fish", "x0": 3440, "x1": 3700, "y": 1400, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.78},
            {"type": "l1_airpocket", "x": 3600, "y": 1560, "w": 220, "t40": True},
            {"type": "v6_piece", "id": "P2", "spots": [[3560, 1560], [3900, 1100], [4120, 1100]]},
            {"type": "v6_say", "x": 3900, "y": 1080, "key": "l2a_say_unfinished"},
@@ -140,9 +140,9 @@ def build_b():
            {"type": "v6_gate", "x": 3880, "y": 900, "needs": ["b_knot"], "why": "why_knot"},
            {"type": "v6_span", "x0": 3980, "x1": 4420, "x": 3980, "y": 900, "plate": 3930}]
     # S3: under the bridge: the reed before the channel, the sharp fish, the fish hatch key (Q2)
-    pr += [{"type": "l1_reed", "x": 4520, "y": 900, "h": 120},
+    pr += [{"type": "l1_reed", "x": 4520, "y": 900, "h": 120, "art": "res://art/l2/reed_ground.png"},
            water,
-           {"type": "l1_fish", "x0": 4800, "x1": 5100, "y": 1400, "speed": 100, "guard": True, "cone_clip": True},
+           {"type": "l1_fish", "x0": 4800, "x1": 5100, "y": 1400, "speed": 100, "guard": True, "cone_clip": True, "standoff": True, "size": 0.78},
            {"type": "l1_airpocket", "x": 5000, "y": 1560, "w": 220, "t40": True},
            {"type": "v6_piece", "id": "Q2", "spots": [[4950, 1560], [5350, 1100], [4600, 1100]]},
            task(5420, 1100, "quorin", "b_light", "lamp", 1.4, r=220, say="l2b_say_light"),

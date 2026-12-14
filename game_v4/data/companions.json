@@ -8,7 +8,7 @@
  "energy_max": 100,
  "energy_per_time_spark": 25,
  "power_levels": 3,
- "power_upgrade_coins": {"2": 400, "3": 900},
+ "upgrade": {"_note": "V6_01 §1.8 (Q131): one level per companion, 0..3; every level makes the powers that last a time 25% longer. L1 has no companion of this kind.", "coins": [100, 200, 350], "duration_step": 0.25},
  "growth": {
   "2": {"xp": 100, "coins": 1200, "seeds": 0},
   "3": {"xp": 300, "coins": 2500, "seeds": 1}
@@ -23,8 +23,8 @@
    "powers": {
     "weight_plate": {"stage": 1, "energy": 0, "value": [1.0, 1.5, 2.0]},
     "small_gap": {"stage": 1, "energy": 0, "value": [1.0, 1.0, 1.0], "only_stage": 1},
-    "spark": {"stage": 1, "energy": 25, "value": [2.0, 2.5, 3.0]},
-    "hold_platform": {"stage": 2, "energy": 50, "value": [3.0, 4.0, 5.0]}
+    "spark": {"stage": 1, "energy": 25, "duration": true, "value": [2.0, 2.5, 3.0]},
+    "hold_platform": {"stage": 2, "energy": 50, "duration": true, "value": [3.0, 4.0, 5.0]}
    }
   },
   "pilo_elder": {
@@ -35,7 +35,7 @@
    "free_stage_after": {},
    "powers": {
     "weight_plate": {"stage": 1, "energy": 0, "value": [0.75, 1.0, 1.5]},
-    "spark": {"stage": 1, "energy": 34, "value": [1.5, 2.0, 2.5]}
+    "spark": {"stage": 1, "energy": 34, "duration": true, "value": [1.5, 2.0, 2.5]}
    }
   }
  }

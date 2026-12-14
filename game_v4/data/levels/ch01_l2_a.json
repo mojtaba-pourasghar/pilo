@@ -292,7 +292,8 @@
    "type": "l1_reed",
    "x": 3060,
    "y": 1028,
-   "h": 120
+   "h": 120,
+   "art": "res://art/l2/reed_ground.png"
   },
   {
    "type": "l1_water",
@@ -304,7 +305,8 @@
     0.56,
     0.49,
     0.44
-   ]
+   ],
+   "rim": true
   },
   {
    "type": "l1_fish",
@@ -313,7 +315,9 @@
    "y": 1400,
    "speed": 70,
    "guard": true,
-   "cone_clip": true
+   "cone_clip": true,
+   "standoff": true,
+   "size": 0.78
   },
   {
    "type": "l1_airpocket",

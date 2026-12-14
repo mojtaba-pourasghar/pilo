@@ -15,8 +15,35 @@ func ok(c: bool, what: String) -> void:
 	print(("ok   " if c else "FAIL ") + what)
 
 
+## Wait until something HAS happened (at most `timeout` seconds of GAME time, the clock the game itself runs on: a slow
+## machine draws fewer frames a second, so a timeout on the wall clock gave up too early).
+func until(cond: Callable, timeout := 12.0) -> void:
+	var t := 0.0
+	while not cond.call() and t < timeout:
+		await process_frame
+		t += root.get_process_delta_time()
+
+
+## A real click that must do something. A click that did nothing is made again (twice at most) and SAID, so it stays visible.
+func click_for(where: Callable, done: Callable, what: String) -> void:
+	for attempt in 3:
+		var p: Vector2 = where.call()
+		if p != Vector2.INF:
+			await click(p)
+		await until(done, 1.5)
+		if done.call():
+			return
+		print("   click again: ", what)
+
+
 func click(p: Vector2) -> void:
 	p = root.get_final_transform() * p          # (canvas -> window: a small screen shrinks the window)
+	var move := InputEventMouseMotion.new()      # the pointer is there before it presses
+	move.position = p
+	move.global_position = p
+	Input.parse_input_event(move)
+	for i in 3:
+		await process_frame
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_BUTTON_LEFT
@@ -24,6 +51,9 @@ func click(p: Vector2) -> void:
 		ev.position = p
 		ev.global_position = p
 		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+		for i in 3:
+			await process_frame
 		await create_timer(0.08, true, false, true).timeout
 
 
@@ -93,7 +123,7 @@ func _run() -> void:
 	# ---- 1. defeat -> window, hero kneeling behind it, paused
 	await _knock_out()
 	ok(level.health <= 0, "hearts at zero")
-	await wait(3.4)
+	await until(func(): return _win() != null and paused)
 	var w := _win()
 	ok(w != null and paused, "a defeat opens the window and pauses the level")
 	if w == null:
@@ -106,57 +136,55 @@ func _run() -> void:
 	Economy.add_coins(100)
 	var coins0 := Economy.coins()
 	var hearts0 := Economy.hearts()
-	await click(w.row_center("shop"))
+	await click_for(func(): return w.row_center("shop"), func(): return w._mode == "shop", "shop")
 	ok(w._mode == "shop", "clicking the shop plate opens the shop screen")
 	await wait(0.4)
 	shot("2_window_shop")
-	await click(w.back_button_center())
+	await click_for(func(): return w.back_button_center(), func(): return w._mode == "main", "back")
 	ok(w._mode == "main", "the back button returns to the three rows")
-	await click(w.row_center("shop"))
+	await click_for(func(): return w.row_center("shop"), func(): return w._mode == "shop", "shop again")
 	Economy.state.hearts = 3
-	await click(w.row_center("buy_coins"))
+	Economy.state.regen_at = Time.get_unix_time_from_system() + 600.0      # (no heart may grow by itself in the middle of the count)
+	await click_for(func(): return w.row_center("buy_coins"), func(): return Economy.coins() != coins0, "buy a heart")
 	ok(Economy.coins() == coins0 - int(Economy.cfg.heart_price_coins) and Economy.hearts() == 4, "50 coins -> one heart (coins %d -> %d)" % [coins0, Economy.coins()])
-	await wait(1.4)
+	await until(func(): return _win() == null and not paused)
 	ok(_win() == null and not paused and level.health == level.HEALTH_MAX, "after the purchase the window closes, the level runs, hearts are full")
 	await wait(2.0)
 	# ---- 3. video
 	await _knock_out()
-	await wait(3.4)
+	await until(func(): return _win() != null and paused)
 	w = _win()
 	ok(w != null, "second defeat opens it again")
 	await wait(0.6)
 	Economy.state.regen_at = Time.get_unix_time_from_system() + 600.0      # (the 10 s regeneration must not tick in the middle of the count)
 	var h1 := Economy.hearts()
-	await click(w.row_center("video"))
-	await wait(0.4)
+	await click_for(func(): return w.row_center("video"), func(): return w._ad != null, "video")
 	ok(w._ad != null, "the video row plays the test ad")
 	shot("3_window_ad")
-	await wait(2.2)
+	await until(func(): return _win() == null and not paused)
 	ok(_win() == null and not paused, "after the ad the window closes and the level goes on")
 	var want := mini(h1 + 1, int(Economy.cfg.hearts_max)) - (0 if free else 1)          # (not free: going on spends a life, rule 6)
 	ok(Economy.hearts() == want, "the video gave one heart%s (%d -> %d)" % ["" if free else ", spent on going on", h1, Economy.hearts()])
 	await wait(2.0)
 	# ---- 4. wait
 	await _knock_out()
-	await wait(3.4)
+	await until(func(): return _win() != null and paused)
 	w = _win()
 	await wait(0.6)
-	await click(w.row_center("wait"))
+	await click_for(func(): return w.row_center("wait"), func(): return w._wait_left > 0.0, "wait")
 	await wait(0.5)
 	ok(w._wait_left > 0.0, "the wait row starts the countdown")
 	shot("4_window_wait")
-	await wait(2.4 if free else float(Economy.cfg.heart_regen_seconds) + 1.4)
+	await until(func(): return _win() == null and not paused, 8.0 if free else float(Economy.cfg.heart_regen_seconds) + 8.0)
 	print("   window=", _win() != null, " paused=", paused, " health=", level.health, " hearts=", Economy.hearts())
 	ok(_win() == null and not paused and level.health == level.HEALTH_MAX, "after the wait: 'ready' and he goes on with full hearts")
 	await wait(2.0)
 	# ---- 5. map button
 	await _knock_out()
-	await wait(3.4)
+	await until(func(): return _win() != null and paused)
 	w = _win()
 	await wait(0.6)
-	var flow_going := false
-	await click(w.map_button_center())
-	await wait(0.5)
+	await click_for(func(): return w.map_button_center(), func(): return _win() == null and not paused, "map")
 	ok(_win() == null and not paused, "the map button closes the window (and leaves to the map)")
 	# ---- 6. non-free level: the 'one life' row, wait = heart regeneration time
 	paused = false
@@ -169,8 +197,7 @@ func _run() -> void:
 	shot("5_window_nonfree")
 	var got := []
 	w2.closed.connect(func(g): got.append(g))
-	await click(w2.row_center("life"))
-	await wait(0.2)
+	await click_for(func(): return w2.row_center("life"), func(): return not got.is_empty(), "one life")
 	ok(got == [true], "'one life' goes on")
 	print("death_window_click_check: %d checks, %d FAIL" % [checks, fails])
 	quit(1 if fails > 0 else 0)

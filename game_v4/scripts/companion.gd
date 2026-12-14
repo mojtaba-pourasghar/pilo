@@ -8,6 +8,8 @@ extends Node2D
 ## Compatibility with the old companion API: mood, _mood_t, say(), cheer(), scare(), visible.
 
 const MAGNET := 170.0
+const ELDER_SIZE := 0.86
+const ELDER_TINT := Color(0.46, 0.38, 0.44)
 var hero: HeroBody
 var level: Node
 var stage := 1
@@ -46,10 +48,14 @@ func _ready() -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	stage = stage_for_progress()
 	_cfg = d.stage_rules[str(stage)]
-	if kind_id == "pilo_elder":
-		_cfg = (_cfg as Dictionary).duplicate()
-		_cfg.scale = 1.0
-		_rig = BlankRig.make("pilo_elder")
+	if kind_id == "pilo_elder":                        # the old world's cub (Q131): the same fox shape, smaller and dark
+		stage = 1
+		_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
+		_cfg.scale = float(_cfg.scale) * ELDER_SIZE
+		var cub := FoxRig.new()
+		cub.build(d.stages[0].rig)
+		cub.modulate = ELDER_TINT
+		_rig = cub
 	else:
 		var fox := FoxRig.new()
 		fox.build(d.stages[stage - 1].rig)

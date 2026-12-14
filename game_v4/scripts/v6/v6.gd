@@ -49,6 +49,35 @@ static func text(ci: CanvasItem, at: Vector2, value: String, size := 24, color :
 	ci.draw_string(f, at - Vector2(w * 0.5, 0), value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
+## the same words on a dark plate with a gold rim: they read over anything
+static func tag(ci: CanvasItem, at: Vector2, value: String, size := 24, color := Color("fff6dc")) -> void:
+	var f := GameFont.font("title")
+	var w := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.05, 0.08, 0.14, 0.86)
+	box.border_color = Color(0.91, 0.72, 0.29, 0.85)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(int(size * 0.5))
+	ci.draw_style_box(box, Rect2(at + Vector2(-w * 0.5 - 14.0, -size * 1.05), Vector2(w + 28.0, size * 1.5)))
+	text(ci, at, value, size, color)
+
+
+## The labels of a thing, drawn on their own layer above heroes and helpers: owner.labels() -> [[at, words, size, colour]].
+class Labels extends Node2D:
+	var of: Node2D
+
+	func _ready() -> void:
+		z_as_relative = false
+		z_index = 60
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		for l in of.call("labels"):
+			V6.tag(self, l[0], l[1], l[2], l[3])
+
+
 ## a soft pulsing gold marker: "something can be done here" (rule 16)
 static func marker(ci: CanvasItem, at: Vector2, t: float, color := Color(1.0, 0.82, 0.38)) -> void:
 	var r := 17.0 + 3.0 * sin(t * 4.0)
@@ -63,6 +92,16 @@ class Base extends Node2D:
 
 	func st() -> V6State:
 		return level.get("v6")
+
+	func labels() -> Array:
+		return []
+
+	func _enter_tree() -> void:
+		if get_node_or_null("labels") == null:
+			var l := Labels.new()
+			l.name = "labels"
+			l.of = self
+			add_child(l)
 
 	func near_actor(r: float, dy := 140.0) -> bool:
 		var a: HeroBody = st().actor()
@@ -186,13 +225,17 @@ class Task extends Base:
 				if done and look == "pier":
 					for i in 4:
 						draw_circle(Vector2(0, -12 - i * 30), 24 - i * 2, stone.darkened(0.08 * i))
-			"wedge":
-				draw_rect(Rect2(-30, -70, 60, 70), stone)
+			"wedge":                                   # a standing stone with a mossy head, its sign and the slot for the wedge
+				var rock: Texture2D = L1.tex("stone_b")
+				Props.draw_at(self, rock, Vector2(0, 8), 56.0)
+				Props.draw_at(self, rock, Vector2(3, -26), 52.0, true)
+				Props.draw_at(self, rock, Vector2(-2, -58), 42.0)
 				var sun := String(d.get("mark", "sun")) == "sun"
-				draw_circle(Vector2(0, -48), 11.0, Color("ffd27a") if sun else Color("bcd2f0"))
+				draw_circle(Vector2(0, -44), 14.0, Color(0.16, 0.13, 0.1, 0.9))
+				draw_circle(Vector2(0, -44), 9.0, Color("ffd27a") if sun else Color("bcd2f0"))
 				if not sun:
-					draw_circle(Vector2(6, -52), 10.0, stone)
-				draw_rect(Rect2(-12, -28, 24, 26), wood if done else Color("2a241c"))
+					draw_circle(Vector2(5, -47), 8.0, Color(0.16, 0.13, 0.1))
+				draw_colored_polygon(PackedVector2Array([Vector2(-12, -18), Vector2(12, -18), Vector2(8, -4), Vector2(-8, -4)]), wood if done else Color("2a241c"))
 			"rope":
 				draw_line(Vector2(0, -200), Vector2(0, -8), Color("c8a15a") if not done else Color("c8a15a", 0.25), 6.0)
 				draw_circle(Vector2(0, -8), 12, wood)
@@ -206,16 +249,23 @@ class Task extends Base:
 		if done:
 			return
 		V6.marker(self, Vector2(0, -130), _t)
-		var who := String(d.get("who", "hero"))
-		if who != "hero":
-			V6.text(self, Vector2(0, -158), Strings.t(("companion_" if who == "pilo" else "helper_") + who + "_short"), 22, Color("ffd27a"))
-		if near_actor(float(d.get("r", 95.0)) * 2.2):
-			if why == "tool":
-				V6.text(self, Vector2(0, -184), Strings.t("v6_need_tool"), 24, Color("ffb070"))
-			elif why == "carry":
-				V6.text(self, Vector2(0, -184), Strings.t("v6_need_" + String(d.carry).split("_")[0]), 24, Color("ffb070"))
 		if progress > 0.0:
 			draw_arc(Vector2(0, -130), 30.0, -PI / 2, -PI / 2 + TAU * progress, 32, Color("fff6dc"), 7.0, true)
+
+
+	func labels() -> Array:
+		var out := []
+		if done:
+			return out
+		var who := String(d.get("who", "hero"))
+		if who != "hero":
+			out.append([Vector2(0, -214), Strings.t(("companion_" if who == "pilo" else "helper_") + who + "_short"), 22, Color("ffd27a")])
+		if level != null and near_actor(float(d.get("r", 95.0)) * 2.2):
+			if why == "tool":
+				out.append([Vector2(0, -256), Strings.t("v6_need_tool"), 24, Color("ffb070")])
+			elif why == "carry":
+				out.append([Vector2(0, -256), Strings.t("v6_need_" + String(d.carry).split("_")[0]), 24, Color("ffb070")])
+		return out
 
 
 ## A closed way (a fallen log / a rock): a solid wall until every flag of "needs" is set.
@@ -254,9 +304,11 @@ class Gate extends Base:
 		for i in 20:                             # a tumble of rock as tall as the view
 			var at := Vector2((i % 2) * 22.0 - 11.0, -i * 52.0 + sink)
 			Props.draw_at(self, rock, at, 130.0 - float(i % 3) * 10.0, i % 2 == 1, Color(1, 1, 1, _fade))
-		# rule 16: the way is closed for a reason that can be read
-		if not open and near_actor(420.0, 400.0):
-			V6.text(self, Vector2(0, -250), Strings.t(String(d.get("why", "v6_closed"))), 24, Color("ffd27a"))
+
+	func labels() -> Array:                      # rule 16: the way is closed for a reason that can be read
+		if not open and level != null and near_actor(420.0, 400.0):
+			return [[Vector2(0, -250), Strings.t(String(d.get("why", "v6_closed"))), 24, Color("ffd27a")]]
+		return []
 
 
 ## A platform that appears when its job is done (the helper's plank, the lowered bridge).
@@ -565,8 +617,11 @@ class Trace extends Base:
 			draw_circle(Vector2((k % 2) * 16.0 - 8.0, -30 - k * 52), 32.0, ghost)
 		draw_colored_polygon(PackedVector2Array([Vector2(-18, -268), Vector2(18, -268), Vector2(0, -248)]), Color("ffd27a"))
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -248), Vector2(18, -228), Vector2(-18, -228)]), Color("ffd27a"))
-		if near_actor(520.0, 500.0):
-			V6.text(self, Vector2(0, -290), Strings.t("trace_missing"), 24, Color("ffd27a"))
+
+	func labels() -> Array:
+		if not open and level != null and near_actor(520.0, 500.0):
+			return [[Vector2(0, -290), Strings.t("trace_missing"), 24, Color("ffd27a")]]
+		return []
 
 
 ## A required piece (V6_03): hidden in one of its spots, with a marker over it.

@@ -55,7 +55,10 @@ func use(power: String) -> float:
 	energy -= float(p.energy)
 	if float(p.energy) > 0.0:
 		_timed("attack")
-	return float(p.value[Inventory.power_level(id, power) - 1])
+	var lv := Inventory.companion_level(id)
+	if bool(p.get("duration", false)):          # a power that lasts: 25% longer at every bought level
+		return float(p.value[0]) * (1.0 + float(_data.upgrade.duration_step) * lv)
+	return float(p.value[mini(lv, (p.value as Array).size() - 1)])
 
 
 func collect_spark() -> void:

@@ -111,7 +111,7 @@ func _run() -> void:
 	await click("power_spark")
 	c0 = Economy.coins()
 	await click("upgrade_power")
-	ok(Inventory.power_level("pilo", "spark") == 2 and Economy.coins() == c0 - 400, "the chosen power (spark) goes to level 2 for 400")
+	ok(Inventory.companion_level("pilo") == 1 and Economy.coins() == c0 - 100, "the companion goes to level 1 for 100")
 	c0 = Economy.coins()
 	await click("evolve")
 	ok(Inventory.stage("pilo") == 1 and Economy.coins() == c0, "no evolution without experience")

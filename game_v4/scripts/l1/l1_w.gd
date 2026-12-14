@@ -29,7 +29,7 @@ class Reed extends Node2D:
 			queue_free()
 			return
 		_sp = Sprite2D.new()
-		_sp.texture = load("res://art/l1/n/reed_ground.png")
+		_sp.texture = load(String(d.get("art", "res://art/l1/n/reed_ground.png")))
 		_sp.centered = true
 		var k := float(d.get("h", 120.0)) / float(_sp.texture.get_height())
 		_sp.scale = Vector2(k, k)
@@ -98,6 +98,18 @@ class Fish extends Node2D:
 	var _eye: Sprite2D
 	var _eyes := {}
 	var _open := 0.0                         ## 0..1 mouth
+	var _size := 1.0                         ## a narrow pond (L2) has a smaller fish
+	var _mark: Sprite2D                      ## "!" over it while it gets ready (standoff)
+
+	## standoff (Q131): it does not lie on the hero - it backs to the far side, shows that it gets ready, dashes, goes away again
+	func _far_spot() -> Vector2:
+		var hx := _hero.global_position.x
+		var x0 := float(d.x0)
+		var x1 := float(d.x1)
+		var x := x0 if absf(hx - x0) > absf(hx - x1) else x1
+		var hy := _hero.global_position.y - 60.0
+		var y := hy + (110.0 if hy < float(d.y) else -110.0)
+		return Vector2(x, clampf(y, _surface + 80.0, _floor - 60.0))
 	var _dash_to := Vector2.ZERO
 	var _vel := Vector2.ZERO
 	var _bit := false
@@ -119,8 +131,9 @@ class Fish extends Node2D:
 	func _ready() -> void:
 		z_index = 6
 		_t = randf() * 6.0
+		_size = float(d.get("size", 1.0))
 		_root = Node2D.new()
-		_root.scale = Vector2(K, K)
+		_root.scale = Vector2(K, K) * _size
 		add_child(_root)
 		# (art faces LEFT; the picture is flipped by `facing`) positions in art pixels from the middle of the body
 		_dorsal = _part("dorsal", Vector2(20, -150), -1, Vector2(0.5, 1.0))
@@ -216,7 +229,7 @@ void fragment() {
 		return ahead > -40.0 and ahead < VIEW and absf(rel.y) < 70.0 + ahead * 0.42
 
 	func mouth() -> Vector2:
-		return global_position + Vector2(facing * 118.0, 18.0).rotated(rotation)
+		return global_position + (Vector2(facing * 118.0, 18.0) * _size).rotated(rotation)
 
 	func _process(delta: float) -> void:
 		_t += delta
@@ -234,6 +247,8 @@ void fragment() {
 				elif position.x < float(d.x0):
 					facing = 1.0
 				position.y = float(d.y) + sin(_t * 1.6) * 22.0
+				if d.has("standoff") and _under(_hero) and absf(_hero.global_position.x - position.x) < 200.0:
+					position = position.move_toward(_far_spot(), 150.0 * delta)
 				var spot: bool = sees_hero() if _cone != null else (_under(_hero) and absf(_hero.global_position.x - position.x) < 470.0 and absf(_hero.global_position.y - position.y) < 320.0 \
 						and _hero.global_position.x > float(d.x0) - 250.0 and _hero.global_position.x < float(d.x1) + 250.0)
 				if _cool <= 0.0 and spot:
@@ -248,10 +263,12 @@ void fragment() {
 				facing = signf(_hero.global_position.x - position.x) if absf(_hero.global_position.x - position.x) > 10.0 else facing
 				_open = move_toward(_open, 1.0, delta * 3.0)
 				position += Vector2(sin(_t * 60.0) * 1.2, 0.0)
+				if d.has("standoff"):
+					position = position.move_toward(_far_spot(), 210.0 * delta)
 				if not _under(_hero):
 					state = "recover"
 					st = 0.0
-				elif st >= 0.55:
+				elif st >= (0.85 if d.has("standoff") else 0.55):
 					state = "dash"
 					st = 0.0
 					_dash_to = _hero.global_position + Vector2(0, -60.0)
@@ -276,11 +293,13 @@ void fragment() {
 				if st >= 0.75 or position.distance_to(_dash_to) < 20.0 or _bit:
 					state = "recover"
 					st = 0.0
-					_cool = 1.6
+					_cool = 2.4 if d.has("standoff") else 1.6
 			"recover":
 				_open = move_toward(_open, 0.2, delta * 3.0)
 				var home := Vector2(clampf(position.x, float(d.x0), float(d.x1)), float(d.y))
-				position = position.move_toward(home, 170.0 * delta)
+				if d.has("standoff") and _under(_hero):
+					home = _far_spot()
+				position = position.move_toward(home, (260.0 if d.has("standoff") else 170.0) * delta)
 				if st >= 1.0 and position.distance_to(home) < 40.0:
 					state = "patrol"
 					st = 0.0
@@ -292,7 +311,17 @@ void fragment() {
 	func _animate(delta: float) -> void:
 		var swim := 5.0 + (9.0 if state == "dash" else 0.0)
 		var f := _t * swim
-		_root.scale = Vector2(-facing * K, K)
+		_root.scale = Vector2(-facing * K, K) * _size
+		if d.has("standoff"):
+			if _mark == null:
+				_mark = Sprite2D.new()
+				_mark.texture = L1.tex("alert_mark")
+				_mark.scale = Vector2.ONE * (46.0 / _mark.texture.get_height())
+				_mark.z_index = 3
+				add_child(_mark)
+			_mark.visible = state == "tele"
+			_mark.rotation = -rotation
+			_mark.position = Vector2(0, -92.0 + sin(_t * 18.0) * 4.0).rotated(-rotation)
 		rotation = atan2(_vel.y, maxf(absf(_vel.x), 80.0)) * facing * 0.7 if state == "dash" else lerpf(rotation, sin(_t * 1.6) * 0.04, minf(1.0, delta * 6.0))
 		_tail.rotation = sin(f) * 0.32
 		_dorsal.rotation = sin(f - 1.2) * 0.08

@@ -170,7 +170,8 @@ func story() -> void:
 		root.add_child(loading)
 		await frames(20)
 		await shot("row18_%s_01_loading" % id.right(1))
-		loading.queue_free()
+		if is_instance_valid(loading):          # (it frees itself once the level is loaded)
+			loading.queue_free()
 		await frames(5)
 	Flow.level = ""
 	await load_level("ch01_l2_a")

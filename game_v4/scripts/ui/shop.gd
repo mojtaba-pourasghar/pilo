@@ -213,10 +213,18 @@ func _creature(id: String, form: int, feet: Vector2, k: float) -> Node2D:
 		f.scale = Vector2.ONE * _stage_rule(form) * k
 		rig = f
 	else:
-		var b := BlankRig.make("pilo_elder" if id == "pilo_elder" else id)
-		var sizes: Array = Inventory.companions().sizes_px
-		b.scale = Vector2.ONE * k * (float(sizes[form - 1]) / float(sizes[1]) if id == "pilo_elder" else 1.0)
-		rig = b
+		if id == "pilo_elder":                         # the same fox shape, dark (Q131)
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+			var sizes: Array = Inventory.companions().sizes_px
+			var e := FoxRig.new()
+			e.build(d.stages[0].rig)
+			e.scale = Vector2.ONE * _stage_rule(1) * Companion.ELDER_SIZE * k * (float(sizes[form - 1]) / float(sizes[0]))
+			e.modulate = Companion.ELDER_TINT
+			rig = e
+		else:
+			var b := BlankRig.make(id)
+			b.scale = Vector2.ONE * k
+			rig = b
 	rig.position = feet
 	_page.add_child(rig)
 	_rigs.append(rig)
@@ -286,12 +294,13 @@ func _companion_info() -> void:
 			V4.glow(_page, r.get_center(), 560.0, 0.22)
 		V4.fit(_page, String(POWER_ICONS.get(p, "i_star")), Rect2(r.end.x - 70, r.position.y + 6, 44, 44))
 		_text(Strings.t("power_" + p), Rect2(r.position.x + 190, r.position.y + 6, 420, 44), 25)
-		_dots(Vector2(r.position.x + 140, r.position.y + 28), Inventory.power_level(id, p) if owned else 0)
+		_dots(Vector2(r.position.x + 140, r.position.y + 28), Inventory.companion_level(id) if owned else 0)
 		if int(d.powers[p].stage) > maxi(stage, 1):
 			_lock(Vector2(r.position.x + 200, r.position.y + 28), 30.0)
 		_hot("power_" + p, r, func():
 			_power = p
 			_redraw())
+	_text(Strings.t("shop_companion_fx"), Rect2(150, 730, 640, 44), 21, Color("bcd2f0"))
 	# experience towards the next form
 	var rule: Dictionary = Inventory.companions().growth.get(str(maxi(stage, 1) + 1), {})
 	if not rule.is_empty():
@@ -306,13 +315,14 @@ func _companion_info() -> void:
 			_text(Strings.t("shop_seeds").replace("{n}", UI.fa(Inventory.seeds())).replace("{m}", UI.fa(int(rule.seeds))), Rect2(640, 808, 180, 40), 20)
 	# «upgrade» (the chosen power) and «awaken / evolve»
 	if owned:
-		var lv := Inventory.power_level(id, _power)
-		if lv >= int(Inventory.companions().power_levels):
+		var coins: Array = Inventory.companions().upgrade.coins
+		var lv := Inventory.companion_level(id)
+		if lv >= coins.size():
 			_text(Strings.t("shop_max"), Rect2(520, 900, 250, 60), 28, Color("b8f08a"))
 		else:
 			_buy("upgrade_power", Vector2(610, 938), 220.0, Strings.t("shop_upgrade"),
-				int(Inventory.companions().power_upgrade_coins[str(lv + 1)]), func(): return Inventory.upgrade_power(id, _power))
-			if int(Inventory.companions().power_upgrade_coins[str(lv + 1)]) > Economy.coins():
+				int(coins[lv]), func(): return Inventory.upgrade_companion(id))
+			if int(coins[lv]) > Economy.coins():
 				_earn("upgrade_power_earn", Vector2(780, 930))
 		if rule.is_empty():
 			_text(Strings.t("shop_max_form"), Rect2(230, 900, 260, 60), 26, Color("b8f08a"))

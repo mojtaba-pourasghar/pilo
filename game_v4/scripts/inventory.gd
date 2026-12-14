@@ -26,7 +26,7 @@ static func _st() -> Dictionary:
 	if not Economy.state.has("inv"):
 		Economy.state.inv = {}
 	var inv: Dictionary = Economy.state.inv
-	for k in ["companions", "tools", "self", "power", "xp", "seeds", "helpers"]:
+	for k in ["companions", "tools", "self", "power", "xp", "seeds", "helpers", "comp_up"]:
 		if not inv.has(k):
 			inv[k] = {}
 	return inv
@@ -142,17 +142,17 @@ static func grow(id: String) -> bool:
 	return true
 
 
-static func power_level(id: String, power: String) -> int:
-	return int(_st().power.get(id + "." + power, 1))
+## The companion's own upgrade (V6_01 §1.8): 0 = as it comes, up to the number of prices.
+static func companion_level(id: String) -> int:
+	return int(_st().comp_up.get(id, 0))
 
 
-static func upgrade_power(id: String, power: String) -> bool:
-	if not has_companion(id) or not _def(id).powers.has(power):
+static func upgrade_companion(id: String) -> bool:
+	var coins: Array = companions().upgrade.coins
+	var lv := companion_level(id)
+	if not has_companion(id) or lv >= coins.size() or not _pay(int(coins[lv])):
 		return false
-	var next := power_level(id, power) + 1
-	if next > int(companions().power_levels) or not _pay(int(companions().power_upgrade_coins[str(next)])):
-		return false
-	_st().power[id + "." + power] = next
+	_st().comp_up[id] = lv + 1
 	Economy._save()
 	return true
 

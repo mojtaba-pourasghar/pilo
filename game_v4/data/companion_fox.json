@@ -48,7 +48,7 @@
    "attack_range": 700,
    "attack_cooldown": 4.0,
    "speed": 520,
-   "scale": 0.2,
+   "scale": 0.12,
    "power": "hits one creature"
   },
   "2": {

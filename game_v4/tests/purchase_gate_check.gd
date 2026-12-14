@@ -1,6 +1,6 @@
 extends "res://tests/v6_base.gd"
 ## TASK_45 row 3 / S3: before L2-A the grandfather must buy the wedge-and-rope kit and wake the elder Pilo; "start" is closed until
-## then; coins of a plain play of level 1 are enough; the suggested upgrades do not block.
+## then; coins of a plain play of level 1 are enough; a missing tool alone only warns (S3).
 
 
 func run() -> void:
@@ -33,3 +33,11 @@ func run() -> void:
 	w._close(true)
 	await secs(0.2)
 	ok(not paused, "the window closes and the game goes on")
+	Economy.state.inv.tools.erase("wedge_rope_kit")
+	w = PrepWindow.new()
+	w.level_id = "ch01_l2_a"
+	root.add_child(w)
+	await secs(0.2)
+	ok(not w.start_button.disabled and w.warning != null, "S3: a missing tool only warns, the way stays open")
+	w._close(true)
+	await secs(0.2)

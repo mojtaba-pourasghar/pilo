@@ -839,6 +839,8 @@ void fragment() {
 		mat.set_shader_parameter("depth", deepest)
 		surf.material = mat
 		add_child(surf)
+		if d.has("rim"):
+			_paint_rim(bed, rng)
 		var w := right - left
 		var x0 := left - position.x
 		# lily pads riding on the waves
@@ -949,6 +951,44 @@ void fragment() {
 			var at: Vector2 = on_bed.call(maxf(0.0, k - 2.0) if side == 0 else minf(length - 1.0, length + 1.0 - k))
 			var root: Sprite2D = put.call("pond_kit_v3", 22, 150.0, at + Vector2(26.0 if side == 0 else -26.0, 90.0), 0.0, Color(0.7, 0.82, 0.8), -3)
 			root.flip_h = side == 0
+
+	## rocks and roots over the two walls, big and small, in and out: the edge of the water is never a ruled line
+	func _paint_rim(bed: PackedVector2Array, rng: RandomNumberGenerator) -> void:
+		var tint: Array = d.get("bed_tint", [0.7, 0.7, 0.7])
+		var tone := Color(float(tint[0]), float(tint[1]), float(tint[2])).lightened(0.18)
+		var deepest := 0.0
+		for q in bed:
+			deepest = maxf(deepest, q.y)
+		for side in [0, 1]:
+			var out := -1.0 if side == 0 else 1.0
+			# the wall: from the bank down to the first deepest point
+			var wall: Array = []
+			for i in bed.size():
+				var q: Vector2 = bed[i if side == 0 else bed.size() - 1 - i]
+				wall.append(q)
+				if q.y > deepest - 12.0:
+					break
+			wall.push_front(Vector2(wall[0].x + out * 4.0, -6.0))
+			var at_y := 6.0
+			while at_y < deepest - 10.0:
+				var x := 0.0
+				for i in wall.size() - 1:
+					var a: Vector2 = wall[i]
+					var b: Vector2 = wall[i + 1]
+					if at_y >= a.y and at_y <= b.y and b.y > a.y:
+						x = lerpf(a.x, b.x, (at_y - a.y) / (b.y - a.y))
+						break
+					x = b.x
+				var root := rng.randf() < 0.22
+				var h := rng.randf_range(90.0, 130.0) if root else rng.randf_range(46.0, 112.0)
+				var sp := _piece("pond_kit_v3", 22, h) if root else _piece("l1_pond_v3", 11 if rng.randf() < 0.7 else 4, h)
+				sp.offset = -sp.texture.get_size() * 0.5
+				sp.position = Vector2(x + out * rng.randf_range(-12.0, 34.0), at_y)
+				sp.rotation = -out * rng.randf_range(0.25, 0.95)
+				sp.flip_h = side == 0 if root else rng.randf() < 0.5
+				sp.modulate = tone.darkened(rng.randf() * 0.2 + 0.12 * clampf(at_y / deepest, 0.0, 1.0))
+				sp.z_index = 1 if at_y > 40.0 else 0
+				at_y += rng.randf_range(24.0, 44.0)
 
 	func _piece(sheet: String, i: int, h: float, parent: Node = null) -> Sprite2D:
 		var sp := Sprite2D.new()
