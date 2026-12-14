@@ -6,6 +6,7 @@ extends RefCounted
 
 static var _shop: Dictionary = {}
 static var _comp: Dictionary = {}
+static var _party: Dictionary = {}
 
 
 static func shop() -> Dictionary:
@@ -36,6 +37,16 @@ static func _pay(coins: int) -> bool:
 		return false
 	Economy._save()
 	return true
+
+
+static func party() -> Dictionary:
+	if _party.is_empty():
+		_party = JSON.parse_string(FileAccess.get_file_as_string("res://data/party.json"))
+	return _party
+
+
+static func helper_def(id: String) -> Dictionary:
+	return party().helpers.get(id, {})
 
 
 # ------------------------------------------------------------ companions
