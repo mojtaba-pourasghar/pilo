@@ -125,6 +125,7 @@ func _run() -> void:
 	w = _win()
 	ok(w != null, "second defeat opens it again")
 	await wait(0.6)
+	Economy.state.regen_at = Time.get_unix_time_from_system() + 600.0      # (the 10 s regeneration must not tick in the middle of the count)
 	var h1 := Economy.hearts()
 	await click(w.row_center("video"))
 	await wait(0.4)

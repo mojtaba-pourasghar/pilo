@@ -14,7 +14,7 @@
  "objective": "c1_l2b_goal",
  "difficulty": 3,
  "duration_target": 110,
- "bottom": 1600,
+ "bottom": 1760,
  "stars": [
   30,
   60,
@@ -106,11 +106,11 @@
    ],
    [
     4750,
-    1400
+    1560
    ],
    [
     5150,
-    1400
+    1560
    ],
    [
     5260,
@@ -284,20 +284,20 @@
    "x0": 4700,
    "x1": 5200,
    "y": 1106,
-   "floor": 1400
+   "floor": 1560
   },
   {
    "type": "l1_fish",
    "x0": 4800,
    "x1": 5100,
-   "y": 1280,
+   "y": 1400,
    "speed": 100,
    "guard": true
   },
   {
    "type": "l1_airpocket",
    "x": 5080,
-   "y": 1400,
+   "y": 1560,
    "w": 220,
    "t40": true
   },
@@ -307,7 +307,7 @@
    "spots": [
     [
      4950,
-     1400
+     1560
     ],
     [
      5350,
@@ -356,9 +356,27 @@
    "needs": []
   },
   {
+   "type": "l1_sidemark",
+   "x": 5710,
+   "y": 925
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 5840,
+   "y": 668
+  },
+  {
    "type": "pickup",
    "kind": "arrows",
-   "x": 6070,
+   "x": 6040,
+   "y": 505,
+   "rest": false
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 6120,
    "y": 493
   },
   {

@@ -25,7 +25,78 @@ func _frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## level 2 (TASK_45): hearts, safety, knock-back, a real smoke bolt, the helper's safety, defeat and the checkpoint, a life lost
+func _v6(id: String) -> void:
+	load("res://tests/safe_save.gd").use("damage")
+	OS.set_environment("NO_INTRO", "1")
+	Economy._ensure()
+	Economy.state = {"coins": 30, "diamonds": 0, "hearts": 5, "regen_at": 0.0, "stars": {}, "dew_total": 0, "clockets_total": 0, "finished": {}, "arrows": 12}
+	var l: Node = _level(id)
+	await _frames(20)
+	var h: HeroBody = l.hero
+	for c in l.get_children():
+		if c is Enemy:
+			c.queue_free()
+	await _frames(3)
+	ok(l.health == 6 and l.lives_on(), "%s starts with 3 full hearts and it is a paid level" % id)
+	var x0: float = h.global_position.x
+	ok(l.hurt(x0 + 100.0, "test"), "a dangerous touch hurts")
+	ok(l.health == 4 and Economy.hearts() == 5, "one heart of health (%d), no life yet (%d)" % [l.health, Economy.hearts()])
+	ok(h.invuln > 1.1 and h.velocity.x < 0.0 and h.velocity.y < -300.0, "blink, knock-back away from the danger")
+	ok(not l.hurt(x0 + 100.0, "test"), "no second hurt during the safety")
+	await _frames(int(Engine.physics_ticks_per_second * 1.6))
+	# a real bolt of a murkling takes half a heart
+	var e := Enemy.make("murkling", h.global_position + Vector2(380, 0), l, 10.0)
+	l.add_child(e)
+	await _frames(3)
+	e.hero = h
+	var before: int = l.health
+	var t := 0.0
+	while t < 9.0 and l.health == before:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	ok(l.health == before - 1 and int(l.hits_by.get("murkling", 0)) == 1, "a murkling's bolt really lands: half a heart (%d -> %d after %.1f s)" % [before, l.health, t])
+	e.queue_free()
+	await _frames(3)
+	# the helper's turn: the hero is safe
+	if l.v6.party != null:
+		var post: Node2D = l.v6.party.posts[0].node
+		var was: Vector2 = h.global_position
+		h.global_position = post.global_position + Vector2(0, -4)
+		h.velocity = Vector2.ZERO
+		h.invuln = 0.0
+		await _frames(60)
+		ok(l.v6.party.switch_to_near(), "at a helper post the control goes to the helper")
+		before = l.health
+		ok(not l.hurt(h.global_position.x + 50.0, "test") and l.health == before, "while the helper works the hero takes no harm")
+		l.v6.party.switch_back("test")
+		await _frames(10)
+		h.global_position = was
+	# the last heart: defeated, then back at the checkpoint with full hearts, one life paid
+	l.health = 1
+	h.invuln = 0.0
+	var lives0: int = Economy.hearts()
+	l.hurt(h.global_position.x + 10.0, "test")
+	ok(l.health == 0 and l._defeated, "at 0 hearts he is defeated")
+	for i in int(Engine.physics_ticks_per_second * 6.0):
+		await get_tree().physics_frame
+		if get_tree().paused:
+			break
+	ok(Economy.hearts() == lives0 - 1, "a defeat costs one life (%d -> %d)" % [lives0, Economy.hearts()])
+	ok(l.death_window_on() or (not l._defeated and l.health == 6), "then the death window, or back at the save point with full hearts")
+	get_tree().paused = false
+	print("%d checks, %d failed" % [_n, _fails])
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
 func _ready() -> void:
+	var only := OS.get_environment("LEVEL")
+	if only.begins_with("ch01_l2"):
+		OS.unset_environment("FREE_MODE")
+		OS.set_environment("ECON_TEST", "1")
+		OS.set_environment("NO_CARD", "1")
+		_v6(only)
+		return
 	OS.unset_environment("FREE_MODE")
 	OS.set_environment("ECON_TEST", "1")
 	OS.set_environment("EC_PATH", "/tmp/damage_check_econ.json")

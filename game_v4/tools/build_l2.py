@@ -19,14 +19,14 @@ def task(x, y, who, flag, look="beam", hold=1.4, **kw):
 def base(level, era, hero, companion, goal_key):
     return {"id": level.upper(), "chapter_id": 1, "level_id": 2, "era": era, "hero_id": hero, "companion_id": companion, "v6": True,
             "systems": ["camera", "scarcity", "painted_ground"], "objective": goal_key, "difficulty": 2 if era == "old" else 3,
-            "duration_target": 90 if era == "old" else 110, "bottom": 1600, "stars": [30, 60, 90], "cages": [], "key_spots": [], "vines": [],
+            "duration_target": 90 if era == "old" else 110, "bottom": 1760, "stars": [30, 60, 90], "cages": [], "key_spots": [], "vines": [],
             "enemies": [], "sections": []}
 
 
 # ------------------------------------------------------------------------------------------------ A: the old world
 def build_a():
     d = base("ch01_l2_a", "old", "grandfather", "pilo_elder", "c1_l2a_goal")
-    water_pts, water = pond(3330, 3800, 1100, 1400)
+    water_pts, water = pond(3330, 3800, 1100, 1560)
     d["zones"] = [[-100000, "envA_old"], [3000, "envB"], [4500, "envD"]]
     d["ground"] = [
         [[-400, 960], [1450, 960], [1750, 860], [2000, 860]],                                       # S1 bank, the rise, the edge
@@ -55,9 +55,9 @@ def build_a():
     # S3: under the bridge: the reed BEFORE the water, the pool, the lever handle (P2), the unfinished stone pier (W2)
     pr += [{"type": "l1_reed", "x": 3060, "y": 1028, "h": 120},
            water,
-           {"type": "l1_fish", "x0": 3440, "x1": 3700, "y": 1270, "speed": 70, "guard": True},
-           {"type": "l1_airpocket", "x": 3700, "y": 1400, "w": 220, "t40": True},
-           {"type": "v6_piece", "id": "P2", "spots": [[3560, 1400], [3900, 1100], [4120, 1100]]},
+           {"type": "l1_fish", "x0": 3440, "x1": 3700, "y": 1400, "speed": 70, "guard": True},
+           {"type": "l1_airpocket", "x": 3700, "y": 1560, "w": 220, "t40": True},
+           {"type": "v6_piece", "id": "P2", "spots": [[3560, 1560], [3900, 1100], [4120, 1100]]},
            {"type": "v6_say", "x": 3900, "y": 1080, "key": "l2a_say_unfinished"},
            {"type": "v6_item", "id": "pierstone", "kind": "pierstone", "spots": [[3900, 1100], [3200, 1100], [4380, 1040]]},
            task(4080, 1100, "tamrel", "w2_stones", "beam", 2.0, carry="pierstone", say="l2a_say_pier"),
@@ -65,6 +65,8 @@ def build_a():
     # S4: the optional upper branch (a side path with the only heart of this part)
     pr += [{"type": "v6_solid", "x0": 4520, "x1": 4680, "x": 4520, "y": 698, "needs": []},
            {"type": "v6_solid", "x0": 4730, "x1": 4900, "x": 4730, "y": 530, "needs": []},
+           {"type": "l1_sidemark", "x": 4470, "y": 905},          # rule 23: the side way shows itself
+           {"type": "pickup", "kind": "heart", "x": 4600, "y": 650},
            {"type": "pickup", "kind": "heart", "x": 4830, "y": 475}]
     # S5: the weight puzzle (sun 2 grooves, moon 3), the lowered bridge, the guardian
     pr += [task(4900, 900, "tamrel", "s5_pan", "beam", 2.0, say="l2a_say_pan"),
@@ -108,7 +110,7 @@ def build_a():
 def build_b():
     d = base("ch01_l2_b", "new", "arsam", "companion_fox", "c1_l2b_goal")
     d["zones"] = [[-100000, "envA_new"], [4300, "envB"], [5900, "envA_new"]]
-    water_pts, water = pond(4700, 5200, 1100, 1400)
+    water_pts, water = pond(4700, 5200, 1100, 1560)
     d["ground"] = [
         [[-400, 960], [1700, 960], [1950, 900]],                              # S1
         [[2450, 900], [2980, 900]],                                           # between span 1 and span 2
@@ -140,15 +142,18 @@ def build_b():
     # S3: under the bridge: the reed before the channel, the sharp fish, the fish hatch key (Q2)
     pr += [{"type": "l1_reed", "x": 4520, "y": 900, "h": 120},
            water,
-           {"type": "l1_fish", "x0": 4800, "x1": 5100, "y": 1280, "speed": 100, "guard": True},
-           {"type": "l1_airpocket", "x": 5080, "y": 1400, "w": 220, "t40": True},
-           {"type": "v6_piece", "id": "Q2", "spots": [[4950, 1400], [5350, 1100], [4600, 1100]]},
+           {"type": "l1_fish", "x0": 4800, "x1": 5100, "y": 1400, "speed": 100, "guard": True},
+           {"type": "l1_airpocket", "x": 5080, "y": 1560, "w": 220, "t40": True},
+           {"type": "v6_piece", "id": "Q2", "spots": [[4950, 1560], [5350, 1100], [4600, 1100]]},
            task(5420, 1100, "quorin", "b_light", "lamp", 1.4, r=220, say="l2b_say_light"),
            {"type": "v6_gate", "x": 5540, "y": 1060, "needs": ["b_light"], "why": "why_dark"}]
     # S4: the optional upper branch (the only arrows of this part)
     pr += [{"type": "v6_solid", "x0": 5760, "x1": 5920, "x": 5760, "y": 718, "needs": []},
            {"type": "v6_solid", "x0": 5990, "x1": 6150, "x": 5990, "y": 548, "needs": []},
-           {"type": "pickup", "kind": "arrows", "x": 6070, "y": 493}]
+           {"type": "l1_sidemark", "x": 5710, "y": 925},
+           {"type": "pickup", "kind": "heart", "x": 5840, "y": 668},
+           {"type": "pickup", "kind": "arrows", "x": 6040, "y": 505, "rest": False},
+           {"type": "pickup", "kind": "heart", "x": 6120, "y": 493}]
     # S5: the polluted guardian
     pr += [{"type": "v6_say", "x": 6150, "y": 900, "key": "l2b_say_guardian"},
            {"type": "v6_arena", "x": 6520, "y": 920, "arena": "arena_l2_b", "flag": "boss_free", "needs": [], "rig": "en02_barkshield_murk", "scale": 0.66}]

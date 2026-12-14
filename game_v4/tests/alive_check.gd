@@ -8,6 +8,10 @@ const SCENES := {
 	"ch01_l1_a": [["dawn", 1800.0], ["trunk", 11200.0], ["pond", 13000.0], ["dawn_2", 18500.0], ["garden", 22500.0]],
 	"ch01_l1_b": [["grey", 1500.0], ["dusk", 6500.0], ["night", 9500.0], ["k2_canopy", 10500.0], ["k2_hollow", 11900.0], ["k2_fall", 13300.0], ["cage", 15050.0]],
 }
+const V6_SCENES := {       # TASK_45: level 2; its own markers, people and HUD are hidden, only the WORLD may count
+	"ch01_l2_a": [["bank", 600.0], ["ravine", 2850.0], ["pool", 4000.0], ["weights", 5150.0], ["far_bank", 7600.0]],
+	"ch01_l2_b": [["bank", 600.0], ["spans", 2700.0], ["channel", 5350.0], ["guardian", 5700.0], ["escape", 8300.0]],
+}
 const COLS := 6
 const ROWS := 4
 var failed := 0
@@ -40,7 +44,14 @@ func _run() -> void:
 	get_root().size = Vector2i(1280, 720)
 	if args.has("out"):
 		DirAccess.make_dir_recursive_absolute(String(args.out))
-	for id in SCENES:
+	var only := OS.get_environment("LEVEL")
+	OS.unset_environment("LEVEL")
+	var scenes: Dictionary = SCENES
+	if V6_SCENES.has(only):
+		scenes = {only: V6_SCENES[only]}
+		load("res://tests/safe_save.gd").use("alive")
+		OS.set_environment("NO_INTRO", "1")
+	for id in scenes:
 		if args.has("only") and not id.ends_with("_" + String(args.only)):
 			continue
 		Flow.play(self, id, false)
@@ -52,7 +63,12 @@ func _run() -> void:
 		if level.companion != null:
 			level.companion.visible = false
 		level.hud.get_parent().visible = false
-		for sc in SCENES[id]:
+		if V6_SCENES.has(id):
+			for n in level.get_children():
+				var d: Variant = n.get("d")
+				if n is CanvasLayer or n is Enemy or n is Party or n.is_in_group("pickup") or (d is Dictionary and String(d.get("type", "")).begins_with("v6_")) or (n is HeroBody):
+					n.set("visible", false)
+		for sc in scenes[id]:
 			var x: float = sc[1]
 			var y := 940.0
 			var best := 1e9
@@ -63,6 +79,9 @@ func _run() -> void:
 			hero.global_position = Vector2(x, float(level.call("snap_y", x, y)) - 4.0)
 			hero.velocity = Vector2.ZERO
 			await _wait(2.5)
+			if V6_SCENES.has(id):                    # a camera still easing would change every cell: hold it, only the world may move
+				level.cam.process_mode = Node.PROCESS_MODE_DISABLED
+				await _wait(0.2)
 			var a: Image = await _grab()
 			await _wait(3.0)
 			var b: Image = await _grab()
@@ -88,6 +107,8 @@ func _run() -> void:
 			if args.has("out"):
 				a.save_png("%s/%s_%s_0.png" % [args.out, id.right(1), sc[0]])
 				b.save_png("%s/%s_%s_1.png" % [args.out, id.right(1), sc[0]])
+			if V6_SCENES.has(id):
+				level.cam.process_mode = Node.PROCESS_MODE_INHERIT
 		current_scene.queue_free()
 		await process_frame
 	print("ALIVE ", "OK" if failed == 0 else "FAILED %d scenes" % failed)

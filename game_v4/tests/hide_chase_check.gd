@@ -18,7 +18,74 @@ func _init() -> void:
 	_run.call_deferred()
 
 
+## level 2 (no smoke wall): in a bush and still, a murkling neither sees nor hits him; outside it the same murkling does (so the test means something)
+func _run_v6(id: String) -> void:
+	load("res://tests/safe_save.gd").use("hide")
+	OS.unset_environment("LEVEL")
+	OS.set_environment("NO_INTRO", "1")
+	await process_frame
+	Flow.play(self, id, false)
+	await create_timer(2.0, true, false, true).timeout
+	var level: Node2D = current_scene
+	var hero: HeroBody = level.v6.actor()
+	level.control.set_process(false)
+	for c in level.get_children():
+		if c is Enemy:
+			c.queue_free()
+	for c in get_nodes_in_group("v6_arena"):         # (the guardian's body stands where the test puts its murkling)
+		c.queue_free()
+	var bushes := get_nodes_in_group("l1_bush")
+	ok(bushes.size() >= 2, "%d bushes to hide in" % bushes.size())
+	for bush in bushes:
+		var bx: float = bush.global_position.x
+		var by: float = bush.global_position.y
+		var es := -1.0 if bx < 5000.0 else 1.0         # the side with flat ground: he comes from it and the murkling stands there
+		hero.global_position = Vector2(bx + es * 260.0, float(level.call("snap_y", bx + es * 260.0, by)) - 4.0)
+		hero.velocity = Vector2.ZERO
+		level.control.run = -es * 0.55
+		var t := 0.0
+		while t < 6.0 and (hero.global_position.x - bx) * es > 10.0:
+			await create_timer(0.05, true, false, true).timeout
+			t += 0.05
+		level.control.run = 0.0
+		await create_timer(0.8, true, false, true).timeout
+		ok(hero.unseen, "bush at x=%d: standing in it he is unseen" % bx)
+		var hv: Node = null
+		for c in hero.get_children():
+			if c is HeroView:
+				hv = c
+		ok(hv != null and hv.rig.get("act") == "crouch", "bush at x=%d: he crouches with his own rig" % bx)
+		var e := Enemy.make("murkling", Vector2(bx + es * 330.0, float(level.call("snap_y", bx + es * 330.0, by)) - 2.0), level, 10.0)
+		level.add_child(e)
+		e.hero = hero
+		e.facing = -es
+		var h0: int = level.health
+		await create_timer(5.0, true, false, true).timeout
+		ok(level.health == h0, "bush at x=%d: a murkling 330 px away does not hit him in 5 s (%d -> %d)" % [bx, h0, level.health])
+		hero.global_position = Vector2(bx + es * 150.0, float(level.call("snap_y", bx + es * 150.0, by)) - 4.0)
+		level.health = 6
+		t = 0.0
+		while t < 9.0 and level.health == 6:
+			await create_timer(0.1, true, false, true).timeout
+			t += 0.1
+		ok(level.health < 6, "bush at x=%d: out of the bush the same murkling hits him (after %.1f s)" % [bx, t])
+		e.queue_free()
+		level.health = 6
+		var x0 := hero.global_position.x
+		level.control.run = -es
+		await create_timer(1.0, true, false, true).timeout
+		level.control.run = 0.0
+		ok(absf(hero.global_position.x - x0) > 60.0, "bush at x=%d: he is not frozen (%d px)" % [bx, hero.global_position.x - x0])
+		await create_timer(1.6, true, false, true).timeout
+	print("%d failures" % fails)
+	quit(1 if fails > 0 else 0)
+
+
 func _run() -> void:
+	var only := OS.get_environment("LEVEL")
+	if only.begins_with("ch01_l2"):
+		await _run_v6(only)
+		return
 	await process_frame
 	Flow.play(self, "ch01_l1_a", false)
 	await create_timer(2.0, true, false, true).timeout

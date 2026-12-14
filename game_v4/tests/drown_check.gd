@@ -51,8 +51,17 @@ func _ready() -> void:
 	OS.set_environment("NO_CARD", "1")
 	OS.set_environment("NO_INTRO", "1")
 	Economy._ensure()
-	var pond := {"ch01_l1_a": Vector2(13000.0, 1560.0), "ch01_l1_b": Vector2(6100.0, 1180.0)}
-	for id in ["ch01_l1_a", "ch01_l1_b"]:
+	var pond := {"ch01_l1_a": Vector2(13000.0, 1560.0), "ch01_l1_b": Vector2(6100.0, 1180.0),
+		"ch01_l2_a": Vector2(3600.0, 1260.0), "ch01_l2_b": Vector2(4950.0, 1260.0)}
+	var deep_x := {"ch01_l1_a": 13000.0, "ch01_l1_b": 6400.0, "ch01_l2_a": 3560.0, "ch01_l2_b": 4950.0}
+	var only := OS.get_environment("LEVEL")
+	var ids: Array = ["ch01_l1_a", "ch01_l1_b"]
+	if only.begins_with("ch01_l2"):
+		ids = [only]
+		load("res://tests/safe_save.gd").use("drown")
+		Economy._ensure()
+		Economy.state.hearts = 5
+	for id in ids:
 		var l: Node = _level(id)
 		await _frames(30)
 		var h: HeroBody = l.hero
@@ -78,7 +87,10 @@ func _ready() -> void:
 		ok(l.health == 4, "%s: and another 2.5 s later again (%d halves)" % [id, l.health])
 		ok(int(l.hits_by.get("drown", 0)) == 2, "%s: counted as drowning (%d)" % [id, int(l.hits_by.get("drown", 0))])
 		ok(l.hud._air_a > 0.5, "%s: the brass gauge of the HUD shows" % id)
-		await _hold(h, at, _s(14.0))
+		for i in _s(14.0):                       # (held under only until he is defeated: a paid level carries him back at once)
+			if l._defeated or l.defeats >= 1:
+				break
+			await _hold(h, at, 1)
 		ok(l._defeated or l.defeats >= 1, "%s: with no half heart left he is defeated" % id)
 		await _frames(_s(10.0))
 		ok(l.health == 6 and not l._defeated and not h.swimming, "%s: carried back to the save point with full hearts (%d)" % [id, l.health])
@@ -95,7 +107,6 @@ func _ready() -> void:
 		ok(h.reed_ok, "%s: at the allowed depth the reed reaches the air" % id)
 		# TASK_39 row 3 + TASK_40 row 1 (rule 26, BOTH heroes): deeper than the reed is long it does not reach the surface: he takes it out of his lips
 		# (to the belt), holds his breath (cheeks / pressed lips), the brass gauge counts the air down, then the hearts go; the air pocket gives it back
-		var deep_x := {"ch01_l1_a": at.x, "ch01_l1_b": 6400.0}
 		var deep := Vector2(float(deep_x[id]), float(water.d.y) + 70.0 + HeroBody.REED_LEN + 90.0)
 		h.breath = HeroBody.BREATH_MAX
 		l.health = 6
@@ -135,16 +146,19 @@ func _ready() -> void:
 		ok(h.reed and bool(l.l1.get("reed", false)), "%s: walking to the reed picks it up" % id)
 		l.queue_free()
 		await _frames(5)
-	# the fish (level A)
-	var la: Node = _level("ch01_l1_a")
+	# the fish (level A; a level-2 part: its own)
+	var la: Node = _level("ch01_l1_a" if ids.size() > 1 else String(ids[0]))
 	await _frames(40)
 	var ha: HeroBody = la.hero
 	ha.reed = true                                               # (so only the fish can hurt him)
+	for c in la.get_children():
+		if c is Enemy:
+			c.queue_free()
 	var fish: Array = []
 	for c in la.get_children():
 		if c is L1W.Fish:
 			fish.append(c)
-	ok(fish.size() == 2, "two fierce fish swim in the pond (%d)" % fish.size())
+	ok(fish.size() == (2 if ids.size() > 1 else 1), "the fierce fish swim in the pond (%d)" % fish.size())
 	var f0: L1W.Fish = fish[0]
 	var wy := float(la.get_tree().get_nodes_in_group("l1_water")[0].d.y)
 	# at the surface: left alone

@@ -25,7 +25,69 @@ func _frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## level 2: B (Arsam) spends arrows; A (the grandfather) has no quiver
+func _v6(id: String) -> void:
+	load("res://tests/safe_save.gd").use("ammo")
+	OS.set_environment("NO_INTRO", "1")
+	Economy._ensure()
+	Economy.state = {"coins": 100, "diamonds": 0, "hearts": 5, "regen_at": 0.0, "stars": {}, "dew_total": 0, "clockets_total": 0, "finished": {}, "arrows": 20}
+	var l: Node = _level(id)
+	await _frames(30)
+	var h: HeroBody = l.hero
+	if id.ends_with("_a"):
+		ok(not h.ranged, "%s: the grandfather has no bow and no quiver" % id)
+	else:
+		for c in l.get_children():
+			if c is Enemy:
+				c.queue_free()
+		ok(h.ranged and int(h.ammo) == 20, "%s: Arsam starts with the arrows he has (%d)" % [id, int(h.ammo)])
+		h._strike(h.global_position + Vector2(600, -80))
+		ok(int(h.ammo) == 19, "a shot takes one arrow (%d)" % int(h.ammo))
+		await _frames(110)
+		await get_tree().process_frame
+		ok(Economy.arrows() == int(h.ammo), "the count is kept (%d)" % Economy.arrows())
+		var before := int(h.ammo)
+		await _frames(180)
+		ok(int(h.ammo) == before, "arrows do not come back by themselves")
+		h.ammo = 0.0
+		h.bow_busy = false
+		h._strike(h.global_position + Vector2(600, -80))
+		await get_tree().process_frame
+		var ptr := false
+		for c in l.get_children():
+			if c.get_script() != null and c is Node2D and c.get("target") != null and c.get("hero") == h:
+				ptr = true
+		ok(int(h.ammo) == 0 and l._ammo_t > 0.0 and ptr, "with none left nothing is shot: the line and a guide arrow to the nearest pack")
+		var pack: Node = null
+		for p in get_tree().get_nodes_in_group("pickup"):
+			if String(p.d.get("kind", "")) == "arrows":
+				pack = p
+				break
+		ok(pack != null, "%s has a pack of arrows" % id)
+		if pack != null:
+			pack.take()
+			ok(int(h.ammo) == int(pack.d.get("n", 4)), "a pack adds its arrows (%d)" % int(h.ammo))
+		var c0 := Economy.coins()
+		var a0 := Economy.arrows()
+		ok(Economy.buy_arrows(0) and Economy.arrows() == a0 + 10 and Economy.coins() < c0, "a pack of 10 is bought for coins")
+		h.ammo = 1.0
+		var cp: Array = l.CHECKPOINTS[1]
+		h.global_position = Vector2(float(cp[0]) + 60.0, float(cp[1]) - 40.0)
+		h.velocity = Vector2.ZERO
+		await _frames(60)
+		ok(int(h.ammo) == 3, "a save point leaves a thin quiver of 3 (%d)" % int(h.ammo))
+	print("%d checks, %d failed" % [_n, _fails])
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
 func _ready() -> void:
+	var only := OS.get_environment("LEVEL")
+	if only.begins_with("ch01_l2"):
+		OS.unset_environment("FREE_MODE")
+		OS.set_environment("ECON_TEST", "1")
+		OS.set_environment("NO_CARD", "1")
+		_v6(only)
+		return
 	OS.unset_environment("FREE_MODE")
 	OS.set_environment("ECON_TEST", "1")
 	OS.set_environment("EC_PATH", OS.get_user_data_dir() + "/ammo_check_econ.json")

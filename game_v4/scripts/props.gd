@@ -885,7 +885,7 @@ class Pickup extends Area2D:
 		add_child(sh)
 		add_to_group("pickup")
 		_t = position.x * 0.013
-		if kind == "arrows":
+		if kind == "arrows" and bool(d.get("rest", true)):     # ("rest": false = it lies on a built platform, floor_below knows only ground)
 			_rest.call_deferred()
 		z_index = 8
 		body_entered.connect(func(b):

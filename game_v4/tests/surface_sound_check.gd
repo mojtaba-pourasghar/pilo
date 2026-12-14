@@ -39,15 +39,30 @@ func _run() -> void:
 	var surf_entry = js.get("game_v4", {}).get("surfaces", null) if js is Dictionary else null
 	ok(surf_entry is Dictionary and String(surf_entry.get("license", "")) != "" and String(surf_entry.get("source", "")) != "", "licence: sound_sources.json game_v4.surfaces")
 	# in the levels
-	for case in [["ch01_l1_a", [["grass", Vector2(2000, 700)], ["stone", Vector2(1150, 500)], ["wood", Vector2(8600, 450)], ["wood", Vector2(19400, 850)],
+	var only := OS.get_environment("LEVEL")
+	OS.unset_environment("LEVEL")
+	var cases: Array = [["ch01_l1_a", [["grass", Vector2(2000, 700)], ["stone", Vector2(1150, 500)], ["wood", Vector2(8600, 450)], ["wood", Vector2(19400, 850)],
 			["water", Vector2(16640, 1430)], ["swim", Vector2(14000, 1550)]]],
-			["ch01_l1_b", [["grass", Vector2(2000, 700)], ["stone", Vector2(1200, 600)], ["wood", Vector2(16750, 380)], ["dirt", Vector2(17450, 800)]]]]:
+			["ch01_l1_b", [["grass", Vector2(2000, 700)], ["stone", Vector2(1200, 600)], ["wood", Vector2(16750, 380)], ["dirt", Vector2(17450, 800)]]]]
+	var v6_cases := {
+		"ch01_l2_a": [["grass", Vector2(600, 900)], ["wood", Vector2(2300, 800)], ["stone", Vector2(4000, 1040)], ["swim", Vector2(3560, 1300)],
+				["grass", Vector2(6800, 840)]],
+		"ch01_l2_b": [["grass", Vector2(600, 900)], ["wood", Vector2(5840, 650)], ["stone", Vector2(4470, 840)], ["swim", Vector2(4950, 1300)],
+				["grass", Vector2(8300, 860)]],
+	}
+	if v6_cases.has(only):
+		cases = [[only, v6_cases[only]]]
+		load("res://tests/safe_save.gd").use("surface")
+		OS.set_environment("NO_INTRO", "1")
+	for case in cases:
 		Flow.level = case[0]
 		var lv: Node = load("res://scenes/main.tscn").instantiate()
 		root.add_child(lv)
 		await create_timer(1.5, true, false, true).timeout
 		var hero: HeroBody = lv.hero
 		lv.control.set_process(false)
+		if lv.v6 != null:
+			lv.v6.set_flag("s2_platform")          # the plank over the ravine lies (the wood case)
 		for c in case[1]:
 			hero.global_position = c[1]
 			hero.velocity = Vector2.ZERO

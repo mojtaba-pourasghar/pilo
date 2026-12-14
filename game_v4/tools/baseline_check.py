@@ -58,6 +58,13 @@ ROWS = [
 V6 = {"ch01_l2_a", "ch01_l2_b"}
 ECON = [("tscn", "economy_check", ANY), ("tscn", "shop_check", ANY), ("tscn", "companion_check", ANY)]
 V6_ROWS = {
+    5: [("draw", "alive_check", LV)],
+    7: [("gd", "surface_sound_check", LV)],
+    8: [("tscn", "damage_check", LV), ("tscn", "projectile_hit_check", LV)],
+    10: [("tscn", "ammo_check", LV)],
+    11: [("tscn", "drown_check", LV)],
+    12: [("gd", "hide_chase_check", LV, "l1_bush"), ("tscn", "enemy_check", ANY)],
+    14: [("tscn", "scarcity_check", LV)],
     3: [("bot", "v6_bot", V6)],
     13: [("gd", "arena_check", ANY), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
     19: ECON + [("gd", "purchase_gate_check", ANY)],
