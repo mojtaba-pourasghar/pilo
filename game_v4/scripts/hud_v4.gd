@@ -45,6 +45,7 @@ func _ready() -> void:
 	# kept here: a picture loaded only inside _draw is freed before it reaches the screen (a white square)
 	_tex["i_bow"] = V4.tex("i_bow")
 	_tex["i_hammer"] = V4.tex("i_hammer")
+	_tex["plate_s"] = V4.tex("plate_s")     # (the quiver's plate: white in level 2, where nothing else happened to hold it)
 	_tex["quiver"] = load("res://art/ch01_items/pickups/arrows_bundle.png")
 	for n in ["air_full", "air_low", "air_empty"]:
 		_tex[n] = V4.tex(n)
@@ -152,7 +153,7 @@ func _draw_quiver() -> void:
 	var low := n <= 3
 	var blink := 0.68 + 0.32 * sin(Time.get_ticks_msec() * 0.012) if low and n > 0 else 1.0
 	var tint := Color(1, 1, 1) if n > 0 else Color(1.0, 0.55, 0.5)
-	draw_texture_rect(V4.tex("plate_s"), plate, false, Color(1, 1, 1, 0.95))
+	draw_texture_rect(_tex["plate_s"], plate, false, Color(1, 1, 1, 0.95))
 	var fl: float = float(level.get("ammo_flash")) if level != null and level.get("ammo_flash") != null else 0.0
 	if fl > 0.0:
 		draw_texture_rect(BowShot._soft_dot(), plate.grow(18.0 * s), false, Color(1.0, 0.82, 0.35, fl * 0.6))

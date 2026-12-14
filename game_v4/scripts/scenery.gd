@@ -62,10 +62,9 @@ class MossTerrain extends Node2D:
 			poly.append(Vector2(top[top.size() - 1].x, depth))
 			poly.append(Vector2(top[0].x, depth))
 		var body := Polygon2D.new()
-		if era.begins_with("l1"):
-			# level 1 grass has a ragged top: the earth starts under the blades, not at the walking line
-			for i in top.size():
-				poly[i] += Vector2(0, 14.0)
+		# the grass / rock lip has a ragged top: the earth starts under it, not at the walking line (else a ruled line shows above)
+		for i in top.size():
+			poly[i] += Vector2(0, 14.0)
 		body.polygon = poly
 		body.texture = rock
 		body.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -146,6 +145,9 @@ class MossTerrain extends Node2D:
 					sp.centered = false
 					sp.offset = Vector2(-col.get_width() * 0.62, -12.0 / sc)
 					sp.position = q
+					if era == "new":            # this piece has 66 empty rows on top: without them its rock starts at the edge it covers
+						sp.region_enabled = true
+						sp.region_rect = Rect2(0, 58, col.get_width(), col.get_height() - 58)
 					if cap_soft and side == 1:
 						sp.scale = Vector2(sc * 1.05, sc * 0.9)
 						var sh := Shader.new()
