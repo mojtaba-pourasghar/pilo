@@ -229,14 +229,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -WALLRUN_V
 		if not is_on_wall() or absf(run) < 0.1:
 			wallrun_t = 0.0
-	elif is_on_wall() and not _wallrun_used and absf(run) > 0.6 and absf(velocity.x) > 10.0 and signf(run) == -signf(get_wall_normal().x):
+	elif is_on_wall() and not _smooth_wall() and not _wallrun_used and absf(run) > 0.6 and absf(velocity.x) > 10.0 and signf(run) == -signf(get_wall_normal().x):
 		if grounded or velocity.y < 200.0:
 			wallrun_t = WALLRUN_TIME
 			_wallrun_used = true
 
 	# walls (slide down, jump off)
 	on_wall = 0.0
-	if not grounded and is_on_wall() and velocity.y > 0.0:
+	if not grounded and is_on_wall() and velocity.y > 0.0 and not _smooth_wall():
 		var n := get_wall_normal()
 		if absf(run) > 0.1 and signf(run) == -signf(n.x):
 			on_wall = -signf(n.x)
@@ -282,6 +282,16 @@ func _physics_process(delta: float) -> void:
 		land_squash = clampf(_prev_air_vy / 1400.0, 0.15, 1.0)
 		landed.emit(_prev_air_vy)
 	_update_state(run)
+
+
+## the wall he touches gives no grip (a closed way, a guardian): it is neither run up nor kicked off, so it is never got over
+func _smooth_wall() -> bool:
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		var other := c.get_collider()
+		if absf(c.get_normal().x) > 0.7 and other != null and other.has_meta("no_climb"):
+			return true
+	return false
 
 
 ## Releasing the finger early cuts the jump (variable height).

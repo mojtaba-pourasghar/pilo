@@ -1,38 +1,38 @@
 {
  "ch01_l2_a": {
   "2": {
-   "state": "e7decd025ab6b4475e238760da8344e0d6b9438a",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
+   "notes": "OK (placeholder art): review_l2 row02 + walk sheets"
   },
   "15": {
-   "state": "e7decd025ab6b4475e238760da8344e0d6b9438a",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
+   "notes": "OK: hints, goal chip, lamp (review_l2 row15)"
   },
   "17": {
-   "state": "e7decd025ab6b4475e238760da8344e0d6b9438a",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
+   "notes": "OK: HUD, switch, air gauge, long line wraps (review_l2 row17)"
   },
   "18": {
-   "state": "e7decd025ab6b4475e238760da8344e0d6b9438a",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
+   "notes": "OK (placeholder card pictures): loading, preparation, cards (review_l2 row18)"
   }
  },
  "ch01_l2_b": {
   "2": {
-   "state": "6fbcb5df1f92f07a7683cfbc76c10d000f4e7256",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
+   "notes": "OK (placeholder art): review_l2 row02 + walk sheets"
   },
   "15": {
-   "state": "6fbcb5df1f92f07a7683cfbc76c10d000f4e7256",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
+   "notes": "OK: hints, goal chip, lamp (review_l2 row15)"
   },
   "17": {
-   "state": "6fbcb5df1f92f07a7683cfbc76c10d000f4e7256",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
+   "notes": "OK: HUD, switch, air gauge, long line wraps (review_l2 row17)"
   },
   "18": {
-   "state": "6fbcb5df1f92f07a7683cfbc76c10d000f4e7256",
-   "notes": "OK (بدون هنر) — Q132/Q134؛ پس از تغییر اندازهٔ پیلو عکس‌ها دوباره گرفته و دیده شد (گام ۱۰۷)"
+   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
+   "notes": "OK (placeholder card pictures): loading, preparation, cards (review_l2 row18)"
   }
  }
 }

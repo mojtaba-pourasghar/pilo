@@ -47,5 +47,13 @@
   "author": "project (Claude Code, TASK_40 row 3)",
   "made": "2026-12-12",
   "note": "placeholder quality; a real recording with the same file name replaces it"
+ },
+ "level2": {
+  "files": "game_v4/audio/sfx: wrong_wedge, deny, gate_fall, hollow_drum, stone_take, stone_pan, basket_tip, log_creak, log_break, collapse, rope_cut, sling, wood_work, wedge_hammer, lever_pull, lamp_on, switch_role, piece_found, arena_in, boss_roar, boss_stagger, boss_free, tele_{push,spin,slam,shards,reflect}, atk_{push,spin,slam,shards,reflect}, shield_spark, quorin_flash, arrow_hit, water_flow_loop (.ogg)",
+  "source": "synthesised by tools/audio/synth_l2.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, step 108)",
+  "made": "2026-12-14",
+  "note": "placeholder quality; a recording with the same name replaces any of them (docs/audio/L2_SFX_NEEDED.md)"
  }
 }

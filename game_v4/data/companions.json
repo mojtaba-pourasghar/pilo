@@ -30,7 +30,7 @@
   "pilo_elder": {
    "hero": "grandfather",
    "from_story": false,
-   "awaken_coins": 120,
+   "awaken_coins": 70,
    "names": ["companion_elder_1", "companion_elder_2", "companion_elder_3"],
    "free_stage_after": {},
    "powers": {

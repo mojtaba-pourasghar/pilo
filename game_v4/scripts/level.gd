@@ -1092,15 +1092,22 @@ func _show_banner(text: String, dur: float) -> void:
 	soft.content_margin_bottom = 8
 	l.add_theme_stylebox_override("normal", soft)
 	l.reset_size()
-	if l.size.x > view.x * 0.8:
+	var wrap := view.x * (0.64 if v6 != null else 0.8)       # Q136: a long line takes two lines in V6 levels
+	if l.size.x > wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.size = Vector2(view.x * 0.8, 0)
+		l.custom_minimum_size = Vector2(wrap, 0)     # (without it the label keeps the width of the unwrapped line)
+		l.size = Vector2(wrap, 0)
 	l.position = Vector2((view.x - l.size.x) * 0.5, -90)
 	var tw := l.create_tween()
-	tw.tween_property(l, "position:y", 160.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "position:y", _line_top(view), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(maxf(dur - 0.5, 0.5))
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
+
+
+## where a line of words stands: in V6 levels under the goal chip (Q136), elsewhere where it always was
+func _line_top(view: Vector2) -> float:
+	return 182.0 * view.y / 720.0 if v6 != null else 160.0
 
 
 func _count_dew() -> void:
@@ -1159,6 +1166,10 @@ func finish() -> void:
 		var shown := int(res.stars)            # the stars of the economy rules (they also decide the rewards)
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
+		if level_id == "ch01_l2_b" and companion != null and companion.stage < 2:
+			companion.evolve(2)                             # V6: the free gift of the end of level 2
+			_banner(Strings.t("l2b_say_pilo_grew"))
+			await get_tree().create_timer(2.6).timeout
 		if v6 != null and level_id.ends_with("_b"):
 			var cards := Cards.open(self, level_id.trim_suffix("_b"), "out")
 			if cards != null:
@@ -1194,6 +1205,7 @@ func finish() -> void:
 
 # ---------------------------------------------------------------- V6 levels (TASK_44 / TASK_45)
 var _v6_given: Array = []
+var _cloak_t := 0.0
 
 
 func _v6_setup() -> void:
@@ -1273,7 +1285,16 @@ func _v6_hide() -> void:
 		if b.call("inside", who.global_position):
 			in_bush = true
 			break
-	who.unseen = in_bush and absf(who.velocity.x) < 230.0 and who.is_on_floor()
+	var spread := false
+	if hero.cloak:                                   # the old world's cloak (§5): it folds as he moves (as in level 1)
+		_cloak_t += get_process_delta_time()
+		var still := absf(hero.velocity.x) < 40.0 and hero.is_on_floor()
+		if (not still and _cloak_t > 0.5) or hero.velocity.y < -200.0 or absf(hero.velocity.x) > 70.0 or who != hero:
+			hero.cloak = false
+		spread = hero.cloak and _cloak_t > 0.45 and still
+	else:
+		_cloak_t = 0.0
+	who.unseen = (in_bush and absf(who.velocity.x) < 230.0 and who.is_on_floor()) or (spread and who == hero)
 
 
 # ---------------------------------------------------------------- level 1 (TASK_24)
@@ -1612,7 +1633,8 @@ func _dodge_words(delta: float) -> void:
 				rects.append(Rect2(sb.position + Vector2(_sign_dx, _sign_dy), sb.size))
 			var lw := _last_banner.size
 			var llx := maxf(lw.x * 0.5 + 20.0, view.x * 0.3)
-			var spots2: Array = [Vector2(view.x * 0.5, 160.0), Vector2(llx, 160.0), Vector2(view.x * 0.5, view.y * 0.36), Vector2(llx, view.y * 0.36),
+			var top := _line_top(view)
+			var spots2: Array = [Vector2(view.x * 0.5, top), Vector2(llx, top), Vector2(view.x * 0.5, view.y * 0.36), Vector2(llx, view.y * 0.36),
 				Vector2(view.x * 0.5, view.y * 0.5), Vector2(view.x * 0.5, view.y * 0.64)]
 			var g2 := _free_spot(rects, lw, spots2)
 			_line_y = g2.y
@@ -2159,6 +2181,7 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 			look.wet.append([float(q.x0) - 120.0, float(q.x1) + 120.0, float(q.y)])
 			look.fog = Color(0.24, 0.15, 0.09)
 			look.fog_soft = true
+	look.deep_caps = bool(data.get("v6", false)) and not look.wet.is_empty()
 	add_child(look)
 	if under.is_empty() and _branch_start(top[0]):
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)

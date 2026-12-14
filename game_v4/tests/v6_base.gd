@@ -8,7 +8,7 @@ var level: Node2D
 
 
 func _init() -> void:
-	var dir := OS.get_user_data_dir() + "/v6check_"
+	var dir := OS.get_user_data_dir() + "/v6check_" + OS.get_environment("V6_TAG")      # (V6_TAG: runs side by side keep their own files)
 	for pair in [["EC_PATH", "eco"], ["PIECES_PATH", "pieces"], ["CARDS_PATH", "cards"], ["DEEDS_PATH", "deeds"], ["PROGRESS_PATH", "progress"]]:
 		var path: String = dir + String(pair[1]) + ".json"
 		OS.set_environment(String(pair[0]), path)
@@ -117,6 +117,11 @@ func arena_drive(a: Arena, mode: String) -> void:
 		var away := Vector2(0.0, 1.0 if h.pos.y < 2.0 else -1.0)
 		if String(a.boss.attack.shape) == "radius":
 			away = (h.pos - (a.boss.pos as Vector2)).normalized()
+			var next: Vector2 = (h.pos as Vector2) + away * 0.7        # with its back to the edge it goes round, not into it
+			if a._clamp(next).distance_to(next) > 0.1:
+				away = away.orthogonal()
+				if away.dot(Vector2(Arena.W * 0.5, Arena.H * 0.5) - (h.pos as Vector2)) < 0.0:
+					away = -away
 		elif String(a.boss.attack.shape) == "circles":
 			away = Vector2(-1.0 if h.pos.x > 3.5 else 1.0, away.y)
 		a.move = away
@@ -142,6 +147,8 @@ func arena_drive(a: Arena, mode: String) -> void:
 			return
 	var to: Vector2 = back - h.pos
 	a.move = to.limit_length(1.0) if to.length() > 0.2 else Vector2.ZERO
+	if seen and String(a.boss.state) == "tele" and a.in_danger((h.pos as Vector2) + a.move * 0.2):
+		a.move = Vector2.ZERO                      # it does not walk back into the warning it has just left
 	var close_enough: bool = (h.pos - (a.boss.pos as Vector2)).length() < (1.65 if String(a.d.hero) != "arsam" else 4.0)
 	var hero_step: bool = not step.is_empty() and String(step.by) == "hero"
 	if close_enough and (a.window_t > 0.0 or (hero_step and a._behind(h.pos)) or mode == "hit_only"):

@@ -22,7 +22,14 @@
  ],
  "cages": [],
  "key_spots": [],
- "vines": [],
+ "vines": [
+  [
+   5080,
+   216,
+   280,
+   0.35
+  ]
+ ],
  "enemies": [
   [
    "murkling",
@@ -56,6 +63,22 @@
   [
    [
     -400,
+    960
+   ],
+   [
+    420,
+    960
+   ],
+   [
+    550,
+    1065
+   ],
+   [
+    600,
+    1065
+   ],
+   [
+    730,
     960
    ],
    [
@@ -133,25 +156,29 @@
     "id": "a1",
     "helper": "tamrel",
     "x": 880,
-    "y": 940
+    "y": 940,
+    "line": "l2a_help_a1"
    },
    {
     "id": "a2",
     "helper": "tamrel",
     "x": 1780,
-    "y": 840
+    "y": 840,
+    "line": "l2a_help_a2"
    },
    {
     "id": "a3",
     "helper": "tamrel",
     "x": 3960,
-    "y": 1080
+    "y": 1080,
+    "line": "l2a_help_a3"
    },
    {
     "id": "a5",
     "helper": "tamrel",
     "x": 4700,
-    "y": 880
+    "y": 880,
+    "line": "l2a_help_a5"
    }
   ]
  },
@@ -163,8 +190,15 @@
    "key": "l2a_say_start"
   },
   {
+   "type": "v6_loose",
+   "x0": 420,
+   "x1": 730,
+   "x": 420,
+   "y": 960
+  },
+  {
    "type": "v6_say",
-   "x": 720,
+   "x": 790,
    "y": 940,
    "key": "l2a_say_tamrel"
   },
@@ -177,6 +211,15 @@
    "look": "beam",
    "hold": 1.6,
    "say": "l2a_say_beam"
+  },
+  {
+   "type": "v6_trace",
+   "x": 1850,
+   "y": 860,
+   "need": [
+    "P1"
+   ],
+   "lock": true
   },
   {
    "type": "v6_gate",
@@ -242,11 +285,16 @@
      860
     ],
     [
-     2950,
-     940
+     1880,
+     860
     ]
    ],
-   "say": "l2a_say_stone"
+   "say": "l2a_say_stone",
+   "looks": [
+    "hollow",
+    "branch",
+    "nest"
+   ]
   },
   {
    "type": "v6_item",
@@ -255,45 +303,64 @@
    "n": 2,
    "spots": [
     [
-     2900,
-     900
+     2790,
+     860
     ],
     [
      4180,
      1100
     ],
     [
-     4460,
-     990
+     4720,
+     900
     ]
+   ],
+   "looks": [
+    "branch",
+    "nest",
+    "hollow"
    ]
   },
   {
-   "type": "v6_item",
-   "id": "stones3",
-   "kind": "stone",
-   "n": 1,
+   "type": "v6_task",
+   "x": 1380,
+   "y": 960,
    "spots": [
     [
-     3240,
-     1100
+     1380,
+     960
     ],
     [
-     5450,
-     900
+     2660,
+     860
     ],
     [
      4780,
      900
     ]
-   ]
+   ],
+   "who": "pilo",
+   "flag": "a_crack",
+   "look": "crack",
+   "hold": 1.2,
+   "give": {
+    "stone": 1
+   },
+   "sound": "stone_take",
+   "say": "l2a_say_crack"
   },
   {
    "type": "l1_reed",
-   "x": 3060,
-   "y": 1028,
+   "x": 2740,
+   "y": 860,
    "h": 120,
    "art": "res://art/l2/reed_ground.png"
+  },
+  {
+   "type": "v6_say",
+   "x": 2740,
+   "y": 840,
+   "key": "l2a_say_reed"
   },
   {
    "type": "l1_water",
@@ -327,6 +394,23 @@
    "t40": true
   },
   {
+   "type": "v6_sound",
+   "x": 3560,
+   "y": 1200,
+   "sound": "water_flow_loop"
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 3640,
+   "y": 1540
+  },
+  {
+   "type": "v6_secret",
+   "x": 3490,
+   "y": 1550
+  },
+  {
    "type": "v6_piece",
    "id": "P2",
    "spots": [
@@ -343,6 +427,18 @@
      1100
     ]
    ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3860,
+   "y": 1100,
+   "who": "tamrel",
+   "flag": "p2_hooked",
+   "look": "hook",
+   "hold": 1.6,
+   "alt_for": "P2",
+   "tag": "v6_hook_tag",
+   "say": "l2a_say_hooked"
   },
   {
    "type": "v6_say",
@@ -409,6 +505,27 @@
    "x": 4730,
    "y": 530,
    "needs": []
+  },
+  {
+   "type": "v6_wall",
+   "x": 4880,
+   "y": 530,
+   "h": 240,
+   "w": 54
+  },
+  {
+   "type": "v6_secret",
+   "x": 4880,
+   "y": 290
+  },
+  {
+   "type": "v6_solid",
+   "x0": 5030,
+   "x1": 5170,
+   "x": 5030,
+   "y": 190,
+   "needs": [],
+   "trunk": 114
   },
   {
    "type": "l1_sidemark",
@@ -491,7 +608,8 @@
    "flag": "boss_free",
    "needs": [
     "weights_ok"
-   ]
+   ],
+   "after": "l2a_say_after_guardian"
   },
   {
    "type": "v6_item",
@@ -502,6 +620,12 @@
    "needs": [
     "boss_free"
    ]
+  },
+  {
+   "type": "v6_say",
+   "x": 6920,
+   "y": 880,
+   "key": "l2a_say_marks"
   },
   {
    "type": "v6_task",
@@ -593,6 +717,12 @@
    "key": "l2a_goal_pan",
    "x": 4900,
    "until": "s5_pan"
+  },
+  {
+   "key": "l2a_goal_crack",
+   "x": 1380,
+   "until": "a_crack",
+   "at_task": "a_crack"
   },
   {
    "key": "l2a_goal_stones",
@@ -732,6 +862,20 @@
     ]
    ],
    90
+  ],
+  [
+   [
+    [
+     5120,
+     520
+    ],
+    [
+     5330,
+     760
+    ]
+   ],
+   90
   ]
- ]
+ ],
+ "cloak": true
 }

@@ -29,6 +29,7 @@ class MossTerrain extends Node2D:
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
 	var cap_l := true                    ## ... the left one (not where another run continues this one)
 	var cap_r := true
+	var deep_caps := false               ## V6 pond parts: a second column under the first one
 	var cap_soft := false                ## the run ends at the exit gate: its column is lower, rounder and fades out downward (no dark block under the gate)
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
 	var under := PackedVector2Array()    ## a floating rock: its own underside line (left to right)
@@ -156,6 +157,16 @@ class MossTerrain extends Node2D:
 						mat.shader = sh
 						sp.material = mat
 					add_child(sp)
+					if deep_caps:                     # rule 25: beside a deep pond the camera goes down past the column: its rock goes on below
+						var step := (sp.region_rect.size.y if sp.region_enabled else float(col.get_height())) * sc * 0.6
+						for k in [1, 2, 3]:
+							var more := sp.duplicate() as Sprite2D
+							more.position.y += step * k
+							if k % 2 == 1:            # mirrored in place, so the same stones do not stack
+								more.flip_h = true
+								more.offset.x = -col.get_width() * 0.38
+							add_child(more)
+							move_child(more, sp.get_index())
 
 	static func _subdivide(line: PackedVector2Array, step: float) -> PackedVector2Array:
 		var out := PackedVector2Array()

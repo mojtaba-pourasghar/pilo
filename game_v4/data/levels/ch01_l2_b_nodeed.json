@@ -22,7 +22,14 @@
  ],
  "cages": [],
  "key_spots": [],
- "vines": [],
+ "vines": [
+  [
+   6300,
+   296,
+   250,
+   0.35
+  ]
+ ],
  "enemies": [
   [
    "murkling",
@@ -149,19 +156,22 @@
     "id": "b1",
     "helper": "quorin",
     "x": 1100,
-    "y": 940
+    "y": 940,
+    "line": "l2b_help_b1"
    },
    {
     "id": "b3",
     "helper": "quorin",
     "x": 5300,
-    "y": 1080
+    "y": 1080,
+    "line": "l2b_help_b3"
    },
    {
     "id": "b6",
     "helper": "quorin",
     "x": 6750,
-    "y": 900
+    "y": 900,
+    "line": "l2b_help_b6"
    }
   ]
  },
@@ -177,6 +187,15 @@
    "x": 800,
    "y": 940,
    "key": "l2b_say_quorin"
+  },
+  {
+   "type": "v6_trace",
+   "x": 1250,
+   "y": 960,
+   "need": [
+    "Q1"
+   ],
+   "lock": true
   },
   {
    "type": "v6_task",
@@ -199,10 +218,29 @@
    "why": "why_rope"
   },
   {
+   "type": "l1_reed",
+   "x": 1640,
+   "y": 960,
+   "h": 120,
+   "art": "res://art/l2/reed_ground.png"
+  },
+  {
+   "type": "v6_say",
+   "x": 1660,
+   "y": 940,
+   "key": "l2b_say_reed"
+  },
+  {
    "type": "v6_say",
    "x": 1700,
    "y": 940,
    "key": "l2b_say_plate"
+  },
+  {
+   "type": "v6_say",
+   "x": 1880,
+   "y": 890,
+   "key": "l2b_say_logs"
   },
   {
    "type": "v6_span",
@@ -247,6 +285,19 @@
    "needs_flag": "b_pipe"
   },
   {
+   "type": "v6_solid",
+   "x0": 3080,
+   "x1": 3200,
+   "x": 3080,
+   "y": 700,
+   "needs": []
+  },
+  {
+   "type": "v6_secret",
+   "x": 3140,
+   "y": 700
+  },
+  {
    "type": "v6_task",
    "x": 3760,
    "y": 900,
@@ -274,11 +325,20 @@
    "plate": 3930
   },
   {
-   "type": "l1_reed",
-   "x": 4520,
-   "y": 900,
-   "h": 120,
-   "art": "res://art/l2/reed_ground.png"
+   "type": "v6_target",
+   "x": 4540,
+   "y": 600,
+   "flag": "b_weight",
+   "say": "l2b_say_weight"
+  },
+  {
+   "type": "v6_gate",
+   "x": 4640,
+   "y": 1100,
+   "needs": [
+    "b_weight"
+   ],
+   "why": "why_weight"
   },
   {
    "type": "l1_water",
@@ -312,6 +372,12 @@
    "t40": true
   },
   {
+   "type": "v6_sound",
+   "x": 4950,
+   "y": 1200,
+   "sound": "water_flow_loop"
+  },
+  {
    "type": "v6_piece",
    "id": "Q2",
    "spots": [
@@ -328,6 +394,22 @@
      1100
     ]
    ]
+  },
+  {
+   "type": "v6_task",
+   "x": 5330,
+   "y": 1100,
+   "who": "quorin",
+   "flag": "q2_hooked",
+   "look": "hook",
+   "hold": 1.6,
+   "r": 60,
+   "needs": [
+    "b_light"
+   ],
+   "alt_for": "Q2",
+   "tag": "v6_hook_tag",
+   "say": "l2b_say_hooked"
   },
   {
    "type": "v6_task",
@@ -364,6 +446,15 @@
    "x": 5990,
    "y": 548,
    "needs": []
+  },
+  {
+   "type": "v6_solid",
+   "x0": 6240,
+   "x1": 6380,
+   "x": 6240,
+   "y": 270,
+   "needs": [],
+   "trunk": 114
   },
   {
    "type": "l1_sidemark",
@@ -403,7 +494,8 @@
    "flag": "boss_free",
    "needs": [],
    "rig": "en02_barkshield_murk",
-   "scale": 0.66
+   "scale": 0.66,
+   "after": "l2b_say_after_guardian"
   },
   {
    "type": "v6_task",
@@ -446,7 +538,8 @@
    "x": 6950,
    "y": 920,
    "collapse": "got_piece",
-   "warn": 0.55
+   "warn": 0.55,
+   "chain": 0.8
   },
   {
    "type": "v6_span",
@@ -455,7 +548,8 @@
    "x": 7150,
    "y": 920,
    "collapse": "got_piece",
-   "warn": 0.55
+   "warn": 0.55,
+   "chain": 1.4
   },
   {
    "type": "v6_span",
@@ -464,7 +558,8 @@
    "x": 7350,
    "y": 920,
    "collapse": "got_piece",
-   "warn": 0.55
+   "warn": 0.55,
+   "chain": 2.0
   },
   {
    "type": "v6_span",
@@ -473,7 +568,8 @@
    "x": 7550,
    "y": 920,
    "collapse": "got_piece",
-   "warn": 0.55
+   "warn": 0.55,
+   "chain": 2.6
   },
   {
    "type": "v6_task",
@@ -513,6 +609,11 @@
    "key": "l2b_goal_knot",
    "x": 3760,
    "until": "b_knot"
+  },
+  {
+   "key": "l2b_goal_weight",
+   "x": 4540,
+   "until": "b_weight"
   },
   {
    "key": "l2b_goal_light",

@@ -14,6 +14,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_manifests()
 	_placeholder_rigs()
+	_level2_rigs()
 	await _arsam()
 	await _grandfather()
 	print("\n%d checks, %d failed" % [_checks, _fails])
@@ -37,6 +38,45 @@ func _placeholder_rigs() -> void:
 					turned[n] = true
 		ok(r.bones.size() >= 12 and turned.size() >= 5, "placeholder rig %s: %d joints, %d of them turn while running" % [who, r.bones.size(), turned.size()])
 		r.queue_free()
+
+
+## rule 27: every other living thing of level 2 is a tree of separate parts whose joints move (birds and butterflies of the
+## sky are frame-by-frame drawings, not one sliding picture)
+func _level2_rigs() -> void:
+	for who in ["fox_s1", "fox_s2"]:
+		var fox := FoxRig.new()
+		add_child(fox)
+		fox.build(who)
+		_turns(who, fox, func(i): fox.anim("run", i / 60.0, 1.0 / 60.0), 8, 5)
+		fox.queue_free()
+	for who in ["en02_barkshield_murk", "en02_barkshield_freed"]:
+		var beast := PartRig.new()
+		add_child(beast)
+		beast.build(who)
+		_turns(who, beast, func(i): Arena.beast(beast, i / 60.0, true), 7, 6)
+		beast.queue_free()
+	for who in ["murkling", "smoke_fish"]:
+		var c := CreatureRig.make(who)
+		add_child(c)
+		c.speed = 90.0
+		_turns(who, c, func(_i): c.tick(1.0 / 60.0), 6, 3)
+		c.queue_free()
+
+
+## `drive` poses the rig for frame i; counts the joints that turn, move or stretch against the first frame
+func _turns(who: String, rig: PartRig, drive: Callable, joints: int, moving: int) -> void:
+	var rest := {}
+	var turned := {}
+	for i in 90:
+		drive.call(i)
+		for n in rig.bones:
+			var b := rig.bones[n] as Node2D
+			var now := [b.rotation, b.position, b.scale]
+			if not rest.has(n):
+				rest[n] = now
+			elif absf(now[0] - rest[n][0]) > 0.02 or (now[1] as Vector2).distance_to(rest[n][1]) > 1.0 or (now[2] as Vector2).distance_to(rest[n][2]) > 0.02:
+				turned[n] = true
+	ok(rig.bones.size() >= joints and turned.size() >= moving, "rig %s: %d parts, %d of them move on their own" % [who, rig.bones.size(), turned.size()])
 
 
 func ok(cond: bool, what: String) -> void:

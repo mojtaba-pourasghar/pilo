@@ -72,6 +72,35 @@ func _ready() -> void:
 	call_deferred("_hook_enemies")
 
 
+## the fox grows in front of the player: a ring of light, then the older rig stands there
+func evolve(to: int) -> void:
+	if kind_id == "pilo_elder" or to <= stage:
+		return
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+	stage = to
+	_cfg = d.stage_rules[str(stage)]
+	var fox := FoxRig.new()
+	fox.build(d.stages[stage - 1].rig)
+	_rig.queue_free()
+	_rig = fox
+	_rig.scale = Vector2(_face, 1.0) * float(_cfg.scale) * 0.4
+	add_child(_rig)
+	create_tween().tween_property(_rig, "scale", Vector2(_face, 1.0) * float(_cfg.scale), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var ring := Sprite2D.new()
+	ring.texture = BowShot._soft_dot()
+	ring.material = BowShot._add()
+	ring.modulate = Color(1.0, 0.86, 0.45, 0.9)
+	ring.position = Vector2(0, -40)
+	ring.scale = Vector2(0.4, 0.4)
+	ring.z_index = 30
+	add_child(ring)
+	var tw := ring.create_tween()
+	tw.tween_property(ring, "scale", Vector2(4.5, 4.5), 1.2)
+	tw.parallel().tween_property(ring, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(ring.queue_free)
+	Snd.play("piece_found", -2.0, 0.8)
+
+
 func _hook_enemies() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		e.pushed_hero.connect(func(_p): scare())
@@ -161,6 +190,7 @@ func say(text: String, secs := 3.5) -> void:
 	_bubble_l.text = text
 	_bubble_t = secs
 	_bubble.visible = true
+	_update_bubble(0.0)          # placed at once: a window may pause the game in this same frame
 
 
 func _update_bubble(delta: float) -> void:
@@ -172,7 +202,11 @@ func _update_bubble(delta: float) -> void:
 		return
 	_bubble.reset_size()
 	var sp: Vector2 = get_viewport().get_canvas_transform() * (global_position + Vector2(0, -170))
-	_bubble.position = Vector2(clampf(sp.x - _bubble.size.x * 0.5, 8.0, get_viewport_rect().size.x - _bubble.size.x - 8.0), clampf(sp.y - _bubble.size.y, 190.0, 640.0))
+	var left := 130.0 if level.get("v6") != null else 8.0       # (clear of the hint lamp of V6 levels)
+	_bubble.position = Vector2(clampf(sp.x - _bubble.size.x * 0.5, left, maxf(left, get_viewport_rect().size.x - _bubble.size.x - 8.0)), clampf(sp.y - _bubble.size.y, 190.0, 640.0))
+	var line: Variant = level.get("_last_banner") if level.get("v6") != null else null
+	if line != null and is_instance_valid(line) and (line as Control).get_global_rect().grow(8.0).intersects(_bubble.get_global_rect()):
+		_bubble.position.y = (line as Control).get_global_rect().end.y + 12.0       # (two lines never lie on each other)
 
 
 ## is this point under the surface of a pond? (feet; the banks above it are dry)

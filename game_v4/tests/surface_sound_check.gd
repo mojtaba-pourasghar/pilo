@@ -45,7 +45,7 @@ func _run() -> void:
 			["water", Vector2(16640, 1430)], ["swim", Vector2(14000, 1550)]]],
 			["ch01_l1_b", [["grass", Vector2(2000, 700)], ["stone", Vector2(1200, 600)], ["wood", Vector2(16750, 380)], ["dirt", Vector2(17450, 800)]]]]
 	var v6_cases := {
-		"ch01_l2_a": [["grass", Vector2(600, 900)], ["wood", Vector2(2300, 800)], ["stone", Vector2(4000, 1040)], ["swim", Vector2(3560, 1300)],
+		"ch01_l2_a": [["grass", Vector2(250, 900)], ["wood", Vector2(575, 900)], ["wood", Vector2(2300, 800)], ["stone", Vector2(4000, 1040)], ["swim", Vector2(3560, 1300)],
 				["grass", Vector2(6800, 840)]],
 		"ch01_l2_b": [["grass", Vector2(600, 900)], ["wood", Vector2(5840, 650)], ["stone", Vector2(4470, 840)], ["swim", Vector2(4950, 1300)],
 				["grass", Vector2(8300, 860)]],

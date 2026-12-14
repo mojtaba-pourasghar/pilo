@@ -129,7 +129,7 @@ static func voice_names(id: String) -> Array:
 	var n := id.replace(".", "_")
 	var out := [n, "vo_" + n]                       # the recorded files are named vo_<speaker>_<id> (docs/audio/L1_VOICE_SCRIPT.md)
 	if not n.begins_with("vo_"):
-		for who in ["nar", "gf", "ar", "hp"]:
+		for who in ["nar", "gf", "ar", "hp", "tam", "qur", "pil"]:
 			out.append("vo_%s_%s" % [who, n])
 	return out
 

@@ -59,5 +59,12 @@ func give(id: String, n := 1) -> void:
 func goal() -> Dictionary:
 	for g in level.data.get("goals", []):
 		if not has(String(g.until)):
+			if g.has("at_task"):                          # (its place is seeded: the arrow points where the job really is)
+				for n in level.get_tree().get_nodes_in_group("v6_task"):
+					if String(n.d.flag) == String(g.at_task):
+						var out: Dictionary = (g as Dictionary).duplicate()
+						out.x = n.global_position.x
+						out.y = n.global_position.y
+						return out
 			return g
 	return {}

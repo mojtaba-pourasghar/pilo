@@ -4,6 +4,7 @@
  "companion": "pilo_elder",
  "helper": "tamrel",
  "intro": "arena_intro_a",
+ "logs": [[2.2, 0.25], [5.6, 0.3]],
  "boss": {
   "name": "boss_barkshield",
   "rig": "en02_barkshield_murk",
@@ -87,6 +88,7 @@
     {
      "id": "slam",
      "shape": "circles",
+     "seq": true,
      "r": 0.8,
      "tele": 0.9,
      "halves": 1,
@@ -96,7 +98,7 @@
    "combo": 2
   }
  ],
- "chain_damage": 7,
+ "chain_damage": 6,
  "window_extra": 3,
  "chain_window": 3.5,
  "follow_tele": 0.8,

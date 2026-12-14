@@ -47,6 +47,15 @@ var _stick_at := Vector2.ZERO
 var _said := ""
 var _say_t := 0.0
 var _log_cool := 0.0
+var heals: Array = []            ## {pos, t}: one heart on the floor per phase (rule 23), taken only when the hero is hurt
+var combo_hits := 0              ## blows in quick succession; the third is stronger
+var _combo_t := 0.0
+var slam_i := 0                  ## which circle of the slam warns now (they come one after another)
+var _shake := 0.0
+var _show_t := 0.0               ## a phase ends: a short show (the guardian roars, the floor shakes), nothing hurts
+var _fade := 1.0                 ## 1 = the screen is covered: the fight comes in and goes out through it (rule 16)
+var _veil: ColorRect
+var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
 
 
 static func load_data(id: String) -> Dictionary:
@@ -86,7 +95,24 @@ func _ready() -> void:
 	boss = {"rig": rig, "pos": Vector2(5.2, 2.0), "face": -1.0, "state": "idle", "t": 1.6, "attack": {}, "stun": 0.0, "distract": 0.0, "hp": 100.0, "stuck": 0.0, "goto": Vector2.INF}
 	if d.has("intro"):
 		say(String(d.intro))
+	var top := CanvasLayer.new()
+	top.layer = 40
+	add_child(top)
+	_veil = ColorRect.new()
+	_veil.color = Color("101c36")
+	_veil.size = _view
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_veil)
+	_fade = 0.0 if manual else 1.0
+	_veil.modulate.a = _fade
+	Snd.play("arena_in", -4.0)
+	_drop_heal()
 	_place()
+
+
+func _drop_heal() -> void:
+	heals.clear()
+	heals.append({"pos": Vector2(1.0 + 0.9 * phase, 3.3 if phase % 2 == 1 else 0.6), "t": 0.0})
 
 
 func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
@@ -101,11 +127,13 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 			var r := GrandfatherRig.new()
 			r.set_base_scale(0.214)
 			rig = r
-		"pilo":
+		"pilo", "pilo_elder":                  # the old world's cub: the same fox rig, stage 1, dark (never a grey doll)
 			var f := FoxRig.new()
 			var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
-			var stage := Companion.stage_for_progress()
+			var stage := 1 if who == "pilo_elder" else Companion.stage_for_progress()
 			f.build(cfg.stages[stage - 1].rig)
+			if who == "pilo_elder":
+				f.modulate = Companion.ELDER_TINT
 			s = maxf(float(cfg.stage_rules[str(stage)].scale) * 0.72, Companion.ARENA_CUB_SCALE)
 			rig = f
 		_:
@@ -140,6 +168,7 @@ func _clamp(p: Vector2) -> Vector2:
 func say(key: String) -> void:
 	_said = Strings.t(key)
 	_say_t = 3.4
+	Snd.voice(key)
 
 
 # ------------------------------------------------------------------------------------------------ the player's actions
@@ -161,6 +190,13 @@ func do_attack() -> bool:
 		return false
 	attack_cool = 0.55
 	h.act = 0.3
+	combo_hits = combo_hits + 1 if _combo_t > 0.0 else 1
+	_combo_t = 1.0
+	var hard := 1.0
+	if combo_hits >= 3:
+		combo_hits = 0
+		hard = 1.6
+		h.act = 0.45
 	var dist: float = (boss.pos - h.pos).length()
 	h.face = signf(boss.pos.x - h.pos.x) if absf(boss.pos.x - h.pos.x) > 0.05 else h.face
 	var secret: Dictionary = d.get("secret", {})
@@ -169,11 +205,13 @@ func do_attack() -> bool:
 		return true
 	if String(d.hero) == "arsam":
 		Snd.play("arrow", -3.0)
-		shots.append({"pos": h.pos, "vel": (boss.pos - h.pos).normalized() * 9.0, "t": 0.0, "from_back": _behind(h.pos)})
+		shots.append({"pos": h.pos, "vel": (boss.pos - h.pos).normalized() * 9.0, "t": 0.0, "from_back": _behind(h.pos), "hard": hard})
 		return true
-	Snd.play("hit", -2.0, 0.8)
+	Snd.play("hit", -2.0, 0.8 if hard <= 1.0 else 0.55)
 	if dist < 1.7:
-		_strike_boss(7.0, _behind(h.pos))
+		if hard > 1.0:
+			_shake = 0.25
+		_strike_boss(7.0 * hard, _behind(h.pos))
 	return true
 
 
@@ -220,9 +258,10 @@ func do_helper() -> bool:
 	var fx := Inventory.helper_fx(String(d.helper))      # the bought levels (V6_01 §1.8)
 	p.cool = float(cfg.active.cooldown) * float(fx.cooldown_k)
 	p.act = 0.7
-	Snd.play("hit", -3.0, 1.3)
+	Snd.play("shield_spark" if String(cfg.active.role) != "distract" else "quorin_flash", -3.0)
 	if String(cfg.active.role) == "distract":
 		boss.stun = maxf(boss.stun, 2.0 * float(fx.effect_k))
+		boss.flash = 0.5
 		if String(boss.state) == "tele" and String(boss.attack.get("shape", "")) == "reflect":
 			boss.state = "idle"
 			boss.t = 1.0
@@ -255,6 +294,10 @@ func _step() -> Dictionary:
 
 
 func _advance_chain() -> void:
+	if String((d.chain as Array)[chain_i].act) == "small":
+		fall_t = 1.4
+		Snd.play("rope_cut", -4.0)
+		_shake = 0.3
 	chain_i += 1
 	chain_t = 4.0
 	if chain_i >= (d.chain as Array).size():
@@ -267,6 +310,8 @@ func _advance_chain() -> void:
 		boss.t = 1.0
 		_lower(float(d.get("chain_damage", CHAIN_DAMAGE)))
 		say("arena_chain")
+		Snd.play("boss_stagger", -4.0)
+		_shake = 0.35
 
 
 ## behind it: on the side its face is turned away from
@@ -302,6 +347,14 @@ func _lower(amount: float) -> void:
 	if next != phase:
 		phase = next
 		say(String(d.phases[phase - 1].get("say", "arena_phase")))
+		_show_t = 1.3
+		_shake = 0.9
+		shots.clear()
+		boss.state = "idle"
+		boss.t = 1.0
+		boss.combo = 0
+		Snd.play("boss_roar", -3.0)
+		_drop_heal()
 	if float(boss.hp) <= 0.0:
 		_win()
 
@@ -316,7 +369,8 @@ func _win() -> void:
 	var at: Vector2 = boss.rig.position
 	boss.rig.build(String(d.boss.freed))
 	boss.rig.position = at
-	Snd.play("heart", -2.0, 1.1)
+	Snd.play("boss_free", -2.0)
+	heals.clear()
 	say("arena_freed")
 
 
@@ -354,10 +408,16 @@ func _process(delta: float) -> void:
 	if not manual:
 		_keys()
 		step(delta)
+		_fade = move_toward(_fade, 1.0 if over and _end_t < 0.45 else 0.0, delta * 2.4)
+		if _veil != null:
+			_veil.modulate.a = _fade
+	_shake = maxf(0.0, _shake - delta)
+	offset = Vector2(sin(_shake * 93.0), cos(_shake * 71.0)) * minf(_shake, 0.4) * 22.0 * _k
 
 
 func step(delta: float) -> void:
 	_say_t = maxf(0.0, _say_t - delta)
+	fall_t = maxf(0.0, fall_t - delta)
 	if over:
 		_end_t -= delta
 		if boss.rig != null and won:
@@ -366,6 +426,7 @@ func step(delta: float) -> void:
 		_animate(delta)
 		if _end_t <= 0.0 and not is_queued_for_deletion():
 			get_tree().paused = false
+			_uncover()
 			ended.emit(won)
 			queue_free()
 		return
@@ -381,10 +442,16 @@ func step(delta: float) -> void:
 		m.invuln = maxf(0.0, m.invuln - delta)
 		m.cool = maxf(0.0, m.cool - delta)
 		m.act = maxf(0.0, m.act - delta)
+	_combo_t = maxf(0.0, _combo_t - delta)
+	boss.flash = maxf(0.0, float(boss.get("flash", 0.0)) - delta)
 	_move_hero(delta)
 	_allies(delta)
-	_boss(delta)
+	if _show_t > 0.0:
+		_show_t -= delta
+	else:
+		_boss(delta)
 	_shots(delta)
+	_heals(delta)
 	boss.rig.modulate = boss.rig.modulate.lerp(Color.WHITE, 1.0 - exp(-delta * 6.0))
 	_place()
 	_animate(delta)
@@ -399,6 +466,33 @@ func _move_hero(delta: float) -> void:
 		h.face = signf(v.x)
 
 
+## the veil stays a moment over the level as the arena leaves it
+func _uncover() -> void:
+	if manual or level == null:
+		return
+	var top := CanvasLayer.new()
+	top.layer = 40
+	level.add_child(top)
+	var veil := ColorRect.new()
+	veil.color = Color("101c36")
+	veil.size = _view
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(veil)
+	var tw := top.create_tween()
+	tw.tween_property(veil, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(top.queue_free)
+
+
+func _heals(delta: float) -> void:
+	var h := hero()
+	for p in heals.duplicate():
+		p.t += delta
+		if int(h.hp) < int(h.max) and (h.pos - p.pos).length() < 0.45:
+			h.hp = mini(int(h.max), int(h.hp) + 2)
+			Snd.play("heart", -3.0)
+			heals.erase(p)
+
+
 ## is the place inside what the telegraphed attack will hit
 func in_danger(p: Vector2) -> bool:
 	if String(boss.state) != "tele":
@@ -410,8 +504,9 @@ func in_danger(p: Vector2) -> bool:
 		"radius":
 			return (p - (boss.pos as Vector2)).length() < float(a.r)
 		"circles":
-			for c in a.spots:
-				if (p - (c as Vector2)).length() < float(a.r):
+			var spots: Array = a.spots
+			for i in range(mini(slam_i, spots.size() - 1), spots.size()):
+				if (p - (spots[i] as Vector2)).length() < float(a.r) and (i == slam_i or not a.get("seq", false)):
 					return true
 		"cone":
 			var to: Vector2 = p - (boss.pos as Vector2)
@@ -526,17 +621,33 @@ func _boss(delta: float) -> void:
 
 func _warn(follow_up := false) -> void:
 	boss.attack = _pick_attack()
+	slam_i = 0
 	boss.state = "tele"
 	boss.t = maxf(0.7, float(d.get("follow_tele", 0.8))) if follow_up else maxf(0.7, float(boss.attack.tele))      # (a follow-up comes faster, never under 0.7 s)
 	boss.attack.tele = boss.t
 	stats.tele_min = minf(float(stats.tele_min), float(boss.t))
 	stats.attacks += 1
-	Snd.play("hit", -8.0, 0.5)
+	Snd.play("tele_" + String(boss.attack.get("id", "push")), -6.0)
 
 
 func _strike() -> void:
 	var a: Dictionary = boss.attack
 	var shape := String(a.shape)
+	if shape == "circles" and a.get("seq", false):
+		var spot: Vector2 = a.spots[slam_i]
+		for m in members:
+			if (m.pos - spot).length() < float(a.r):
+				hurt(m, int(a.halves))
+		Snd.play("atk_slam", -4.0)
+		_shake = 0.3
+		if slam_i < (a.spots as Array).size() - 1:
+			slam_i += 1
+			boss.t = 0.7
+			a.tele = 0.7
+			return
+		boss.state = "recover"
+		boss.t = float(a.window)
+		return
 	if shape != "reflect":
 		for m in members:
 			if in_danger(m.pos):
@@ -544,7 +655,9 @@ func _strike() -> void:
 					m.pos = _clamp(m.pos + Vector2(float(a.dir) * 1.1, 0))
 	if shape == "line":
 		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))
-	Snd.play("gate", -6.0, 0.7)
+	Snd.play("atk_" + String(a.get("id", "push")), -5.0)
+	if shape == "line" or shape == "radius":
+		_shake = 0.2
 	boss.state = "recover"
 	boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
 
@@ -563,7 +676,8 @@ func _shots(delta: float) -> void:
 					say("arena_reflect")
 					continue
 				shots.erase(s)
-				_strike_boss(6.0, bool(s.from_back))
+				Snd.play("arrow_hit", -5.0)
+				_strike_boss(6.0 * float(s.get("hard", 1.0)), bool(s.from_back))
 				continue
 		if s.get("back_to_hero", false) and (hero().pos - s.pos).length() < 0.4:
 			shots.erase(s)
@@ -617,7 +731,29 @@ func _animate(delta: float) -> void:
 	elif float(boss.stuck) > 0.0 or float(boss.stun) > 0.0:
 		b.rotation = sin(t * 11.0) * 0.05
 	b.position.y += sin(t * 2.6) * 3.0 * _k
+	var at: Vector2 = boss.pos
+	var moved: bool = not over and boss.has("was") and at.distance_to(boss.was) > delta * 0.2
+	boss["was"] = at
+	beast(b, t, moved or won, String(boss.state) == "tele", float(boss.stuck) > 0.0 or float(boss.stun) > 0.0)
 	_draw_node.queue_redraw()
+
+
+## the guardian's own joints (rule 27): steps while it walks or charges, a lowered head and dug-in legs while it warns,
+## a shaken head while dazed; the tail never rests
+static func beast(rig: PartRig, t: float, moving: bool, warning := false, dazed := false) -> void:
+	var step := sin(t * 11.0) * 0.3 if moving else 0.0
+	for pair in [["leg_f_near", 1.0], ["leg_b_far", 1.0], ["leg_f_far", -1.0], ["leg_b_near", -1.0]]:
+		if rig.bones.has(pair[0]):
+			rig.set_angle(pair[0], step * float(pair[1]) + (0.16 if warning and String(pair[0]).begins_with("leg_f") else 0.0))
+	if rig.bones.has("head"):
+		var head := 0.05 * sin(t * 1.7)
+		if warning:
+			head = 0.22 + 0.04 * sin(t * 30.0)
+		elif dazed:
+			head = 0.24 * sin(t * 5.0)
+		rig.set_angle("head", head)
+	if rig.bones.has("tail"):
+		rig.set_angle("tail", 0.16 * sin(t * (7.0 if moving or warning else 2.3)))
 
 
 func _keys() -> void:
@@ -689,6 +825,28 @@ class Floor extends Node2D:
 		if a.d.has("water"):                            # a water edge along the near side
 			var w := PackedVector2Array([a.screen(Vector2(0, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H + 0.4)), a.screen(Vector2(0, Arena.H + 0.4))])
 			draw_colored_polygon(w, Color(0.2, 0.55, 0.7, 0.75 + 0.1 * sin(t * 2.0)))
+		# the edge of the ground: rocks and grass, so it never ends in a ruled line (rules 16, 25)
+		for i in 26:
+			var u := (i + 0.5) * Arena.W / 26.0
+			var at3 := a.screen(Vector2(u, -0.04))
+			var r3 := (15.0 + 9.0 * fmod(i * 0.618, 1.0)) * a._k
+			draw_circle(at3 + Vector2(0, 2) * a._k, r3, Color("55624a") if i % 3 else Color("6b6656"))
+			draw_line(at3 + Vector2(r3, 0), at3 + Vector2(r3 + sin(t * 1.7 + i) * 5.0 * a._k, -22.0 * a._k), Color("7c9a55"), 3.0)
+		for side in [0.0, Arena.W]:
+			for j in 7:
+				var at4 := a.screen(Vector2(side, (j + 0.5) * Arena.H / 7.0))
+				draw_circle(at4, (13.0 + 7.0 * fmod(j * 0.618, 1.0)) * a._k, Color("55624a") if j % 2 else Color("6b6656"))
+		if a.d.has("logs"):                             # A: the two logs of the bridge bank
+			for l in a.d.logs:
+				_log(a.screen(Vector2(l[0], l[1])), 1.0)
+		if a.d.has("pipe"):                             # B: the hollow pipe and the rope that holds the log up
+			var pp := a.screen(Vector2(a.d.pipe[0], a.d.pipe[1]))
+			draw_rect(Rect2(pp + Vector2(-34, -20) * a._k, Vector2(68, 20) * a._k), Color("6d6a5c"))
+			draw_circle(pp + Vector2(34, -10) * a._k, 10 * a._k, Color("1c1a16"))
+			var high := a.screen(a.boss.pos).x
+			if a.fall_t <= 0.0:
+				draw_line(pp + Vector2(0, -20 * a._k), Vector2(high, 168.0 * a._k), Color("c8a15a"), 3.0)
+				_log(Vector2(high, 186.0 * a._k), 0.8)
 		var secret: Dictionary = a.d.get("secret", {})
 		if not secret.is_empty():
 			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
@@ -711,8 +869,14 @@ class Floor extends Node2D:
 				"radius":
 					_oval(a.boss.pos, float(at.r), col, k)
 				"circles":
-					for c in at.spots:
-						_oval(c, float(at.r), col, k)
+					var spots: Array = at.spots
+					if at.get("seq", false):
+						_oval(spots[a.slam_i], float(at.r), col, k)
+						for i in range(a.slam_i + 1, spots.size()):
+							_oval(spots[i], float(at.r), Color(col, 0.1), 0.05)
+					else:
+						for c in spots:
+							_oval(c, float(at.r), col, k)
 				"cone":
 					var pts := PackedVector2Array([a.screen(a.boss.pos)])
 					for i in 9:
@@ -721,9 +885,24 @@ class Floor extends Node2D:
 					draw_colored_polygon(pts, col)
 				"reflect":
 					draw_arc(a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 40.0, -110.0) * a._k, 90.0 * a._k, -1.3 if a.boss.face > 0 else PI - 1.3, 1.3 if a.boss.face > 0 else PI + 1.3, 24, Color(0.6, 0.85, 1.0, 0.5 + 0.4 * k), 10.0)
+		for p in a.heals:                                # a heart lies on the floor: taken only when hurt
+			var at2 := a.screen(p.pos) + Vector2(0, -14.0 - 5.0 * sin(float(p.t) * 4.0)) * a._k
+			draw_texture_rect(BowShot._soft_dot(), Rect2(at2 - Vector2(40, 40) * a._k, Vector2(80, 80) * a._k), false, Color(1.0, 0.45, 0.55, 0.5))
+			draw_circle(at2 + Vector2(-7, -3) * a._k, 9 * a._k, Color("e0485a"))
+			draw_circle(at2 + Vector2(7, -3) * a._k, 9 * a._k, Color("e0485a"))
+			draw_colored_polygon(PackedVector2Array([at2 + Vector2(-15.5, 0) * a._k, at2 + Vector2(15.5, 0) * a._k, at2 + Vector2(0, 17) * a._k]), Color("e0485a"))
+		if float(a.boss.get("flash", 0.0)) > 0.0:
+			draw_texture_rect(BowShot._soft_dot(), Rect2(a.screen(a.boss.pos) - Vector2(190, 260) * a._k, Vector2(380, 380) * a._k), false, Color(1.0, 0.92, 0.55, float(a.boss.flash)))
 		for m in a.members:
 			_shadow(a.screen(m.pos), 46.0)
 		_shadow(a.screen(a.boss.pos), 120.0)
+
+	func _log(at: Vector2, s: float) -> void:
+		var k := a._k * s
+		draw_rect(Rect2(at + Vector2(-48, -26) * k, Vector2(96, 26) * k), Color("7a5230"))
+		draw_rect(Rect2(at + Vector2(-48, -26) * k, Vector2(96, 7) * k), Color("93693f"))
+		draw_circle(at + Vector2(48, -13) * k, 13 * k, Color("b08a55"))
+		draw_arc(at + Vector2(48, -13) * k, 7 * k, 0, TAU, 16, Color("7a5230"), 2.0)
 
 	func _shadow(at: Vector2, w: float) -> void:
 		draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(w, w * 0.28) * a._k, Vector2(w, w * 0.28) * 2.0 * a._k), false, Color(0.02, 0.04, 0.03, 0.55))
@@ -756,6 +935,12 @@ class Front extends Node2D:
 	func _draw() -> void:
 		var k := a._k
 		var v := a._view
+		if a.fall_t > 0.0:
+			var to := a.screen(a.boss.pos) + Vector2(0, -150 * k)
+			var f := clampf((1.4 - a.fall_t) / 0.35, 0.0, 1.0)
+			var at5 := Vector2(to.x, lerpf(186.0 * k, to.y, f * f))
+			draw_rect(Rect2(at5 + Vector2(-72, -34) * k, Vector2(144, 34) * k), Color("7a5230", minf(1.0, a.fall_t * 2.0)))
+			draw_circle(at5 + Vector2(72, -17) * k, 17 * k, Color("b08a55", minf(1.0, a.fall_t * 2.0)))
 		var bar := Rect2(v.x * 0.5 - 260 * k, 26 * k, 520 * k, 26 * k)
 		draw_rect(bar.grow(4), Color("101c36"))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(a.boss.hp) / 100.0, bar.size.y)), Color("c0533f"))

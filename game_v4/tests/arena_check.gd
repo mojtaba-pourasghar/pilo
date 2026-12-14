@@ -39,7 +39,7 @@ func run() -> void:
 			var a := await open(host, id, 100 + s)
 			var t := play(a, "skilled", 300.0)
 			wins += int(a.won)
-			bitten += int(int(a.hero().hp) <= 5)
+			bitten += int(int(a.stats.hero_hits) >= 1)
 			times.append(t)
 			await close(a)
 		times.sort()

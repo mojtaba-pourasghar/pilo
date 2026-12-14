@@ -101,7 +101,9 @@ func switch_to_near() -> bool:
 	work_left = float(cfg.switch.work_seconds) + float(Inventory.helper_fx(String(p.d.helper)).work_seconds)
 	work_total = work_left
 	switches[p.d.id] = int(switches.get(p.d.id, 0)) + 1
-	Snd.play("heart", -6.0, 0.8)
+	if int(switches[p.d.id]) == 1 and p.d.has("line"):
+		level.say_queued(Strings.t(String(p.d.line)), 3.0, String(p.d.line))
+	Snd.play("switch_role", -6.0)
 	switched.emit(String(p.d.helper))
 	return true
 
@@ -120,15 +122,22 @@ func switch_back(reason := "button") -> void:
 	active = {}
 	cooldown = float(cfg.switch.cooldown)
 	if reason == "time" or reason == "far":
-		level.say_queued(Strings.t("helper_back_" + reason), 2.6)
+		level.say_queued(Strings.t("helper_back_" + reason), 2.6, "helper_back_" + reason)
 	returned.emit(reason)
 
 
 func _physics_process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
 	var hero: HeroBody = level.hero
+	var nearest: Dictionary = {}
+	if hero != null:
+		for p in posts:
+			if nearest.is_empty() or absf(hero.global_position.x - (p.node as Node2D).global_position.x) < absf(hero.global_position.x - (nearest.node as Node2D).global_position.x):
+				nearest = p
 	for p in posts:
 		var rig: BlankRig = p.rig
+		var shown: bool = nearest.is_empty() or p == nearest
+		rig.modulate.a = move_toward(rig.modulate.a, 1.0 if shown else 0.0, delta * 3.0)
 		rig.pose = "idle"
 		if hero != null:
 			var off: float = hero.global_position.x - (p.node as Node2D).global_position.x

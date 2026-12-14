@@ -5,6 +5,7 @@
  "helper": "quorin",
  "intro": "arena_intro_b",
  "water": true,
+ "pipe": [6.4, 0.4],
  "boss": {
   "name": "boss_barkshield_murk",
   "rig": "en02_barkshield_murk",

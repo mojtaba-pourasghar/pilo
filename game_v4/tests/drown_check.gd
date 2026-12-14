@@ -138,8 +138,14 @@ func _ready() -> void:
 		await _frames(_s(1.5))
 		ok(l.hud._air_a < 0.05, "%s: out of the water the gauge is gone (%.2f)" % [id, l.hud._air_a])
 		h.reed = false
-		# picking it up: walk to it
-		var rd: Node2D = reeds[0]
+		# picking it up: walk to it (a fresh part: in L2 the reed lies by a save point, so being carried back there above already took it)
+		l.queue_free()
+		await _frames(5)
+		l = _level(id)
+		await _frames(30)
+		h = l.hero
+		_kill_fish(l)
+		var rd: Node2D = get_tree().get_nodes_in_group("l1_reed")[0]
 		h.global_position = Vector2(rd.global_position.x - 40.0, rd.global_position.y - 30.0)
 		h.velocity = Vector2.ZERO
 		await _frames(_s(1.0))

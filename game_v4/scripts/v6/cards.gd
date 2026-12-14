@@ -17,6 +17,8 @@ var book := false             ## opened from the memory book: skip at once, noth
 var _view := Vector2.ZERO
 var _pic: CardArt
 var _text: Label
+var _dots: Node2D
+var _hint: Label
 var _voice: AudioStreamPlayer
 var skip_button: Button
 var next_button: Button
@@ -139,13 +141,13 @@ func _ready() -> void:
 	back.size = _view
 	add_child(back)
 	_pic = CardArt.new()
-	_pic.position = Vector2((_view.x - 900.0 * k) * 0.5, 40.0 * k)
-	_pic.scale = Vector2(k, k)
+	_pic.position = Vector2((_view.x - 900.0 * k * 0.94) * 0.5, 30.0 * k)
+	_pic.scale = Vector2(k, k) * 0.94
 	add_child(_pic)
 	var box := Panel.new()
 	box.add_theme_stylebox_override("panel", panel_style())
 	box.size = Vector2(1060, 130) * k
-	box.position = Vector2((_view.x - box.size.x) * 0.5, 548 * k)
+	box.position = Vector2((_view.x - box.size.x) * 0.5, 524 * k)          # (under the picture, clear of the «next» button)
 	add_child(box)
 	_text = line(box, "", 30 * k, int(30 * k))
 	_text.size = Vector2(box.size.x - 60 * k, box.size.y - 40 * k)
@@ -156,6 +158,14 @@ func _ready() -> void:
 	next_button.pressed.connect(advance)
 	skip_button = button(self, Strings.t("card_skip"), Vector2(24, 24) * k, Vector2(170, 56) * k, Color("31476e"))
 	skip_button.pressed.connect(close)
+	for c in [back, box]:
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dots = Dots.new()
+	_dots.cards = self
+	_dots.position = Vector2(_view.x * 0.5, 512 * k)
+	_dots.scale = Vector2(k, k)
+	add_child(_dots)
+	_hint = line(box, Strings.t("card_unfinished_hint"), box.size.y - 34 * k, int(20 * k), Color("9fe6c8"))
 	_voice = AudioStreamPlayer.new()
 	add_child(_voice)
 	var unseen := false
@@ -167,14 +177,35 @@ func _ready() -> void:
 	_show()
 
 
+## a tap anywhere: first the whole line at once, then the next card
+func tap() -> void:
+	if _text.visible_ratio < 1.0:
+		_text.visible_ratio = 1.0
+	else:
+		advance()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var touch: bool = event is InputEventScreenTouch and event.pressed
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	var key: bool = event is InputEventKey and event.pressed and not event.echo
+	if touch or click or key:
+		get_viewport().set_input_as_handled()
+		if t > 0.3 and not (touch and DisplayServer.is_touchscreen_available() and event.index > 0):
+			tap()
+
+
 func _show() -> void:
 	var key := String(keys[index])
 	_text.text = Strings.t(key)
+	_text.visible_ratio = 0.0
+	_dots.queue_redraw()
+	_hint.visible = key.contains("partial")
 	_pic.seed_key = key
 	_pic.queue_redraw()
 	_voice.stop()
-	var wav := "res://audio/vo/vo_nar_%s.wav" % key
-	if ResourceLoader.exists(wav):
+	var wav: String = preload("res://scripts/sfx.gd").voice_path(key)            # vo_nar_<key> (docs/audio/L2_VOICE_SCRIPT.md)
+	if wav != "":
 		_voice.stream = load(wav)
 		_voice.play()
 	if not book:
@@ -199,10 +230,24 @@ func close() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	_text.visible_ratio = minf(1.0, _text.visible_ratio + delta * 42.0 / maxf(1.0, float(_text.text.length())))
 	if not skip_button.visible and t >= skip_after:
 		skip_button.visible = true
 	_pic.t = t
 	_pic.queue_redraw()
+
+
+## where we are among the cards
+class Dots extends Node2D:
+	var cards: Cards
+
+	func _draw() -> void:
+		var n := cards.keys.size()
+		if n < 2 or n > 14:
+			return
+		for i in n:
+			var at := Vector2((i - (n - 1) * 0.5) * -22.0, 0)      # right to left, like the words
+			draw_circle(at, 7.0 if i == cards.index else 5.0, Color("e8b94a") if i <= cards.index else Color("31476e"))
 
 
 ## PLACEHOLDER picture: sky, hills, river, bridge and a small figure, tinted by the card's key; things move (rule 22).

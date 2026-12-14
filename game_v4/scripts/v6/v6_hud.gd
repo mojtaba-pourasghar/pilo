@@ -7,6 +7,10 @@ var level: Node2D
 var st: V6State
 var switch_rect := Rect2()
 var order_rect := Rect2()
+var hint_rect := Rect2()
+var hint_t := 0.0                 ## > 0: the arrow and marker of the goal are shown large
+var _goal_seen := ""
+var _idle := 0.0                  ## seconds on the same goal: after two minutes the hint comes by itself
 var _pad: Pad
 var _k := 1.0
 var _view := Vector2.ZERO
@@ -18,6 +22,7 @@ func _ready() -> void:
 	_k = _view.y / 720.0
 	switch_rect = Rect2(Vector2(_view.x - 470.0 * _k, _view.y - 262.0 * _k), Vector2(108, 108) * _k)
 	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
+	hint_rect = Rect2(Vector2(24.0, 164.0) * _k, Vector2(72, 72) * _k)
 	_pad = Pad.new()
 	_pad.hud = self
 	add_child(_pad)
@@ -43,6 +48,29 @@ func press_order() -> void:
 	Snd.play("dew", -6.0, 1.4 if level.companion.order_stay else 1.0)
 
 
+func press_hint() -> void:
+	var g := st.goal()
+	if g.is_empty():
+		return
+	_idle = 0.0
+	hint_t = 6.0
+	Snd.play("dew", -5.0, 0.8)
+	level.say_queued(Strings.t(String(g.key) + "_hint"), 5.0, String(g.key) + "_hint")
+
+
+func _process(delta: float) -> void:
+	hint_t = maxf(0.0, hint_t - delta)
+	var g := st.goal()
+	var key := String(g.get("key", ""))
+	if key != _goal_seen:
+		_goal_seen = key
+		_idle = 0.0
+		hint_t = 0.0
+	_idle += delta
+	if _idle > 120.0 and key != "":
+		press_hint()
+
+
 ## a finger on one of these buttons is not a finger of the walking control
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventScreenTouch and event.pressed):
@@ -50,6 +78,9 @@ func _input(event: InputEvent) -> void:
 	var shown := st.party != null and (st.party.is_switched() or st.party.can_switch())
 	if shown and switch_rect.has_point(event.position):
 		press_switch()
+		get_viewport().set_input_as_handled()
+	elif hint_rect.has_point(event.position):
+		press_hint()
 		get_viewport().set_input_as_handled()
 	elif has_order_button() and order_rect.has_point(event.position):
 		press_order()
@@ -62,6 +93,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			press_switch()
 		elif event.physical_keycode == KEY_E:
 			press_order()
+		elif event.physical_keycode == KEY_H:
+			press_hint()
 
 
 class Pad extends Control:
@@ -98,6 +131,20 @@ class Pad extends Control:
 				if at.x < 0.0 or at.x > view.x:
 					var side := 1.0 if at.x > view.x else -1.0
 					GuideArt.arrow(self, Vector2(view.x * 0.5 + side * (w * 0.5 + 56 * k), r.get_center().y), 0.0 if side > 0.0 else PI, 56.0 * k, 1.0, _t)
+		# the lamp: a hint for the goal of now
+		var hc := hud.hint_rect.get_center()
+		var hr := hud.hint_rect.size.x * 0.5
+		draw_circle(hc, hr, Color("101c36", 0.92))
+		draw_arc(hc, hr - 3 * k, 0, TAU, 32, Color("e8b94a"), 3.0)
+		draw_circle(hc + Vector2(0, -7) * k, 15 * k, Color("ffd27a") if hud.hint_t > 0.0 else Color("c9a85a"))
+		draw_rect(Rect2(hc + Vector2(-8, 7) * k, Vector2(16, 13) * k), Color("8a7040"))
+		for i in 5:
+			var v := Vector2.from_angle(PI + i * PI / 4.0)
+			draw_line(hc + Vector2(0, -7) * k + v * 19 * k, hc + Vector2(0, -7) * k + v * 25 * k, Color("ffe9a8", 0.5 + 0.4 * sin(_t * 3.0)), 3.0)
+		if hud.hint_t > 0.0 and not g.is_empty() and level.cam != null:
+			var at6: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)))
+			if at6.x > 0.0 and at6.x < view.x:
+				GuideArt.arrow(self, Vector2(at6.x, clampf(at6.y - (270.0 + 14.0 * sin(_t * 6.0)) * k, 190.0 * k, view.y - 250.0 * k)), PI * 0.5, 64.0 * k, 1.0, _t)
 		# what is carried
 		var x := 24.0 * k
 		for kind in st.carry:

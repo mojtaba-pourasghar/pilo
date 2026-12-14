@@ -42,6 +42,9 @@ func _run() -> void:
 	for xs in String(args.get("xs", "300")).split(","):
 		var p2 := String(xs).split(":")
 		var x := float(p2[0])
+		if hero.vine != null:                      # (moved away while hanging: the vine lets go of him)
+			hero.vine.call("let_go")
+			hero.vine = null
 		hero.global_position = Vector2(x, float(p2[1]) if p2.size() > 1 else 400.0)
 		hero.velocity = Vector2.ZERO
 		if args.has("egg"):
@@ -54,6 +57,10 @@ func _run() -> void:
 			await create_timer(0.5, true, false, true).timeout
 			level.control.holding = true
 		await create_timer(float(args.get("wait", "2.0")), true, false, true).timeout
+		if hero.vine != null and not args.has("hold"):   # (the drop caught a vine: a walking picture is taken from the ground)
+			hero.vine.call("let_go")
+			hero.vine = null
+			await create_timer(1.6, true, false, true).timeout
 		if args.has("flick"):                      # jump off the vine to the side
 			level.control.holding = false
 			level.control.jump_power = 1.0

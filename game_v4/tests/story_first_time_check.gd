@@ -13,8 +13,9 @@ func ok(cond: bool, what: String) -> void:
 
 
 func _init() -> void:
-	OS.set_environment("STORY_PATH", "/tmp/story_check_seen.json")
-	DirAccess.remove_absolute("/tmp/story_check_seen.json")
+	var path := OS.get_user_data_dir() + "/story_check_seen.json"      # (a folder that exists on every system)
+	OS.set_environment("STORY_PATH", path)
+	DirAccess.remove_absolute(path)
 	for id in ["ch01_l1_a", "ch01_l1_b"]:
 		var panels := Flow.story_panels(id)
 		ok(panels.size() >= 3 and panels.size() <= 6, "%s: 3-6 panels (%d)" % [id, panels.size()])
@@ -31,7 +32,7 @@ func _init() -> void:
 	ok(not Flow.needs_story("ch01_l1_b"), "ch01_l1_b: seen")
 	ok(not Flow.needs_story("ch01_l9_z"), "a level without a story goes straight on")
 	# the reel itself: it opens on panel 1 with the level's text, a skip closes it and counts as seen
-	DirAccess.remove_absolute("/tmp/story_check_seen.json")
+	DirAccess.remove_absolute(path)
 	_reel.call_deferred()
 
 

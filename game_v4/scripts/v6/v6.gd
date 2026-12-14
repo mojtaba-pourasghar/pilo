@@ -18,6 +18,11 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_piece": n = Piece.new()
 		"v6_arena": n = ArenaDoor.new()
 		"v6_at": n = FlagAt.new()
+		"v6_loose": n = Loose.new()
+		"v6_target": n = Target.new()
+		"v6_wall": n = Wall.new()
+		"v6_secret": n = Secret.new()
+		"v6_sound": n = Water.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -197,7 +202,54 @@ class Task extends Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_task")
+		if d.has("spots"):
+			position = V6.spot_of(d)
+		if d.has("alt_for"):
+			visible = false
 		drop_to_floor.call_deferred()
+
+	var _wrong_t := 0.0
+	var _wrong_said := false
+	var _spark := 0.0
+
+	## a second way to a piece that lies under water (rule 26): the helper pulls it up from the bank; only when it is down there
+	func sunk() -> bool:
+		if Pieces.has(String(d.alt_for)):
+			return false
+		for p in get_tree().get_nodes_in_group("v6_piece"):
+			if String(p.d.id) == String(d.alt_for):
+				for w in get_tree().get_nodes_in_group("l1_water"):
+					if p.global_position.x > float(w.left) and p.global_position.x < float(w.right) and p.global_position.y > float(w.d.y) + 4.0:
+						return true
+		return false
+
+	## someone else stands on the job: a short line says whose it is; the other wedge at a socket is thrown back with a red spark
+	func _wrong(delta: float) -> void:
+		_spark = maxf(0.0, _spark - delta)
+		var who := String(d.get("who", "hero"))
+		var a: HeroBody = st().actor()
+		var mine: bool = st().actor_id() == ("hero" if who == "pilo" else who)
+		var other := ""
+		if String(d.get("carry", "")).begins_with("wedge") and why == "carry":
+			for k in ["wedge_sun", "wedge_moon"]:
+				if k != String(d.carry) and int(st().carry.get(k, 0)) > 0:
+					other = k
+		if not near_actor(float(d.get("r", 95.0))) or not a.is_on_floor() or absf(a.velocity.x) > 40.0:
+			_wrong_t = 0.0
+			_wrong_said = _wrong_said and near_actor(260.0, 260.0)
+			return
+		_wrong_t += delta
+		if _wrong_said or _wrong_t < 0.7:
+			return
+		if other != "":
+			_wrong_said = true
+			_spark = 1.0
+			Snd.play("wrong_wedge", -3.0)
+			level.say_queued(Strings.t("v6_wrong_wedge"), 2.8, "v6_wrong_wedge")
+		elif not mine and who != "hero":
+			_wrong_said = true
+			Snd.play("deny", -6.0)
+			level.say_queued(Strings.t("v6_not_yours") % Strings.t("helper_%s_short" % who), 2.8)
 
 	func missing() -> String:
 		if not st().all_of(d.get("needs", [])):
@@ -233,7 +285,12 @@ class Task extends Base:
 	func step(delta: float) -> void:
 		if done:
 			return
+		if d.has("alt_for"):
+			visible = sunk()
+			if not visible:
+				return
 		why = missing()
+		_wrong(delta)
 		_offer_shop()
 		if why == "" and ready_hands(String(d.get("who", "hero")), float(d.get("r", 95.0))):
 			progress += delta / float(d.get("hold", 1.4))
@@ -254,12 +311,29 @@ class Task extends Base:
 			st().take(c, int(d.get("n", 1)))
 		if d.has("grant"):
 			Pieces.grant(String(d.grant))
-		Snd.play("gate", -6.0, 1.3)
+		if d.has("alt_for"):                       # the sunk piece comes up: it is not lying down there any more
+			Pieces.grant(String(d.alt_for))
+			level.call("_banner", Strings.t("piece_got") % Strings.t("piece_" + String(d.alt_for)))
+			for p in get_tree().get_nodes_in_group("v6_piece"):
+				if String(p.d.id) == String(d.alt_for):
+					p.taken = true
+					p.visible = false
+		for k in (d.get("give", {}) as Dictionary):
+			st().give(String(k), int(d.give[k]))
+		var looks := {"rope": "sling" if String(d.get("who", "")) == "quorin" else "rope_cut", "lever": "lever_pull", "wedge": "wedge_hammer",
+			"beam": "wood_work", "pier": "wood_work", "lamp": "lamp_on", "hook": "splash_exit", "crack": "stone_take"}
+		Snd.play(String(d.get("sound", looks.get(String(d.get("look", "beam")), "wood_work"))), -6.0, 1.0)
 		if d.has("say"):
-			level.say_queued(Strings.t(String(d.say)), 3.4)
+			level.say_queued(Strings.t(String(d.say)), 3.4, String(d.say))
 		st().set_flag(String(d.flag))
 
 	func _draw() -> void:
+		if d.has("alt_for") and not sunk() and not done:
+			return
+		if _spark > 0.0:
+			for i in 7:
+				var v := Vector2.from_angle(i * 0.9 + _t * 6.0) * (26.0 + 40.0 * (1.0 - _spark))
+				draw_line(Vector2(0, -40) + v * 0.5, Vector2(0, -40) + v, Color(1.0, 0.25, 0.15, _spark), 5.0)
 		var look := String(d.get("look", "beam"))
 		var wood := Color("8a5a2b")
 		var stone := Color("6f7f6a")
@@ -289,6 +363,19 @@ class Task extends Base:
 				draw_rect(Rect2(-22, -20, 44, 20), stone.darkened(0.2))
 				var a := -0.6 if not done else 0.6
 				draw_line(Vector2(0, -16), Vector2(0, -16) + Vector2(sin(a), -cos(a)) * 60.0, Color("c8a15a"), 9.0)
+			"crack":                                   # a crack in a rock: only a small body goes in
+				var rk: Texture2D = L1.tex("stone_b")
+				Props.draw_at(self, rk, Vector2(-30, 6), 110.0)
+				Props.draw_at(self, rk, Vector2(34, 8), 96.0, true)
+				draw_colored_polygon(PackedVector2Array([Vector2(-10, 0), Vector2(-4, -52), Vector2(3, -34), Vector2(12, -56), Vector2(10, 0)]), Color("15110d"))
+				if not done:
+					draw_circle(Vector2(1, -12), 7.0, Color("8a978a"))
+			"hook":                                    # a rope from a forked stick, down into the water
+				draw_line(Vector2(26, 0), Vector2(8, -96), wood, 9.0)
+				draw_line(Vector2(8, -96), Vector2(-28, -112), wood, 7.0)
+				draw_line(Vector2(-28, -112), Vector2(-60.0, -10.0 if done else 70.0), Color("c8a15a"), 4.0)
+				if done:
+					draw_circle(Vector2(-60, -10), 11.0, Color("c9932e"))
 			"lamp":
 				draw_rect(Rect2(-4, -60, 8, 60), wood)
 				draw_circle(Vector2(0, -72), 14, Color("ffd27a") if done else Color("3a4a55"))
@@ -301,14 +388,18 @@ class Task extends Base:
 
 	func labels() -> Array:
 		var out := []
-		if done:
+		if done or (d.has("alt_for") and not sunk()):
 			return out
 		var who := String(d.get("who", "hero"))
+		if who == "pilo" and level != null and String(level.data.get("companion_id", "")) == "pilo_elder":
+			who = "pilo_elder"
 		var p: Variant = st().party if level != null else null
 		var offered: bool = p != null and ((p.is_switched() and String(p.active.d.helper) == who) or (p.can_switch() and String(p.near_post().d.helper) == who))
-		if who != "hero" and not offered:
-			out.append([Vector2(0, -214), Strings.t(("companion_" if who == "pilo" else "helper_") + who + "_short"), 22, Color("ffd27a")])
+		if who != "hero" and not offered and st().all_of(d.get("needs", [])):     # (a job that has to wait names nobody yet)
+			out.append([Vector2(0, -214), Strings.t(("companion_" if who.begins_with("pilo") else "helper_") + who + "_short"), 22, Color("ffd27a")])
 		if level != null and near_actor(float(d.get("r", 95.0)) * 2.2):
+			if d.has("tag"):
+				out.append([Vector2(0, -256), Strings.t(String(d.tag)), 22, Color("fff6dc")])
 			if why == "tool":
 				out.append([Vector2(0, -256), Strings.t("v6_need_tool"), 24, Color("ffb070")])
 			elif why == "carry":
@@ -328,6 +419,7 @@ class Gate extends Base:
 		drop_to_floor()
 		var h := float(d.get("h", 1300.0))
 		body = StaticBody2D.new()
+		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(float(d.get("w", 70.0)), h)
@@ -340,7 +432,7 @@ class Gate extends Base:
 		if not open and st().all_of(d.get("needs", [])):
 			open = true
 			body.queue_free()
-			Snd.play("gate", -4.0)
+			Snd.play("gate_fall", -4.0)
 		if open:
 			_fade = move_toward(_fade, 0.0, delta * 1.4)
 
@@ -392,7 +484,18 @@ class Solid extends Base:
 			for p in [0.0, w]:                       # the two empty seats show where it will lie
 				draw_rect(Rect2(p - 14, -4, 28, 14), Color("5a4a36"))
 			return
-		posts([14.0, w - 14.0])
+		if d.has("trunk"):                           # a high bough: one thick tree holds it, down into the ground
+			var tx: float = float(d.trunk)
+			var fy: float = level.floor_below(global_position.x + tx, global_position.y + 30.0)
+			var h: float = minf((fy - global_position.y if fy < 1e8 else 900.0) + 10.0, 900.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(tx - 30, -30), Vector2(tx + 30, -30), Vector2(tx + 44, h - 40), Vector2(tx + 70, h), Vector2(tx - 66, h), Vector2(tx - 42, h - 40)]), Color("4a3220"))
+			for i in 4:
+				draw_line(Vector2(tx - 20 + i * 13, -20), Vector2(tx - 30 + i * 18, h - 20), Color("6b4a2c"), 4.0)
+			for i in 7:
+				var at := Vector2(tx + (i - 3) * 26.0, -38.0 - 16.0 * (3 - absi(i - 3)) + sin(_t * 1.4 + i) * 3.0)
+				draw_circle(at, 30.0, Color("2f5a34") if i % 2 else Color("3d6e3c"))
+		else:
+			posts([14.0, w - 14.0])
 		var x := 0.0
 		while x < w - 1.0:
 			var seg := minf(64.0, w - x)
@@ -404,27 +507,78 @@ class Solid extends Base:
 ## Something to pick up and carry (stones, a wedge): walking over it takes it.
 class Item extends Base:
 	var taken := false
+	var look := ""          ## what it lies in at this spot: "" | "hollow" (a hollow log, to be knocked) | "branch" | "nest"
+	var knock := 0.0
 
 	func _ready() -> void:
 		z_index = 5
 		add_to_group("v6_item")
 		position = V6.spot_of(d)
+		var looks: Array = d.get("looks", [])
+		var spots: Array = d.get("spots", [])
+		for i in mini(looks.size(), spots.size()):
+			if Vector2(float(spots[i][0]), float(spots[i][1])) == position:
+				look = String(looks[i])
 		drop_to_floor.call_deferred()
 
-	func step(_delta: float) -> void:
+	func step(delta: float) -> void:
+		if not taken and look == "hollow":               # the hammer knocks on the log: the stones roll out
+			var a: HeroBody = st().actor()
+			if near_actor(80.0, 110.0) and st().actor_id() == "hero" and a.is_on_floor() and absf(a.velocity.x) < 60.0:
+				if knock == 0.0:
+					Snd.play("hollow_drum", -3.0)
+				knock += delta
+				a.set_meta("working", true)
+				if knock < 0.9:
+					return
+				a.set_meta("working", false)
+				look = "open"
+			else:
+				if knock > 0.0 and a != null:
+					a.set_meta("working", false)
+				knock = 0.0
+				return
 		if not taken and near_actor(70.0, 110.0) and st().actor_id() == "hero" and st().all_of(d.get("needs", [])):
 			taken = true
 			st().give(String(d.kind), int(d.get("n", 1)))
 			if String(d.kind) == "clockpiece":
 				st().set_flag("got_piece")
-			Snd.play("heart", -6.0, 1.3)
+			Snd.play("stone_take" if String(d.kind) == "stone" else "piece_found", -6.0)
 			if d.has("say"):
-				level.say_queued(Strings.t(String(d.say)), 3.0)
-			visible = false
+				level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
+			queue_redraw()
+
+	func _container() -> void:
+		var wood := Color("6f4a26")
+		match look:
+			"hollow", "open":
+				draw_rect(Rect2(-64, -40, 116, 40), wood)
+				draw_circle(Vector2(52, -20), 20.0, Color("8a5f34"))
+				draw_circle(Vector2(52, -20), 12.0, Color("17110b"))
+				draw_circle(Vector2(-64, -20), 20.0, wood.darkened(0.2))
+				draw_line(Vector2(-30, -40), Vector2(-18, -22), Color("3a2716"), 3.0)
+				if knock > 0.0 and look == "hollow":
+					draw_arc(Vector2(0, -20), 56.0 + 30.0 * fmod(_t * 2.0, 1.0), -2.6, -0.5, 14, Color(1.0, 0.85, 0.5, 0.7), 4.0)
+			"branch":                                  # a fallen bough leaning on its own stump
+				draw_rect(Rect2(-58, -34, 24, 34), wood.darkened(0.15))
+				draw_line(Vector2(-46, -32), Vector2(58, -4), wood, 14.0)
+				draw_line(Vector2(6, -18), Vector2(34, -46), wood, 8.0)
+			"nest":
+				for i in 9:
+					var a := PI * i / 8.0
+					draw_line(Vector2(cos(a) * 46.0, -sin(a) * 6.0 - 6.0), Vector2(cos(a + 0.7) * 30.0, -16.0), wood.lightened(0.1), 5.0)
+		if look != "":                                 # footprints that lead to it (the hint of the secret)
+			for i in 5:
+				var p := Vector2(-96.0 - i * 40.0, -3.0 - (i % 2) * 4.0)
+				draw_circle(p, 5.0, Color(0.16, 0.11, 0.06, 0.55))
+				draw_circle(p + Vector2(8, -1), 3.0, Color(0.16, 0.11, 0.06, 0.55))
 
 	func _draw() -> void:
 		var kind := String(d.kind)
 		var n := int(d.get("n", 1))
+		_container()
+		if taken:
+			return
 		if kind == "stone":
 			for i in n:
 				draw_circle(Vector2(i * 22 - 11 * (n - 1), -14), 14.0, Color("8a978a").darkened(0.08 * i))
@@ -466,11 +620,12 @@ class Basket extends Base:
 		if not s.take("stone"):
 			return
 		count += 1
-		Snd.play("dew", -4.0, 0.7)
+		Snd.play("stone_pan", -3.0)
 		if count > int(d.need):                    # too heavy: it tips and every stone comes back
 			s.give("stone", count)
 			count = 0
-			level.say_queued(Strings.t("v6_too_heavy"), 3.0)
+			Snd.play("basket_tip", -3.0)
+			level.say_queued(Strings.t("v6_too_heavy"), 3.0, "v6_too_heavy")
 			s.flags.erase(String(d.flag))
 		elif count == int(d.need):
 			s.set_flag(String(d.flag))
@@ -499,7 +654,7 @@ class FlagAt extends Base:
 		if not st().has(String(d.flag)) and st().all_of(d.get("needs", [])) and st().actor_id() == "hero" and near_actor(float(d.get("r", 80.0)), 260.0):
 			st().set_flag(String(d.flag))
 			if d.has("say"):
-				level.say_queued(Strings.t(String(d.say)), 3.0)
+				level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
 
 
 ## A line of a character when the hero reaches x (rule 19).
@@ -509,7 +664,7 @@ class Say extends Base:
 	func step(_delta: float) -> void:
 		if not said and near_actor(float(d.get("r", 120.0)), 320.0) and st().all_of(d.get("needs", [])):
 			said = true
-			level.say_queued(Strings.t(String(d.key)), float(d.get("secs", 3.6)))
+			level.say_queued(Strings.t(String(d.key)), float(d.get("secs", 3.6)), String(d.key))
 
 
 ## A bridge span (the new world): it holds only while a weight keeps it (Pilo on its plate) or the old world's work made it
@@ -520,6 +675,7 @@ class Span extends Base:
 	var shake := 0.0
 	var fallen := 0.0
 	var falls := 0
+	var chain_t := -1.0          ## the falling bridge after the clock piece: seconds since it was taken
 
 	func _ready() -> void:
 		z_index = 2
@@ -570,16 +726,21 @@ class Span extends Base:
 				shake = 0.0
 			return
 		var on := h != null and h.is_on_floor() and h.global_position.x > float(d.x0) - 20.0 and h.global_position.x < float(d.x1) + 20.0 and absf(h.global_position.y - global_position.y) < 30.0
-		if on and not firm():
+		var chained := false
+		if d.has("chain") and st().has(String(d.collapse)):
+			chain_t = 0.0 if chain_t < 0.0 else chain_t + delta
+			chained = chain_t > float(d.chain) and chain_t < float(d.chain) + float(d.get("warn", 0.6)) + 0.1
+		if (on and not firm()) or chained:
 			if shake == 0.0:
-				Snd.play("hit", -10.0, 0.6)
+				Snd.play("log_creak", -5.0)
 			shake += delta
 			if shake > float(d.get("warn", 0.6)):
 				fallen = 3.0
 				falls += 1
 				col.disabled = true
-				Snd.play("gate", -4.0, 0.6)
-				level.say_queued(Strings.t("v6_span_fell"), 2.4)
+				Snd.play("collapse" if d.has("collapse") else "log_break", -3.0)
+				if not d.has("collapse"):
+					level.say_queued(Strings.t("v6_span_fell"), 2.4, "v6_span_fell")
 		else:
 			shake = 0.0
 
@@ -599,6 +760,8 @@ class Span extends Base:
 				a = clampf(fallen - 1.8, 0.0, 1.0)
 			draw_rect(Rect2(x + off.x, off.y, seg - 4.0, 26.0), Color("8a5a2b", a))
 			draw_rect(Rect2(x + off.x, off.y, seg - 4.0, 6.0), Color("b98a52", a))
+			if shake > 0.0:                            # the warning: dust sifts down from the joints
+				draw_circle(Vector2(x + 8.0, 34.0 + fmod(_t * 90.0 + i * 23.0, 70.0)), 5.0, Color(0.55, 0.45, 0.32, 0.6))
 			x += 70.0
 			i += 1
 		if d.has("plate"):
@@ -625,6 +788,7 @@ class Trace extends Base:
 			open = true
 			return
 		body = StaticBody2D.new()
+		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(60.0, 1300.0)
@@ -636,11 +800,16 @@ class Trace extends Base:
 	func step(delta: float) -> void:
 		if open:
 			return
+		if Pieces.has_all(d.get("need", [])):          # taken at the lock itself (the L1 piece): the wall goes
+			open = true
+			body.queue_free()
+			Snd.play("gate_fall", -6.0)
+			return
 		if near_actor(160.0, 300.0):
 			waited += delta
 			if not shown:
 				shown = true
-				level.say_queued(Strings.t("trace_companion"), 3.2)
+				level.say_queued(Strings.t("trace_companion" if not d.has("lock") else "trace_lock_l1"), 3.2, "trace_companion" if not d.has("lock") else "trace_lock_l1")
 				open_window()
 			elif waited > 300.0:                   # 5 minutes at the closed place: offer the way again
 				waited = 0.0
@@ -692,7 +861,7 @@ class Piece extends Base:
 			visible = false
 			Pieces.grant(String(d.id))
 			st().set_flag("piece_" + String(d.id))
-			Snd.play("heart", -3.0, 1.1)
+			Snd.play("piece_found", -3.0)
 			level.call("_banner", Strings.t("piece_got") % Strings.t("piece_" + String(d.id)))
 
 	func _draw() -> void:
@@ -721,6 +890,7 @@ class ArenaDoor extends Base:
 		rig.scale = Vector2(-k, k)
 		rig.position.y = 6.0
 		body = StaticBody2D.new()
+		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(150.0, 600.0)
@@ -734,9 +904,11 @@ class ArenaDoor extends Base:
 		if freed:
 			modulate.a = move_toward(modulate.a, 0.0, delta * 0.7)
 			rig.position.x += 90.0 * delta
+			Arena.beast(rig, _t, true)
 			return
 		rig.position.y = 6.0 + sin(_t * 2.2) * 3.0                       # it breathes (rule 22)
 		rig.rotation = sin(_t * 1.1) * 0.02
+		Arena.beast(rig, _t, false, near_actor(420.0, 300.0))
 		if arena == null and _cool <= 0.0 and st().all_of(d.get("needs", [])) and st().actor_id() == "hero" and near_actor(260.0, 200.0):
 			start()
 
@@ -760,9 +932,226 @@ class ArenaDoor extends Base:
 		freed = true
 		body.queue_free()
 		rig.build(String(d.get("freed", "en02_barkshield_freed")))
-		level.say_queued(Strings.t("arena_freed"), 3.0)
+		Snd.play("boss_free", -2.0)
+		level.say_queued(Strings.t("arena_freed"), 3.0, "arena_freed")
+		if d.has("after"):
+			level.say_queued(Strings.t(String(d.after)), 3.4, String(d.after))
 		st().set_flag(String(d.flag))
 
 	func _draw() -> void:
 		if not freed:
 			V6.marker(self, Vector2(0, -330), _t, Color(1.0, 0.45, 0.3))
+
+
+## OB03 (CH01_L2 §3): a loose log over a shallow dip. It shakes under slow feet and drops them to the dip (which has a slope out:
+## never a trap); running or jumping across is the way. "halves" (the new world) costs that much on a fall. It comes back.
+class Loose extends Base:
+	var body: StaticBody2D
+	var col: CollisionShape2D
+	var shake := 0.0
+	var fallen := 0.0
+	var falls := 0
+
+	func _ready() -> void:
+		z_index = 2
+		add_to_group("v6_loose")
+		var w := float(d.x1) - float(d.x0)
+		body = StaticBody2D.new()
+		col = CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(w, 24.0)
+		col.shape = rect
+		col.position = Vector2(w * 0.5, 12.0)
+		body.add_child(col)
+		body.set_meta("surface", "wood")
+		add_child(body)
+
+	func step(delta: float) -> void:
+		var h: HeroBody = st().actor()
+		var w := float(d.x1) - float(d.x0)
+		if fallen > 0.0:
+			fallen -= delta
+			if fallen <= 0.0 and h != null and h.global_position.x > global_position.x - 30.0 and h.global_position.x < global_position.x + w + 30.0 and h.global_position.y > global_position.y + 30.0:
+				fallen = 0.3          # it does not rise into someone standing in the dip
+			elif fallen <= 0.0:
+				col.disabled = false
+			return
+		var on := h != null and h.is_on_floor() and h.global_position.x > global_position.x + 14.0 and h.global_position.x < global_position.x + w - 14.0 and absf(h.global_position.y - global_position.y) < 26.0
+		if not on:
+			shake = maxf(0.0, shake - delta * 2.0)
+			return
+		if shake == 0.0:
+			Snd.play("log_creak", -4.0)
+		shake += delta * (1.0 if absf(h.velocity.x) < 320.0 else 0.4)
+		if shake > float(d.get("warn", 0.6)):
+			fallen = 3.5
+			shake = 0.0
+			falls += 1
+			col.disabled = true
+			Snd.play("log_break", -3.0)
+			if int(d.get("halves", 0)) > 0:
+				level.call("hurt", h.global_position.x + 10.0, "loose", int(d.halves))
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var drop := 0.0
+		var a := 1.0
+		if fallen > 0.0:
+			drop = minf(92.0, (3.5 - fallen) * 260.0)
+			a = 1.0 if fallen < 3.0 else 1.0
+		var off := Vector2(0, drop + (sin(_t * 44.0) * 3.5 if shake > 0.0 else 0.0))
+		var tilt := drop * 0.0016
+		draw_set_transform(off + Vector2(0, 0), tilt, Vector2.ONE)
+		draw_rect(Rect2(-22, 0, w + 44.0, 26), Color("7a5130", a))
+		draw_rect(Rect2(-22, 0, w + 44.0, 7), Color("a9794a", a))
+		draw_circle(Vector2(-22, 13), 13.0, Color("8a5f34", a))
+		draw_circle(Vector2(w + 22.0, 13), 13.0, Color("8a5f34", a))
+		for i in 3:                                   # the cracks that give it away (rule 16)
+			var x := w * (0.3 + 0.2 * i)
+			draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x + 9, 12), Vector2(x + 3, 24)]), Color("2a1d12", a), 3.0)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if shake > 0.0:
+			for i in 6:
+				draw_circle(Vector2(w * (i + 0.5) / 6.0, 30.0 + fmod(_t * 80.0 + i * 31.0, 64.0)), 4.5, Color(0.55, 0.45, 0.32, 0.6))
+
+
+## RANGED role (ROLE_SWAP §1): a weight rope only an arrow reaches; cutting it drops the counterweight and the flag is set.
+## With no arrows left, a few are handed over right there (rule 20: never stuck for lack of them).
+class Target extends Base:
+	var done := false
+	var _fall := 0.0
+	var _wait := 0.0
+
+	func _ready() -> void:
+		z_index = 3
+		add_to_group("v6_target")
+		add_to_group("strikeable")
+
+	func hit_center() -> Vector2:
+		return global_position
+
+	func hit(by: Variant) -> void:
+		if done or by is Companion:
+			return
+		done = true
+		remove_from_group("strikeable")
+		Snd.play("rope_cut", -3.0)
+		if d.has("say"):
+			level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
+		st().set_flag(String(d.flag))
+
+	func step(delta: float) -> void:
+		if done:
+			_fall = minf(1.0, _fall + delta * 2.2)
+			return
+		var h: HeroBody = level.hero
+		_wait = maxf(0.0, _wait - delta)
+		if _wait <= 0.0 and h.ranged and h.ammo < 1.0 and near_actor(520.0, 600.0):
+			_wait = 6.0
+			h.ammo = 3.0
+			level.say_queued(Strings.t("v6_arrows_given"), 3.0, "v6_arrows_given")
+
+	func _floor() -> float:
+		var y: float = level.floor_below(global_position.x - 90.0, global_position.y)
+		return (y - global_position.y) if y < 1e8 else 260.0
+
+	func _draw() -> void:
+		var fy := _floor()
+		var wood := Color("5f4126")
+		draw_rect(Rect2(-102, -110, 18, fy + 110.0), wood)          # the post stands on the ground, its arm holds the rope
+		draw_rect(Rect2(-102, -110, 120, 14), wood.lightened(0.12))
+		if not done:
+			draw_line(Vector2(6, -100), Vector2(0, 10), Color("c8a15a"), 5.0)
+			draw_circle(Vector2(0, 0), 13.0, Color("c0533f"))
+			draw_arc(Vector2(0, 0), 22.0 + 3.0 * sin(_t * 4.0), 0, TAU, 28, Color(1.0, 0.82, 0.38, 0.9), 4.0)
+		else:
+			draw_line(Vector2(6, -100), Vector2(4, -74), Color("c8a15a"), 5.0)
+		var under: float = level.floor_below(global_position.x, global_position.y)
+		var wy: float = lerpf(30.0, (under - global_position.y if under < 1e8 else fy) - 22.0, _fall * _fall)
+		var rk: Texture2D = L1.tex("stone_b")
+		Props.draw_at(self, rk, Vector2(0, wy + 22.0), 54.0)
+
+	func labels() -> Array:
+		if not done and level != null and near_actor(420.0, 500.0):
+			return [[Vector2(0, -150), Strings.t("v6_shoot_rope"), 22, Color("ffd27a")]]
+		return []
+
+
+## A standing rock column (the wall jump of CH01_L2 S2/S4): kick up it to the ledge on top. It stands on the ground or a ledge.
+class Wall extends Base:
+	func _ready() -> void:
+		z_index = 2
+		add_to_group("v6_wall")
+		var w := float(d.get("w", 54.0))
+		var h := float(d.get("h", 240.0))
+		var body := StaticBody2D.new()
+		var col := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(w, h)
+		col.shape = rect
+		col.position = Vector2(0, -h * 0.5)
+		body.add_child(col)
+		body.set_meta("surface", "stone")
+		add_child(body)
+
+	func _draw() -> void:
+		var w := float(d.get("w", 54.0))
+		var h := float(d.get("h", 240.0))
+		draw_rect(Rect2(-w * 0.5, -h, w, h), Color("5d6658"))
+		var rk: Texture2D = L1.tex("stone_b")
+		var y := 0.0
+		var i := 0
+		while y < h - 20.0:
+			Props.draw_at(self, rk, Vector2((i % 2) * 6.0 - 3.0, -y + 6.0), minf(w * 1.25, h - y), i % 2 == 1)
+			y += 40.0
+			i += 1
+
+
+## The hidden ساعتک: a small clockwork bird in a side place (counted on the result screen).
+class Secret extends Base:
+	var taken := false
+
+	func _ready() -> void:
+		z_index = 5
+		add_to_group("v6_secret")
+
+	func step(_delta: float) -> void:
+		if not taken and near_actor(62.0, 110.0):
+			taken = true
+			level.clockets += 1
+			Snd.play("piece_found", -4.0, 1.25)
+			level.call("_banner", Strings.t("v6_clocket"))
+
+	func _draw() -> void:
+		if taken:
+			return
+		var y := -30.0 + sin(_t * 2.6) * 5.0
+		draw_texture_rect(BowShot._soft_dot(), Rect2(-34, y - 34, 68, 68), false, Color(1.0, 0.82, 0.35, 0.5))
+		draw_circle(Vector2(0, y), 15.0, Color("b97a1e"))
+		draw_circle(Vector2(0, y), 9.0, Color("ffd27a"))
+		var a := _t * 3.0
+		draw_line(Vector2(0, y), Vector2(0, y) + Vector2.from_angle(a) * 8.0, Color("3a2716"), 2.5)
+		var flap := sin(_t * 12.0) * 7.0
+		for s in [-1.0, 1.0]:
+			draw_colored_polygon(PackedVector2Array([Vector2(s * 12.0, y), Vector2(s * 30.0, y - 9.0 - flap), Vector2(s * 26.0, y + 4.0)]), Color("e8b94a"))
+
+
+## The sound of running water near it (rule 17): louder the nearer; silent far away.
+class Water extends Base:
+	var player: AudioStreamPlayer
+
+	func step(_delta: float) -> void:
+		if player == null:
+			player = Snd.loop(String(d.get("sound", "waterfall_loop_near")))
+			if player == null:
+				return
+			add_child(player)
+		var a: HeroBody = st().actor()
+		var k := 1.0 - clampf((a.global_position - global_position).length() / float(d.get("r", 900.0)), 0.0, 1.0)
+		if k <= 0.02:
+			if player.playing:
+				player.stop()
+			return
+		player.volume_db = lerpf(-34.0, float(d.get("db", -10.0)), k)
+		if not player.playing:
+			player.play()

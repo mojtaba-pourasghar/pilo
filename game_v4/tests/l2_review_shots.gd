@@ -75,13 +75,19 @@ func camera() -> void:
 
 func hints() -> void:
 	for spec in [["a", [["start", 260.0], ["tamrel", 800.0], ["beam_job", 1080.0], ["gate_beam", 1290.0], ["platform", 1930.0], ["unfinished_pier", 3900.0],
-				["pier_job", 4080.0], ["grooves", 4780.0], ["basket", 5130.0], ["guardian", 6330.0], ["wedges_gate", 7520.0]]],
+				["pier_job", 4080.0], ["grooves", 4780.0], ["basket", 5130.0], ["loose_log", 330.0], ["crack_and_stones", 1460.0], ["upper_column_vine", 4960.0],
+				["guardian", 6330.0], ["wedges_gate", 7520.0]]],
 			["b", [["start", 260.0], ["quorin", 800.0], ["rope_gate", 1530.0], ["plate", 1700.0], ["pipe", 2640.0], ["knot_gate", 3850.0],
-				["dark_gate", 5510.0], ["guardian", 6150.0], ["sling_gate", 6770.0]]]]:
+				["reed", 1620.0], ["weight_rope", 4490.0], ["dark_gate", 5510.0], ["upper_bough_vine", 6120.0], ["guardian", 6150.0],
+				["sling_gate", 6770.0]]]]:
 		await part("ch01_l2_" + spec[0])
 		var n := 1
 		for p in spec[1]:
 			story_to(float(p[1]))
+			if p[0] == "sling_gate":                       # (it lies past the guardian: shown as after he is freed)
+				for d in get_nodes_in_group("v6_arena"):
+					level.v6.flags[String(d.d.flag)] = true
+					d.queue_free()
 			await at(float(p[1]), 2.0)
 			await shot("row15_%s_%02d_%s" % [spec[0], n, p[0]])
 			n += 1
@@ -102,7 +108,7 @@ func interface() -> void:
 	for spec in [["a", 880.0, 3560.0], ["b", 1100.0, 4950.0]]:
 		var p: String = spec[0]
 		await part("ch01_l2_" + p)
-		await at(600.0, 3.0)
+		await at(300.0, 3.0)
 		await shot("row17_%s_01_play" % p)
 		await at(float(spec[1]), 1.0)
 		await shot("row17_%s_02_switch_offered" % p)
@@ -115,6 +121,11 @@ func interface() -> void:
 		level.cam.call("snap")
 		await secs(2.0)
 		await shot("row17_%s_04_under_water" % p)
+		level._text_q.clear()                      # Q136: a long line under water stands under the goal chip, in two lines
+		level._text_t = 0.0
+		level._banner(Strings.t("l2%s_goal_%s_hint" % [p, "stones" if p == "a" else "guardian"]) + " " + Strings.t("v6_too_heavy"))
+		await secs(1.0)
+		await shot("row17_%s_04b_long_line_under_water" % p)
 		await part("ch01_l2_" + p)
 		await at(600.0, 1.0)
 		var menu := PauseMenu.new()
@@ -197,6 +208,8 @@ func story() -> void:
 		var total := cards.keys.size()
 		while i <= total:
 			await create_timer(0.6, true, false, true).timeout
+			cards._text.visible_ratio = 1.0          # (the picture shows the whole line)
+			await frames(2)
 			await shot("row18_cards_%02d_%s_%d" % [n, what[1], i])
 			cards.advance()
 			i += 1
@@ -209,6 +222,8 @@ func story() -> void:
 		var total := partial.keys.size()
 		while i <= total:
 			await create_timer(0.6, true, false, true).timeout
+			partial._text.visible_ratio = 1.0
+			await frames(2)
 			await shot("row18_cards_%02d_middle_without_past_%d" % [n, i])
 			partial.advance()
 			i += 1

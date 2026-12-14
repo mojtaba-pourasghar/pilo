@@ -513,8 +513,10 @@ func use_skill() -> bool:
 		return false
 	if bool(level.data.get("cloak", false)):
 		# level 1, the old part: the skill button spreads / folds the cloak (hides him from the guards when he stands still)
+		if level.get("v6") != null and level.v6.actor() != hero:
+			return false
 		hero.cloak = not hero.cloak and hero.is_on_floor()
-		if hero.cloak:
+		if hero.cloak and level.get("v6") == null:
 			level.l1["cloak_t"] = 0.0
 		return true
 	if _skill_cd > 0.0:

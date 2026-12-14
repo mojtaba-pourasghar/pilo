@@ -3,6 +3,7 @@ extends "res://tests/v6_base.gd"
 ## come, the arena's stick and buttons) - no teleporting. It prints every stop and fails when a step times out.
 ##   godot --headless --path game_v4 --fixed-fps 60 -s res://tests/v6_bot.gd -- [--seed=N] [--fox=1|2|3] [--only=a|b] [--nodeed] [--now2]
 ## Without --only it plays A and then B with what A left (the deed, W2). --nodeed: B without the wedges' deed (W2 kept).
+## --nop: without the L1 pieces; --party=alone|with_helper|with_companion: whose buttons are pressed in the arenas.
 ## --now2: B without W2 (it must stop at the closed middle span with the «trace of time» window).
 
 var args := {}
@@ -16,6 +17,8 @@ func run() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	OS.set_environment("KEY_SEED", String(args.get("seed", "1")))
+	if args.has("nop"):                                            # without the L1 pieces (P1 / Q1): the lock, then "take it"
+		OS.set_environment("NO_AUTO", "1")
 	if args.has("fox"):
 		OS.set_environment("FOX_STAGE", String(args.fox))
 	Economy.add_coins(1000)
@@ -51,6 +54,7 @@ func play_a() -> void:
 	await gather(4900.0)
 	await helper_job("a5", "s5_pan")
 	await gather(5590.0)
+	await job("a_crack")
 	for spec in [["sun", 5130.0], ["moon", 5420.0]]:
 		var basket := prop("v6_basket", func(d): return String(d.mark) == String(spec[0]))
 		for i in 6:
@@ -76,6 +80,8 @@ func play_b() -> void:
 	await start("ch01_l2_b")
 	var falls_before: int = level.lives_lost
 	await helper_job("b1", "b_rope")
+	var reed := prop("l1_reed")
+	await walk(reed.position.x, 30.0, "the reed")
 	await cross(1860.0, 2520.0)
 	await job("b_pipe")
 	if not Pieces.has("W2"):
@@ -92,7 +98,8 @@ func play_b() -> void:
 	await cross(2870.0, 3550.0)
 	await job("b_knot")
 	await cross(3930.0, 4470.0)
-	await walk(4540.0, 40.0, "the reed")
+	await weight_rope()
+	await walk(4640.0, 40.0, "past the fallen weight")
 	await gather_b()
 	await helper_job("b3", "b_light")
 	await guardian()
@@ -119,6 +126,20 @@ func fallen() -> int:
 	for s in get_nodes_in_group("v6_span"):
 		n += s.falls
 	return n
+
+
+## the ranged role: an arrow cuts the weight's rope
+func weight_rope() -> void:
+	if dead:
+		return
+	await walk(4460.0, 20.0, "before the weight rope")
+	var time := 0.0
+	while time < 8.0 and not level.v6.has("b_weight"):
+		if Engine.get_process_frames() % 30 == 0:
+			level.control.fire = true
+		await tick()
+		time += 1.0 / 60.0
+	check(level.v6.has("b_weight"), "an arrow cuts the weight rope")
 
 
 ## a span with a plate: stand so that Pilo is on the plate, say "stay", cross, say "come"
@@ -167,6 +188,10 @@ func walk(x: float, tol := 30.0, what := "", limit := 25.0) -> void:
 	var stuck := 0.0
 	var hop := 0.0
 	while time < limit:
+		var lock := get_nodes_in_group("trace_window")
+		if args.has("nop") and lock.size() > 0 and lock[0].call("_only_given"):
+			print("  · the L1 piece is missing: taken from the nest at the lock")
+			lock[0].call("_go")
 		var a: HeroBody = level.v6.actor()
 		var dx := x - a.global_position.x
 		if absf(dx) <= tol and (a.is_on_floor() or a.swimming):
@@ -307,7 +332,7 @@ func guardian() -> void:
 	time = 0.0
 	var hearts := 6
 	while is_instance_valid(arena) and not arena.is_queued_for_deletion() and time < 300.0:
-		arena_drive(arena, "win")
+		arena_drive(arena, String(args.get("party", "win")))
 		arena.step(1.0 / 60.0)
 		hearts = int(arena.hero().hp)
 		await tick()
