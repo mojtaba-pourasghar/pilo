@@ -8,7 +8,7 @@
 A row is OK only when it has a check that REALLY plays this level and every one of its checks passes. A tool that only plays another
 level counts as NOCOVER (never as a pass). Exit code 0 only when all asked rows are OK. GODOT env var overrides the Godot console exe.
 Photos go to <repo>/../pilo_review/baseline/<level> (outside git)."""
-import glob, hashlib, json, os, re, shutil, subprocess, sys
+import glob, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 T = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(T)
@@ -74,8 +74,22 @@ def state(level):
     return h.hexdigest()
 
 
+SAVES = {"EC_PATH": "economy", "DEEDS_PATH": "deeds", "PROGRESS_PATH": "progress", "PIECES_PATH": "pieces", "CARDS_PATH": "cards",
+         "STORY_PATH": "story_seen", "PROFILE_PATH": "profile", "SETTINGS_PATH": "settings", "DAILY_PATH": "daily",
+         "TUTORIAL_PATH": "tutorial"}
+
+
+def safe_saves():
+    """a fresh throw-away folder of save files (outside git and outside the player's user://)"""
+    d = os.path.join(tempfile.gettempdir(), "pilo_baseline_saves")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d, exist_ok=True)
+    return {k: os.path.join(d, v + ".json").replace("\\", "/") for k, v in SAVES.items()}
+
+
 def run(cmd, level=None, extra=None):
     env = dict(os.environ)
+    env.update(safe_saves())        # (Q127: no tool writes the player's own save; a tool may still point at its own file)
     env.update(extra or {})
     env.pop("LEVEL", None)          # (LEVEL only for the tools that read it: set elsewhere it changes how the game starts)
     if level:
@@ -102,8 +116,7 @@ def shots(level):
     xs = ",".join(str(x) for x in range(300, end + 1, 400))
     run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--path", G, "-s", "res://tests/level_shot.gd", "--",
          "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"],
-        extra={"NO_INTRO": "1", "PIECES_PATH": d + "_pieces.json", "CARDS_PATH": d + "_cards.json", "EC_PATH": d + "_eco.json"}
-        if level in V6 else None)     # (else level 2's windows cover every photo; and the player's own save is left alone)
+        extra={"NO_INTRO": "1"} if level in V6 else None)     # (else level 2's windows cover every photo)
     return d
 
 

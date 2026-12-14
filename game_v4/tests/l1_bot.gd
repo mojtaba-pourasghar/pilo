@@ -26,6 +26,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--quiet":
 			log_on = false
+	load("res://tests/safe_save.gd").use("l1_bot_" + OS.get_environment("LEVEL"))      # Q127: never the player's own save
 	level = load("res://scenes/main.tscn").instantiate()
 	root.add_child(level)
 	await process_frame
