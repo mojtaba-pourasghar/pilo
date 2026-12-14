@@ -62,5 +62,7 @@
  {"level": "ch01_l1_b", "x0": 9592, "x1": 9732, "y0": 718, "y1": 858, "why": "the cap highlight of a glowing mushroom (designed glow, approved Q124)"},
  {"level": "ch01_l1_b", "x0": 3889, "x1": 4069, "y0": 721, "y1": 901, "why": "a heart highlight (designed glow, approved Q124)"},
  {"level": "ch01_l1_b", "x0": 20046, "x1": 20186, "y0": 720, "y1": 860, "why": "the ring of the rope knot highlight (designed glow, approved Q124)"},
- {"level": "ch01_l1_a", "x0": 15520, "x1": 15680, "y0": 1180, "y1": 1280, "why": "painted foam on the pond water (designed glow, approved Q124)"}
+ {"level": "ch01_l1_a", "x0": 15520, "x1": 15680, "y0": 1180, "y1": 1280, "why": "painted foam on the pond water (designed glow, approved Q124)"},
+ {"level": "ch01_l2_a", "x0": 4519, "x1": 4639, "y0": 569, "y1": 689, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"},
+ {"level": "ch01_l2_b", "x0": 6039, "x1": 6159, "y0": 405, "y1": 525, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"}
 ]

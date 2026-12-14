@@ -8,7 +8,7 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "leve
 
 def pond(x0, x1, y, floor):
     """the ground points of a basin from the bank at y down to floor, and its water prop"""
-    pts = [[x0 - 60, y], [x0 + 50, floor], [x1 - 50, floor], [x1 + 60, y]]
+    pts = [[x0 - 60, y], [x0 + 130, floor], [x1 - 130, floor], [x1 + 60, y]]      # (sloped banks: no straight wall, rule 25)
     return pts, {"type": "l1_water", "x0": x0, "x1": x1, "y": y + 6, "floor": floor}
 
 
@@ -56,7 +56,7 @@ def build_a():
     pr += [{"type": "l1_reed", "x": 3060, "y": 1028, "h": 120},
            water,
            {"type": "l1_fish", "x0": 3440, "x1": 3700, "y": 1400, "speed": 70, "guard": True},
-           {"type": "l1_airpocket", "x": 3700, "y": 1560, "w": 220, "t40": True},
+           {"type": "l1_airpocket", "x": 3600, "y": 1560, "w": 220, "t40": True},
            {"type": "v6_piece", "id": "P2", "spots": [[3560, 1560], [3900, 1100], [4120, 1100]]},
            {"type": "v6_say", "x": 3900, "y": 1080, "key": "l2a_say_unfinished"},
            {"type": "v6_item", "id": "pierstone", "kind": "pierstone", "spots": [[3900, 1100], [3200, 1100], [4380, 1040]]},
@@ -143,7 +143,7 @@ def build_b():
     pr += [{"type": "l1_reed", "x": 4520, "y": 900, "h": 120},
            water,
            {"type": "l1_fish", "x0": 4800, "x1": 5100, "y": 1400, "speed": 100, "guard": True},
-           {"type": "l1_airpocket", "x": 5080, "y": 1560, "w": 220, "t40": True},
+           {"type": "l1_airpocket", "x": 5000, "y": 1560, "w": 220, "t40": True},
            {"type": "v6_piece", "id": "Q2", "spots": [[4950, 1560], [5350, 1100], [4600, 1100]]},
            task(5420, 1100, "quorin", "b_light", "lamp", 1.4, r=220, say="l2b_say_light"),
            {"type": "v6_gate", "x": 5540, "y": 1060, "needs": ["b_light"], "why": "why_dark"}]

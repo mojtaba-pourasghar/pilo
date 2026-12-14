@@ -31,7 +31,9 @@ def hud_mask(h, w):
 found = []
 for e in index:
     a = np.array(Image.open(os.path.join(shots, e["shot"])).convert("RGB"))
-    white = (a.min(-1) >= 245) & ~hud_mask(*a.shape[:2])
+    white = a.min(-1) >= 245
+    if not e.get("nohud"):
+        white &= ~hud_mask(*a.shape[:2])
     lab, n = ndi.label(white)
     for i, sl in enumerate(ndi.find_objects(lab)):
         area = int((lab[sl] == i + 1).sum())

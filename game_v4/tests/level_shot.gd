@@ -132,6 +132,13 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				get_root().get_viewport().get_texture().get_image().save_png("%s/q_%02d.png" % [args.out, i])
 				print("seq %d hero=%s %s" % [i, hero.global_position.round(), hero.state])
+		if args.has("nohud"):                      # the WORLD only: no HUD, buttons or banners (their own rows look at them)
+			for c in level.get_children():
+				if c is CanvasLayer:
+					c.visible = false
+			for c in level.get_children():               # a bolt in mid flight is a passing flash (additive, the approved effect), not scenery
+				if c is Enemy.Shot:
+					c.visible = false
 		await RenderingServer.frame_post_draw
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
 		var shot := "s_%d%s.png" % [int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")]
@@ -139,7 +146,7 @@ func _run() -> void:
 		var w := (get_root().get_final_transform() * get_root().get_canvas_transform()).affine_inverse()
 		var tl: Vector2 = w * Vector2.ZERO
 		var br: Vector2 = w * Vector2(get_root().size)
-		index.append({"shot": shot, "level": id, "x0": tl.x, "y0": tl.y, "x1": br.x, "y1": br.y})
+		index.append({"nohud": args.has("nohud"), "shot": shot, "level": id, "x0": tl.x, "y0": tl.y, "x1": br.x, "y1": br.y})
 	var f := FileAccess.open("%s/index.json" % args.out, FileAccess.WRITE)
 	f.store_string(JSON.stringify(index))
 	quit()
