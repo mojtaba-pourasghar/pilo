@@ -6,7 +6,7 @@
   "cloak": {"hero": "grandfather", "from_story": true, "coins": 0},
   "rope": {"hero": "grandfather", "from_story": true, "coins": 0},
   "wedge_rope_kit": {"hero": "grandfather", "coins": 80},
-  "lever_hook": {"hero": "grandfather", "coins": 150},
+  "lever_hook": {"hero": "grandfather", "coins": 90},
   "rhythm_hammer": {"hero": "grandfather", "coins": 150},
   "gutter_kit": {"hero": "grandfather", "coins": 160},
   "seed_pouch": {"hero": "grandfather", "coins": 140},
@@ -25,7 +25,7 @@
   "ch01_l3_a": {"tools": ["lever_hook"]},
   "ch01_l4_a": {"tools": ["rhythm_hammer"]},
   "ch01_l5_a": {"tools": ["gutter_kit"]},
-  "ch01_l6_a": {"tools": ["seed_pouch"]},
+  "ch01_l6_a": {"tools": ["seed_pouch"], "companions": ["verdlin_elder"]},
   "ch01_l7_a": {"tools": ["lantern_bell"]},
   "ch01_l8_a": {"tools": ["song_mark"]}
  }

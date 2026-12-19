@@ -56,13 +56,15 @@ func run() -> void:
 	await _later_levels()
 
 
-## Q138: every forced purchase of L3..L8 with the new prices. The least coins a player surely has before level N: the start coins, the
-## finish rewards and one star of every part before it (not one drop of dew, no freed enemy), minus every forced purchase before it.
+## Q139: every forced purchase of L3..L8. The least coins a player surely has before level N ("guaranteed"): per part before it its
+## finish reward + one star + the guardian's freeing (from L3) - the entry (10 coins, from L2), minus every forced purchase before it;
+## not one drop of dew. Every forced purchase must cost at least 10 coins less than that.
 func _later_levels() -> void:
 	var c: Dictionary = Economy.cfg
-	var per_level := int(c.finish_reward.a) + int(c.finish_reward.b) + 2 * int(c.star_rewards["1"])
-	var spent := 0
-	for n in range(2, 9):
+	var surely := int(c.start_coins)
+	var entry := int(c.entry_coins_alternative)
+	print("   level  guaranteed  cost  left")
+	for n in range(1, 9):
 		var id := "ch01_l%d_a" % n
 		var cost := 0
 		var names := []
@@ -72,10 +74,16 @@ func _later_levels() -> void:
 		for k in (Inventory.shop().required.get(id, {}) as Dictionary).get("companions", []):
 			cost += int(Inventory._def(k).awaken_coins)
 			names.append(k)
-		var surely := int(c.start_coins) + per_level * (n - 1) - spent
+		if n >= 2:
+			print("   L%d     %4d       %4d  %4d   (%s)" % [n, surely, cost, surely - cost, ",".join(names)])
 		if n >= 3:
-			ok(surely >= cost, "before %s the player surely has %d coins; %s cost %d" % [id, surely, ",".join(names), cost])
-		spent += cost
+			ok(surely - cost >= 10, "before %s the player surely has %d coins; %s cost %d (at least 10 must be left)" % [id, surely, ",".join(names), cost])
+		surely -= cost
+		for part in ["a", "b"]:
+			var lid := "ch01_l%d_%s" % [n, part]
+			surely += Economy.finish_reward(lid, part) + int(c.star_rewards["1"]) + Economy.guardian_reward(lid)
+			if not Economy.is_free(lid):
+				surely -= entry
 	# the window of each later level: closed without coins, open once its things are bought
 	for n in range(3, 9):
 		var id := "ch01_l%d_a" % n
@@ -85,7 +93,7 @@ func _later_levels() -> void:
 		w.level_id = id
 		root.add_child(w)
 		await secs(0.2)
-		var closed0: bool = w.warning != null           # S3 (TASK_45): a missing TOOL warns, it does not close «start» (see Q138)
+		var closed0: bool = w.warning != null or w.start_button.disabled           # S3 (TASK_45): a missing TOOL warns, it does not close «start» (see Q138)
 		w._close(false)
 		await secs(0.2)
 		var total := 0
@@ -101,6 +109,6 @@ func _later_levels() -> void:
 				w.buy_buttons[it.id].pressed.emit()
 				await secs(0.2)
 		print("   %s need=%s closed0=%s start_disabled_after=%s coins_left=%d" % [id, str(need), str(closed0), str(w.start_button.disabled), Economy.coins()])
-		ok(need.size() > 0 and closed0 and w.warning == null and not w.start_button.disabled and Economy.coins() == 0, "%s: without its tool the window warns; buying it (%d coins) clears the warning" % [id, total])
+		ok(need.size() > 0 and closed0 and w.warning == null and not w.start_button.disabled and Economy.coins() == 0, "%s: without its things the window warns (or, missing a companion, closes «start»); buying them (%d coins) clears it" % [id, total])
 		w._close(true)
 		await secs(0.2)

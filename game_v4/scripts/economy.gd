@@ -280,6 +280,24 @@ static func stars_for(stats: Dictionary) -> int:
 	return s
 
 
+## Q139: the finish reward of a part (larger from level 3 on) and the coins for freeing its guardian (0 before level 3).
+static func level_no(lid: String) -> int:
+	var m := RegEx.create_from_string("_l(\\d+)_").search(lid)
+	return int(m.get_string(1)) if m != null else 0
+
+
+static func finish_reward(lid: String, part: String) -> int:
+	_ensure()
+	if level_no(lid) >= 3 and cfg.has("finish_reward_from_l3"):
+		return int(cfg.finish_reward_from_l3[part])
+	return int(cfg.finish_reward[part])
+
+
+static func guardian_reward(lid: String) -> int:
+	_ensure()
+	return int(cfg.get("guardian_reward_from_l3", 0)) if level_no(lid) >= 3 else 0
+
+
 ## stats: {level_id, part ("a"|"b"), dew, dew_total, clockets, deaths}. Returns {stars, coins, dew, clockets, diamonds, repeat}.
 static func on_finish(stats: Dictionary) -> Dictionary:
 	_ensure()
@@ -290,7 +308,7 @@ static func on_finish(stats: Dictionary) -> Dictionary:
 	var dew := int(stats.get("dew", 0))
 	var clk := int(stats.get("clockets", 0))
 	var coins_got := int(round((dew * float(cfg.dew_to_coin) + clk * float(cfg.clocket_coins)) * mult))
-	coins_got += int(round(float(cfg.finish_reward[String(stats.get("part", "a"))]) * mult))
+	coins_got += int(round(float(finish_reward(lid, String(stats.get("part", "a")))) * mult))
 	var best: int = int(state.stars.get(lid, 0))
 	var dia := 0
 	if st > best:

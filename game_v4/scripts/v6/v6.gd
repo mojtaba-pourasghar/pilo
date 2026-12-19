@@ -933,6 +933,10 @@ class ArenaDoor extends Base:
 		body.queue_free()
 		rig.build(String(d.get("freed", "en02_barkshield_freed")))
 		Snd.play("boss_free", -2.0)
+		var pay := Economy.guardian_reward(String(level.get("level_id")))      # Q139: freeing the guardian pays (from level 3)
+		if pay > 0:
+			Economy.add_coins(pay)
+			level.set("coins_got", int(level.get("coins_got")) + pay)
 		level.say_queued(Strings.t("arena_freed"), 3.0, "arena_freed")
 		if d.has("after"):
 			level.say_queued(Strings.t(String(d.after)), 3.4, String(d.after))

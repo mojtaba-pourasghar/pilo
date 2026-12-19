@@ -23,6 +23,12 @@
   "a": 40,
   "b": 60
  },
+ "finish_reward_from_l3": {
+  "a": 60,
+  "b": 90
+ },
+ "guardian_reward_from_l3": 25,
+ "_note4": "Q139: from level 3 on the finish rewards are larger and freeing the guardian of each part pays 25 coins (NEEDS_OWNER_APPROVAL)",
  "star_rewards": {
   "1": 10,
   "2": 20,
