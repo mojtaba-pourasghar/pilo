@@ -1,0 +1,67 @@
+{
+ "note": "Real recordings with source and licence. Sounds not listed here are made by tools/audio.py.",
+ "files": {
+  "ambient/forest": {
+   "file": "assets/audio/ambient/forest.ogg",
+   "source": "https://commons.wikimedia.org/wiki/File:Gentle_breeze_and_birds_singing.ogg",
+   "license": "Public domain",
+   "author": "ezwa",
+   "fetched": "2026-10-28"
+  }
+ },
+ "game_v4": {
+  "note": "game_v4/audio. Effects and music are synthesised by tools/audio/synth_game_audio.py (numpy+ffmpeg, no recordings) - our own work, no third-party licence. Ambience: forest is the public-domain recording above; cave/stream/sky/night are synthesised by tools/audio/synth_ambience*.py. The old v3 sfx/music under assets/audio have NO recorded source and are NOT used.",
+  "sfx": "game_v4/audio/sfx/*.ogg (synth_game_audio.py)",
+  "music": "game_v4/audio/music/{menu,level}.ogg (synth_game_audio.py)",
+  "ambient": "game_v4/audio/ambient/{forest,cave,stream,sky,night}.ogg (copied from assets/audio/ambient: forest = Public domain recording, others synth_ambience*.py)",
+  "surfaces": {
+   "files": "game_v4/audio/sfx/step_<grass|stone|wood|dirt|mud|snow|water>_<0..2>.ogg, land_<surface>.ogg, swim_<0..2>.ogg, splash.ogg",
+   "source": "synthesised by tools/audio/synth_surfaces.py (numpy + scipy + ffmpeg, no recording)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_34 row 9)",
+   "made": "2026-12-09",
+   "note": "placeholder quality; real recordings wanted - docs/audio/V5_SURFACE_SOUNDS.md lists them (same file names replace these)"
+  },
+  "beast": {
+   "files": "game_v4/audio/sfx/beast_roar.ogg, beast_thud.ogg, enemy_charge.ogg, enemy_shot.ogg, enemy_hit.ogg",
+   "source": "synthesised by tools/audio/synth_beast.py (numpy + scipy + ffmpeg, no recording)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_37 row 5)",
+   "made": "2026-12-10",
+   "note": "placeholder quality; a real recording with the same file name replaces it"
+  },
+  "water": {
+   "files": "game_v4/audio/sfx/waterfall_loop_near|far, waterfall_mist_drip, splash_enter_0..2, splash_exit, swim_surface_stroke_0..3, swim_under_stroke_0..3, underwater_amb_loop, bubbles_small, bubbles_big, air_gasp, drown_pulse, reed_pull_out, air_pocket_refill (.ogg)",
+   "source": "synthesised by tools/audio/synth_water.py (numpy + scipy + ffmpeg, no recording; loops built in the frequency domain, periodic)",
+   "license": "own work (no third-party material)",
+   "author": "project (Claude Code, TASK_41 row 3)",
+   "made": "2026-12-12",
+   "status": "placeholder",
+   "note": "PLACEHOLDER: a studio recording with the same file name (audio_in/sfx/<name>.wav -> ogg in game_v4/audio/sfx) replaces each; list: docs/audio/L1_SFX_NEEDED.md"
+  }
+ },
+ "blade_bell": {
+  "files": "game_v4/audio/sfx/bell_ring.ogg, blade.ogg",
+  "source": "synthesised by tools/audio/synth_blade.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, TASK_40 row 3)",
+  "made": "2026-12-12",
+  "note": "placeholder quality; a real recording with the same file name replaces it"
+ },
+ "level2": {
+  "files": "game_v4/audio/sfx: wrong_wedge, deny, gate_fall, hollow_drum, stone_take, stone_pan, basket_tip, log_creak, log_break, collapse, rope_cut, sling, wood_work, wedge_hammer, lever_pull, lamp_on, switch_role, piece_found, arena_in, boss_roar, boss_stagger, boss_free, tele_{push,spin,slam,shards,reflect}, atk_{push,spin,slam,shards,reflect}, shield_spark, quorin_flash, arrow_hit, water_flow_loop (.ogg)",
+  "source": "synthesised by tools/audio/synth_l2.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, step 108)",
+  "made": "2026-12-14",
+  "note": "placeholder quality; a recording with the same name replaces any of them (docs/audio/L2_SFX_NEEDED.md)"
+ },
+ "level3_a": {
+  "files": "game_v4/audio/sfx: splash_small, rock_roll, tele_{glow,tail,bubbles,leap}, atk_{glow,tail,bubbles,leap} (.ogg)",
+  "source": "synthesised by tools/audio/synth_l3.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, step 110)",
+  "made": "2026-12-19",
+  "note": "placeholder quality; a recording with the same name replaces any of them (docs/audio/L3_SFX_NEEDED.md)"
+ }
+}
