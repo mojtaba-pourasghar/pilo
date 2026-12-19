@@ -56,6 +56,8 @@ var _show_t := 0.0               ## a phase ends: a short show (the guardian roa
 var _fade := 1.0                 ## 1 = the screen is covered: the fight comes in and goes out through it (rule 16)
 var _veil: ColorRect
 var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
+var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
+var glow_t := 0.0                ## seconds since the last glare (phase 2: one every "glow_every" s)
 
 
 static func load_data(id: String) -> Dictionary:
@@ -200,8 +202,16 @@ func do_attack() -> bool:
 	var dist: float = (boss.pos - h.pos).length()
 	h.face = signf(boss.pos.x - h.pos.x) if absf(boss.pos.x - h.pos.x) > 0.05 else h.face
 	var secret: Dictionary = d.get("secret", {})
-	if not secret.is_empty() and _log_cool <= 0.0 and (h.pos - Vector2(secret.log[0], secret.log[1])).length() < 0.9:
+	if secret.has("log") and _log_cool <= 0.0 and (h.pos - Vector2(secret.log[0], secret.log[1])).length() < 0.9:
 		_hit_log(secret)
+		return true
+	if secret.has("lever") and _log_cool <= 0.0 and (h.pos - Vector2(secret.lever[0], secret.lever[1])).length() < 0.9:
+		_drain(secret)                                       # TASK_46: the drain lever: the water goes down, it lies on the mud
+		return true
+	var first := _step()
+	if not first.is_empty() and String(first.by) == "hero" and String(first.act) == "hook" and dist < float(first.get("reach", 2.6)) and (chain_i > 0 or is_open()):
+		Snd.play("rope_cut", -4.0, 1.3)                      # the grandfather's hook catches its lantern from a few steps
+		_advance_chain()
 		return true
 	if String(d.hero) == "arsam":
 		Snd.play("arrow", -3.0)
@@ -242,6 +252,9 @@ func do_companion() -> bool:
 		_advance_chain()
 	else:
 		boss.distract = 1.5
+	if d.get("distract_turns", false):                       # TASK_46: the elder cub turns its back to the hero for 1.5 s
+		boss.face = signf(c.pos.x - boss.pos.x) if absf(c.pos.x - boss.pos.x) > 0.05 else boss.face
+		boss.turned = 1.5
 	return true
 
 
@@ -277,6 +290,38 @@ func do_helper() -> bool:
 ## the opening: just after an attack, or while it is dazed / stuck
 func is_open() -> bool:
 	return String(boss.state) == "recover" or float(boss.stun) > 0.0 or float(boss.stuck) > 0.0
+
+
+## TASK_46 (L3-A secret): the drain lever by the arena: the water drops for 3 s and the guardian sits on the mud (double window)
+func _drain(secret: Dictionary) -> void:
+	_log_cool = 9.0
+	Snd.play("gate", -2.0, 0.6)
+	say(String(secret.get("say", "arena_drain")))
+	boss.stuck = float(secret.get("secs", 3.0))
+	boss.state = "idle"
+	boss.t = 0.8
+	stats.secret += 1
+
+
+## TASK_46: a lily column between the guardian and p hides p from the glare
+func covered(p: Vector2) -> bool:
+	for c in d.get("columns", []):
+		var col := Vector2(float(c[0]), float(c[1]))
+		var bp: Vector2 = boss.pos
+		if (p - bp).length() > (col - bp).length() and Geometry2D.get_closest_point_to_segment(col, bp, p).distance_to(col) < float(d.get("column_r", 0.42)):
+			return true
+	return false
+
+
+## the nearest place behind a column (as the guardian stands now)
+func cover_spot(from: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for c in d.get("columns", []):
+		var col := Vector2(float(c[0]), float(c[1]))
+		var spot := _clamp(col + (col - (boss.pos as Vector2)).normalized() * 0.6)
+		if best == Vector2.INF or spot.distance_to(from) < best.distance_to(from):
+			best = spot
+	return best
 
 
 func _hit_log(secret: Dictionary) -> void:
@@ -443,6 +488,9 @@ func step(delta: float) -> void:
 		m.cool = maxf(0.0, m.cool - delta)
 		m.act = maxf(0.0, m.act - delta)
 	_combo_t = maxf(0.0, _combo_t - delta)
+	blind = maxf(0.0, blind - delta)
+	glow_t += delta
+	boss.turned = maxf(0.0, float(boss.get("turned", 0.0)) - delta)
 	boss.flash = maxf(0.0, float(boss.get("flash", 0.0)) - delta)
 	_move_hero(delta)
 	_allies(delta)
@@ -459,7 +507,7 @@ func step(delta: float) -> void:
 
 func _move_hero(delta: float) -> void:
 	var h := hero()
-	var v := move.limit_length(1.0) * 3.0
+	var v := move.limit_length(1.0) * 3.0 * float(d.get("slow", 1.0))
 	h.pos = _clamp(h.pos + v * delta)
 	h.speed = v.length()
 	if absf(v.x) > 0.2:
@@ -500,9 +548,13 @@ func in_danger(p: Vector2) -> bool:
 	var a: Dictionary = boss.attack
 	match String(a.shape):
 		"line":
-			return absf(p.y - float(a.row)) < float(a.get("w", 0.55)) and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4
+			if a.get("both", false):                          # TASK_46: the tail sweeps both sides of its row as the body turns
+				return absf(p.y - float(a.row)) < float(a.get("w", 0.55)) and absf(p.x - float(boss.pos.x)) < float(a.get("len", 99.0))
+			return absf(p.y - float(a.row)) < float(a.get("w", 0.55)) and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4 and (p.x - float(boss.pos.x)) * float(a.dir) < float(a.get("len", 99.0))
 		"radius":
 			return (p - (boss.pos as Vector2)).length() < float(a.r)
+		"leap":
+			return (p - (a.spots[0] as Vector2)).length() < float(a.r)
 		"circles":
 			var spots: Array = a.spots
 			for i in range(mini(slam_i, spots.size() - 1), spots.size()):
@@ -511,6 +563,8 @@ func in_danger(p: Vector2) -> bool:
 		"cone":
 			var to: Vector2 = p - (boss.pos as Vector2)
 			return to.length() < 4.5 and absf(angle_difference(to.angle(), float(a.angle))) < 0.55
+		"glow":
+			return not covered(p)
 	return false
 
 
@@ -555,6 +609,13 @@ func _allies(delta: float) -> void:
 func _pick_attack() -> Dictionary:
 	var list: Array = d.phases[phase - 1].attacks
 	var a: Dictionary = (list[_rng.randi() % list.size()] as Dictionary).duplicate(true)
+	var every := float(d.phases[phase - 1].get("glow_every", 0.0))
+	if every > 0.0 and glow_t >= every:                       # TASK_46: phase 2 glares every 8 s
+		for x in list:
+			if String(x.shape) == "glow":
+				a = (x as Dictionary).duplicate(true)
+	if String(a.shape) == "glow":
+		glow_t = 0.0
 	var target := hero()
 	if boss.distract > 0.0 and not companion().downed:
 		target = companion()
@@ -563,9 +624,9 @@ func _pick_attack() -> Dictionary:
 		"line":
 			a.row = target.pos.y
 			a.dir = boss.face
-		"circles":
+		"circles", "leap":
 			var spots: Array = [target.pos]
-			for i in 2:
+			for i in (int(a.get("n", 3)) - 1 if String(a.shape) == "circles" else 0):
 				spots.append(_clamp(target.pos + Vector2(_rng.randf_range(-1.6, 1.6), _rng.randf_range(-1.2, 1.2))))
 			a.spots = spots
 		"cone":
@@ -648,12 +709,33 @@ func _strike() -> void:
 		boss.state = "recover"
 		boss.t = float(a.window)
 		return
+	if shape == "glow":                                      # TASK_46: the glare blinds (no harm) whoever no column hides
+		if not covered(hero().pos):
+			blind = float(a.get("blind", 1.5))
+			stats.hero_hits += 0
+			stats["blinded"] = int(stats.get("blinded", 0)) + 1
+		Snd.play("atk_glow", -4.0)
+		boss.state = "recover"
+		boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
+		return
+	if shape == "leap":                                      # it lands where the shadow was, then sits dazed
+		var spot: Vector2 = a.spots[0]
+		boss.pos = spot
+		for m in members:
+			if (m.pos - spot).length() < float(a.r):
+				hurt(m, int(a.halves))
+		Snd.play("atk_slam", -4.0)
+		_shake = 0.3
+		boss.stun = float(a.get("daze", 1.5))
+		boss.state = "recover"
+		boss.t = float(a.window)
+		return
 	if shape != "reflect":
 		for m in members:
 			if in_danger(m.pos):
 				if hurt(m, int(a.halves)) and shape == "line":
 					m.pos = _clamp(m.pos + Vector2(float(a.dir) * 1.1, 0))
-	if shape == "line":
+	if shape == "line" and not a.get("both", false):
 		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))
 	Snd.play("atk_" + String(a.get("id", "push")), -5.0)
 	if shape == "line" or shape == "radius":
@@ -847,8 +929,17 @@ class Floor extends Node2D:
 			if a.fall_t <= 0.0:
 				draw_line(pp + Vector2(0, -20 * a._k), Vector2(high, 168.0 * a._k), Color("c8a15a"), 3.0)
 				_log(Vector2(high, 186.0 * a._k), 0.8)
+		for c in a.d.get("columns", []):                 # TASK_46: the lily columns (cover from the glare)
+			var cp := a.screen(Vector2(float(c[0]), float(c[1])))
+			draw_rect(Rect2(cp + Vector2(-20, -150) * a._k, Vector2(40, 150) * a._k), Color("5f8f4e"))
+			draw_circle(cp + Vector2(0, -150) * a._k, 34 * a._k, Color("3fa7b5"))
+			draw_circle(cp + Vector2(0, -156) * a._k, 18 * a._k, Color("d98fa8"))
 		var secret: Dictionary = a.d.get("secret", {})
-		if not secret.is_empty():
+		if secret.has("lever"):                          # the drain lever by the pond
+			var lv := a.screen(Vector2(secret.lever[0], secret.lever[1]))
+			draw_rect(Rect2(lv + Vector2(-20, -18) * a._k, Vector2(40, 18) * a._k), Color("4e5b5e"))
+			draw_line(lv + Vector2(0, -16) * a._k, lv + Vector2(-26 if a._log_cool > 0.0 else 26, -70) * a._k, Color("c8a15a"), 7.0)
+		if secret.has("log"):
 			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
 			draw_rect(Rect2(lg + Vector2(-42, -34) * a._k, Vector2(84, 34) * a._k), Color("7a5230"))
 			draw_circle(lg + Vector2(42, -17) * a._k, 17 * a._k, Color("2a1d12"))
@@ -865,7 +956,15 @@ class Floor extends Node2D:
 					var x0 := float(a.boss.pos.x)
 					var x1: float = Arena.W if float(at.dir) > 0.0 else 0.0
 					var r := float(at.row)
-					draw_colored_polygon(PackedVector2Array([a.screen(Vector2(x0, r - 0.55)), a.screen(Vector2(x1, r - 0.55)), a.screen(Vector2(x1, r + 0.55)), a.screen(Vector2(x0, r + 0.55))]), col)
+					var hw := float(at.get("w", 0.55))
+					if at.has("len"):                            # TASK_46: the drawn strip is the real one (length, both sides)
+						x1 = clampf(x0 + float(at.dir) * float(at.len), 0.0, Arena.W)
+						if at.get("both", false):
+							x0 = clampf(float(a.boss.pos.x) - float(at.len), 0.0, Arena.W)
+							x1 = clampf(float(a.boss.pos.x) + float(at.len), 0.0, Arena.W)
+					else:
+						hw = 0.55
+					draw_colored_polygon(PackedVector2Array([a.screen(Vector2(x0, r - hw)), a.screen(Vector2(x1, r - hw)), a.screen(Vector2(x1, r + hw)), a.screen(Vector2(x0, r + hw))]), col)
 				"radius":
 					_oval(a.boss.pos, float(at.r), col, k)
 				"circles":
@@ -883,6 +982,11 @@ class Floor extends Node2D:
 						var an := float(at.angle) - 0.55 + 1.1 * i / 8.0
 						pts.append(a.screen((a.boss.pos as Vector2) + Vector2.from_angle(an) * 4.5))
 					draw_colored_polygon(pts, col)
+				"glow":                                  # the lantern swells and hums (amber, never white: H6)
+					var bp := a.screen(a.boss.pos) + Vector2(0, -150) * a._k
+					draw_texture_rect(BowShot._soft_dot(), Rect2(bp - Vector2(120, 120) * a._k * (0.5 + k), Vector2(240, 240) * a._k * (0.5 + k)), false, Color(1.0, 0.72, 0.29, 0.35 + 0.4 * k))
+				"leap":
+					_oval(at.spots[0], float(at.r), Color(0.05, 0.1, 0.12, 0.3 + 0.4 * k), k)
 				"reflect":
 					draw_arc(a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 40.0, -110.0) * a._k, 90.0 * a._k, -1.3 if a.boss.face > 0 else PI - 1.3, 1.3 if a.boss.face > 0 else PI + 1.3, 24, Color(0.6, 0.85, 1.0, 0.5 + 0.4 * k), 10.0)
 		for p in a.heals:                                # a heart lies on the floor: taken only when hurt
@@ -933,6 +1037,15 @@ class Front extends Node2D:
 		V6.text(self, at, value, size, color)
 
 	func _draw() -> void:
+		if a.blind > 0.0:                                 # TASK_46 (H6): the glare: dark edges with a teal rim, never a white flash
+			var v := a._view
+			var al := clampf(a.blind / 0.6, 0.0, 1.0)
+			for r in 6:
+				var m := (6 - r) * 46.0 * a._k
+				draw_rect(Rect2(Vector2.ZERO, Vector2(v.x, m)), Color(0.04, 0.09, 0.1, 0.16 * al))
+				draw_rect(Rect2(Vector2(0, v.y - m), Vector2(v.x, m)), Color(0.04, 0.09, 0.1, 0.16 * al))
+				draw_rect(Rect2(Vector2.ZERO, Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
+				draw_rect(Rect2(Vector2(v.x - m * 1.4, 0), Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
 		var k := a._k
 		var v := a._view
 		if a.fall_t > 0.0:

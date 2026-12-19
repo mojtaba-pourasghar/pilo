@@ -4,12 +4,16 @@ extends "res://tests/v6_base.gd"
 ## the second phase comes; A's secret (the hollow log) sticks the guardian; B's raised shield sends arrows back.
 
 const DT := 1.0 / 60.0
+var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a"]
 
 
 func run() -> void:
+	for a in OS.get_cmdline_user_args():                     # --only=arena_l3_a
+		if a.begins_with("--only="):
+			ARENAS = [a.trim_prefix("--only=")]
 	var host := Node2D.new()
 	root.add_child(host)
-	for id in ["arena_l2_a", "arena_l2_b"]:
+	for id in ARENAS:
 		print("--- " + id)
 		var a := await open(host, id, 11)
 		var t := play(a, "win", 300.0)
@@ -31,7 +35,7 @@ func run() -> void:
 		ok(int(a.hero().hp) >= 4, "%s: a player who only dodges keeps %.1f of 3 hearts after 45 s" % [id, a.hero().hp / 2.0])
 		await close(a)
 	# Q127: how hard it is. "skilled" = the same player with a human reaction time (0.2 .. 0.55 s); 20 seeded fights per arena
-	for id in ["arena_l2_a", "arena_l2_b"]:
+	for id in ARENAS:
 		var wins := 0
 		var bitten := 0
 		var times: Array = []
@@ -46,6 +50,10 @@ func run() -> void:
 		ok(wins >= 16, "%s: a skilled player wins most fights (%d of 20)" % [id, wins])
 		ok(bitten >= 14, "%s: and still loses at least half a heart in %d of 20 (>= 14)" % [id, bitten])
 		ok(times[10] >= 90.0 and times[10] <= 150.0, "%s: the middle fight takes %.0f s (90 .. 150)" % [id, times[10]])
+	if ARENAS.has("arena_l3_a"):
+		await l3a_extras(host)
+	if not ARENAS.has("arena_l2_a"):
+		return
 	print("--- extras")
 	var a := await open(host, "arena_l2_a", 3)
 	a.boss.pos = Vector2(5.2, 1.6)
@@ -97,3 +105,43 @@ func play(a: Arena, mode: String, limit: float) -> float:
 		a.step(DT)
 		t += DT
 	return t
+
+
+## TASK_46 (L3-A, Brinelet): the glare blinds only who no column hides; the drain lever sits it on the mud (double window);
+## the hook is the first link of the chain from a few steps; the elder cub's distraction turns its back to the hero.
+func l3a_extras(host: Node) -> void:
+	print("--- extras L3-A")
+	var a := await open(host, "arena_l3_a", 5)
+	a.boss.pos = Vector2(6.0, 1.0)
+	a.hero().pos = Vector2(4.0, 1.0)                          # the column at (5, 1) stands between
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "glow", "shape": "glow", "tele": 0.7, "halves": 0, "blind": 1.5, "window": 1.2}
+	a.step(DT)
+	ok(a.blind <= 0.0 and int(a.hero().hp) == 6, "L3-A: behind a lily column the glare does not blind")
+	a.hero().pos = Vector2(4.0, 2.0)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "glow", "shape": "glow", "tele": 0.7, "halves": 0, "blind": 1.5, "window": 1.2}
+	a.step(DT)
+	ok(a.blind > 1.0 and int(a.hero().hp) == 6, "L3-A: in the open it blinds for 1.5 s and takes no heart")
+	await close(a)
+	a = await open(host, "arena_l3_a", 5)
+	a.hero().pos = Vector2(0.6, 0.6)
+	a.boss.t = 30.0
+	a.do_attack()
+	ok(a.stats.secret == 1 and float(a.boss.stuck) > 2.5, "L3-A: the drain lever lowers the water and it sits on the mud")
+	a.boss.stuck = 0.0
+	a.boss.state = "recover"
+	a.boss.t = 1.0
+	a.boss.pos = Vector2(4.0, 2.0)
+	a.hero().pos = Vector2(2.0, 2.0)
+	a.attack_cool = 0.0
+	a.do_attack()
+	ok(a.chain_i == 1, "L3-A: the hook catches the lantern from two steps (chain 1 of 3)")
+	a.companion().cool = 0.0
+	a.boss.face = -1.0
+	a.companion().pos = Vector2(6.0, 2.0)
+	a.do_companion()
+	ok(float(a.boss.face) > 0.0, "L3-A: the elder cub turns its back to the hero")
+	await close(a)

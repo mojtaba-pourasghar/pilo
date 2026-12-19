@@ -72,6 +72,47 @@ func _ready() -> void:
 	call_deferred("_hook_enemies")
 
 
+## TASK_46 (V7 H4): after an evolution the lower forms stay choosable with ✦ (a 0.3 s morph). Form 1 = SMALL and LIGHT_WEIGHT,
+## form 2 = HEAVY and holds a plate; form 3 only in L8. The elder cub has one form (it has SMALL as a power: companions.json).
+var form := 0                          ## 0 = its stage (nothing chosen yet)
+
+
+func current_form() -> int:
+	return form if form > 0 else stage
+
+
+func form_count() -> int:
+	if kind_id == "pilo_elder":
+		return 1
+	var top := stage
+	if level != null and not String(level.get("level_id")).begins_with("ch01_l8"):
+		top = mini(top, 2)
+	return top
+
+
+func next_form() -> void:
+	var n := form_count()
+	if n <= 1:
+		return
+	set_form(current_form() % n + 1)
+
+
+func set_form(to: int) -> void:
+	if kind_id == "pilo_elder" or to < 1 or to > stage or to == current_form():
+		return
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+	form = to
+	_cfg = d.stage_rules[str(to)]
+	var fox := FoxRig.new()
+	fox.build(d.stages[to - 1].rig)
+	_rig.queue_free()
+	_rig = fox
+	_rig.scale = Vector2(_face, 1.0) * float(_cfg.scale) * 0.6
+	add_child(_rig)
+	create_tween().tween_property(_rig, "scale", Vector2(_face, 1.0) * float(_cfg.scale), 0.3)
+	Snd.play("dew", -6.0, 1.6 if to == 1 else 0.9)
+
+
 ## the fox grows in front of the player: a ring of light, then the older rig stands there
 func evolve(to: int) -> void:
 	if kind_id == "pilo_elder" or to <= stage:

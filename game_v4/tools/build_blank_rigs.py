@@ -69,12 +69,45 @@ def fox_elder():
     return {"kind": "beast", "height": 92, "parts": p}
 
 
+def creature(kind, c1, c2, c3, h=70):
+    """TASK_46 (H10): the aux companions and new creatures of L3 - beasts with body, head, tail and limbs (placeholder)."""
+    p = {"body": part(None, (0, -h * 0.5), "ellipse", (h * 0.8, h * 0.6), c1, 2)}
+    p["neck"] = part("body", (h * 0.25, -h * 0.1), "capsule", (h * 0.2, h * 0.2), c1, 3, (0, -4))
+    p["head"] = part("neck", (4, -h * 0.15), "ellipse", (h * 0.5, h * 0.42), c1, 5, (6, -4))
+    p["eye"] = part("head", (h * 0.16, -h * 0.08), "ellipse", (6, 8), "#2a1d12", 7)
+    p["tail_a"] = part("body", (-h * 0.35, 0), "capsule", (h * 0.2, h * 0.36), c2, 1, (-8, -4))
+    p["tail_b"] = part("tail_a", (-h * 0.3, -6), "ellipse", (h * 0.32, h * 0.22), c2, 1, (-6, -2))
+    if kind == "bird":          # Nimbeak: a cloud chick, two wing joints and a beak
+        p["beak"] = part("head", (h * 0.3, 0), "poly", (14, 10), c3, 6)
+        p["ear_n"] = part("body", (0, -h * 0.2), "ellipse", (h * 0.5, h * 0.3), c2, 4, (-6, 0))
+        p["ear_f"] = part("body", (-4, -h * 0.22), "ellipse", (h * 0.45, h * 0.26), c2, 1, (-6, 0))
+        for n, x, z in (("leg_f_near", 6, 4), ("leg_b_near", -6, 4)):
+            p[n] = part("body", (x, h * 0.28), "capsule", (7, 18), c3, z, (0, 7))
+    elif kind == "stone":       # Shardling: a little rock with four stubby legs and a crystal on its back
+        p["ear_n"] = part("body", (-4, -h * 0.3), "poly", (16, 22), c3, 6, (0, -8))
+        p["ear_f"] = part("body", (-16, -h * 0.26), "poly", (12, 18), c3, 1, (0, -6))
+        for n, x, z in (("leg_f_near", 14, 4), ("leg_b_near", -14, 4), ("leg_f_far", 8, 1), ("leg_b_far", -20, 1)):
+            p[n] = part("body", (x, h * 0.24), "capsule", (12, 20), c2, z, (0, 7))
+    elif kind == "fish":        # Brinelet: a lantern fish, fins as joints, the lantern on a stalk (never white: H6)
+        p["ear_n"] = part("body", (0, h * 0.2), "poly", (18, 16), c2, 4, (0, 6))
+        p["ear_f"] = part("body", (-6, -h * 0.3), "poly", (20, 16), c2, 1, (0, -6))
+        p["stalk"] = part("head", (4, -h * 0.2), "capsule", (5, 28), c2, 6, (0, -12))
+        p["lamp"] = part("stalk", (0, -24), "ellipse", (16, 16), c3, 7)
+    return {"kind": "beast", "height": h, "parts": p}
+
+
 RIGS = {
     "tamrel": person("#7a5230", "#4c5a34", "#b4622c", "#e2b48c", "axe", "#a8b2b8", 0.96, 1.22, "#b4622c"),
     "fenwyl": person("#4f7a66", "#2f4a44", "#d8d2c0", "#d9a87e", "staff", "#8fe6c8", 1.04, 0.92, "#86b59a"),
     "quorin": person("#3f5a7a", "#35384a", "#2e2622", "#c99470", "sling", "#c8a15a", 1.0, 0.96, "#c0553a"),
     "dravo": person("#8a3f34", "#4a3a30", "#6e6a66", "#d6a47e", "hammer", "#8d949c", 1.1, 1.18, "#c9932e"),
     "pilo_elder": fox_elder(),
+    # TASK_46: the optional helpers (V7 catalog) and the aux companions (H10) - placeholders, NEEDS_OWNER_APPROVAL
+    "kimar": person("#2f6a7a", "#3a4a3a", "#3a2a1e", "#c99470", "staff", "#c8a15a", 0.94, 1.0, "#3f9aa8"),
+    "perin": person("#b5763a", "#4a3a5a", "#5a3a2a", "#e0b08a", "sling", "#e8d27a", 0.96, 0.94, "#c9a03a"),
+    "nimbeak": creature("bird", "#a9c4d8", "#8aa8c0", "#e8a23a", 56),
+    "shardling": creature("stone", "#7d8a8c", "#5f6b6d", "#8fc6c9", 54),
+    "brinelet": creature("fish", "#3fa7b5", "#2f7f8a", "#ffb84a", 62),
 }
 
 json.dump(RIGS, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

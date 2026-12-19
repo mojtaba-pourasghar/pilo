@@ -8,6 +8,8 @@ var st: V6State
 var switch_rect := Rect2()
 var order_rect := Rect2()
 var hint_rect := Rect2()
+var aux_rect := Rect2()           ## TASK_46 (H10): the aux companion's own power button
+var form_rect := Rect2()          ## TASK_46 (H4): ✦ Pilo's form
 var hint_t := 0.0                 ## > 0: the arrow and marker of the goal are shown large
 var _goal_seen := ""
 var _idle := 0.0                  ## seconds on the same goal: after two minutes the hint comes by itself
@@ -23,6 +25,8 @@ func _ready() -> void:
 	switch_rect = Rect2(Vector2(_view.x - 470.0 * _k, _view.y - 262.0 * _k), Vector2(108, 108) * _k)
 	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
 	hint_rect = Rect2(Vector2(24.0, 164.0) * _k, Vector2(72, 72) * _k)
+	aux_rect = Rect2(Vector2(_view.x - 600.0 * _k, _view.y - 214.0 * _k), Vector2(84, 84) * _k)
+	form_rect = Rect2(Vector2(330.0 * _k, _view.y - 86.0 * _k), Vector2(72, 64) * _k)
 	_pad = Pad.new()
 	_pad.hud = self
 	add_child(_pad)
@@ -46,6 +50,36 @@ func press_order() -> void:
 		return
 	level.companion.order_stay = not level.companion.order_stay
 	Snd.play("dew", -6.0, 1.4 if level.companion.order_stay else 1.0)
+
+
+## TASK_46: the aux button: the lent trial at a treasure door, else the aux companion's power
+func trial_door() -> Node:
+	for t in level.get_tree().get_nodes_in_group("v6_treasure"):
+		if bool(t.call("offers_trial")):
+			return t
+	return null
+
+
+func has_aux_button() -> bool:
+	return AuxMate.of(level) != null or trial_door() != null
+
+
+func press_aux() -> bool:
+	var door := trial_door()
+	if door != null and AuxMate.of(level) == null or (door != null and String(AuxMate.of(level).id) != String(door.d.aux)):
+		return bool(door.call("try_free"))
+	var a := AuxMate.of(level)
+	return a != null and a.use()
+
+
+## TASK_46 (H4): ✦ shows while the companion has more than one form to choose
+func has_form_button() -> bool:
+	return level.companion != null and level.companion.has_method("form_count") and int(level.companion.call("form_count")) > 1
+
+
+func press_form() -> void:
+	if has_form_button():
+		level.companion.call("next_form")
 
 
 func press_hint() -> void:
@@ -85,6 +119,12 @@ func _input(event: InputEvent) -> void:
 	elif has_order_button() and order_rect.has_point(event.position):
 		press_order()
 		get_viewport().set_input_as_handled()
+	elif has_aux_button() and aux_rect.has_point(event.position):
+		press_aux()
+		get_viewport().set_input_as_handled()
+	elif has_form_button() and form_rect.has_point(event.position):
+		press_form()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -95,6 +135,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			press_order()
 		elif event.physical_keycode == KEY_H:
 			press_hint()
+		elif event.physical_keycode == KEY_R:
+			press_aux()
+		elif event.physical_keycode == KEY_F:
+			press_form()
 
 
 class Pad extends Control:
@@ -199,3 +243,24 @@ class Pad extends Control:
 			draw_rect(r, Color("2f5a7d") if not stay else Color("8a5a2b"))
 			draw_rect(r, Color("e8b94a"), false, 3.0)
 			_text(r.get_center() + Vector2(0, 9 * k), Strings.t("order_come" if stay else "order_stay"), int(28 * k))
+		# TASK_46 (H10): the aux companion's power (its colour, a cooldown ring); at a treasure door: the free trial
+		if hud.has_aux_button():
+			var c2 := hud.aux_rect.get_center()
+			var rad2 := hud.aux_rect.size.x * 0.5
+			var mate := AuxMate.of(level)
+			var door := hud.trial_door()
+			draw_circle(c2, rad2, Color("101c36"))
+			draw_circle(c2, rad2 - 6 * k, Color("2f7f8a") if door != null else Color("5f6b6d"))
+			draw_arc(c2, rad2 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
+			if mate != null and mate.cool > 0.0:
+				draw_arc(c2, rad2 + 7 * k, -PI / 2, -PI / 2 + TAU * (1.0 - mate.cool / maxf(0.1, mate.cooldown())), 40, Color("9fe6c8"), 6.0)
+			var label := Strings.t("aux_try") if door != null and (mate == null or String(mate.id) != String(door.d.aux)) else Strings.t(String(mate.def.power.name))
+			V6.tag(self, Vector2(c2.x, c2.y - rad2 - 12 * k), label, int(20 * k), Color("ffe9a8"))
+			for i in 5:
+				draw_circle(c2 + Vector2.from_angle(i * TAU / 5.0 + _t) * 16 * k, 6 * k, Color("ffd27a"))
+		# TASK_46 (H4): ✦ the form of Pilo (and which one now)
+		if hud.has_form_button():
+			var r2 := hud.form_rect
+			draw_rect(r2, Color("3a2f5a"))
+			draw_rect(r2, Color("e8b94a"), false, 3.0)
+			_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))

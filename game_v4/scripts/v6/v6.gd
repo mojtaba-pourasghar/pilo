@@ -23,6 +23,14 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_wall": n = Wall.new()
 		"v6_secret": n = Secret.new()
 		"v6_sound": n = Water.new()
+		"v6_treasure": n = Treasure.new()
+		"v6_golden": n = Golden.new()
+		"v6_fountain": n = V6Water.Fountain.new()
+		"v6_pool": n = V6Water.Pool.new()
+		"v6_levers": n = V6Water.Levers.new()
+		"v6_curtain": n = V6Water.Curtain.new()
+		"v6_boulder": n = V6Water.Boulder.new()
+		"v6_wet": n = V6Water.Wet.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -45,6 +53,24 @@ static func spot_of(d: Dictionary) -> Vector2:
 		rng.randomize()
 	var p: Array = spots[rng.randi() % spots.size()]
 	return Vector2(float(p[0]), float(p[1]))
+
+
+## TASK_46: ONE seed shared by the two parts of a level (the order of L3-A's levers is the order of L3-B's current gates).
+## "key" names the pair (e.g. "ch01_l3_order"). Tests: KEY_SEED decides it. A real play draws it when part A starts (renew) and
+## keeps it in the save until the next A, so B reads the same.
+static func pair_pick(key: String, n: int, renew := false) -> int:
+	var s := Dev.env("KEY_SEED")
+	if s != "":
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(s + key)
+		return rng.randi() % n
+	Economy._ensure()
+	if not Economy.state.has("pair_seeds"):
+		Economy.state["pair_seeds"] = {}
+	if renew or not Economy.state.pair_seeds.has(key):
+		Economy.state.pair_seeds[key] = randi() % n
+		Economy._save()
+	return int(Economy.state.pair_seeds[key]) % n
 
 
 static func text(ci: CanvasItem, at: Vector2, value: String, size := 24, color := Color("fff6dc")) -> void:
@@ -254,6 +280,8 @@ class Task extends Base:
 	func missing() -> String:
 		if not st().all_of(d.get("needs", [])):
 			return "needs"
+		if not Pieces.has_all(d.get("pieces", [])):           # TASK_46 (H2): P2 sits on the side hatch: W3 needs it
+			return "piece"
 		var tool := String(d.get("tool", ""))
 		if tool != "" and Inventory.tool_level(tool) <= 0:
 			return "tool"
@@ -292,7 +320,7 @@ class Task extends Base:
 		why = missing()
 		_wrong(delta)
 		_offer_shop()
-		if why == "" and ready_hands(String(d.get("who", "hero")), float(d.get("r", 95.0))):
+		if why == "" and (ready_hands(String(d.get("who", "hero")), float(d.get("r", 95.0))) or _swim_hands()):
 			progress += delta / float(d.get("hold", 1.4))
 			_working(true)
 			if progress >= 1.0:
@@ -301,6 +329,19 @@ class Task extends Base:
 			if progress > 0.0:
 				_working(false)
 			progress = maxf(0.0, progress - delta * 2.0)
+
+	## TASK_46: a job under water ("swim": true): the swimming hero holds still beside it
+	func _swim_hands() -> bool:
+		if not bool(d.get("swim", false)) or st().actor_id() != "hero":
+			return false
+		var a: HeroBody = st().actor()
+		return a.swimming and a.global_position.distance_to(global_position + Vector2(0, -40)) < float(d.get("r", 95.0)) + 40.0 and a.velocity.length() < 160.0
+
+	## TASK_46 (L3-A levers): back to undone (the wrong order: the levers spring back)
+	func reset() -> void:
+		done = false
+		progress = 0.0
+		st().flags.erase(String(d.flag))
 
 	func _finish() -> void:
 		done = true
@@ -376,6 +417,25 @@ class Task extends Base:
 				draw_line(Vector2(-28, -112), Vector2(-60.0, -10.0 if done else 70.0), Color("c8a15a"), 4.0)
 				if done:
 					draw_circle(Vector2(-60, -10), 11.0, Color("c9932e"))
+			"wheel", "hatch", "latch", "channel":     # TASK_46 placeholders: a sluice wheel, the side hatch, a small latch, the channel stone
+				var rk2: Texture2D = L1.tex("stone_b")
+				if look == "wheel":
+					draw_rect(Rect2(-8, -90, 16, 90), wood.darkened(0.2))
+					var a2 := _t * (3.0 if progress > 0.0 else 0.0) + (1.2 if done else 0.0)
+					draw_arc(Vector2(0, -96), 34.0, 0, TAU, 24, wood, 8.0)
+					for i in 4:
+						draw_line(Vector2(0, -96), Vector2(0, -96) + Vector2.from_angle(a2 + i * PI / 2.0) * 34.0, wood, 5.0)
+				elif look == "hatch":
+					draw_rect(Rect2(-44, -96, 88, 96), Color("4e5b5e"))
+					draw_rect(Rect2(-36, -88, 72, 80), Color("2c3638") if not done else Color("15201f"))
+					draw_circle(Vector2(26, -48), 8.0, Color("c9932e") if done or Pieces.has("P2") else Color("2a1d12"))
+				elif look == "latch":
+					Props.draw_at(self, rk2, Vector2(0, 6), 90.0)
+					draw_circle(Vector2(0, -40), 10.0, Color("15110d"))
+					draw_rect(Rect2(-4, -60, 8, 18), Color("c9932e") if not done else Color("5a4a36"))
+				else:
+					Props.draw_at(self, rk2, Vector2(0, 8), 84.0)
+					draw_rect(Rect2(-60, -6, 120, 10), Color("3fa7b5") if done else Color("2a241c"))
 			"lamp":
 				draw_rect(Rect2(-4, -60, 8, 60), wood)
 				draw_circle(Vector2(0, -72), 14, Color("ffd27a") if done else Color("3a4a55"))
@@ -404,6 +464,8 @@ class Task extends Base:
 				out.append([Vector2(0, -256), Strings.t("v6_need_tool"), 24, Color("ffb070")])
 			elif why == "carry":
 				out.append([Vector2(0, -256), Strings.t("v6_need_" + String(d.carry).split("_")[0]), 24, Color("ffb070")])
+			elif why == "piece":
+				out.append([Vector2(0, -256), Strings.t("v6_need_piece") % Strings.t("piece_" + String(d.pieces[0])), 24, Color("ffb070")])
 		return out
 
 
@@ -1159,3 +1221,155 @@ class Water extends Base:
 		player.volume_db = lerpf(-34.0, float(d.get("db", -10.0)), k)
 		if not player.playing:
 			player.play()
+
+
+## TASK_46 (V7 H11): a companion's TREASURE ROOM. Only the power of its aux companion ("aux") opens the door (Shardling breaks the
+## cracked wall, ...). The door shows that creature; standing at it the first time offers ONE FREE TRIAL (the creature is lent,
+## opens it and leaves); after that its price is shown. Inside: only coins, a material or a skin piece (never a W/P/Q, clocket or
+## story piece - treasure_check reads the data). Taken once per save ("key").
+class Treasure extends Base:
+	var body: StaticBody2D
+	var open := false
+	var taken := false
+	var _offer := false
+	var _shown := false
+	var _flash := 0.0
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("v6_crack")
+		add_to_group("v6_treasure")
+		drop_to_floor.call_deferred()
+		taken = Inventory.treasure_taken(key())
+		open = taken
+		if open:
+			return
+		body = StaticBody2D.new()
+		body.set_meta("no_climb", true)
+		var col := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(60.0, float(d.get("h", 260.0)))
+		col.shape = rect
+		col.position = Vector2(0, -float(d.get("h", 260.0)) * 0.5)
+		body.add_child(col)
+		add_child(body)
+
+	func key() -> String:
+		return String(d.get("key", "%s_%s" % [String(level.get("level_id")) if level != null else "", String(d.aux)]))
+
+	func chest_at() -> Vector2:
+		return global_position + Vector2(float(d.get("room", 160.0)), 0.0)
+
+	func can_open(by: String) -> bool:
+		return not open and by == String(d.aux)
+
+	## its creature's power was used beside it
+	func open_by(mate: Node) -> void:
+		if open:
+			return
+		open = true
+		_flash = 1.0
+		if body != null:
+			body.queue_free()
+		Snd.play("gate_fall", -4.0, 1.2)
+		level.say_queued(Strings.t("treasure_open"), 2.6, "treasure_open")
+		if mate != null and bool(mate.get("trial")):
+			mate.call("leave")
+			level.say_queued(Strings.t("treasure_trial_over") % [Strings.t(String(Inventory.aux_def(String(d.aux)).name)), UI.fa(int(Inventory.aux_def(String(d.aux)).coins))], 4.0, "treasure_trial_over")
+
+	## the HUD's aux button offers the trial while the hero stands here and it is still unused
+	func offers_trial() -> bool:
+		return _offer
+
+	func try_free() -> bool:
+		if not _offer or not Inventory.use_aux_trial(String(d.aux)):
+			return false
+		_offer = false
+		var lent := AuxMate.spawn(level, String(d.aux), true)
+		lent.position = global_position + Vector2(-120, -120)
+		open_by.call_deferred(lent)
+		return true
+
+	func step(delta: float) -> void:
+		_flash = maxf(0.0, _flash - delta)
+		var a: HeroBody = st().actor()
+		var mine := Inventory.aux() == String(d.aux)
+		_offer = not open and not mine and not Inventory.has_aux(String(d.aux)) and not Inventory.aux_trial_used(String(d.aux)) \
+			and st().actor_id() == "hero" and near_actor(260.0, 220.0)
+		if not open and near_actor(300.0, 260.0) and not _shown:
+			_shown = true
+			level.say_queued(Strings.t("treasure_door_" + String(d.aux)), 3.2, "treasure_door_" + String(d.aux))
+		if open and not taken and a != null and absf(a.global_position.x - chest_at().x) < 70.0 and absf(a.global_position.y - chest_at().y) < 120.0:
+			taken = true
+			var r: Dictionary = d.get("reward", {})
+			if int(r.get("coins", 0)) > 0:
+				Economy.add_coins(int(r.coins))
+				level.set("coins_got", int(level.get("coins_got")) + int(r.coins))
+			for m in (r.get("materials", {}) as Dictionary):
+				Inventory.add_material(String(m), int(r.materials[m]))
+			if r.has("skin"):
+				Inventory.add_skin_piece(String(r.skin))
+			Inventory.take_treasure(key())
+			Snd.play("piece_found", -3.0, 0.9)
+			level.call("_banner", Strings.t("treasure_got") % UI.fa(int(r.get("coins", 0))))
+
+	func _draw() -> void:
+		var h := float(d.get("h", 260.0))
+		var room := float(d.get("room", 160.0))
+		# the room behind: a dark hollow in the rock with the chest
+		draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
+		if not taken:
+			var c := Vector2(room, 0)
+			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))
+			draw_rect(Rect2(c.x - 34, -48, 68, 12), Color("a9794a"))
+			draw_circle(c + Vector2(0, -26), 6.0, Color("ffd27a"))
+			if open:
+				V6.marker(self, c + Vector2(0, -110), _t)
+		if open:
+			for i in 6:                                       # the broken stones lie at its foot
+				Props.draw_at(self, L1.tex("stone_b"), Vector2(-30 + i * 14.0, 4.0), 30.0 + (i % 3) * 8.0, i % 2 == 1)
+			return
+		# the cracked wall: stones with a glowing crack shaped like the creature that opens it
+		var rk: Texture2D = L1.tex("stone_b")
+		var y := 0.0
+		var i := 0
+		while y < h - 20.0:
+			Props.draw_at(self, rk, Vector2((i % 2) * 10.0 - 5.0, -y + 8.0), 74.0, i % 2 == 1)
+			y += 46.0
+			i += 1
+		var glow := Color(0.56, 0.78, 0.79, 0.55 + 0.25 * sin(_t * 3.0))
+		draw_polyline(PackedVector2Array([Vector2(-4, -h + 30), Vector2(8, -h * 0.7), Vector2(-6, -h * 0.5), Vector2(10, -h * 0.3), Vector2(0, -20)]), glow, 4.0)
+		var pic := Vector2(0, -h * 0.55)                    # the sign: the creature's outline (placeholder shape)
+		draw_circle(pic, 22.0, Color(0.1, 0.14, 0.16, 0.85))
+		draw_arc(pic, 22.0, 0, TAU, 24, Color("8fc6c9"), 3.0)
+		draw_circle(pic + Vector2(4, -2), 9.0, Color("8fc6c9"))
+
+	func labels() -> Array:
+		if open or level == null or not near_actor(340.0, 300.0):
+			return []
+		var name := Strings.t(String(Inventory.aux_def(String(d.aux)).get("name", "")))
+		if Inventory.aux() == String(d.aux):
+			return [[Vector2(0, -float(d.get("h", 260.0)) - 40.0), Strings.t("treasure_use_power") % name, 22, Color("ffd27a")]]
+		if _offer:
+			return [[Vector2(0, -float(d.get("h", 260.0)) - 40.0), Strings.t("treasure_trial") % name, 22, Color("9fe6c8")]]
+		return [[Vector2(0, -float(d.get("h", 260.0)) - 40.0), Strings.t("treasure_invite") % [name, UI.fa(int(Inventory.aux_def(String(d.aux)).get("coins", 0)))], 22, Color("ffd27a")]]
+
+
+## TASK_46 (V7 «مسیر طلایی»): a fourth, faster way only an OWNED optional helper opens ("helper": kimar / perin / ...): a gold
+## plank from x0 to x1 (one way) with dew on it. Nothing the way needs is on it (H11). First used in L4; built here for L3+.
+class Golden extends Base:
+	var on := false
+
+	func _ready() -> void:
+		z_index = 2
+		add_to_group("v6_golden")
+		on = Inventory.owns_helper(String(d.helper))
+		if on:
+			Props.one_way_body(self, Vector2.ZERO, Vector2(float(d.x1) - float(d.x0), float(d.get("y1", d.y)) - float(d.y)))
+
+	func _draw() -> void:
+		if not on:
+			return
+		var end := Vector2(float(d.x1) - float(d.x0), float(d.get("y1", d.y)) - float(d.y))
+		draw_line(Vector2.ZERO, end, Color("c9932e"), 14.0)
+		draw_line(Vector2(0, -5), end + Vector2(0, -5), Color("ffd27a", 0.8 + 0.2 * sin(_t * 3.0)), 4.0)

@@ -55,8 +55,132 @@ static func helper_level(id: String) -> int:
 
 ## the card opens (free) once the story has reached the meeting
 static func helper_open(id: String) -> bool:
-	var join := String(helper_def(id).get("join_after", ""))
+	var h := helper_def(id)
+	if bool(h.get("optional", false)):                     # TASK_46: an optional helper is the player's once bought
+		return owns_helper(id)
+	var join := String(h.get("join_after", ""))
 	return join == "" or Flow.stars(join) > 0
+
+
+# ------------------------------------------------------------ TASK_46: optional helpers (V7 catalog: Kimar, Perin, ...)
+## its card is in the shop once the story reached card_after (then it can be bought; it is never needed to finish: H11)
+static func helper_card_open(id: String) -> bool:
+	var after := String(helper_def(id).get("card_after", ""))
+	return after == "" or Flow.stars(after) > 0
+
+
+static func owns_helper(id: String) -> bool:
+	return bool(_st().get("own_helpers", {}).get(id, false))
+
+
+static func buy_helper(id: String) -> bool:
+	var h := helper_def(id)
+	if not bool(h.get("optional", false)) or owns_helper(id) or not helper_card_open(id) or not _pay(int(h.coins)):
+		return false
+	if not _st().has("own_helpers"):
+		_st()["own_helpers"] = {}
+	_st().own_helpers[id] = true
+	Economy._save()
+	return true
+
+
+# ------------------------------------------------------------ TASK_46 (V7 H10): the aux companion slot
+static func aux_defs() -> Dictionary:
+	return companions().get("aux", {})
+
+
+static func aux_def(id: String) -> Dictionary:
+	var d: Variant = aux_defs().get(id, {})
+	return d if d is Dictionary and (d as Dictionary).has("power") else {}
+
+
+static func aux_ids() -> Array:
+	return aux_defs().keys().filter(func(k): return not aux_def(String(k)).is_empty())
+
+
+static func aux_card_open(id: String) -> bool:
+	var after := String(aux_def(id).get("open_after", ""))
+	return not aux_def(id).is_empty() and (after == "" or Flow.stars(after) > 0)
+
+
+static func has_aux(id: String) -> bool:
+	return bool(_st().get("aux", {}).get(id, false))
+
+
+static func buy_aux(id: String) -> bool:
+	var d := aux_def(id)
+	if d.is_empty() or has_aux(id) or not aux_card_open(id) or not _pay(int(d.coins)):
+		return false
+	if not _st().has("aux"):
+		_st()["aux"] = {}
+	_st().aux[id] = true
+	if aux() == "":
+		_st()["aux_slot"] = id
+	Economy._save()
+	return true
+
+
+## the one in the slot ("" = empty)
+static func aux() -> String:
+	var id := String(_st().get("aux_slot", ""))
+	return id if has_aux(id) else ""
+
+
+static func equip_aux(id: String) -> bool:
+	if id != "" and not has_aux(id):
+		return false
+	_st()["aux_slot"] = id
+	Economy._save()
+	return true
+
+
+## one free trial per aux creature (V7 §sales: «یک بار امتحان رایگان»)
+static func aux_trial_used(id: String) -> bool:
+	return bool(_st().get("aux_trial", {}).get(id, false))
+
+
+static func use_aux_trial(id: String) -> bool:
+	if aux_def(id).is_empty() or aux_trial_used(id):
+		return false
+	if not _st().has("aux_trial"):
+		_st()["aux_trial"] = {}
+	_st().aux_trial[id] = true
+	Economy._save()
+	return true
+
+
+# ------------------------------------------------------------ TASK_46 (H11): what treasure rooms give (never progress)
+static func add_material(id: String, n: int) -> void:
+	if not _st().has("materials"):
+		_st()["materials"] = {}
+	_st().materials[id] = int(_st().materials.get(id, 0)) + n
+	Economy._save()
+
+
+static func material(id: String) -> int:
+	return int(_st().get("materials", {}).get(id, 0))
+
+
+static func add_skin_piece(id: String) -> void:
+	if not _st().has("skins"):
+		_st()["skins"] = {}
+	_st().skins[id] = int(_st().skins.get(id, 0)) + 1
+	Economy._save()
+
+
+static func skin_pieces(id: String) -> int:
+	return int(_st().get("skins", {}).get(id, 0))
+
+
+static func treasure_taken(key: String) -> bool:
+	return bool(_st().get("treasures", {}).get(key, false))
+
+
+static func take_treasure(key: String) -> void:
+	if not _st().has("treasures"):
+		_st()["treasures"] = {}
+	_st().treasures[key] = true
+	Economy._save()
 
 
 static func upgrade_helper(id: String) -> bool:

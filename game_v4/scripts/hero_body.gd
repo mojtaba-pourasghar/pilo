@@ -63,6 +63,8 @@ var surface_y := 0.0             ## the water line of the pond he swims in (for 
 const DROWN_EVERY := 2.5           ## seconds between the half hearts lost without air
 const BREATH_MAX := 8.0           ## seconds under water (TASK_27 row 8)
 var breath := BREATH_MAX
+var knock_k := 1.0                 ## TASK_46 (H10): the Shardling perk shortens the knock-back (1.0 = as before)
+var air_k := 1.0                   ## TASK_46 (H10): the Brinelet perk makes the air last longer (1.0 = as before)
 const REED_LEN := 260.0            ## TASK_39 row 3: the reed is this long: deeper than that (head below the surface) it no longer reaches the air
 var reed_ok := false              ## the reed reaches the surface right now
 var _reed_warned := false
@@ -489,7 +491,7 @@ func _update_state(run: float) -> void:
 ## The reaction to a hurt (no blood, ages 8-15): a short knock-back away from the danger, the control locked for 0.3 s, then 1.5 s of
 ## blinking safety (set by Level.hurt).
 func hurt_knock(dir_x: float) -> void:
-	velocity = Vector2(dir_x * 430.0, -380.0)
+	velocity = Vector2(dir_x * 430.0, -380.0) * knock_k
 	hurt_t = 0.3
 	_leap_vx = INF
 	bumped.emit()
@@ -549,7 +551,7 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 			_drown_t = 0.0
 		else:
 			var was := breath
-			breath = maxf(0.0, breath - delta * maxf(1.0, grip_drain))
+			breath = maxf(0.0, breath - delta * maxf(1.0, grip_drain) / air_k)
 			if was > 0.0 and breath <= 0.0:
 				_drown_t = 1.0                   # (out of air: the first sting comes after a second, then every 2.5 s)
 				if get_parent() != null and get_parent().has_method("drown_warn"):

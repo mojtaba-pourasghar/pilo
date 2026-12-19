@@ -113,6 +113,11 @@ func arena_drive(a: Arena, mode: String) -> void:
 		var rng := RandomNumberGenerator.new()          # its reaction differs from warning to warning (0.2 .. 0.55 s), seeded
 		rng.seed = hash("%s %d" % [Dev.env("KEY_SEED"), int(a.stats.attacks)])
 		seen = String(a.boss.state) == "tele" and float(a.boss.attack.tele) - float(a.boss.t) >= rng.randf_range(REACTION.x, REACTION.y)
+		seen = seen and a.blind <= 0.0                       # TASK_46: blinded by the glare it does not see the next warning
+	if seen and a.in_danger(h.pos) and mode != "hit_only" and String(a.boss.attack.shape) == "glow":
+		var spot: Vector2 = a.cover_spot(h.pos)              # TASK_46: the glare: behind the nearest lily column
+		a.move = (spot - (h.pos as Vector2)).limit_length(1.0) if spot.distance_to(h.pos) > 0.1 else Vector2.ZERO
+		return
 	if seen and a.in_danger(h.pos) and mode != "hit_only":
 		var away := Vector2(0.0, 1.0 if h.pos.y < 2.0 else -1.0)
 		if String(a.boss.attack.shape) == "radius":
@@ -151,6 +156,9 @@ func arena_drive(a: Arena, mode: String) -> void:
 		a.move = Vector2.ZERO                      # it does not walk back into the warning it has just left
 	var close_enough: bool = (h.pos - (a.boss.pos as Vector2)).length() < (1.65 if String(a.d.hero) != "arsam" else 4.0)
 	var hero_step: bool = not step.is_empty() and String(step.by) == "hero"
+	if mode == "win" and hero_step and String(step.act) == "hook" and (a.chain_i > 0 or a.is_open()) and (h.pos - (a.boss.pos as Vector2)).length() < float(step.get("reach", 2.6)) - 0.2:
+		a.do_attack()                                        # TASK_46: the hook flies from a few steps
+		return
 	if close_enough and (a.window_t > 0.0 or (hero_step and a._behind(h.pos)) or mode == "hit_only"):
 		a.do_attack()
 		a.do_special()

@@ -8,6 +8,8 @@ const SPEED := 70.0
 const SHOT_SPEED := 360.0
 
 var big := false
+var blue := false                 ## TASK_46 (L3-A): the BLUE murkling floats over the water (no gravity), its warning 0.7 s
+var _float_y := INF
 var _orb: Sprite2D                ## the glow that gathers at its mouth while it winds up (V5 orb, three sizes)
 
 
@@ -23,6 +25,9 @@ func _setup() -> void:
 		body_h = 118.0
 		tele_time = 0.75
 		tint = Color(0.72, 0.9, 1.0)
+	if blue:
+		tele_time = 0.7
+		tint = Color(0.55, 0.82, 1.05)
 
 
 func _init() -> void:
@@ -116,3 +121,13 @@ func _animate(delta: float) -> void:
 	(rig.bones["body"] as Node2D).scale *= swell
 	rig.position.x = sin(phase * 60.0) * 3.0 * g
 	_glow.modulate = Color(1.0, 0.35, 0.85, _glow.modulate.a)
+
+
+## the blue one rides the water: it keeps its height and bobs (rule 22); the others fall as before
+func _gravity_step(delta: float) -> void:
+	if not blue:
+		super(delta)
+		return
+	if _float_y == INF:
+		_float_y = global_position.y
+	velocity.y = (_float_y + sin(Time.get_ticks_msec() / 400.0) * 7.0 - global_position.y) * 4.0

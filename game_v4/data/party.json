@@ -19,6 +19,17 @@
   "dravo": {"name": "helper_dravo", "world": "new", "join_after": "ch01_l4_b", "rig": "dravo", "color": "b0533f", "roles": ["build", "puzzle"],
    "utility": {"id": "forge", "name": "power_forge"},
    "active": {"id": "anvil", "name": "power_anvil", "cooldown": 10.0, "role": "shield", "halves": 0},
-   "special": {"id": "quick_wall", "name": "power_wall", "charge": 24.0}}
- }
+   "special": {"id": "quick_wall", "name": "power_wall", "charge": 24.0}},
+  "kimar": {"_note": "TASK_46 (V7 catalog): an OPTIONAL helper sold in the shop (card after L3-A). Never needed to finish a part (H11); opens golden paths and its treasures. NEEDS_OWNER_APPROVAL.",
+   "name": "helper_kimar", "world": "old", "optional": true, "card_after": "ch01_l3_a", "coins": 450, "diamonds": 35, "rig": "kimar", "color": "3f9aa8", "roles": ["swim", "combat"],
+   "utility": {"id": "dive", "name": "power_dive", "seconds": 12.0},
+   "active": {"id": "paddle_wave", "name": "power_paddle", "cooldown": 9.0, "role": "bind", "halves": 0},
+   "special": {"id": "current_break", "name": "power_current", "charge": 26.0}},
+  "perin": {"_note": "TASK_46 (V7 catalog): an OPTIONAL helper sold in the shop (card after L3-B); golden path = glider from L4-B. NEEDS_OWNER_APPROVAL.",
+   "name": "helper_perin", "world": "new", "optional": true, "card_after": "ch01_l3_b", "coins": 500, "diamonds": 38, "rig": "perin", "color": "c9a03a", "roles": ["glide", "combat"],
+   "utility": {"id": "glider", "name": "power_glider", "seconds": 4.0},
+   "active": {"id": "paint_bomb", "name": "power_paint", "cooldown": 8.0, "role": "distract", "halves": 0},
+   "special": {"id": "volley", "name": "power_volley", "charge": 26.0}}
+ },
+ "golden_path": {"_note": "TASK_46 (V7 §sales, 'golden path'): a faster, richer fourth way that only an owned OPTIONAL helper opens (props v6_golden with helper=<id>); dew x dew_k. First used in L4. It never holds a W, P, Q, clocket or story piece (H11).", "dew_k": 2.0}
 }

@@ -1219,6 +1219,7 @@ func _v6_setup() -> void:
 	hud6.st = v6
 	add_child(hud6)
 	v6.set_meta("hud", hud6)
+	AuxMate.attach(self)                      # TASK_46 (H10): the bought aux companion in its slot follows the hero
 	var x := Pieces.take_resume(level_id)
 	if x != INF:                              # back from the past: from where he was stopped
 		for f in data.get("resume_flags", []):

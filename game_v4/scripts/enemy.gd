@@ -643,6 +643,9 @@ static func make(kind: String, at: Vector2, lvl: Node, rng := 220.0) -> Enemy:
 		"murkling_big":                       # a big blue-grey puff (level 1, in the place of the Barkshield)
 			e = Murkling.new()
 			(e as Murkling).big = true
+		"murkling_blue":                      # TASK_46 (L3-A): floats on the water, drops murk, 0.7 s warning, one hit frees it
+			e = Murkling.new()
+			(e as Murkling).blue = true
 		"murkling_moth":                      # a floating puff with the moth's flight and dust (level 1, in the place of the Murkmoth)
 			e = Murkmoth.new()
 			e.look = "murkling"

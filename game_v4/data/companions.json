@@ -13,6 +13,18 @@
   "2": {"xp": 100, "coins": 1200, "seeds": 0},
   "3": {"xp": 300, "coins": 2500, "seeds": 1}
  },
+ "aux": {
+  "_note": "TASK_46 (V7 H10): the AUX COMPANION SLOT. One bought creature sits in it: it follows the hero, has ONE exploration power on its own button (cooldown) and one small permanent perk, works in both worlds, and is NEVER an arena member. Its card opens with open_after (a level finished). Every name and price NEEDS_OWNER_APPROVAL. diamonds: ~1 diamond = 13 coins (V7). Treasures it opens: H11 (coins, material, look only).",
+  "slots": 1,
+  "upgrade_coins": [120, 240, 400],
+  "upgrade_cooldown_k": 0.85,
+  "nimbeak": {"name": "aux_nimbeak", "from": "murkling", "open_after": "ch01_l2_b", "coins": 300, "diamonds": 23, "rig": "nimbeak",
+   "power": {"id": "double_jump", "name": "aux_power_double_jump", "cooldown": 6.0}, "perk": {"id": "dew_trail", "name": "aux_perk_dew_trail"}, "treasure": "cloud_ledge"},
+  "shardling": {"name": "aux_shardling", "from": "barkshield", "open_after": "ch01_l2_b", "coins": 400, "diamonds": 31, "rig": "shardling",
+   "power": {"id": "crack_wall", "name": "aux_power_crack_wall", "cooldown": 4.0, "reach": 320.0}, "perk": {"id": "knockback", "name": "aux_perk_knockback", "value": 0.8}, "treasure": "cracked_wall"},
+  "brinelet": {"name": "aux_brinelet", "from": "brinelet", "open_after": "ch01_l3_a", "coins": 450, "diamonds": 35, "rig": "brinelet",
+   "power": {"id": "water_lamp", "name": "aux_power_water_lamp", "cooldown": 12.0, "air": 5.0}, "perk": {"id": "oxygen", "name": "aux_perk_oxygen", "value": 1.15}, "treasure": "deep_pool"}
+ },
  "companions": {
   "pilo": {
    "hero": "arsam",
@@ -35,7 +47,7 @@
    "free_stage_after": {},
    "powers": {
     "weight_plate": {"stage": 1, "energy": 0, "value": [0.75, 1.0, 1.5]},
-    "spark": {"stage": 1, "energy": 34, "duration": true, "value": [1.5, 2.0, 2.5]}
+    "small": {"stage": 1, "energy": 0, "_note": "TASK_46 (V7 H4): the elder cub squeezes through a small latch hole (L3-A S5)."}, "spark": {"stage": 1, "energy": 34, "duration": true, "value": [1.5, 2.0, 2.5]}
    }
   },
   "verdlin_elder": {"_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); its powers come with L6-A (V6_01: grows mushroom/root).", "hero": "grandfather", "from_story": false, "awaken_coins": 80,

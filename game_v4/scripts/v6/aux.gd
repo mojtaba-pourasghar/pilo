@@ -1,0 +1,145 @@
+class_name AuxMate
+extends Node2D
+## TASK_46 (V7 H10): the AUX COMPANION in its slot. A bought creature (data/companions.json "aux") follows the hero, has ONE
+## exploration power on its own HUD button (with a cooldown) and one small permanent perk; it works in both worlds and is NEVER
+## an arena member (the arena does not know it). A treasure room (V6.Treasure) can lend one for a single FREE TRIAL.
+## PLACEHOLDER: the body is a blank part rig (rule 27, tools/build_blank_rigs.py); never final art (rule 10).
+
+var id := ""
+var level: Node2D
+var def := {}
+var rig: BlankRig
+var cool := 0.0
+var trial := false              ## lent by a treasure room for its free trial: it leaves when the room is open
+var used := 0                   ## times the power was used (tests)
+var _t := 0.0
+var _puff := 0.0
+var _leave := -1.0
+
+
+## the bought one in the slot, at the start of a V6 level (nothing when the slot is empty)
+static func attach(lvl: Node2D) -> AuxMate:
+	var which := Inventory.aux()
+	if which == "" or OS.get_environment("NO_AUX") != "":
+		return null
+	return spawn(lvl, which, false)
+
+
+static func spawn(lvl: Node2D, which: String, lent: bool) -> AuxMate:
+	var a := AuxMate.new()
+	a.id = which
+	a.level = lvl
+	a.def = Inventory.aux_def(which)
+	a.trial = lent
+	lvl.add_child(a)
+	lvl.set_meta("aux", a)
+	return a
+
+
+static func of(lvl: Node) -> AuxMate:
+	var a: Variant = lvl.get_meta("aux", null) if lvl != null else null
+	return a if a != null and is_instance_valid(a) else null
+
+
+func _ready() -> void:
+	z_index = 6
+	add_to_group("aux_mate")
+	rig = BlankRig.make(String(def.get("rig", id)))
+	rig.scale = Vector2.ONE * 0.9
+	add_child(rig)
+	var h: HeroBody = level.hero
+	position = h.global_position + Vector2(-90.0 * h.facing, -40.0)
+	if not trial:                                             # the small permanent perk (V7 catalog)
+		var perk: Dictionary = def.get("perk", {})
+		match String(perk.get("id", "")):
+			"knockback":
+				h.knock_k = float(perk.get("value", 0.8))
+			"oxygen":
+				h.air_k = float(perk.get("value", 1.15))
+			"dew_trail":
+				level.set_meta("dew_trail", true)
+	Snd.play("dew", -6.0, 1.3)
+
+
+func cooldown() -> float:
+	var up: int = int(Economy.state.get("inv", {}).get("aux_up", {}).get(id, 0))
+	return float(def.power.get("cooldown", 6.0)) * pow(float(Inventory.aux_defs().get("upgrade_cooldown_k", 0.85)), up)
+
+
+## its power, from its own button (true = it did something)
+func use() -> bool:
+	if cool > 0.0 or _leave >= 0.0:
+		return false
+	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
+	var did := false
+	match String(def.power.id):
+		"double_jump":                                        # Nimbeak: a puff of cloud under the feet in the air
+			if not h.is_on_floor() and not h.swimming:
+				h.velocity.y = -HeroBody.JUMP_V * 0.9
+				_puff = 0.6
+				did = true
+		"crack_wall":                                         # Shardling: shows and breaks a hidden cracked wall near it
+			var best: Node2D = null
+			for c in get_tree().get_nodes_in_group("v6_crack"):
+				var dist := (c as Node2D).global_position.distance_to(h.global_position)
+				if dist < float(def.power.get("reach", 320.0)) and bool(c.call("can_open", id)) and (best == null or dist < best.global_position.distance_to(h.global_position)):
+					best = c
+			if best != null:
+				best.call("open_by", self)
+				did = true
+		"water_lamp":                                         # Brinelet: light under water and 5 s more air
+			if h.swimming:
+				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))
+				_puff = 1.2
+				did = true
+	if did:
+		cool = cooldown()
+		used += 1
+		Snd.play("dew", -4.0, 0.8)
+	else:
+		Snd.play("deny", -8.0)
+		level.say_queued(Strings.t("aux_nothing_" + String(def.power.id)), 2.4, "aux_nothing_" + String(def.power.id))
+	return did
+
+
+## the trial is over: it waves and goes (its door stays open)
+func leave() -> void:
+	_leave = 1.2
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	cool = maxf(0.0, cool - delta)
+	_puff = maxf(0.0, _puff - delta)
+	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
+	if h == null:
+		return
+	if _leave >= 0.0:
+		_leave -= delta
+		position += Vector2(0, -160.0) * delta
+		modulate.a = clampf(_leave / 1.2, 0.0, 1.0)
+		rig.pose = "happy"
+		rig.tick(delta, 0.0)
+		if _leave <= 0.0:
+			if level.get_meta("aux", null) == self:
+				level.remove_meta("aux")
+			queue_free()
+		return
+	var want := h.global_position + Vector2(-95.0 * h.facing, -54.0 + sin(_t * 2.4) * 8.0)
+	var before := position
+	position = position.lerp(want, 1.0 - exp(-delta * 4.0))
+	var v := (position - before) / maxf(delta, 0.001)
+	rig.facing = h.facing
+	rig.pose = "special" if _puff > 0.0 else ("run" if absf(v.x) > 120.0 else "idle")
+	rig.tick(delta, v.x)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _puff > 0.0 and String(def.power.id) == "double_jump":
+		var h: HeroBody = level.v6.actor()
+		var at := to_local(h.global_position + Vector2(0, 10))
+		for i in 5:
+			draw_circle(at + Vector2((i - 2) * 20.0, sin(i * 1.7) * 6.0), 18.0 * _puff, Color(0.72, 0.82, 0.9, 0.55 * _puff))
+	elif _puff > 0.0:                                         # the lantern: warm amber, never white (H6, rule 18)
+		draw_circle(Vector2(0, -30), 60.0 * _puff, Color(1.0, 0.72, 0.29, 0.25 * _puff))
