@@ -37,6 +37,8 @@
     "weight_plate": {"stage": 1, "energy": 0, "value": [0.75, 1.0, 1.5]},
     "spark": {"stage": 1, "energy": 34, "duration": true, "value": [1.5, 2.0, 2.5]}
    }
-  }
+  },
+  "verdlin_elder": {"_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); its powers come with L6-A (V6_01: grows mushroom/root).", "hero": "grandfather", "from_story": false, "awaken_coins": 80,
+   "names": ["companion_verdlin_elder_1", "companion_verdlin_elder_1", "companion_verdlin_elder_1"], "free_stage_after": {}, "powers": {}}
  }
 }

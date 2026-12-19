@@ -19,3 +19,4 @@ art_src/_old/
 docs/screens/**/*.mp4
 *.mov
 *.webm
+*.tmp

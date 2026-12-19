@@ -7,11 +7,11 @@
   "rope": {"hero": "grandfather", "from_story": true, "coins": 0},
   "wedge_rope_kit": {"hero": "grandfather", "coins": 80},
   "lever_hook": {"hero": "grandfather", "coins": 150},
-  "rhythm_hammer": {"hero": "grandfather", "coins": 180},
-  "gutter_kit": {"hero": "grandfather", "coins": 200},
-  "seed_pouch": {"hero": "grandfather", "coins": 220},
-  "lantern_bell": {"hero": "grandfather", "coins": 250},
-  "song_mark": {"hero": "grandfather", "coins": 280}
+  "rhythm_hammer": {"hero": "grandfather", "coins": 150},
+  "gutter_kit": {"hero": "grandfather", "coins": 160},
+  "seed_pouch": {"hero": "grandfather", "coins": 140},
+  "lantern_bell": {"hero": "grandfather", "coins": 170},
+  "song_mark": {"hero": "grandfather", "coins": 180}
  },
  "tool_max_level": 3,
  "tool_upgrade_coins": {"2": 400, "3": 900},
