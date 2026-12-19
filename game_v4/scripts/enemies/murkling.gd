@@ -84,7 +84,7 @@ func _charge_orb(g: float) -> void:
 	_orb.position = Vector2(facing * 36.0, -body_h * 0.62)
 	_orb.rotation = state_t * 5.0
 	_orb.scale = Vector2.ONE * lerpf(0.06, 0.2, g) * (1.35 if big else 1.0)
-	_orb.modulate = Color(1, 1, 1, 0.4 + 0.6 * g)
+	_orb.modulate = Color(0.35, 0.7, 0.8, 0.4 + 0.5 * g) if blue else Color(1, 1, 1, 0.4 + 0.6 * g)   # (blue: a teal glow, additive, never a white core: rule 18)
 
 
 func _spit() -> void:

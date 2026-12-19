@@ -1,56 +1,227 @@
 {
  "_note": "TASK_43 rows 2-4. Numbers and the evolution names are placeholders (NEEDS_OWNER_APPROVAL, Q123). The morph pictures of the states are art work and are not here.",
- "states": ["calm", "move", "attack", "evolve"],
- "state_seconds": {"attack": 1.2, "evolve": 2.5},
+ "states": [
+  "calm",
+  "move",
+  "attack",
+  "evolve"
+ ],
+ "state_seconds": {
+  "attack": 1.2,
+  "evolve": 2.5
+ },
  "morph_seconds": 0.3,
- "sizes_px": [58, 92, 145],
- "commands": ["come", "stay"],
+ "sizes_px": [
+  58,
+  92,
+  145
+ ],
+ "commands": [
+  "come",
+  "stay"
+ ],
  "energy_max": 100,
  "energy_per_time_spark": 25,
  "power_levels": 3,
- "upgrade": {"_note": "V6_01 §1.8 (Q131): one level per companion, 0..3; every level makes the powers that last a time 25% longer. L1 has no companion of this kind.", "coins": [100, 200, 350], "duration_step": 0.25},
+ "upgrade": {
+  "_note": "V6_01 §1.8 (Q131): one level per companion, 0..3; every level makes the powers that last a time 25% longer. L1 has no companion of this kind.",
+  "coins": [
+   100,
+   200,
+   350
+  ],
+  "duration_step": 0.25
+ },
  "growth": {
-  "2": {"xp": 100, "coins": 1200, "seeds": 0},
-  "3": {"xp": 300, "coins": 2500, "seeds": 1}
+  "2": {
+   "xp": 100,
+   "coins": 1200,
+   "seeds": 0
+  },
+  "3": {
+   "xp": 300,
+   "coins": 2500,
+   "seeds": 1
+  }
  },
  "aux": {
   "_note": "TASK_46 (V7 H10): the AUX COMPANION SLOT. One bought creature sits in it: it follows the hero, has ONE exploration power on its own button (cooldown) and one small permanent perk, works in both worlds, and is NEVER an arena member. Its card opens with open_after (a level finished). Every name and price NEEDS_OWNER_APPROVAL. diamonds: ~1 diamond = 13 coins (V7). Treasures it opens: H11 (coins, material, look only).",
   "slots": 1,
-  "upgrade_coins": [120, 240, 400],
+  "upgrade_coins": [
+   120,
+   240,
+   400
+  ],
   "upgrade_cooldown_k": 0.85,
-  "nimbeak": {"name": "aux_nimbeak", "from": "murkling", "open_after": "ch01_l2_b", "coins": 300, "diamonds": 23, "rig": "nimbeak",
-   "power": {"id": "double_jump", "name": "aux_power_double_jump", "cooldown": 6.0}, "perk": {"id": "dew_trail", "name": "aux_perk_dew_trail"}, "treasure": "cloud_ledge"},
-  "shardling": {"name": "aux_shardling", "from": "barkshield", "open_after": "ch01_l2_b", "coins": 400, "diamonds": 31, "rig": "shardling",
-   "power": {"id": "crack_wall", "name": "aux_power_crack_wall", "cooldown": 4.0, "reach": 320.0}, "perk": {"id": "knockback", "name": "aux_perk_knockback", "value": 0.8}, "treasure": "cracked_wall"},
-  "brinelet": {"name": "aux_brinelet", "from": "brinelet", "open_after": "ch01_l3_a", "coins": 450, "diamonds": 35, "rig": "brinelet",
-   "power": {"id": "water_lamp", "name": "aux_power_water_lamp", "cooldown": 12.0, "air": 5.0}, "perk": {"id": "oxygen", "name": "aux_perk_oxygen", "value": 1.15}, "treasure": "deep_pool"}
+  "nimbeak": {
+   "name": "aux_nimbeak",
+   "from": "murkling",
+   "open_after": "ch01_l2_b",
+   "coins": 300,
+   "diamonds": 23,
+   "rig": "nimbeak",
+   "power": {
+    "id": "double_jump",
+    "name": "aux_power_double_jump",
+    "cooldown": 6.0
+   },
+   "perk": {
+    "id": "dew_trail",
+    "name": "aux_perk_dew_trail"
+   },
+   "treasure": "cloud_ledge"
+  },
+  "shardling": {
+   "name": "aux_shardling",
+   "from": "barkshield",
+   "open_after": "ch01_l2_b",
+   "coins": 400,
+   "diamonds": 31,
+   "rig": "shardling",
+   "power": {
+    "id": "crack_wall",
+    "name": "aux_power_crack_wall",
+    "cooldown": 4.0,
+    "reach": 320.0
+   },
+   "perk": {
+    "id": "knockback",
+    "name": "aux_perk_knockback",
+    "value": 0.8
+   },
+   "treasure": "cracked_wall"
+  },
+  "brinelet": {
+   "name": "aux_brinelet",
+   "from": "brinelet",
+   "open_after": "ch01_l3_a",
+   "coins": 450,
+   "diamonds": 35,
+   "rig": "brinelet",
+   "power": {
+    "id": "water_lamp",
+    "name": "aux_power_water_lamp",
+    "cooldown": 12.0,
+    "air": 5.0
+   },
+   "perk": {
+    "id": "oxygen",
+    "name": "aux_perk_oxygen",
+    "value": 1.15
+   },
+   "treasure": "deep_pool"
+  }
  },
  "companions": {
   "pilo": {
    "hero": "arsam",
    "from_story": true,
    "awaken_coins": 0,
-   "names": ["companion_pilo_1", "companion_pilo_2", "companion_pilo_3"],
-   "free_stage_after": {"ch01_l2_b": 2, "ch01_l8_b": 3},
+   "names": [
+    "companion_pilo_1",
+    "companion_pilo_2",
+    "companion_pilo_3"
+   ],
+   "free_stage_after": {
+    "ch01_l2_b": 2,
+    "ch01_l8_b": 3
+   },
    "powers": {
-    "weight_plate": {"stage": 1, "energy": 0, "value": [1.0, 1.5, 2.0]},
-    "small_gap": {"stage": 1, "energy": 0, "value": [1.0, 1.0, 1.0], "only_stage": 1},
-    "spark": {"stage": 1, "energy": 25, "duration": true, "value": [2.0, 2.5, 3.0]},
-    "hold_platform": {"stage": 2, "energy": 50, "duration": true, "value": [3.0, 4.0, 5.0]}
+    "weight_plate": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      1.0,
+      1.5,
+      2.0
+     ]
+    },
+    "small_gap": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "only_stage": 1
+    },
+    "spark": {
+     "stage": 1,
+     "energy": 25,
+     "duration": true,
+     "value": [
+      2.0,
+      2.5,
+      3.0
+     ]
+    },
+    "hold_platform": {
+     "stage": 2,
+     "energy": 50,
+     "duration": true,
+     "value": [
+      3.0,
+      4.0,
+      5.0
+     ]
+    }
    }
   },
   "pilo_elder": {
    "hero": "grandfather",
    "from_story": false,
    "awaken_coins": 70,
-   "names": ["companion_elder_1", "companion_elder_2", "companion_elder_3"],
+   "names": [
+    "companion_elder_1",
+    "companion_elder_2",
+    "companion_elder_3"
+   ],
    "free_stage_after": {},
    "powers": {
-    "weight_plate": {"stage": 1, "energy": 0, "value": [0.75, 1.0, 1.5]},
-    "small": {"stage": 1, "energy": 0, "_note": "TASK_46 (V7 H4): the elder cub squeezes through a small latch hole (L3-A S5)."}, "spark": {"stage": 1, "energy": 34, "duration": true, "value": [1.5, 2.0, 2.5]}
+    "weight_plate": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      0.75,
+      1.0,
+      1.5
+     ]
+    },
+    "small": {
+     "stage": 1,
+     "energy": 0,
+     "_note": "TASK_46 (V7 H4): the elder cub squeezes through a small latch hole (L3-A S5).",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spark": {
+     "stage": 1,
+     "energy": 34,
+     "duration": true,
+     "value": [
+      1.5,
+      2.0,
+      2.5
+     ]
+    }
    }
   },
-  "verdlin_elder": {"_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); its powers come with L6-A (V6_01: grows mushroom/root).", "hero": "grandfather", "from_story": false, "awaken_coins": 80,
-   "names": ["companion_verdlin_elder_1", "companion_verdlin_elder_1", "companion_verdlin_elder_1"], "free_stage_after": {}, "powers": {}}
+  "verdlin_elder": {
+   "_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); its powers come with L6-A (V6_01: grows mushroom/root).",
+   "hero": "grandfather",
+   "from_story": false,
+   "awaken_coins": 80,
+   "names": [
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1"
+   ],
+   "free_stage_after": {},
+   "powers": {}
+  }
  }
 }

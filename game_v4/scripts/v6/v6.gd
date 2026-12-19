@@ -233,6 +233,29 @@ class Task extends Base:
 		if d.has("alt_for"):
 			visible = false
 		drop_to_floor.call_deferred()
+		if d.has("strike"):
+			_hook_strikes.call_deferred()
+
+	## TASK_46 (L3-A lever L1, rusted): "strike": n - knocked loose with n blows of the grandfather's hammer instead of a hold
+	var hits := 0
+
+	func _hook_strikes() -> void:
+		var h: HeroBody = level.get("hero")
+		if h != null and not h.struck.is_connected(_on_struck):
+			h.struck.connect(_on_struck)
+
+	func _on_struck(at: Vector2) -> void:
+		if done or missing() != "" or st().actor_id() != String(d.get("who", "hero")):
+			return
+		var h: HeroBody = st().actor()
+		var on_it: bool = h != null and absf(h.global_position.x - global_position.x) < float(d.get("r", 95.0)) * 0.6
+		if not on_it and (absf(at.x - global_position.x) > float(d.get("r", 95.0)) + 60.0 or absf(at.y - global_position.y) > 200.0):
+			return                                     # (a blow toward it, or any blow while standing on it)
+		hits += 1
+		progress = float(hits) / float(d.strike)
+		Snd.play("lever_pull", -6.0, 0.7 + 0.1 * hits)
+		if hits >= int(d.strike):
+			_finish()
 
 	var _wrong_t := 0.0
 	var _wrong_said := false
@@ -320,6 +343,8 @@ class Task extends Base:
 		why = missing()
 		_wrong(delta)
 		_offer_shop()
+		if d.has("strike"):
+			return                                     # (knocked, not held: _on_struck)
 		if why == "" and (ready_hands(String(d.get("who", "hero")), float(d.get("r", 95.0))) or _swim_hands()):
 			progress += delta / float(d.get("hold", 1.4))
 			_working(true)
@@ -341,6 +366,7 @@ class Task extends Base:
 	func reset() -> void:
 		done = false
 		progress = 0.0
+		hits = 0
 		st().flags.erase(String(d.flag))
 
 	func _finish() -> void:

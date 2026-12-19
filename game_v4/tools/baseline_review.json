@@ -34,5 +34,23 @@
    "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
    "notes": "OK (placeholder card pictures): loading, preparation, cards (review_l2 row18)"
   }
+ },
+ "ch01_l3_a": {
+  "2": {
+   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
+   "notes": "OK with caveat (placeholder art): review_l3a walk sheet + places; hero kept in frame on the climb and in S3, but S3 at zoom 1.22 does not show all three levers at once (Pilo >=80px wins, Q140)"
+  },
+  "15": {
+   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
+   "notes": "OK: goal chip + hint per goal, task tags (hammer, deed, need tool/piece), sniff clue, lamp after 120 s (review_l3a place_levers)"
+  },
+  "17": {
+   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
+   "notes": "OK: HUD hearts/coins/dew, switch button, aux button only with a slot or a trial door, air gauge under water (review_l3a place_underwater)"
+  },
+  "18": {
+   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
+   "notes": "OK for what exists: loading and the preparation window (hook warning); L3 has NO story card text yet (not in the contract, asked in Q140)"
+  }
  }
 }

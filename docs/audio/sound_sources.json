@@ -55,5 +55,13 @@
   "author": "project (Claude Code, step 108)",
   "made": "2026-12-14",
   "note": "placeholder quality; a recording with the same name replaces any of them (docs/audio/L2_SFX_NEEDED.md)"
+ },
+ "level3_a": {
+  "files": "game_v4/audio/sfx: splash_small, rock_roll, tele_{glow,tail,bubbles,leap}, atk_{glow,tail,bubbles,leap} (.ogg)",
+  "source": "synthesised by tools/audio/synth_l3.py (numpy + scipy + ffmpeg, no recording)",
+  "license": "own work (no third-party material)",
+  "author": "project (Claude Code, step 110)",
+  "made": "2026-12-19",
+  "note": "placeholder quality; a recording with the same name replaces any of them (docs/audio/L3_SFX_NEEDED.md)"
  }
 }

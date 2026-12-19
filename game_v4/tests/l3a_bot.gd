@@ -121,6 +121,22 @@ func leap_to(from_x: float, x: float, y: float, what: String) -> void:
 	check(false, what)
 
 
+## the rusted lever L1: knocked loose with the hammer (a few blows), not held
+func hammer_job(flag: String) -> void:
+	if dead:
+		return
+	var n := task(flag)
+	await walk(n.global_position.x - 150.0, 20.0, "beside " + flag)
+	await walk(n.global_position.x - 70.0, 20.0, "facing " + flag)
+	var time := 0.0
+	while not n.done and time < 8.0:
+		if int(time * 60.0) % 24 == 0:
+			level.control.fire = true
+		await tick()
+		time += 1.0 / 60.0
+	check(n.done, "done: %s with %d hammer blows" % [flag, n.hits])
+
+
 ## the three levers in the order the fish on the wall show
 func levers() -> void:
 	if dead:
@@ -139,7 +155,7 @@ func levers() -> void:
 	for i in puzzle.order:
 		match int(i):
 			0:
-				await job("lv1")
+				await hammer_job("lv1")
 			1:
 				if not task("lv2_hook").done:
 					await job("lv2_hook")

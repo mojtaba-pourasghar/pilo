@@ -383,8 +383,9 @@
    "who": "hero",
    "flag": "lv1",
    "look": "lever",
-   "hold": 1.2,
-   "say": "l3a_say_lv1"
+   "strike": 3,
+   "say": "l3a_say_lv1",
+   "tag": "l3a_tag_lv1"
   },
   {
    "type": "v6_task",
@@ -458,7 +459,7 @@
      810
     ],
     [
-     3990,
+     3000,
      1000
     ]
    ]
