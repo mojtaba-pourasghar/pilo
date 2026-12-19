@@ -1,0 +1,77 @@
+extends "res://tests/v6_base.gd"
+## TASK_46 (H11, V7 «اتاق گنج»): the treasure room behind a cracked wall opens only with its aux creature's power (L3-A: Shardling);
+## the free trial lends the creature once (per creature, for the whole save) and it leaves after; the reward is only coins,
+## material and a skin piece (never something the way needs). Every treasure in every level is checked for its reward keys.
+##   godot --headless --path . --fixed-fps 60 -s res://tests/treasure_check.gd
+
+const ALLOWED := ["coins", "materials", "skin"]
+
+
+func run() -> void:
+	# 1) rewards in the data: only coins / materials / skin, and no gate, task or arena waits on a treasure
+	var dir := DirAccess.open("res://data/levels")
+	var n := 0
+	for f in dir.get_files():
+		if not f.ends_with(".json"):
+			continue
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/" + f))
+		for d in data.get("props", []):
+			if String(d.get("type", "")) == "v6_treasure":
+				n += 1
+				var bad: Array = (d.get("reward", {}) as Dictionary).keys().filter(func(k): return not ALLOWED.has(String(k)))
+				ok(bad.is_empty() and not d.has("set") and not d.has("flag"), "%s: the treasure (%s) gives only coins / material / skin %s and sets no flag" % [f, d.aux, str(d.get("reward", {}))])
+	ok(n >= 1, "%d treasure rooms in the levels" % n)
+
+	OS.set_environment("NO_AUX", "")
+	Flow.complete("ch01_l2_b", 3, 0)               # Shardling's card opens after L2-B
+	await load_level("ch01_l3_a")
+	var t: Node2D = prop("v6_treasure")
+	var hud = level.v6.get_meta("hud")
+	ok(t.body != null and not t.open, "the room is closed by its cracked wall (a solid body)")
+	ok(not t.can_open("nimbeak") and not t.can_open("brinelet") and t.can_open("shardling"), "only Shardling's power opens it")
+	# 2) away from it: no trial offered
+	put(t.global_position.x - 700.0, 900.0)
+	await secs(0.5)
+	ok(hud.trial_door() == null, "far from the room the aux button offers nothing")
+	# 3) beside it, with no Shardling: the free trial
+	put(t.global_position.x - 120.0, t.global_position.y - 100.0)
+	await secs(0.6)
+	ok(hud.trial_door() == t and hud.has_aux_button(), "beside the room (no Shardling) the aux button offers the free trial")
+	var c0 := Economy.coins()
+	ok(hud.press_aux(), "the trial lends Shardling")
+	await secs(0.5)
+	ok(t.open and t.body == null or t.open and not is_instance_valid(t.body), "the lent Shardling breaks the wall")
+	ok(Inventory.aux_trial_used("shardling"), "the trial is spent")
+	await secs(3.0)
+	var lent := AuxMate.of(level)
+	ok(lent == null or bool(lent.trial) and lent._leave >= 0.0, "the lent creature leaves after the room is open")
+	# 4) the reward
+	var at: Vector2 = t.chest_at()
+	put(at.x, at.y - 100.0)
+	await secs(0.6)
+	ok(t.taken and Economy.coins() - c0 == int(t.d.reward.coins), "the chest: +%d coins" % (Economy.coins() - c0))
+	ok(Inventory.material("iron") >= 1 and Inventory.skin_pieces(String(t.d.reward.skin)) > 0, "the chest: iron and the skin piece %s" % t.d.reward.skin)
+	ok(Inventory.treasure_taken(t.key()), "the room remembers it was taken")
+	# 5) the trial is once: a second room of the same creature offers no trial
+	await load_level("ch01_l3_a")
+	var t2: Node2D = prop("v6_treasure")
+	ok(t2.open, "reloaded: the taken room stays open")
+	var other := V6.make({"type": "v6_treasure", "x": t2.global_position.x - 420.0, "y": t2.global_position.y, "aux": "shardling", "key": "test_second_room", "reward": {"coins": 1}}, level)
+	level.add_child(other)
+	await secs(0.3)
+	put(other.global_position.x - 120.0, other.global_position.y - 100.0)
+	await secs(0.6)
+	ok(not other.offers_trial() and not other.open, "a second Shardling room offers no second trial")
+	# 6) owned and equipped: its own power opens it
+	Economy.add_coins(1000)
+	ok(Inventory.buy_aux("shardling") and Inventory.aux() == "shardling", "Shardling bought (450 coins) and in the slot")
+	await load_level("ch01_l3_a")
+	var other2 := V6.make({"type": "v6_treasure", "x": 3060.0, "y": 560.0, "aux": "shardling", "key": "test_second_room", "reward": {"coins": 1}}, level)
+	level.add_child(other2)
+	await secs(0.3)
+	put(other2.global_position.x - 70.0, other2.global_position.y - 100.0)
+	await secs(1.2)
+	var mate := AuxMate.of(level)
+	ok(mate != null and String(mate.id) == "shardling" and not mate.trial, "the owned Shardling follows the grandfather")
+	ok(mate != null and mate.use() and other2.open, "its power (crack_wall) opens the room")
+	await unload()

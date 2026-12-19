@@ -55,18 +55,20 @@ ROWS = [
 
 # TASK_45: the V6 levels (level 2 and on) have their own player and checks for these rows. A row not listed here is checked as above:
 # where only a level-1 tool exists it stays NOCOVER (never counted as a pass).
-V6 = {"ch01_l2_a", "ch01_l2_b"}
+V6 = {"ch01_l2_a", "ch01_l2_b", "ch01_l3_a"}
+L2 = {"ch01_l2_a", "ch01_l2_b"}
+L3A = {"ch01_l3_a"}        # TASK_46: L3-A has its own player (tests/l3a_bot.gd)
 ECON = [("tscn", "economy_check", ANY), ("tscn", "shop_check", ANY), ("tscn", "companion_check", ANY)]
 V6_ROWS = {
     5: [("draw", "alive_check", LV)],
     7: [("gd", "surface_sound_check", LV)],
     8: [("tscn", "damage_check", LV), ("tscn", "projectile_hit_check", LV)],
     10: [("tscn", "ammo_check", LV)],
-    11: [("tscn", "drown_check", LV), ("gd", "swim_wait_check", V6)],
+    11: [("tscn", "drown_check", LV), ("gd", "swim_wait_check", L2)],
     12: [("gd", "hide_chase_check", LV, "l1_bush"), ("tscn", "enemy_check", ANY)],
     14: [("tscn", "scarcity_check", LV)],
-    3: [("bot", "v6_bot", V6)],
-    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", V6), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    3: [("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A)],
+    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("gd", "treasure_check", L3A), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
     16: [("tscn", "part_alignment_check", ANY), ("gd", "pilo_size_check", V6)],
     19: ECON + [("gd", "purchase_gate_check", ANY), ("gd", "helper_upgrade_check", ANY)],
     20: [("tscn", "deed_check", LV), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
@@ -195,6 +197,8 @@ def main():
                 notes.append("MISSING tool %s" % name)
                 continue
             if covers not in (ANY, LV) and level not in covers:
+                if any(c[0] == kind and c[2] not in (ANY, LV) and level in c[2] for c in checks):
+                    continue                                 # (another player of the same kind plays this level: L2 / L3-A)
                 ok = False
                 notes.append("NOCOVER %s plays only %s" % (name, "/".join(sorted(covers))))
                 continue

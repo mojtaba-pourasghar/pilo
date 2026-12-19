@@ -130,6 +130,8 @@ class Pool extends V6.Base:
 		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and a.global_position.y > level_y + 30.0:
 			a.velocity.y = minf(a.velocity.y, -320.0)          # it floats him up to the surface
 			a.velocity.x *= 0.92
+		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and absf(a.global_position.y - level_y - 15.0) < 35.0:
+			a._coyote = 0.1                                    # treading water at the surface: he can kick up out of it (onto the log)
 
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)

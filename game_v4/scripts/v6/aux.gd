@@ -37,7 +37,9 @@ static func spawn(lvl: Node2D, which: String, lent: bool) -> AuxMate:
 
 
 static func of(lvl: Node) -> AuxMate:
-	var a: Variant = lvl.get_meta("aux", null) if lvl != null else null
+	if lvl == null or not lvl.has_meta("aux"):
+		return null
+	var a: Variant = lvl.get_meta("aux")
 	return a if a != null and is_instance_valid(a) else null
 
 
@@ -121,7 +123,7 @@ func _process(delta: float) -> void:
 		rig.pose = "happy"
 		rig.tick(delta, 0.0)
 		if _leave <= 0.0:
-			if level.get_meta("aux", null) == self:
+			if level.has_meta("aux") and level.get_meta("aux") == self:
 				level.remove_meta("aux")
 			queue_free()
 		return

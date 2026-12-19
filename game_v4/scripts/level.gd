@@ -222,7 +222,9 @@ func _ready() -> void:
 	if _due(0.1): await get_tree().process_frame
 	for run in GROUND:
 		if run is Dictionary:
+			_no_climb = bool(run.get("no_climb", false))   # a thin ledge: no wall-run up its edge
 			_ground(run.pts, float(run.get("depth", 0.0)), bool(run.get("float", false)))
+			_no_climb = false
 		else:
 			_ground(run)
 	if _due(0.15): await get_tree().process_frame
@@ -342,6 +344,9 @@ func _ready() -> void:
 		_pi += 1
 		if _due(0.4 + 0.45 * float(_pi) / float(maxi(1, PROPS.size()))): await get_tree().process_frame
 		var pn := Props.make(pd, self)
+		if pn and bool(data.get("v6", false)) and String(pd.type) in ["walkway", "bridge", "log"]:
+			# V6 (L3 on): a one-way board is a floor too for the props dropped onto it (L1/L2 have none)
+			_smooth_runs_boards.append(PackedVector2Array([Vector2(float(pd.x0), float(pd.y)), Vector2(float(pd.x1), float(pd.get("y1", pd.y)))]))
 		if pn:
 			if String(pd.type) in ["deco", "spring", "chest", "work", "l1_deco", "l1_bush", "l1_item", "l1_spring", "l1_nest", "l1_house", "l1_mush", "l1_lamp", "l1_train", "l1_log", "l1_rope", "l1_berry_ground", "l1_light_ground"] and not bool(pd.get("raw", false)):
 				pn.position.y = snap_y(pn.position.x, pn.position.y)
@@ -407,7 +412,7 @@ func _ready() -> void:
 	add_child(cam)
 	if has_system("camera"):
 		# Q49: the hero is ~30% of the screen height, and little empty earth is under the path
-		cam.zoom = Vector2.ONE * 1.22
+		cam.zoom = Vector2.ONE * float(data.get("camera_zoom", 1.22))     # (H12: a level may set its own; pilo_size_check re-measures it)
 		cam.set("drop", 0.26)
 		cam.set("look_k", 0.4)
 	control.camera = cam
@@ -2067,6 +2072,9 @@ func _rock_under(top: PackedVector2Array, depth: float) -> PackedVector2Array:
 	return out
 
 
+var _no_climb := false
+
+
 func _ground(run: Array, depth := 0.0, floating := false) -> void:
 	var top := _smooth(run)
 	_smooth_runs.append(top)
@@ -2094,6 +2102,8 @@ func _ground(run: Array, depth := 0.0, floating := false) -> void:
 		poly.append(Vector2(top[top.size() - 1].x, bottom))
 		poly.append(Vector2(top[0].x, bottom))
 	var body := StaticBody2D.new()
+	if _no_climb:
+		body.set_meta("no_climb", true)
 	var col := CollisionPolygon2D.new()
 	col.polygon = poly
 	body.add_child(col)
@@ -2287,7 +2297,7 @@ func snap_y(x: float, y_near: float, tol := 70.0) -> float:
 ## The ground (smoothed surface y) of the nearest run BELOW `y_from` at x, or INF.
 func floor_below(x: float, y_from: float) -> float:
 	var best := INF
-	for run in _smooth_runs:
+	for run in _smooth_runs + _smooth_runs_boards:
 		for i in run.size() - 1:
 			var a: Vector2 = run[i]
 			var b: Vector2 = run[i + 1]
@@ -2299,6 +2309,7 @@ func floor_below(x: float, y_from: float) -> float:
 
 
 var _smooth_runs: Array = []
+var _smooth_runs_boards: Array = []
 var _to_draw: Array = []
 var _ledges: Array = []
 

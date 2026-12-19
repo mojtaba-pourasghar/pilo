@@ -81,7 +81,7 @@ def creature(kind, c1, c2, c3, h=70):
         p["beak"] = part("head", (h * 0.3, 0), "poly", (14, 10), c3, 6)
         p["ear_n"] = part("body", (0, -h * 0.2), "ellipse", (h * 0.5, h * 0.3), c2, 4, (-6, 0))
         p["ear_f"] = part("body", (-4, -h * 0.22), "ellipse", (h * 0.45, h * 0.26), c2, 1, (-6, 0))
-        for n, x, z in (("leg_f_near", 6, 4), ("leg_b_near", -6, 4)):
+        for n, x, z in (("leg_f_near", 6, 4), ("leg_b_near", -6, 4), ("leg_f_far", 10, 1), ("leg_b_far", -2, 1)):
             p[n] = part("body", (x, h * 0.28), "capsule", (7, 18), c3, z, (0, 7))
     elif kind == "stone":       # Shardling: a little rock with four stubby legs and a crystal on its back
         p["ear_n"] = part("body", (-4, -h * 0.3), "poly", (16, 22), c3, 6, (0, -8))
@@ -93,6 +93,8 @@ def creature(kind, c1, c2, c3, h=70):
         p["ear_f"] = part("body", (-6, -h * 0.3), "poly", (20, 16), c2, 1, (0, -6))
         p["stalk"] = part("head", (4, -h * 0.2), "capsule", (5, 28), c2, 6, (0, -12))
         p["lamp"] = part("stalk", (0, -24), "ellipse", (16, 16), c3, 7)
+        for n, x, z in (("leg_f_near", 10, 4), ("leg_b_near", -14, 4)):   # the side and belly fins paddle as its "legs"
+            p[n] = part("body", (x, h * 0.18), "poly", (14, 12), c2, z, (0, 5))
     return {"kind": "beast", "height": h, "parts": p}
 
 

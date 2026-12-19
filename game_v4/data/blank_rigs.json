@@ -3104,6 +3104,42 @@
      0,
      7
     ]
+   },
+   "leg_f_far": {
+    "parent": "body",
+    "at": [
+     10,
+     15.680000000000001
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#e8a23a",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_far": {
+    "parent": "body",
+    "at": [
+     -2,
+     15.680000000000001
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#e8a23a",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
    }
   }
  },
@@ -3511,6 +3547,42 @@
     "off": [
      0,
      0
+    ]
+   },
+   "leg_f_near": {
+    "parent": "body",
+    "at": [
+     10,
+     11.16
+    ],
+    "shape": "poly",
+    "size": [
+     14,
+     12
+    ],
+    "color": "#2f7f8a",
+    "z": 4,
+    "off": [
+     0,
+     5
+    ]
+   },
+   "leg_b_near": {
+    "parent": "body",
+    "at": [
+     -14,
+     11.16
+    ],
+    "shape": "poly",
+    "size": [
+     14,
+     12
+    ],
+    "color": "#2f7f8a",
+    "z": 4,
+    "off": [
+     0,
+     5
     ]
    }
   }

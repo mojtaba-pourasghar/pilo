@@ -4,13 +4,29 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
 			if String(d.type) in ["v6_gate", "v6_solid", "v6_basket", "v6_arena"]:
 				for f in d.get("needs", []):
 					need[String(f)] = true
+			if String(d.type) == "v6_fountain" and d.has("block"):
+				need[String(d.block)] = true          # TASK_46 (L3): the fountain over the way is stopped only by that job
+		# L3 on: what a needed flag depends on is needed too (the lever puzzle's levers, a job's own needs, the pool that
+		# lifts the log to a needed lever)
+		for _pass in 4:
+			for d in level.data.props:
+				if String(d.type) == "v6_levers" and need.has(String(d.set)):
+					for f in d.flags:
+						need[String(f)] = true
+				if String(d.type) == "v6_task" and need.has(String(d.flag)):
+					for f in d.get("needs", []):
+						need[String(f)] = true
+				if String(d.type) == "v6_pool":
+					for t in level.data.props:
+						if String(t.type) == "v6_task" and need.has(String(t.flag)) and float(t.x) > float(d.x0) and float(t.x) < float(d.x1) and float(t.y) < float(d.high):
+							need[String(d.flag)] = true
 		var forced: Array = []
 		for d in level.data.props:
 			if String(d.type) == "v6_task" and String(d.who) != "hero" and String(d.who) != "pilo" and need.has(String(d.flag)):

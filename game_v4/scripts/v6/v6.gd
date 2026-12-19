@@ -917,7 +917,14 @@ class Piece extends Base:
 		position = V6.spot_of(d)
 		drop_to_floor.call_deferred()
 
-	func step(_delta: float) -> void:
+	var _ring := 0.0
+
+	func step(delta: float) -> void:
+		if not taken and bool(d.get("ring", false)):            # TASK_46 (P3): the root bell rings when he comes near
+			_ring -= delta
+			if _ring <= 0.0 and near_actor(600.0, 500.0):
+				_ring = 1.8
+				Snd.play("bell_ring", -10.0 + 8.0 * (1.0 if near_actor(250.0, 300.0) else 0.0))
 		if not taken and near_actor(70.0, 110.0) and st().actor_id() == "hero":
 			taken = true
 			visible = false
