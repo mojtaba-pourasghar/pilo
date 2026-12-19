@@ -53,3 +53,54 @@ func run() -> void:
 	ok(not w.start_button.disabled and w.warning != null, "S3: a missing tool only warns, the way stays open")
 	w._close(true)
 	await secs(0.2)
+	await _later_levels()
+
+
+## Q138: every forced purchase of L3..L8 with the new prices. The least coins a player surely has before level N: the start coins, the
+## finish rewards and one star of every part before it (not one drop of dew, no freed enemy), minus every forced purchase before it.
+func _later_levels() -> void:
+	var c: Dictionary = Economy.cfg
+	var per_level := int(c.finish_reward.a) + int(c.finish_reward.b) + 2 * int(c.star_rewards["1"])
+	var spent := 0
+	for n in range(2, 9):
+		var id := "ch01_l%d_a" % n
+		var cost := 0
+		var names := []
+		for t in (Inventory.shop().required.get(id, {}) as Dictionary).get("tools", []):
+			cost += int(Inventory.shop().tools[t].coins)
+			names.append(t)
+		for k in (Inventory.shop().required.get(id, {}) as Dictionary).get("companions", []):
+			cost += int(Inventory._def(k).awaken_coins)
+			names.append(k)
+		var surely := int(c.start_coins) + per_level * (n - 1) - spent
+		if n >= 3:
+			ok(surely >= cost, "before %s the player surely has %d coins; %s cost %d" % [id, surely, ",".join(names), cost])
+		spent += cost
+	# the window of each later level: closed without coins, open once its things are bought
+	for n in range(3, 9):
+		var id := "ch01_l%d_a" % n
+		Economy.state.coins = 0
+		var need := Inventory.missing(id)
+		var w := PrepWindow.new()
+		w.level_id = id
+		root.add_child(w)
+		await secs(0.2)
+		var closed0: bool = w.warning != null           # S3 (TASK_45): a missing TOOL warns, it does not close «start» (see Q138)
+		w._close(false)
+		await secs(0.2)
+		var total := 0
+		for it in need:
+			total += int(it.coins)
+		Economy.add_coins(total)
+		w = PrepWindow.new()
+		w.level_id = id
+		root.add_child(w)
+		await secs(0.2)
+		for it in need:
+			if w.buy_buttons.has(it.id):
+				w.buy_buttons[it.id].pressed.emit()
+				await secs(0.2)
+		print("   %s need=%s closed0=%s start_disabled_after=%s coins_left=%d" % [id, str(need), str(closed0), str(w.start_button.disabled), Economy.coins()])
+		ok(need.size() > 0 and closed0 and w.warning == null and not w.start_button.disabled and Economy.coins() == 0, "%s: without its tool the window warns; buying it (%d coins) clears the warning" % [id, total])
+		w._close(true)
+		await secs(0.2)
