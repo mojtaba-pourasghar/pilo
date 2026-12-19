@@ -134,6 +134,7 @@ Claude Code و هر عامل توسعه باید در شروع کار فقط ا�
 
 - مجموعهٔ طراحی تولیدی v4 (۲۸ نوامبر ۲۰۲۶؛ مکمل اجباری): `docs/HEROES_COMPLETE_BIBLE.md` (۱۲ قهرمان + پدربزرگ)، `docs/COMPANIONS_COMPLETE_BIBLE.md` (۱۶ همراه)، `docs/TOOLS_WEAPONS_UPGRADE_BIBLE.md` (۱۲ ابزار، ۵+۱۲ سلاح)، `docs/CHAPTER_01_ROUTE_DESIGN.md` (سه مسیر ۱۶ بخش، مرجع مسیر فصل ۱ به‌جای بخش مسیر `CHAPTER_01_ROUTE_DESIGN.md`)، `docs/CHAPTER_01_ART_ANIMATION_VFX.md`، `docs/CHAPTER_01_MOMENT_TO_MOMENT.md`، `docs/CAMPAIGN_LEVEL_PLAN_ALL_CHAPTERS.md` (نوع و ساختار همهٔ ۱۵ فصل)، `docs/ADVENTURE_PATTERN_STUDY.md` (الگوی ساختار مرحله‌ها و ۴ نوع بخش)، `docs/ROSTER_REDESIGN_V5.md` (نام‌های جدید ساختگی، همراهان تغییرشکل‌دهنده، دشمنان ماورایی؛ بر نام‌ها و ظاهر مقدم است)، `docs/ECONOMY_AND_PROGRESSION.md` (اقتصاد؛ در تضاد با §۹ سند تجربه، حکم مالک و CLAUDE.md قاعدهٔ ۶ مقدم است).
 
+- **فصل ۱، مرحله‌های ۳ تا ۸ (V7، ۱۹ دسامبر ۲۰۲۶، مقدم بر V6_04/V6_05/CHAPTER_01_ROUTE_DESIGN برای L3 تا L8):** `docs/narrative/CH01_V7_SCENARIO_L3_L8.md`، قراردادهای `docs/narrative/CH01_L3..L8_PUZZLES_AND_SURVIVAL.md`، برنامهٔ ساخت `docs/claude_code_tasks/CH01_L3_L8_BUILD_PLAN.md`.
 - فصل ۱، هر ۸ مرحله و ۱۶ بخش: `docs/CHAPTER_01_ROUTE_DESIGN.md` (پیش‌نویس اجرایی برای بازبینی و تست مالک).
 - فصل‌های ۲ تا ۱۵ هنوز به طراحی تولیدی هم‌سطح نیاز دارند؛ خلاصه روایی آن‌ها در سند جامع، جای نقشه و طراحی هر بخش را نمی‌گیرد.
 
