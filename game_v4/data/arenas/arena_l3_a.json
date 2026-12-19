@@ -1,0 +1,38 @@
+{
+ "_note": "TASK_46 (CH01_L3_PUZZLES_AND_SURVIVAL, L3-A S6): the arena «حوضچهٔ نیلوفر» of Brinelet, a healthy, territorial lantern fish. 7 x 4, four lily columns (cover from the glare), shallow water (10 % slower), the drain lever by the pond (secret: the water drops 3 s, it sits on the mud: double window). PLACEHOLDER boss rig: en03_murkangler until Brinelet's own rig sheet comes (CH01_L3_ASSETS_NEEDED). Numbers NEEDS_OWNER_APPROVAL.",
+ "era": "old",
+ "hero": "grandfather",
+ "companion": "pilo_elder",
+ "helper": "tamrel",
+ "intro": "arena_intro_l3a",
+ "water": true,
+ "slow": 0.9,
+ "distract_turns": true,
+ "columns": [[2.0, 1.0], [5.0, 1.0], [2.0, 3.0], [5.0, 3.0]],
+ "column_r": 0.42,
+ "boss": {"name": "boss_brinelet", "rig": "en03_murkangler_murk", "freed": "en03_murkangler_freed", "scale": 0.6},
+ "chain": [
+  {"by": "hero", "act": "hook", "icon": "hook", "reach": 2.6},
+  {"by": "helper", "act": "active", "icon": "shield"},
+  {"by": "hero", "act": "attack_back", "icon": "hammer"}
+ ],
+ "secret": {"lever": [0.5, 0.5], "say": "arena_drain_l3a", "secs": 3.0},
+ "phases": [
+  {"at": 100, "pause": 1.3, "combo": 3, "attacks": [
+   {"id": "glow", "shape": "glow", "tele": 0.7, "halves": 0, "blind": 1.5, "window": 1.2},
+   {"id": "tail", "shape": "line", "tele": 0.8, "halves": 1, "window": 1.0, "w": 0.8, "len": 2.5, "both": true},
+   {"id": "bubbles", "shape": "circles", "n": 3, "r": 0.6, "tele": 1.5, "halves": 1, "window": 0.8}
+  ]},
+  {"at": 50, "pause": 1.0, "combo": 3, "say": "arena_phase2_l3a", "glow_every": 8.0, "attacks": [
+   {"id": "glow", "shape": "glow", "tele": 0.7, "halves": 0, "blind": 1.5, "window": 1.2},
+   {"id": "tail", "shape": "line", "tele": 0.8, "halves": 1, "window": 1.0, "w": 0.8, "len": 2.5, "both": true},
+   {"id": "bubbles", "shape": "circles", "n": 3, "r": 0.6, "tele": 1.5, "halves": 1, "window": 0.8},
+   {"id": "leap", "shape": "leap", "r": 0.8, "tele": 1.0, "halves": 1, "window": 1.5, "daze": 1.5}
+  ]}
+ ],
+ "chain_damage": 6,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.8,
+ "dodge_cool": 1.3
+}
