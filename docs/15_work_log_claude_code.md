@@ -684,3 +684,10 @@ Q90 (۴): contact_check هنوز ۱۰ مورد دارد؛ Q87 (شمارندهٔ 
 - «۳ ترکیب گروه» را `party_modes_check` می‌سنجد، نه سه مسیر کامل: بخش A بی‌همراه برنده ندارد (زنجیرهٔ آرنا همراه می‌خواهد).
 - ربات‌های L1 (A و B): صفر شکست.
 - arena، piece، chain، role_gate، swap_required، story، story_first_time، purchase_gate، rig (۸۱)، pilo_size، shop_ui، death_window_click، drown: صفر شکست.
+
+## گام ۱۰۹ (بخش ۱) — Q138: آرنا، قیمت‌ها، رگرسیون، purchase_gate L3–L8 (بندهای ۲–۶ منتظر سند V7)
+- `arena_check` ۲۳/۲۳: A ۹۰٪ ½قلب، میانه ۱۴۲ث؛ B ۸۰٪، ۹۶ث؛ بدون زنجیره نوار ۷۰.
+- قیمت‌ها در `shop_items.json`؛ `verdlin_elder` (بیدارسازی ۸۰) در `companions.json` و نامش در strings. `.tmp` برداشته شد.
+- `purchase_gate_check` گسترش یافت: ۲۰ بررسی، ۶ شکست (کمبود سکهٔ تضمینی L3–L8، جدول در Q138)؛ پنجرهٔ آمادگی L3–L8 بدون ابزار هشدار می‌دهد و خرید هشدار را برمی‌دارد (S3: شروع بسته نمی‌شود).
+- رگرسیون: L1 A/B ۰ شکست؛ L2 `v6_bot` seed ۱/۲/۳ و بدون deed ۰ شکست. `chain_bot_l2.sh` منسوخ (پیش از V6).
+- **انجام‌نشده:** بندهای ۲ تا ۶ (سند V7 در مخزن نیست).
