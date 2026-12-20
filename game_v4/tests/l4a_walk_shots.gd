@@ -7,7 +7,7 @@ extends "res://tests/v6_base.gd"
 var out := ""
 var only := ""
 
-const BANDS := {"s1": [-600, 1000, 940], "floor": [-600, 5200, 1640], "deep": [1300, 2900, 2440], "up": [1400, 2900, 740], "lane": [-600, 2900, 2900]}
+const BANDS := {"s1": [-600, 1000, 940], "floor": [-600, 5200, 1640], "deep": [1300, 2900, 2440], "up": [1400, 2900, 740], "lane": [1500, 2900, 2900]}
 
 
 func run() -> void:
@@ -44,7 +44,7 @@ func run() -> void:
 	if only == "" or only == "places":
 		for p in [["s1_beats", 520.0, 900.0], ["hall_drums", 1980.0, 1600.0], ["west_pit", 560.0, 1600.0], ["deep_dark", 2150.0, 2400.0],
 				["w4_room", 1620.0, 2400.0], ["chimney", 2610.0, 1300.0], ["guard", 1900.0, 700.0], ["flooded_mouth", 2830.0, 2400.0],
-				["treasure", -460.0, 2950.0], ["door", 2850.0, 1600.0], ["grove", 4700.0, 1600.0]]:
+				["treasure", 1820.0, 2950.0], ["air_pocket", 2250.0, 2950.0], ["door", 2850.0, 1600.0], ["grove", 4700.0, 1600.0]]:
 			await at(float(p[1]), float(p[2]))
 			await shot("place_%s" % p[0])
 		level.v6.set_flag("drums_read")

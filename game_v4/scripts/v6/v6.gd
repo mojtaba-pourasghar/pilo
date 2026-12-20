@@ -34,6 +34,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_pods": n = V6Root.Pods.new()
 		"v6_dark": n = V6Root.Dark.new()
 		"v6_beetle": n = V6Root.Beetle.new()
+		"v6_grate": n = V6Root.Grate.new()
 		"v6_fountain": n = V6Water.Fountain.new()
 		"v6_pool": n = V6Water.Pool.new()
 		"v6_levers": n = V6Water.Levers.new()

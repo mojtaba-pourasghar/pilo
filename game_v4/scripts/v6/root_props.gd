@@ -88,7 +88,7 @@ class Beat extends V6.Base:
 ## The OPTIONAL helpers' own acts in a part (V7 catalog; H11: never needed to go on). Present when bought, or lent ONCE for the
 ## free trial (the HUD's aux button at the zone, like a treasure door). "helper":
 ##   kimar  "x0".."x1", "y" (the water line): his dive gives 12 s more air while swimming in the zone, and his paddle breaks the
-##          zone's "current" (px/s pushing west) that otherwise slows the swimmer
+##          zone's "current" (px/s pushing west; negative = east, Q145: against the swim to L4-A's chest) that otherwise slows him
 ##   perin  "x0".."x1": in the air over the zone her glider holds him up for 4 s and carries him forward (to far ledges)
 class HelperZone extends V6.Base:
 	var lent := false
@@ -153,6 +153,9 @@ class HelperZone extends V6.Base:
 							a.air_k = dive_k
 					else:
 						a.drift_x = -float(d.get("current", 0.0))         # the current pushes him back (no paddle)
+						if d.has("drag") and a.velocity.x < 0.0:          # Q145: swimming west into it, it takes this share of his stroke
+							a.drift_x += -a.velocity.x * float(d.drag)
+						a.drift_hold = 2
 					# "rescue_empty" (L4-A's flooded tunnel): out of air here the rescue bubble takes him back at once (no slow
 					# loss of hearts that would let a player buy the chest with hearts: only Kimar or Brinelet reach it)
 					if bool(d.get("rescue_empty", false)) and a.breath <= 0.0 and not a.frozen:
@@ -187,10 +190,10 @@ class HelperZone extends V6.Base:
 		return [[a.global_position - global_position + Vector2(0, -260), Strings.t("treasure_trial") % Strings.t("helper_" + hid()), 22, Color("9fe6c8")]]
 
 	func _draw() -> void:
-		if hid() == "kimar" and float(d.get("current", 0.0)) > 0.0 and not present():
-			var w := float(d.x1) - float(d.x0)               # the current: streaks drifting west through the tunnel
+		if hid() == "kimar" and (absf(float(d.get("current", 0.0))) > 0.0 or d.has("drag")) and not present():
+			var w := float(d.x1) - float(d.x0)               # the current: streaks drifting through the tunnel (west; a negative one east)
 			for i in int(w / 120.0):
-				var x := fmod(w - i * 120.0 - _t * float(d.current), w)
+				var x := fposmod(w - i * 120.0 - _t * (float(d.get("current", 0.0)) if absf(float(d.get("current", 0.0))) > 0.0 else -90.0), w)
 				draw_line(Vector2(x, 40 + (i % 3) * 50), Vector2(x + 50, 40 + (i % 3) * 50), Color(0.55, 0.8, 0.85, 0.35), 3.0)
 
 
@@ -644,3 +647,57 @@ class Beetle extends V6.Base:
 		if state == "rustle":
 			for i in 3:
 				draw_arc(Vector2(0, -30), 30.0 + i * 12.0, -PI * 0.8, -PI * 0.2, 8, Color(0.6, 0.85, 0.5, 0.6 - i * 0.15), 3.0)
+
+
+## Q145 (L4-A's flooded tunnel): a lattice of roots over a hollow of the bed (the air pocket in it). Closed, it is solid; it draws
+## its roots aside only for a helper the data names ("opens": ["kimar", "brinelet"]): Kimar lent or owned (his zone present),
+## or Brinelet in the aux slot. "x0".."x1" at "y" (its top), "h" thick. Never needed to go on (H11): only the chest is beyond.
+class Grate extends V6.Base:
+	var body: StaticBody2D
+	var open := false
+	var _k := 0.0
+
+	func _ready() -> void:
+		z_index = 9
+		add_to_group("v6_grate")
+		body = StaticBody2D.new()
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var sh := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		var w := float(d.x1) - float(d.x0)
+		r.size = Vector2(w, float(d.get("h", 26.0)))
+		sh.shape = r
+		sh.position = Vector2(w * 0.5, float(d.get("h", 26.0)) * 0.5)
+		body.add_child(sh)
+		body.set_meta("surface", "wood")
+		add_child(body)
+		position = Vector2(float(d.x0), float(d.y))
+
+	func helper_here() -> bool:
+		var opens: Array = d.get("opens", ["kimar", "brinelet"])
+		for z in get_tree().get_nodes_in_group("v6_helper_zone"):
+			if opens.has(String(z.call("hid"))) and bool(z.call("present")):
+				return true
+		var mate: AuxMate = AuxMate.of(level)
+		return mate != null and opens.has(String(mate.id))
+
+	func step(delta: float) -> void:
+		if not open and helper_here():
+			open = true
+			body.queue_free()
+			body = null
+			Snd.play("lever_pull", -6.0, 0.8)
+		_k = move_toward(_k, 1.0 if open else 0.0, delta * 1.5)
+
+	func _draw() -> void:
+		var w := float(d.x1) - float(d.x0)
+		var h := float(d.get("h", 26.0))
+		for i in int(w / 34.0) + 1:              # roots across the hollow; open, they curl back to the two sides (placeholder art)
+			var x := float(i) * 34.0 + 10.0
+			var side := -1.0 if x < w * 0.5 else 1.0
+			var to := Vector2(x + side * _k * (w * 0.5 - absf(x - w * 0.5)), h * 0.5 - _k * 40.0)
+			draw_line(Vector2(x, h * 0.5), to.lerp(Vector2(x, h * 0.5), 0.0), Color(0.24, 0.35, 0.18), 9.0)
+			draw_line(Vector2(x, -4), Vector2(x, h + 4).lerp(to, _k), Color(0.3, 0.42, 0.2), 6.0)
+		if not open:
+			draw_line(Vector2(0, h * 0.5), Vector2(w, h * 0.5), Color(0.26, 0.38, 0.2), 10.0)

@@ -136,8 +136,14 @@ func l4a_flooded() -> void:
 	await load_level("ch01_l4_a")
 	var t: Node2D = prop("v6_treasure")
 	ok(t != null and t.open and t.body == null and String(t.d.aux) == "brinelet", "L4-A: the chest lies open at the end of the flooded tunnel (the water is its door)")
+	var kz0: Node2D = prop("v6_helper_zone")
+	ok(absf(float(kz0.d.mouth) - t.global_position.x) <= 1200.0, "L4-A (Q145): the swim from the dive hole to the chest is %.0f px (<= 1200)" % absf(float(kz0.d.mouth) - t.global_position.x))
+	var gr: Node2D = prop("v6_grate")
+	var pk: Node2D = prop("l1_airpocket")
+	ok(gr != null and pk != null and absf(pk.global_position.x - (float(kz0.d.mouth) + t.global_position.x) * 0.5) < 250.0, "L4-A (Q145): an air pocket half way (x %.0f) under a root grate" % (pk.global_position.x if pk != null else 0.0))
 	var r0 := await _swim_to_chest(t, false)
-	ok(not t.taken and r0 > 0, "L4-A: on his own 8 s of air he does not reach it (the rescue bubble took him back %d time(s))" % r0)
+	ok(not t.taken and r0 > 0, "L4-A: on his own 8 s of air against the current he does not reach it (the rescue bubble took him back %d time(s))" % r0)
+	ok(not gr.open and gr.body != null, "L4-A (Q145): on his own the grate stays shut: the air pocket cannot be reached")
 	await secs(3.0)
 	await load_level("ch01_l4_a")
 	t = prop("v6_treasure")
@@ -148,6 +154,8 @@ func l4a_flooded() -> void:
 	ok(kz.offers_trial() and hud.trial_door() == kz, "L4-A: at the dive hole the aux button offers Kimar's free trial")
 	ok(hud.press_aux() and kz.present(), "L4-A: the trial lends Kimar")
 	var c0 := Economy.coins()
+	await secs(0.2)
+	ok(prop("v6_grate").open, "L4-A (Q145): with Kimar the roots of the grate draw aside")
 	await _swim_to_chest(t, false)
 	ok(t.taken and Economy.coins() - c0 == int(t.d.reward.coins), "L4-A: with Kimar's dive (air x%.1f) the chest is reached: +%d coins, iron, %s" % [level.hero.air_k, Economy.coins() - c0, t.d.reward.skin])
 	# Brinelet (owned, in the slot): its lamp gives 5 s more air, used once on the way
@@ -156,7 +164,21 @@ func l4a_flooded() -> void:
 	Inventory.buy_aux("brinelet")
 	Inventory.equip_aux("brinelet")
 	await load_level("ch01_l4_a")
-	var t2 := V6.make({"type": "v6_treasure", "x": -620.0, "y": 3050.0, "aux": "brinelet", "wall": false, "room": 160, "key": "test_flooded_2", "reward": {"coins": 1}}, level)
+	await secs(0.2)
+	ok(prop("v6_grate").open, "L4-A (Q145): with Brinelet in the slot the grate opens too")
+	var pk2: Node2D = prop("l1_airpocket")
+	var h2: HeroBody = level.v6.actor()
+	var best := 0.0
+	for i in 40:                                  # (held in the hollow under the arch, as a player swimming down into it)
+		h2.global_position = pk2.global_position + Vector2(0, -12)
+		h2.velocity = Vector2.ZERO
+		if i == 5:
+			h2.breath = 1.0
+		await process_frame
+		best = maxf(best, h2.breath) if i > 5 else best
+	h2.breath = best
+	ok(h2.breath > 3.0, "L4-A (Q145): in the pocket under the grate he gets his air back (%.1f s)" % h2.breath)
+	var t2 := V6.make({"type": "v6_treasure", "x": 1720.0, "y": 3050.0, "aux": "brinelet", "wall": false, "room": 160, "key": "test_flooded_2", "reward": {"coins": 1}}, level)
 	level.add_child(t2)
 	await secs(0.3)
 	await _swim_to_chest(t2, true)
@@ -181,8 +203,20 @@ func _swim_to_chest(t: Node2D, lamp: bool) -> int:
 	var rescued := 0
 	var was := false
 	var time := 0.0
+	var stuck := false
+	var last_x := a.global_position.x
 	while time < 22.0 and not bool(t.taken):
-		level.control.run = -1.0
+		var dx: float = t.global_position.x - a.global_position.x
+		level.control.run = signf(dx) if absf(dx) > 20.0 else 0.0
+		if a.swimming and absf(dx) < 260.0 and t.global_position.y > a.global_position.y + 30.0 and Engine.get_process_frames() % 10 == 0:
+			level.control.drop = true                 # (down to the chest on the bed, as a player diving to it)
+		if Engine.get_process_frames() % 20 == 0:
+			stuck = absf(a.global_position.x - last_x) < 4.0
+			last_x = a.global_position.x
+		if a.swimming and stuck and absf(dx) > 60.0 and Engine.get_process_frames() % 20 == 0:
+			level.control.jump_power = 1.0            # (held against a lip: a stroke up, as a player would)
+		if Engine.get_process_frames() % 60 == 0 and OS.get_environment("TRACE") != "":
+			print("     t %.1f pos %s breath %.1f swim %s air_k %.2f frozen %s vx %.0f drift %.0f" % [time, a.global_position.round(), a.breath, a.swimming, a.air_k, a.frozen, a.velocity.x, a.drift_x])
 		if a.frozen and not was:
 			rescued += 1
 		was = a.frozen

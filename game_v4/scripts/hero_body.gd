@@ -89,6 +89,7 @@ var _prev_air_vy := 0.0
 var vine: Node = null              ## the vine he hangs on (it moves him)
 var wind_lift := 0.0               ## upward push of a wind stream this step (set by the stream)
 var drift_x := 0.0                 ## TASK_47: a sideways push this step (px/s; a water current), set by a zone each frame
+var drift_hold := 0                ## Q145: physics steps it still holds without a fresh one (set with drift_x)
 var fall_cap := INF                ## TASK_47: the most he may fall this step (px/s; Perin's glider), set by a zone each frame
 var push_x := INF                  ## TASK_47: his sideways speed this step while fall_cap holds him (the glider carries him)
 var wallrun_t := 0.0
@@ -539,7 +540,9 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 	water_y = INF
 	climb_x = INF
 	var drift := drift_x                      # a current (TASK_47): it carries him while it lasts (on top of his own stroke)
-	drift_x = 0.0
+	drift_hold -= 1                           # (Q145: the zone refreshes it once a frame; it holds over a second physics step)
+	if drift_hold <= 0:
+		drift_x = 0.0
 	velocity.x += drift
 	move_and_slide()
 	velocity.x -= drift

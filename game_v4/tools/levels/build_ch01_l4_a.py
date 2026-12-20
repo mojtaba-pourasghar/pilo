@@ -14,8 +14,9 @@ A HUB in side view (the hall in the middle, a loop out of each of its three mout
       rhythm 3 at the west end; shortcut: drop back into the hall
   S6  behind the heart door (x 3000..4300): the arena «میدان ریشه» (Rootstomp)
   S7  x 4300..5400: the exit grove; the fifth trunk (the optional deed)
-  secret: the flooded tunnel under the hall and the west tunnel (dive hole at the deep tunnel's east end): ~3200 px with no air:
-      only Kimar's dive (bought or the free trial here) or Brinelet's air reaches the chest
+  secret: the flooded tunnel under the deep tunnel (dive hole at its east end): Q145, ~1150 px against a current with no air: only
+      Kimar's dive (bought or the free trial here; his paddle also breaks the current) or Brinelet's air reaches the chest; the air
+      pocket half way lies under a root grate that opens only for Kimar or Brinelet; the rescue bubble stays
 PLACEHOLDER level (no final art): docs/art_prompts/CH01_L4_ASSETS_NEEDED.md."""
 import json, os
 
@@ -26,6 +27,8 @@ HALL = 1700     # the hall, the west tunnel, the arena and the grove
 DEEP = 2500     # the deep tunnel's floor
 UP = 800        # the upper tunnel's shelf
 LANE = 3050     # the flooded tunnel's bed
+CURRENT = -40   # Q145: a slow flow east (px/s) out of the tunnel ...
+DRAG = 0.6      # ... that takes 60 % of each stroke west toward the chest (Kimar's paddle breaks it)
 
 
 def ledge(x0, x1, y):
@@ -34,7 +37,9 @@ def ledge(x0, x1, y):
 
 ground = [
     # the bed of the flooded tunnel, then the wall up to the arena and the grove
-    [[-1500, LANE], [2900, LANE], [2935, 2900], [2955, 1760], [2990, HALL], [5700, HALL]],
+    # (Q145: closed west of x 1240 - the bed meets the west tunnel's underside; a hollow at 2160..2340 holds the air pocket)
+    [[-1500, 2460], [1200, 2460], [1240, 2650], [1500, 2650], [1640, LANE], [2070, LANE], [2170, 3230], [2330, 3230], [2430, LANE],
+     [2900, LANE], [2935, 2900], [2955, 1760], [2990, HALL], [5700, HALL]],
     # the west tunnel's floor (its underside is the flooded tunnel's roof); the pit of the lower root in it
     {"pts": [[-1500, HALL], [300, HALL], [330, 1880], [350, 1900], [740, 1900], [760, 1880], [790, HALL], [1300, HALL]], "depth": 750},
     # S1: the green tunnel's shelf with its shallow dip (the lesson: falling here does no harm)
@@ -114,12 +119,14 @@ props = [
     {"type": "l1_sidemark", "x": 2740, "y": DEEP + 5},
     # ---------------------------------------------------------------- the secret: the flooded tunnel (Kimar / Brinelet)
     {"type": "v6_say", "x": 2830, "y": DEEP, "key": "l4a_say_flooded", "r": 120},
-    {"type": "l1_water", "x0": 1300, "x1": 2930, "y": 2635, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
-    {"type": "l1_water", "x0": -1500, "x1": 1300, "y": 2440, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
-    {"type": "v6_helper_zone", "helper": "kimar", "x": -800, "y": 2635, "x0": -800, "x1": 2930, "mouth": 2830, "dive": 12.0, "current": 0.0, "rescue_empty": True},
+    {"type": "l1_water", "x0": 1450, "x1": 2930, "y": 2635, "tight": True, "floor": 3235, "bed_tint": [0.3, 0.45, 0.4]},
+    {"type": "v6_helper_zone", "helper": "kimar", "x": 1450, "y": 2635, "x0": 1450, "x1": 2930, "mouth": 2830, "dive": 12.0, "current": CURRENT, "drag": DRAG, "rescue_empty": True},
+    # the air pocket half way, in the hollow under a root grate that opens only for Kimar or Brinelet (Q145)
+    {"type": "l1_airpocket", "x": 2250, "y": 3400, "w": 170},
+    {"type": "v6_grate", "x": 2080, "y": 3046, "x0": 2080, "x1": 2420, "h": 26, "opens": ["kimar", "brinelet"]},
     # rule 26: the chest under water has a living guard (a small fish that patrols the last stretch; dodge it under its turn)
-    {"type": "l1_fish", "x0": -350, "x1": 350, "y": 2850, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.6},
-    {"type": "v6_treasure", "x": -620, "y": LANE, "aux": "brinelet", "wall": False, "room": 160, "key": "ch01_l4_a_flooded",
+    {"type": "l1_fish", "x0": 1680, "x1": 2060, "y": 2880, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.6},
+    {"type": "v6_treasure", "x": 1720, "y": LANE, "aux": "brinelet", "wall": False, "room": 160, "key": "ch01_l4_a_flooded",
      "reward": {"coins": 80, "materials": {"iron": 2}, "skin": "skin_gf_carved_hammer"}},
     # ---------------------------------------------------------------- S5 up: the vine chimney
     {"type": "v6_say", "x": 2610, "y": HALL, "key": "l4a_say_chimney", "r": 120},
@@ -162,7 +169,7 @@ data = {
     "rules": [{"all": ["deed_rhythm"], "set": "rhythm_deed_ok", "deed": "root_song"}],
     "hubmap": {"hall": [1250, 2990], "door_flag": "rhythms_ok", "spokes": [
         {"flag": "rh1", "dir": "left", "area": [-800, 1130, 1300, 2000]},
-        {"flag": "rh2", "dir": "down", "area": [1300, 1810, 2990, 3100]},
+        {"flag": "rh2", "dir": "down", "area": [1300, 1810, 2990, 3300]},
         {"flag": "rh3", "dir": "up", "area": [1300, 0, 2990, 1000]}]},
     "goals": [
         {"key": "l4a_goal_west", "x": -150, "until": "rh1"},
@@ -182,7 +189,7 @@ data = {
                   [[[4400, 1640], [4600, 1640]], 80]],
     "cloak": True,
     # baseline_check's photos (rule 16): every 400 px along each band of the hub, not only one line (same bands as l4a_walk_shots)
-    "shots": [[x, y] for (a, b, y) in [(-600, 1000, 940), (-600, 5200, 1640), (1300, 2900, 2440), (1400, 2900, 740), (-600, 2900, 2900)]
+    "shots": [[x, y] for (a, b, y) in [(-600, 1000, 940), (-600, 5200, 1640), (1300, 2900, 2440), (1400, 2900, 740), (1500, 2900, 2900)]
               for x in range(a, b + 1, 400)],
 }
 
