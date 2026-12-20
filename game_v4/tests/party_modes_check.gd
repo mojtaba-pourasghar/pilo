@@ -18,6 +18,10 @@ func run() -> void:
 	for level_id in ([only] if only != "" else ["ch01_l2_a", "ch01_l2_b"]):
 		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%s.json" % level_id))
 		var helper := String(d.party.helper)
+		var helpers := [helper]                  # TASK_47 (L4-A): a second helper at a post (Fenwyl) - the contract's exception before H8
+		for q in d.party.get("posts", []):
+			if not helpers.has(String(q.get("helper", helper))):
+				helpers.append(String(q.helper))
 		var companion := "pilo"
 		var jobs := {"hero": 0, "companion": 0, "helper": 0}
 		var others: Array = []
@@ -31,16 +35,16 @@ func run() -> void:
 					jobs.hero += 1
 				elif who.begins_with(companion):
 					jobs.companion += 1
-				elif who == helper:
+				elif who in helpers:
 					jobs.helper += 1
 				else:
 					others.append(who)
 		print("--- %s: helper %s, jobs: hero %d, companion %d, helper %d" % [level_id, helper, jobs.hero, jobs.companion, jobs.helper])
-		ok(others.is_empty(), "%s: every job belongs to the hero, the companion or the one helper %s" % [level_id, str(others)])
+		ok(others.is_empty(), "%s: every job belongs to the hero, the companion or the helper(s) %s %s" % [level_id, str(helpers), str(others)])
 		var needs := {}
 		for step in Arena.load_data(arena_id).chain:
 			if String(step.by) != "hero":
-				needs[String(step.by)] = true
+				needs["helper" if String(step.by) == "helper2" else String(step.by)] = true      # (Fenwyl sings by herself: the helpers' side)
 		OS.set_environment("KEY_SEED", "11")
 		for mode in MODES:
 			var a := Arena.make(arena_id, host)

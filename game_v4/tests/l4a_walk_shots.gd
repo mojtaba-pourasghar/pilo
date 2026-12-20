@@ -26,6 +26,10 @@ func run() -> void:
 	Economy.add_coins(500)
 	Inventory.buy_tool("rhythm_hammer")
 	await load_level("ch01_l4_a")
+	for g in ["v6_stump", "v6_beetle"]:          # (the guard does not send him back and no beetle bites while the photos are taken)
+		for n in get_nodes_in_group(g):
+			n.set_physics_process(false)
+			n.set_process(false)
 	for b in ["s1", "floor", "deep", "up", "lane"]:
 		if only != "" and only != b:
 			continue

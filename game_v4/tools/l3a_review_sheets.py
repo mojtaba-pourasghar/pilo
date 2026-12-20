@@ -14,7 +14,7 @@ for old in glob.glob(os.path.join(OUT, "*.jpg")):
 files = sorted(glob.glob(os.path.join(SRC, "*.png")))
 for f in files:                                 # each photo at 960x540 (the walk every 400 px and the places)
     Image.open(f).convert("RGB").resize((960, 540), Image.LANCZOS).save(os.path.join(OUT, os.path.basename(f)[:-4] + ".jpg"), quality=82)
-walk = [f for f in files if os.path.basename(f).startswith("walk_")]
+walk = [f for f in files if not os.path.basename(f).startswith("place_")]     # (L4-A: the bands s1_ / floor_ / deep_ / up_ / lane_)
 w, h, cols = 400, 225, 4                        # one contact sheet of the whole walk
 rows = (len(walk) + cols - 1) // cols
 sheet = Image.new("RGB", (w * cols, (h + 20) * rows), (10, 10, 14))

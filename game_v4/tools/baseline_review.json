@@ -70,5 +70,23 @@
    "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
    "notes": "OK for what exists: loading and the preparation window; L3 story cards from V6_07 (middle before B: full/partial by W3, end after B with «کلیدک»), NEEDS_OWNER_APPROVAL"
   }
+ },
+ "ch01_l4_a": {
+  "2": {
+   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
+   "notes": "20 Dec: 51 photos in review_l4a (every 400 px on five bands + places); camera follows on every floor, west edge covered; drum trunks/pods/root map are flat placeholders (CH01_L4_ASSETS_NEEDED)"
+  },
+  "15": {
+   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
+   "notes": "20 Dec: Fenwyl's line in S1, goal text per spoke, hub map, carvings glow, echo every 2.4 s; deadend 0; bot 9 runs"
+  },
+  "17": {
+   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
+   "notes": "20 Dec: HUD photos: hub map (placeholder, moved left so it never covers a speech line), aux free trial, tool button; no design for the hub map yet (Q144)"
+  },
+  "18": {
+   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
+   "notes": "20 Dec: intro/arena intro strings from strings_fa; no new loading screen in L4-A"
+  }
  }
 }

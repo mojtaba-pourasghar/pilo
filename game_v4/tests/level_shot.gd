@@ -149,7 +149,7 @@ func _run() -> void:
 					c.visible = false
 		await RenderingServer.frame_post_draw
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
-		var shot := "s_%d%s.png" % [int(x), "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")]
+		var shot := "s_%d%s%s.png" % [int(x), ("_y%d" % int(float(p2[1]))) if p2.size() > 1 and args.has("ytag") else "", "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")]
 		get_root().get_viewport().get_texture().get_image().save_png("%s/%s" % [args.out, shot])
 		var w := (get_root().get_final_transform() * get_root().get_canvas_transform()).affine_inverse()
 		var tl: Vector2 = w * Vector2.ZERO

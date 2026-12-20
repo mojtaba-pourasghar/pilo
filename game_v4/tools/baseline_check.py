@@ -38,7 +38,7 @@ ROWS = [
     (6, "no white", [("py", "art_alpha_check", ANY), ("shots", "scene_white_check", LV)]),
     (7, "sound", [("gd", "surface_sound_check", L1)]),
     (8, "hearts", [("tscn", "damage_check", L1), ("tscn", "projectile_hit_check", LV)]),
-    (9, "death and continue", [("draw", "death_window_click_check", {L1A, L1B, "ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b"})]),
+    (9, "death and continue", [("draw", "death_window_click_check", {L1A, L1B, "ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a"})]),
     (10, "arrows", [("tscn", "ammo_check", L1)]),
     (11, "swim and oxygen", [("tscn", "drown_check", L1)]),
     (12, "hiding and enemies", [("gd", "hide_chase_check", {L1A}, "l1_bush"), ("tscn", "enemy_check", ANY)]),
@@ -55,11 +55,12 @@ ROWS = [
 
 # TASK_45: the V6 levels (level 2 and on) have their own player and checks for these rows. A row not listed here is checked as above:
 # where only a level-1 tool exists it stays NOCOVER (never counted as a pass).
-V6 = {"ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b"}
+V6 = {"ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a"}
 L2 = {"ch01_l2_a", "ch01_l2_b"}
 L3A = {"ch01_l3_a"}        # TASK_46: L3-A has its own player (tests/l3a_bot.gd)
 L3B = {"ch01_l3_b"}        # TASK_46 part B: L3-B has its own player (tests/l3b_bot.gd)
 L3 = L3A | L3B
+L4A = {"ch01_l4_a"}        # TASK_47 part A: L4-A has its own player (tests/l4a_bot.gd)
 ECON = [("tscn", "economy_check", ANY), ("tscn", "shop_check", ANY), ("tscn", "companion_check", ANY)]
 V6_ROWS = {
     5: [("draw", "alive_check", LV)],
@@ -71,11 +72,11 @@ V6_ROWS = {
     2: [("manual", "photos of the level", ANY), ("shots", "coverage_check", LV), ("gd", "camera_pan_check", L3A, "level=ch01_l3_a")],
     15: [("manual", "docs/HINTS and photos", ANY), ("gd", "deadend_check", V6)],
     14: [("tscn", "scarcity_check", LV)],
-    3: [("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B)],
-    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("gd", "treasure_check", L3), ("gd", "flood_check", L3A, "level=ch01_l3_a"), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    3: [("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("bot", "l4a_bot", L4A)],
+    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("bot", "l4a_bot", L4A), ("gd", "treasure_check", L3 | L4A), ("gd", "solutions_check", L4A), ("gd", "hubmap_check", L4A), ("gd", "beat_check", L4A), ("gd", "helper_zone_check", L4A), ("gd", "flood_check", L3A, "level=ch01_l3_a"), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
     16: [("tscn", "part_alignment_check", ANY), ("gd", "pilo_size_check", V6)],
     19: ECON + [("gd", "purchase_gate_check", ANY), ("gd", "helper_upgrade_check", ANY)],
-    20: [("tscn", "deed_check", LV), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
+    20: [("tscn", "deed_check", LV, "pair_built"), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
 }
 
 
@@ -128,9 +129,11 @@ def shots(level):
     data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
     end = int(data.get("exit", [max(data.get("bounds", [6000]))])[0])
     xs = ",".join(str(x) for x in range(300, end + 1, 400))
+    if data.get("shots"):                 # (TASK_47: a hub of floors one above another: its own bands of [x, y])
+        xs = ",".join("%d:%d" % (int(p[0]), int(p[1])) for p in data["shots"])
     run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--path", G, "-s", "res://tests/level_shot.gd", "--",
          "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"]
-        + (["--nohud"] if level in V6 else []),
+        + (["--nohud"] if level in V6 else []) + (["--ytag"] if data.get("shots") else []),
         extra={"NO_INTRO": "1"} if level in V6 else None)     # (else level 2's windows cover every photo)
     return d
 
@@ -160,6 +163,10 @@ def check(kind, name, level, cache, per_level=False):
 
 
 def has_prop(level, kind):
+    if kind == "pair_built":              # TASK_47: an A part's deed is seen in its B pair: n/a until that B is built on V6 (L4-B comes later)
+        b = level[:-2] + "_b" if level.endswith("_a") else level
+        bd = json.load(open(os.path.join(G, "data", "levels", b + ".json"), encoding="utf-8"))
+        return level.endswith("_b") or "party" in bd or level not in V6
     if kind.startswith("level="):         # (a check of one level's own thing: n/a elsewhere, said out loud)
         return level == kind[6:]
     data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
@@ -190,7 +197,8 @@ def main():
         notes, ok = [], True
         for kind, name, covers, *needs in checks:
             if needs and not has_prop(level, needs[0]):      # (said out loud: the level has nothing of the kind this tool looks at)
-                notes.append("n/a %s: %s" % (name, "only for " + needs[0][6:] if needs[0].startswith("level=") else "no %s in the level's data" % needs[0]))
+                notes.append("n/a %s: %s" % (name, "only for " + needs[0][6:] if needs[0].startswith("level=") else
+                             "its B pair is not built on V6 yet (said in the report)" if needs[0] == "pair_built" else "no %s in the level's data" % needs[0]))
                 continue
             if kind == "manual":
                 s = seen.get(level, {}).get(str(num))

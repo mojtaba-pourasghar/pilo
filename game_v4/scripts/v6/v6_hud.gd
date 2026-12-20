@@ -278,7 +278,7 @@ class Pad extends Control:
 		# out (west / down / up ...), gold where its find is made, and a ring where the hero is now (placeholder, no design yet)
 		var hm: Dictionary = level.data.get("hubmap", {})
 		if not hm.is_empty():
-			var mc := Vector2(view.x - 120 * k, 270 * k)
+			var mc := Vector2(130 * k, 410 * k)      # (left, under the hint bulb: never over the speech line or the right-hand buttons)
 			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color(0.06, 0.12, 0.3, 0.8))
 			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color("e8b94a"), false, 2.0)
 			var me: Vector2 = st.actor().global_position

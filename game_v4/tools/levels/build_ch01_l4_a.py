@@ -34,11 +34,11 @@ def ledge(x0, x1, y):
 
 ground = [
     # the bed of the flooded tunnel, then the wall up to the arena and the grove
-    [[-800, LANE], [2900, LANE], [2935, 2900], [2955, 1760], [2990, HALL], [5700, HALL]],
+    [[-1500, LANE], [2900, LANE], [2935, 2900], [2955, 1760], [2990, HALL], [5700, HALL]],
     # the west tunnel's floor (its underside is the flooded tunnel's roof); the pit of the lower root in it
-    {"pts": [[-800, HALL], [300, HALL], [330, 1880], [350, 1900], [740, 1900], [760, 1880], [790, HALL], [1300, HALL]], "depth": 750},
+    {"pts": [[-1500, HALL], [300, HALL], [330, 1880], [350, 1900], [740, 1900], [760, 1880], [790, HALL], [1300, HALL]], "depth": 750},
     # S1: the green tunnel's shelf with its shallow dip (the lesson: falling here does no harm)
-    {"pts": [[-800, S1Y], [300, S1Y], [340, 1140], [720, 1140], [760, S1Y], [1000, S1Y]], "depth": 120},
+    {"pts": [[-1500, S1Y], [300, S1Y], [340, 1140], [720, 1140], [760, S1Y], [1000, S1Y]], "depth": 120},
     # the hall floor, with the deep tunnel's two holes (the drop in at 2310..2430, the root steps out at 1450..1560)
     {"pts": [[1250, HALL], [1450, HALL]], "depth": 100},
     {"pts": [[1560, HALL], [2310, HALL]], "depth": 100},
@@ -94,7 +94,7 @@ props = [
     {"type": "v6_task", "x": 860, "y": HALL, "who": "tamrel", "flag": "s3_plank", "look": "beam", "hold": 1.6, "say": "l4a_say_plank", "tag": "l4a_tag_plank"},
     {"type": "v6_task", "x": 810, "y": HALL, "who": "hero", "flag": "s3_wedged", "look": "wedge", "hold": 1.0, "supply": "wedge", "r": 40,
      "tag": "l4a_tag_wedge", "say": "l4a_say_wedged"},
-    {"type": "pit_hurt", "x0": 360, "x1": 680, "y": 1900, "halves": 1},
+    {"type": "pit_hurt", "x0": 360, "x1": 680, "y": 1900, "halves": 1, "bed": "#24191a", "tint": "#b8a8a4"},
     {"type": "v6_say", "x": 900, "y": HALL, "key": "l4a_say_pit", "r": 100},
     {"type": "v6_carving", "x": -150, "y": HALL, "flag": "rh1", "set_i": 0, "say": "l4a_say_carving_1"},
     {"type": "v6_secret", "x": -40, "y": HALL - 10},
@@ -115,7 +115,7 @@ props = [
     # ---------------------------------------------------------------- the secret: the flooded tunnel (Kimar / Brinelet)
     {"type": "v6_say", "x": 2830, "y": DEEP, "key": "l4a_say_flooded", "r": 120},
     {"type": "l1_water", "x0": 1300, "x1": 2930, "y": 2635, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
-    {"type": "l1_water", "x0": -800, "x1": 1300, "y": 2440, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
+    {"type": "l1_water", "x0": -1500, "x1": 1300, "y": 2440, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
     {"type": "v6_helper_zone", "helper": "kimar", "x": -800, "y": 2635, "x0": -800, "x1": 2930, "mouth": 2830, "dive": 12.0, "current": 0.0, "rescue_empty": True},
     # rule 26: the chest under water has a living guard (a small fish that patrols the last stretch; dodge it under its turn)
     {"type": "l1_fish", "x0": -350, "x1": 350, "y": 2850, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.6},
@@ -181,6 +181,9 @@ data = {
                   [[[2300, 2440], [2600, 2440]], 60], [[[1700, 740], [2000, 740]], 60], [[[3200, 1640], [3500, 1640]], 80],
                   [[[4400, 1640], [4600, 1640]], 80]],
     "cloak": True,
+    # baseline_check's photos (rule 16): every 400 px along each band of the hub, not only one line (same bands as l4a_walk_shots)
+    "shots": [[x, y] for (a, b, y) in [(-600, 1000, 940), (-600, 5200, 1640), (1300, 2900, 2440), (1400, 2900, 740), (-600, 2900, 2900)]
+              for x in range(a, b + 1, 400)],
 }
 
 json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

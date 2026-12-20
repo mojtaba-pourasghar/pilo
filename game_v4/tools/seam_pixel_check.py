@@ -75,16 +75,16 @@ def main():
         y0, y1 = sys.argv[sys.argv.index("--band") + 1].split(":")
         BANDS.clear()
         BANDS["band"] = (int(y0), int(y1))
-    files = sorted(glob.glob(os.path.join(d, "s_*.png")), key=lambda f: int(re.findall(r"s_(\d+)", f)[0]))
+    files = sorted(glob.glob(os.path.join(d, "s_*.png")), key=lambda f: int(re.findall(r"s_(-?\d+)", f)[0]))
     rows = []
     read = 0
     for f in files:
-        hx = int(re.findall(r"s_(\d+)", f)[0])
+        hx = int(re.findall(r"s_(-?\d+)", f)[0])
         a = np.array(Image.open(f).convert("RGB"))
         for name, (y0, y1) in BANDS.items():
             read += int(is_ground(a[y0:y1, X0:X1]))
             for (x, dj, cf) in edges(a, y0, y1, jump, coh):
-                rows.append((hx, name, x, "colour edge jump %.0f coherent %.0f%%" % (dj, cf * 100)))
+                rows.append((hx, name, x, "colour edge jump %.0f coherent %.0f%%" % (dj, cf * 100), os.path.basename(f)))
     # drawn upright things a person looked at (a rope, a trunk, a post) - tools/seam_allow.json [{"level", "x0", "x1" (world x), "why"}]
     here = os.path.dirname(os.path.abspath(__file__))
     allow = json.load(open(os.path.join(here, "seam_allow.json"), encoding="utf-8")) if os.path.exists(os.path.join(here, "seam_allow.json")) else []
@@ -92,7 +92,7 @@ def main():
     boxes = {e["shot"]: e for e in json.load(open(index, encoding="utf-8"))} if os.path.exists(index) else {}
     kept = []
     for r in rows:
-        e = boxes.get("s_%d.png" % r[0])
+        e = boxes.get(r[4])
         wx = e["x0"] + r[2] / 1280.0 * (e["x1"] - e["x0"]) if e else None
         if wx is not None and any(q["level"] == e["level"] and q["x0"] <= wx <= q["x1"] for q in allow):
             continue

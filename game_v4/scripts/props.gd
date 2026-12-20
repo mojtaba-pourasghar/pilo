@@ -1671,7 +1671,15 @@ class PitHurt extends Area2D:
 		if tt != null:
 			var tw := w * 1.12
 			var th := tw * float(tt.get_height()) / float(tt.get_width())
-			Props.fit(self, tt, Rect2(-w * 0.06, 14.0 - th, tw, th), Color.WHITE)
+			if d.has("bed"):                   # (L4-A: dark earth behind the thorns, so no light backdrop shows through their loops; rule 18)
+				var bed := PackedVector2Array()
+				var n := int(w / 40.0) + 2
+				for i in n + 1:
+					bed.append(Vector2(-w * 0.03 + (w * 1.06) * float(i) / float(n), 14.0 - th * (0.55 + 0.08 * sin(float(i) * 2.3))))
+				bed.append(Vector2(w * 1.03, 12.0))
+				bed.append(Vector2(-w * 0.03, 12.0))
+				draw_colored_polygon(bed, Color(String(d.bed)))
+			Props.fit(self, tt, Rect2(-w * 0.06, 14.0 - th, tw, th), Color(String(d.tint)) if d.has("tint") else Color.WHITE)      # (L4-A: the tunnel's dim light)
 			var sg := Props.ap("thorn_sign")
 			var sgx := -90.0
 			var sgy: float = float(level.call("snap_y", float(d.x0) + sgx, float(d.y) - 260.0)) - float(d.y)

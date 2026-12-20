@@ -18,14 +18,14 @@ def magenta(im):
 def main():
     d = sys.argv[1]
     mn = int(sys.argv[sys.argv.index("--min") + 1]) if "--min" in sys.argv else 12
-    files = sorted(glob.glob(os.path.join(d, "s_*.png")), key=lambda f: int(re.findall(r"s_(\d+)", f)[0]))
+    files = sorted(glob.glob(os.path.join(d, "s_*.png")), key=lambda f: int(re.findall(r"s_(-?\d+)", f)[0]))
     bad = []
     for f in files:
         m = magenta(Image.open(f))
         n = int(m.sum())
         if n >= mn:
             ys, xs = np.nonzero(m)
-            bad.append((int(re.findall(r"s_(\d+)", f)[0]), n, (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))))
+            bad.append((int(re.findall(r"s_(-?\d+)", f)[0]), n, (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))))
     print("coverage_check %s: %d photos, %d with uncovered (magenta) pixels" % (d, len(files), len(bad)))
     for x, n, box in bad:
         print("  FAIL hero x=%d: %d magenta px, box %s" % (x, n, box))
