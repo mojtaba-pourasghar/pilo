@@ -165,6 +165,8 @@ func _makers() -> Dictionary:
 			made.append(String(pd.set))
 		if t == "v6_item":
 			made.append("got_piece")
+			if pd.has("flag"):                            # (TASK_46 part B: the key at the bottom of the shaft)
+				made.append(String(pd.flag))
 		if t == "v6_piece":
 			made.append("piece_" + String(pd.id))
 		for f in made:
@@ -247,12 +249,17 @@ func _run_v6() -> void:
 			hero.control = ctl
 			for w in get_nodes_in_group("prep_window"):
 				w.queue_free()
+			if level.get("health") != null:          # (a probe's falls and bites must not add up to a defeat in a later probe)
+				level.set("health", level.HEALTH_MAX)
+				level.set("_defeated", false)
 			await reset_hero(x, y)
 			n += 1
 			var r := await _try(1.0, 5.0)
 			var stop_r := hero.global_position
 			if r >= 120.0 or hero.global_position.x >= float(b[1]) - 160.0:
 				continue
+			if level.get("health") != null:
+				level.set("health", level.HEALTH_MAX)
 			await reset_hero(x, y)
 			var l := await _try(-1.0, 5.0)
 			if l >= 120.0 or hero.global_position.x <= float(b[0]) + 160.0:

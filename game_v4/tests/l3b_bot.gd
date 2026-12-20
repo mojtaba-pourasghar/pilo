@@ -57,7 +57,7 @@ func play_l3b() -> void:
 	await pilo_form(1)
 	await job("s3_inside")
 	if not args.has("now3"):
-		await walk(3880.0, 30.0, "through the opened fish hatch")
+		await walk(3930.0, 30.0, "through the opened fish hatch")
 	else:
 		await trace_expected("ch01_l3_a", "without W3 the inner door is shadowy and shut: the way back to L3-A S5 is offered")
 		if dead:
@@ -147,7 +147,7 @@ func gorge_way() -> void:
 	await walk(2200.0, 30.0, "along the gorge floor through the soft mud (the den)", 40.0)
 	check(level.clockets >= 1, "the secret den under slide 2: a clocket")
 	await walk(2440.0, 30.0, "to the stone step", 20.0)
-	await climb_to(2520.0, 1400.0)
+	await climb_to(2545.0, 1420.0)
 	await climb_to(2420.0, 1230.0)
 	check(prop("v6_mud", func(d): return String(d.get("kind", "")) == "soft").sinks == 0, "the lower way: up on the landing, never sunk in the mud")
 

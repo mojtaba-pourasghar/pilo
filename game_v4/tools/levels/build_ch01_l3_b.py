@@ -29,14 +29,15 @@ def build(deed):
     ground = [
         # S1: the dry bed, the slick slope into the dip (OB37), up again to the crack at 1250
         [[-400, F1], [480, F1], [760, 940], [860, 1010], [960, 1010], [1060, 940], [1250, F1]],
-        # the gorge floor (the lower way): down through the crack, under the slides, up the stone steps by the landing
-        [[1250, GORGE], [1300, GORGE], [1500, GORGE], [2300, GORGE], [2540, GORGE], [2580, GORGE + 10], [2620, 1900], [2640, 2300], [2660, 2500]],
+        # the gorge floor (the lower way): down through the crack, under the slides, up the rock step east of the landing (1420);
+        # it runs on under the chasm: a fall from the landing or the bridge lands here (OB38 «سقوط به سکوی پایین»), never in a void
+        [[1250, GORGE], [1300, GORGE], [1500, GORGE], [2300, GORGE], [2470, GORGE], [2500, GORGE - 10], [2512, 1440], [2520, 1420], [2560, 1420], [2600, 1430], [2630, GORGE - 10], [2660, GORGE], [3070, GORGE]],
         # S2 slide 1 (a stone chute: a slab, the gorge runs under it)
         {"pts": [[1330, 945], [1760, 1080]], "depth": 100},
         # slide 2 and the landing
         {"pts": [[1900, 1100], [2300, LAND], [2500, LAND]], "depth": 80},
         # S3 from the far side of the chasm .. S4 the canal .. S5 .. S6 (the shaft's west wall at 7700)
-        [[3080, 2500], [3100, LAND], [3250, LAND], [3420, F3], [4880, F3], [4900, 1650], [5380, 1650], [5400, F5], [5760, F5]]
+        [[3070, GORGE], [3085, GORGE - 20], [3094, 1300], [3100, LAND], [3140, LAND], [3250, LAND], [3420, F3], [4880, F3], [4900, 1650], [5380, 1650], [5400, F5], [5760, F5]]
         + ([[5860, 1470], [6540, 1470]] if deed else [[5900, 1900], [6500, 1900]])
         + [[6640, F5], [7700, F5]],
         # S7 the shaft, the top bank
@@ -44,7 +45,6 @@ def build(deed):
     ]
 
     boards = [
-        ledge(2470, 2570, 1400),          # the stone step out of the gorge up to the landing (the lower way comes back here)
         ledge(2280, 2390, 1060),          # the Nimbeak cloud nest over the landing (optional)
         # the upper way: the rock ledges over the gorge past the bridge (arrows, dew, clocket 1), down to the cave mouth
         ledge(3140, 3260, 1080),
@@ -79,8 +79,8 @@ def build(deed):
         {"type": "v6_trace", "x": 3600, "y": F3, "need": ["Q2"], "lock": True},
         {"type": "v6_task", "x": 3700, "y": F3, "who": "pilo", "flag": "s3_inside", "look": "pipe", "hold": 1.6, "form": 1, "pieces": ["Q2"],
          "power": "small", "say": "l3b_say_pipe", "tag": "l3b_tag_form1"},
-        {"type": "v6_gate", "x": 3790, "y": F3, "needs": ["s3_inside"], "why": "l3b_why_hatch"},
-        {"type": "v6_trace", "x": 3950, "y": F3, "need": ["W3"]},
+        {"type": "v6_gate", "x": 3870, "y": F3, "needs": ["s3_inside"], "why": "l3b_why_hatch"},
+        {"type": "v6_trace", "x": 4000, "y": F3, "need": ["W3"]},
         {"type": "v6_sound", "x": 4300, "y": 1200, "sound": "water_flow_loop", "r": 1200, "db": -14},
         # ---------------------------------------------------------------- S4 the painted cave
         {"type": "v6_say", "x": 4150, "y": F3, "key": "l3b_say_dark", "r": 140},
@@ -132,8 +132,8 @@ def build(deed):
                  + ("With the deed new_channel (the shallow pool, the small wave ring)." if deed else "WITHOUT the deed (the deep pool, the shadow eel, the wide wave ring): ch01_l3_b_nodeed."),
         "objective": "l3b_goal", "difficulty": 3, "duration_target": 105, "bottom": 2600, "stars": [30, 60, 90],
         "cages": [], "key_spots": [], "sections": [], "vines": [],
-        "enemies": [["murkling", 300, F1 - 20, 100], ["murkling", 1700, GORGE - 20, 140], ["murkling", 2150, GORGE - 20, 120]],
-        "zones": [[-100000, "envA_new"], [1300, "envB"], [3400, "envC"], [5700, "envD"], [6800, "envB"], [7700, "envC"]],
+        "enemies": [["murkling", 1080, F1 - 20, 90], ["murkling", 1700, GORGE - 20, 140], ["murkling", 2150, GORGE - 20, 120]],
+        "zones": [[-100000, "envA_new"], [1300, "envD"], [3300, "envB"], [5700, "envC"], [6800, "envD"], [7700, "envB"]],
         "ground": ground,
         "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "posts": [
             {"id": "q1", "helper": "quorin", "x": 2410, "y": LAND, "line": "l3b_help_q1"}]},

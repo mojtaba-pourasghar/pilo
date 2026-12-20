@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """TASK_46: the jpgs of docs/screens/baseline/review_l3a from the PNGs of tests/l3a_walk_shots.gd (one every 400 px + places).
-   python tools/l3a_review_sheets.py <png dir>"""
+   python tools/l3a_review_sheets.py <png dir> [review_l3b]   (the folder name; default review_l3a)"""
 import glob
 import os
 import sys
 from PIL import Image, ImageDraw
 
 SRC = sys.argv[1]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "screens", "baseline", "review_l3a")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "screens", "baseline", sys.argv[2] if len(sys.argv) > 2 else "review_l3a")
 os.makedirs(OUT, exist_ok=True)
 for old in glob.glob(os.path.join(OUT, "*.jpg")):
     os.remove(old)

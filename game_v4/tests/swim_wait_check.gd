@@ -1,6 +1,6 @@
 extends "res://tests/v6_base.gd"
 ## Q132 6: while the hero swims the companion waits on the dry bank (it never floats over the pond), sitting; when he comes out on
-## the other side it joins him. Both parts of level 2 and L3-A (S5). A window run may add -- --out=<dir> for a picture of each part.
+## the other side it joins him. Both parts of level 2, L3-A (S5) and L3-B (the deep pool of S5, without the deed). A window run may add -- --out=<dir> for a picture of each part.
 
 
 func run() -> void:
@@ -8,7 +8,7 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
-	for spec in [["ch01_l2_a", 4000.0, 3720.0, 3200.0], ["ch01_l2_b", 4520.0, 4800.0, 5330.0], ["ch01_l3_a", 4240.0, 4620.0, 5250.0]]:
+	for spec in [["ch01_l2_a", 4000.0, 3720.0, 3200.0], ["ch01_l2_b", 4520.0, 4800.0, 5330.0], ["ch01_l3_a", 4240.0, 4620.0, 5250.0], ["ch01_l3_b", 5700.0, 6100.0, 6700.0]]:
 		Economy._ensure()
 		Inventory.awaken("pilo_elder")
 		await load_level(String(spec[0]))

@@ -111,7 +111,15 @@ func l3b_nest() -> void:
 	await secs(1.2)
 	var mate := AuxMate.of(level)
 	ok(mate != null and String(mate.id) == "nimbeak", "L3-B: the owned Nimbeak follows Arsam (slot: %s)" % Inventory.aux())
-	level.control.jump_power = 1.0
-	await secs(0.25)
-	print("  (in the air %s, cool %.1f, door %s, hero %s, can %s, cracks %d)" % [not level.hero.is_on_floor(), mate.cool if mate != null else -1.0, other.global_position, level.hero.global_position, other.can_open("nimbeak"), get_nodes_in_group("v6_crack").size()])
-	ok(mate != null and mate.use() and other.open, "L3-B: its double jump beside the cloud door opens it")
+	var used := false
+	for tries in 3:                                      # (a jump, then the aux button while in the air; again if it landed first)
+		if used:
+			break
+		level.control.jump_power = 1.0
+		for f in 40:
+			await process_frame
+			if mate != null and not level.hero.is_on_floor() and level.hero.velocity.y < 0.0:
+				used = mate.use()
+				break
+		await secs(1.0)
+	ok(used and other.open, "L3-B: its double jump beside the cloud door opens it")
