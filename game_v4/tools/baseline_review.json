@@ -37,20 +37,38 @@
  },
  "ch01_l3_a": {
   "2": {
-   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
-   "notes": "OK with caveat (placeholder art): review_l3a walk sheet + places; hero kept in frame on the climb and in S3, but S3 at zoom 1.22 does not show all three levers at once (Pilo >=80px wins, Q140)"
+   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
+   "notes": "OK with caveat (placeholder art): review_l3a; 2 s camera pan on entering the lever room shows all three levers once (camera_pan_check); hero in frame on the lower and upper routes"
   },
   "15": {
-   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
-   "notes": "OK: goal chip + hint per goal, task tags (hammer, deed, need tool/piece), sniff clue, lamp after 120 s (review_l3a place_levers)"
+   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
+   "notes": "OK: goal chip + hint per goal, task tags, sniff clue, lamp after 120 s, lower-way line; deadend_check dead=0"
   },
   "17": {
-   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
-   "notes": "OK: HUD hearts/coins/dew, switch button, aux button only with a slot or a trial door, air gauge under water (review_l3a place_underwater)"
+   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
+   "notes": "OK: HUD hearts/coins/dew, switch button, aux only with a slot or trial door, air gauge under water, supplies (wedge/rope) in the inventory"
   },
   "18": {
-   "state": "e66cd1da06b5e49d9715b32e131cf45762aaa9c9",
-   "notes": "OK for what exists: loading and the preparation window (hook warning); L3 has NO story card text yet (not in the contract, asked in Q140)"
+   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
+   "notes": "OK: L3 entry card before A (V6_07, NEEDS_OWNER_APPROVAL), loading, preparation window (hook warning)"
+  }
+ },
+ "ch01_l3_b": {
+  "2": {
+   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
+   "notes": "OK with caveat (placeholder art): review_l3b walk sheet every 400px + 16 places; hero and Pilo in frame on the dip, slides, gorge, canal, pool and shaft; camera_look offsets on the slides (no extra look-ahead, Q142)"
+  },
+  "15": {
+   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
+   "notes": "OK: goal chip + hint per goal, form need tag (✦), why on gates, Quorin clue in S4, mural faint until Pilo's spark, surge line on a wrong gate; deadend_check dead=0 (both files)"
+  },
+  "17": {
+   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
+   "notes": "OK: HUD hearts/coins/dew, switch button with the helper tag, ✦ form button placeholder circle (Q141-c), aux trial button at the cloud nest, air gauge under water (review_l3b)"
+  },
+  "18": {
+   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
+   "notes": "OK for what exists: loading and the preparation window; L3 story cards from V6_07 (middle before B: full/partial by W3, end after B with «کلیدک»), NEEDS_OWNER_APPROVAL"
   }
  }
 }

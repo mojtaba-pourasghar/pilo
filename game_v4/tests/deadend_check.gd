@@ -159,7 +159,7 @@ func _makers() -> Dictionary:
 	for pd in level.data["props"]:
 		var t := String(pd.type)
 		var made: Array = []
-		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena"]:
+		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena", "v6_basket"]:
 			made.append(String(pd.flag))
 		if t == "v6_levers" and pd.has("set"):
 			made.append(String(pd.set))
@@ -242,13 +242,19 @@ func _run_v6() -> void:
 	var xmax := float(OS.get_environment("XMAX")) if OS.get_environment("XMAX") != "" else float(b[1]) - 60.0
 	var n := 0
 	var waits := 0
+	var ex: Array = level.data.get("exit", [INF, 0])
 	while x < xmax:
-		for y in _stands(x):
+		var skip := x >= float(ex[0]) - 100.0                # (at the exit the level ends: that is the goal, not a dead end)
+		for pd in level.data["props"]:                       # (on falling planks he drops into the pit and is rescued back: a trap, not a dead end)
+			if String(pd.type) == "v6_loose" and float(pd.x0) <= x and x <= float(pd.x1):
+				skip = true
+		for y in ([] if skip else _stands(x)):
 			paused = false
 			level.set("_finished", false)          # (a probe that walked through the exit gate ended the level: undo that)
 			hero.control = ctl
-			for w in get_nodes_in_group("prep_window"):
-				w.queue_free()
+			for w in get_nodes_in_group("prep_window") + get_nodes_in_group("arena") + get_nodes_in_group("rescue_bubble"):
+				w.queue_free()                     # (and an arena or a rescue a probe walked into: each probe starts clean)
+			paused = false
 			if level.get("health") != null:          # (a probe's falls and bites must not add up to a defeat in a later probe)
 				level.set("health", level.HEALTH_MAX)
 				level.set("_defeated", false)
@@ -282,7 +288,7 @@ func _run_v6() -> void:
 			if held:
 				waits += 1
 				continue
-			bad.append("x=%d y=%d  R%d L%d  stopped at %s (swim=%s floor=%s frozen=%s actor=%s state=%s working=%s)" % [x, y, int(r), int(l), hero.global_position, hero.swimming, hero.is_on_floor(), hero.frozen, level.v6.actor_id(), hero.state, hero.get_meta("working", false)])
+			bad.append("x=%d y=%d  R%d L%d  stopped at %s (swim=%s floor=%s frozen=%s actor=%s state=%s working=%s paused=%s groups=%s)" % [x, y, int(r), int(l), hero.global_position, hero.swimming, hero.is_on_floor(), hero.frozen, level.v6.actor_id(), hero.state, hero.get_meta("working", false), paused, [get_nodes_in_group("arena").size(), get_nodes_in_group("rescue_bubble").size(), get_nodes_in_group("trace_window").size()]])
 		x += step
 	print("DEADEND v6 %s positions=%d waiting_for_a_job=%d dead=%d" % [level.data.get("id", ""), n, waits, bad.size()])
 	for d in bad:

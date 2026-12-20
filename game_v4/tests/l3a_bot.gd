@@ -80,10 +80,11 @@ func lower_way() -> void:
 	var pool := prop("v6_pool")
 	await until(func(): return pool.level_y >= float(pool.d.low) - 2.0, 8.0, "the levers turned the water: the pool runs dry")
 	var a: HeroBody = level.v6.actor()
-	if a.global_position.y < 900.0:
-		await walk(3700.0, 30.0, "down from the high lever into the dry pool")
-	await walk(3800.0, 30.0, "across the dry pool bed to the river stones")
+	if a.global_position.y > 900.0:              # (from the high lever one run takes him off it, over the river stone and down past the
+		await walk(3800.0, 30.0, "across the dry pool bed to the river stones")
+	no_air_hop = true                            # bank: stopping on the stone, or a wall kick off the bank's face, lands him on the bank)
 	await walk(4000.0, 30.0, "down the river stones and through the opened grate", 20.0)
+	no_air_hop = false
 	var b: HeroBody = level.v6.actor()
 	check(b.global_position.y > 1300.0 and prop("v6_curtain").pushes == 0, "in the flooded tunnel under the bank (y %.0f), not over it" % b.global_position.y)
 	await walk(4380.0, 40.0, "along the tunnel into S5", 40.0)

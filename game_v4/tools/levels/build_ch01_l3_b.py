@@ -31,7 +31,7 @@ def build(deed):
         [[-400, F1], [480, F1], [760, 940], [860, 1010], [960, 1010], [1060, 940], [1250, F1]],
         # the gorge floor (the lower way): down through the crack, under the slides, up the rock step east of the landing (1420);
         # it runs on under the chasm: a fall from the landing or the bridge lands here (OB38 «سقوط به سکوی پایین»), never in a void
-        [[1250, GORGE], [1300, GORGE], [1500, GORGE], [2300, GORGE], [2470, GORGE], [2500, GORGE - 10], [2512, 1440], [2520, 1420], [2560, 1420], [2600, 1430], [2630, GORGE - 10], [2660, GORGE], [3070, GORGE]],
+        [[1250, GORGE], [1300, GORGE], [1500, GORGE], [2300, GORGE], [2540, GORGE], [2565, GORGE - 15], [2585, 1470], [2600, 1430], [2615, 1420], [2660, 1420], [2690, 1435], [2715, GORGE - 15], [2740, GORGE], [3070, GORGE]],
         # S2 slide 1 (a stone chute: a slab, the gorge runs under it)
         {"pts": [[1330, 945], [1760, 1080]], "depth": 100},
         # slide 2 and the landing

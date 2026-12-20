@@ -263,10 +263,17 @@ class Levers extends V6.Base:
 		# the mural: three groups of fish swimming from right to left, each group the sign of a lever (1, 2, 3 fish)
 		var m := Vector2(float(d.mural[0]), float(d.mural[1])) - global_position
 		var lit := not d.has("mural_needs") or st().has(String(d.mural_needs))   # (B: faint in the dark cave until Pilo's spark)
-		if not lit:
+		if d.has("mural_needs"):                              # (B: the marks are cut in an uneven slab of the cave wall, not a hung board)
+			var slab := PackedVector2Array()
+			for q in 14:
+				var ang := TAU * q / 14.0
+				slab.append(m + Vector2(cos(ang) * (205.0 + sin(q * 2.7) * 14.0), -10.0 + sin(ang) * (78.0 + cos(q * 1.9) * 9.0)))
+			draw_colored_polygon(slab, Color(0.2, 0.25, 0.25, 0.55) if not lit else Color(0.24, 0.31, 0.3, 0.8))
+			if not lit:
+				for k0 in 3:
+					draw_circle(m + Vector2(120 - k0 * 120, -10), 10.0, Color(0.5, 0.45, 0.3, 0.18))
+		elif not lit:
 			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("1c2a2e"))
-			for k0 in 3:
-				draw_circle(m + Vector2(120 - k0 * 120, -10), 10.0, Color(0.5, 0.45, 0.3, 0.18))
 		else:
 			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("27393d"))
 			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("4e5b5e"), false, 4.0)

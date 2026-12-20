@@ -147,7 +147,7 @@ func gorge_way() -> void:
 	await walk(2200.0, 30.0, "along the gorge floor through the soft mud (the den)", 40.0)
 	check(level.clockets >= 1, "the secret den under slide 2: a clocket")
 	await walk(2440.0, 30.0, "to the stone step", 20.0)
-	await climb_to(2545.0, 1420.0)
+	await climb_to(2635.0, 1420.0)
 	await climb_to(2420.0, 1230.0)
 	check(prop("v6_mud", func(d): return String(d.get("kind", "")) == "soft").sinks == 0, "the lower way: up on the landing, never sunk in the mud")
 

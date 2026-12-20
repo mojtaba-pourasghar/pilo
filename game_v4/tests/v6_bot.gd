@@ -181,6 +181,9 @@ func tick() -> void:
 
 
 ## walk (or swim) the acting body to x; hops over what blocks it
+var no_air_hop := false        ## (L3-A lower way: holding the stick he slides down a wall: no wall kick back up)
+
+
 func walk(x: float, tol := 30.0, what := "", limit := 25.0) -> void:
 	if dead:
 		return
@@ -203,7 +206,7 @@ func walk(x: float, tol := 30.0, what := "", limit := 25.0) -> void:
 		stuck = stuck + 1.0 / 60.0 if absf(a.velocity.x) < 25.0 else 0.0
 		hop = maxf(0.0, hop - 1.0 / 60.0)
 		var drop: float = level.floor_below(a.global_position.x + dir * 70.0, a.global_position.y - 120.0) - a.global_position.y
-		if hop <= 0.0 and (stuck > 0.2 or (a.swimming and stuck > 0.05)):
+		if hop <= 0.0 and (stuck > 0.2 or (a.swimming and stuck > 0.05)) and not (no_air_hop and not a.is_on_floor() and not a.swimming):
 			level.control.jump_power = 1.0
 			level.control.jump_dir = dir
 			hop = 0.45

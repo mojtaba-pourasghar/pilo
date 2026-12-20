@@ -36,6 +36,7 @@ func run() -> void:
 	var x := 0.0
 	var n := 0
 	while x <= 8400.0:
+		x = minf(x, 8300.0)                          # (the last one short of the exit at 8450: there the level ends and its window covers the rest)
 		await at(x, route_y(x) - 60.0)
 		await shot("walk_%02d_x%04d" % [n, int(x)])
 		x += 400.0
