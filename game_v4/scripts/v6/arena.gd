@@ -57,6 +57,7 @@ var _fade := 1.0                 ## 1 = the screen is covered: the fight comes i
 var _veil: ColorRect
 var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
 var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
+var dark_t := 0.0                ## TASK_46 (L3-B Murk, phase 2): it swallows the light: 3 s only the lantern shows, then dazed 2 s
 var glow_t := 0.0                ## seconds since the last glare (phase 2: one every "glow_every" s)
 
 
@@ -207,6 +208,9 @@ func do_attack() -> bool:
 		return true
 	if secret.has("lever") and _log_cool <= 0.0 and (h.pos - Vector2(secret.lever[0], secret.lever[1])).length() < 0.9:
 		_drain(secret)                                       # TASK_46: the drain lever: the water goes down, it lies on the mud
+		return true
+	if secret.has("pipe") and _log_cool <= 0.0 and (h.pos - Vector2(secret.pipe[0], secret.pipe[1])).length() < 0.9:
+		_drain(secret)                                       # TASK_46 (L3-B): an arrow into the east hill's pipe: a mud spout covers the lantern 3 s
 		return true
 	var first := _step()
 	if not first.is_empty() and String(first.by) == "hero" and String(first.act) == "hook" and dist < float(first.get("reach", 2.6)) and (chain_i > 0 or is_open()):
@@ -489,6 +493,7 @@ func step(delta: float) -> void:
 		m.act = maxf(0.0, m.act - delta)
 	_combo_t = maxf(0.0, _combo_t - delta)
 	blind = maxf(0.0, blind - delta)
+	dark_t = maxf(0.0, dark_t - delta)
 	glow_t += delta
 	boss.turned = maxf(0.0, float(boss.get("turned", 0.0)) - delta)
 	boss.flash = maxf(0.0, float(boss.get("flash", 0.0)) - delta)
@@ -670,6 +675,13 @@ func _boss(delta: float) -> void:
 		"tele":
 			if boss.t <= 0.0:
 				_strike()
+		"dark":                                            # TASK_46 (L3-B): the dark: it drifts; then dazed (the opening)
+			boss.pos = (boss.pos as Vector2).move_toward(Vector2(3.5, 2.0), delta * 0.8)
+			if boss.t <= 0.0:
+				boss.stun = float(boss.attack.get("daze", 2.0))
+				boss.state = "recover"
+				boss.t = float(boss.attack.get("window", 1.0))
+				say("arena_dark_end")
 		"recover":
 			if boss.t <= 0.0:
 				if int(boss.get("combo", 0)) > 0:
@@ -717,6 +729,14 @@ func _strike() -> void:
 		Snd.play("atk_glow", -4.0)
 		boss.state = "recover"
 		boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
+		return
+	if shape == "dark":                                      # TASK_46 (L3-B): the lantern goes out; only it shows (no harm)
+		dark_t = float(a.get("dark", 3.0))
+		boss.state = "dark"
+		boss.t = dark_t
+		boss.combo = 0
+		stats["dark"] = int(stats.get("dark", 0)) + 1
+		Snd.play("atk_glow", -4.0, 0.6)
 		return
 	if shape == "leap":                                      # it lands where the shadow was, then sits dazed
 		var spot: Vector2 = a.spots[0]
@@ -931,6 +951,10 @@ class Floor extends Node2D:
 				_log(Vector2(high, 186.0 * a._k), 0.8)
 		for c in a.d.get("columns", []):                 # TASK_46: the lily columns (cover from the glare)
 			var cp := a.screen(Vector2(float(c[0]), float(c[1])))
+			if a.d.get("hills", false):                  # L3-B: mud hills (cover), placeholder
+				draw_colored_polygon(PackedVector2Array([cp + Vector2(-70, 0) * a._k, cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(72, 0) * a._k]), Color("7a5636"))
+				draw_colored_polygon(PackedVector2Array([cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(10, -100) * a._k]), Color("b98a5e"))
+				continue
 			draw_rect(Rect2(cp + Vector2(-20, -150) * a._k, Vector2(40, 150) * a._k), Color("5f8f4e"))
 			draw_circle(cp + Vector2(0, -150) * a._k, 34 * a._k, Color("3fa7b5"))
 			draw_circle(cp + Vector2(0, -156) * a._k, 18 * a._k, Color("d98fa8"))
@@ -939,6 +963,13 @@ class Floor extends Node2D:
 			var lv := a.screen(Vector2(secret.lever[0], secret.lever[1]))
 			draw_rect(Rect2(lv + Vector2(-20, -18) * a._k, Vector2(40, 18) * a._k), Color("4e5b5e"))
 			draw_line(lv + Vector2(0, -16) * a._k, lv + Vector2(-26 if a._log_cool > 0.0 else 26, -70) * a._k, Color("c8a15a"), 7.0)
+		if secret.has("pipe"):                           # L3-B: the clay pipe on the east hill
+			var pp2 := a.screen(Vector2(secret.pipe[0], secret.pipe[1]))
+			draw_rect(Rect2(pp2 + Vector2(-26, -96) * a._k, Vector2(52, 30) * a._k), Color("8a6a4a"))
+			draw_circle(pp2 + Vector2(-26, -81) * a._k, 13 * a._k, Color("2a1d12"))
+			if a._log_cool > 6.0:
+				for i in 5:
+					draw_circle(pp2 + Vector2(-40 - i * 26, -120 - 30 * sin(i * 0.8)) * a._k, (14 - i) * a._k, Color("6b4a2e"))
 		if secret.has("log"):
 			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
 			draw_rect(Rect2(lg + Vector2(-42, -34) * a._k, Vector2(84, 34) * a._k), Color("7a5230"))
@@ -984,7 +1015,8 @@ class Floor extends Node2D:
 					draw_colored_polygon(pts, col)
 				"glow":                                  # the lantern swells and hums (amber, never white: H6)
 					var bp := a.screen(a.boss.pos) + Vector2(0, -150) * a._k
-					draw_texture_rect(BowShot._soft_dot(), Rect2(bp - Vector2(120, 120) * a._k * (0.5 + k), Vector2(240, 240) * a._k * (0.5 + k)), false, Color(1.0, 0.72, 0.29, 0.35 + 0.4 * k))
+					var gc := Color(String(a.d.get("glow_color", "ffb84a")))     # (L3-B Murk: purple #7E4FB0)
+					draw_texture_rect(BowShot._soft_dot(), Rect2(bp - Vector2(120, 120) * a._k * (0.5 + k), Vector2(240, 240) * a._k * (0.5 + k)), false, Color(gc, 0.35 + 0.4 * k))
 				"leap":
 					_oval(at.spots[0], float(at.r), Color(0.05, 0.1, 0.12, 0.3 + 0.4 * k), k)
 				"reflect":
@@ -1046,6 +1078,14 @@ class Front extends Node2D:
 				draw_rect(Rect2(Vector2(0, v.y - m), Vector2(v.x, m)), Color(0.04, 0.09, 0.1, 0.16 * al))
 				draw_rect(Rect2(Vector2.ZERO, Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
 				draw_rect(Rect2(Vector2(v.x - m * 1.4, 0), Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
+		if a.dark_t > 0.0:                                # TASK_46 (L3-B): the dark: only the purple lantern and its bubbles show (no white)
+			var vv := a._view
+			draw_rect(Rect2(Vector2.ZERO, vv), Color(0.03, 0.05, 0.08, 0.88 * clampf(a.dark_t / 0.4, 0.0, 1.0)))
+			var lp := a.screen(a.boss.pos) + Vector2(0, -150) * a._k
+			draw_texture_rect(BowShot._soft_dot(), Rect2(lp - Vector2(60, 60) * a._k, Vector2(120, 120) * a._k), false, Color(String(a.d.get("glow_color", "7e4fb0"))))
+			for i in 4:
+				var bt := fmod(a.dark_t * 1.3 + i * 0.25, 1.0)
+				draw_arc(lp + Vector2(sin(i * 2.1) * 40.0, 60.0 - 140.0 * bt) * a._k, (6.0 + 4.0 * i) * a._k, 0, TAU, 14, Color(0.49, 0.31, 0.69, 0.7 * (1.0 - bt)), 2.0)
 		var k := a._k
 		var v := a._view
 		if a.fall_t > 0.0:

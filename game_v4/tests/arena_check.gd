@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 ## the second phase comes; A's secret (the hollow log) sticks the guardian; B's raised shield sends arrows back.
 
 const DT := 1.0 / 60.0
-var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a"]
+var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed"]
 
 
 func run() -> void:

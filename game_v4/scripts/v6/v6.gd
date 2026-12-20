@@ -31,6 +31,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_curtain": n = V6Water.Curtain.new()
 		"v6_boulder": n = V6Water.Boulder.new()
 		"v6_wet": n = V6Water.Wet.new()
+		"v6_mud": n = V6Bed.Mud.new()
+		"v6_slide": n = V6Bed.Slide.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -305,6 +307,8 @@ class Task extends Base:
 			return "needs"
 		if not Pieces.has_all(d.get("pieces", [])):           # TASK_46 (H2): P2 sits on the side hatch: W3 needs it
 			return "piece"
+		if d.has("form") and level.companion != null and int(level.companion.call("current_form")) != int(d.form):
+			return "form"                                       # TASK_46 part B (H4): Pilo has to be in this form (✦)
 		var tool := String(d.get("tool", ""))
 		if tool != "" and Inventory.tool_level(tool) <= 0:
 			return "tool"
@@ -462,6 +466,14 @@ class Task extends Base:
 				else:
 					Props.draw_at(self, rk2, Vector2(0, 8), 84.0)
 					draw_rect(Rect2(-60, -6, 120, 10), Color("3fa7b5") if done else Color("2a241c"))
+			"pipe":                                    # TASK_46 part B: a narrow stone pipe into the lock (only Pilo's small form fits)
+				draw_rect(Rect2(-50, -60, 100, 44), Color("4e5b5e"))
+				draw_circle(Vector2(-50, -38), 22.0, Color("4e5b5e"))
+				draw_circle(Vector2(-50, -38), 14.0, Color("15201f"))
+			"plate":                                   # a stone plate in the floor and the block that has to be pushed onto it
+				draw_rect(Rect2(-40, -8, 80, 8), Color("8a7a5a") if done else Color("5a4e3a"))
+				var rk3: Texture2D = L1.tex("stone_b")
+				Props.draw_at(self, rk3, Vector2(0 if done else -110, 4), 70.0)
 			"lamp":
 				draw_rect(Rect2(-4, -60, 8, 60), wood)
 				draw_circle(Vector2(0, -72), 14, Color("ffd27a") if done else Color("3a4a55"))
@@ -492,6 +504,8 @@ class Task extends Base:
 				out.append([Vector2(0, -256), Strings.t("v6_need_" + String(d.carry).split("_")[0]), 24, Color("ffb070")])
 			elif why == "piece":
 				out.append([Vector2(0, -256), Strings.t("v6_need_piece") % Strings.t("piece_" + String(d.pieces[0])), 24, Color("ffb070")])
+			elif why == "form":
+				out.append([Vector2(0, -256), Strings.t("v6_need_form") % UI.fa(int(d.form)), 24, Color("ffb070")])
 		return out
 
 
@@ -631,6 +645,8 @@ class Item extends Base:
 			st().give(String(d.kind), int(d.get("n", 1)))
 			if String(d.kind) == "clockpiece":
 				st().set_flag("got_piece")
+			if d.has("flag"):                                  # (TASK_46 part B: the کلیدک at the bottom of the shaft)
+				st().set_flag(String(d.flag))
 			Snd.play("stone_take" if String(d.kind) == "stone" else "piece_found", -6.0)
 			if d.has("say"):
 				level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
@@ -1363,6 +1379,16 @@ class Treasure extends Base:
 		if open:
 			for i in 6:                                       # the broken stones lie at its foot
 				Props.draw_at(self, L1.tex("stone_b"), Vector2(-30 + i * 14.0, 4.0), 30.0 + (i % 3) * 8.0, i % 2 == 1)
+			return
+		if String(d.aux) == "nimbeak":                    # L3-B: the cloud nest's door: a puffed cloud bank (blue-grey, never white: H6)
+			for j in 7:
+				var cy := -h + 30.0 + j * (h - 40.0) / 6.0
+				draw_circle(Vector2(sin(j * 1.7 + _t) * 6.0, cy), 30.0 + (j % 3) * 6.0, Color("7d93a3"))
+				draw_circle(Vector2(sin(j * 1.7 + _t) * 6.0 - 6.0, cy - 6.0), 18.0, Color("9fb2bf"))
+			var pc := Vector2(0, -h * 0.55)
+			draw_circle(pc, 20.0, Color(0.1, 0.14, 0.16, 0.85))
+			draw_arc(pc, 20.0, 0, TAU, 24, Color("c9d9d6"), 3.0)
+			draw_colored_polygon(PackedVector2Array([pc + Vector2(-12, 2), pc + Vector2(0, -10), pc + Vector2(12, 2)]), Color("c9d9d6"))
 			return
 		# the cracked wall: stones with a glowing crack shaped like the creature that opens it
 		var rk: Texture2D = L1.tex("stone_b")

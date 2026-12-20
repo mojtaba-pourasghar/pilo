@@ -268,7 +268,7 @@ void fragment() {
 				if not _under(_hero):
 					state = "recover"
 					st = 0.0
-				elif st >= (0.85 if d.has("standoff") else 0.55):
+				elif st >= float(d.get("tele", 0.85 if d.has("standoff") else 0.55)):        # (opt-in "tele": L3-B's shadow eel 0.7 s)
 					state = "dash"
 					st = 0.0
 					_dash_to = _hero.global_position + Vector2(0, -60.0)
@@ -312,6 +312,10 @@ void fragment() {
 		var swim := 5.0 + (9.0 if state == "dash" else 0.0)
 		var f := _t * swim
 		_root.scale = Vector2(-facing * K, K) * _size
+		if d.has("eel"):                                  # TASK_46 (L3-B, opt-in): the shadow eel: long, dark, two green eyes (placeholder on the fish rig)
+			_root.scale = Vector2(-facing * K * 1.45, K * 0.62) * _size
+			_root.modulate = Color(0.22, 0.27, 0.3)
+			_eye.modulate = Color(2.2, 4.0, 1.6)
 		if d.has("standoff"):
 			if _mark == null:
 				_mark = Sprite2D.new()

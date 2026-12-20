@@ -80,6 +80,10 @@ func use() -> bool:
 				h.velocity.y = -HeroBody.JUMP_V * 0.9
 				_puff = 0.6
 				did = true
+				for c in get_tree().get_nodes_in_group("v6_crack"):     # TASK_46 (L3-B): its cloud puff opens its own cloud-nest door
+					if (c as Node2D).global_position.distance_to(h.global_position) < float(def.power.get("reach", 320.0)) and bool(c.call("can_open", id)):
+						c.call("open_by", self)
+						break
 		"crack_wall":                                         # Shardling: shows and breaks a hidden cracked wall near it
 			var best: Node2D = null
 			for c in get_tree().get_nodes_in_group("v6_crack"):

@@ -150,8 +150,8 @@ func _load_level() -> void:
 	# level 2: the memory bridge stands whole only if the old part's wedges are in (deed bridge_wedges)
 	if id == "ch01_l2_b" and not Deeds.has("bridge_wedges"):
 		file = "ch01_l2_b_nodeed"
-	# level 3: the new cave bed is narrower (a smaller pond, fewer wet rocks) only if the old part's sluices were opened (deed water_diverted)
-	if id == "ch01_l3_b" and not Deeds.has("water_diverted"):
+	# level 3 (TASK_46, V7): the cave pond of B is shallow and its arena drier only if A's new channel was knocked open (deed new_channel)
+	if id == "ch01_l3_b" and not Deeds.has("new_channel"):
 		file = "ch01_l3_b_nodeed"
 	# level 4: the roots' marks are carved with their order only if the old part's glyph order was done (deed glyph_order)
 	if id == "ch01_l4_b" and not Deeds.has("glyph_order"):

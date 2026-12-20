@@ -108,6 +108,9 @@ class Pool extends V6.Base:
 	var level_y := 0.0                ## the water line now (world y)
 	var log_body: StaticBody2D
 	var risen := false
+	var log_now := 0.0                ## TASK_46 part B: the log boat's x now ("ferry": it carries him over the canal)
+	var surged := 0
+	var on_board := false             ## the boat goes over only with him on it (and comes back for him when he is on the near bank)
 
 	func _ready() -> void:
 		z_index = 6
@@ -116,8 +119,19 @@ class Pool extends V6.Base:
 		log_body = Props.one_way_body(self, Vector2(float(d.log_x) - float(d.x0) - float(d.get("log_w", 150.0)) * 0.5, 0), Vector2(float(d.log_x) - float(d.x0) + float(d.get("log_w", 150.0)) * 0.5, 0), 22.0)
 		log_body.set_meta("surface", "wood")
 		log_body.position.y = level_y - global_position.y - 16.0
+		log_now = float(d.log_x)
+
+	## the current gates of B ("surge_by": the levers node's group): a wrong gate sends a surge that pushes the boat back
+	func surging() -> bool:
+		if not d.has("surge_by"):
+			return false
+		for lv in get_tree().get_nodes_in_group("v6_levers"):
+			return float(lv.reset_t) > 0.0 and not bool(lv.solved)
+		return false
 
 	func top() -> float:
+		if surging():
+			return (float(d.low) + float(d.high)) * 0.5
 		if d.has("drain") and st().has(String(d.drain)):     # Q141: the water turned away (levers): the pool runs dry, the stones show
 			return float(d.low)
 		return float(d.high) if st().has(String(d.flag)) else float(d.low)
@@ -128,11 +142,28 @@ class Pool extends V6.Base:
 		if level_y != was and not risen and level_y == float(d.high):
 			risen = true
 		log_body.position.y = level_y - global_position.y - 16.0
+		if d.has("ferry"):                                     # the boat: carried by the current (east when solved, back west in a surge)
+			var to := float(d.log_x)
+			var ac: HeroBody = st().actor()
+			var aboard: bool = ac != null and ac.is_on_floor() and absf(ac.global_position.x - log_now) < float(d.get("log_w", 150.0)) * 0.5 + 10.0 \
+					and absf(ac.global_position.y - (level_y - 16.0)) < 30.0
+			if aboard or (ac != null and ac.global_position.x > float(d.ferry) + 60.0):
+				on_board = true                                # (it waits at the near bank for him; it brings him over, then stays there)
+			elif ac != null and ac.global_position.x < float(d.log_x) - 80.0:
+				on_board = false
+			if risen and st().has(String(d.flag)) and not surging() and on_board:
+				to = float(d.ferry)
+			var was_x := log_now
+			log_now = move_toward(log_now, to, delta * float(d.get("ferry_speed", 130.0)))
+			log_body.position.x = log_now - float(d.log_x)
+			log_body.constant_linear_velocity = Vector2((log_now - was_x) / maxf(delta, 0.001), 0.0)
 		var a: HeroBody = st().actor()
 		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and a.global_position.y > level_y + 30.0 \
 				and a.global_position.y < float(d.get("bed", d.low)) + 5.0:          # (Q141: below the bed - the river stones down to the tunnel - is no pool)
 			a.velocity.y = minf(a.velocity.y, -320.0)          # it floats him up to the surface
 			a.velocity.x *= 0.92
+			if surging():
+				a.velocity.x = minf(a.velocity.x, -180.0)          # OB40: the surge pushes him back (no harm)
 		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and absf(a.global_position.y - level_y - 15.0) < 35.0:
 			a._coyote = 0.1                                    # treading water at the surface: he can kick up out of it (onto the log)
 
@@ -143,7 +174,7 @@ class Pool extends V6.Base:
 		draw_rect(Rect2(0, y, w, maxf(4.0, bed - y)), Color(0.25, 0.65, 0.71, 0.62))
 		for i in int(w / 60.0):
 			draw_line(Vector2(i * 60.0 + fmod(_t * 30.0, 60.0), y + 3.0), Vector2(i * 60.0 + 26.0 + fmod(_t * 30.0, 60.0), y + 3.0), Color(0.6, 0.85, 0.88, 0.6), 3.0)
-		var lx := float(d.log_x) - float(d.x0)
+		var lx := log_now - float(d.x0)
 		var lw := float(d.get("log_w", 150.0))
 		var bob := sin(_t * 2.2) * 2.0
 		draw_rect(Rect2(lx - lw * 0.5, y - 18.0 + bob, lw, 26), Color("7a5130"))
@@ -192,6 +223,13 @@ class Levers extends V6.Base:
 		pulled.append(i)
 		if i != int(order[pulled.size() - 1]):            # wrong: the water comes
 			floods += 1
+			if String(d.get("mode", "flood")) == "current":    # TASK_46 part B (OB40): a surge in the canal pushes the boat back, no harm
+				flood = 0.0
+				reset_t = 3.0
+				_hurt_done = true
+				Snd.play("water_flow_loop", -6.0, 1.4)
+				level.say_queued(Strings.t("l3b_say_surge"), 3.0, "l3b_say_surge")
+				return
 			flood = 3.0
 			reset_t = 4.0
 			_hurt_done = false
@@ -224,9 +262,15 @@ class Levers extends V6.Base:
 	func _draw() -> void:
 		# the mural: three groups of fish swimming from right to left, each group the sign of a lever (1, 2, 3 fish)
 		var m := Vector2(float(d.mural[0]), float(d.mural[1])) - global_position
-		draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("27393d"))
-		draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("4e5b5e"), false, 4.0)
-		for k in 3:
+		var lit := not d.has("mural_needs") or st().has(String(d.mural_needs))   # (B: faint in the dark cave until Pilo's spark)
+		if not lit:
+			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("1c2a2e"))
+			for k0 in 3:
+				draw_circle(m + Vector2(120 - k0 * 120, -10), 10.0, Color(0.5, 0.45, 0.3, 0.18))
+		else:
+			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("27393d"))
+			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("4e5b5e"), false, 4.0)
+		for k in (3 if lit else 0):
 			var c := m + Vector2(120 - k * 120, -10)
 			var n := int(order[k]) + 1
 			for f in n:
@@ -246,11 +290,11 @@ class Levers extends V6.Base:
 				draw_circle(at2 + Vector2(0, -f * 16), 6.0, Color("c9932e"))
 			# the elder cub sniffs at the next right lever (a clue): small puffs over it
 			var c2: Node2D = level.companion
-			if i == next_index() and c2 != null and c2.global_position.distance_to(t.global_position) < 360.0 and reset_t <= 0.0:
+			if i == next_index() and c2 != null and c2.global_position.distance_to(t.global_position) < 360.0 and reset_t <= 0.0 and not d.has("mural_needs"):
 				for p in 3:
 					draw_circle(at2 + Vector2(50 + p * 12, -150 - fmod(_t * 40.0 + p * 20.0, 60.0)), 6.0, Color(0.95, 0.82, 0.48, 0.7))
 		# OB33: the flood rises over the floor (the roar is the warning)
-		if flood > -1.0 and reset_t > 0.0:
+		if flood > -1.0 and reset_t > 0.0 and String(d.get("mode", "flood")) != "current":
 			var up := clampf((3.0 - flood) / 3.0, 0.0, 1.0) * 70.0
 			var y := float(d.floor) - global_position.y
 			draw_rect(Rect2(float(d.x0) - global_position.x, y - up, float(d.x1) - float(d.x0), up + 30.0), Color(0.25, 0.6, 0.68, 0.7))
