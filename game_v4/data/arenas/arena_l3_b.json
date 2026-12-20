@@ -1,0 +1,145 @@
+{
+ "_note": "TASK_46 (CH01_L3_PUZZLES_AND_SURVIVAL, L3-B S6): the arena «بستر چهارتپه» of the Murk fish-catcher (EN03 under Murk). 7 x 4, four mud hills (cover from the purple lantern), a clay pipe on the east hill (secret: an arrow into it, a mud spout covers the lantern 3 s = the double window). With the deed (new channel): shallow water, the wave ring is small (r 1.9). PLACEHOLDER boss rig en03_murkangler_murk (CH01_L3_ASSETS_NEEDED). Numbers NEEDS_OWNER_APPROVAL. Sounds: placeholder reuse (wave->spin, mud->shards, dark->bubbles) until its own sounds (CH01_L3_ASSETS_NEEDED).",
+ "era": "new",
+ "hero": "arsam",
+ "companion": "pilo",
+ "helper": "quorin",
+ "intro": "arena_intro_l3b",
+ "water": true,
+ "slow": 0.95,
+ "hills": true,
+ "glow_color": "7e4fb0",
+ "columns": [
+  [
+   2.0,
+   1.0
+  ],
+  [
+   5.0,
+   1.0
+  ],
+  [
+   2.0,
+   3.0
+  ],
+  [
+   5.0,
+   3.0
+  ]
+ ],
+ "column_r": 0.45,
+ "boss": {
+  "name": "boss_murkangler_murk",
+  "rig": "en03_murkangler_murk",
+  "freed": "en03_murkangler_freed",
+  "scale": 0.62
+ },
+ "chain": [
+  {
+   "by": "hero",
+   "act": "arrow",
+   "icon": "aim"
+  },
+  {
+   "by": "companion",
+   "act": "spark",
+   "icon": "spark"
+  },
+  {
+   "by": "helper",
+   "act": "active",
+   "icon": "shield"
+  }
+ ],
+ "secret": {
+  "pipe": [
+   5.7,
+   0.45
+  ],
+  "say": "arena_pipe_l3b",
+  "secs": 3.0
+ },
+ "phases": [
+  {
+   "at": 100,
+   "pause": 1.3,
+   "combo": 2,
+   "attacks": [
+    {
+     "id": "spin",
+     "shape": "radius",
+     "r": 1.9,
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.2,
+     "sound_of": "wave"
+    },
+    {
+     "id": "glow",
+     "shape": "glow",
+     "tele": 0.7,
+     "halves": 0,
+     "blind": 1.5,
+     "window": 1.0
+    },
+    {
+     "id": "shards",
+     "shape": "cone",
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.0,
+     "sound_of": "mud"
+    }
+   ]
+  },
+  {
+   "at": 50,
+   "pause": 1.1,
+   "combo": 3,
+   "say": "arena_phase2_l3b",
+   "glow_every": 9.0,
+   "attacks": [
+    {
+     "id": "spin",
+     "shape": "radius",
+     "r": 1.9,
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.2,
+     "sound_of": "wave"
+    },
+    {
+     "id": "glow",
+     "shape": "glow",
+     "tele": 0.7,
+     "halves": 0,
+     "blind": 1.5,
+     "window": 1.0
+    },
+    {
+     "id": "shards",
+     "shape": "cone",
+     "tele": 0.7,
+     "halves": 1,
+     "window": 1.0,
+     "sound_of": "mud"
+    },
+    {
+     "id": "bubbles",
+     "shape": "dark",
+     "tele": 0.8,
+     "halves": 0,
+     "dark": 3.0,
+     "daze": 2.0,
+     "window": 1.0,
+     "sound_of": "dark"
+    }
+   ]
+  }
+ ],
+ "chain_damage": 5,
+ "window_extra": 3,
+ "chain_window": 4.0,
+ "follow_tele": 0.8,
+ "dodge_cool": 1.3
+}
