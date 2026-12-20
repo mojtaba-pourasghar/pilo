@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 ## the second phase comes; A's secret (the hollow log) sticks the guardian; B's raised shield sends arrows back.
 
 const DT := 1.0 / 60.0
-var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed"]
+var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a"]
 
 
 func run() -> void:
@@ -54,6 +54,8 @@ func run() -> void:
 		await l3a_extras(host)
 	if ARENAS.has("arena_l3_b"):
 		await l3b_extras(host)
+	if ARENAS.has("arena_l4_a"):
+		await l4a_extras(host)
 	if not ARENAS.has("arena_l2_a"):
 		return
 	print("--- extras")
@@ -190,3 +192,45 @@ func l3b_extras(host: Node) -> void:
 	ok(float(ring.call("arena_l3_b")) < float(ring.call("arena_l3_b_nodeed")), "L3-B: with the deed the wave ring is smaller (%.1f < %.1f)" % [ring.call("arena_l3_b"), ring.call("arena_l3_b_nodeed")])
 	var by: Array = Arena.load_data("arena_l3_b").chain.map(func(c): return "%s:%s" % [c.by, c.act])
 	ok(by == ["hero:arrow", "companion:spark", "helper:active"], "L3-B: the chain is the arrow, Pilo's spark, Quorin's flash %s" % str(by))
+
+
+## TASK_47 (L4-A, Rootstomp): the root rhythm takes no heart and opens the long moment; the chain is Tamrel's shield -> the hammer
+## -> Fenwyl's song (she sings her step by herself; downed, the chain waits for her); a slam that ends on the soft earth sinks its
+## roots for 3 s (the secret's double window).
+func l4a_extras(host: Node) -> void:
+	print("--- extras L4-A")
+	var a := await open(host, "arena_l4_a", 5)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "rhythm", "shape": "rhythm", "tele": 1.6, "halves": 0, "window": 2.6}
+	a.step(DT)
+	ok(int(a.hero().hp) == 6 and String(a.boss.state) == "recover" and float(a.boss.t) > 2.4 and a.is_open(), "L4-A: the root rhythm takes no heart and opens a 2.6 s moment")
+	ok(a.members.size() == 4 and String(a.helper2().who) == "fenwyl", "L4-A: both helpers are in the fight (Tamrel and Fenwyl)")
+	a.helper().cool = 0.0
+	a.do_helper()
+	ok(a.chain_i == 1, "L4-A: Tamrel's shield is link 1 of 3")
+	a.boss.pos = Vector2(3.0, 2.0)
+	a.hero().pos = Vector2(2.2, 2.0)
+	a.attack_cool = 0.0
+	a.do_attack()
+	ok(a.chain_i == 2, "L4-A: the grandfather's hammer is link 2 of 3")
+	a.helper2().downed = true
+	for i in 60:
+		a._helper2_step(DT)
+	ok(a.chain_i == 2 and a.songs == 0, "L4-A: with Fenwyl downed the chain waits for her")
+	a.helper2().downed = false
+	var done0 := a.chains_done
+	for i in 60:
+		a._helper2_step(DT)
+	ok(a.chains_done == done0 + 1 and a.songs == 1, "L4-A: Fenwyl sings her link by herself: the chain is done (window %.1f s)" % a.window_t)
+	await close(a)
+	a = await open(host, "arena_l4_a", 5)
+	a.boss.pos = Vector2(3.6, 0.8)
+	a.boss.face = -1.0
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "slam", "shape": "line", "tele": 0.8, "halves": 1, "window": 1.0, "row": 0.8, "dir": -1.0}
+	a.hero().pos = Vector2(1.0, 3.2)
+	a.step(DT)
+	ok(a.stats.secret == 1 and float(a.boss.stuck) > 2.5, "L4-A: lured onto the soft earth by its slam, its roots sink (stuck %.1f s)" % float(a.boss.stuck))
+	await close(a)

@@ -92,6 +92,8 @@ func _ready() -> void:
 	_add_member("hero", String(d.hero), Vector2(1.2, 2.4), 1.0)
 	_add_member("companion", String(d.companion), Vector2(0.6, 3.2), 1.0)
 	_add_member("helper", String(d.helper), Vector2(0.7, 1.4), 1.0)
+	if d.has("helper2"):                                     # TASK_47 (L4-A, the exception before H8): both helpers fight here
+		_add_member("helper2", String(d.helper2), Vector2(0.5, 2.2), 1.0)
 	var rig := PartRig.new()
 	_world.add_child(rig)
 	rig.build(String(d.boss.rig))
@@ -156,6 +158,31 @@ func companion() -> Dictionary:
 
 func helper() -> Dictionary:
 	return members[2]
+
+
+func helper2() -> Dictionary:
+	return members[3] if members.size() > 3 else {}
+
+
+## TASK_47 (L4-A): the second helper (Fenwyl) takes her own step of the chain by herself (her song), a moment after it comes up,
+## when she is standing (downed = the chain waits until she is up again)
+var _h2_t := 0.0
+var songs := 0
+
+
+func _helper2_step(delta: float) -> void:
+	var st := _step()
+	var h2 := helper2()
+	if h2.is_empty() or st.is_empty() or String(st.by) != "helper2" or h2.downed:
+		_h2_t = 0.0
+		return
+	_h2_t += delta
+	if _h2_t >= float(d.get("helper2_delay", 0.6)):
+		_h2_t = 0.0
+		h2.act = 0.7
+		songs += 1
+		Snd.play("dew", -4.0, 0.8)
+		_advance_chain()
 
 
 # ------------------------------------------------------------------------------------------------ geometry
@@ -499,6 +526,7 @@ func step(delta: float) -> void:
 	boss.flash = maxf(0.0, float(boss.get("flash", 0.0)) - delta)
 	_move_hero(delta)
 	_allies(delta)
+	_helper2_step(delta)
 	if _show_t > 0.0:
 		_show_t -= delta
 	else:
@@ -700,7 +728,7 @@ func _warn(follow_up := false) -> void:
 	boss.attack.tele = boss.t
 	stats.tele_min = minf(float(stats.tele_min), float(boss.t))
 	stats.attacks += 1
-	Snd.play("tele_" + String(boss.attack.get("id", "push")), -6.0)
+	Snd.play("tele_" + String(boss.attack.get("sound", boss.attack.get("id", "push"))), -6.0)      # ("sound": a placeholder reuse)
 
 
 func _strike() -> void:
@@ -738,6 +766,14 @@ func _strike() -> void:
 		stats["dark"] = int(stats.get("dark", 0)) + 1
 		Snd.play("atk_glow", -4.0, 0.6)
 		return
+	if shape == "rhythm":                                    # TASK_47 (L4-A): its roots glowed in order (the notes); no harm: the
+		boss.state = "recover"                               # long opening after it is the chain's moment (answer the same order)
+		boss.t = float(a.window)
+		boss.combo = 0
+		stats["rhythm"] = int(stats.get("rhythm", 0)) + 1
+		say("arena_rhythm")
+		Snd.play("wood_work", -4.0, 1.2)
+		return
 	if shape == "leap":                                      # it lands where the shadow was, then sits dazed
 		var spot: Vector2 = a.spots[0]
 		boss.pos = spot
@@ -757,7 +793,10 @@ func _strike() -> void:
 					m.pos = _clamp(m.pos + Vector2(float(a.dir) * 1.1, 0))
 	if shape == "line" and not a.get("both", false):
 		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))
-	Snd.play("atk_" + String(a.get("id", "push")), -5.0)
+		var soft: Dictionary = d.get("secret", {})
+		if soft.has("soft") and _log_cool <= 0.0 and (boss.pos - Vector2(soft.soft[0], soft.soft[1])).length() < float(soft.get("r", 0.6)):
+			_drain(soft)                                     # TASK_47 (L4-A secret): lured onto the soft earth, its roots sink 3 s
+	Snd.play("atk_" + String(a.get("sound", a.get("id", "push"))), -5.0)
 	if shape == "line" or shape == "radius":
 		_shake = 0.2
 	boss.state = "recover"
@@ -977,6 +1016,9 @@ class Floor extends Node2D:
 			var bk := a.screen(Vector2(secret.basket[0], secret.basket[1]))
 			draw_arc(bk, 46 * a._k, 0, TAU, 28, Color("c8a15a"), 5.0)
 			draw_circle(bk, 40 * a._k, Color(0.5, 0.38, 0.18, 0.5))
+		var sec2: Dictionary = a.d.get("secret", {})
+		if sec2.has("soft"):                                 # TASK_47 (L4-A): the soft earth patch (darker, crumbly)
+			_oval(Vector2(sec2.soft[0], sec2.soft[1]), float(sec2.get("r", 0.6)), Color(0.42, 0.29, 0.18, 0.55), 0.0)
 		# telegraphs: where it will hit, filling as the moment comes
 		if String(a.boss.state) == "tele":
 			var at: Dictionary = a.boss.attack
@@ -1019,6 +1061,11 @@ class Floor extends Node2D:
 					draw_texture_rect(BowShot._soft_dot(), Rect2(bp - Vector2(120, 120) * a._k * (0.5 + k), Vector2(240, 240) * a._k * (0.5 + k)), false, Color(gc, 0.35 + 0.4 * k))
 				"leap":
 					_oval(at.spots[0], float(at.r), Color(0.05, 0.1, 0.12, 0.3 + 0.4 * k), k)
+				"rhythm":                                # TASK_47: the raised roots glow one by one (the notes), amber
+					var cols: Array = a.d.get("columns", [])
+					for i in cols.size():
+						var on := k * cols.size() > i
+						_oval(Vector2(cols[i][0], cols[i][1]), 0.5, Color(1.0, 0.82, 0.48, 0.55 if on else 0.08), k)
 				"reflect":
 					draw_arc(a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 40.0, -110.0) * a._k, 90.0 * a._k, -1.3 if a.boss.face > 0 else PI - 1.3, 1.3 if a.boss.face > 0 else PI + 1.3, 24, Color(0.6, 0.85, 1.0, 0.5 + 0.4 * k), 10.0)
 		for p in a.heals:                                # a heart lies on the floor: taken only when hurt

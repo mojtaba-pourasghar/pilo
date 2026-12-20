@@ -28,6 +28,12 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_zip": n = Zip.new()
 		"v6_beat": n = V6Root.Beat.new()
 		"v6_helper_zone": n = V6Root.HelperZone.new()
+		"v6_drums": n = V6Root.Drums.new()
+		"v6_carving": n = V6Root.Carving.new()
+		"v6_stump": n = V6Root.Stump.new()
+		"v6_pods": n = V6Root.Pods.new()
+		"v6_dark": n = V6Root.Dark.new()
+		"v6_beetle": n = V6Root.Beetle.new()
 		"v6_fountain": n = V6Water.Fountain.new()
 		"v6_pool": n = V6Water.Pool.new()
 		"v6_levers": n = V6Water.Levers.new()
@@ -554,7 +560,7 @@ class Gate extends Base:
 			return
 		var rock: Texture2D = L1.tex("stone_b")
 		var sink := (1.0 - _fade) * 90.0
-		for i in 20:                             # a tumble of rock as tall as the view
+		for i in int(ceil(float(d.get("draw_h", 1040.0)) / 52.0)):      # a tumble of rock as tall as the view (L4-A "draw_h": a low tunnel)
 			var at := Vector2((i % 2) * 22.0 - 11.0, -i * 52.0 + sink)
 			Props.draw_at(self, rock, at, 130.0 - float(i % 3) * 10.0, i % 2 == 1, Color(1, 1, 1, _fade))
 
@@ -1303,7 +1309,7 @@ class Treasure extends Base:
 		add_to_group("v6_treasure")
 		drop_to_floor.call_deferred()
 		taken = Inventory.treasure_taken(key())
-		open = taken
+		open = taken or not bool(d.get("wall", true))        # TASK_47 (L4-A): "wall": false - the long flooded way itself is the door
 		if open:
 			return
 		body = StaticBody2D.new()
@@ -1382,7 +1388,8 @@ class Treasure extends Base:
 		var h := float(d.get("h", 260.0))
 		var room := float(d.get("room", 160.0))
 		# the room behind: a dark hollow in the rock with the chest
-		draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
+		if bool(d.get("wall", true)):
+			draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
 		if not taken:
 			var c := Vector2(room, 0)
 			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))
@@ -1390,6 +1397,8 @@ class Treasure extends Base:
 			draw_circle(c + Vector2(0, -26), 6.0, Color("ffd27a"))
 			if open:
 				V6.marker(self, c + Vector2(0, -110), _t)
+		if open and not bool(d.get("wall", true)):
+			return
 		if open:
 			for i in 6:                                       # the broken stones lie at its foot
 				Props.draw_at(self, L1.tex("stone_b"), Vector2(-30 + i * 14.0, 4.0), 30.0 + (i % 3) * 8.0, i % 2 == 1)

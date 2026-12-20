@@ -1,0 +1,142 @@
+{
+ "_note": "TASK_47 (CH01_L4_PUZZLES_AND_SURVIVAL, L4-A S6): the arena «میدان ریشه» of Rootstomp (healthy, a root-field keeper). 7 x 4, four raised roots (the columns), three lanes, one soft-earth patch (secret: lure him onto it with a slam: his roots sink 3 s = double window). Chain: Tamrel's shield on root 1 -> the grandfather's hammer on root 2 -> Fenwyl's song on root 3 (both helpers: the exception before H8; Fenwyl sings her step by herself). The root rhythm (four roots glow in order, no harm) opens the long moment for the chain. Telegraph >= 0.7 s (>= 0.5 from L4). PLACEHOLDER boss rig: en06_spinroot until Rootstomp's own rig sheet (CH01_L4_ASSETS_NEEDED). Numbers NEEDS_OWNER_APPROVAL. Sounds: placeholder reuse (slam->slam, rain->shards, rhythm->wood) until its own.",
+ "era": "old",
+ "hero": "grandfather",
+ "companion": "pilo_elder",
+ "helper": "tamrel",
+ "helper2": "fenwyl",
+ "intro": "arena_intro_l4a",
+ "columns": [
+  [
+   2.0,
+   1.0
+  ],
+  [
+   5.0,
+   1.0
+  ],
+  [
+   2.0,
+   3.0
+  ],
+  [
+   5.0,
+   3.0
+  ]
+ ],
+ "column_r": 0.42,
+ "boss": {
+  "name": "boss_rootstomp",
+  "rig": "en06_spinroot_murk",
+  "freed": "en06_spinroot_freed",
+  "scale": 0.6
+ },
+ "chain": [
+  {
+   "by": "helper",
+   "act": "active",
+   "icon": "shield"
+  },
+  {
+   "by": "hero",
+   "act": "hit",
+   "icon": "hammer"
+  },
+  {
+   "by": "helper2",
+   "act": "song",
+   "icon": "song"
+  }
+ ],
+ "secret": {
+  "soft": [
+   1.4,
+   0.8
+  ],
+  "r": 0.6,
+  "say": "arena_soft_l4a",
+  "secs": 3.0
+ },
+ "phases": [
+  {
+   "at": 100,
+   "pause": 1.3,
+   "combo": 3,
+   "attacks": [
+    {
+     "id": "slam",
+     "shape": "line",
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "slam"
+    },
+    {
+     "id": "rain",
+     "shape": "circles",
+     "n": 5,
+     "r": 0.6,
+     "tele": 0.7,
+     "halves": 1,
+     "window": 0.8,
+     "sound": "shards"
+    },
+    {
+     "id": "rhythm",
+     "shape": "rhythm",
+     "tele": 1.6,
+     "halves": 0,
+     "window": 2.6,
+     "sound": "glow"
+    }
+   ]
+  },
+  {
+   "at": 50,
+   "pause": 1.0,
+   "combo": 3,
+   "say": "arena_phase2_l4a",
+   "attacks": [
+    {
+     "id": "slam",
+     "shape": "line",
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "slam"
+    },
+    {
+     "id": "rain",
+     "shape": "circles",
+     "n": 5,
+     "r": 0.6,
+     "tele": 0.7,
+     "halves": 1,
+     "window": 0.8,
+     "sound": "shards"
+    },
+    {
+     "id": "rhythm",
+     "shape": "rhythm",
+     "tele": 1.6,
+     "halves": 0,
+     "window": 2.6,
+     "sound": "glow"
+    },
+    {
+     "id": "wave",
+     "shape": "line",
+     "tele": 0.7,
+     "halves": 1,
+     "window": 0.9,
+     "sound": "tail"
+    }
+   ]
+  }
+ ],
+ "chain_damage": 6,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.7,
+ "dodge_cool": 1.3
+}

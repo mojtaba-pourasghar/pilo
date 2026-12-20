@@ -1661,7 +1661,7 @@ class PitHurt extends Area2D:
 		_t += delta
 		for b in get_overlapping_bodies():
 			if b is HeroBody:
-				level.call("hurt", float(d.x0) + (float(d.x1) - float(d.x0)) * 0.5, "pit")
+				level.call("hurt", float(d.x0) + (float(d.x1) - float(d.x0)) * 0.5, "pit", int(d.get("halves", 2)))      # (L4-A: "halves": 1)
 		queue_redraw()
 
 	func _draw() -> void:
