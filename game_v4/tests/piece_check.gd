@@ -96,4 +96,45 @@ func run() -> void:
 	await secs(0.4)
 	ok(Pieces.has("P1") and not paused and lock.open, "taken: the lock opens and the game goes on")
 	OS.set_environment("NO_AUTO", "")
+	# TASK_46 part B: L3-B needs Q2 (L2-B) at the fish hatch and W3 (L3-A S5) at the inner door; Q3 is found in L3-B
+	Pieces.clear()
+	ok(Pieces.missing("ch01_l3_b") == ["Q2", "W3"], "L3-B asks for Q2 and W3: %s" % str(Pieces.missing("ch01_l3_b")))
+	Pieces.grant("P2")                                   # (the window sends him to the deepest work first: what Q2 / W3 need is done)
+	Pieces.grant("W2")
+	await load_level("ch01_l3_b")
+	var q2lock := prop("v6_trace", func(d): return "Q2" in d.need)
+	var w3door := prop("v6_trace", func(d): return "W3" in d.need)
+	ok(q2lock != null and q2lock.body != null and w3door != null and w3door.body != null, "without them the fish hatch and the inner door are shut")
+	put(q2lock.global_position.x - 110.0, 1200.0)
+	await secs(0.6)
+	var wq := get_nodes_in_group("trace_window")
+	ok(wq.size() == 1 and String(wq[0].call("target_level")) == "ch01_l2_b", "the fish hatch sends him back to L2-B for Q2 (%d windows, %s, hero x %.0f)" % [wq.size(), str(wq.map(func(w): return w.call("target_level"))), level.hero.global_position.x])
+	if wq.size() == 1:
+		wq[0].call("close")
+	paused = false
+	Pieces.grant("Q2")
+	await secs(0.3)
+	ok(q2lock.open, "with Q2 the fish hatch lock opens")
+	put(w3door.global_position.x - 110.0, 1200.0)
+	await secs(0.6)
+	var ww := get_nodes_in_group("trace_window")
+	ok(ww.size() == 1 and String(ww[0].call("target_level")) == "ch01_l3_a", "the inner door sends him back to L3-A for W3")
+	if ww.size() == 1:
+		ww[0].go_button.pressed.emit()
+	level.queue_free()
+	level = null
+	await secs(0.8)
+	level = current_scene
+	current_scene = null
+	level.control.set_process(false)
+	for c in get_nodes_in_group("prep_window"):
+		c._close(true)
+	await secs(0.5)
+	ok(String(level.level_id) == "ch01_l3_a" and absf(level.hero.global_position.x - 4150.0) < 120.0 and level.v6.has("levers_ok"),
+		"L3-A opens at S5 (x=%.0f, level %s, levers_ok %s)" % [level.hero.global_position.x, level.level_id, level.v6.has("levers_ok")])
+	var q3 := 0
+	for f in ["ch01_l3_b", "ch01_l3_b_nodeed"]:
+		var dd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%s.json" % f))
+		q3 += dd.props.filter(func(d): return String(d.type) == "v6_piece" and String(d.id) == "Q3" and (d.spots as Array).size() == 3).size()
+	ok(q3 == 2, "Q3 (the rhythm stone) lies in L3-B in one of 3 seeded spots (both files)")
 	await unload()

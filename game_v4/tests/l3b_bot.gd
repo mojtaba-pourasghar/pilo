@@ -18,6 +18,8 @@ func run() -> void:
 	OS.set_environment("KEY_SEED", String(args.get("seed", "1")))
 	OS.set_environment("NO_AUX", "1")
 	OS.set_environment("FOX_STAGE", "2")          # (stage 2 is the gift at the end of L2-B)
+	for earlier in ["P1", "Q1", "W2", "P2"]:        # (what the levels before gave; only Q2 / W3 are left out on purpose)
+		Pieces.grant(earlier)
 	if not args.has("noq2"):
 		Pieces.grant("Q2")
 	if not args.has("now3"):
@@ -48,14 +50,15 @@ func play_l3b() -> void:
 		await climb_to(3430.0, 940.0)
 		await walk(3520.0, 20.0, "along the upper ledge (clocket 1)")
 		check(level.clockets >= 1, "the upper way: the side arrows and clocket 1 on the ledge")
-	await walk(3520.0, 30.0, "down to the cave mouth")
 	if args.has("noq2"):
 		await trace_expected("ch01_l2_b", "without Q2 the fish hatch stays locked and offers the way back to L2-B")
 		return
+	await walk(3520.0, 30.0, "down to the cave mouth")
 	await pilo_form(1)
 	await job("s3_inside")
-	await walk(3880.0, 30.0, "through the opened fish hatch")
-	if args.has("now3"):
+	if not args.has("now3"):
+		await walk(3880.0, 30.0, "through the opened fish hatch")
+	else:
 		await trace_expected("ch01_l3_a", "without W3 the inner door is shadowy and shut: the way back to L3-A S5 is offered")
 		if dead:
 			return

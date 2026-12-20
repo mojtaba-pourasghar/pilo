@@ -26,6 +26,37 @@ func run() -> void:
 				lo = minf(lo, t)
 				hi = maxf(hi, t)
 			ok(lo >= MIN_PX and hi <= hips, "%s %s: Pilo %.1f..%.1f px, hero hips %.1f px" % [id, st, lo, hi, hips])
+	# TASK_46 part B: L3-B's Pilo is stage 2 with two forms (✦): form 1 small (the pipe), form 2 heavy (the plate). Form 1 keeps
+	# Q134's limits; form 2 is the bigger one
+	OS.set_environment("FOX_STAGE", "2")
+	await load_level("ch01_l3_b")
+	put(300.0)
+	await secs(2.0)
+	var k2: float = level.cam.zoom.y
+	var feet2: float = level.hero.global_position.y
+	var hips2: float = (feet2 - (level.rig.rig.bones["hips"] as Node2D).global_position.y) * k2
+	var c2: Companion = level.companion
+	var tall_of := {}
+	for f in [1, 2]:
+		c2.set_form(f)
+		await secs(0.6)
+		c2.set_physics_process(false)
+		var hi2 := 0.0
+		var lo2 := 1e9
+		for i in 24:
+			c2._rig.anim("idle", float(i) / 8.0, 0.016)
+			var t2: float = (c2.global_position.y - top(c2._rig)) * k2
+			hi2 = maxf(hi2, t2)
+			lo2 = minf(lo2, t2)
+		tall_of[f] = hi2
+		c2.set_physics_process(true)
+		if f == 1:
+			ok(lo2 >= MIN_PX and hi2 <= hips2, "ch01_l3_b form 1 (small): Pilo %.1f..%.1f px, hero hips %.1f px" % [lo2, hi2, hips2])
+		else:
+			# no size rule in the contract for the grown fox (stage_rules "2" scale 0.17 = twice stage 1): measured and asked (Q142)
+			ok(hi2 > float(tall_of[1]), "ch01_l3_b form 2 (heavy) is the bigger form: Pilo %.1f px (form 1 %.1f)" % [hi2, tall_of[1]])
+			print("  NOTE form 2: %.1f px against the hero's hips %.1f px and his whole height %.1f px (asked in Q142)" % [hi2, hips2, (feet2 - (level.rig.rig.bones["head"] as Node2D).global_position.y) * k2 if level.rig.rig.bones.has("head") else -1.0])
+	OS.set_environment("FOX_STAGE", "")
 	# the arena of part B draws its own fox
 	await load_level("ch01_l2_b")
 	var a := Arena.make("arena_l2_b", level)

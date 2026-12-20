@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
@@ -32,7 +32,20 @@ func run() -> void:
 			if String(d.type) == "v6_task" and String(d.who) != "hero" and String(d.who) != "pilo" and need.has(String(d.flag)):
 				forced.append(String(d.flag))
 		var pilo_jobs: Array = level.data.props.filter(func(d): return String(d.type) == "v6_task" and String(d.who) == "pilo" and need.has(String(d.flag)))
-		ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
+		# TASK_46 part B: a needed Pilo job that wants a form (✦) is a forced change too, and so is the arena's chain that needs
+		# the helper and the companion (V7: «تعویض‌های اجباری: کورین، پیلو فرم ۱، پیلو فرم ۲، زنجیرهٔ آرنا»)
+		var form_jobs: Array = pilo_jobs.filter(func(d): return d.has("form")).map(func(d): return "%s(✦%d)" % [d.flag, int(d.form)])
+		var arena_chain: Array = []
+		for d in level.data.props:
+			if String(d.type) == "v6_arena":
+				var by: Array = Arena.load_data(String(d.arena)).chain.map(func(c): return String(c.by))
+				if by.has("helper") and by.has("companion"):
+					arena_chain.append("arena_chain")
+		if form_jobs.is_empty():
+			ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
+		else:
+			var all: Array = forced + form_jobs + arena_chain
+			ok(all.size() >= 3, "%s: %d forced changes %s" % [id, all.size(), str(all)])
 		var gate := prop("v6_gate")
 		var gx: float = gate.global_position.x
 		put(gx - 200.0)

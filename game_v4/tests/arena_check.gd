@@ -52,6 +52,8 @@ func run() -> void:
 		ok(times[10] >= 90.0 and times[10] <= 150.0, "%s: the middle fight takes %.0f s (90 .. 150)" % [id, times[10]])
 	if ARENAS.has("arena_l3_a"):
 		await l3a_extras(host)
+	if ARENAS.has("arena_l3_b"):
+		await l3b_extras(host)
 	if not ARENAS.has("arena_l2_a"):
 		return
 	print("--- extras")
@@ -145,3 +147,46 @@ func l3a_extras(host: Node) -> void:
 	a.do_companion()
 	ok(float(a.boss.face) > 0.0, "L3-A: the elder cub turns its back to the hero")
 	await close(a)
+
+
+## TASK_46 part B (L3-B, the Murk fish-catcher): the purple lantern blinds only who no mud hill hides; an arrow into the east
+## hill's pipe covers the lantern 3 s (the double window); phase 2 swallows the light 3 s (no harm) and then sits dazed 2 s;
+## with the deed the wave ring is smaller than without; the chain is arrow -> spark -> Quorin.
+func l3b_extras(host: Node) -> void:
+	print("--- extras L3-B")
+	var a := await open(host, "arena_l3_b", 5)
+	ok(String(a.d.glow_color) == "7e4fb0" and a.d.get("hills", false), "L3-B: a purple lantern (#7E4FB0) and four mud hills")
+	a.boss.pos = Vector2(6.0, 1.0)
+	a.hero().pos = Vector2(4.0, 1.0)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "glow", "shape": "glow", "tele": 0.7, "halves": 0, "blind": 1.5, "window": 1.0}
+	a.step(DT)
+	ok(a.blind <= 0.0, "L3-B: behind a mud hill the lantern does not blind")
+	await close(a)
+	a = await open(host, "arena_l3_b", 5)
+	a.hero().pos = Vector2(5.7, 0.6)
+	a.boss.t = 30.0
+	a.do_attack()
+	ok(a.stats.secret == 1 and float(a.boss.stuck) > 2.5, "L3-B: an arrow into the east hill's pipe: the mud spout covers the lantern 3 s")
+	await close(a)
+	a = await open(host, "arena_l3_b", 5)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "bubbles", "shape": "dark", "tele": 0.8, "halves": 0, "dark": 3.0, "daze": 2.0, "window": 1.0}
+	var hp0 := int(a.hero().hp)
+	a.step(DT)
+	ok(a.dark_t > 2.9 and String(a.boss.state) == "dark", "L3-B phase 2: the light is swallowed for 3 s")
+	for i in int(3.1 / DT):
+		a.step(DT)
+	ok(float(a.boss.stun) > 1.5 and a.is_open() and int(a.hero().hp) == hp0, "L3-B: then it sits dazed 2 s (the opening), no heart lost in the dark")
+	await close(a)
+	var ring := func(id: String) -> float:
+		for ph in Arena.load_data(id).phases:
+			for at in ph.attacks:
+				if String(at.shape) == "radius":
+					return float(at.r)
+		return 0.0
+	ok(float(ring.call("arena_l3_b")) < float(ring.call("arena_l3_b_nodeed")), "L3-B: with the deed the wave ring is smaller (%.1f < %.1f)" % [ring.call("arena_l3_b"), ring.call("arena_l3_b_nodeed")])
+	var by: Array = Arena.load_data("arena_l3_b").chain.map(func(c): return "%s:%s" % [c.by, c.act])
+	ok(by == ["hero:arrow", "companion:spark", "helper:active"], "L3-B: the chain is the arrow, Pilo's spark, Quorin's flash %s" % str(by))

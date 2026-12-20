@@ -6,7 +6,7 @@
   "W2": {"type": "W", "made_in": "ch01_l2_a", "needed_in": ["ch01_l2_b"], "at": 3880},
   "P2": {"type": "P", "made_in": "ch01_l2_a", "needed_in": ["ch01_l3_a"]},
   "Q2": {"type": "Q", "made_in": "ch01_l2_b", "needed_in": ["ch01_l3_b"]},
-  "W3": {"type": "W", "made_in": "ch01_l3_a", "needed_in": ["ch01_l3_b"]},
+  "W3": {"type": "W", "made_in": "ch01_l3_a", "needed_in": ["ch01_l3_b"], "at": 4150},
   "P3": {"type": "P", "made_in": "ch01_l3_a", "needed_in": ["ch01_l4_a"]},
   "Q3": {"type": "Q", "made_in": "ch01_l3_b", "needed_in": ["ch01_l4_b"]},
   "W4": {"type": "W", "made_in": "ch01_l4_a", "needed_in": ["ch01_l4_b"]},
