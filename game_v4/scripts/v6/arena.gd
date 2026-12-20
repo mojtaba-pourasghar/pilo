@@ -469,6 +469,8 @@ func hurt(m: Dictionary, halves: int) -> bool:
 	Snd.play("hurt", -4.0)
 	if m.kind == "hero":
 		stats.hero_hits += 1
+		var by := String(boss.attack.get("id", "?")) if boss.attack is Dictionary else "?"
+		stats["by"] = str(stats.get("by", "")) + by + " "
 		if m.hp <= 0:
 			m.downed = true
 			_lose()

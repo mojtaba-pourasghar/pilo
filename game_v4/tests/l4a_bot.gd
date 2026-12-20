@@ -239,20 +239,29 @@ func strike_job(flag: String, limit: float) -> void:
 ## a root beetle near him: the hammer frees it (as a player would)
 func _free_beetles() -> void:
 	var a: HeroBody = level.v6.actor()
-	if args.has("now4"):
-		var w4 := task("w4_marks")
-		if w4 != null and absf(w4.global_position.x - a.global_position.x) < 160.0 and absf(w4.global_position.y - a.global_position.y) < 200.0:
-			return
+	if _by_w4(a):
+		return
 	for b in get_nodes_in_group("v6_beetle"):
 		if not b.freed and absf(b.global_position.x - a.global_position.x) < 160.0 and absf(b.global_position.y - a.global_position.y) < 140.0:
 			level.control.fire = true
 
 
+## (--now4 / --nop3) near any of the three marks on the main root: no blow
+func _by_w4(a: HeroBody) -> bool:
+	if not (args.has("now4") or args.has("nop3")):
+		return false
+	var w4 := task("w4_marks")
+	if w4 == null:
+		return false
+	for sp in w4.d.get("spots", [[w4.global_position.x, w4.global_position.y]]):
+		if absf(float(sp[0]) - a.global_position.x) < 150.0 and absf(float(sp[1]) - a.global_position.y) < 200.0:
+			return true
+	return false
+
+
 func _strike(a: HeroBody, dir: float) -> void:
-	if args.has("now4") or args.has("nop3"):
-		var w4 := task("w4_marks")
-		if w4 != null and absf(w4.global_position.x - a.global_position.x) < 160.0 and absf(w4.global_position.y - a.global_position.y) < 200.0:
-			return                                   # (--now4: no blow at all by the main root, so W4 stays uncarved)
+	if _by_w4(a):
+		return                                       # (--now4: no blow at all by the main root, so W4 stays uncarved)
 	super._strike(a, dir)
 	if Engine.get_process_frames() % 12 == 0:
 		_free_beetles()

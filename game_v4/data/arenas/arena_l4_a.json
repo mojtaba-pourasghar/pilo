@@ -69,12 +69,13 @@
      "tele": 0.8,
      "halves": 1,
      "window": 1.0,
-     "sound": "slam"
+     "sound": "slam",
+     "w": 0.8
     },
     {
      "id": "rain",
      "shape": "circles",
-     "n": 5,
+     "n": 6,
      "r": 0.6,
      "tele": 0.7,
      "halves": 1,
@@ -103,12 +104,13 @@
      "tele": 0.8,
      "halves": 1,
      "window": 1.0,
-     "sound": "slam"
+     "sound": "slam",
+     "w": 0.8
     },
     {
      "id": "rain",
      "shape": "circles",
-     "n": 5,
+     "n": 6,
      "r": 0.6,
      "tele": 0.7,
      "halves": 1,
@@ -129,7 +131,8 @@
      "tele": 0.7,
      "halves": 1,
      "window": 0.9,
-     "sound": "tail"
+     "sound": "tail",
+     "w": 0.8
     }
    ]
   }

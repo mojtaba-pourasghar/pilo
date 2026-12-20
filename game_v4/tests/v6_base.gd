@@ -127,6 +127,12 @@ func arena_drive(a: Arena, mode: String) -> void:
 				away = away.orthogonal()
 				if away.dot(Vector2(Arena.W * 0.5, Arena.H * 0.5) - (h.pos as Vector2)) < 0.0:
 					away = -away
+		elif String(a.boss.attack.shape) == "line" and a.boss.attack.has("row"):
+			# off its row, the near way (it used to turn round at the middle of the field and stay there on a row near y 2)
+			var off := float(h.pos.y) - float(a.boss.attack.row)
+			away = Vector2(0.0, signf(off) if absf(off) > 0.05 else away.y)
+			if float(h.pos.y) + away.y * 0.7 > Arena.H - 0.2 or float(h.pos.y) + away.y * 0.7 < 0.3:
+				away = -away
 		elif String(a.boss.attack.shape) == "circles":
 			away = Vector2(-1.0 if h.pos.x > 3.5 else 1.0, away.y)
 		a.move = away

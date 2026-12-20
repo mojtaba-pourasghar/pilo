@@ -259,7 +259,8 @@ class Task extends Base:
 		if done or missing() != "" or st().actor_id() != String(d.get("who", "hero")):
 			return
 		var h: HeroBody = st().actor()
-		var on_it: bool = h != null and absf(h.global_position.x - global_position.x) < float(d.get("r", 95.0)) * 0.6
+		var on_it: bool = h != null and absf(h.global_position.x - global_position.x) < float(d.get("r", 95.0)) * 0.6 \
+				and absf(h.global_position.y - global_position.y) < 200.0      # (not a blow on a floor above or below it: L4-A's hub)
 		if not on_it and (absf(at.x - global_position.x) > float(d.get("r", 95.0)) + 60.0 or absf(at.y - global_position.y) > 200.0):
 			return                                     # (a blow toward it, or any blow while standing on it)
 		hits += 1
