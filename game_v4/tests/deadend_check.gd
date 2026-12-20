@@ -217,6 +217,21 @@ func _holding_gate(at: Vector2) -> Dictionary:
 	return {}
 
 
+## Q143 (ط): documented exceptions, each with the level, the probe x and why it is not a real dead end. The data of the locked
+## levels is not changed for a test.
+const KNOWN := [
+	{"level": "CH01_L2_A", "x": 6800, "why": "east of the closed guardian's body: a player only gets there after freeing him (his body is " +
+		"taken away then); a probe put there before that is wedged mid-air against the body"},
+]
+
+
+func _known(x: float) -> String:
+	for k in KNOWN:
+		if String(k.level) == String(level.data.get("id", "")) and absf(float(k.x) - x) < 60.0:
+			return String(k.why)
+	return ""
+
+
 func _run_v6() -> void:
 	Flow.level = ""                     # (no preparation window from a tool job: that window pauses the game)
 	hero = level.hero
@@ -287,6 +302,9 @@ func _run_v6() -> void:
 				held = held or doable
 			if held:
 				waits += 1
+				continue
+			if _known(x) != "":
+				print("  KNOWN x=%d y=%d (Q143): %s" % [x, y, _known(x)])
 				continue
 			bad.append("x=%d y=%d  R%d L%d  stopped at %s (swim=%s floor=%s frozen=%s actor=%s state=%s working=%s paused=%s groups=%s)" % [x, y, int(r), int(l), hero.global_position, hero.swimming, hero.is_on_floor(), hero.frozen, level.v6.actor_id(), hero.state, hero.get_meta("working", false), paused, [get_nodes_in_group("arena").size(), get_nodes_in_group("rescue_bubble").size(), get_nodes_in_group("trace_window").size()]])
 		x += step

@@ -11,6 +11,7 @@
   "scarcity",
   "painted_ground"
  ],
+ "hit_flash": "warm",
  "_note": "TASK_46 part B: rebuilt in the V6 format from CH01_L3_PUZZLES_AND_SURVIVAL (L3-B). Written by tools/levels/build_ch01_l3_b.py - change it there. With the deed new_channel (the shallow pool, the small wave ring).",
  "objective": "l3b_goal",
  "difficulty": 3,

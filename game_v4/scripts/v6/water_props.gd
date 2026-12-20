@@ -196,6 +196,7 @@ class Levers extends V6.Base:
 	var floods := 0
 	var solved := false
 	var _hurt_done := false
+	var wedge_used := false           ## Q143: the grandfather's wedge in the flood hatch holds the water back once
 
 	func _ready() -> void:
 		z_index = 1
@@ -229,6 +230,14 @@ class Levers extends V6.Base:
 				_hurt_done = true
 				Snd.play("water_flow_loop", -6.0, 1.4)
 				level.say_queued(Strings.t("l3b_say_surge"), 3.0, "l3b_say_surge")
+				return
+			if d.has("wedge") and st().has(String(d.wedge)) and not wedge_used:   # Q143: the wedged hatch: this once no flood, the levers spring back
+				wedge_used = true
+				flood = 0.0
+				reset_t = 3.0
+				_hurt_done = true
+				Snd.play("wedge_hammer", -4.0, 0.8)
+				level.say_queued(Strings.t("l3a_say_wedge_held"), 3.0, "l3a_say_wedge_held")
 				return
 			flood = 3.0
 			reset_t = 4.0

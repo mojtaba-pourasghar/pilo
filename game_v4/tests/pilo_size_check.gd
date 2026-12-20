@@ -53,9 +53,10 @@ func run() -> void:
 		if f == 1:
 			ok(lo2 >= MIN_PX and hi2 <= hips2, "ch01_l3_b form 1 (small): Pilo %.1f..%.1f px, hero hips %.1f px" % [lo2, hi2, hips2])
 		else:
-			# no size rule in the contract for the grown fox (stage_rules "2" scale 0.17 = twice stage 1): measured and asked (Q142)
+			# Q143 (8-ب): the grown fox is about 75 % of the hero's height in the same view (±12 %), never under 80 px
+			var tall_h: float = (feet2 - (level.rig.rig.bones["head"] as Node2D).global_position.y) * k2
 			ok(hi2 > float(tall_of[1]), "ch01_l3_b form 2 (heavy) is the bigger form: Pilo %.1f px (form 1 %.1f)" % [hi2, tall_of[1]])
-			print("  NOTE form 2: %.1f px against the hero's hips %.1f px and his whole height %.1f px (asked in Q142)" % [hi2, hips2, (feet2 - (level.rig.rig.bones["head"] as Node2D).global_position.y) * k2 if level.rig.rig.bones.has("head") else -1.0])
+			ok(lo2 >= MIN_PX and absf(hi2 / tall_h - 0.75) <= 0.12, "ch01_l3_b form 2: %.1f..%.1f px = %d %% of the hero's height %.1f px (Q143: about 75 %%, >= 80 px)" % [lo2, hi2, int(round(hi2 / tall_h * 100.0)), tall_h])
 	OS.set_environment("FOX_STAGE", "")
 	# the arena of part B draws its own fox
 	await load_level("ch01_l2_b")

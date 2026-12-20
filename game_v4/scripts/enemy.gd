@@ -109,6 +109,8 @@ func _make_interim() -> void:
 	if e.is_empty() or e.get("murk") == null:
 		return
 	interim = BatView.new() if id == "murkmoth" else InterimSprite.new()       # TASK_36 row 2: the bat beats its wings (BatView)
+	if hit_flash() == WARM_FLASH:
+		interim.set("flash", WARM_FLASH)
 	interim.tex = load(String(e.murk))
 	interim.h = body_h * 1.55
 	_interim_wrap = Node2D.new()
@@ -294,8 +296,17 @@ func _struck(by: Node) -> void:
 	var from_x: float = (by as Node2D).global_position.x if by is Node2D else (hero.global_position.x if hero != null else global_position.x - 1.0)
 	var tw := create_tween()
 	tw.tween_property(self, "position:x", position.x + signf(global_position.x - from_x + 0.01) * 38.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	modulate = Color(2.2, 2.2, 2.2)
+	modulate = hit_flash()
 	create_tween().tween_property(self, "modulate", Color.WHITE, 0.28)
+
+
+## Q143 (8-ج): from level 3 on the hit blink is warm amber (no white, rule 18): the level's data says "hit_flash": "warm".
+## Levels 1 and 2 (locked) keep the old white blink.
+const WARM_FLASH := Color(1.9, 1.3, 0.62)
+func hit_flash() -> Color:
+	if level != null and level.get("data") is Dictionary and String((level.get("data") as Dictionary).get("hit_flash", "")) == "warm":
+		return WARM_FLASH
+	return Color(2.2, 2.2, 2.2)
 
 
 ## The strength left, over its head, in the painted bar of the kit.

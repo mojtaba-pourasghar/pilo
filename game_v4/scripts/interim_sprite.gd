@@ -9,6 +9,7 @@ extends Node2D
 var tex: Texture2D
 var h := 160.0
 var state := "idle"
+var flash := Color(2.2, 2.2, 2.2)          ## the hit blink (Q143: warm amber from level 3 on, set by Enemy)
 var _t := 0.0
 var _hit_t := 0.0
 var _free_t := -1.0
@@ -65,7 +66,7 @@ func _process(delta: float) -> void:
 	if _hit_t > 0.0:
 		_hit_t = maxf(0.0, _hit_t - delta)
 		off.x += sin(_t * 70.0) * 0.03 * h * (_hit_t / 0.45)
-		_sp.modulate = Color(1, 1, 1).lerp(Color(2.2, 2.2, 2.2), _hit_t / 0.45)
+		_sp.modulate = Color(1, 1, 1).lerp(flash, _hit_t / 0.45)
 	else:
 		_sp.modulate = Color.WHITE
 	if _free_t >= 0.0:

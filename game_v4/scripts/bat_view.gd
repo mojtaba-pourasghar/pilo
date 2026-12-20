@@ -15,6 +15,7 @@ const TIPS := [Vector2(371.0, 689.0), Vector2(7.0, 250.0), Vector2(1046.0, 682.0
 var tex: Texture2D
 var h := 186.0
 var state := "idle"
+var flash := Color(2.0, 1.7, 1.7)          ## the hit blink (Q143: warm amber from level 3 on, set by Enemy)
 var placeholder_anim := false
 var _t := 0.0
 var _beat := 0.0
@@ -140,7 +141,7 @@ func _process(delta: float) -> void:
 	if state == "hover":
 		off.x += sin(_t * 60.0) * 3.0                                         # the warning tremble
 	for sp in [_body, _wn, _wf]:
-		(sp as Sprite2D).modulate = Color(1, 1, 1).lerp(Color(2.0, 1.7, 1.7), _hit_t / 0.45) if _hit_t > 0.0 else Color.WHITE
+		(sp as Sprite2D).modulate = Color(1, 1, 1).lerp(flash, _hit_t / 0.45) if _hit_t > 0.0 else Color.WHITE
 	position = off
 	if _free_t >= 0.0:
 		_free_t += delta

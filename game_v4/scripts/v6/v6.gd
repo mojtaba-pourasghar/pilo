@@ -25,6 +25,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_sound": n = Water.new()
 		"v6_treasure": n = Treasure.new()
 		"v6_golden": n = Golden.new()
+		"v6_zip": n = Zip.new()
 		"v6_fountain": n = V6Water.Fountain.new()
 		"v6_pool": n = V6Water.Pool.new()
 		"v6_levers": n = V6Water.Levers.new()
@@ -312,6 +313,8 @@ class Task extends Base:
 		var tool := String(d.get("tool", ""))
 		if tool != "" and Inventory.tool_level(tool) <= 0:
 			return "tool"
+		if d.has("supply") and Inventory.supply(String(d.supply)) <= 0:
+			return "supply"                                     # Q143: an optional job that uses up a wedge / rope from the bag
 		var c := String(d.get("carry", ""))
 		if c != "" and int(st().carry.get(c, 0)) < int(d.get("n", 1)):
 			return "carry"
@@ -380,6 +383,8 @@ class Task extends Base:
 		var c := String(d.get("carry", ""))
 		if c != "":
 			st().take(c, int(d.get("n", 1)))
+		if d.has("supply"):
+			Inventory.use_supply(String(d.supply))
 		if d.has("grant"):
 			Pieces.grant(String(d.grant))
 		if d.has("alt_for"):                       # the sunk piece comes up: it is not lying down there any more
@@ -506,6 +511,10 @@ class Task extends Base:
 				out.append([Vector2(0, -256), Strings.t("v6_need_piece") % Strings.t("piece_" + String(d.pieces[0])), 24, Color("ffb070")])
 			elif why == "form":
 				out.append([Vector2(0, -256), Strings.t("v6_need_form") % UI.fa(int(d.form)), 24, Color("ffb070")])
+			elif why == "supply":
+				out.append([Vector2(0, -256), Strings.t("v6_need_supply") % Strings.t("supply_" + String(d.supply)), 24, Color("ffb070")])
+			elif d.has("supply"):
+				out.append([Vector2(0, -256), Strings.t("v6_use_supply") % [Strings.t("supply_" + String(d.supply)), UI.fa(Inventory.supply(String(d.supply)))], 22, Color("fff6dc")])
 		return out
 
 
@@ -1434,3 +1443,68 @@ class Golden extends Base:
 		var end := Vector2(float(d.x1) - float(d.x0), float(d.get("y1", d.y)) - float(d.y))
 		draw_line(Vector2.ZERO, end, Color("c9932e"), 14.0)
 		draw_line(Vector2(0, -5), end + Vector2(0, -5), Color("ffd27a", 0.8 + 0.2 * sin(_t * 3.0)), 4.0)
+
+
+## Q143: a rope slide from a marked rope peg ("needs": the flag of the job that tied the grandfather's rope there). Standing at
+## the peg and running toward the far end he hangs from the rope and slides down it to (x1, y1) (his feet). Optional shortcut.
+class Zip extends Base:
+	var riding := false
+	var u := 0.0
+	var rides := 0
+	var _cool := 0.0
+	const HANG := 215.0                ## from his feet up to his hands on the rope
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("v6_zip")
+
+	func tied() -> bool:
+		return st().all_of(d.get("needs", []))
+
+	func _ends() -> Array:
+		return [Vector2(float(d.x), float(d.y) - HANG), Vector2(float(d.x1), float(d.y1) - HANG)]
+
+	func step(delta: float) -> void:
+		_cool = maxf(0.0, _cool - delta)
+		var a: HeroBody = st().actor()
+		if a == null or st().actor_id() != "hero":
+			return
+		var e: Array = _ends()
+		var dir := signf(float(d.x1) - float(d.x))
+		if not riding:
+			if tied() and _cool <= 0.0 and a.is_on_floor() and absf(a.global_position.x - float(d.x)) < 50.0 and absf(a.global_position.y - float(d.y)) < 40.0 \
+					and level.control.run * dir > 0.2:
+				riding = true
+				u = 0.0
+				rides += 1
+				a.frozen = true
+				Snd.play("rope_cut", -6.0, 1.3)
+			return
+		var e0: Vector2 = e[0]
+		var e1: Vector2 = e[1]
+		u = minf(1.0, u + delta * float(d.get("speed", 560.0)) / e0.distance_to(e1))
+		a.global_position = e0.lerp(e1, u) + Vector2(0, HANG)
+		a.facing = dir
+		if u >= 1.0:
+			riding = false
+			_cool = 1.0
+			a.frozen = false
+			a.velocity = Vector2(dir * 160.0, 0.0)
+
+	func _draw() -> void:
+		var e := _ends()
+		var o := global_position
+		# the peg: a stake with a red-ochre band (the mark), always seen; the rope only once it is tied
+		draw_rect(Rect2(-7, -70, 14, 70), Color("6b4a2e"))
+		draw_rect(Rect2(-9, -58, 18, 10), Color("b5523b"))
+		if tied():
+			var sag := Vector2(0, 26)
+			var e0: Vector2 = e[0]
+			var e1: Vector2 = e[1]
+			var prev: Vector2 = e[0] - o
+			for i in range(1, 13):
+				var k := i / 12.0
+				var p2: Vector2 = e0.lerp(e1, k) - o + sag * sin(k * PI)
+				draw_line(prev, p2, Color("8a6a3a"), 4.0)
+				prev = p2
+			draw_rect(Rect2(e1 - o + Vector2(-7, 0), Vector2(14, HANG)), Color("6b4a2e"))

@@ -184,6 +184,24 @@ static func supply(id: String) -> int:
 	return int(_st().get("supplies", {}).get(id, 0))
 
 
+## Q143: a wedge / rope bought in the shop (the supplies tab), one at a time
+static func buy_supply(id: String) -> bool:
+	var d: Dictionary = shop().get("supplies", {}).get(id, {})
+	if d.is_empty() or not _pay(int(d.coins)):
+		return false
+	add_supply(id, 1)
+	return true
+
+
+## Q143: one wedge / rope used up in a level (false: none left)
+static func use_supply(id: String) -> bool:
+	if supply(id) <= 0:
+		return false
+	_st().supplies[id] = supply(id) - 1
+	Economy._save()
+	return true
+
+
 static func treasure_taken(key: String) -> bool:
 	return bool(_st().get("treasures", {}).get(key, false))
 

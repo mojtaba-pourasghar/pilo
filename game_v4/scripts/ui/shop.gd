@@ -562,6 +562,21 @@ func _page_supplies() -> void:
 	for k in packs.size():
 		_card("arrows_%d" % k, Rect2(1224.0 - 376.0 * k, 640, 350, 350), "i_bow", UI.fa(int(packs[k][0])) + " " + Strings.t("shop_unit_arrows"),
 			UI.fa(int(packs[k][1])) + coin, _buy_arrows.bind(k))
+	var sup: Dictionary = Inventory.shop().get("supplies", {})               # Q143: the grandfather's wedge and rope (one each)
+	var i2 := 0
+	for id in ["wedge", "rope"]:
+		if sup.has(id):
+			_card("supply_" + id, Rect2(96.0 + 180.0 * i2, 640, 170, 350), "i_hammer" if id == "wedge" else "i_friends",
+				Strings.t("supply_" + id) + " (" + UI.fa(Inventory.supply(id)) + ")", UI.fa(int(sup[id].coins)) + coin, _buy_supply.bind(id))
+			i2 += 1
+
+
+func _buy_supply(id: String) -> void:
+	if not Inventory.buy_supply(id):
+		_say("ho_need_coins")
+		return
+	_say("shop_bought")
+	_redraw()
 
 
 func _page_looks() -> void:

@@ -65,7 +65,10 @@ props = [
     {"type": "v6_at", "x": 2720, "y": FLOOR3, "flag": "at_s3", "say": "l3a_say_cave", "r": 90, "pan": [3270, 860], "pan_secs": 2.0},
     # ---------------------------------------------------------------- S3 the lever cave
     {"type": "v6_levers", "x": 2650, "y": FLOOR3, "x0": 2650, "x1": 3150, "floor": FLOOR3, "mural": [3330, 700],
-     "flags": ["lv1", "lv2", "lv3"], "set": "levers_ok", "pair": "ch01_l3_order"},
+     "flags": ["lv1", "lv2", "lv3"], "set": "levers_ok", "pair": "ch01_l3_order", "wedge": "hatch_wedged"},
+    # Q143: the grandfather's wedge (optional, from the bag): jammed in the flood hatch it holds back the water of one wrong pull
+    {"type": "v6_task", "x": 2985, "y": FLOOR3, "who": "hero", "flag": "hatch_wedged", "look": "hatch", "hold": 1.0, "supply": "wedge", "r": 45,
+     "tag": "l3a_tag_wedge", "say": "l3a_say_wedged"},
     {"type": "v6_say", "x": 2860, "y": FLOOR3, "key": "l3a_say_fish", "r": 140},
     {"type": "v6_task", "x": 2900, "y": FLOOR3, "who": "hero", "flag": "lv1", "look": "lever", "strike": 3, "say": "l3a_say_lv1", "tag": "l3a_tag_lv1"},
     {"type": "v6_task", "x": 3050, "y": FLOOR3, "who": "hero", "flag": "lv2_hook", "look": "hook", "hold": 1.2, "tool": "lever_hook", "say": "l3a_say_hook"},
@@ -90,6 +93,10 @@ props = [
     {"type": "v6_wall", "x": 3330, "y": 560, "h": 260, "w": 40},
     {"type": "pickup", "kind": "wedge", "x": 3010, "y": 548},         # Q141: the grandfather's spare wedge and rope (side path)
     {"type": "pickup", "kind": "rope", "x": 3740, "y": 288},
+    # Q143: the rope peg at the end of the old root (optional, from the bag): a rope slide over the cave mouth to the air hatch of S5
+    {"type": "v6_task", "x": 3240, "y": 560, "who": "hero", "flag": "rope_tied", "look": "rope", "hold": 1.2, "supply": "rope", "r": 50,
+     "needs": ["levers_ok"], "tag": "l3a_tag_rope", "say": "l3a_say_rope"},
+    {"type": "v6_zip", "x": 3290, "y": 560, "x1": 4790, "y1": 780, "needs": ["rope_tied"]},
     {"type": "v6_say", "x": 4790, "y": 780, "key": "l3a_say_hatch", "r": 120},
     # ---------------------------------------------------------------- S5 behind the curtain
     {"type": "v6_at", "x": 4150, "y": FLOOR3, "flag": "at_s5", "r": 80},
@@ -117,7 +124,7 @@ props = [
 
 data = {
     "id": "CH01_L3_A", "chapter_id": 1, "level_id": 3, "era": "old", "hero_id": "grandfather", "companion_id": "pilo_elder",
-    "v6": True, "systems": ["camera", "scarcity", "painted_ground"],
+    "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "hit_flash": "warm",
     "_note": "TASK_46: rebuilt in the V6 format from CH01_L3_PUZZLES_AND_SURVIVAL (H7). Written by tools/levels/build_ch01_l3_a.py - change it there.",
     "objective": "l3a_goal", "difficulty": 3, "duration_target": 95, "bottom": 3100, "stars": [30, 60, 90],
     "cages": [], "key_spots": [], "sections": [], "vines": [],

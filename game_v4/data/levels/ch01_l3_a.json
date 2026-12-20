@@ -11,6 +11,7 @@
   "scarcity",
   "painted_ground"
  ],
+ "hit_flash": "warm",
  "_note": "TASK_46: rebuilt in the V6 format from CH01_L3_PUZZLES_AND_SURVIVAL (H7). Written by tools/levels/build_ch01_l3_a.py - change it there.",
  "objective": "l3a_goal",
  "difficulty": 3,
@@ -442,7 +443,21 @@
     "lv3"
    ],
    "set": "levers_ok",
-   "pair": "ch01_l3_order"
+   "pair": "ch01_l3_order",
+   "wedge": "hatch_wedged"
+  },
+  {
+   "type": "v6_task",
+   "x": 2985,
+   "y": 1000,
+   "who": "hero",
+   "flag": "hatch_wedged",
+   "look": "hatch",
+   "hold": 1.0,
+   "supply": "wedge",
+   "r": 45,
+   "tag": "l3a_tag_wedge",
+   "say": "l3a_say_wedged"
   },
   {
    "type": "v6_say",
@@ -638,6 +653,32 @@
    "kind": "rope",
    "x": 3740,
    "y": 288
+  },
+  {
+   "type": "v6_task",
+   "x": 3240,
+   "y": 560,
+   "who": "hero",
+   "flag": "rope_tied",
+   "look": "rope",
+   "hold": 1.2,
+   "supply": "rope",
+   "r": 50,
+   "needs": [
+    "levers_ok"
+   ],
+   "tag": "l3a_tag_rope",
+   "say": "l3a_say_rope"
+  },
+  {
+   "type": "v6_zip",
+   "x": 3290,
+   "y": 560,
+   "x1": 4790,
+   "y1": 780,
+   "needs": [
+    "rope_tied"
+   ]
   },
   {
    "type": "v6_say",

@@ -11,6 +11,7 @@
   "scarcity",
   "painted_ground"
  ],
+ "hit_flash": "warm",
  "_note": "TASK_46 part B: rebuilt in the V6 format from CH01_L3_PUZZLES_AND_SURVIVAL (L3-B). Written by tools/levels/build_ch01_l3_b.py - change it there. WITHOUT the deed (the deep pool, the shadow eel, the wide wave ring): ch01_l3_b_nodeed.",
  "objective": "l3b_goal",
  "difficulty": 3,

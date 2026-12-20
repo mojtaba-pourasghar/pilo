@@ -127,7 +127,7 @@ def build(deed):
 
     data = {
         "id": "CH01_L3_B", "chapter_id": 1, "level_id": 3, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
-        "v6": True, "systems": ["camera", "scarcity", "painted_ground"],
+        "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "hit_flash": "warm",
         "_note": "TASK_46 part B: rebuilt in the V6 format from CH01_L3_PUZZLES_AND_SURVIVAL (L3-B). Written by tools/levels/build_ch01_l3_b.py - change it there. "
                  + ("With the deed new_channel (the shallow pool, the small wave ring)." if deed else "WITHOUT the deed (the deep pool, the shadow eel, the wide wave ring): ch01_l3_b_nodeed."),
         "objective": "l3b_goal", "difficulty": 3, "duration_target": 105, "bottom": 2600, "stars": [30, 60, 90],

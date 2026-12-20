@@ -13,6 +13,10 @@
   "lantern_bell": {"hero": "grandfather", "coins": 170},
   "song_mark": {"hero": "grandfather", "coins": 180}
  },
+ "supplies": {"_note": "Q143: the grandfather's consumable wedge and rope (also found on side paths). Optional: never needed to go on. Placeholder prices (NEEDS_OWNER_APPROVAL).",
+  "wedge": {"hero": "grandfather", "coins": 20},
+  "rope": {"hero": "grandfather", "coins": 20}
+ },
  "tool_max_level": 3,
  "tool_upgrade_coins": {"2": 400, "3": 900},
  "self_upgrades": {

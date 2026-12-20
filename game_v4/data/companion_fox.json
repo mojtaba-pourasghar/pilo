@@ -57,7 +57,8 @@
    "attack_range": 900,
    "attack_cooldown": 3.0,
    "speed": 640,
-   "scale": 0.17,
+   "scale": 0.098,
+   "_note_scale": "Q143 (8-ب): the grown fox (form 2, HEAVY) is about 75 % of the hero's height on screen, never under 80 px (was 0.17).",
    "power": "hits one creature, faster"
   },
   "3": {
