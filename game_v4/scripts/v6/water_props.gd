@@ -118,6 +118,8 @@ class Pool extends V6.Base:
 		log_body.position.y = level_y - global_position.y - 16.0
 
 	func top() -> float:
+		if d.has("drain") and st().has(String(d.drain)):     # Q141: the water turned away (levers): the pool runs dry, the stones show
+			return float(d.low)
 		return float(d.high) if st().has(String(d.flag)) else float(d.low)
 
 	func step(delta: float) -> void:
@@ -127,7 +129,8 @@ class Pool extends V6.Base:
 			risen = true
 		log_body.position.y = level_y - global_position.y - 16.0
 		var a: HeroBody = st().actor()
-		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and a.global_position.y > level_y + 30.0:
+		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and a.global_position.y > level_y + 30.0 \
+				and a.global_position.y < float(d.get("bed", d.low)) + 5.0:          # (Q141: below the bed - the river stones down to the tunnel - is no pool)
 			a.velocity.y = minf(a.velocity.y, -320.0)          # it floats him up to the surface
 			a.velocity.x *= 0.92
 		if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and absf(a.global_position.y - level_y - 15.0) < 35.0:

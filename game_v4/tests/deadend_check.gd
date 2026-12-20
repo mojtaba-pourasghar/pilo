@@ -3,6 +3,11 @@ extends SceneTree
 ## same inputs a finger gives (run + a jump when a wall blocks), tries to go RIGHT (and, if that fails, LEFT) for 3 s.
 ## A point is a DEAD END when neither direction moves him >= 120 px and he is not at a level end that has a visible cliff.
 ##   LEVEL=ch01_l1_a [STEP=200] godot --headless --fixed-fps 60 -s res://tests/deadend_check.gd
+## Q141 (rule 16): V6 levels ("v6": true) have their own mode (_run_v6); the L1 mode below is unchanged. In V6 a point is a DEAD END
+## when, from it, neither running/jumping (5 s each way, root boards included) moves the actor >= 120 px AND what holds him is not a
+## closed way whose job can be done from his side (a gate with a readable reason whose flags a job / place / arena on this side sets).
+## Besides, the data chain: every goal's flag and every flag a gate or a job needs must be made by something in the level whose own
+## needs are made too (a puzzle that can never be finished is a dead end even where the hero can still walk).
 var level: Node2D
 var hero: HeroBody
 var ctl: TouchControl
@@ -10,6 +15,14 @@ var ctl: TouchControl
 
 func _init() -> void:
 	OS.set_environment("DEEDS_PATH", OS.get_user_data_dir() + "/pilo_deadend_deeds.json")
+	if OS.get_environment("LEVEL").begins_with("ch01_l1_") == false:        # (V6: no intro window, own temporary saves)
+		var dir := OS.get_user_data_dir() + "/deadend_v6_" + OS.get_environment("V6_TAG")
+		for pair in [["EC_PATH", "eco"], ["PIECES_PATH", "pieces"], ["CARDS_PATH", "cards"], ["PROGRESS_PATH", "progress"]]:
+			OS.set_environment(String(pair[0]), dir + String(pair[1]) + ".json")
+			DirAccess.remove_absolute(dir + String(pair[1]) + ".json")
+		OS.set_environment("NO_INTRO", "1")
+		OS.set_environment("SKIP_LOADING", "1")
+		OS.set_environment("NO_ARENA", "1")         # (the guardian's fight is a job of its own: arena_check tests it)
 	Flow.level = OS.get_environment("LEVEL")
 	level = load("res://scenes/main.tscn").instantiate()
 	root.add_child(level)
@@ -96,6 +109,9 @@ func _try(dir: float, seconds: float) -> float:
 
 func _run() -> void:
 	await process_frame
+	if bool(level.data.get("v6", false)):
+		await _run_v6()
+		return
 	hero = level.hero
 	ctl = level.control
 	ctl.set_process(false)
@@ -134,3 +150,134 @@ func _run() -> void:
 	for d in dead:
 		print("  DEAD ", d)
 	quit(1 if dead.size() > 0 else 0)
+
+
+# ------------------------------------------------------------------------------------------------ Q141: the V6 mode
+## the flags something in the level makes, with what that thing needs and where it stands
+func _makers() -> Dictionary:
+	var out := {}
+	for pd in level.data["props"]:
+		var t := String(pd.type)
+		var made: Array = []
+		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena"]:
+			made.append(String(pd.flag))
+		if t == "v6_levers" and pd.has("set"):
+			made.append(String(pd.set))
+		if t == "v6_item":
+			made.append("got_piece")
+		if t == "v6_piece":
+			made.append("piece_" + String(pd.id))
+		for f in made:
+			if not out.has(f):
+				out[f] = []
+			out[f].append({"x": float(pd.get("x", pd.get("x0", 0.0))), "needs": pd.get("needs", []), "type": t})
+	for r in level.data.get("rules", []):
+		if r.has("set"):
+			out[String(r.set)] = [{"x": -1e9, "needs": r.get("all", []), "type": "rule"}]
+	for f in (level.data.get("party", {}) as Dictionary).get("flags", []):
+		out[String(f)] = [{"x": -1e9, "needs": [], "type": "party"}]
+	if level.data.has("resume_flags"):
+		pass
+	return out
+
+
+## every flag in `list` can be made (its maker's needs too, no loops); "never" is the end marker of a goal list
+func _makeable(f: String, makers: Dictionary, seen: Array) -> bool:
+	if f == "never" or f.begins_with("piece_"):
+		return true
+	if seen.has(f) or not makers.has(f):
+		return false
+	for m in makers[f]:
+		var ok := true
+		for n in m.needs:
+			if not _makeable(String(n), makers, seen + [f]):
+				ok = false
+		if ok:
+			return true
+	return false
+
+
+## standing places: the ground (not buried in a hill) and the root boards / walkways
+func _stands(x: float) -> Array:
+	var ys := surfaces(level.data["ground"], x)
+	for pd in level.data["props"]:
+		if String(pd.type) in ["walkway", "bridge", "log"] and float(pd.x0) <= x and x <= float(pd.x1):
+			var y1 := float(pd.get("y1", pd.y))
+			ys.append(float(pd.y) + (y1 - float(pd.y)) * (x - float(pd.x0)) / maxf(float(pd.x1) - float(pd.x0), 1.0))
+	return ys
+
+
+## the closed way that holds him (a v6 gate / wall still shut within 200 px of where he stopped), or {}
+func _holding_gate(at: Vector2) -> Dictionary:
+	for g in get_nodes_in_group("v6_gate"):
+		if not bool(g.open) and absf(g.global_position.x - at.x) < 200.0 and at.y <= g.global_position.y + 40.0 and at.y >= g.global_position.y - float(g.d.get("h", 1300.0)) - 40.0:
+			return g.d
+	return {}
+
+
+func _run_v6() -> void:
+	Flow.level = ""                     # (no preparation window from a tool job: that window pauses the game)
+	hero = level.hero
+	ctl = level.control
+	ctl.set_process(false)
+	ctl.set_process_unhandled_input(false)
+	var makers := _makers()
+	var bad: Array = []
+	# 1) the data chain
+	for g in level.data.get("goals", []):
+		if not _makeable(String(g.until), makers, []):
+			bad.append("goal %s: flag %s is never made" % [g.key, g.until])
+	for pd in level.data["props"]:
+		for n in pd.get("needs", []):
+			if not _makeable(String(n), makers, []):
+				bad.append("%s at x=%d needs %s, which nothing makes" % [pd.type, int(pd.get("x", pd.get("x0", 0))), n])
+		if String(pd.type) == "v6_gate" and not pd.has("why"):
+			bad.append("gate at x=%d has no readable reason (why)" % int(pd.x))
+	# 2) the walk test from every standing place
+	var step := float(OS.get_environment("STEP")) if OS.get_environment("STEP") != "" else 200.0
+	var b: Array = level.data["bounds"]
+	var x := float(OS.get_environment("XMIN")) if OS.get_environment("XMIN") != "" else float(b[0]) + 100.0
+	var xmax := float(OS.get_environment("XMAX")) if OS.get_environment("XMAX") != "" else float(b[1]) - 60.0
+	var n := 0
+	var waits := 0
+	while x < xmax:
+		for y in _stands(x):
+			paused = false
+			level.set("_finished", false)          # (a probe that walked through the exit gate ended the level: undo that)
+			hero.control = ctl
+			for w in get_nodes_in_group("prep_window"):
+				w.queue_free()
+			await reset_hero(x, y)
+			n += 1
+			var r := await _try(1.0, 5.0)
+			var stop_r := hero.global_position
+			if r >= 120.0 or hero.global_position.x >= float(b[1]) - 160.0:
+				continue
+			await reset_hero(x, y)
+			var l := await _try(-1.0, 5.0)
+			if l >= 120.0 or hero.global_position.x <= float(b[0]) + 160.0:
+				continue
+			# held both ways: fine only if a closed way holds him and its job can be done from his side
+			var held := false
+			for at in [stop_r, hero.global_position]:
+				var gd := _holding_gate(at)
+				if gd.is_empty():
+					continue
+				var side := -1.0 if at.x < float(gd.x) else 1.0
+				var doable := true
+				for f in gd.get("needs", []):
+					var any := false
+					for m in makers.get(String(f), []):
+						if (float(m.x) - float(gd.x)) * side > 0.0 or m.type == "rule" or m.type == "party":
+							any = true
+					doable = doable and any
+				held = held or doable
+			if held:
+				waits += 1
+				continue
+			bad.append("x=%d y=%d  R%d L%d  stopped at %s (swim=%s floor=%s frozen=%s actor=%s state=%s working=%s)" % [x, y, int(r), int(l), hero.global_position, hero.swimming, hero.is_on_floor(), hero.frozen, level.v6.actor_id(), hero.state, hero.get_meta("working", false)])
+		x += step
+	print("DEADEND v6 %s positions=%d waiting_for_a_job=%d dead=%d" % [level.data.get("id", ""), n, waits, bad.size()])
+	for d in bad:
+		print("  DEAD ", d)
+	quit(1 if bad.size() > 0 else 0)

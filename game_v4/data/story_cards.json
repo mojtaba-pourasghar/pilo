@@ -1,9 +1,45 @@
 {
  "ch01_l2": {
-  "in": ["story_ch01_l2_in_1", "story_ch01_l2_in_2", "story_ch01_l2_in_3"],
-  "mid": ["story_ch01_l2_mid_1", "story_ch01_l2_mid_2"],
-  "mid_partial": ["story_ch01_l2_mid_1", "story_ch01_l2_mid_partial_2"],
-  "out": ["story_ch01_l2_out_1", "story_ch01_l2_out_2"],
-  "full_needs": ["W2"]
+  "in": [
+   "story_ch01_l2_in_1",
+   "story_ch01_l2_in_2",
+   "story_ch01_l2_in_3"
+  ],
+  "mid": [
+   "story_ch01_l2_mid_1",
+   "story_ch01_l2_mid_2"
+  ],
+  "mid_partial": [
+   "story_ch01_l2_mid_1",
+   "story_ch01_l2_mid_partial_2"
+  ],
+  "out": [
+   "story_ch01_l2_out_1",
+   "story_ch01_l2_out_2"
+  ],
+  "full_needs": [
+   "W2"
+  ]
+ },
+ "ch01_l3": {
+  "in": [
+   "story_ch01_l3_in_1",
+   "story_ch01_l3_in_2",
+   "story_ch01_l3_in_3"
+  ],
+  "mid": [
+   "story_ch01_l3_mid_1"
+  ],
+  "mid_partial": [
+   "story_ch01_l3_mid_partial_1"
+  ],
+  "out": [
+   "story_ch01_l3_out_1",
+   "story_ch01_l3_out_2"
+  ],
+  "full_needs": [
+   "W3"
+  ],
+  "_note": "Q141: text from V6_07 «L3 آبشار قدیمی» (the end card says کلیدک); NEEDS_OWNER_APPROVAL"
  }
 }

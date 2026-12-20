@@ -743,6 +743,8 @@ class FlagAt extends Base:
 			st().set_flag(String(d.flag))
 			if d.has("say"):
 				level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
+			if d.has("pan") and level.get("cam") != null:      # Q141: once, a soft 2 s look around the room (no second time)
+				level.cam.call("pan", Vector2(float(d.pan[0]), float(d.pan[1])), float(d.get("pan_secs", 2.0)))
 
 
 ## A line of a character when the hero reaches x (rule 19).

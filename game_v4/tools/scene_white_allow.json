@@ -67,8 +67,8 @@
  {"level": "ch01_l2_b", "x0": 6039, "x1": 6159, "y0": 405, "y1": 525, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"},
  {"level": "ch01_l2_a", "x0": 3579, "x1": 3669, "y0": 1479, "y1": 1569, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"},
  {"level": "ch01_l2_a", "x0": 4769, "x1": 4859, "y0": 415, "y1": 505, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"},
- {"level": "ch01_l3_a", "x0": 3990, "x1": 4110, "y0": 890, "y1": 1010, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124)"},
- {"level": "ch01_l3_a", "x0": 5700, "x1": 5790, "y0": 840, "y1": 930, "why": "the eye glint of the guardian's placeholder rig at the arena door (en03, the same art as level 2; a specular highlight under 50 px; Q140 asks)"},
- {"level": "ch01_l3_a", "x0": 2650, "x1": 2740, "y0": 860, "y1": 960, "why": "a pale light gap in the painted background behind the wheel (placeholder backdrop of level 2; 55 px; Q140 asks)"},
- {"level": "ch01_l3_a", "x0": 4400, "x1": 4950, "y0": 850, "y1": 1020, "why": "the painted waterfall of the S5 background painting behind the curtain pool (part of the background art, not a sprite edge or halo); listed in Q140 for owner approval"}
+ {"level": "ch01_l3_a", "x0": 3990, "x1": 4110, "y0": 890, "y1": 1010, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124) [Q141: approved only until the final art comes]", "until_final_art": true},
+ {"level": "ch01_l3_a", "x0": 5700, "x1": 5790, "y0": 840, "y1": 930, "why": "the eye glint of the guardian's placeholder rig at the arena door (en03, the same art as level 2; a specular highlight under 50 px; Q140 asks) [Q141: approved only until the final art comes]", "until_final_art": true},
+ {"level": "ch01_l3_a", "x0": 2650, "x1": 2740, "y0": 860, "y1": 960, "why": "a pale light gap in the painted background behind the wheel (placeholder backdrop of level 2; 55 px; Q140 asks) [Q141: approved only until the final art comes]", "until_final_art": true},
+ {"level": "ch01_l3_a", "x0": 4400, "x1": 4950, "y0": 850, "y1": 1020, "why": "the painted waterfall of the S5 background painting behind the curtain pool (part of the background art, not a sprite edge or halo) [Q141: approved only until the final art comes]", "until_final_art": true}
 ]

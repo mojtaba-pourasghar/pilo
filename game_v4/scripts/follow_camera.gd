@@ -15,6 +15,12 @@ var drop := 0.16                    ## the camera looks this share of the view a
 var focus_y := INF                  ## a world y that must stay in view (the cage's floor while he is above it: TASK_36 row 1)
 var ceil_y := INF                   ## a world y that must stay in view BELOW the HUD (the beam the cage hangs from: TASK_37 row 6)
 var look_k := 1.0                   ## how strongly the level's look-down hints act
+## Q141: a soft show-around (the lever room: all three levers in view at the same zoom, then back). No cut (rule 16):
+## the view eases to `_pan_to` and back over `_pan_len` seconds; the hero keeps his controls.
+var _pan_to := Vector2.INF
+var _pan_t := 0.0
+var _pan_len := 0.0
+var _base := Vector2.ZERO
 
 
 ## The zoom (TASK_07): 0.85 shows Arsam ~140 px tall on a 720p screen (was 0.58 = ~94 px). The hero stands in the left
@@ -37,6 +43,17 @@ func snap() -> void:
 	if hero:
 		_ground_y = hero.global_position.y
 		global_position = _target()
+
+
+func pan(to: Vector2, secs := 2.0) -> void:
+	_pan_to = to
+	_base = global_position
+	_pan_len = maxf(secs, 0.5)
+	_pan_t = 0.0
+
+
+func panning() -> bool:
+	return _pan_to != Vector2.INF
 
 
 func shake(px: float) -> void:
@@ -85,8 +102,20 @@ func _process(delta: float) -> void:
 			want_look = float(z[2])
 	_look = lerpf(_look, want_look, 1.0 - exp(-delta * 3.0))
 	var goal := _target()
+	if _pan_to != Vector2.INF:            # (Q141: follow from the un-panned place, so the look-around is a clean offset on top)
+		global_position = _base
 	global_position = global_position.lerp(goal, 1.0 - exp(-delta * 7.0))
 	# never lose him: the hero always stays inside the middle of the view (between 16% and 86% of its height)
 	global_position.y = clampf(global_position.y, hero.global_position.y - view.y * 0.36, hero.global_position.y + view.y * (0.34 if focus_y == INF else 0.42))
+	if _pan_to != Vector2.INF:
+		_pan_t += delta
+		# ease in (30%), hold, ease out (30%): a smooth weight 0..1..0
+		var u := _pan_t / _pan_len
+		var w := smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(0.7, 1.0, u))
+		_base = global_position
+		global_position = global_position.lerp(_pan_to, w)
+		if _pan_t >= _pan_len:
+			_pan_to = Vector2.INF
+			global_position = _base
 	_shake = maxf(0.0, _shake - delta * 30.0)
 	offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake

@@ -6,6 +6,9 @@ extends "res://tests/v6_bot.gd"
 ##   godot --headless --path game_v4 --fixed-fps 60 -s res://tests/l3a_bot.gd -- [--seed=N] [--nodeed] [--nop2] [--party=...]
 ## --nodeed: the channel stone (the optional deed) is left. --nop2: without P2 (from L2-A): A still ends, W3 stays undone.
 ## --nohook: the hook is not bought: the role gate inside must stop him at the heavy lever and offer the shop.
+## --route=lower|upper (Q141): after the levers, into S5 by the lower way (the dry pool, the river stones, the flooded tunnel to the
+## bottom of S5) or the upper way (the old root over the cave mouth and the curtain, down through the air hatch). Default: the
+## middle way (the bank and the thin curtain).
 
 const ZIG := [[2560.0, 1960.0], [2340.0, 1790.0], [2560.0, 1620.0], [2340.0, 1450.0], [2560.0, 1280.0], [2340.0, 1110.0]]
 
@@ -44,8 +47,14 @@ func play_l3a() -> void:
 	var bell := prop("v6_piece", func(d): return String(d.id) == "P3")
 	if bell != null and not bell.taken:
 		await fetch(bell, "P3 (the root bell)")
-	await walk(4150.0, 30.0, "through the opened cave mouth")
-	await curtain()
+	var route := String(args.get("route", "main"))
+	if route == "lower":
+		await lower_way()
+	elif route == "upper":
+		await upper_way()
+	else:
+		await walk(4150.0, 30.0, "through the opened cave mouth")
+		await curtain()
 	if Pieces.has("P2"):
 		await hatch()
 	await walk(5160.0, 40.0, "across the water behind the curtain", 40.0)
@@ -62,6 +71,47 @@ func play_l3a() -> void:
 	else:
 		ok(Pieces.has("W3"), "W3: the side hatch behind the curtain is opened with P2")
 	ok(Deeds.has("new_channel") != args.has("nodeed"), "the deed (the new channel) is %s" % ("left" if args.has("nodeed") else "done"))
+
+
+## Q141 the lower way: the pool runs dry after the levers; down the river stones, through the opened grate, along the tunnel
+func lower_way() -> void:
+	if dead:
+		return
+	var pool := prop("v6_pool")
+	await until(func(): return pool.level_y >= float(pool.d.low) - 2.0, 8.0, "the levers turned the water: the pool runs dry")
+	var a: HeroBody = level.v6.actor()
+	if a.global_position.y < 900.0:
+		await walk(3700.0, 30.0, "down from the high lever into the dry pool")
+	await walk(3800.0, 30.0, "across the dry pool bed to the river stones")
+	await walk(4000.0, 30.0, "down the river stones and through the opened grate", 20.0)
+	var b: HeroBody = level.v6.actor()
+	check(b.global_position.y > 1300.0 and prop("v6_curtain").pushes == 0, "in the flooded tunnel under the bank (y %.0f), not over it" % b.global_position.y)
+	await walk(4380.0, 40.0, "along the tunnel into S5", 40.0)
+	check(level.v6.actor().swimming and prop("v6_curtain").pushes == 0, "came up into S5 from below (the underwater way in), past the curtain without touching it")
+
+
+## Q141 the upper way: up to the root (S4), along the lip of the falls, over the cave mouth and the curtain, the air hatch
+func upper_way() -> void:
+	if dead:
+		return
+	var a: HeroBody = level.v6.actor()
+	if a.global_position.y < 900.0:
+		await walk(3700.0, 30.0, "down from the high lever")
+	await walk(2780.0, 30.0, "back to the refuge ledge")
+	await climb_to(2700.0, 830.0)
+	await climb_to(2875.0, 690.0)
+	await climb_to(3040.0, 560.0)
+	await climb_to(3110.0, 400.0)
+	await climb_to(3300.0, 260.0)
+	await climb_to(3700.0, 300.0)
+	await climb_to(4100.0, 340.0)
+	check(prop("v6_curtain").pushes == 0, "over the cave mouth and over the curtain")
+	check(Inventory.supply("wedge") >= 1 and Inventory.supply("rope") >= 1, "picked up the spare wedge and rope on the root (wedge %d, rope %d)" % [Inventory.supply("wedge"), Inventory.supply("rope")])
+	await walk(4520.0, 30.0, "down to the next root")
+	await walk(4790.0, 30.0, "to the air hatch")
+	check(absf(level.v6.actor().global_position.y - 780.0) < 30.0, "stands at the air hatch")
+	await walk(4960.0, 40.0, "down through the hatch into the water by the air pocket", 40.0)
+	check(level.v6.actor().swimming, "in the water of S5 from above")
 
 
 ## a jump up to a ledge at (x, y): run toward it, jump when below and near, until he stands on it

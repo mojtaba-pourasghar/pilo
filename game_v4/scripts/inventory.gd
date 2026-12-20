@@ -172,6 +172,18 @@ static func skin_pieces(id: String) -> int:
 	return int(_st().get("skins", {}).get(id, 0))
 
 
+## Q141: the grandfather's spare wedges and ropes found on side paths (scarcity, rule 23). Kept in the save.
+static func add_supply(id: String, n: int) -> void:
+	if not _st().has("supplies"):
+		_st()["supplies"] = {}
+	_st().supplies[id] = int(_st().supplies.get(id, 0)) + n
+	Economy._save()
+
+
+static func supply(id: String) -> int:
+	return int(_st().get("supplies", {}).get(id, 0))
+
+
 static func treasure_taken(key: String) -> bool:
 	return bool(_st().get("treasures", {}).get(key, false))
 

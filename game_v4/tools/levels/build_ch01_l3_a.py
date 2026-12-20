@@ -25,8 +25,11 @@ ZIG = [(2480, 2640, 1960), (2260, 2420, 1790), (2480, 2640, 1620), (2260, 2420, 
 ground = [
     [[-400, FLOOR1], [1200, FLOOR1], [1450, 2490], [1640, 2490], [1820, 2660], [1990, 2660]],
     [[1990, 2300], [2090, 2300], [2290, 2130], [2650, 2130]],
-    [[2650, FLOOR3], [3150, FLOOR3], [3450, 1300], [3750, 1300], [4050, FLOOR3], [4300, FLOOR3], [4420, 1500], [5000, 1500],
+    # Q141 lower way: the pool's bed runs on down as river stones into a flooded tunnel to the bottom of S5 (an underwater way in)
+    [[2650, FLOOR3], [3150, FLOOR3], [3450, 1300], [3750, 1300], [3800, 1310], [3880, 1480], [3990, 1500], [4420, 1500], [5000, 1500],
      [5120, FLOOR3], [7800, FLOOR3]],
+    # the rock bank between the pool and the curtain, over the tunnel (a slab: the tunnel runs under it)
+    {"pts": [[3960, 1050], [4050, FLOOR3], [4300, FLOOR3]], "depth": 100},
 ]
 
 boards = [ledge(a, b, y) for a, b, y in ZIG] + [
@@ -34,6 +37,14 @@ boards = [ledge(a, b, y) for a, b, y in ZIG] + [
     ledge(2820, 2930, 690),          # step to S4
     ledge(2960, 3330, 560),          # S4: the old root on the lip of the falls (optional)
     ledge(3560, 3680, 810),          # the high lever L3: only from the floating log on risen water
+    # Q141 upper way: the old root runs on along the lip of the falls, over the cave mouth and the curtain, down to the air hatch
+    ledge(3800, 3900, 1170),         # a river stone: the step out of the dry pool onto the bank (and down to the tunnel)
+    ledge(3060, 3160, 400),          # a step up from S4
+    ledge(3240, 3480, 260),          # over the treasure wall
+    ledge(3600, 3860, 300),
+    ledge(3960, 4320, 340),          # over the cave mouth (the gate below holds until the levers) and over the curtain
+    ledge(4420, 4640, 600),
+    ledge(4700, 4880, 780),          # the air hatch: down into the water by the air pocket
 ]
 
 props = [
@@ -51,7 +62,7 @@ props = [
     {"type": "v6_boulder", "x0": 2000, "x1": 2650, "x": 2000, "y": 2130, "every": 8.0, "shelters": [[2280, 2410]]},
     {"type": "l1_reed", "x": 2560, "y": 1620, "h": 120, "art": "res://art/l2/reed_ground.png"},
     {"type": "v6_say", "x": 2560, "y": 1620, "key": "l3a_say_reed", "r": 200},
-    {"type": "v6_at", "x": 2720, "y": FLOOR3, "flag": "at_s3", "say": "l3a_say_cave", "r": 90},
+    {"type": "v6_at", "x": 2720, "y": FLOOR3, "flag": "at_s3", "say": "l3a_say_cave", "r": 90, "pan": [3270, 860], "pan_secs": 2.0},
     # ---------------------------------------------------------------- S3 the lever cave
     {"type": "v6_levers", "x": 2650, "y": FLOOR3, "x0": 2650, "x1": 3150, "floor": FLOOR3, "mural": [3330, 700],
      "flags": ["lv1", "lv2", "lv3"], "set": "levers_ok", "pair": "ch01_l3_order"},
@@ -60,11 +71,15 @@ props = [
     {"type": "v6_task", "x": 3050, "y": FLOOR3, "who": "hero", "flag": "lv2_hook", "look": "hook", "hold": 1.2, "tool": "lever_hook", "say": "l3a_say_hook"},
     {"type": "v6_task", "x": 3105, "y": FLOOR3, "who": "tamrel", "flag": "lv2", "look": "lever", "hold": 1.6, "needs": ["lv2_hook"], "say": "l3a_say_pull"},
     {"type": "v6_task", "x": 2690, "y": FLOOR3, "who": "tamrel", "flag": "g1_open", "look": "wheel", "hold": 1.6, "say": "l3a_say_wheel"},
-    {"type": "v6_pool", "x": 3150, "y": FLOOR3, "x0": 3150, "x1": 4050, "low": 1270, "high": 1000, "bed": 1300, "flag": "g1_open",
-     "log_x": 3480, "log_w": 150, "speed": 90},
+    {"type": "v6_pool", "x": 3150, "y": FLOOR3, "x0": 3150, "x1": 3820, "low": 1270, "high": 1000, "bed": 1300, "flag": "g1_open",
+     "log_x": 3480, "log_w": 150, "speed": 90, "drain": "levers_ok"},
     {"type": "v6_task", "x": 3620, "y": 810, "who": "hero", "flag": "lv3", "look": "lever", "hold": 1.2, "say": "l3a_say_lv3"},
     {"type": "v6_piece", "id": "P3", "ring": True, "spots": [[2760, FLOOR3], [3640, 810], [3000, FLOOR3]]},
     {"type": "v6_gate", "x": 4110, "y": FLOOR3, "needs": ["levers_ok"], "why": "l3a_why_levers"},
+    # ---------------------------------------------------------------- Q141 the lower way (after the levers the pool runs dry)
+    {"type": "v6_gate", "x": 4010, "y": 1500, "h": 380, "needs": ["levers_ok"], "why": "l3a_why_tunnel"},
+    {"type": "v6_say", "x": 3800, "y": 1340, "key": "l3a_say_lower", "r": 140, "needs": ["levers_ok"]},
+    {"type": "l1_water", "x0": 3960, "x1": 4300, "y": 1165, "tight": True, "floor": 1500, "bed_tint": [0.4, 0.62, 0.66]},
     {"type": "pickup", "kind": "heart", "x": 4070, "y": 980},
     # ---------------------------------------------------------------- S4 the optional root branch (Shardling treasure)
     {"type": "l1_sidemark", "x": 2690, "y": 1005},
@@ -73,9 +88,12 @@ props = [
     {"type": "v6_treasure", "x": 3170, "y": 560, "aux": "shardling", "room": 120, "h": 240, "key": "ch01_l3_a_shardling",
      "reward": {"coins": 60, "materials": {"iron": 1}, "skin": "skin_gf_fisher_hat"}},
     {"type": "v6_wall", "x": 3330, "y": 560, "h": 260, "w": 40},
+    {"type": "pickup", "kind": "wedge", "x": 3010, "y": 548},         # Q141: the grandfather's spare wedge and rope (side path)
+    {"type": "pickup", "kind": "rope", "x": 3740, "y": 288},
+    {"type": "v6_say", "x": 4790, "y": 780, "key": "l3a_say_hatch", "r": 120},
     # ---------------------------------------------------------------- S5 behind the curtain
     {"type": "v6_at", "x": 4150, "y": FLOOR3, "flag": "at_s5", "r": 80},
-    {"type": "v6_curtain", "x": 4190, "y": FLOOR3, "h": 700, "thick": 2.5, "thin": 1.5},
+    {"type": "v6_curtain", "x": 4190, "y": FLOOR3, "h": 560, "thick": 2.5, "thin": 1.5},
     {"type": "v6_say", "x": 4250, "y": FLOOR3, "key": "l3a_say_unfinished", "r": 160},
     {"type": "v6_task", "x": 4260, "y": FLOOR3, "who": "hero", "flag": "w3_hatch", "look": "hatch", "hold": 1.6, "pieces": ["P2"], "grant": "W3",
      "swim": True, "spots": [[4260, FLOOR3], [4470, 1500], [4880, 1500]], "say": "l3a_say_w3"},
@@ -127,7 +145,9 @@ data = {
     "camera_look": [[1450, 2000, 160], [2650, 4050, -60], [4300, 5120, 220]],
     "dew_paths": [[[[280, 2640], [560, 2640]], 70], [[[1250, 2620], [1440, 2450]], 70],
                   [[[2980, 500], [3140, 500]], 40], [[[2720, 800], [2900, 660]], 60],
-                  [[[4320, 940], [5100, 940]], 110], [[[6500, 940], [7200, 940]], 100]],
+                  [[[4320, 940], [5100, 940]], 110], [[[6500, 940], [7200, 940]], 100],
+                  [[[3260, 200], [3460, 200]], 60], [[[3620, 240], [3840, 240]], 60], [[[3980, 280], [4300, 280]], 60],
+                  [[[4440, 540], [4620, 540]], 60]],
     "cloak": True,
 }
 

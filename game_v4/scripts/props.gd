@@ -928,6 +928,17 @@ class Pickup extends Area2D:
 			draw_texture_rect(_tex, Rect2(-aw * 0.5, -ah * 0.5, aw, ah), false)
 			draw_set_transform(Vector2.ZERO)
 			return
+		if k == "wedge" or k == "rope":       # Q141 PLACEHOLDER (code shapes, art list): a wooden wedge / a coiled rope lying on the board
+			Props.contact(self, Vector2(0, 2), 70.0)
+			var gl2 := 0.5 + 0.5 * sin(_t * 3.0)
+			draw_circle(Vector2(0, -22), 34.0, Color(1.0, 0.82, 0.48, 0.12 + 0.1 * gl2))
+			if k == "wedge":
+				draw_colored_polygon(PackedVector2Array([Vector2(-26, 0), Vector2(26, 0), Vector2(26, -30)]), Color("8a5a2b"))
+				draw_line(Vector2(-20, -2), Vector2(22, -26), Color("a9794a"), 3.0)
+			else:
+				for i in 3:
+					draw_arc(Vector2(0, -16), 20.0 - i * 6.0, 0, TAU, 20, Color("c8a15a").darkened(0.1 * i), 5.0)
+			return
 		var bob := sin(_t * 3.0) * 6.0
 		var h := 84.0 if k == "heart" else 70.0
 		var w := h * float(_tex.get_width()) / float(_tex.get_height())

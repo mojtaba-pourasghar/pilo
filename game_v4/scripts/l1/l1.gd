@@ -814,6 +814,9 @@ void fragment() {
 		right = mid
 		while floor_at(right + 8.0) < INF and right < float(d.x1) + 400.0:
 			right += 8.0
+		if bool(d.get("tight", false)):       # (Q141, L3-A tunnel: the water stays inside x0..x1; L1 data never sets it)
+			left = maxf(left, float(d.x0))
+			right = minf(right, float(d.x1))
 		var bed := PackedVector2Array()      # local, left to right
 		var x := left
 		var deepest := 60.0

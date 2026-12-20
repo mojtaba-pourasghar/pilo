@@ -1134,6 +1134,11 @@ func add_pickup(kind: String, at: Vector2, n_arrows := 4) -> void:
 		_float_text("+" + _fa(n_arrows) + " " + Strings.t("shop_unit_arrows"), at)
 		_puff(at, 6)
 		return
+	if kind == "wedge" or kind == "rope":     # Q141: a spare wedge / rope of the grandfather (side path), into his pack
+		Inventory.add_supply(kind, 1)
+		_float_text("+" + _fa(1) + " " + Strings.t("supply_" + kind), at)
+		_puff(at, 6)
+		return
 	if kind == "heart":
 		hearts_got += 1
 		if not heal(2):                       # TASK_37 row 1: a heart heals first; at full health it is a life for later
