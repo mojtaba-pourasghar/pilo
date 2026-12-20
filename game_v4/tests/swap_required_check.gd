@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
@@ -39,8 +39,13 @@ func run() -> void:
 		for d in level.data.props:
 			if String(d.type) == "v6_arena":
 				var by: Array = Arena.load_data(String(d.arena)).chain.map(func(c): return String(c.by))
-				if by.has("helper") and by.has("companion"):
+				if by.has("helper") and (by.has("companion") or by.has("helper2")):
 					arena_chain.append("arena_chain")
+		# TASK_47 (L4-A): a needed job of the elder cub with its power (SMALL through the root hole) is a forced change too
+		# (V7 L4: «تعویض‌ها: تامرل، تولهٔ بزرگ، شنل، فنویل، زنجیرهٔ آرنا»)
+		var power_jobs: Array = pilo_jobs.filter(func(d): return d.has("power") and not d.has("form")).map(func(d): return "%s(%s)" % [d.flag, d.power])
+		if int(level.data.get("level_id", 0)) >= 4:
+			form_jobs = form_jobs + power_jobs
 		if form_jobs.is_empty():
 			ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
 		else:

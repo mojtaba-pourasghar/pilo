@@ -213,16 +213,16 @@
      2500
     ],
     [
-     2760,
+     2740,
      2500
     ]
    ],
-   "depth": 200
+   "depth": 140
   },
   {
    "pts": [
     [
-     2900,
+     2910,
      2500
     ],
     [
@@ -230,7 +230,7 @@
      2500
     ]
    ],
-   "depth": 200
+   "depth": 140
   },
   {
    "pts": [
@@ -795,7 +795,7 @@
    "type": "l1_water",
    "x0": 1300,
    "x1": 2930,
-   "y": 2695,
+   "y": 2635,
    "tight": true,
    "floor": 3050,
    "bed_tint": [
@@ -821,12 +821,24 @@
    "type": "v6_helper_zone",
    "helper": "kimar",
    "x": -800,
-   "y": 2695,
+   "y": 2635,
    "x0": -800,
    "x1": 2930,
    "mouth": 2830,
    "dive": 12.0,
-   "current": 0.0
+   "current": 0.0,
+   "rescue_empty": true
+  },
+  {
+   "type": "l1_fish",
+   "x0": -350,
+   "x1": 350,
+   "y": 2850,
+   "speed": 70,
+   "guard": true,
+   "cone_clip": true,
+   "standoff": true,
+   "size": 0.6
   },
   {
    "type": "v6_treasure",

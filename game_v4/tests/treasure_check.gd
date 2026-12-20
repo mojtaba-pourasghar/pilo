@@ -75,6 +75,7 @@ func run() -> void:
 	ok(mate != null and String(mate.id) == "shardling" and not mate.trial, "the owned Shardling follows the grandfather")
 	ok(mate != null and mate.use() and other2.open, "its power (crack_wall) opens the room")
 	await l3b_nest()
+	await l4a_flooded()
 	await unload()
 
 
@@ -123,3 +124,77 @@ func l3b_nest() -> void:
 				break
 		await secs(1.0)
 	ok(used and other.open, "L3-B: its double jump beside the cloud door opens it")
+
+
+## TASK_47 (L4-A): the flooded tunnel under the hall: ~3200 px of water with no air pocket. With the hero's own 8 s of air the
+## chest is out of reach (the rescue bubble takes him back first); Kimar's dive (here his free trial) or Brinelet's air reaches it
+func l4a_flooded() -> void:
+	print("--- L4-A the flooded tunnel (Kimar / Brinelet)")
+	OS.set_environment("NO_AUX", "1")
+	Inventory.awaken("pilo_elder")
+	Flow.complete("ch01_l3_a", 3, 0)              # (Kimar's and Brinelet's cards open after L3-A)
+	await load_level("ch01_l4_a")
+	var t: Node2D = prop("v6_treasure")
+	ok(t != null and t.open and t.body == null and String(t.d.aux) == "brinelet", "L4-A: the chest lies open at the end of the flooded tunnel (the water is its door)")
+	var r0 := await _swim_to_chest(t, false)
+	ok(not t.taken and r0 > 0, "L4-A: on his own 8 s of air he does not reach it (the rescue bubble took him back %d time(s))" % r0)
+	await secs(3.0)
+	await load_level("ch01_l4_a")
+	t = prop("v6_treasure")
+	var hud = level.v6.get_meta("hud")
+	var kz: Node2D = prop("v6_helper_zone")
+	put(2680.0, 2300.0)
+	await secs(0.6)
+	ok(kz.offers_trial() and hud.trial_door() == kz, "L4-A: at the dive hole the aux button offers Kimar's free trial")
+	ok(hud.press_aux() and kz.present(), "L4-A: the trial lends Kimar")
+	var c0 := Economy.coins()
+	await _swim_to_chest(t, false)
+	ok(t.taken and Economy.coins() - c0 == int(t.d.reward.coins), "L4-A: with Kimar's dive (air x%.1f) the chest is reached: +%d coins, iron, %s" % [level.hero.air_k, Economy.coins() - c0, t.d.reward.skin])
+	# Brinelet (owned, in the slot): its lamp gives 5 s more air, used once on the way
+	OS.set_environment("NO_AUX", "")
+	Economy.add_coins(1000)
+	Inventory.buy_aux("brinelet")
+	Inventory.equip_aux("brinelet")
+	await load_level("ch01_l4_a")
+	var t2 := V6.make({"type": "v6_treasure", "x": -620.0, "y": 3050.0, "aux": "brinelet", "wall": false, "room": 160, "key": "test_flooded_2", "reward": {"coins": 1}}, level)
+	level.add_child(t2)
+	await secs(0.3)
+	await _swim_to_chest(t2, true)
+	ok(t2.taken, "L4-A: with Brinelet's air (%.1f s + its lamp) the chest is reached too" % (HeroBody.BREATH_MAX * level.hero.air_k))
+
+
+## dive in at the hole by the deep tunnel's east end and swim west along the bed; true = rescued count
+func _swim_to_chest(t: Node2D, lamp: bool) -> int:
+	var a: HeroBody = level.v6.actor()
+	var w := 0.0
+	while a.frozen and w < 10.0:                     # (a rescue still under way finishes first)
+		await process_frame
+		w += 1.0 / 60.0
+	a.global_position = Vector2(2830.0, 2480.0)       # (in at the dive hole: down first, then west along the bed)
+	a.velocity = Vector2.ZERO
+	a.breath = HeroBody.BREATH_MAX * a.air_k
+	var d0 := 0.0
+	while (not a.swimming or d0 < 0.4) and d0 < 3.0:
+		level.control.run = 0.0
+		await process_frame
+		d0 += 1.0 / 60.0
+	var rescued := 0
+	var was := false
+	var time := 0.0
+	while time < 22.0 and not bool(t.taken):
+		level.control.run = -1.0
+		if a.frozen and not was:
+			rescued += 1
+		was = a.frozen
+		if rescued > 0 and not a.frozen and not a.swimming:
+			break
+		if lamp and a.swimming and a.breath < 2.0:
+			var mate := AuxMate.of(level)
+			if mate != null:
+				mate.use()
+		await process_frame
+		time += 1.0 / 60.0
+	level.control.run = 0.0
+	print("   swim: %.1f s, x %.0f, taken %s, rescued %d, air_k %.2f" % [time, a.global_position.x, bool(t.taken), rescued, a.air_k])
+	await secs(0.5)
+	return rescued

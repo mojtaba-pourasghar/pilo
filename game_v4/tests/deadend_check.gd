@@ -163,6 +163,12 @@ func _makers() -> Dictionary:
 			made.append(String(pd.flag))
 		if t == "v6_levers" and pd.has("set"):
 			made.append(String(pd.set))
+		if t == "v6_carving" and pd.has("flag"):          # (TASK_47 L4-A: a carving read at a tunnel's end)
+			made.append(String(pd.flag))
+		if t == "v6_drums" and pd.has("set"):             # (the trunks struck in the carvings' order; it needs what they need)
+			made.append(String(pd.set))
+			pd = pd.duplicate()
+			pd["needs"] = (pd.get("needs", []) as Array) + (pd.get("seen", []) as Array)
 		if t == "v6_item":
 			made.append("got_piece")
 			if pd.has("flag"):                            # (TASK_46 part B: the key at the bottom of the shaft)

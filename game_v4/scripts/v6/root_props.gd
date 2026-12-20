@@ -97,6 +97,8 @@ class HelperZone extends V6.Base:
 	var glide_t := 0.0
 	var glides := 0
 	var dives := 0
+	var rescues := 0
+	var _air0 := 0.0
 	var rig: BlankRig
 
 	func _ready() -> void:
@@ -142,16 +144,24 @@ class HelperZone extends V6.Base:
 		_in = inside(a)
 		match hid():
 			"kimar":
+				var dive_k := (HeroBody.BREATH_MAX + float(d.get("dive", 12.0))) / HeroBody.BREATH_MAX
 				if _in and a.swimming:
 					if present():
-						if not was or a.air_k < 2.5:            # the dive: 12 s more air (8 s -> 20 s), counted once each time in
-							if a.air_k < 2.5:
-								dives += 1
-							a.air_k = (HeroBody.BREATH_MAX + float(d.get("dive", 12.0))) / HeroBody.BREATH_MAX
+						if a.air_k < dive_k - 0.01:              # the dive: 12 s more air (8 s -> 20 s), counted once each time in
+							dives += 1
+							_air0 = a.air_k
+							a.air_k = dive_k
 					else:
 						a.drift_x = -float(d.get("current", 0.0))         # the current pushes him back (no paddle)
-				elif was and not _in:
-					a.air_k = 1.0
+					# "rescue_empty" (L4-A's flooded tunnel): out of air here the rescue bubble takes him back at once (no slow
+					# loss of hearts that would let a player buy the chest with hearts: only Kimar or Brinelet reach it)
+					if bool(d.get("rescue_empty", false)) and a.breath <= 0.0 and not a.frozen:
+						rescues += 1
+						level.say_queued(Strings.t("l4a_say_breathless"), 2.6, "l4a_say_breathless")
+						level.call("rescue", "flooded")
+				elif was and not _in and _air0 > 0.0:
+					a.air_k = _air0                               # (back to what it was: Brinelet's own perk stays)
+					_air0 = 0.0
 			"perin":
 				if present() and _in and not a.is_on_floor() and not a.swimming:
 					if glide_t < float(d.get("glide", 4.0)) and a.velocity.y > -50.0:
@@ -217,8 +227,13 @@ class Drums extends V6.Base:
 	func trunk_x(i: int) -> float:
 		return float(d.trunks[i])
 
+	var _picks := {}
+
+	## the seeded set of rhythm i (chosen once per load: a fresh draw each time part A begins, shared with part B)
 	func pick(i: int) -> int:
-		return V6.pair_pick("ch01_l4_rhythm_%d" % i, (d.sets[i] as Array).size(), String(level.get("level_id")).ends_with("_a"))
+		if not _picks.has(i):
+			_picks[i] = V6.pair_pick("ch01_l4_rhythm_%d" % i, (d.sets[i] as Array).size(), String(level.get("level_id")).ends_with("_a"))
+		return int(_picks[i])
 
 	func rhythm(i: int) -> Array:
 		return d.sets[i][pick(i)]

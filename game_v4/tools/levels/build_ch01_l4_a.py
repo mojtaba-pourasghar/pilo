@@ -44,8 +44,8 @@ ground = [
     {"pts": [[1560, HALL], [2310, HALL]], "depth": 100},
     {"pts": [[2430, HALL], [2990, HALL]], "depth": 100},
     # the deep tunnel's floor with its shallow pit, and the dive hole (2760..2900) into the flooded tunnel
-    {"pts": [[1250, DEEP], [2000, DEEP], [2030, 2590], [2170, 2590], [2200, DEEP], [2760, DEEP]], "depth": 200},
-    {"pts": [[2900, DEEP], [2990, DEEP]], "depth": 200},
+    {"pts": [[1250, DEEP], [2000, DEEP], [2030, 2590], [2170, 2590], [2200, DEEP], [2740, DEEP]], "depth": 140},
+    {"pts": [[2910, DEEP], [2990, DEEP]], "depth": 140},
     # the upper tunnel's shelf over the hall, with the vine chimney's gap (2560..2660); its west end is open (the drop back)
     {"pts": [[1420, UP], [2560, UP]], "depth": 120},
     {"pts": [[2660, UP], [2990, UP]], "depth": 120},
@@ -114,9 +114,11 @@ props = [
     {"type": "l1_sidemark", "x": 2740, "y": DEEP + 5},
     # ---------------------------------------------------------------- the secret: the flooded tunnel (Kimar / Brinelet)
     {"type": "v6_say", "x": 2830, "y": DEEP, "key": "l4a_say_flooded", "r": 120},
-    {"type": "l1_water", "x0": 1300, "x1": 2930, "y": 2695, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
+    {"type": "l1_water", "x0": 1300, "x1": 2930, "y": 2635, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
     {"type": "l1_water", "x0": -800, "x1": 1300, "y": 2440, "tight": True, "floor": LANE, "bed_tint": [0.3, 0.45, 0.4]},
-    {"type": "v6_helper_zone", "helper": "kimar", "x": -800, "y": 2695, "x0": -800, "x1": 2930, "mouth": 2830, "dive": 12.0, "current": 0.0},
+    {"type": "v6_helper_zone", "helper": "kimar", "x": -800, "y": 2635, "x0": -800, "x1": 2930, "mouth": 2830, "dive": 12.0, "current": 0.0, "rescue_empty": True},
+    # rule 26: the chest under water has a living guard (a small fish that patrols the last stretch; dodge it under its turn)
+    {"type": "l1_fish", "x0": -350, "x1": 350, "y": 2850, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.6},
     {"type": "v6_treasure", "x": -620, "y": LANE, "aux": "brinelet", "wall": False, "room": 160, "key": "ch01_l4_a_flooded",
      "reward": {"coins": 80, "materials": {"iron": 2}, "skin": "skin_gf_carved_hammer"}},
     # ---------------------------------------------------------------- S5 up: the vine chimney

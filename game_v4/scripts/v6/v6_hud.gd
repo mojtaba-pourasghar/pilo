@@ -153,6 +153,15 @@ class Pad extends Control:
 		_t += delta
 		queue_redraw()
 
+	## (also read by tests/hubmap_check.gd)
+	func where(hm: Dictionary, me: Vector2) -> String:
+		for sp in hm.get("spokes", []):
+			var ar: Array = sp.get("area", [])
+			if ar.size() == 4 and me.x > float(ar[0]) and me.x < float(ar[2]) and me.y > float(ar[1]) and me.y < float(ar[3]):
+				return String(sp.dir)
+		var hall: Array = hm.get("hall", [])
+		return "hall" if hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1]) else ""
+
 	func _found(hm: Dictionary) -> int:
 		var n := 0
 		for sp in hm.get("spokes", []):
@@ -274,6 +283,7 @@ class Pad extends Control:
 			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color("e8b94a"), false, 2.0)
 			var me: Vector2 = st.actor().global_position
 			var dirs := {"left": Vector2(-62, 0), "right": Vector2(62, 0), "down": Vector2(0, 44), "up": Vector2(0, -44)}
+			var in_spoke := false
 			for sp in hm.get("spokes", []):
 				var end: Vector2 = mc + (dirs.get(String(sp.dir), Vector2.ZERO) as Vector2) * k
 				var got: bool = st.has(String(sp.flag))
@@ -282,9 +292,10 @@ class Pad extends Control:
 				draw_arc(end, 14 * k, 0, TAU, 20, Color("e8b94a"), 2.0)
 				var ar: Array = sp.get("area", [])
 				if ar.size() == 4 and me.x > float(ar[0]) and me.x < float(ar[2]) and me.y > float(ar[1]) and me.y < float(ar[3]):
+					in_spoke = true
 					draw_arc(end, 20 * k + sin(_t * 5.0) * 2.0 * k, 0, TAU, 24, Color("9fe6c8"), 3.0)
 			var hall: Array = hm.get("hall", [])
-			var in_hall: bool = hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1])
+			var in_hall: bool = hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1]) and not in_spoke
 			draw_circle(mc, 20 * k, Color("8a5a2b"))
 			draw_arc(mc, 20 * k, 0, TAU, 24, Color("e8b94a"), 3.0)
 			if hm.has("door_flag"):
