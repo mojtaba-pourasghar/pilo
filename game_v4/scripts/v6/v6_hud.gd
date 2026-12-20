@@ -66,7 +66,7 @@ func has_aux_button() -> bool:
 
 func press_aux() -> bool:
 	var door := trial_door()
-	if door != null and AuxMate.of(level) == null or (door != null and String(AuxMate.of(level).id) != String(door.d.aux)):
+	if door != null and (AuxMate.of(level) == null or String(AuxMate.of(level).id) != String(door.call("trial_id"))):
 		return bool(door.call("try_free"))
 	var a := AuxMate.of(level)
 	return a != null and a.use()
@@ -152,6 +152,13 @@ class Pad extends Control:
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
+
+	func _found(hm: Dictionary) -> int:
+		var n := 0
+		for sp in hm.get("spokes", []):
+			if hud.st.has(String(sp.flag)):
+				n += 1
+		return n
 
 	func _text(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
 		V6.text(self, at, value, size, color)
@@ -254,10 +261,36 @@ class Pad extends Control:
 			draw_arc(c2, rad2 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
 			if mate != null and mate.cool > 0.0:
 				draw_arc(c2, rad2 + 7 * k, -PI / 2, -PI / 2 + TAU * (1.0 - mate.cool / maxf(0.1, mate.cooldown())), 40, Color("9fe6c8"), 6.0)
-			var label := Strings.t("aux_try") if door != null and (mate == null or String(mate.id) != String(door.d.aux)) else Strings.t(String(mate.def.power.name))
+			var label := Strings.t("aux_try") if door != null and (mate == null or String(mate.id) != String(door.call("trial_id"))) else Strings.t(String(mate.def.power.name))
 			V6.tag(self, Vector2(c2.x, c2.y - rad2 - 12 * k), label, int(20 * k), Color("ffe9a8"))
 			for i in 5:
 				draw_circle(c2 + Vector2.from_angle(i * TAU / 5.0 + _t) * 16 * k, 6 * k, Color("ffd27a"))
+		# TASK_47: the small map of a hub / loop level ("hubmap" in the level's data): the hall in the middle, a spoke for each way
+		# out (west / down / up ...), gold where its find is made, and a ring where the hero is now (placeholder, no design yet)
+		var hm: Dictionary = level.data.get("hubmap", {})
+		if not hm.is_empty():
+			var mc := Vector2(view.x - 120 * k, 270 * k)
+			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color(0.06, 0.12, 0.3, 0.8))
+			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color("e8b94a"), false, 2.0)
+			var me: Vector2 = st.actor().global_position
+			var dirs := {"left": Vector2(-62, 0), "right": Vector2(62, 0), "down": Vector2(0, 44), "up": Vector2(0, -44)}
+			for sp in hm.get("spokes", []):
+				var end: Vector2 = mc + (dirs.get(String(sp.dir), Vector2.ZERO) as Vector2) * k
+				var got: bool = st.has(String(sp.flag))
+				draw_line(mc, end, Color("c9932e") if got else Color("5f6b6d"), 6.0 * k)
+				draw_circle(end, 14 * k, Color("ffd27a") if got else Color(0.1, 0.16, 0.3, 0.95))
+				draw_arc(end, 14 * k, 0, TAU, 20, Color("e8b94a"), 2.0)
+				var ar: Array = sp.get("area", [])
+				if ar.size() == 4 and me.x > float(ar[0]) and me.x < float(ar[2]) and me.y > float(ar[1]) and me.y < float(ar[3]):
+					draw_arc(end, 20 * k + sin(_t * 5.0) * 2.0 * k, 0, TAU, 24, Color("9fe6c8"), 3.0)
+			var hall: Array = hm.get("hall", [])
+			var in_hall: bool = hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1])
+			draw_circle(mc, 20 * k, Color("8a5a2b"))
+			draw_arc(mc, 20 * k, 0, TAU, 24, Color("e8b94a"), 3.0)
+			if hm.has("door_flag"):
+				_text(mc + Vector2(0, 7) * k, "✓" if st.has(String(hm.door_flag)) else UI.fa(_found(hm)), int(18 * k))
+			if in_hall:
+				draw_arc(mc, 26 * k + sin(_t * 5.0) * 2.0 * k, 0, TAU, 24, Color("9fe6c8"), 3.0)
 		# TASK_46 (H4): ✦ the form of Pilo (and which one now)
 		if hud.has_form_button():
 			var r2 := hud.form_rect

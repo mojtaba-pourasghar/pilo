@@ -135,6 +135,21 @@ static func equip_aux(id: String) -> bool:
 
 
 ## one free trial per aux creature (V7 §sales: «یک بار امتحان رایگان»)
+## TASK_47: the optional helpers' (Kimar, Perin, ...) one free trial in the whole game, like the aux companions'
+static func helper_trial_used(id: String) -> bool:
+	return bool(_st().get("helper_trial", {}).get(id, false))
+
+
+static func use_helper_trial(id: String) -> bool:
+	if not bool(helper_def(id).get("optional", false)) or helper_trial_used(id) or owns_helper(id):
+		return false
+	if not _st().has("helper_trial"):
+		_st()["helper_trial"] = {}
+	_st().helper_trial[id] = true
+	Economy._save()
+	return true
+
+
 static func aux_trial_used(id: String) -> bool:
 	return bool(_st().get("aux_trial", {}).get(id, false))
 

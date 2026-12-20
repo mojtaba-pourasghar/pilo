@@ -26,6 +26,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_treasure": n = Treasure.new()
 		"v6_golden": n = Golden.new()
 		"v6_zip": n = Zip.new()
+		"v6_beat": n = V6Root.Beat.new()
+		"v6_helper_zone": n = V6Root.HelperZone.new()
 		"v6_fountain": n = V6Water.Fountain.new()
 		"v6_pool": n = V6Water.Pool.new()
 		"v6_levers": n = V6Water.Levers.new()
@@ -1322,6 +1324,9 @@ class Treasure extends Base:
 
 	func can_open(by: String) -> bool:
 		return not open and by == String(d.aux)
+
+	func trial_id() -> String:
+		return String(d.aux)
 
 	## its creature's power was used beside it
 	func open_by(mate: Node) -> void:

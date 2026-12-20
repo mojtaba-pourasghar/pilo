@@ -88,6 +88,9 @@ var _prev_air_vy := 0.0
 ## path pieces (docs/45 section 5): a vine he hangs on, a wind stream that lifts him, wall-runs up tree trunks, slides
 var vine: Node = null              ## the vine he hangs on (it moves him)
 var wind_lift := 0.0               ## upward push of a wind stream this step (set by the stream)
+var drift_x := 0.0                 ## TASK_47: a sideways push this step (px/s; a water current), set by a zone each frame
+var fall_cap := INF                ## TASK_47: the most he may fall this step (px/s; Perin's glider), set by a zone each frame
+var push_x := INF                  ## TASK_47: his sideways speed this step while fall_cap holds him (the glider carries him)
 var wallrun_t := 0.0
 var _wallrun_used := false
 var _vine_cool := 0.0
@@ -273,6 +276,12 @@ func _physics_process(delta: float) -> void:
 		if absf(run) < 0.05 or signf(run) == down:
 			velocity.x = move_toward(velocity.x, down * SLIDE_MAX, 2600.0 * delta)
 	velocity.y = minf(velocity.y, FALL_MAX)
+	if fall_cap < INF and not grounded:
+		velocity.y = minf(velocity.y, fall_cap)
+		if push_x < INF:
+			velocity.x = push_x
+	fall_cap = INF
+	push_x = INF
 
 	water_y = INF
 	climb_x = INF
@@ -529,7 +538,11 @@ func _swim(delta: float, run: float, req: Dictionary, hold: bool) -> void:
 		wallrun_t = 0.0
 	water_y = INF
 	climb_x = INF
+	var drift := drift_x                      # a current (TASK_47): it carries him while it lasts (on top of his own stroke)
+	drift_x = 0.0
+	velocity.x += drift
 	move_and_slide()
+	velocity.x -= drift
 	state = "swim"
 	# the breath: the head under the surface uses it up; at the surface it comes back at once; empty = the rescue bubble
 	in_pocket = null
