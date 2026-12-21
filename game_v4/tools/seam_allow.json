@@ -20,5 +20,12 @@
  {"level": "ch01_l4_b", "x0": 480, "x1": 580, "why": "the placeholder pole of the altar task (code art; the altar of the rhythm stone has no art yet - CH01_L4_ASSETS_NEEDED) [Q146 asks; until the final art comes]", "until_final_art": true},
  {"level": "ch01_l3_b", "x0": 4890, "x1": 4925, "why": "the inner side of the stone wall of the pool basin (a wall of the ground, rule 16; first photographed in step 113 - the older L3-B photos were stuck at the W3 wall; looked at 21 Dec)"},
  {"level": "ch01_l4_b", "x0": 1560, "x1": 1645, "why": "the end cap of the hall floor where it turns up into the shaft's east wall (a wall of the ground, rule 16; looked at 21 Dec)"},
- {"level": "ch01_l1_a", "x0": 24150, "x1": 24215, "why": "L1 بسته (قانون ۲۸): the ground seam of L1-A near x 24181, left as it is (Q147)", "until_final_art": true}
+ {"level": "ch01_l1_a", "x0": 24150, "x1": 24215, "why": "L1 بسته (قانون ۲۸): the ground seam of L1-A near x 24181, left as it is (Q147)", "until_final_art": true},
+ {"level": "ch01_l1_a", "x0": 10110, "x1": 10150, "why": "L1 بسته (قانون ۲۸): the painted hollow trunk edge, seen under the fixed baseline clock (step 114)", "until_final_art": true},
+ {"level": "ch01_l1_a", "x0": 19725, "x1": 19765, "why": "L1 بسته (قانون ۲۸): a painted trunk post (step 114, fixed clock)", "until_final_art": true},
+ {"level": "ch01_l1_a", "x0": 23240, "x1": 23275, "why": "L1 بسته (قانون ۲۸): the sawn log end by the arch (step 114, fixed clock)", "until_final_art": true},
+ {"level": "ch01_l1_a", "x0": 23375, "x1": 23394, "why": "L1 بسته (قانون ۲۸): the trunk post under the branch, a few px left of the 13 Dec entry (step 114)", "until_final_art": true},
+ {"level": "ch01_l2_a", "x0": 4510, "x1": 4550, "why": "the painted wooden post of the walkway (drawn upright thing; looked at 21 Dec, step 114)"},
+ {"level": "ch01_l3_b", "x0": 4860, "x1": 4890, "why": "the same inner side of the pool basin wall as the entry at 4890, a few px further left (looked at 21 Dec, step 114)"},
+ {"level": "ch01_l3_a", "x0": 1970, "x1": 2010, "why": "REAL straight cut: the dark face of the boulder bank meets the sunlit hill with a vertical edge; it was already so at step 112 (38182917); L3 is locked - asked in Q148, allowed only until the PM answers", "until_final_art": true}
 ]

@@ -105,7 +105,7 @@ props = [
     {"type": "v6_say", "x": 1700, "y": TOP, "key": "l5a_say_crows", "r": 200, "needs": ["s2_posts"]},
     {"type": "v6_secret", "x": 1980, "y": 810},                         # clocket 1 (on the last stepping board)
     # OB53 a thorn root in a dip of the slab's west end (a red line over it; half a heart)
-    {"type": "pit_hurt", "x0": 2040, "x1": 2140, "y": TOP, "halves": 1, "warn": True},
+    {"type": "pit_hurt", "x0": 2040, "x1": 2140, "y": TOP, "halves": 1, "warn": True, "bed": "#24191a", "tint": "#b8a8a4"},   # (Q145: the L1 thorn art has white in its rings: dark bed and tint, as in L4-A)
     # the three ways down
     {"type": "v6_say", "x": 2150, "y": TOP, "key": "l5a_say_down", "r": 160},
     {"type": "l1_climb", "x": 2220, "y": TOP + 20, "y0": TOP + 20, "y1": MID, "exit_dir": -1},

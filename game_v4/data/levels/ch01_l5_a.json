@@ -658,7 +658,9 @@
    "x1": 2140,
    "y": 1000,
    "halves": 1,
-   "warn": true
+   "warn": true,
+   "bed": "#24191a",
+   "tint": "#b8a8a4"
   },
   {
    "type": "v6_say",
