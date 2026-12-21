@@ -101,6 +101,8 @@ class Slide extends V6.Base:
 		var a: HeroBody = st().actor() if level != null and level.get("v6") != null else null
 		if a == null:
 			return
+		if not st().all_of(d.get("needs", [])):
+			return                                    # TASK_48 (L5-A OB52): the water chute is a slide only while water runs on it
 		var x := a.global_position.x
 		if x > float(d.x0) and x < float(d.x1) and a.is_on_floor():
 			var y: float = level.floor_below(x, a.global_position.y - 60.0)
@@ -120,6 +122,13 @@ class Slide extends V6.Base:
 				_fell[key] = false
 
 	func _draw() -> void:
+		if d.has("needs") and level != null and st().all_of(d.needs):     # (L5-A: the water running down the chute)
+			var n := int((float(d.x1) - float(d.x0)) / 40.0)
+			for i in n:
+				var x := float(d.x0) + fposmod(i * 40.0 + _t * 300.0, float(d.x1) - float(d.x0))
+				var y: float = level.floor_below(x, global_position.y - 400.0)
+				if y < 1e8:
+					draw_circle(Vector2(x, y - 4.0) - global_position, 6.0, Color("4aa8c2"))
 		for g in d.get("gaps", []):                      # the cracked lip and the dust line (the warning: «a gap»)
 			var lip := Vector2(float(g[0]), float(g[2])) - global_position
 			for i in 4:

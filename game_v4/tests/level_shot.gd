@@ -25,6 +25,11 @@ func _run() -> void:
 	for pid in Pieces.table():
 		if id in Pieces.table()[pid].get("needed_in", []):
 			Pieces.grant(pid)
+	# (step 114) and the tools it requires: else the job that wants it opens the shop window and pauses the game (L5-A's gutter maker)
+	for n in Inventory.missing(id):
+		if String(n.kind) == "tool":
+			Economy.add_coins(int(n.coins))
+			Inventory.buy_tool(String(n.id))
 	if args.has("fixclock"):                   # Q147 (baseline photos): the same random numbers every run (with --fixed-fps 60)
 		seed(1147)
 	Flow.play(self, id, args.has("intro"))

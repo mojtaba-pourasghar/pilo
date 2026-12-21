@@ -132,6 +132,9 @@ class Beat extends V6.Base:
 ##   kimar  "x0".."x1", "y" (the water line): his dive gives 12 s more air while swimming in the zone, and his paddle breaks the
 ##          zone's "current" (px/s pushing west; negative = east, Q145: against the swim to L4-A's chest) that otherwise slows him
 ##   perin  "x0".."x1": in the air over the zone her glider holds him up for 4 s and carries him forward (to far ledges)
+##   zago   "x0".."x1" (TASK_48, L5-A): the angry beehive's hollow. Without his honey smoke the bees sting (half a heart every
+##          "sting" s, after a 0.8 s buzz warning) and cover the chest; with him the smoke calms them for "calm" s (6) each time
+##          the hero steps in, and the chest at "x1" - 60 gives "reward" (coins / materials / skin only, H11), once per save ("key")
 class HelperZone extends V6.Base:
 	var lent := false
 	var _offer := false
@@ -142,6 +145,11 @@ class HelperZone extends V6.Base:
 	var rescues := 0
 	var _air0 := 0.0
 	var rig: BlankRig
+	var calm_t := 0.0               ## zago: the honey smoke's calm left
+	var smokes := 0
+	var stings := 0
+	var _buzz := 0.0
+	var taken := false
 
 	func _ready() -> void:
 		z_index = 6
@@ -151,6 +159,14 @@ class HelperZone extends V6.Base:
 		rig.scale = Vector2.ONE * 0.8
 		rig.visible = false
 		add_child(rig)
+		if hid() == "zago":
+			taken = Inventory.treasure_taken(key())
+
+	func key() -> String:
+		return String(d.get("key", "%s_%s_hive" % [String(level.get("level_id")) if level != null else "", hid()]))
+
+	func chest_at() -> Vector2:
+		return Vector2(float(d.get("chest", float(d.x1) - 60.0)), global_position.y)
 
 	func hid() -> String:
 		return String(d.helper)
@@ -207,6 +223,37 @@ class HelperZone extends V6.Base:
 				elif was and not _in and _air0 > 0.0:
 					a.air_k = _air0                               # (back to what it was: Brinelet's own perk stays)
 					_air0 = 0.0
+			"zago":
+				calm_t = maxf(0.0, calm_t - delta)
+				if _in and not was and present():
+					calm_t = float(d.get("calm", 6.0))         # the honey smoke: the bees grow calm for 6 s
+					smokes += 1
+					Snd.play("switch_role", -6.0, 0.8)
+					level.say_queued(Strings.t("l5_say_honey_smoke"), 2.6, "l5_say_honey_smoke")
+				if _in and calm_t <= 0.0 and not taken:
+					_buzz += delta
+					if _buzz >= 0.8 and fmod(_buzz - 0.8, float(d.get("sting", 1.2))) < delta:
+						if level.call("hurt", chest_at().x, "bees", 1):
+							stings += 1
+				else:
+					_buzz = 0.0
+				if _in and not present() and not was:
+					level.say_queued(Strings.t("l5_say_bees_angry"), 3.0, "l5_say_bees_angry")
+				if not taken and calm_t > 0.0 and absf(a.global_position.x - chest_at().x) < 70.0 and absf(a.global_position.y - chest_at().y) < 140.0:
+					taken = true
+					var r: Dictionary = d.get("reward", {})
+					if int(r.get("coins", 0)) > 0:
+						Economy.add_coins(int(r.coins))
+						level.set("coins_got", int(level.get("coins_got")) + int(r.coins))
+					for m in (r.get("materials", {}) as Dictionary):
+						Inventory.add_material(String(m), int(r.materials[m]))
+					if r.has("skin"):
+						Inventory.add_skin_piece(String(r.skin))
+					Inventory.take_treasure(key())
+					Snd.play("piece_found", -3.0, 0.9)
+					level.call("_banner", Strings.t("treasure_got") % UI.fa(int(r.get("coins", 0))))
+					if lent:
+						level.say_queued(Strings.t("treasure_trial_over") % [Strings.t("helper_zago"), UI.fa(int(Inventory.helper_def("zago").get("coins", 600)))], 4.0, "treasure_trial_over")
 			"perin":
 				if present() and _in and not a.is_on_floor() and not a.swimming:
 					if glide_t < float(d.get("glide", 4.0)) and a.velocity.y > -50.0:
@@ -222,7 +269,7 @@ class HelperZone extends V6.Base:
 		if rig.visible:
 			rig.global_position = rig.global_position.lerp(a.global_position + Vector2(-80.0 * a.facing, -30.0), 1.0 - exp(-delta * 5.0))
 			rig.facing = a.facing
-			rig.pose = "special" if (_in and (a.swimming or glide_t > 0.0)) else "idle"
+			rig.pose = "special" if (_in and (a.swimming or glide_t > 0.0 or calm_t > 0.0)) else "idle"
 			rig.tick(delta, a.velocity.x)
 
 	func labels() -> Array:
@@ -232,6 +279,26 @@ class HelperZone extends V6.Base:
 		return [[a.global_position - global_position + Vector2(0, -260), Strings.t("treasure_trial") % Strings.t("helper_" + hid()), 22, Color("9fe6c8")]]
 
 	func _draw() -> void:
+		if hid() == "zago":
+			var hx := chest_at().x - global_position.x           # the hive hangs from the branch over the chest (rule 17)
+			draw_line(Vector2(hx, -260), Vector2(hx, -170), Color("5a3d22"), 6.0)
+			draw_circle(Vector2(hx, -140), 34.0, Color("c8902f"))
+			for k in 3:
+				draw_arc(Vector2(hx, -140), 34.0 - k * 9.0, 0.3, PI - 0.3, 12, Color("8a5a1e"), 3.0)
+			if not taken:
+				draw_rect(Rect2(hx - 26, -40, 52, 40), Color("7a4e26"))
+				draw_rect(Rect2(hx - 26, -40, 52, 10), Color("9a6b3c"))
+			var n := 7 if calm_t <= 0.0 and not taken else 3
+			for i in n:                                          # the bees: fast and in a swarm when angry, slow and few when calm
+				var sp := 4.0 if calm_t <= 0.0 else 1.2
+				var p := Vector2(hx + sin(_t * sp + i * 1.7) * (90.0 + i * 12.0), -140.0 + cos(_t * sp * 1.3 + i) * 60.0)
+				draw_circle(p, 5.0, Color("f3c24d"))
+				draw_line(p + Vector2(-4, 0), p + Vector2(4, 0), Color("1d2b2a"), 2.0)
+			if calm_t > 0.0:                                     # the honey smoke: warm amber puffs (never white, rule 18)
+				for i in 6:
+					var q := Vector2(hx - 40 + i * 18.0, -60.0 - fmod(_t * 40.0 + i * 30.0, 160.0))
+					draw_circle(q, 18.0, Color(0.95, 0.72, 0.3, 0.22))
+			return
 		if hid() == "kimar" and (absf(float(d.get("current", 0.0))) > 0.0 or d.has("drag")) and not present():
 			var w := float(d.x1) - float(d.x0)               # the current: streaks drifting through the tunnel (west; a negative one east)
 			for i in int(w / 120.0):

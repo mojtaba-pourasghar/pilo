@@ -411,6 +411,32 @@ class Gutters extends V6.Base:
 			draw_arc(p + Vector2(0, fall), 10.0 + 6.0 * fposmod(_drip_t * 1.3, 1.0), PI, TAU, 12, Color(0.45, 0.75, 0.85, 0.7), 2.0)
 		for f in falling:
 			_piece(f.at, V6Gutter.sides_of(String(f.kind), int(f.rot)), WOOD, WOOD_D, w * 0.9, h)
+		# "spring": the stone spring at the source (S1); "pour": the fixed open trough the water runs on from the last cell (world
+		# points; on posts to the ground, rule 17), wet only while the water gets through
+		if d.has("spring"):
+			var sp := at_cell(int(d.src[0]), int(d.src[1])) - global_position + Vector2(-w * 0.5 - 60.0, 0)
+			draw_circle(sp + Vector2(0, 30), 70.0, Color("6e6a60"))
+			draw_circle(sp + Vector2(0, 20), 52.0, Color("7d7f74"))
+			draw_circle(sp + Vector2(0, 12), 40.0, WATER)
+			for i in 4:
+				var f := fposmod(_t * 1.2 + i * 0.25, 1.0)
+				draw_circle(sp + Vector2(30.0 + f * 30.0, 6.0 - 4.0 * sin(f * PI)), 4.0, Color("9fd8e6"))
+			draw_line(sp + Vector2(30, 6), sp + Vector2(60, 0), WATER if running() else DRY, 8.0)
+		var pts: Array = d.get("pour", [])
+		for i in range(pts.size() - 1):
+			var a := Vector2(float(pts[i][0]), float(pts[i][1])) - global_position
+			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1])) - global_position
+			draw_line(a, b, WOOD_D, 20.0)
+			draw_line(a, b, WOOD, 12.0)
+			if result.reached:
+				draw_line(a, b, WATER, 7.0)
+				for k in 3:
+					draw_circle(a.lerp(b, fposmod(_t * 1.2 + k / 3.0, 1.0)), 3.0, Color("9fd8e6"))
+			var mid := a.lerp(b, 0.5)
+			if level != null and absf(b.y - a.y) < 40.0:
+				var fy: float = level.floor_below(global_position.x + mid.x, global_position.y + mid.y + 12.0) - global_position.y
+				var len := clampf(fy - mid.y - 8.0, 0.0, 900.0)
+				draw_rect(Rect2(mid + Vector2(-6.0, 8.0), Vector2(12.0, len)), WOOD_D)
 
 	## a trough: from the middle to every open side (the U side only reaches the rim: water comes in from above)
 	func _piece(p: Vector2, s: int, col: Color, rim: Color, w: float, h: float) -> void:
@@ -434,6 +460,7 @@ class Crow extends V6.Base:
 	var pushes := 0
 	var scared := 0
 	var _from := Vector2.ZERO
+	var _aim := Vector2i.ZERO
 
 	func _ready() -> void:
 		z_index = 6
@@ -453,6 +480,15 @@ class Crow extends V6.Base:
 			if String(n.d.get("id", "")) == String(d.net):
 				return n
 		return null
+
+	## the gutter it goes for: "slot" [c, r] or a list of them (the seeded layouts differ: the first placed gutter place)
+	func target(n: Node) -> Vector2i:
+		var l: Array = d.slot if (d.slot as Array).size() > 0 and d.slot[0] is Array else [d.slot]
+		for q in l:
+			var v := Vector2i(int(q[0]), int(q[1]))
+			if v.y < n.cells.size() and v.x < n.cols() and n.is_slot(v.x, v.y) and bool(n.placed[v.y][v.x]):
+				return v
+		return Vector2i(int(l[0][0]), int(l[0][1]))
 
 	func _on_struck(at: Vector2) -> void:
 		if state in ["away", "gone"]:
@@ -481,7 +517,7 @@ class Crow extends V6.Base:
 			"perch":
 				rig.position = rig.position.lerp(perch, 1.0 - exp(-delta * 6.0))
 				rig.pose = "idle"
-				var s := Vector2i(int(d.slot[0]), int(d.slot[1]))
+				var s := target(n)
 				if t <= 0.0 and n.running() and bool(n.placed[s.y][s.x]):
 					state = "wings"
 					t = float(d.get("tele", 0.6))
@@ -493,9 +529,10 @@ class Crow extends V6.Base:
 				if t <= 0.0:
 					state = "dive"
 					_from = rig.position
+					_aim = target(n)
 					t = 0.5
 			"dive":
-				var s := Vector2i(int(d.slot[0]), int(d.slot[1]))
+				var s := _aim
 				var to: Vector2 = n.at_cell(s.x, s.y) - global_position
 				rig.position = _from.lerp(to, 1.0 - t / 0.5)
 				rig.pose = "run"
@@ -526,6 +563,10 @@ class Crow extends V6.Base:
 			return
 		# the branch it sits on, grown out of the trunk / cliff at "root_x" (rule 17)
 		var bx := float(d.get("root_dx", 90.0))
+		if bool(d.get("trunk", false)) and level != null:          # an old dead tree it sits in, standing on the ground
+			var fy: float = level.floor_below(global_position.x + bx, global_position.y + 30.0) - global_position.y
+			draw_colored_polygon(PackedVector2Array([Vector2(bx - 22, fy + 6), Vector2(bx - 14, -40), Vector2(bx + 12, -60), Vector2(bx + 22, fy + 6)]), Color("4a3a2a"))
+			draw_line(Vector2(bx - 6, -40), Vector2(bx - 2, fy), Color("5a4630"), 4.0)
 		draw_line(Vector2(bx, 18), Vector2(-60, 6), Color("5a4630"), 12.0)
 		draw_line(Vector2(-20, 8), Vector2(-50, -10), Color("5a4630"), 6.0)
 		# its smoke: dark purple wisps, never white (rule 18)
@@ -747,6 +788,12 @@ class Sapling extends V6.Base:
 		grow = move_toward(grow, 1.0 if st().has(String(d.water)) else 0.0, delta * 0.4)
 
 	func _draw() -> void:
+		if d.has("from_x") and grow > 0.0:                         # the water arriving along the yard (a rill in the dry soil)
+			var x0 := float(d.from_x) - global_position.x
+			var reach := minf(grow * 3.0, 1.0)
+			draw_line(Vector2(x0, -3), Vector2(lerpf(x0, 0.0, reach), -3), WATER, 8.0)
+			for i in int(absf(x0) / 60.0):
+				draw_circle(Vector2(lerpf(x0, 0.0, fposmod(i * 0.07 + _t * 0.3, 1.0) * reach), -4), 3.0, Color("9fd8e6"))
 		var soil := DRY.lerp(Color("5f7a3a"), grow)
 		draw_colored_polygon(PackedVector2Array([Vector2(-160, 4), Vector2(-110, -14), Vector2(110, -14), Vector2(160, 4)]), soil)
 		var lean := (1.0 - grow) * 0.5

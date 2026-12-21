@@ -41,5 +41,26 @@
    "W3"
   ],
   "_note": "Q141: text from V6_07 «L3 آبشار قدیمی» (the end card says کلیدک); NEEDS_OWNER_APPROVAL"
+ },
+ "ch01_l5": {
+  "in": [
+   "story_ch01_l5_in_1",
+   "story_ch01_l5_in_2",
+   "story_ch01_l5_in_3"
+  ],
+  "mid": [
+   "story_ch01_l5_mid_1"
+  ],
+  "mid_partial": [
+   "story_ch01_l5_mid_partial_1"
+  ],
+  "out": [
+   "story_ch01_l5_out_1",
+   "story_ch01_l5_out_2"
+  ],
+  "full_needs": [
+   "W5"
+  ],
+  "_note": "TASK_48: text from V6_07 «L5 درخت هزارساله»; the entry card's gift (the elder cub's evolution 2) follows it (level data \"gift\"); NEEDS_OWNER_APPROVAL"
  }
 }

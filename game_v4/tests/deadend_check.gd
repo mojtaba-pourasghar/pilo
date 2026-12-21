@@ -171,6 +171,11 @@ func _makers() -> Dictionary:
 			made.append(String(pd.set))
 			pd = pd.duplicate()
 			pd["needs"] = (pd.get("needs", []) as Array) + (pd.get("seen", []) as Array)
+		if t in ["v6_gutters", "v6_channels"] and pd.has("flag"):     # (TASK_48 L5-A: the water reaches the net's end / the right channel)
+			made.append(String(pd.flag))
+			if pd.has("support"):
+				pd = pd.duplicate()
+				pd["needs"] = (pd.get("needs", []) as Array) + [String(pd.support)]
 		if t == "v6_item":
 			made.append("got_piece")
 			if pd.has("flag"):                            # (TASK_46 part B: the key at the bottom of the shaft)

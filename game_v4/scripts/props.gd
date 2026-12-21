@@ -1667,6 +1667,10 @@ class PitHurt extends Area2D:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var x := 10.0
+		if bool(d.get("warn", false)):         # TASK_48 (L5-A OB53): the thorn root's red line over it (seen before it hurts)
+			for i in int(w / 30.0):
+				var wy: float = level.call("snap_y", float(d.x0) + i * 30.0 + 15.0, float(d.y)) - float(d.y)
+				draw_line(Vector2(i * 30.0 + 4.0, wy - 60.0), Vector2(i * 30.0 + 22.0, wy - 60.0), Color(0.85, 0.22, 0.18, 0.55 + 0.3 * sin(_t * 4.0)), 4.0)
 		var tt := Props.ap("thorn_l" if w > 760.0 else ("thorn_m" if w > 300.0 else "thorn_s"))
 		if tt != null:
 			var tw := w * 1.12
