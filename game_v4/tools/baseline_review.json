@@ -1,92 +1,146 @@
 {
  "ch01_l2_a": {
   "2": {
-   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
-   "notes": "OK (placeholder art): review_l2 row02 + walk sheets"
+   "state": "e7cc0a8de846e72ceef7ba1dbb1121f058355ecf",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
   },
   "15": {
-   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
-   "notes": "OK: hints, goal chip, lamp (review_l2 row15)"
+   "state": "e7cc0a8de846e72ceef7ba1dbb1121f058355ecf",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
   },
   "17": {
-   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
-   "notes": "OK: HUD, switch, air gauge, long line wraps (review_l2 row17)"
+   "state": "e7cc0a8de846e72ceef7ba1dbb1121f058355ecf",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
   },
   "18": {
-   "state": "aa9ce0b9c6639e4c00c878263ed039862eee6366",
-   "notes": "OK (placeholder card pictures): loading, preparation, cards (review_l2 row18)"
+   "state": "e7cc0a8de846e72ceef7ba1dbb1121f058355ecf",
+   "notes": "step 113: loading, goal card and story says unchanged"
   }
  },
  "ch01_l2_b": {
   "2": {
-   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
-   "notes": "OK (placeholder art): review_l2 row02 + walk sheets"
+   "state": "e53d3b3fcaf8f16f9c49cb1e8daf81191abfdc38",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
   },
   "15": {
-   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
-   "notes": "OK: hints, goal chip, lamp (review_l2 row15)"
+   "state": "e53d3b3fcaf8f16f9c49cb1e8daf81191abfdc38",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
   },
   "17": {
-   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
-   "notes": "OK: HUD, switch, air gauge, long line wraps (review_l2 row17)"
+   "state": "e53d3b3fcaf8f16f9c49cb1e8daf81191abfdc38",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
   },
   "18": {
-   "state": "561a5d2ddea095ba2f5343265af6f8afa73cb7db",
-   "notes": "OK (placeholder card pictures): loading, preparation, cards (review_l2 row18)"
+   "state": "e53d3b3fcaf8f16f9c49cb1e8daf81191abfdc38",
+   "notes": "step 113: loading, goal card and story says unchanged"
   }
  },
  "ch01_l3_a": {
   "2": {
-   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
-   "notes": "OK with caveat (placeholder art): review_l3a; 2 s camera pan on entering the lever room shows all three levers once (camera_pan_check); hero in frame on the lower and upper routes"
+   "state": "04f94fe241f2ccd59a3dca2c89dd18b59298415f",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
   },
   "15": {
-   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
-   "notes": "OK: goal chip + hint per goal, task tags, sniff clue, lamp after 120 s, lower-way line; deadend_check dead=0"
+   "state": "04f94fe241f2ccd59a3dca2c89dd18b59298415f",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
   },
   "17": {
-   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
-   "notes": "OK: HUD hearts/coins/dew, switch button, aux only with a slot or trial door, air gauge under water, supplies (wedge/rope) in the inventory"
+   "state": "04f94fe241f2ccd59a3dca2c89dd18b59298415f",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
   },
   "18": {
-   "state": "42390401e6bab2c362ee8553e4ad0b958e7829cb",
-   "notes": "OK: L3 entry card before A (V6_07, NEEDS_OWNER_APPROVAL), loading, preparation window (hook warning)"
+   "state": "04f94fe241f2ccd59a3dca2c89dd18b59298415f",
+   "notes": "step 113: loading, goal card and story says unchanged"
   }
  },
  "ch01_l3_b": {
   "2": {
-   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
-   "notes": "OK with caveat (placeholder art): review_l3b walk sheet every 400px + 16 places; hero and Pilo in frame on the dip, slides, gorge, canal, pool and shaft; camera_look offsets on the slides (no extra look-ahead, Q142)"
+   "state": "1dd41e8505737503d42c6c64a3baf06c64090d29",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
   },
   "15": {
-   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
-   "notes": "OK: goal chip + hint per goal, form need tag (✦), why on gates, Quorin clue in S4, mural faint until Pilo's spark, surge line on a wrong gate; deadend_check dead=0 (both files)"
+   "state": "1dd41e8505737503d42c6c64a3baf06c64090d29",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
   },
   "17": {
-   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
-   "notes": "OK: HUD hearts/coins/dew, switch button with the helper tag, ✦ form button placeholder circle (Q141-c), aux trial button at the cloud nest, air gauge under water (review_l3b)"
+   "state": "1dd41e8505737503d42c6c64a3baf06c64090d29",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
   },
   "18": {
-   "state": "55467b203b9001266216f0a2fdcf74a2e5fac094",
-   "notes": "OK for what exists: loading and the preparation window; L3 story cards from V6_07 (middle before B: full/partial by W3, end after B with «کلیدک»), NEEDS_OWNER_APPROVAL"
+   "state": "1dd41e8505737503d42c6c64a3baf06c64090d29",
+   "notes": "step 113: loading, goal card and story says unchanged"
   }
  },
  "ch01_l4_a": {
   "2": {
-   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
-   "notes": "20 Dec: 51 photos in review_l4a (every 400 px on five bands + places); camera follows on every floor, west edge covered; drum trunks/pods/root map are flat placeholders (CH01_L4_ASSETS_NEEDED)"
+   "state": "42f0966e1dad4d33254f54b4f6e91b1e18a7ea48",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
   },
   "15": {
-   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
-   "notes": "20 Dec: Fenwyl's line in S1, goal text per spoke, hub map, carvings glow, echo every 2.4 s; deadend 0; bot 9 runs"
+   "state": "42f0966e1dad4d33254f54b4f6e91b1e18a7ea48",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
   },
   "17": {
-   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
-   "notes": "20 Dec: HUD photos: hub map (placeholder, moved left so it never covers a speech line), aux free trial, tool button; no design for the hub map yet (Q144)"
+   "state": "42f0966e1dad4d33254f54b4f6e91b1e18a7ea48",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
   },
   "18": {
-   "state": "4dbb75b3815815f94de28ce299aee56a38a1efd8",
-   "notes": "20 Dec: intro/arena intro strings from strings_fa; no new loading screen in L4-A"
+   "state": "42f0966e1dad4d33254f54b4f6e91b1e18a7ea48",
+   "notes": "step 113: loading, goal card and story says unchanged"
+  }
+ },
+ "ch01_l1_a": {
+  "2": {
+   "state": "6f91632f784105ca8cc26927a36b7623cfb97bfd",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
+  },
+  "15": {
+   "state": "6f91632f784105ca8cc26927a36b7623cfb97bfd",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
+  },
+  "17": {
+   "state": "6f91632f784105ca8cc26927a36b7623cfb97bfd",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
+  },
+  "18": {
+   "state": "6f91632f784105ca8cc26927a36b7623cfb97bfd",
+   "notes": "step 113: loading, goal card and story says unchanged"
+  }
+ },
+ "ch01_l1_b": {
+  "2": {
+   "state": "35b390063ab669c5788d58e579d7e9388d00f6d2",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
+  },
+  "15": {
+   "state": "35b390063ab669c5788d58e579d7e9388d00f6d2",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
+  },
+  "17": {
+   "state": "35b390063ab669c5788d58e579d7e9388d00f6d2",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
+  },
+  "18": {
+   "state": "35b390063ab669c5788d58e579d7e9388d00f6d2",
+   "notes": "step 113: loading, goal card and story says unchanged"
+  }
+ },
+ "ch01_l4_b": {
+  "2": {
+   "state": "6397e364338bf694cdb9f81be2b0299b3960715e",
+   "notes": "step 113 rerun: photos every 400 px (the photo tool now gives the level's needed pieces, so no photo is stuck at a trace window) looked at on 21 Dec; camera frames the hero, placeholder art"
+  },
+  "15": {
+   "state": "6397e364338bf694cdb9f81be2b0299b3960715e",
+   "notes": "step 113: goal chip, says, helper hints and the trace-window texts read in the photos (Persian names of the L4 pieces fixed in this step); deadend 0"
+  },
+  "17": {
+   "state": "6397e364338bf694cdb9f81be2b0299b3960715e",
+   "notes": "step 113: HUD in the photos (hearts, coins, dew, arrows, swap buttons, stay/come); unchanged design; hub map still a placeholder (Q145-h)"
+  },
+  "18": {
+   "state": "6397e364338bf694cdb9f81be2b0299b3960715e",
+   "notes": "step 113: loading, goal card and story says unchanged; the Rootstomp story card has no entry yet (Q146 asks)"
   }
  }
 }
