@@ -190,3 +190,29 @@ func run() -> void:
 	ok(Economy.coins() - coins >= 100, "reward: %d coins" % (Economy.coins() - coins))
 	ok(not Inventory.owns_helper("zago") and Inventory.helper_trial_used("zago"), "the trial is spent and never makes him owned")
 	await unload()
+
+	# 13) Burrling's card (TASK_48, L5-A's reward): it opens after L5-A; its roll carries him fast along the ground; its perk:
+	# the marked thorn root (OB53) does not hurt
+	ok(not Inventory.aux_card_open("burrling"), "Burrling's card is shut before L5-A is finished")
+	Flow.complete("ch01_l5_a", 3, 0)
+	Economy.add_coins(550)
+	ok(Inventory.aux_card_open("burrling") and Inventory.buy_aux("burrling") and Inventory.equip_aux("burrling"), "after L5-A: Burrling bought (550) and in the slot")
+	OS.set_environment("NO_AUX", "")
+	await load_level("ch01_l5_a")
+	var mate := AuxMate.of(level)
+	ok(mate != null and String(mate.id) == "burrling", "Burrling follows the grandfather")
+	var rh := put(600.0, 700.0)
+	await secs(0.4)
+	rh.facing = 1.0
+	var rx := rh.global_position.x
+	ok(mate.use(), "its roll (on the ground)")
+	await secs(0.8)
+	ok(rh.global_position.x - rx > 250.0, "the roll carries him %d px in 0.8 s (no run)" % (rh.global_position.x - rx))
+	var th: Node2D = prop("pit_hurt", func(d): return bool(d.get("warn", false)))
+	level.health = 6
+	var h0 := int(level.hits_by.get("pit", 0))
+	put((float(th.d.x0) + float(th.d.x1)) * 0.5, float(th.d.y) - 80.0)
+	await secs(1.5)
+	ok(int(level.hits_by.get("pit", 0)) == h0 and int(level.health) == 6, "its perk: the thorn root does not hurt (hearts %.1f)" % (level.health / 2.0))
+	OS.set_environment("NO_AUX", "1")
+	await unload()

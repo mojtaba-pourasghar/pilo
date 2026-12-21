@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
@@ -23,6 +23,12 @@ func run() -> void:
 				if String(d.type) == "v6_task" and need.has(String(d.flag)):
 					for f in d.get("needs", []):
 						need[String(f)] = true
+				# TASK_48 (L5): a needed gutter hill needs its water and its posts; the channels need their water
+				if String(d.type) in ["v6_gutters", "v6_channels"] and need.has(String(d.flag)):
+					for f in d.get("needs", []):
+						need[String(f)] = true
+					if d.has("support"):
+						need[String(d.support)] = true
 				if String(d.type) == "v6_pool":
 					for t in level.data.props:
 						if String(t.type) == "v6_task" and need.has(String(t.flag)) and float(t.x) > float(d.x0) and float(t.x) < float(d.x1) and float(t.y) < float(d.high):
@@ -38,9 +44,12 @@ func run() -> void:
 		var arena_chain: Array = []
 		for d in level.data.props:
 			if String(d.type) == "v6_arena":
-				var by: Array = Arena.load_data(String(d.arena)).chain.map(func(c): return String(c.by))
+				var ad: Dictionary = Arena.load_data(String(d.arena))
+				var by: Array = ad.chain.map(func(c): return String(c.by))
 				if by.has("helper") and (by.has("companion") or by.has("helper2")):
 					arena_chain.append("arena_chain")
+				elif ad.has("chains") and (ad.chains as Dictionary).values().all(func(ch): return ch.any(func(c): return String(c.by) == "helper")):
+					arena_chain.append("arena_chain(H8)")     # TASK_48: from L5 the helper picked at the gate is in every chain
 		# TASK_47 (L4-A): a needed job of the elder cub with its power (SMALL through the root hole) is a forced change too
 		# (V7 L4: «تعویض‌ها: تامرل، تولهٔ بزرگ، شنل، فنویل، زنجیرهٔ آرنا»)
 		var power_jobs: Array = pilo_jobs.filter(func(d): return d.has("power") and not d.has("form")).map(func(d): return "%s(%s)" % [d.flag, d.power])

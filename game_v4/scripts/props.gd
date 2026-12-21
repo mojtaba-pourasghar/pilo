@@ -1660,7 +1660,7 @@ class PitHurt extends Area2D:
 	func _physics_process(delta: float) -> void:
 		_t += delta
 		for b in get_overlapping_bodies():
-			if b is HeroBody:
+			if b is HeroBody and not (bool(d.get("warn", false)) and level.has_meta("thorn_safe")):   # (TASK_48: Burrling's perk)
 				level.call("hurt", float(d.x0) + (float(d.x1) - float(d.x0)) * 0.5, "pit", int(d.get("halves", 2)))      # (L4-A: "halves": 1)
 		queue_redraw()
 

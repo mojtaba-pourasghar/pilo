@@ -114,7 +114,8 @@ def make_b(deed: bool):
     finish(L, d, "ch01_l5_b" if deed else "ch01_l5_b_nodeed")
 
 
-make_a()
+# (step 114) L5-A is a V6 level now: tools/levels/build_ch01_l5_a.py writes ch01_l5_a.json; this old maker would overwrite it
+# make_a()
 make_b(True)
 make_b(False)
 print("ok")

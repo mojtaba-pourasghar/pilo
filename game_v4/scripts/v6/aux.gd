@@ -60,6 +60,8 @@ func _ready() -> void:
 				h.air_k = float(perk.get("value", 1.15))
 			"dew_trail":
 				level.set_meta("dew_trail", true)
+			"thorn_safe":                                     # Burrling (TASK_48): a marked thorn root (OB53) does not hurt
+				level.set_meta("thorn_safe", true)
 	Snd.play("dew", -6.0, 1.3)
 
 
@@ -93,6 +95,10 @@ func use() -> bool:
 			if best != null:
 				best.call("open_by", self)
 				did = true
+		"roll":                                               # Burrling (TASK_48): curled up, a fast roll along the ground
+			if h.is_on_floor() and not h.swimming:
+				_puff = float(def.power.get("secs", 0.7))
+				did = true
 		"water_lamp":                                         # Brinelet: light under water and 5 s more air
 			if h.swimming:
 				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))
@@ -120,6 +126,9 @@ func _process(delta: float) -> void:
 	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
 	if h == null:
 		return
+	if _puff > 0.0 and String(def.power.id) == "roll":          # the roll carries him (on top of his own run)
+		h.wind_x = h.facing * float(def.power.get("speed", 520.0))
+		h.wind_hold = 3
 	if _leave >= 0.0:
 		_leave -= delta
 		position += Vector2(0, -160.0) * delta
@@ -147,5 +156,10 @@ func _draw() -> void:
 		var at := to_local(h.global_position + Vector2(0, 10))
 		for i in 5:
 			draw_circle(at + Vector2((i - 2) * 20.0, sin(i * 1.7) * 6.0), 18.0 * _puff, Color(0.72, 0.82, 0.9, 0.55 * _puff))
+	elif _puff > 0.0 and String(def.power.id) == "roll":      # the roll: a dusty earth-brown trail behind him (never white)
+		var h: HeroBody = level.v6.actor()
+		var at := to_local(h.global_position + Vector2(-30.0 * h.facing, -10))
+		for i in 4:
+			draw_circle(at + Vector2(-i * 22.0 * h.facing, -i * 4.0), 14.0 - i * 2.0, Color(0.55, 0.4, 0.26, 0.45 * _puff))
 	elif _puff > 0.0:                                         # the lantern: warm amber, never white (H6, rule 18)
 		draw_circle(Vector2(0, -30), 60.0 * _puff, Color(1.0, 0.72, 0.29, 0.25 * _puff))

@@ -12,12 +12,12 @@ func run() -> void:
 	# (step 113: the trace window and the found banner showed raw keys for the L4 pieces) every piece and its level have a Persian name
 	var raw: Array = []
 	for id in Pieces.table():
-		if String(Pieces.table()[id].made_in) >= "ch01_l5":
+		if String(Pieces.table()[id].made_in) >= "ch01_l5_b":
 			continue                                      # (levels not built yet)
 		for k in ["piece_" + String(id), "level_" + String(Pieces.table()[id].made_in)]:
 			if Strings.t(k) == k:
 				raw.append(k)
-	ok(raw.is_empty(), "every piece of the built levels (L1-L4) and the level it is made in have a name in strings_fa %s" % str(raw))
+	ok(raw.is_empty(), "every piece of the built levels (L1-L5A) and the level it is made in have a name in strings_fa %s" % str(raw))
 	# (Q147) the card line of every helper: the 8 of chapter 1 written, and every helper in companions.json points at its own
 	var cards: Array = []
 	for h in ["nimbeak", "shardling", "brinelet", "rootstomp", "burrling", "capling", "dustwing", "antlet"]:

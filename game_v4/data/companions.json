@@ -114,7 +114,29 @@
     "value": 1.15
    },
    "treasure": "deep_pool"
-  }
+   },
+   "burrling": {
+    "name": "aux_burrling",
+    "card": "aux_card_burrling",
+    "_note": "TASK_48 (V7 catalog): the calm thorn-ball, from Spinroot (EN06); its card is L5-A's reward (open after ch01_l5_a). Its treasures (narrow tunnels) come with L5-B. NEEDS_OWNER_APPROVAL",
+    "from": "spinroot",
+    "open_after": "ch01_l5_a",
+    "coins": 550,
+    "diamonds": 42,
+    "rig": "burrling",
+    "power": {
+     "id": "roll",
+     "name": "aux_power_roll",
+     "cooldown": 5.0,
+     "secs": 0.7,
+     "speed": 520.0
+    },
+    "perk": {
+     "id": "thorn_safe",
+     "name": "aux_perk_thorn_safe"
+    },
+    "treasure": "narrow_tunnel"
+   }
  },
  "companions": {
   "pilo": {

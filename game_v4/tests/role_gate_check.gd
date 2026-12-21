@@ -172,4 +172,29 @@ func run() -> void:
 	ok(kn._pilo_pad == -1, "L4-B: Pilo SMALL told «بمان» on a heavy root does not press it")
 	level.companion.order_stay = false
 	OS.set_environment("FOX_STAGE", "")
+	# TASK_48 (L5-A): the spring's job wants the gutter maker (the required purchase: the job says so and offers the shop);
+	# the posts under the gutters are Tamrel's; the water wheel wants old Pilo in form 2 (heavy)
+	await load_level("ch01_l5_a")
+	var kit := task("kit_out")
+	if Inventory.tool_level("gutter_kit") <= 0:
+		put(kit.global_position.x, 600.0)
+		await secs(1.0)
+		ok(not kit.done and String(kit.why) == "tool", "L5-A: without the gutter maker the spring's job waits (why=%s)" % kit.why)
+	level.v6.set_flag("w1")
+	var posts := task("s2_posts")
+	put(posts.global_position.x, 900.0)
+	await secs(2.4)
+	ok(not posts.done, "L5-A: the grandfather cannot set the gutter posts for Tamrel")
+	level.v6.set_flag("w2")
+	var wh := task("wheel_on")
+	put(wh.global_position.x + 40.0, 1600.0)
+	level.companion.global_position = Vector2(wh.global_position.x, wh.global_position.y - 10.0)
+	while int(level.companion.call("current_form")) != 1:
+		level.companion.call("next_form")
+	await secs(2.6)
+	ok(not wh.done, "L5-A: old Pilo in form 1 cannot push the water wheel")
+	while int(level.companion.call("current_form")) != 2:
+		level.companion.call("next_form")
+	await secs(3.0)
+	ok(wh.done, "L5-A: old Pilo in form 2 (heavy) turns it")
 	await unload()

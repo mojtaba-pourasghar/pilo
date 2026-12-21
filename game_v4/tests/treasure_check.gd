@@ -77,6 +77,7 @@ func run() -> void:
 	await l3b_nest()
 	await l4a_flooded()
 	await l4b_shardling()
+	await l5a_hive()
 	await unload()
 
 
@@ -255,3 +256,39 @@ func l4b_shardling() -> void:
 	put(at.x, at.y - 100.0)
 	await secs(0.6)
 	ok(t.taken and Economy.coins() - c0 == 80 and Inventory.skin_pieces("skin_pilo_tailshell") > 0, "L4-B: the chest: +%d coins and the skin piece" % (Economy.coins() - c0))
+
+
+## TASK_48 (L5-A): Zago's beehive (a helper zone, not a v6_treasure): over the hollow's chest the angry hive stings; only his
+## honey smoke (owned, or his one free trial) calms the bees. The chest: 100 coins, 1 silver, the «کلاه کندوی» skin. Never needed.
+func l5a_hive() -> void:
+	print("--- L5-A Zago's beehive")
+	OS.set_environment("NO_AUX", "1")
+	await load_level("ch01_l5_a")
+	var hz: Node2D = prop("v6_helper_zone", func(d): return String(d.get("helper", "")) == "zago")
+	var rw: Dictionary = hz.d.get("reward", {})
+	ok(int(rw.get("coins", 0)) == 100 and int((rw.get("materials", {}) as Dictionary).get("silver", 0)) == 1 and String(rw.get("skin", "")) == "skin_gf_hive_hat", "L5-A: the hive's chest is 100 coins, 1 silver, the hive-hat skin %s" % str(rw))
+	ok(Strings.t("skin_gf_hive_hat") != "skin_gf_hive_hat", "L5-A: the skin has its name in strings_fa (%s)" % Strings.t("skin_gf_hive_hat"))
+	var need := false
+	for d in level.data.props:
+		for f in d.get("needs", []):
+			if String(f) == hz.key() or String(f).begins_with("zago"):
+				need = true
+	ok(not need, "L5-A: nothing on the way needs the hive (optional, H11)")
+	var c0 := Economy.coins()
+	var at: Vector2 = hz.chest_at()
+	put(at.x, at.y - 100.0)
+	level.health = 6
+	await secs(2.0)
+	ok(not hz.taken and Economy.coins() == c0, "L5-A: without Zago the chest is not taken (the bees sting %d times)" % hz.stings)
+	level.health = 6
+	put(float(hz.d.x0) - 250.0, at.y - 100.0)
+	await secs(0.3)
+	ok(hz.try_free(), "L5-A: Zago's free trial")
+	put(at.x, at.y - 100.0)
+	await secs(1.0)
+	ok(hz.taken and Economy.coins() - c0 == 100 and Inventory.treasure_taken(hz.key()), "L5-A: with his honey smoke: +%d coins, taken once" % (Economy.coins() - c0))
+	await unload()
+	await load_level("ch01_l5_a")
+	hz = prop("v6_helper_zone", func(d): return String(d.get("helper", "")) == "zago")
+	ok(hz.taken, "L5-A: the hive's chest stays taken on the next visit")
+	await unload()

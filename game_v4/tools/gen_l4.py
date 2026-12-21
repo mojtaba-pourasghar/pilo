@@ -109,7 +109,6 @@ def make_b(deed: bool):
     finish(L, d, "ch01_l4_b" if deed else "ch01_l4_b_nodeed")
 
 
-make_a()
-make_b(True)
-make_b(False)
-print("ok")
+# (step 114) L4-A and L4-B are V6 levels (tools/levels/build_ch01_l4_*.py), finished and locked: this old maker would overwrite them
+import sys
+sys.exit("gen_l4.py is retired: use tools/levels/build_ch01_l4_a.py / build_ch01_l4_b.py")
