@@ -58,7 +58,7 @@ func run() -> void:
 		n += 1
 	n = 0
 	for x in range(4000, 5401, 400):
-		await at(float(x), 1390.0)
+		await at(float(x), 1100.0)                        # (from above the slope: from 1390 the floor search started inside its soil)
 		await shot("surface_%02d_x%04d" % [n, x])
 		n += 1
 	await at(560.0, 3990.0)

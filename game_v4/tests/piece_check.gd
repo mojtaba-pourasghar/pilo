@@ -9,6 +9,15 @@ func run() -> void:
 	Economy.add_coins(1000)
 	Inventory.buy_tool("wedge_rope_kit")
 	ok(not Pieces.has("P1") and not Pieces.has("Q1"), "a new save has no pieces")
+	# (step 113: the trace window and the found banner showed raw keys for the L4 pieces) every piece and its level have a Persian name
+	var raw: Array = []
+	for id in Pieces.table():
+		if String(Pieces.table()[id].made_in) >= "ch01_l5":
+			continue                                      # (levels not built yet)
+		for k in ["piece_" + String(id), "level_" + String(Pieces.table()[id].made_in)]:
+			if Strings.t(k) == k:
+				raw.append(k)
+	ok(raw.is_empty(), "every piece of the built levels (L1-L4) and the level it is made in have a name in strings_fa %s" % str(raw))
 	await load_level("ch01_l2_b")
 	ok(Pieces.has("Q1") and Pieces.missing("ch01_l2_b") == ["W2"], "entering L2-B gives Q1; only W2 is missing %s" % str(Pieces.missing("ch01_l2_b")))
 	var trace := prop("v6_trace", func(d): return "W2" in d.need)

@@ -78,6 +78,11 @@ def build(deed):
         {"type": "v6_say", "x": 1100, "y": F1, "key": "l4b_say_shaft", "r": 140, "needs": ["roots_awake"]},
         {"type": "v6_fallhurt", "x": 1000, "y": F1, "x0": 1000, "x1": 1640, "drop": 260, "halves": 1},
         # left: the vine (slow)
+        # (step 113 photo review: the rock slab's east face and the east shaft wall read as straight vertical cuts -> roots hang over them)
+        *[{"type": "hang_root", "x": 990, "y": yy, "h": 720} for yy in (2160, 2820, 3480, 3990)],
+        *[{"type": "hang_root", "x": 1650, "y": yy, "h": 720} for yy in (2160, 2820, 3480, 3990)],
+        # (the corridor roof's ledge paints a cave under it: its two ends are straight cuts -> roots hang over them)
+        *[{"type": "hang_root", "x": xx, "y": 1990, "h": 560} for xx in (2240, 2290, 3150, 3200)],
         {"type": "l1_climb", "x": 1060, "y": S3F + 20, "y0": S3F + 20, "y1": F1, "exit_dir": 1},
         # middle: the four pulsing roots, out three beats of four, each in on its own beat in W4's order (the seed shared with A)
         dict({"type": "v6_beat", "x": 1180, "y": 3800, "x0": 1180, "x1": 1340, "bpm": BPM, "pattern": "1110", "drum": True,
@@ -112,7 +117,7 @@ def build(deed):
         {"type": "v6_helper_zone", "helper": "perin", "x": 1130, "y": 1680, "x0": 1130, "x1": 2300, "mouth": 1130,
          "glide": 4.0, "fall": 60.0, "speed": 460.0, "dir": 1.0},
         # ---------------------------------------------------------------- S4 the dark spore corridor
-        {"type": "v6_dark", "x": 1640, "y": 1720, "x0": 1660, "x1": 3200, "y0": 1720, "y1": 2060, "on": 2.0, "every": 6.0,
+        {"type": "v6_dark", "x": 1640, "y": 1720, "x0": 1660, "x1": 3200, "y0": 1720, "y1": 2060, "feather": 220, "on": 2.0, "every": 6.0,
          "lit_by": "s4_lit", "trail": [[1800, 1980], [2050, 1980], [2400, 1980], [2700, 1980], [3000, 1980]]},
         {"type": "v6_say", "x": 1720, "y": TOP, "key": "l4b_say_dark", "r": 120},
         {"type": "v6_task", "x": 1760, "y": TOP, "who": "pilo", "flag": "s4_lit", "look": "lamp", "hold": 1.0, "power": "spark",

@@ -22,6 +22,11 @@ func run() -> void:
 		ok(a.stats.attacks >= 3 and float(a.stats.tele_min) >= floor_t - 0.001, "%s: %d attacks, the shortest warning %.2f s (>= %.1f)" % [id, a.stats.attacks, a.stats.tele_min, floor_t])
 		ok(a.phase == (a.d.phases as Array).size(), "%s: phase %d reached" % [id, a.phase])
 		ok(a.chains_done >= 3, "%s: the chain was needed %d times" % [id, a.chains_done])
+		var raw: Array = []                              # (step 113: the L4-B chain showed the raw key chain_flash)
+		for c in a.d.chain:
+			if Strings.t("chain_" + String(c.icon)) == "chain_" + String(c.icon):
+				raw.append(c.icon)
+		ok(raw.is_empty(), "%s: every link of the chain has a name in strings_fa %s" % [id, str(raw)])
 		await close(a)
 		a = await open(host, id, 11)
 		play(a, "hit_only", 90.0)

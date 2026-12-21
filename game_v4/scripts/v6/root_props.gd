@@ -600,7 +600,23 @@ class Dark extends V6.Base:
 		var h := float(d.y1) - float(d.y0)
 		var o := Vector2(float(d.x0), float(d.y0)) - global_position
 		var k := 0.25 if lit() else 0.82
-		draw_rect(Rect2(o, Vector2(w, h)), Color(0.094, 0.133, 0.11, k))
+		var col := Color(0.094, 0.133, 0.11, k)
+		var f := minf(float(d.get("feather", 0.0)), minf(w, h) * 0.5)
+		if f <= 0.0:
+			draw_rect(Rect2(o, Vector2(w, h)), col)
+		else:                                             # (step 113, L4-B: the darkness fades out at its edges; never a straight cut)
+			var clear := Color(col.r, col.g, col.b, 0.0)
+			draw_rect(Rect2(o + Vector2(f, f), Vector2(w - 2 * f, h - 2 * f)), col)
+			var a := o
+			var b := o + Vector2(w, 0)
+			var c := o + Vector2(w, h)
+			var e := o + Vector2(0, h)
+			var ia := a + Vector2(f, f)
+			var ib := b + Vector2(-f, f)
+			var ic := c + Vector2(-f, -f)
+			var ie := e + Vector2(f, -f)
+			for q in [[a, b, ib, ia], [b, c, ic, ib], [c, e, ie, ic], [e, a, ia, ie]]:
+				draw_polygon(PackedVector2Array(q), PackedColorArray([clear, clear, col, col]))
 		var worm := Color("9be37a")
 		for p in d.get("trail", []):
 			var c := Vector2(float(p[0]), float(p[1])) - global_position

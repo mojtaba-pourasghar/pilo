@@ -156,15 +156,22 @@ func _ready() -> void:
 	await _frames(3)
 	# TASK_26: the moving root lashes out when it becomes solid: under it costs a heart, on top of it nothing
 	Economy.state.hearts = 5
-	var l4: Node = _level("ch01_l4_b")
+	# (step 113: ch01_l4_b is now a V6 level with no moving root; the old-style ch01_l5_b gets one past its x1, as the old L4-B had)
+	var l4: Node = _level("ch01_l5_b")
 	await _frames(20)
 	var h4: HeroBody = l4.hero
+	var root_d := {"type": "pulse_root", "x": float(l4.data.x1) + 170.0, "y": 940.0, "w": 200, "period": 3.0, "phase": 0.0}
+	var made: Node2D = Props.make(root_d, l4)
+	if made != null:
+		made.position = Vector2(root_d.x, root_d.y)
+		l4.add_child(made)
+	await _frames(3)
 	var pr: Node = null
 	for n in l4.get_children():
-		if n.has_method("solid_left") and n.position.y > 900.0 and n.position.x > float(l4.data.x1):
+		if n.has_method("solid_left") and n.has_method("period") and n.position.y > 900.0 and n.position.x > float(l4.data.x1):
 			pr = n
 			break
-	ok(pr != null, "level 4 B has a moving root")
+	ok(pr != null, "a moving root stands past the level end (old-style level)")
 	if pr != null:
 		pr._t = pr.period() - 0.02                        # just before it is pulled in again and re-extends
 		h4.velocity = Vector2.ZERO
