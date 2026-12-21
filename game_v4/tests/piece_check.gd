@@ -18,6 +18,20 @@ func run() -> void:
 			if Strings.t(k) == k:
 				raw.append(k)
 	ok(raw.is_empty(), "every piece of the built levels (L1-L5A) and the level it is made in have a name in strings_fa %s" % str(raw))
+	# (step 114: L5-A's sapling showed the raw key v6_need_pollen) every carried thing a job wants has its «bring it» line
+	var need_raw: Array = []
+	for f in DirAccess.get_files_at("res://data/levels"):
+		if not f.ends_with(".json"):
+			continue
+		var ld: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/" + f))
+		if not (ld is Dictionary) or not ld.has("party"):
+			continue
+		for d in ld.get("props", []):
+			if String(d.get("type", "")) == "v6_task" and d.has("carry"):
+				var k := "v6_need_" + String(d.carry).split("_")[0]
+				if Strings.t(k) == k and not need_raw.has(k):
+					need_raw.append(k)
+	ok(need_raw.is_empty(), "every carried thing of the V6 levels has its line in strings_fa %s" % str(need_raw))
 	# (Q147) the card line of every helper: the 8 of chapter 1 written, and every helper in companions.json points at its own
 	var cards: Array = []
 	for h in ["nimbeak", "shardling", "brinelet", "rootstomp", "burrling", "capling", "dustwing", "antlet"]:
