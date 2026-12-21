@@ -106,6 +106,8 @@ class Slide extends V6.Base:
 		var x := a.global_position.x
 		if x > float(d.x0) and x < float(d.x1) and a.is_on_floor():
 			var y: float = level.floor_below(x, a.global_position.y - 60.0)
+			if bool(d.get("top_only", false)):          # (L5-A: rocks and a path run UNDER the chute: only its own top slides)
+				y = level.floor_below(x, global_position.y - 60.0)
 			if absf(a.global_position.y - y) < 30.0:
 				var want := float(d.get("dir", 1.0)) * float(d.get("speed", 620.0))
 				a.velocity.x = move_toward(a.velocity.x, want, 1400.0 * delta)

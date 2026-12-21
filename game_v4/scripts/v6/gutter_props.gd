@@ -754,7 +754,8 @@ class Petals extends V6.Base:
 				var a: HeroBody = st().actor()
 				if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and absf(a.global_position.y - global_position.y) < float(d.get("h", 500.0)):
 					var k := 0.5 if a.is_on_floor() else 1.0
-					a.push_x = dir() * float(d.get("push", 380.0)) * k
+					a.wind_x = dir() * float(d.get("push", 380.0)) * k
+					a.wind_hold = 3
 					pushed += delta
 				if t <= 0.0:
 					phase = "calm"

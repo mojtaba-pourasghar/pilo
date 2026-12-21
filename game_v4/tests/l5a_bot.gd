@@ -41,8 +41,12 @@ func play_l5a() -> void:
 	if args.has("nokit"):
 		var kit := task("kit_out")
 		await until(func(): return kit.why == "tool", 3.0, "role gate: without the gutter maker the job says what it needs (why=tool)")
-		await walk(700.0, 30.0, "on toward the spring's gutter", 3.0)
-		dead = false
+		var tt := 0.0
+		while tt < 3.0:                                   # he tries to go on: the gate holds him
+			level.control.run = 1.0
+			await tick()
+			tt += 1.0 / 60.0
+		level.control.run = 0.0
 		check(level.v6.actor().global_position.x < 470.0, "the gate before the gutters stays shut without the gutter maker")
 		ok(not level.v6.has("w1"), "L5-A without the gutter maker stops at the role gate (and its job offers the shop)")
 		return
@@ -266,21 +270,26 @@ func down_to_mid() -> void:
 			check(level.v6.has("w2"), "the chute is wet (the gutters carry water)")
 			await walk(3000.0, 60.0, "down the water slide", 10.0)
 		"vine":
-			await walk(2150.0, 20.0, "to the vine's hole")
+			await _over_thorns()
+			await walk(2172.0, 12.0, "to the edge of hole 1 (the vine hangs in it)")
 			var time := 0.0
-			while time < 10.0:
+			var caught := false
+			while time < 12.0:
 				var a: HeroBody = level.v6.actor()
 				if a.global_position.y > 1650.0 and a.is_on_floor():
 					break
-				level.control.holding = a.global_position.x > 2190.0
-				level.control.run = 0.5 if a.global_position.x < 2215.0 and not a.climbing else 0.0
+				caught = caught or a.climbing
+				level.control.holding = not caught           # a finger toward the vine catches it; let go: he slides down
+				level.control.run = 0.4 if not caught else 0.0
 				await tick()
 				time += 1.0 / 60.0
 			level.control.holding = false
+			level.control.run = 0.0
+			check(caught, "the hero caught the vine in hole 1")
 			check(level.v6.actor().global_position.y > 1650.0, "down the vine through hole 1")
 		"rocks":
 			await _over_thorns()
-			for p in [[2300.0, 1000.0], [2360.0, 1200.0], [2460.0, 1370.0], [2360.0, 1540.0], [2560.0, 1700.0]]:
+			for p in [[2300.0, 1000.0], [2360.0, 1320.0], [2485.0, 1500.0], [2620.0, 1700.0]]:
 				await _hop_to(p[0], p[1])
 			check(level.v6.actor().global_position.y > 1650.0, "down the rock jumps through hole 2")
 	await walk(2900.0, 40.0, "along the middle floor")
@@ -316,16 +325,20 @@ func _hop_to(x: float, y: float) -> void:
 			break
 		var dx := x - a.global_position.x
 		level.control.run = signf(dx) * clampf(absf(dx) / 100.0, 0.2, 0.8) if absf(dx) > 12.0 else 0.0
-		if not jumped and a.is_on_floor() and absf(dx) > 60.0:
+		if not jumped and a.is_on_floor() and absf(dx) > 60.0 and y < a.global_position.y + 24.0:   # up or across: a jump; down: step off
 			level.control.jump_power = 0.55
 			level.control.jump_dir = signf(dx)
 			jumped = true
 		elif a.is_on_floor() and absf(a.global_position.y - y) > 24.0:
 			jumped = false
+		if OS.get_environment("HOPDBG") != "" and int(time * 60) % 6 == 0:
+			print("    %.2f %.0f,%.0f floor=%s climb=%s state=%s vx=%.0f" % [time, a.global_position.x, a.global_position.y, a.is_on_floor(), a.climbing, a.state, a.velocity.x])
 		await tick()
 		time += 1.0 / 60.0
 	level.control.run = 0.0
 	await secs(0.2)
+	var e: HeroBody = level.v6.actor()
+	print("  hop to %.0f,%.0f -> at %.0f,%.0f" % [x, y, e.global_position.x, e.global_position.y])
 
 
 ## ------------------------------------------------------------------------------------------------ S3

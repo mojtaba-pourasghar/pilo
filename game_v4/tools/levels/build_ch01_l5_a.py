@@ -60,7 +60,7 @@ ground = [
     {"pts": [[2260, TOP], [2320, TOP]], "depth": 150},
     {"pts": [[2400, TOP], [2440, TOP]], "depth": 150},
     # OB52 the water chute from the slab's lip down to the middle floor
-    {"pts": [[2440, TOP], [2470, 1012], [2920, 1560], [2980, 1590]], "depth": 40},
+    {"pts": [[2440, TOP], [2470, 1012], [2860, 1420], [2900, 1436]], "depth": 40},
     # S5 the old flower's ledge over the channels
     {"pts": [[3300, LEDGE], [3800, LEDGE]], "depth": 100},
     # S4 the cave's roof and the rock the root hatch is under (down into the water)
@@ -72,8 +72,8 @@ ground = [
 boards = [
     ledge(1150, 1230, 900),                                          # the step between S1 and S2
     *[ledge(G2X + c * CW - 80, G2X + c * CW + 80, 820) for c in range(4)],   # the stepping boards under the gutters' top row
-    # the rock jumps down hole 2 (and back up: each 170 px)
-    ledge(2325, 2395, 1200), ledge(2420, 2500, 1370), ledge(2325, 2395, 1540),
+    # the rock steps down hole 2 (320 + 180 + 200 px)
+    ledge(2325, 2395, 1320), ledge(2445, 2525, 1500),               # hole 2: rock steps with head room under the slabs (1150)
     ledge(4300, 4440, 2010),                                         # S4 the air niche over the water
 ]
 
@@ -110,7 +110,7 @@ props = [
     {"type": "v6_say", "x": 2150, "y": TOP, "key": "l5a_say_down", "r": 160},
     {"type": "l1_climb", "x": 2220, "y": TOP + 20, "y0": TOP + 20, "y1": MID, "exit_dir": -1},
     {"type": "v6_gate", "x": 2452, "y": TOP, "h": 200, "draw_h": 200, "needs": ["w2"], "why": "l5a_why_chute"},
-    {"type": "v6_slide", "x": 2440, "y": TOP, "x0": 2440, "x1": 2980, "dir": 1.0, "speed": 680, "needs": ["w2"], "gaps": []},
+    {"type": "v6_slide", "x": 2440, "y": TOP, "x0": 2440, "x1": 2900, "dir": 1.0, "speed": 680, "needs": ["w2"], "gaps": [], "top_only": True},
     # the beehive hollow under the slab (the treasure: Zago's honey smoke; his free trial at its mouth)
     {"type": "v6_say", "x": 2180, "y": MID, "key": "l5a_say_hive", "r": 140},
     {"type": "v6_helper_zone", "helper": "zago", "x": 2010, "y": MID, "x0": 2010, "x1": 2190, "mouth": 2240, "chest": 2060,

@@ -90,6 +90,8 @@ var vine: Node = null              ## the vine he hangs on (it moves him)
 var wind_lift := 0.0               ## upward push of a wind stream this step (set by the stream)
 var drift_x := 0.0                 ## TASK_47: a sideways push this step (px/s; a water current), set by a zone each frame
 var drift_hold := 0                ## Q145: physics steps it still holds without a fresh one (set with drift_x)
+var wind_x := 0.0                  ## TASK_48 (L5 petal wind): a sideways push on land / in the air (px/s), held "wind_hold" steps
+var wind_hold := 0
 var fall_cap := INF                ## TASK_47: the most he may fall this step (px/s; Perin's glider), set by a zone each frame
 var push_x := INF                  ## TASK_47: his sideways speed this step while fall_cap holds him (the glider carries him)
 var wallrun_t := 0.0
@@ -288,7 +290,11 @@ func _physics_process(delta: float) -> void:
 	climb_x = INF
 	var was_air := not grounded
 	_prev_air_vy = velocity.y
+	var wind := wind_x if wind_hold > 0 else 0.0
+	wind_hold -= 1
+	velocity.x += wind                     # (the gust carries him on top of his own run; taken off again after the move)
 	move_and_slide()
+	velocity.x -= wind
 	if was_air and is_on_floor():
 		_leap_vx = INF
 		land_squash = clampf(_prev_air_vy / 1400.0, 0.15, 1.0)
