@@ -13,5 +13,8 @@
  {"level": "ch01_l1_b", "x0": 16970, "x1": 17000, "why": "a diagonal light ray (looked at 13 Dec)"},
  {"level": "ch01_l1_a", "x0": 7930, "x1": 7965, "why": "the painted climbing vine (looked at 13 Dec)"},
  {"level": "ch01_l4_a", "x0": 1585, "x1": 1630, "why": "the painted root column over L4-A's root steps beside the hall (drawn upright thing, looked at 20 Dec)"},
- {"level": "ch01_l4_a", "x0": 280, "x1": 320, "why": "the west tunnel's natural lip where the floor drops into the thorn pit (a wall of the ground, rule 16; dark earth bed behind, looked at 20 Dec)"}
+ {"level": "ch01_l4_a", "x0": 280, "x1": 320, "why": "the west tunnel's natural lip where the floor drops into the thorn pit (a wall of the ground, rule 16; dark earth bed behind, looked at 20 Dec)"},
+ {"level": "ch01_l3_b", "x0": 2425, "x1": 2455, "why": "the east edge of the dark placeholder alcove of the Nimbeak treasure (shared v6_treasure code art; first flagged in the step-113 rerun, stable; L3-B is locked) [Q146 asks; until the final art comes]", "until_final_art": true},
+ {"level": "ch01_l3_b", "x0": 1235, "x1": 1265, "why": "the right side of the painted grey rock column (cliff cap) against the pale water below S1's bank; drawn upright thing, flagged only when the hero stands so the column falls on a scan line (step-113 rerun, looked at 21 Dec)"},
+ {"level": "ch01_l3_b", "x0": 8095, "x1": 8130, "why": "the irregular west side of the stone slab under the exit gate (a wall of the ground, rule 16; first photographed in step 113 - the older L3-B photos were stuck at the W3 wall; looked at 21 Dec)"}
 ]

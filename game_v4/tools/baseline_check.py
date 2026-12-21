@@ -74,7 +74,7 @@ V6_ROWS = {
     15: [("manual", "docs/HINTS and photos", ANY), ("gd", "deadend_check", V6)],
     14: [("tscn", "scarcity_check", LV)],
     3: [("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("bot", "l4a_bot", L4A), ("bot", "l4b_bot", L4B)],
-    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("bot", "l4a_bot", L4A), ("bot", "l4b_bot", L4B), ("gd", "treasure_check", L3 | L4A | L4B), ("gd", "solutions_check", L4A | L4B), ("gd", "hubmap_check", L4A), ("gd", "beat_check", L4A), ("gd", "helper_zone_check", L4A | L4B), ("gd", "flood_check", L3A, "level=ch01_l3_a"), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
+    13: [("gd", "arena_check", ANY), ("gd", "party_modes_check", LV), ("bot", "v6_bot", L2), ("bot", "l3a_bot", L3A), ("bot", "l3b_bot", L3B), ("bot", "l4a_bot", L4A), ("bot", "l4b_bot", L4B), ("gd", "treasure_check", L3 | L4A | L4B, "v6_treasure"), ("gd", "solutions_check", L4A | L4B, "key=solutions"), ("gd", "hubmap_check", L4A, "key=hubmap"), ("gd", "beat_check", L4A, "v6_beat"), ("gd", "helper_zone_check", L4A | L4B, "v6_helper_zone"), ("gd", "flood_check", L3A, "level=ch01_l3_a"), ("gd", "swap_required_check", ANY), ("gd", "role_gate_check", ANY)],
     16: [("tscn", "part_alignment_check", ANY), ("gd", "pilo_size_check", V6)],
     19: ECON + [("gd", "purchase_gate_check", ANY), ("gd", "helper_upgrade_check", ANY)],
     20: [("tscn", "deed_check", LV, "pair_built"), ("gd", "piece_check", ANY), ("gd", "chain_check", ANY)],
@@ -171,6 +171,9 @@ def has_prop(level, kind):
     if kind.startswith("level="):         # (a check of one level's own thing: n/a elsewhere, said out loud)
         return level == kind[6:]
     data = json.load(open(os.path.join(G, "data", "levels", level + ".json"), encoding="utf-8"))
+    if kind.startswith("key="):           # (step 113: a key of the level's data or of one of its props, e.g. hubmap, solutions)
+        k = kind[4:]
+        return k in data or any(k in p for p in data.get("props", []))
     return any(p.get("type") == kind for p in data.get("props", []))
 
 

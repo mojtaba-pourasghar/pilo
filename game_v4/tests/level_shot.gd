@@ -20,6 +20,11 @@ func _run() -> void:
 	if args.has("clear"):                      # coverage_check (rule 25): whatever nothing paints over shows MAGENTA
 		RenderingServer.set_default_clear_color(Color8(254, 1, 253))
 	var id: String = args.get("level", "ch01_l1_a")
+	# (step 113) photos of the whole world: the pieces this level needs are given, else the «trace of time» window pauses the game at
+	# the first missing piece and every later photo shows that same spot (L2-B / L3-B / L4-B photos were stuck so)
+	for pid in Pieces.table():
+		if id in Pieces.table()[pid].get("needed_in", []):
+			Pieces.grant(pid)
 	Flow.play(self, id, args.has("intro"))
 	if args.has("intro"):                      # the count before a level: a picture of it, then play on
 		OS.set_environment("TUTORIAL_PATH", OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
