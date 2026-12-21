@@ -3587,6 +3587,1344 @@
    }
   }
  },
+ "zago": {
+  "kind": "person",
+  "height": 154,
+  "parts": {
+   "hips": {
+    "parent": null,
+    "at": [
+     0,
+     -55.800000000000004
+    ],
+    "shape": "ellipse",
+    "size": [
+     40.8,
+     26
+    ],
+    "color": "#5a4a32",
+    "z": 2,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "torso": {
+    "parent": "hips",
+    "at": [
+     0,
+     -6
+    ],
+    "shape": "capsule",
+    "size": [
+     46.92,
+     55.800000000000004
+    ],
+    "color": "#b8862e",
+    "z": 3,
+    "off": [
+     0,
+     -25.2
+    ]
+   },
+   "neck": {
+    "parent": "torso",
+    "at": [
+     2,
+     -50.4
+    ],
+    "shape": "capsule",
+    "size": [
+     14,
+     16
+    ],
+    "color": "#c9a07a",
+    "z": 3,
+    "off": [
+     0,
+     -5
+    ]
+   },
+   "head": {
+    "parent": "neck",
+    "at": [
+     0,
+     -10
+    ],
+    "shape": "ellipse",
+    "size": [
+     44,
+     46
+    ],
+    "color": "#c9a07a",
+    "z": 5,
+    "off": [
+     3,
+     -18
+    ]
+   },
+   "hair": {
+    "parent": "head",
+    "at": [
+     0,
+     -34
+    ],
+    "shape": "ellipse",
+    "size": [
+     48,
+     26
+    ],
+    "color": "#8a8478",
+    "z": 6,
+    "off": [
+     -4,
+     -2
+    ]
+   },
+   "eye": {
+    "parent": "head",
+    "at": [
+     16,
+     -20
+    ],
+    "shape": "ellipse",
+    "size": [
+     7,
+     9
+    ],
+    "color": "#2a1d12",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "brow": {
+    "parent": "head",
+    "at": [
+     16,
+     -28
+    ],
+    "shape": "capsule",
+    "size": [
+     13,
+     4
+    ],
+    "color": "#8a8478",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "mouth": {
+    "parent": "head",
+    "at": [
+     16,
+     -6
+    ],
+    "shape": "capsule",
+    "size": [
+     11,
+     4
+    ],
+    "color": "#7a3a30",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "upperarm_n": {
+    "parent": "torso",
+    "at": [
+     6,
+     -41.4
+    ],
+    "shape": "capsule",
+    "size": [
+     15.3,
+     34
+    ],
+    "color": "#b8862e",
+    "z": 6,
+    "off": [
+     0,
+     14
+    ]
+   },
+   "forearm_n": {
+    "parent": "upperarm_n",
+    "at": [
+     0,
+     30
+    ],
+    "shape": "capsule",
+    "size": [
+     13.26,
+     32
+    ],
+    "color": "#b8862e",
+    "z": 6,
+    "off": [
+     0,
+     13
+    ]
+   },
+   "hand_n": {
+    "parent": "forearm_n",
+    "at": [
+     0,
+     29
+    ],
+    "shape": "ellipse",
+    "size": [
+     15,
+     15
+    ],
+    "color": "#c9a07a",
+    "z": 7,
+    "off": [
+     0,
+     4
+    ]
+   },
+   "thigh_n": {
+    "parent": "hips",
+    "at": [
+     6,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     19.38,
+     32.4
+    ],
+    "color": "#5a4a32",
+    "z": 3,
+    "off": [
+     0,
+     12.6
+    ]
+   },
+   "shin_n": {
+    "parent": "thigh_n",
+    "at": [
+     0,
+     27.0
+    ],
+    "shape": "capsule",
+    "size": [
+     15.3,
+     30.6
+    ],
+    "color": "#5a4a32",
+    "z": 3,
+    "off": [
+     0,
+     11.700000000000001
+    ]
+   },
+   "foot_n": {
+    "parent": "shin_n",
+    "at": [
+     0,
+     25.2
+    ],
+    "shape": "capsule",
+    "size": [
+     30,
+     13
+    ],
+    "color": "#4a2f1c",
+    "z": 3,
+    "off": [
+     8,
+     2
+    ]
+   },
+   "upperarm_f": {
+    "parent": "torso",
+    "at": [
+     -6,
+     -41.4
+    ],
+    "shape": "capsule",
+    "size": [
+     15.3,
+     34
+    ],
+    "color": "#b8862e",
+    "z": 0,
+    "off": [
+     0,
+     14
+    ]
+   },
+   "forearm_f": {
+    "parent": "upperarm_f",
+    "at": [
+     0,
+     30
+    ],
+    "shape": "capsule",
+    "size": [
+     13.26,
+     32
+    ],
+    "color": "#b8862e",
+    "z": 0,
+    "off": [
+     0,
+     13
+    ]
+   },
+   "hand_f": {
+    "parent": "forearm_f",
+    "at": [
+     0,
+     29
+    ],
+    "shape": "ellipse",
+    "size": [
+     15,
+     15
+    ],
+    "color": "#c9a07a",
+    "z": 0,
+    "off": [
+     0,
+     4
+    ]
+   },
+   "thigh_f": {
+    "parent": "hips",
+    "at": [
+     -6,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     19.38,
+     32.4
+    ],
+    "color": "#5a4a32",
+    "z": 0,
+    "off": [
+     0,
+     12.6
+    ]
+   },
+   "shin_f": {
+    "parent": "thigh_f",
+    "at": [
+     0,
+     27.0
+    ],
+    "shape": "capsule",
+    "size": [
+     15.3,
+     30.6
+    ],
+    "color": "#5a4a32",
+    "z": 0,
+    "off": [
+     0,
+     11.700000000000001
+    ]
+   },
+   "foot_f": {
+    "parent": "shin_f",
+    "at": [
+     0,
+     25.2
+    ],
+    "shape": "capsule",
+    "size": [
+     30,
+     13
+    ],
+    "color": "#4a2f1c",
+    "z": 0,
+    "off": [
+     8,
+     2
+    ]
+   },
+   "tool": {
+    "parent": "hand_n",
+    "at": [
+     0,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     92
+    ],
+    "color": "#6b4522",
+    "z": 8,
+    "off": [
+     0,
+     -14
+    ]
+   },
+   "tool_head": {
+    "parent": "tool",
+    "at": [
+     0,
+     -58
+    ],
+    "shape": "ellipse",
+    "size": [
+     20,
+     20
+    ],
+    "color": "#f3c24d",
+    "z": 9,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "tail_a": {
+    "parent": "torso",
+    "at": [
+     -18,
+     -43.2
+    ],
+    "shape": "capsule",
+    "size": [
+     13,
+     30
+    ],
+    "color": "#e0a83a",
+    "z": 1,
+    "off": [
+     -12,
+     4
+    ]
+   },
+   "tail_b": {
+    "parent": "tail_a",
+    "at": [
+     -24,
+     8
+    ],
+    "shape": "capsule",
+    "size": [
+     10,
+     26
+    ],
+    "color": "#e0a83a",
+    "z": 1,
+    "off": [
+     -10,
+     3
+    ]
+   }
+  }
+ },
+ "tasho": {
+  "kind": "person",
+  "height": 158,
+  "parts": {
+   "hips": {
+    "parent": null,
+    "at": [
+     0,
+     -57.04
+    ],
+    "shape": "ellipse",
+    "size": [
+     36.0,
+     26
+    ],
+    "color": "#2e3a4a",
+    "z": 2,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "torso": {
+    "parent": "hips",
+    "at": [
+     0,
+     -6
+    ],
+    "shape": "capsule",
+    "size": [
+     41.4,
+     57.04
+    ],
+    "color": "#3a6ea8",
+    "z": 3,
+    "off": [
+     0,
+     -25.76
+    ]
+   },
+   "neck": {
+    "parent": "torso",
+    "at": [
+     2,
+     -51.52
+    ],
+    "shape": "capsule",
+    "size": [
+     14,
+     16
+    ],
+    "color": "#d2a07c",
+    "z": 3,
+    "off": [
+     0,
+     -5
+    ]
+   },
+   "head": {
+    "parent": "neck",
+    "at": [
+     0,
+     -10
+    ],
+    "shape": "ellipse",
+    "size": [
+     44,
+     46
+    ],
+    "color": "#d2a07c",
+    "z": 5,
+    "off": [
+     3,
+     -18
+    ]
+   },
+   "hair": {
+    "parent": "head",
+    "at": [
+     0,
+     -34
+    ],
+    "shape": "ellipse",
+    "size": [
+     48,
+     26
+    ],
+    "color": "#2a2018",
+    "z": 6,
+    "off": [
+     -4,
+     -2
+    ]
+   },
+   "eye": {
+    "parent": "head",
+    "at": [
+     16,
+     -20
+    ],
+    "shape": "ellipse",
+    "size": [
+     7,
+     9
+    ],
+    "color": "#2a1d12",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "brow": {
+    "parent": "head",
+    "at": [
+     16,
+     -28
+    ],
+    "shape": "capsule",
+    "size": [
+     13,
+     4
+    ],
+    "color": "#2a2018",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "mouth": {
+    "parent": "head",
+    "at": [
+     16,
+     -6
+    ],
+    "shape": "capsule",
+    "size": [
+     11,
+     4
+    ],
+    "color": "#7a3a30",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "upperarm_n": {
+    "parent": "torso",
+    "at": [
+     6,
+     -42.32
+    ],
+    "shape": "capsule",
+    "size": [
+     13.5,
+     34
+    ],
+    "color": "#3a6ea8",
+    "z": 6,
+    "off": [
+     0,
+     14
+    ]
+   },
+   "forearm_n": {
+    "parent": "upperarm_n",
+    "at": [
+     0,
+     30
+    ],
+    "shape": "capsule",
+    "size": [
+     11.700000000000001,
+     32
+    ],
+    "color": "#3a6ea8",
+    "z": 6,
+    "off": [
+     0,
+     13
+    ]
+   },
+   "hand_n": {
+    "parent": "forearm_n",
+    "at": [
+     0,
+     29
+    ],
+    "shape": "ellipse",
+    "size": [
+     15,
+     15
+    ],
+    "color": "#d2a07c",
+    "z": 7,
+    "off": [
+     0,
+     4
+    ]
+   },
+   "thigh_n": {
+    "parent": "hips",
+    "at": [
+     6,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     17.1,
+     33.120000000000005
+    ],
+    "color": "#2e3a4a",
+    "z": 3,
+    "off": [
+     0,
+     12.88
+    ]
+   },
+   "shin_n": {
+    "parent": "thigh_n",
+    "at": [
+     0,
+     27.6
+    ],
+    "shape": "capsule",
+    "size": [
+     13.5,
+     31.28
+    ],
+    "color": "#2e3a4a",
+    "z": 3,
+    "off": [
+     0,
+     11.96
+    ]
+   },
+   "foot_n": {
+    "parent": "shin_n",
+    "at": [
+     0,
+     25.76
+    ],
+    "shape": "capsule",
+    "size": [
+     30,
+     13
+    ],
+    "color": "#4a2f1c",
+    "z": 3,
+    "off": [
+     8,
+     2
+    ]
+   },
+   "upperarm_f": {
+    "parent": "torso",
+    "at": [
+     -6,
+     -42.32
+    ],
+    "shape": "capsule",
+    "size": [
+     13.5,
+     34
+    ],
+    "color": "#3a6ea8",
+    "z": 0,
+    "off": [
+     0,
+     14
+    ]
+   },
+   "forearm_f": {
+    "parent": "upperarm_f",
+    "at": [
+     0,
+     30
+    ],
+    "shape": "capsule",
+    "size": [
+     11.700000000000001,
+     32
+    ],
+    "color": "#3a6ea8",
+    "z": 0,
+    "off": [
+     0,
+     13
+    ]
+   },
+   "hand_f": {
+    "parent": "forearm_f",
+    "at": [
+     0,
+     29
+    ],
+    "shape": "ellipse",
+    "size": [
+     15,
+     15
+    ],
+    "color": "#d2a07c",
+    "z": 0,
+    "off": [
+     0,
+     4
+    ]
+   },
+   "thigh_f": {
+    "parent": "hips",
+    "at": [
+     -6,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     17.1,
+     33.120000000000005
+    ],
+    "color": "#2e3a4a",
+    "z": 0,
+    "off": [
+     0,
+     12.88
+    ]
+   },
+   "shin_f": {
+    "parent": "thigh_f",
+    "at": [
+     0,
+     27.6
+    ],
+    "shape": "capsule",
+    "size": [
+     13.5,
+     31.28
+    ],
+    "color": "#2e3a4a",
+    "z": 0,
+    "off": [
+     0,
+     11.96
+    ]
+   },
+   "foot_f": {
+    "parent": "shin_f",
+    "at": [
+     0,
+     25.76
+    ],
+    "shape": "capsule",
+    "size": [
+     30,
+     13
+    ],
+    "color": "#4a2f1c",
+    "z": 0,
+    "off": [
+     8,
+     2
+    ]
+   },
+   "tool": {
+    "parent": "hand_n",
+    "at": [
+     0,
+     4
+    ],
+    "shape": "capsule",
+    "size": [
+     6,
+     40
+    ],
+    "color": "#8a6a3a",
+    "z": 8,
+    "off": [
+     0,
+     16
+    ]
+   },
+   "tool_head": {
+    "parent": "tool",
+    "at": [
+     0,
+     36
+    ],
+    "shape": "ellipse",
+    "size": [
+     16,
+     12
+    ],
+    "color": "#c8a15a",
+    "z": 9,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "tail_a": {
+    "parent": "torso",
+    "at": [
+     -18,
+     -44.160000000000004
+    ],
+    "shape": "capsule",
+    "size": [
+     13,
+     30
+    ],
+    "color": "#d0553a",
+    "z": 1,
+    "off": [
+     -12,
+     4
+    ]
+   },
+   "tail_b": {
+    "parent": "tail_a",
+    "at": [
+     -24,
+     8
+    ],
+    "shape": "capsule",
+    "size": [
+     10,
+     26
+    ],
+    "color": "#d0553a",
+    "z": 1,
+    "off": [
+     -10,
+     3
+    ]
+   }
+  }
+ },
+ "smoke_crow": {
+  "kind": "beast",
+  "height": 52,
+  "parts": {
+   "body": {
+    "parent": null,
+    "at": [
+     0,
+     -26.0
+    ],
+    "shape": "ellipse",
+    "size": [
+     41.6,
+     31.2
+    ],
+    "color": "#3a3442",
+    "z": 2,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "neck": {
+    "parent": "body",
+    "at": [
+     13.0,
+     -5.2
+    ],
+    "shape": "capsule",
+    "size": [
+     10.4,
+     10.4
+    ],
+    "color": "#3a3442",
+    "z": 3,
+    "off": [
+     0,
+     -4
+    ]
+   },
+   "head": {
+    "parent": "neck",
+    "at": [
+     4,
+     -7.8
+    ],
+    "shape": "ellipse",
+    "size": [
+     26.0,
+     21.84
+    ],
+    "color": "#3a3442",
+    "z": 5,
+    "off": [
+     6,
+     -4
+    ]
+   },
+   "eye": {
+    "parent": "head",
+    "at": [
+     8.32,
+     -4.16
+    ],
+    "shape": "ellipse",
+    "size": [
+     6,
+     8
+    ],
+    "color": "#2a1d12",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "tail_a": {
+    "parent": "body",
+    "at": [
+     -18.2,
+     0
+    ],
+    "shape": "capsule",
+    "size": [
+     10.4,
+     18.72
+    ],
+    "color": "#2a2532",
+    "z": 1,
+    "off": [
+     -8,
+     -4
+    ]
+   },
+   "tail_b": {
+    "parent": "tail_a",
+    "at": [
+     -15.6,
+     -6
+    ],
+    "shape": "ellipse",
+    "size": [
+     16.64,
+     11.44
+    ],
+    "color": "#2a2532",
+    "z": 1,
+    "off": [
+     -6,
+     -2
+    ]
+   },
+   "beak": {
+    "parent": "head",
+    "at": [
+     15.6,
+     0
+    ],
+    "shape": "poly",
+    "size": [
+     14,
+     10
+    ],
+    "color": "#8a6a3a",
+    "z": 6,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "ear_n": {
+    "parent": "body",
+    "at": [
+     0,
+     -10.4
+    ],
+    "shape": "ellipse",
+    "size": [
+     26.0,
+     15.6
+    ],
+    "color": "#2a2532",
+    "z": 4,
+    "off": [
+     -6,
+     0
+    ]
+   },
+   "ear_f": {
+    "parent": "body",
+    "at": [
+     -4,
+     -11.44
+    ],
+    "shape": "ellipse",
+    "size": [
+     23.400000000000002,
+     13.52
+    ],
+    "color": "#2a2532",
+    "z": 1,
+    "off": [
+     -6,
+     0
+    ]
+   },
+   "leg_f_near": {
+    "parent": "body",
+    "at": [
+     6,
+     14.560000000000002
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#8a6a3a",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_near": {
+    "parent": "body",
+    "at": [
+     -6,
+     14.560000000000002
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#8a6a3a",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_f_far": {
+    "parent": "body",
+    "at": [
+     10,
+     14.560000000000002
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#8a6a3a",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_far": {
+    "parent": "body",
+    "at": [
+     -2,
+     14.560000000000002
+    ],
+    "shape": "capsule",
+    "size": [
+     7,
+     18
+    ],
+    "color": "#8a6a3a",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   }
+  }
+ },
+ "burrling": {
+  "kind": "beast",
+  "height": 60,
+  "parts": {
+   "body": {
+    "parent": null,
+    "at": [
+     0,
+     -30.0
+    ],
+    "shape": "ellipse",
+    "size": [
+     48.0,
+     36.0
+    ],
+    "color": "#8a6a3c",
+    "z": 2,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "neck": {
+    "parent": "body",
+    "at": [
+     15.0,
+     -6.0
+    ],
+    "shape": "capsule",
+    "size": [
+     12.0,
+     12.0
+    ],
+    "color": "#8a6a3c",
+    "z": 3,
+    "off": [
+     0,
+     -4
+    ]
+   },
+   "head": {
+    "parent": "neck",
+    "at": [
+     4,
+     -9.0
+    ],
+    "shape": "ellipse",
+    "size": [
+     30.0,
+     25.2
+    ],
+    "color": "#8a6a3c",
+    "z": 5,
+    "off": [
+     6,
+     -4
+    ]
+   },
+   "eye": {
+    "parent": "head",
+    "at": [
+     9.6,
+     -4.8
+    ],
+    "shape": "ellipse",
+    "size": [
+     6,
+     8
+    ],
+    "color": "#2a1d12",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "tail_a": {
+    "parent": "body",
+    "at": [
+     -21.0,
+     0
+    ],
+    "shape": "capsule",
+    "size": [
+     12.0,
+     21.599999999999998
+    ],
+    "color": "#6a5230",
+    "z": 1,
+    "off": [
+     -8,
+     -4
+    ]
+   },
+   "tail_b": {
+    "parent": "tail_a",
+    "at": [
+     -18.0,
+     -6
+    ],
+    "shape": "ellipse",
+    "size": [
+     19.2,
+     13.2
+    ],
+    "color": "#6a5230",
+    "z": 1,
+    "off": [
+     -6,
+     -2
+    ]
+   },
+   "ear_n": {
+    "parent": "body",
+    "at": [
+     -4,
+     -18.0
+    ],
+    "shape": "poly",
+    "size": [
+     16,
+     22
+    ],
+    "color": "#9fc46a",
+    "z": 6,
+    "off": [
+     0,
+     -8
+    ]
+   },
+   "ear_f": {
+    "parent": "body",
+    "at": [
+     -16,
+     -15.600000000000001
+    ],
+    "shape": "poly",
+    "size": [
+     12,
+     18
+    ],
+    "color": "#9fc46a",
+    "z": 1,
+    "off": [
+     0,
+     -6
+    ]
+   },
+   "leg_f_near": {
+    "parent": "body",
+    "at": [
+     14,
+     14.399999999999999
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#6a5230",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_near": {
+    "parent": "body",
+    "at": [
+     -14,
+     14.399999999999999
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#6a5230",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_f_far": {
+    "parent": "body",
+    "at": [
+     8,
+     14.399999999999999
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#6a5230",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_far": {
+    "parent": "body",
+    "at": [
+     -20,
+     14.399999999999999
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#6a5230",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   }
+  }
+ },
  "root_beetle": {
   "kind": "beast",
   "height": 50,

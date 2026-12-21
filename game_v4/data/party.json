@@ -29,6 +29,16 @@
    "name": "helper_perin", "world": "new", "optional": true, "card_after": "ch01_l3_b", "coins": 500, "diamonds": 38, "rig": "perin", "color": "c9a03a", "roles": ["glide", "combat"],
    "utility": {"id": "glider", "name": "power_glider", "seconds": 4.0},
    "active": {"id": "paint_bomb", "name": "power_paint", "cooldown": 8.0, "role": "distract", "halves": 0},
+   "special": {"id": "volley", "name": "power_volley", "charge": 26.0}},
+  "zago": {"_note": "TASK_48 (V7 catalog): an OPTIONAL helper (card after L4-A; first free trial at L5-A's angry beehive). Honey smoke calms an angry creature 6 s (a way past without a fight); in the arena her honey trap binds (slows) 3 s. NEEDS_OWNER_APPROVAL.",
+   "name": "helper_zago", "world": "old", "optional": true, "card_after": "ch01_l4_a", "coins": 600, "diamonds": 46, "rig": "zago", "color": "e0a83a", "roles": ["calm_beast", "bind", "heal"],
+   "utility": {"id": "honey_smoke", "name": "power_honey_smoke", "seconds": 6.0},
+   "active": {"id": "honey_trap", "name": "power_honey_trap", "cooldown": 10.0, "role": "bind", "halves": 0},
+   "special": {"id": "small_heal", "name": "power_small_heal", "charge": 30.0}},
+  "tasho": {"_note": "TASK_48 (V7 catalog): an OPTIONAL helper of the new world; his card opens after L5-B (used from L6-B). Rope hook: pulled to golden hook points; in the arena his rope binds a foot 3 s. NEEDS_OWNER_APPROVAL.",
+   "name": "helper_tasho", "world": "new", "optional": true, "card_after": "ch01_l5_b", "coins": 700, "diamonds": 54, "rig": "tasho", "color": "d0553a", "roles": ["hook", "bind", "aim"],
+   "utility": {"id": "rope_hook", "name": "power_rope_hook"},
+   "active": {"id": "rope_bind", "name": "power_rope_bind", "cooldown": 9.0, "role": "bind", "halves": 0},
    "special": {"id": "volley", "name": "power_volley", "charge": 26.0}}
  },
  "golden_path": {"_note": "TASK_46 (V7 §sales, 'golden path'): a faster, richer fourth way that only an owned OPTIONAL helper opens (props v6_golden with helper=<id>); dew x dew_k. First used in L4. It never holds a W, P, Q, clocket or story piece (H11).", "dew_k": 2.0}

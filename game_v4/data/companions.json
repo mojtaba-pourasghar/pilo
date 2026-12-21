@@ -55,6 +55,8 @@
   "upgrade_cooldown_k": 0.85,
   "nimbeak": {
    "name": "aux_nimbeak",
+   "card": "aux_card_nimbeak",
+   "_card_note": "Q147: the card line of each helper is aux_card_<id> in strings_fa.json (all 8 written, NEEDS_OWNER_APPROVAL)",
    "from": "murkling",
    "open_after": "ch01_l2_b",
    "coins": 300,
@@ -73,6 +75,7 @@
   },
   "shardling": {
    "name": "aux_shardling",
+   "card": "aux_card_shardling",
    "from": "barkshield",
    "open_after": "ch01_l2_b",
    "coins": 400,
@@ -93,6 +96,7 @@
   },
   "brinelet": {
    "name": "aux_brinelet",
+   "card": "aux_card_brinelet",
    "from": "brinelet",
    "open_after": "ch01_l3_a",
    "coins": 450,

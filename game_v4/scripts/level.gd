@@ -1241,6 +1241,8 @@ func _v6_setup() -> void:
 	var real := (Flow.level != "" or OS.get_environment("STORY") != "") and OS.get_environment("NO_INTRO") == ""
 	if real:
 		_v6_intro.call_deferred()
+	elif data.has("gift"):
+		_v6_gift.call_deferred()
 
 
 ## S3 (the preparation window, before an A part), then the story cards (entry before A, middle before B)
@@ -1255,7 +1257,22 @@ func _v6_intro() -> void:
 		if not go:
 			Flow.go(get_tree(), Flow.MAP)
 			return
-	Cards.open(self, pair, part, "story_%s_given" % pair if not _v6_given.is_empty() and part == "in" else "")
+	var c := Cards.open(self, pair, part, "story_%s_given" % pair if not _v6_given.is_empty() and part == "in" else "")
+	if data.has("gift"):
+		if c != null:
+			await c.done
+		_v6_gift()
+
+
+## TASK_48 (L5-A): the entry card's gift - the elder cub's evolution 2 ("gift": {"companion", "stage", "say"}), shown growing here
+func _v6_gift() -> void:
+	var g: Dictionary = data.gift
+	if not Inventory.gift_stage(String(g.companion), int(g.stage)) and (companion == null or int(companion.stage) >= int(g.stage)):
+		return
+	if companion != null and String(companion.get("kind_id")) == String(g.companion):
+		companion.evolve(int(g.stage))
+	if g.has("say"):
+		say_queued(Strings.t(String(g.say)), 3.4, String(g.say))
 
 
 ## after a trip to the past: once everything the later part needs is done, offer the way back (V6_03 §3.4 step 3)

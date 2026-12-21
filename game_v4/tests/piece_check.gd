@@ -18,6 +18,15 @@ func run() -> void:
 			if Strings.t(k) == k:
 				raw.append(k)
 	ok(raw.is_empty(), "every piece of the built levels (L1-L4) and the level it is made in have a name in strings_fa %s" % str(raw))
+	# (Q147) the card line of every helper: the 8 of chapter 1 written, and every helper in companions.json points at its own
+	var cards: Array = []
+	for h in ["nimbeak", "shardling", "brinelet", "rootstomp", "burrling", "capling", "dustwing", "antlet"]:
+		if Strings.t("aux_card_" + h) == "aux_card_" + h:
+			cards.append(h)
+	for h in Inventory.aux_ids():
+		if String(Inventory.aux_def(h).get("card", "")) != "aux_card_" + h:
+			cards.append(h + " (no card key)")
+	ok(cards.is_empty(), "every helper has its card line in strings_fa (Q147) %s" % str(cards))
 	await load_level("ch01_l2_b")
 	ok(Pieces.has("Q1") and Pieces.missing("ch01_l2_b") == ["W2"], "entering L2-B gives Q1; only W2 is missing %s" % str(Pieces.missing("ch01_l2_b")))
 	var trace := prop("v6_trace", func(d): return "W2" in d.need)

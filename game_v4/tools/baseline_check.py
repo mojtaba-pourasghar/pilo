@@ -132,10 +132,16 @@ def shots(level):
     xs = ",".join(str(x) for x in range(300, end + 1, 400))
     if data.get("shots"):                 # (TASK_47: a hub of floors one above another: its own bands of [x, y])
         xs = ",".join("%d:%d" % (int(p[0]), int(p[1])) for p in data["shots"])
-    run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--path", G, "-s", "res://tests/level_shot.gd", "--",
-         "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear"]
+    # Q147: a fixed clock - fixed 60 fps steps (each photo 2.0 s of game time after the hero and the camera are placed, not
+    # wall-clock time), one key seed, and level_shot seeds the random numbers before each photo: the same photo every run
+    extra = {"KEY_SEED": os.environ.get("KEY_SEED", "1")}
+    if level in V6:
+        extra["NO_INTRO"] = "1"                              # (else level 2's windows cover every photo)
+    run([godot(), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--fixed-fps", "60", "--path", G,
+         "-s", "res://tests/level_shot.gd", "--",
+         "--level=" + level, "--xs=" + xs, "--out=" + d.replace("\\", "/"), "--clear", "--fixclock"]
         + (["--nohud"] if level in V6 else []) + (["--ytag"] if data.get("shots") else []),
-        extra={"NO_INTRO": "1"} if level in V6 else None)     # (else level 2's windows cover every photo)
+        extra=extra)
     return d
 
 

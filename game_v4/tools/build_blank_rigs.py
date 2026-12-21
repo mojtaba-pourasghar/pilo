@@ -110,7 +110,16 @@ RIGS = {
     "nimbeak": creature("bird", "#a9c4d8", "#8aa8c0", "#e8a23a", 56),
     "shardling": creature("stone", "#7d8a8c", "#5f6b6d", "#8fc6c9", 54),
     "brinelet": creature("fish", "#3fa7b5", "#2f7f8a", "#ffb84a", 62),
+    # TASK_48 (L5): Zago the old beekeeper (honey smoke; optional, old world), Tasho the rope walker (optional, new world, card
+    # after L5-B), the smoke crow (OB50) and the healthy Burrling (L5-A's arena; its card) - placeholders, NEEDS_OWNER_APPROVAL
+    "zago": person("#b8862e", "#5a4a32", "#8a8478", "#c9a07a", "staff", "#f3c24d", 0.9, 1.02, "#e0a83a"),
+    "tasho": person("#3a6ea8", "#2e3a4a", "#2a2018", "#d2a07c", "sling", "#c8a15a", 0.92, 0.9, "#d0553a"),
+    "smoke_crow": creature("bird", "#3a3442", "#2a2532", "#8a6a3a", 52),
+    "burrling": creature("stone", "#8a6a3c", "#6a5230", "#9fc46a", 60),
 }
+
+# the root beetle of L4-A (TASK_47) was written into the json by hand: kept as it is
+RIGS["root_beetle"] = json.loads('{"kind": "beast", "height": 50, "parts": {"body": {"parent": null, "at": [0, -27.0], "shape": "ellipse", "size": [43.2, 32.4], "color": "#4a3522", "z": 2, "off": [0, 0]}, "neck": {"parent": "body", "at": [13.5, -5.4], "shape": "capsule", "size": [10.8, 10.8], "color": "#4a3522", "z": 3, "off": [0, -4]}, "head": {"parent": "neck", "at": [4, -8.1], "shape": "ellipse", "size": [27.0, 22.68], "color": "#4a3522", "z": 5, "off": [6, -4]}, "eye": {"parent": "head", "at": [8.64, -4.32], "shape": "ellipse", "size": [6, 8], "color": "#d8f0a0", "z": 7, "off": [0, 0]}, "tail_a": {"parent": "body", "at": [-18.9, 0], "shape": "capsule", "size": [10.8, 19.439999999999998], "color": "#33251a", "z": 1, "off": [-8, -4]}, "tail_b": {"parent": "tail_a", "at": [-16.2, -6], "shape": "ellipse", "size": [17.28, 11.88], "color": "#33251a", "z": 1, "off": [-6, -2]}, "ear_n": {"parent": "body", "at": [-4, -16.2], "shape": "poly", "size": [16, 22], "color": "#9be37a", "z": 6, "off": [0, -8]}, "ear_f": {"parent": "body", "at": [-16, -14.040000000000001], "shape": "poly", "size": [12, 18], "color": "#9be37a", "z": 1, "off": [0, -6]}, "leg_f_near": {"parent": "body", "at": [14, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 4, "off": [0, 7]}, "leg_b_near": {"parent": "body", "at": [-14, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 4, "off": [0, 7]}, "leg_f_far": {"parent": "body", "at": [8, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 1, "off": [0, 7]}, "leg_b_far": {"parent": "body", "at": [-20, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 1, "off": [0, 7]}}, "_note": "L4-A root beetle: PLACEHOLDER blank rig (rule 10/27); CH01_L4_ASSETS_NEEDED"}')
 
 json.dump(RIGS, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("wrote", len(RIGS), "rigs:", ", ".join(RIGS))

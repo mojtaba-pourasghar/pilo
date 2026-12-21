@@ -4,7 +4,9 @@ extends "res://tests/v6_base.gd"
 ## the second phase comes; A's secret (the hollow log) sticks the guardian; B's raised shield sends arrows back.
 
 const DT := 1.0 / 60.0
-var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a", "arena_l4_b"]
+var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a", "arena_l4_b",
+		# TASK_48 (H8): from L5 one helper fights, picked at the gate; every allowed helper's chain is checked on its own
+		"arena_l5_a@tamrel", "arena_l5_a@fenwyl", "arena_l5_a@kimar", "arena_l5_a@zago"]
 
 
 func run() -> void:
@@ -64,6 +66,8 @@ func run() -> void:
 		await l4a_extras(host)
 	if ARENAS.has("arena_l4_b"):
 		await l4b_extras(host)
+	if ARENAS.has("arena_l5_a@tamrel"):
+		await l5a_extras(host)
 	if not ARENAS.has("arena_l2_a"):
 		return
 	print("--- extras")
@@ -96,7 +100,8 @@ func run() -> void:
 
 func open(host: Node, id: String, seed_n: int) -> Arena:
 	OS.set_environment("KEY_SEED", str(seed_n))
-	var a := Arena.make(id, host)
+	OS.set_environment("ARENA_HELPER", id.get_slice("@", 1) if "@" in id else "")
+	var a := Arena.make(id.get_slice("@", 0), host)
 	a.manual = true
 	host.add_child(a)
 	await process_frame
@@ -247,6 +252,41 @@ func l4a_extras(host: Node) -> void:
 ## TASK_47 (L4-B, Stiltmurk): the four-link chain (arrow -> Quorin's flash -> Pilo's spark -> arrow); the spore cloud takes no
 ## heart, slows whoever wades in and Pilo's spark clears it; between the quake's cracks is safe; an arrow at the hanging root
 ## while it stands under it ties its legs 3 s (the secret's double window); no warning under 0.5 s.
+## TASK_48 (L5-A): each helper fights with its own chain (H8); the first link leads the Burrling into the fountain (wet: soft
+## thorns, the burst does no harm); the triple roll comes in three rows and a root wall covers; the warnings are >= 0.6 s
+func l5a_extras(host: Node) -> void:
+	print("--- L5-A extras")
+	for who in ["tamrel", "fenwyl", "kimar", "zago"]:
+		var a := await open(host, "arena_l5_a@" + who, 7)
+		var icons: Array = (a.d.chain as Array).map(func(c): return String(c.icon))
+		ok(String(a.d.helper) == who and String(a.helper().who) == who and a.members.size() == 3, "L5-A: %s alone fights beside the grandfather and the cub (H8), chain %s" % [who, str(icons)])
+		var t := play(a, "win", 300.0)
+		ok(a.won and a.fountains >= 1, "L5-A with %s: won in %.0f s, led into the fountain %d times" % [who, t, a.fountains])
+		await close(a)
+	var a := await open(host, "arena_l5_a@tamrel", 5)
+	a.boss.wet = 5.0
+	a.boss.state = "tele"
+	a.boss.t = 0.0
+	a.boss.attack = {"id": "thorns", "shape": "radius", "r": 2.0, "tele": 0.8, "halves": 1, "window": 1.0, "soft_when_wet": true}
+	a.hero().pos = (a.boss.pos as Vector2) + Vector2(0.6, 0)
+	var hp0 := int(a.hero().hp)
+	a.step(DT)
+	ok(int(a.hero().hp) == hp0, "L5-A: wet from the fountain, its thorn burst does no harm (hearts %d -> %d)" % [hp0, int(a.hero().hp)])
+	await close(a)
+	a = await open(host, "arena_l5_a@tamrel", 5)
+	a.phase = 2
+	a.boss.pos = Vector2(6.0, 2.0)
+	a.hero().pos = Vector2(1.6, 1.1)                     # behind the first root wall (2.2, 1.1), seen from the Burrling
+	a.boss.attack = {"id": "triple", "shape": "line", "n": 3, "tele": 0.6, "next_tele": 0.6, "halves": 1, "window": 1.2, "w": 0.55, "cover": true, "row": 1.1, "rows": [1.1, 2.0, 3.0], "dir": -1.0}
+	a.boss.state = "tele"
+	a.boss.t = 0.0
+	a.slam_i = 0
+	var hp1 := int(a.hero().hp)
+	a.step(DT)
+	ok(int(a.hero().hp) == hp1 and a.slam_i == 1 and float(a.boss.t) >= 0.6 - 0.001, "L5-A: the triple roll's first row goes by behind the root wall; the next row warns %.1f s" % float(a.boss.t))
+	await close(a)
+
+
 func l4b_extras(host: Node) -> void:
 	print("--- extras L4-B")
 	var a := await open(host, "arena_l4_b", 5)

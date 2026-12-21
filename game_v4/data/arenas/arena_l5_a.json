@@ -1,0 +1,182 @@
+{
+ "_note": "TASK_48 (CH01_L5_PUZZLES_AND_SURVIVAL, L5-A S6): the arena «حیاط نهال» of the healthy Burrling (a territorial big thorn ball). 7 x 4, two root walls (the columns: cover from the triple roll), the fountain in the middle. Attacks: roll (a line that bounces off the walls: both ways, tele 0.6, half), thorn burst (radius 2, 0.8, half; soft while wet), triple roll in phase 2 (three rows one after another, 0.6 each, half; a root wall covers). H8: one helper fights, picked at the gate; the chain is role-based: shield (Tamrel: the plank turns its roll into the fountain -> the grandfather's rope -> the hammer), calm (Fenwyl: the calm song slows it and it is led to the fountain -> the hammer), bind (the optional Kimar / Zago: the paddle wave / honey trap holds and drags it to the fountain -> the hammer; Q148 asks). PLACEHOLDER boss rig: en06_spinroot until the Burrling's own rig sheet (CH01_L5_ASSETS_NEEDED). Numbers NEEDS_OWNER_APPROVAL.",
+ "era": "old",
+ "hero": "grandfather",
+ "companion": "pilo_elder",
+ "helper": "tamrel",
+ "intro": "arena_intro_l5a",
+ "columns": [
+  [
+   2.2,
+   1.1
+  ],
+  [
+   4.8,
+   2.9
+  ]
+ ],
+ "column_r": 0.45,
+ "boss": {
+  "name": "boss_burrling",
+  "rig": "en06_spinroot_murk",
+  "freed": "en06_spinroot_freed",
+  "scale": 0.55
+ },
+ "fountain": {
+  "at": [
+   3.5,
+   2.0
+  ],
+  "speed": 3.4,
+  "calm_k": 0.55,
+  "secs": 2.5,
+  "wet": 8.0,
+  "say": "arena_fountain_l5a",
+  "chain_t": 6.0,
+  "secs_role": {
+   "shield": 1.2,
+   "calm": 2.5,
+   "bind": 2.0
+  }
+ },
+ "chains": {
+  "shield": [
+   {
+    "by": "helper",
+    "act": "active",
+    "icon": "plank"
+   },
+   {
+    "by": "hero",
+    "act": "hit",
+    "icon": "rope"
+   },
+   {
+    "by": "hero",
+    "act": "hit",
+    "icon": "hammer"
+   }
+  ],
+  "calm": [
+   {
+    "by": "helper",
+    "act": "active",
+    "icon": "song"
+   },
+   {
+    "by": "hero",
+    "act": "hit",
+    "icon": "hammer"
+   }
+  ],
+  "bind": [
+   {
+    "by": "helper",
+    "act": "active",
+    "icon": "bind"
+   },
+   {
+    "by": "hero",
+    "act": "hit",
+    "icon": "hammer"
+   }
+  ]
+ },
+ "chain": [
+  {
+   "by": "helper",
+   "act": "active",
+   "icon": "plank"
+  },
+  {
+   "by": "hero",
+   "act": "hit",
+   "icon": "rope"
+  },
+  {
+   "by": "hero",
+   "act": "hit",
+   "icon": "hammer"
+  }
+ ],
+ "phases": [
+  {
+   "at": 100,
+   "pause": 1.3,
+   "combo": 2,
+   "attacks": [
+    {
+     "id": "roll",
+     "shape": "line",
+     "both": true,
+     "tele": 0.6,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "tail",
+     "w": 0.6
+    },
+    {
+     "id": "thorns",
+     "shape": "radius",
+     "r": 2.0,
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "shards",
+     "soft_when_wet": true
+    }
+   ]
+  },
+  {
+   "at": 50,
+   "pause": 1.1,
+   "combo": 2,
+   "say": "arena_phase2_l5a",
+   "attacks": [
+    {
+     "id": "roll",
+     "shape": "line",
+     "both": true,
+     "tele": 0.6,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "tail",
+     "w": 0.6
+    },
+    {
+     "id": "thorns",
+     "shape": "radius",
+     "r": 2.0,
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.0,
+     "sound": "shards",
+     "soft_when_wet": true
+    },
+    {
+     "id": "triple",
+     "shape": "line",
+     "n": 3,
+     "tele": 0.6,
+     "next_tele": 0.6,
+     "halves": 1,
+     "window": 1.2,
+     "sound": "tail",
+     "w": 0.55,
+     "cover": true
+    }
+   ]
+  }
+ ],
+ "tele_floor": 0.6,
+ "chain_damage": 6,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.6,
+ "dodge_cool": 1.3,
+ "chain_damage_role": {
+  "shield": 6,
+  "calm": 8,
+  "bind": 7
+ }
+}

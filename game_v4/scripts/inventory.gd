@@ -299,6 +299,15 @@ static func seeds() -> int:
 	return int(_st().seeds.get("growth", 0))
 
 
+## TASK_48: a stage the story gives (L5-A's entry card: the elder cub's evolution 2). Kept in the save; never lowers it.
+static func gift_stage(id: String, to: int) -> bool:
+	if not has_companion(id) or stage(id) >= to:
+		return false
+	_st().companions[id] = to
+	Economy._save()
+	return true
+
+
 ## Growth to the next stage: experience (kept), coins and seeds (spent).
 static func grow(id: String) -> bool:
 	var s := stage(id)

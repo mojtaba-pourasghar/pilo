@@ -46,6 +46,14 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_wet": n = V6Water.Wet.new()
 		"v6_mud": n = V6Bed.Mud.new()
 		"v6_slide": n = V6Bed.Slide.new()
+		"v6_gutters": n = V6Gutter.Gutters.new()
+		"v6_crow": n = V6Gutter.Crow.new()
+		"v6_wheel": n = V6Gutter.Wheel.new()
+		"v6_channels": n = V6Gutter.Channels.new()
+		"v6_petals": n = V6Gutter.Petals.new()
+		"v6_sapling": n = V6Gutter.Sapling.new()
+		"v6_flower": n = V6Gutter.Flower.new()
+		"v6_arena_gate": n = ArenaGate.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -1058,6 +1066,8 @@ class ArenaDoor extends Base:
 			won()
 			return
 		arena = Arena.make(String(d.arena), level)
+		for g in get_tree().get_nodes_in_group("v6_arena_gate"):      # TASK_48 (H8): the helper picked at the gate fights
+			arena.set("chosen", String(g.chosen))
 		arena.ended.connect(_ended)
 		level.add_child(arena)
 
@@ -1086,6 +1096,97 @@ class ArenaDoor extends Base:
 	func _draw() -> void:
 		if not freed:
 			V6.marker(self, Vector2(0, -330), _t, Color(1.0, 0.45, 0.3))
+
+
+## TASK_48 (V7 H8, from L5): the arena's helper gate. Before the door stand the helpers of this world the player may take in:
+## the story helpers of the part ("helpers"; those in the party) and the OPTIONAL ones of the same world they own. Standing still
+## by one for "hold" s picks it (a gold ring over it; the first is picked at first, so nobody is stuck at the door). The arena
+## asks it who fights: the arena data has a chain for each role ("chains"), so every allowed helper has its own way (H8).
+## ARENA_HELPER (env, tests) picks one directly.
+class ArenaGate extends Base:
+	var allowed: Array = []
+	var chosen := ""
+	var rigs := {}
+	var picks := 0
+	var _hold := 0.0
+	var _at := ""
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("v6_arena_gate")
+		drop_to_floor()
+		allowed = allowed_ids()
+		var i := 0
+		for id in allowed:
+			var rig := BlankRig.make(String(Inventory.helper_def(id).get("rig", id)))
+			rig.position = Vector2(i * float(d.get("gap", 130.0)), 0)
+			rig.facing = -1.0
+			add_child(rig)
+			rigs[id] = rig
+			i += 1
+		chosen = String(allowed[0]) if not allowed.is_empty() else ""
+		var env := OS.get_environment("ARENA_HELPER")
+		if env != "" and allowed.has(env):
+			chosen = env
+
+	## the story helpers named here, and the owned optional helpers of this world
+	func allowed_ids() -> Array:
+		var out: Array = []
+		var cfg: Dictionary = Party.load_cfg().helpers
+		for id in d.get("helpers", []):
+			if cfg.has(id):
+				out.append(String(id))
+		for id in cfg:
+			var h: Dictionary = cfg[id]
+			if bool(h.get("optional", false)) and String(h.get("world", "")) == String(d.get("world", "old")) and not out.has(id) \
+					and (Inventory.owns_helper(String(id)) or OS.get_environment("ARENA_HELPER") == String(id)):
+				out.append(String(id))
+		return out
+
+	func pick(id: String) -> void:
+		if chosen == id or not allowed.has(id):
+			return
+		chosen = id
+		picks += 1
+		Snd.play("switch_role", -5.0)
+		level.say_queued(Strings.t("arena_gate_picked") % Strings.t("helper_" + id), 2.6, "arena_gate_picked")
+
+	func step(delta: float) -> void:
+		for id in rigs:
+			var rig: BlankRig = rigs[id]
+			rig.pose = "idle"
+			rig.tick(delta)
+		var a: HeroBody = st().actor()
+		if a == null or st().actor_id() != "hero" or not a.is_on_floor() or absf(a.velocity.x) > 40.0:
+			_hold = 0.0
+			return
+		var near := ""
+		for id in rigs:
+			if absf(a.global_position.x - (rigs[id] as Node2D).global_position.x) < 60.0 and absf(a.global_position.y - global_position.y) < 120.0:
+				near = id
+		if near == "" or near == chosen:
+			_hold = 0.0
+			return
+		if near != _at:
+			_at = near
+			_hold = 0.0
+		_hold += delta
+		if _hold >= float(d.get("hold", 0.8)):
+			pick(near)
+
+	func labels() -> Array:
+		if level == null or allowed.size() < 2 or not near_actor(float(d.get("gap", 130.0)) * allowed.size() + 260.0, 260.0):
+			return []
+		var out: Array = [[Vector2(float(d.get("gap", 130.0)) * (allowed.size() - 1) * 0.5, -300), Strings.t("arena_gate_choose"), 22, Color("fff6dc")]]
+		if rigs.has(chosen):
+			out.append([(rigs[chosen] as Node2D).position + Vector2(0, -230), Strings.t("helper_%s_short" % chosen), 22, Color("ffd27a")])
+		return out
+
+	func _draw() -> void:
+		if rigs.has(chosen):
+			var p: Vector2 = (rigs[chosen] as Node2D).position
+			draw_arc(p + Vector2(0, -6), 46.0, 0.0, TAU, 32, Color(1.0, 0.82, 0.38, 0.8), 4.0)
+			V6.marker(self, p + Vector2(0, -200), _t)
 
 
 ## OB03 (CH01_L2 §3): a loose log over a shallow dip. It shakes under slow feet and drops them to the dip (which has a slope out:

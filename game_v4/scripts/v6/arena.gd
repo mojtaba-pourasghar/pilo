@@ -56,6 +56,8 @@ var _show_t := 0.0               ## a phase ends: a short show (the guardian roa
 var _fade := 1.0                 ## 1 = the screen is covered: the fight comes in and goes out through it (rule 16)
 var _veil: ColorRect
 var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
+var chosen := ""                 ## TASK_48 (H8): the helper picked at the arena gate ("" = the data's helper / ARENA_HELPER)
+var fountains := 0               ## TASK_48 (L5-A): times the guardian was led into the fountain (tests)
 var spore := {}                  ## TASK_47 (L4-B Stiltmurk): the spore cloud on the floor {pos, r, t}: slows, no harm; Pilo's spark clears it
 var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
 var dark_t := 0.0                ## TASK_46 (L3-B Murk, phase 2): it swallows the light: 3 s only the lantern shows, then dazed 2 s
@@ -90,6 +92,7 @@ func _ready() -> void:
 	var front := Front.new()
 	front.a = self
 	add_child(front)
+	_pick_chain()
 	_add_member("hero", String(d.hero), Vector2(1.2, 2.4), 1.0)
 	_add_member("companion", String(d.companion), Vector2(0.6, 3.2), 1.0)
 	_add_member("helper", String(d.helper), Vector2(0.7, 1.4), 1.0)
@@ -114,6 +117,24 @@ func _ready() -> void:
 	Snd.play("arena_in", -4.0)
 	_drop_heal()
 	_place()
+
+
+## TASK_48 (V7 H8): from L5 one helper of the world fights, picked at the gate; the chain is role-based: "chains" holds one for
+## each role an allowed helper's active power plays (shield / calm / bind ...), and the picked helper's role chooses it.
+func _pick_chain() -> void:
+	if not d.has("chains"):
+		return
+	var who := chosen
+	if who == "":
+		who = OS.get_environment("ARENA_HELPER")
+	if who == "" or not Party.load_cfg().helpers.has(who):
+		who = String(d.helper)
+	d.helper = who
+	var role := String(Party.load_cfg().helpers[who].active.role)
+	if (d.chains as Dictionary).has(role):
+		d.chain = d.chains[role]
+	elif not d.has("chain"):
+		d.chain = (d.chains as Dictionary).values()[0]
 
 
 func _drop_heal() -> void:
@@ -304,7 +325,7 @@ func do_helper() -> bool:
 		return false
 	var cfg: Dictionary = Party.load_cfg().helpers[String(d.helper)]
 	var first := _step()
-	if String(cfg.active.role) != "distract" and not first.is_empty() and String(first.by) == "helper" and chain_i == 0 and not is_open():
+	if String(cfg.active.role) != "distract" and not first.is_empty() and String(first.by) == "helper" and chain_i == 0 and not opening():
 		say("arena_wait_opening")          # its shield is up: nothing is spent; the chain starts in the opening after its attack
 		return false
 	var fx := Inventory.helper_fx(String(d.helper))      # the bought levels (V6_01 §1.8)
@@ -319,11 +340,24 @@ func do_helper() -> bool:
 			boss.t = 1.0
 	var step := _step()
 	if not step.is_empty() and String(step.by) == "helper":
-		if chain_i > 0 or is_open():
+		if chain_i > 0 or opening():
 			_advance_chain()
 			if chain_i > 0:
 				chain_t *= float(fx.effect_k)      # (its blow holds the guardian off longer: more time for the next step)
 	return true
+
+
+## the active role of the helper in the fight (shield / calm / bind / distract)
+func role() -> String:
+	return String(Party.load_cfg().helpers[String(d.helper)].active.role)
+
+
+## TASK_48: the opening for the FIRST link of a chain. In the fountain arena (L5-A) only just after its attack (its roll can be
+## turned then), not while it still sits dazed from the last chain (else one helper could keep it there for ever)
+func opening() -> bool:
+	if d.has("fountain"):                                    # (Tamrel's plank: after the last roll of a combo, when it is spent)
+		return String(boss.state) == "recover" and (int(boss.get("combo", 0)) <= 0 or role() != "shield")
+	return is_open()
 
 
 ## the opening: just after an attack, or while it is dazed / stuck
@@ -384,6 +418,15 @@ func _advance_chain() -> void:
 		_shake = 0.3
 	chain_i += 1
 	chain_t = 4.0
+	var ft: Dictionary = d.get("fountain", {})
+	if not ft.is_empty() and chain_i == 1 and (d.chain as Array).size() > 1:
+		# TASK_48 (L5-A): the first link sends it into the fountain (Tamrel's plank turns its roll; Fenwyl's song slows it and
+		# it is led there; a bind holds and drags it): wet, its thorns go soft and it sits there a moment
+		boss.state = "rush"
+		boss.goto = Vector2(float(ft.at[0]), float(ft.at[1]))
+		boss["to_fountain"] = true
+		boss.stun = 0.0
+		chain_t = float(ft.get("chain_t", 6.0))
 	if chain_i >= (d.chain as Array).size():
 		chain_i = 0
 		chains_done += 1
@@ -392,7 +435,7 @@ func _advance_chain() -> void:
 		boss.stun = window_t
 		boss.state = "idle"
 		boss.t = 1.0
-		_lower(float(d.get("chain_damage", CHAIN_DAMAGE)))
+		_lower(float((d.get("chain_damage_role", {}) as Dictionary).get(role(), d.get("chain_damage", CHAIN_DAMAGE))))
 		say("arena_chain")
 		Snd.play("boss_stagger", -4.0)
 		_shake = 0.35
@@ -615,6 +658,8 @@ func in_danger(p: Vector2) -> bool:
 	if String(boss.state) != "tele":
 		return false
 	var a: Dictionary = boss.attack
+	if a.get("cover", false) and covered(p):                # TASK_48: behind a root wall the roll goes by
+		return false
 	match String(a.shape):
 		"line":
 			if a.get("both", false):                          # TASK_46: the tail sweeps both sides of its row as the body turns
@@ -695,6 +740,11 @@ func _pick_attack() -> Dictionary:
 		"line":
 			a.row = target.pos.y
 			a.dir = boss.face
+			if int(a.get("n", 1)) > 1:                       # TASK_48 (L5-A triple roll): the next rows come one after another
+				var rows: Array = [target.pos.y]
+				for i in int(a.n) - 1:
+					rows.append(clampf(target.pos.y + _rng.randf_range(-1.4, 1.4), 0.5, 3.5))
+				a.rows = rows
 		"cracks":                                            # TASK_47 (L4-B): radial cracks from its feet; between them is safe
 			var base := _rng.randf() * TAU
 			var angles: Array = []
@@ -721,6 +771,22 @@ func _boss(delta: float) -> void:
 		return
 	if float(boss.stun) > 0.0:
 		boss.stun = float(boss.stun) - delta
+		return
+	boss.wet = maxf(0.0, float(boss.get("wet", 0.0)) - delta)
+	if String(boss.state) == "rush" and boss.get("to_fountain", false):
+		var ft: Dictionary = d.fountain
+		var speed := float(ft.get("speed", 3.4)) * (float(ft.get("calm_k", 0.5)) if String(Party.load_cfg().helpers[String(d.helper)].active.role) == "calm" else 1.0)
+		boss.face = signf(boss.goto.x - boss.pos.x) if absf(boss.goto.x - boss.pos.x) > 0.05 else boss.face
+		boss.pos = (boss.pos as Vector2).move_toward(boss.goto, delta * speed)
+		if (boss.pos as Vector2).distance_to(boss.goto) < 0.05:
+			boss.erase("to_fountain")
+			boss.stuck = float((ft.get("secs_role", {}) as Dictionary).get(role(), ft.get("secs", 2.5)))
+			boss.wet = float(ft.get("wet", 8.0))
+			boss.state = "idle"
+			boss.t = 0.8
+			fountains += 1
+			say(String(ft.get("say", "arena_fountain")))
+			Snd.play("splash", -4.0)
 		return
 	if String(boss.state) == "rush":                       # the hollow log calls it: over the weight basket it sticks
 		var secret: Dictionary = d.get("secret", {})
@@ -841,10 +907,26 @@ func _strike() -> void:
 		boss.state = "recover"
 		boss.t = float(a.window)
 		return
+	var halves := int(a.halves)
+	if a.get("soft_when_wet", false) and float(boss.get("wet", 0.0)) > 0.0:
+		halves = 0                                           # TASK_48: wet from the fountain, its thorns are soft
+	if shape == "line" and a.has("rows") and slam_i < (a.rows as Array).size() - 1:
+		for m in members:                                    # one roll of the row; the next row warns again (>= 0.6 s)
+			if in_danger(m.pos):
+				hurt(m, halves)
+		Snd.play("atk_" + String(a.get("sound", "slam")), -5.0)
+		_shake = 0.2
+		slam_i += 1
+		a.row = a.rows[slam_i]
+		a.dir = -float(a.dir)
+		boss.t = float(a.get("next_tele", 0.6))
+		a.tele = boss.t
+		stats.tele_min = minf(float(stats.tele_min), float(boss.t))
+		return
 	if shape != "reflect":
 		for m in members:
-			if in_danger(m.pos):
-				if hurt(m, int(a.halves)) and shape == "line":
+			if in_danger(m.pos) and halves > 0:
+				if hurt(m, halves) and shape == "line":
 					m.pos = _clamp(m.pos + Vector2(float(a.dir) * 1.1, 0))
 	if shape == "line" and not a.get("both", false):
 		boss.pos = _clamp((boss.pos as Vector2) + Vector2(float(a.dir) * 2.2, float(a.row) - float(boss.pos.y)))

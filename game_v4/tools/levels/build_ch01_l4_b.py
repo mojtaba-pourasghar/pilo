@@ -50,10 +50,11 @@ def build(deed):
         # the corridor's roof (a slab): the corridor runs under it (280 px high); its top is Perin's high ledge
         {"pts": [[2250, ROOF], [3180, ROOF]], "depth": 220},
     ]
-    # the right column (side): staggered ledges up the shaft's east side (dew, arrows)
-    right = [(1480, 1620, 3820), (1480, 1620, 3640), (1480, 1620, 3460), (1480, 1620, 3280), (1480, 1620, 3100), (1480, 1620, 2940)]
+    # the right column (side): three ledges, then a real wall-jump shaft (Q147: "دیوارپرش با شبنم زیاد") between a rock pillar (by the middle column's roots) and the
+    # shaft's east wall, 165 px apart (the pillar is a standing rock column, v6_wall, on the end of the rest root at 3200; the ledge at 3460 stays open to the west), from the ledge at 3460 up through S3's floor (a thin board: jumped through from below)
+    right = [(1480, 1620, 3820), (1480, 1620, 3640), (1480, 1620, 3460)]
     boards = [ledge(a, b, y) for a, b, y in right] + [
-        ledge(1180, 1440, 3200),          # the middle column's rest root (the arrow pack, Quorin's post)
+        ledge(1180, 1480, 3200),          # the middle column's rest root (the arrow pack, Quorin's post); the shaft's pillar stands on its end
         ledge(1060, 1620, S3F),           # S3's floor (the top of S2)
         ledge(1060, 1200, TOP),           # S3: the perch steps (west side, off the ladder's third rung) up to Perin's take-off
         ledge(1060, 1200, 1840),
@@ -99,7 +100,8 @@ def build(deed):
          "say": "l4b_say_hold", "tag": "l4b_tag_hold"},
         {"type": "v6_say", "x": 1300, "y": 3200, "key": "l4b_say_rest", "r": 120},
         # right: the side ledges (dew, a second arrow pack)
-        {"type": "pickup", "kind": "arrows", "x": 1560, "y": 3100},
+        {"type": "v6_wall", "x": 1460, "y": 3200, "w": 40, "h": 320},          # the wall-jump shaft's west wall (top under S3's floor)
+        {"type": "pickup", "kind": "arrows", "x": 1572, "y": 3120},                  # (in the wall-jump shaft)
         {"type": "l1_sidemark", "x": 1560, "y": 3825},
         # ---------------------------------------------------------------- S3 the root wall
         {"type": "v6_say", "x": 1300, "y": S3F, "key": "l4b_say_wall", "r": 160},
@@ -189,8 +191,8 @@ def build(deed):
         # the camera keeps the hero in the lower third while he climbs the shaft (V7 L4-B)
         "camera_look": [[1000, 1660, 260], [3200, 3900, 160]],
         "dew_paths": [[[[-100, 3940], [400, 3940]], 70], [[[600, 3940], [900, 3940]], 50],                # S1: 8 dew
-                      [[[1500, 3760], [1600, 3760]], 40], [[[1500, 3400], [1600, 3400]], 40], [[[1500, 3040], [1600, 3040]], 40],   # the right column
-                      [[[1500, 3580], [1600, 3580]], 40], [[[1500, 3220], [1600, 3220]], 40],
+                      [[[1500, 3760], [1600, 3760]], 40], [[[1500, 3580], [1600, 3580]], 40],   # the right column's ledges
+                      [[[1570, 3340], [1570, 2900]], 55],                                       # the wall-jump shaft: a string of dew up it
                       [[[1700, 1940], [2000, 1940]], 80], [[[2900, 1940], [3150, 1940]], 80],
                       [[[2300, 1440], [3150, 1440]], 50],                                               # Perin's roof: double
                       [[[4000, 1340], [4400, 1340]], 90], [[[5000, 1090], [5300, 1090]], 90]],

@@ -25,6 +25,8 @@ func _run() -> void:
 	for pid in Pieces.table():
 		if id in Pieces.table()[pid].get("needed_in", []):
 			Pieces.grant(pid)
+	if args.has("fixclock"):                   # Q147 (baseline photos): the same random numbers every run (with --fixed-fps 60)
+		seed(1147)
 	Flow.play(self, id, args.has("intro"))
 	if args.has("intro"):                      # the count before a level: a picture of it, then play on
 		OS.set_environment("TUTORIAL_PATH", OS.get_user_data_dir() + "/pilo_shot_tutorial.cfg")
@@ -52,6 +54,8 @@ func _run() -> void:
 			hero.vine = null
 		hero.global_position = Vector2(x, float(p2[1]) if p2.size() > 1 else 400.0)
 		hero.velocity = Vector2.ZERO
+		if args.has("fixclock"):               # (each photo: its own seed, from where it is, and 2.0 s of game time from here)
+			seed(hash(String(xs)))
 		if args.has("egg"):
 			hero.egg = true
 		if args.has("breath"):

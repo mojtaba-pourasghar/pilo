@@ -12,6 +12,8 @@ const ELDER_SIZE := 0.86
 const ELDER_TINT := Color(0.46, 0.38, 0.44)
 const MIN_CUB_SCALE := 0.083           ## Q134: the cub is never under 80 px on the screen (at the level zoom 1.22)
 const ARENA_CUB_SCALE := 0.1           ## ... and in the arena (its own units, times the perspective)
+const ELDER_FORM2 := 1.35              ## TASK_48 (L5-A): the elder cub's form 2 (its evolution 2, the gift of the L5 entry card) is this
+                                       ## much bigger and HEAVY (turns L5-A's water wheel); ✦ takes it back to form 1 (SMALL)
 var hero: HeroBody
 var level: Node
 var stage := 1
@@ -53,9 +55,11 @@ func _ready() -> void:
 	stage = stage_for_progress()
 	_cfg = d.stage_rules[str(stage)]
 	if kind_id == "pilo_elder":                        # the old world's cub (Q131): the same fox shape, smaller and dark
-		stage = 1
+		stage = elder_stage()
+		if stage >= 2 and level != null and String(level.get("level_id")) < "ch01_l5":
+			form = 1                                    # (the levels before its evolution keep the small cub they were made for)
 		_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
-		_cfg.scale = maxf(float(_cfg.scale) * ELDER_SIZE, MIN_CUB_SCALE)
+		_cfg.scale = maxf(float(_cfg.scale) * ELDER_SIZE, MIN_CUB_SCALE) * (ELDER_FORM2 if current_form() >= 2 else 1.0)
 		var cub := FoxRig.new()
 		cub.build(d.stages[0].rig)
 		cub.modulate = ELDER_TINT
@@ -81,9 +85,17 @@ func current_form() -> int:
 	return form if form > 0 else stage
 
 
+## TASK_48: the elder cub's stage: 1, or 2 once the L5 entry card gave its evolution (Inventory "pilo_elder" stage; ELDER_STAGE env)
+static func elder_stage() -> int:
+	var env := OS.get_environment("ELDER_STAGE")
+	if env != "":
+		return clampi(int(env), 1, 2)
+	return clampi(Inventory.stage("pilo_elder"), 1, 2)
+
+
 func form_count() -> int:
 	if kind_id == "pilo_elder":
-		return 1
+		return mini(stage, 2)
 	var top := stage
 	if level != null and not String(level.get("level_id")).begins_with("ch01_l8"):
 		top = mini(top, 2)
@@ -98,7 +110,12 @@ func next_form() -> void:
 
 
 func set_form(to: int) -> void:
-	if kind_id == "pilo_elder" or to < 1 or to > stage or to == current_form():
+	if to < 1 or to > stage or to == current_form():
+		return
+	if kind_id == "pilo_elder":                         # TASK_48: the elder cub's two forms are its own size (the same dark cub)
+		form = to
+		_elder_scale(0.3)
+		Snd.play("dew", -6.0, 1.6 if to == 1 else 0.9)
 		return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	form = to
@@ -115,7 +132,13 @@ func set_form(to: int) -> void:
 
 ## the fox grows in front of the player: a ring of light, then the older rig stands there
 func evolve(to: int) -> void:
-	if kind_id == "pilo_elder" or to <= stage:
+	if to <= stage:
+		return
+	if kind_id == "pilo_elder":                         # TASK_48: the elder cub grows (form 2) in front of the player
+		stage = mini(to, 2)
+		form = 0
+		_elder_scale(0.8)
+		_ring()
 		return
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	stage = to
@@ -127,6 +150,18 @@ func evolve(to: int) -> void:
 	_rig.scale = Vector2(_face, 1.0) * float(_cfg.scale) * 0.4
 	add_child(_rig)
 	create_tween().tween_property(_rig, "scale", Vector2(_face, 1.0) * float(_cfg.scale), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_ring()
+
+
+## the elder cub's size for its form (form 1 = its small size, form 2 = ELDER_FORM2 times it)
+func _elder_scale(secs: float) -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+	var base := maxf(float(d.stage_rules["1"].scale) * ELDER_SIZE, MIN_CUB_SCALE)
+	_cfg.scale = base * (ELDER_FORM2 if current_form() >= 2 else 1.0)
+	create_tween().tween_property(_rig, "scale", Vector2(_face, 1.0) * float(_cfg.scale), secs).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _ring() -> void:
 	var ring := Sprite2D.new()
 	ring.texture = BowShot._soft_dot()
 	ring.material = BowShot._add()

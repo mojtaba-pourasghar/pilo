@@ -156,9 +156,9 @@ func arena_drive(a: Arena, mode: String) -> void:
 	var chain: Array = a.d.chain
 	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 else {}
 	if mode == "win" and not step.is_empty():
-		if helper_ok and String(step.by) == "helper" and (a.chain_i > 0 or a.is_open()):
+		if helper_ok and String(step.by) == "helper" and (a.chain_i > 0 or a.opening()):
 			a.do_helper()
-		elif companion_ok and String(step.by) == "companion" and (a.chain_i > 0 or a.is_open()):
+		elif companion_ok and String(step.by) == "companion" and (a.chain_i > 0 or a.opening()):
 			a.do_companion()
 	for m in [a.companion(), a.helper()]:          # a kneeling ally first: stand by it until it gets up
 		if bool(m.downed):

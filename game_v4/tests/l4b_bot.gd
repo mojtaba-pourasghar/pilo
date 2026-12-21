@@ -187,10 +187,53 @@ func right_column() -> void:
 	if dead:
 		return
 	await walk(1540.0, 20.0, "to the side ledges")
-	for y in [3820.0, 3640.0, 3460.0, 3280.0, 3100.0, 2940.0]:
+	for y in [3820.0, 3640.0, 3460.0]:
 		await climb_to(1550.0, y)
-	await climb_to(1400.0, 2800.0)
+	var jumps := await wall_jump_up(2800.0)
+	check(jumps >= 3 and jumps <= 5, "the right column is a real wall-jump shaft (%d wall jumps, Q147: 3–5)" % jumps)
 	await walk(1300.0, 30.0, "onto the root wall's floor")
+
+
+## up a shaft by wall jumps: jump at the wall, hold toward it to slide, jump off, hold toward the other wall… until above top_y
+func wall_jump_up(top_y: float) -> int:
+	var jumps := 0
+	var side := 1.0
+	var time := 0.0
+	var held := 0.0
+	var kick := 0.0                 # the wall he jumps off: hold toward it until the kick has thrown him away
+	level.control.run = side
+	level.control.jump_power = 1.0
+	level.control.jump_dir = side
+	await tick()
+	while time < 14.0 and not dead:
+		var a: HeroBody = level.v6.actor()
+		if a.is_on_floor() and a.global_position.y < top_y + 6.0:
+			break
+		if kick != 0.0:
+			if signf(a.velocity.x) == -kick and absf(a.velocity.x) > 100.0:
+				kick = 0.0
+			else:
+				level.control.jump_power = 1.0
+				level.control.jump_dir = 0.0        # (a jump_dir would turn his run away from the wall before the kick)
+		elif a.on_wall != 0.0:
+			held += 1.0 / 60.0
+			if held > 0.08:
+				kick = a.on_wall
+				side = -a.on_wall
+				level.control.jump_power = 1.0
+				level.control.jump_dir = 0.0
+				jumps += 1
+				held = 0.0
+		elif a.is_on_floor():
+			level.control.jump_power = 1.0
+			level.control.jump_dir = side
+		level.control.run = kick if kick != 0.0 else side
+		if a.global_position.y < top_y - 4.0:
+			level.control.run = clampf((1450.0 - a.global_position.x) / 120.0, -0.4, 0.4)   # over the top: land on the floor beside the shaft
+		time += 1.0 / 60.0
+		await tick()
+	level.control.run = 0.0
+	return jumps
 
 
 ## ------------------------------------------------------------------------------------------------ S3 the vine ladder

@@ -88,5 +88,6 @@
  {"level": "ch01_l1_a", "x0": 22100, "x1": 22420, "y0": 580, "y1": 960, "why": "the designed pale rim and highlight of the hero's safety bubble (only when the photo catches him in the bubble beside a murkling; looked at 21 Dec, step 113) [Q146 reports]"},
  {"level": "ch01_l1_b", "x0": 15840, "x1": 15960, "y0": 700, "y1": 800, "why": "the pale light of the painted cave background behind the spotted mushroom (background painting; frame-dependent; looked at 21 Dec, step 113) [Q146 reports]"},
  {"level": "ch01_l1_b", "x0": 15520, "x1": 15600, "y0": 820, "y1": 900, "why": "the white core of a bolt's hit spark (designed additive effect, one frame; looked at 21 Dec, step 113) [Q146 reports]"},
- {"level": "ch01_l1_b", "x0": 14990, "x1": 15080, "y0": 770, "y1": 910, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124; flagged in some frames of the step-113 reruns)"}
+ {"level": "ch01_l1_b", "x0": 14990, "x1": 15080, "y0": 770, "y1": 910, "why": "the highlight of the heart pickup (the same designed glow approved for level 1, Q124; flagged in some frames of the step-113 reruns)"},
+ {"level": "ch01_l1_b", "x0": 12690, "x1": 12780, "y0": 510, "y1": 610, "why": "L1 بسته (قانون ۲۸): the white blotch of L1-B near (12735, 558), left as it is (Q147)", "until_final_art": true}
 ]
