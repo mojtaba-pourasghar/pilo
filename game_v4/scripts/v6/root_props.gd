@@ -17,6 +17,19 @@ static func beat_of(bpm: float, slow := 1.0, phase := 0.0) -> Vector2:
 	return Vector2(floorf(b), b - floorf(b))
 
 
+## L4-B (TASK_47): the order of the four roots / knots: the three W4 marks carved in L4-A show its first three, the fourth is the
+## one left. One seed for the pair (drawn when A starts, kept for B), as L3's levers and gates.
+static func w4_order(lvl: Node) -> Array:
+	var perms: Array = []
+	for a in 4:
+		for b in 4:
+			for c in 4:
+				for e in 4:
+					if a != b and a != c and a != e and b != c and b != e and c != e:
+						perms.append([a, b, c, e])
+	return perms[V6.pair_pick("ch01_l4_w4", perms.size(), String(lvl.get("level_id")).ends_with("_a"))]
+
+
 ## OB42: a root platform that comes OUT on some beats and goes IN on the others. "pattern": "10" (1 = out), "bpm", "phase"
 ## (in beats), "x0".."x1" at "y". It pulses and a wooden drum knocks half a beat before it changes (the telegraph). A wedge job
 ## ("wedge": its flag) pins it out for good (Q143, from L4). "slow_by": a deed name: with it the beat is 20 % slower (L4-B).
@@ -37,11 +50,25 @@ class Beat extends V6.Base:
 	func slow() -> float:
 		return 0.8 if d.has("slow_by") and Deeds.has(String(d.slow_by)) else 1.0
 
+	var _hold_t := 0.0
+	var holds := 0
+
 	func pinned() -> bool:
-		return d.has("wedge") and st().has(String(d.wedge))
+		return (d.has("wedge") and st().has(String(d.wedge))) or _hold_t > 0.0
+
+	## L4-B: "needs": the roots sleep (in, never out) until the altar wakes them; "w4_slot": k - its beat follows the W4 order
+	## (the seed shared with L4-A: the order the marks show); "hold": {"flag", "secs"} - Quorin's sling holds its knot out that long,
+	## then the job can be done again
+	func asleep() -> bool:
+		return not st().all_of(d.get("needs", []))
+
+	func phase() -> float:
+		if d.has("w4_slot"):
+			return float(V6Root.w4_order(level).find(int(d.w4_slot))) * float(d.get("slot_beats", 1.0)) + float(d.get("phase", 0.0))
+		return float(d.get("phase", 0.0))
 
 	func now() -> Vector2:
-		return V6Root.beat_of(float(d.get("bpm", 90.0)), slow(), float(d.get("phase", 0.0)))
+		return V6Root.beat_of(float(d.get("bpm", 90.0)), slow(), phase())
 
 	func out_at(b: float) -> bool:
 		var p := String(d.get("pattern", "10"))
@@ -53,8 +80,19 @@ class Beat extends V6.Base:
 		return out_at(n.x) != out_at(n.x + 1.0)
 
 	func step(_delta: float) -> void:
+		if d.has("hold"):
+			var hf := String(d.hold.flag)
+			if _hold_t > 0.0:
+				_hold_t -= _delta
+				if _hold_t <= 0.0:                               # the sling lets go: the job can be done again
+					for t in get_tree().get_nodes_in_group("v6_task"):
+						if String(t.d.flag) == hf:
+							t.call("reset")
+			elif st().has(hf):
+				_hold_t = float(d.hold.get("secs", 4.0))
+				holds += 1
 		var n := now()
-		var want := pinned() or out_at(n.x)
+		var want := (pinned() or out_at(n.x)) and not asleep()
 		if want != solid:
 			solid = want
 			flips += 1
@@ -68,6 +106,10 @@ class Beat extends V6.Base:
 		var w := float(d.x1) - float(d.x0)
 		var n := now()
 		var root := Color("4f7a3a")
+		if asleep():                                            # asleep: curled into the wall, dull (no pulse)
+			draw_rect(Rect2(-18, 2, 40, 18), root.darkened(0.45))
+			draw_rect(Rect2(-18, -6, 20, 34), root.darkened(0.25))
+			return
 		if solid:
 			draw_rect(Rect2(0, 0, w, 22), root)
 			draw_rect(Rect2(0, 0, w, 6), root.lightened(0.2))
@@ -221,6 +263,7 @@ class Drums extends V6.Base:
 		z_index = 2
 		add_to_group("v6_drums")
 		_hook.call_deferred()
+		V6Root.w4_order.call_deferred(level)        # (L4-B: the order W4's marks will show is drawn once, as part A starts)
 
 	func _hook() -> void:
 		var h: HeroBody = level.get("hero")
@@ -545,6 +588,8 @@ class Dark extends V6.Base:
 		add_to_group("v6_dark")
 
 	func lit() -> bool:
+		if d.has("lit_by") and st().has(String(d.lit_by)):    # TASK_47 (L4-B): Pilo's spark lit the hanging lamps: light for good
+			return true
 		return fmod(V6Root.clock(), float(d.get("every", 6.0))) < float(d.get("on", 2.0))
 
 	func covers(p: Vector2) -> bool:
@@ -581,6 +626,8 @@ class Beetle extends V6.Base:
 	func _ready() -> void:
 		z_index = 5
 		add_to_group("v6_beetle")
+		if bool(d.get("arrows", false)):                       # TASK_47 (L4-B): Arsam frees it with an arrow (his bow does not swing)
+			add_to_group("strikeable")
 		rig = BlankRig.make("root_beetle")
 		add_child(rig)
 		drop_to_floor.call_deferred()
@@ -606,6 +653,18 @@ class Beetle extends V6.Base:
 			state = "freed"
 			Snd.play("hit", -4.0, 1.3)
 			level.say_queued(Strings.t("l4a_say_beetle_free"), 2.2, "l4a_say_beetle_free")
+
+	func hit_center() -> Vector2:
+		return global_position + Vector2(0, -30)
+
+	func hit(by: Variant) -> void:
+		if freed or by is Companion:
+			return
+		freed = true
+		state = "freed"
+		remove_from_group("strikeable")
+		Snd.play("hit", -4.0, 1.3)
+		level.say_queued(Strings.t("l4a_say_beetle_free"), 2.2, "l4a_say_beetle_free")
 
 	func step(delta: float) -> void:
 		var a: HeroBody = st().actor()

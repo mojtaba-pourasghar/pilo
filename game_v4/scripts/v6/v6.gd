@@ -35,6 +35,9 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_dark": n = V6Root.Dark.new()
 		"v6_beetle": n = V6Root.Beetle.new()
 		"v6_grate": n = V6Root.Grate.new()
+		"v6_knots": n = V6Shaft.Knots.new()
+		"v6_spores": n = V6Shaft.Spores.new()
+		"v6_fallhurt": n = V6Shaft.FallHurt.new()
 		"v6_fountain": n = V6Water.Fountain.new()
 		"v6_pool": n = V6Water.Pool.new()
 		"v6_levers": n = V6Water.Levers.new()
@@ -586,6 +589,11 @@ class Solid extends Base:
 		if not up and st().all_of(d.get("needs", [])):
 			up = true
 			var w := float(d.x1) - float(d.x0)
+			if bool(d.get("oneway", false)):             # TASK_47 (L4-B): a vine-ladder rung: jumped up through from below
+				body = Props.one_way_body(self, Vector2.ZERO, Vector2(w, 0.0), 22.0)
+				body.set_meta("surface", "wood")
+				Snd.play("gate", -8.0, 0.8)
+				return
 			body = StaticBody2D.new()
 			var col := CollisionShape2D.new()
 			var rect := RectangleShape2D.new()
@@ -787,7 +795,8 @@ class Say extends Base:
 	var said := false
 
 	func step(_delta: float) -> void:
-		if not said and near_actor(float(d.get("r", 120.0)), 320.0) and st().all_of(d.get("needs", [])):
+		if not said and near_actor(float(d.get("r", 120.0)), 320.0) and st().all_of(d.get("needs", [])) \
+				and not (d.has("without") and Pieces.has_all(d.without)):     # TASK_47 (L4-B): said only while a piece is missing
 			said = true
 			level.say_queued(Strings.t(String(d.key)), float(d.get("secs", 3.6)), String(d.key))
 

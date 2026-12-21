@@ -133,14 +133,23 @@ func arena_drive(a: Arena, mode: String) -> void:
 			away = Vector2(0.0, signf(off) if absf(off) > 0.05 else away.y)
 			if float(h.pos.y) + away.y * 0.7 > Arena.H - 0.2 or float(h.pos.y) + away.y * 0.7 < 0.3:
 				away = -away
-		elif String(a.boss.attack.shape) == "circles":
+		elif String(a.boss.attack.shape) == "circles" or String(a.boss.attack.shape) == "spore":
 			away = Vector2(-1.0 if h.pos.x > 3.5 else 1.0, away.y)
+		elif String(a.boss.attack.shape) == "cracks":         # TASK_47 (L4-B): step sideways off the nearest crack, between two
+			var dir := Vector2.from_angle(a.crack_off(h.pos).x)
+			var to2: Vector2 = (h.pos as Vector2) - (a.boss.attack.from as Vector2)
+			var perp: Vector2 = to2 - dir * to2.dot(dir)
+			away = perp.normalized() if perp.length() > 0.02 else dir.orthogonal()
+			if a._clamp((h.pos as Vector2) + away * 0.6).distance_to((h.pos as Vector2) + away * 0.6) > 0.1:
+				away = -away
 		a.move = away
 		if float(a.boss.t) < 0.3:
 			a.do_dodge()
 		return
 	if mode == "dodge_only":
 		return
+	if mode == "win" and companion_ok and a.in_spore(h.pos) and float(a.companion().cool) <= 0.0:
+		a.do_companion()                                     # TASK_47 (L4-B): wading in the spores: Pilo's spark clears them
 	var back := Vector2(float(a.boss.pos.x) - float(a.boss.face) * (1.2 if String(a.d.hero) != "arsam" else 2.0), a.boss.pos.y)
 	if back.x < 0.4 or back.x > 6.6:
 		back = Vector2(clampf(back.x, 0.4, 6.6), a.boss.pos.y)

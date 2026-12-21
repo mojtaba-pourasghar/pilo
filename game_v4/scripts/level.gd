@@ -153,8 +153,8 @@ func _load_level() -> void:
 	# level 3 (TASK_46, V7): the cave pond of B is shallow and its arena drier only if A's new channel was knocked open (deed new_channel)
 	if id == "ch01_l3_b" and not Deeds.has("new_channel"):
 		file = "ch01_l3_b_nodeed"
-	# level 4: the roots' marks are carved with their order only if the old part's glyph order was done (deed glyph_order)
-	if id == "ch01_l4_b" and not Deeds.has("glyph_order"):
+	# level 4 (TASK_47, V7): the roots and the knots of B beat 20 % slower only if the old part sang all three rhythms on the fifth trunk (deed root_song)
+	if id == "ch01_l4_b" and not Deeds.has("root_song"):
 		file = "ch01_l4_b_nodeed"
 	# level 5: the grown branch reaches the cliff only if the old part's sapling was watered (deed sapling_grown)
 	if id == "ch01_l5_b" and not Deeds.has("sapling_grown"):

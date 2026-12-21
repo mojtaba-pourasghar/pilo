@@ -1,0 +1,35 @@
+{
+ "_note": "TASK_47 (CH01_L4_PUZZLES_AND_SURVIVAL, L4-B S6): the arena «زیر ریشه‌ها» of Stiltmurk (EN04). 7 x 4, a root hangs over the middle (secret: an arrow at it while Stiltmurk stands under it drops it and ties his legs 3 s = double window). Attacks: leg sweep (half circle round it, 0.7 s, half a heart: jump/dodge), ground quake (radial cracks, 0.6 s, half: stand between them), spore cloud (a 4-square slow zone, 0.6 s, no harm: leave it or Pilo's spark), the big leap (phase 2, a circle on the hero, 0.8 s, one heart: dodge). Chain: the hero's arrow at a knee -> Quorin's flash -> Pilo's spark -> the hero's last arrow. Telegraph >= 0.5 s (from L4, tele_floor). Boss rig en04_stiltmurk (rule 27). Numbers NEEDS_OWNER_APPROVAL. Sounds: placeholder reuse until its own.",
+ "era": "new",
+ "hero": "arsam",
+ "companion": "pilo",
+ "helper": "quorin",
+ "intro": "arena_intro_l4b",
+ "tele_floor": 0.5,
+ "boss": {"name": "boss_stiltmurk", "rig": "en04_stiltmurk_murk", "freed": "en04_stiltmurk_freed", "scale": 0.6},
+ "chain": [
+  {"by": "hero", "act": "hit", "icon": "aim"},
+  {"by": "helper", "act": "active", "icon": "flash"},
+  {"by": "companion", "act": "spark", "icon": "spark"},
+  {"by": "hero", "act": "hit", "icon": "aim"}
+ ],
+ "secret": {"hang": [3.5, 2.0], "r": 0.75, "say": "arena_hang_l4b", "secs": 3.0},
+ "phases": [
+  {"at": 100, "pause": 1.2, "combo": 2, "attacks": [
+   {"id": "sweep", "shape": "radius", "r": 1.6, "tele": 0.7, "halves": 1, "window": 1.1, "sound": "push"},
+   {"id": "quake", "shape": "cracks", "n": 6, "w": 0.35, "len": 4.5, "tele": 0.6, "halves": 1, "window": 1.0, "sound": "slam"},
+   {"id": "spore", "shape": "spore", "r": 1.1, "stay": 4.0, "slow_k": 0.6, "tele": 0.6, "halves": 0, "window": 1.2, "sound": "glow"}
+  ]},
+  {"at": 50, "pause": 1.0, "combo": 3, "say": "arena_phase2_l4b", "attacks": [
+   {"id": "sweep", "shape": "radius", "r": 1.6, "tele": 0.7, "halves": 1, "window": 1.1, "sound": "push"},
+   {"id": "quake", "shape": "cracks", "n": 6, "w": 0.35, "len": 4.5, "tele": 0.6, "halves": 1, "window": 1.0, "sound": "slam"},
+   {"id": "spore", "shape": "spore", "r": 1.1, "stay": 4.0, "slow_k": 0.6, "tele": 0.6, "halves": 0, "window": 1.2, "sound": "glow"},
+   {"id": "leap", "shape": "leap", "r": 0.9, "tele": 0.8, "halves": 2, "window": 1.2, "daze": 1.2, "sound": "slam"}
+  ]}
+ ],
+ "chain_damage": 5,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.6,
+ "dodge_cool": 1.3
+}

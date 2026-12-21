@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 ## the second phase comes; A's secret (the hollow log) sticks the guardian; B's raised shield sends arrows back.
 
 const DT := 1.0 / 60.0
-var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a"]
+var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a", "arena_l4_b"]
 
 
 func run() -> void:
@@ -18,7 +18,8 @@ func run() -> void:
 		var a := await open(host, id, 11)
 		var t := play(a, "win", 300.0)
 		ok(a.won, "%s: the guardian is freed by a player who uses the chain (%.0f s, %d chains, hero hearts %.1f)" % [id, t, a.chains_done, a.hero().hp / 2.0])
-		ok(a.stats.attacks >= 3 and float(a.stats.tele_min) >= 0.7, "%s: %d attacks, the shortest warning %.2f s (>= 0.7)" % [id, a.stats.attacks, a.stats.tele_min])
+		var floor_t := float(a.d.get("tele_floor", 0.7))     # TASK_47: from L4 the arena may allow 0.5 s
+		ok(a.stats.attacks >= 3 and float(a.stats.tele_min) >= floor_t - 0.001, "%s: %d attacks, the shortest warning %.2f s (>= %.1f)" % [id, a.stats.attacks, a.stats.tele_min, floor_t])
 		ok(a.phase == (a.d.phases as Array).size(), "%s: phase %d reached" % [id, a.phase])
 		ok(a.chains_done >= 3, "%s: the chain was needed %d times" % [id, a.chains_done])
 		await close(a)
@@ -56,6 +57,8 @@ func run() -> void:
 		await l3b_extras(host)
 	if ARENAS.has("arena_l4_a"):
 		await l4a_extras(host)
+	if ARENAS.has("arena_l4_b"):
+		await l4b_extras(host)
 	if not ARENAS.has("arena_l2_a"):
 		return
 	print("--- extras")
@@ -233,4 +236,70 @@ func l4a_extras(host: Node) -> void:
 	a.hero().pos = Vector2(1.0, 3.2)
 	a.step(DT)
 	ok(a.stats.secret == 1 and float(a.boss.stuck) > 2.5, "L4-A: lured onto the soft earth by its slam, its roots sink (stuck %.1f s)" % float(a.boss.stuck))
+	await close(a)
+
+
+## TASK_47 (L4-B, Stiltmurk): the four-link chain (arrow -> Quorin's flash -> Pilo's spark -> arrow); the spore cloud takes no
+## heart, slows whoever wades in and Pilo's spark clears it; between the quake's cracks is safe; an arrow at the hanging root
+## while it stands under it ties its legs 3 s (the secret's double window); no warning under 0.5 s.
+func l4b_extras(host: Node) -> void:
+	print("--- extras L4-B")
+	var a := await open(host, "arena_l4_b", 5)
+	ok((a.d.chain as Array).size() == 4 and String(a.d.chain[0].by) == "hero" and String(a.d.chain[1].by) == "helper" and String(a.d.chain[2].by) == "companion" and String(a.d.chain[3].by) == "hero", "L4-B: the chain is arrow -> Quorin's flash -> Pilo's spark -> arrow")
+	a.boss.pos = Vector2(5.0, 2.0)
+	a.boss.face = 1.0
+	a.hero().pos = Vector2(2.0, 2.0)
+	a.attack_cool = 0.0
+	a.do_attack()
+	for i in 40:
+		a._shots(DT)
+	ok(a.chain_i == 1, "L4-B: the hero's arrow at the knee is link 1 of 4")
+	a.helper().cool = 0.0
+	a.do_helper()
+	ok(a.chain_i == 2, "L4-B: Quorin's flash is link 2")
+	a.companion().cool = 0.0
+	a.do_companion()
+	ok(a.chain_i == 3, "L4-B: Pilo's spark is link 3")
+	var done0 := a.chains_done
+	a.attack_cool = 0.0
+	a.do_attack()
+	for i in 40:
+		a._shots(DT)
+	ok(a.chains_done == done0 + 1, "L4-B: the last arrow ends the chain (window %.1f s)" % a.window_t)
+	await close(a)
+	a = await open(host, "arena_l4_b", 5)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "spore", "shape": "spore", "r": 1.1, "stay": 4.0, "slow_k": 0.6, "tele": 0.6, "halves": 0, "window": 1.2, "spots": [a.hero().pos]}
+	a.step(DT)
+	ok(int(a.hero().hp) == 6 and a.in_spore(a.hero().pos), "L4-B: the spore cloud settles on the hero and takes no heart")
+	var x0: float = a.hero().pos.x
+	a.move = Vector2(1, 0)
+	a._move_hero(0.25)
+	var slow_dx: float = a.hero().pos.x - x0
+	a.companion().cool = 0.0
+	a.do_companion()
+	ok(not a.in_spore(a.hero().pos) and int(a.stats.get("spore_cleared", 0)) == 1, "L4-B: Pilo's spark clears the cloud")
+	x0 = a.hero().pos.x
+	a._move_hero(0.25)
+	var free_dx: float = a.hero().pos.x - x0
+	ok(slow_dx < free_dx * 0.7, "L4-B: inside the spores it wades (%.2f vs %.2f squares in 0.25 s)" % [slow_dx, free_dx])
+	await close(a)
+	a = await open(host, "arena_l4_b", 5)
+	a.boss.pos = Vector2(3.5, 2.0)
+	a.boss.state = "tele"
+	a.boss.t = 0.01
+	a.boss.attack = {"id": "quake", "shape": "cracks", "n": 6, "w": 0.35, "len": 4.5, "tele": 0.6, "halves": 1, "window": 1.0, "angles": [0.0, PI / 3, 2 * PI / 3, PI, 4 * PI / 3, 5 * PI / 3], "from": Vector2(3.5, 2.0)}
+	a.hero().pos = Vector2(3.5, 2.0) + Vector2.from_angle(PI / 6) * 1.4
+	a.companion().pos = Vector2(5.0, 2.0)
+	ok(not a.in_danger(a.hero().pos) and a.in_danger(a.companion().pos), "L4-B: between two cracks is safe, on a crack is not")
+	a.step(DT)
+	ok(int(a.hero().hp) == 6, "L4-B: the hero between the cracks keeps all hearts")
+	await close(a)
+	a = await open(host, "arena_l4_b", 5)
+	a.boss.pos = Vector2(3.6, 2.1)
+	a.hero().pos = Vector2(1.0, 2.0)
+	a.attack_cool = 0.0
+	a.do_attack()
+	ok(a.stats.secret == 1 and float(a.boss.stuck) > 2.5, "L4-B: an arrow at the hanging root while it stands under it ties its legs (%.1f s)" % float(a.boss.stuck))
 	await close(a)

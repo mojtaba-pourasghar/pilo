@@ -56,6 +56,7 @@ var _show_t := 0.0               ## a phase ends: a short show (the guardian roa
 var _fade := 1.0                 ## 1 = the screen is covered: the fight comes in and goes out through it (rule 16)
 var _veil: ColorRect
 var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
+var spore := {}                  ## TASK_47 (L4-B Stiltmurk): the spore cloud on the floor {pos, r, t}: slows, no harm; Pilo's spark clears it
 var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
 var dark_t := 0.0                ## TASK_46 (L3-B Murk, phase 2): it swallows the light: 3 s only the lantern shows, then dazed 2 s
 var glow_t := 0.0                ## seconds since the last glare (phase 2: one every "glow_every" s)
@@ -239,6 +240,10 @@ func do_attack() -> bool:
 	if secret.has("pipe") and _log_cool <= 0.0 and (h.pos - Vector2(secret.pipe[0], secret.pipe[1])).length() < 0.9:
 		_drain(secret)                                       # TASK_46 (L3-B): an arrow into the east hill's pipe: a mud spout covers the lantern 3 s
 		return true
+	if secret.has("hang") and _log_cool <= 0.0 and (boss.pos - Vector2(secret.hang[0], secret.hang[1])).length() < float(secret.get("r", 0.7)):
+		Snd.play("arrow", -3.0)                              # TASK_47 (L4-B secret): an arrow at the hanging root while it stands
+		_drain(secret)                                       # under it: the root drops and ties its legs 3 s (double window)
+		return true
 	var first := _step()
 	if not first.is_empty() and String(first.by) == "hero" and String(first.act) == "hook" and dist < float(first.get("reach", 2.6)) and (chain_i > 0 or is_open()):
 		Snd.play("rope_cut", -4.0, 1.3)                      # the grandfather's hook catches its lantern from a few steps
@@ -276,6 +281,9 @@ func do_companion() -> bool:
 	c.cool = 2.0
 	c.act = 0.7
 	Snd.play("dew", -3.0, 1.5)
+	if not spore.is_empty():                                 # TASK_47 (L4-B): Pilo's spark burns the spore cloud away
+		spore = {}
+		stats["spore_cleared"] = int(stats.get("spore_cleared", 0)) + 1
 	var step := _step()
 	if not step.is_empty() and String(step.by) == "companion" and (chain_i > 0 or is_open()):
 		if String(step.act) == "distract":
@@ -522,6 +530,10 @@ func step(delta: float) -> void:
 		m.act = maxf(0.0, m.act - delta)
 	_combo_t = maxf(0.0, _combo_t - delta)
 	blind = maxf(0.0, blind - delta)
+	if not spore.is_empty():
+		spore.t = float(spore.t) - delta
+		if float(spore.t) <= 0.0:
+			spore = {}
 	dark_t = maxf(0.0, dark_t - delta)
 	glow_t += delta
 	boss.turned = maxf(0.0, float(boss.get("turned", 0.0)) - delta)
@@ -543,6 +555,9 @@ func step(delta: float) -> void:
 func _move_hero(delta: float) -> void:
 	var h := hero()
 	var v := move.limit_length(1.0) * 3.0 * float(d.get("slow", 1.0))
+	if in_spore(h.pos):                                      # TASK_47 (L4-B): inside the spore cloud it wades (no harm)
+		v *= float(spore.get("k", 0.6))
+		stats["spore_slowed"] = float(stats.get("spore_slowed", 0.0)) + delta
 	h.pos = _clamp(h.pos + v * delta)
 	h.speed = v.length()
 	if absf(v.x) > 0.2:
@@ -576,6 +591,25 @@ func _heals(delta: float) -> void:
 			heals.erase(p)
 
 
+func in_spore(p: Vector2) -> bool:
+	return not spore.is_empty() and (p - (spore.pos as Vector2)).length() < float(spore.r)
+
+
+## TASK_47 (L4-B quake): the nearest crack to a place (its angle) and how far off it the place is
+func crack_off(p: Vector2) -> Vector2:
+	var to: Vector2 = p - (boss.attack.get("from", boss.pos) as Vector2)
+	var best := Vector2(0.0, 99.0)
+	for an in boss.attack.get("angles", []):
+		var dir := Vector2.from_angle(float(an))
+		var along := to.dot(dir)
+		if along < -0.3 or along > float(boss.attack.get("len", 4.5)):
+			continue
+		var off := absf(to.cross(dir))
+		if off < best.y:
+			best = Vector2(float(an), off)
+	return best
+
+
 ## is the place inside what the telegraphed attack will hit
 func in_danger(p: Vector2) -> bool:
 	if String(boss.state) != "tele":
@@ -588,8 +622,10 @@ func in_danger(p: Vector2) -> bool:
 			return absf(p.y - float(a.row)) < float(a.get("w", 0.55)) and (p.x - float(boss.pos.x)) * float(a.dir) > -0.4 and (p.x - float(boss.pos.x)) * float(a.dir) < float(a.get("len", 99.0))
 		"radius":
 			return (p - (boss.pos as Vector2)).length() < float(a.r)
-		"leap":
+		"leap", "spore":
 			return (p - (a.spots[0] as Vector2)).length() < float(a.r)
+		"cracks":
+			return crack_off(p).y < float(a.get("w", 0.35))
 		"circles":
 			var spots: Array = a.spots
 			for i in range(mini(slam_i, spots.size() - 1), spots.size()):
@@ -659,6 +695,15 @@ func _pick_attack() -> Dictionary:
 		"line":
 			a.row = target.pos.y
 			a.dir = boss.face
+		"cracks":                                            # TASK_47 (L4-B): radial cracks from its feet; between them is safe
+			var base := _rng.randf() * TAU
+			var angles: Array = []
+			for i in int(a.get("n", 6)):
+				angles.append(base + TAU * i / float(a.get("n", 6)))
+			a.angles = angles
+			a.from = boss.pos
+		"spore":
+			a.spots = [target.pos]
 		"circles", "leap":
 			var spots: Array = [target.pos]
 			for i in (int(a.get("n", 3)) - 1 if String(a.shape) == "circles" else 0):
@@ -726,7 +771,8 @@ func _warn(follow_up := false) -> void:
 	boss.attack = _pick_attack()
 	slam_i = 0
 	boss.state = "tele"
-	boss.t = maxf(0.7, float(d.get("follow_tele", 0.8))) if follow_up else maxf(0.7, float(boss.attack.tele))      # (a follow-up comes faster, never under 0.7 s)
+	var floor_t := float(d.get("tele_floor", 0.7))         # TASK_47: from L4 a warning may be as short as 0.5 s (the arena says so)
+	boss.t = maxf(floor_t, float(d.get("follow_tele", 0.8))) if follow_up else maxf(floor_t, float(boss.attack.tele))      # (a follow-up comes faster, never under 0.7 s)
 	boss.attack.tele = boss.t
 	stats.tele_min = minf(float(stats.tele_min), float(boss.t))
 	stats.attacks += 1
@@ -776,6 +822,13 @@ func _strike() -> void:
 		say("arena_rhythm")
 		Snd.play("wood_work", -4.0, 1.2)
 		return
+	if shape == "spore":                                     # TASK_47 (L4-B): the spore cloud settles (no harm; it slows whoever wades in)
+		spore = {"pos": a.spots[0], "r": float(a.r), "t": float(a.get("stay", 4.0)), "k": float(a.get("slow_k", 0.6))}
+		stats["spores"] = int(stats.get("spores", 0)) + 1
+		Snd.play("atk_glow", -6.0, 0.8)
+		boss.state = "recover"
+		boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
+		return
 	if shape == "leap":                                      # it lands where the shadow was, then sits dazed
 		var spot: Vector2 = a.spots[0]
 		boss.pos = spot
@@ -799,7 +852,7 @@ func _strike() -> void:
 		if soft.has("soft") and _log_cool <= 0.0 and (boss.pos - Vector2(soft.soft[0], soft.soft[1])).length() < float(soft.get("r", 0.6)):
 			_drain(soft)                                     # TASK_47 (L4-A secret): lured onto the soft earth, its roots sink 3 s
 	Snd.play("atk_" + String(a.get("sound", a.get("id", "push"))), -5.0)
-	if shape == "line" or shape == "radius":
+	if shape == "line" or shape == "radius" or shape == "cracks":
 		_shake = 0.2
 	boss.state = "recover"
 	boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
@@ -1019,12 +1072,19 @@ class Floor extends Node2D:
 			draw_arc(bk, 46 * a._k, 0, TAU, 28, Color("c8a15a"), 5.0)
 			draw_circle(bk, 40 * a._k, Color(0.5, 0.38, 0.18, 0.5))
 		var sec2: Dictionary = a.d.get("secret", {})
+		if sec2.has("hang"):                                 # TASK_47 (L4-B): the root hanging over the middle (falls when shot)
+			var hp2 := a.screen(Vector2(sec2.hang[0], sec2.hang[1]))
+			var drop := 0.0 if a._log_cool <= 0.0 else 150.0
+			draw_line(hp2 + Vector2(0, -330) * a._k, hp2 + Vector2(0, -170 + drop) * a._k, Color("3e5a2e"), 12.0 * a._k)
+			draw_circle(hp2 + Vector2(0, -170 + drop) * a._k, 22 * a._k, Color("4a3524"))
+		if not a.spore.is_empty():                           # TASK_47 (L4-B): the purple spore cloud (#7E4FB0), never white (H6)
+			_oval(a.spore.pos, float(a.spore.r), Color(0.49, 0.31, 0.69, 0.32 + 0.1 * sin(a.glow_t * 3.0)), 0.0)
 		if sec2.has("soft"):                                 # TASK_47 (L4-A): the soft earth patch (darker, crumbly)
 			_oval(Vector2(sec2.soft[0], sec2.soft[1]), float(sec2.get("r", 0.6)), Color(0.42, 0.29, 0.18, 0.55), 0.0)
 		# telegraphs: where it will hit, filling as the moment comes
 		if String(a.boss.state) == "tele":
 			var at: Dictionary = a.boss.attack
-			var k := clampf(1.0 - float(a.boss.t) / maxf(0.7, float(at.tele)), 0.0, 1.0)
+			var k := clampf(1.0 - float(a.boss.t) / maxf(float(a.d.get("tele_floor", 0.7)), float(at.tele)), 0.0, 1.0)
 			var col := Color(1.0, 0.35, 0.2, 0.22 + 0.34 * k)
 			match String(at.shape):
 				"line":
@@ -1063,6 +1123,12 @@ class Floor extends Node2D:
 					draw_texture_rect(BowShot._soft_dot(), Rect2(bp - Vector2(120, 120) * a._k * (0.5 + k), Vector2(240, 240) * a._k * (0.5 + k)), false, Color(gc, 0.35 + 0.4 * k))
 				"leap":
 					_oval(at.spots[0], float(at.r), Color(0.05, 0.1, 0.12, 0.3 + 0.4 * k), k)
+				"spore":
+					_oval(at.spots[0], float(at.r), Color(0.49, 0.31, 0.69, 0.18 + 0.3 * k), k)
+				"cracks":
+					for an in at.angles:
+						var f: Vector2 = at.from
+						draw_line(a.screen(f), a.screen(f + Vector2.from_angle(float(an)) * float(at.get("len", 4.5))), col, 2.0 * float(at.get("w", 0.35)) * 60.0 * a._k * (0.5 + 0.5 * k))
 				"rhythm":                                # TASK_47: the raised roots glow one by one (the notes), amber
 					var cols: Array = a.d.get("columns", [])
 					for i in cols.size():
