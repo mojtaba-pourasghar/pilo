@@ -163,6 +163,8 @@ func _makers() -> Dictionary:
 			made.append(String(pd.flag))
 		if t == "v6_levers" and pd.has("set"):
 			made.append(String(pd.set))
+		if t == "v6_knots" and pd.has("set"):             # (TASK_47 L4-B: the drum room's four knots struck in W4's order)
+			made.append(String(pd.set))
 		if t == "v6_carving" and pd.has("flag"):          # (TASK_47 L4-A: a carving read at a tunnel's end)
 			made.append(String(pd.flag))
 		if t == "v6_drums" and pd.has("set"):             # (the trunks struck in the carvings' order; it needs what they need)
@@ -213,6 +215,14 @@ func _stands(x: float) -> Array:
 			var y1 := float(pd.get("y1", pd.y))
 			ys.append(float(pd.y) + (y1 - float(pd.y)) * (x - float(pd.x0)) / maxf(float(pd.x1) - float(pd.x0), 1.0))
 	return ys
+
+
+## TASK_47 (L4-B): a way-back window the last probe opened (the hero stood by a shadowy place) is shut before the next probe
+func _no_window() -> void:
+	for w in get_nodes_in_group("trace_window"):
+		w.call("close")
+	await process_frame
+	paused = false
 
 
 ## the closed way that holds him (a v6 gate / wall still shut within 200 px of where he stopped), or {}
@@ -273,13 +283,15 @@ func _run_v6() -> void:
 			paused = false
 			level.set("_finished", false)          # (a probe that walked through the exit gate ended the level: undo that)
 			hero.control = ctl
-			for w in get_nodes_in_group("prep_window") + get_nodes_in_group("arena") + get_nodes_in_group("rescue_bubble"):
-				w.queue_free()                     # (and an arena or a rescue a probe walked into: each probe starts clean)
+			for w in get_nodes_in_group("prep_window") + get_nodes_in_group("arena") + get_nodes_in_group("rescue_bubble") + get_nodes_in_group("trace_window"):
+				w.queue_free()                     # (and an arena, a rescue or a way-back window a probe walked into: each probe starts clean)
+			await process_frame                    # (gone before the probe starts: a window freed late paused the next probe)
 			paused = false
 			if level.get("health") != null:          # (a probe's falls and bites must not add up to a defeat in a later probe)
 				level.set("health", level.HEALTH_MAX)
 				level.set("_defeated", false)
 			await reset_hero(x, y)
+			await _no_window()
 			n += 1
 			var r := await _try(1.0, 5.0)
 			var stop_r := hero.global_position
@@ -288,6 +300,7 @@ func _run_v6() -> void:
 			if level.get("health") != null:
 				level.set("health", level.HEALTH_MAX)
 			await reset_hero(x, y)
+			await _no_window()
 			var l := await _try(-1.0, 5.0)
 			if l >= 120.0 or hero.global_position.x <= float(b[0]) + 160.0:
 				continue

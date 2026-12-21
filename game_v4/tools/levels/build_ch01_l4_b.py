@@ -55,10 +55,8 @@ def build(deed):
     boards = [ledge(a, b, y) for a, b, y in right] + [
         ledge(1180, 1440, 3200),          # the middle column's rest root (the arrow pack, Quorin's post)
         ledge(1060, 1620, S3F),           # S3's floor (the top of S2)
-        ledge(1060, 1180, 2560),          # S3: the perch steps (west side) up to Perin's take-off
-        ledge(1060, 1180, 2340),
-        ledge(1060, 1180, 2120),
-        ledge(1060, 1200, 1900),
+        ledge(1060, 1200, TOP),           # S3: the perch steps (west side, off the ladder's third rung) up to Perin's take-off
+        ledge(1060, 1200, 1840),
         ledge(1060, 1200, 1680),          # Perin's take-off (the golden path)
         ledge(4720, 4860, 1020),          # S7: the branch with clocket 3
     ]
@@ -130,7 +128,7 @@ def build(deed):
         # Perin's roof: double dew (below in dew_paths)
         # ---------------------------------------------------------------- S5 the drum room
         {"type": "v6_say", "x": 3260, "y": TOP, "key": "l4b_say_drums", "r": 160},
-        dict({"type": "v6_knots", "x": 3260, "y": TOP, "bpm": 60, "glow": 0.45,
+        dict({"type": "v6_knots", "x": 3260, "y": TOP, "puzzle": True, "bpm": 60, "glow": 0.45,
               "knots": [[3320, 1620], [3470, 1580], [3620, 1580], [3770, 1620]],
               "pads": [[3320, 1890, "hero"], [3470, TOP, "heavy"], [3620, 1890, "hero"], [3770, TOP, "heavy"]],
               "set": "knots_ok", "say_done": "l4b_say_knots_done", "say_wrong": "l4b_say_knots_wrong", "carving": [3260, 1760],

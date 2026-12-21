@@ -29,6 +29,11 @@ func run() -> void:
 				whole = whole and s.has("id") and s.has("role") and s.has("who") and s.has("difficulty")
 				diffs[int(s.get("difficulty", 0))] = true
 				var flag := String(s.get("flag", ""))
+				if String(p.type) == "v6_knots":                 # L4-B: the drum room's ways are its own mechanics, not jobs
+					var kinds: Array = (p.get("pads", []) as Array).map(func(q): return String(q[2]))
+					var can := (String(s.id) == "arrows" and (p.knots as Array).size() == 4) or (String(s.id) == "pads" and kinds.count("hero") >= 1 and kinds.count("heavy") >= 1 and kinds.size() == 4)
+					ok(can, "%s v6_knots: the way «%s» (%s, difficulty %d) is built (4 knots / raised + heavy roots %s)" % [f, s.id, s.role, int(s.difficulty), str(kinds)])
+					continue
 				ok(flag != "" and jobs.get(flag, "") == String(s.get("who", "")), "%s %s: the way «%s» (%s, difficulty %d) is a job of %s (flag %s)" % [f, p.type, s.get("id", "?"), s.get("role", "?"), int(s.get("difficulty", 0)), s.get("who", "?"), flag])
 			ok(sols.size() >= 2 and whole, "%s %s: %d ways, each with id / role / who / difficulty" % [f, p.type, sols.size()])
 			ok(diffs.size() == sols.size() and diffs.has(1), "%s %s: the ways differ in difficulty and the easiest is 1 (%s)" % [f, p.type, str(diffs.keys())])

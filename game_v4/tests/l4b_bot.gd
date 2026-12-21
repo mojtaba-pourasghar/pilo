@@ -85,7 +85,7 @@ func play_l4b() -> void:
 	print("  hits by: ", level.hits_by)
 	ok(Pieces.has("Q4"), "Q4 (the talisman leaf) was found in the drum room")
 	var kn := prop("v6_knots")
-	ok(kn.done and (kn.by.arrow == 4 if way == "arrows" else kn.by.pad == 4), "the knots by the %s way (arrows %d, pads %d, wrong %d)" % [way, kn.by.arrow, kn.by.pad, kn.wrongs])
+	ok(kn.done and (kn.by.arrow >= 4 and kn.by.pad == 0 if way == "arrows" else kn.by.pad >= 4 and kn.by.arrow == 0), "the knots by the %s way (arrows %d, pads %d, wrong %d)" % [way, kn.by.arrow, kn.by.pad, kn.wrongs])
 	var slow: float = prop("v6_beat").slow()
 	ok((slow < 1.0) == (not args.has("nodeed")), "the roots beat %s (x%.1f)" % ["20 %% slower with the deed" if slow < 1.0 else "at the full beat", slow])
 
@@ -209,8 +209,11 @@ func ladder() -> void:
 func golden() -> void:
 	if dead:
 		return
-	for y in [2560.0, 2340.0, 2120.0, 1900.0, 1680.0]:
-		await climb_to(1120.0, y)
+	await climb_to(1330.0, 2600.0)
+	await climb_to(1480.0, 2400.0)
+	await climb_to(1330.0, 2200.0)
+	for y in [2000.0, 1840.0, 1680.0]:
+		await climb_to(1130.0, y)
 	var zone := prop("v6_helper_zone")
 	await until(func(): return zone.offers_trial(), 3.0, "Perin's free trial is offered on the perch")
 	level.v6.get_meta("hud").press_aux()
@@ -281,7 +284,12 @@ func drum_room(way: String) -> void:
 ## an arrow at the knot, loosed at the start of its glow (an arrow flies 0.1 .. 0.2 s)
 func _arrow_knot(kn: Node, k: int) -> void:
 	var at := Vector2(float(kn.d.knots[k][0]), float(kn.d.knots[k][1]))
-	await walk(at.x - 160.0, 30.0, "under the knot")
+	# a spot on the floor near the knot, never under the corridor's roof nor under a raised root (he would land on it)
+	var spot := at.x + 140.0 if at.x < 3400.0 else at.x - 160.0
+	for q in kn.d.pads:
+		if String(q[2]) == "hero" and absf(spot - float(q[0])) < 80.0:
+			spot = float(q[0]) + 100.0 * signf(at.x - float(q[0]) + 0.1)
+	await walk(spot, 12.0, "under the knot")
 	var pos0: int = kn.pos
 	var w0: int = kn.wrongs
 	# the bow draws and the arrow flies ~0.3 s in all (measured): loosed ~0.2 s before the beat it lands early in the knot's glow
@@ -311,9 +319,9 @@ func _pad_knot(kn: Node, k: int) -> void:
 		level.control.run = 0.0
 	else:
 		var px := float(p[0])
-		# Pilo walks 120 px behind him: he stands so that it stops on the heavy root, facing on
-		await walk(px + 150.0, 15.0, "past the heavy root")
-		await walk(px + 120.0, 8.0, "Pilo onto the heavy root", 4.0)
+		# Pilo walks 120 px behind him: coming from the east he stops 120 px west of the heavy root, facing west, so it stops on it
+		await walk(px + 60.0, 15.0, "east of the heavy root")
+		await walk(px - 120.0, 8.0, "Pilo onto the heavy root", 4.0)
 		await until(func(): return absf(level.companion.global_position.x - px) < 30.0, 3.0, "", true)
 		hud.press_order()
 		await until(func(): return kn.pos != pos0, 3.0, "", true)

@@ -76,6 +76,7 @@ func run() -> void:
 	ok(mate != null and mate.use() and other2.open, "its power (crack_wall) opens the room")
 	await l3b_nest()
 	await l4a_flooded()
+	await l4b_shardling()
 	await unload()
 
 
@@ -232,3 +233,25 @@ func _swim_to_chest(t: Node2D, lamp: bool) -> int:
 	print("   swim: %.1f s, x %.0f, taken %s, rescued %d, air_k %.2f" % [time, a.global_position.x, bool(t.taken), rescued, a.air_k])
 	await secs(0.5)
 	return rescued
+
+
+## TASK_47 (L4-B): the Shardling wall in S3 of the shaft: only Shardling's power breaks it (its trial was spent in L3-A; here
+## the owned, equipped Shardling opens it); the chest gives 80 coins, 2 iron and the piece of Pilo's tail-shell skin
+func l4b_shardling() -> void:
+	print("--- L4-B the Shardling wall (S3)")
+	OS.set_environment("NO_AUX", "")
+	Inventory.equip_aux("shardling")                # (Brinelet was put in the slot for L4-A's tunnel; Shardling is owned since L3-A)
+	await load_level("ch01_l4_b")
+	var t: Node2D = prop("v6_treasure")
+	ok(t != null and String(t.d.aux) == "shardling" and not t.open and t.body != null, "L4-B: the room is shut by its cracked wall")
+	ok(t.can_open("shardling") and not t.can_open("nimbeak") and not t.can_open("brinelet"), "L4-B: only Shardling opens it")
+	ok(int(t.d.reward.coins) == 80 and int(t.d.reward.materials.iron) == 2 and String(t.d.reward.skin) == "skin_pilo_tailshell", "L4-B: the reward is 80 coins, 2 iron, Pilo's tail-shell skin piece")
+	put(t.global_position.x - 70.0, t.global_position.y - 100.0)
+	await secs(1.2)
+	var mate := AuxMate.of(level)
+	ok(mate != null and String(mate.id) == "shardling" and mate.use() and t.open, "L4-B: the owned Shardling's power opens the room")
+	var c0 := Economy.coins()
+	var at: Vector2 = t.chest_at()
+	put(at.x, at.y - 100.0)
+	await secs(0.6)
+	ok(t.taken and Economy.coins() - c0 == 80 and Inventory.skin_pieces("skin_pilo_tailshell") > 0, "L4-B: the chest: +%d coins and the skin piece" % (Economy.coins() - c0))

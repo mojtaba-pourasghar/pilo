@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:

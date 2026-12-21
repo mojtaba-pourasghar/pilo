@@ -133,4 +133,43 @@ func run() -> void:
 	put(pl.global_position.x, 1500.0)
 	await secs(2.4)
 	ok(not pl.done, "L4-A: the plank on the beatless root is Tamrel's job")
+	# TASK_47 (L4-B): Quorin's sling is his; the vine ladder wants Pilo SMALL (✦ form 1); the corridor's light is Pilo's spark;
+	# a heavy pressure root counts only Pilo form 2 told «بمان»
+	OS.set_environment("FOX_STAGE", "2")
+	Pieces.grant("Q3")
+	Pieces.grant("W4")
+	await load_level("ch01_l4_b")
+	level.v6.set_flag("roots_awake")
+	var hold := task("s2_hold")
+	put(hold.global_position.x, 3100.0)
+	await secs(2.0)
+	ok(not hold.done, "L4-B: Arsam cannot hold the root's knot for Quorin")
+	var lit := task("s4_lit")
+	put(lit.global_position.x, 1800.0)
+	level.companion.global_position = level.hero.global_position + Vector2(-90, 0)
+	await secs(0.3)
+	ok(String(lit.d.who) == "pilo" and String(lit.d.power) == "spark", "L4-B: the corridor's light is Pilo's spark (who %s, power %s)" % [lit.d.who, lit.d.power])
+	var lad := task("s3_ladder")
+	put(lad.global_position.x, 2700.0)
+	level.companion.global_position = level.hero.global_position + Vector2(-80, 0)
+	while int(level.companion.call("current_form")) != 2:
+		level.companion.call("next_form")
+	await secs(2.6)
+	ok(not lad.done, "L4-B: Pilo in form 2 does not pass the root hole (the ladder waits for ✦ form 1)")
+	while int(level.companion.call("current_form")) != 1:
+		level.companion.call("next_form")
+	await secs(2.6)
+	ok(lad.done, "L4-B: Pilo SMALL (✦ form 1) frees the vine ladder")
+	var kn: Node2D = prop("v6_knots")
+	var heavy: Array = []
+	for q in kn.d.pads:
+		if String(q[2]) == "heavy":
+			heavy = q
+	put(float(heavy[0]) + 300.0, 1900.0)
+	level.companion.global_position = Vector2(float(heavy[0]), float(heavy[1]))
+	level.companion.order_stay = true
+	await secs(0.2)
+	ok(kn._pilo_pad == -1, "L4-B: Pilo SMALL told «بمان» on a heavy root does not press it")
+	level.companion.order_stay = false
+	OS.set_environment("FOX_STAGE", "")
 	await unload()
