@@ -37,56 +37,56 @@
  },
  "ch01_l3_a": {
   "2": {
-   "state": "4811b4a9cd3f1a6a11184af2d10b4f58b3ec4cee",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files. The x 1900 straight dark cut (already at step 112) is asked in Q148."
+   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); hero framed in all 18; station boards and dark squares are code-art placeholders"
   },
   "15": {
-   "state": "4811b4a9cd3f1a6a11184af2d10b4f58b3ec4cee",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
+   "notes": "step 115: goal chip and says read in photos; deadend row OK"
   },
   "17": {
-   "state": "4811b4a9cd3f1a6a11184af2d10b4f58b3ec4cee",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
+   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
   },
   "18": {
-   "state": "4811b4a9cd3f1a6a11184af2d10b4f58b3ec4cee",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
+   "notes": "step 115: entry prep window looked at; names and texts from strings"
   }
  },
  "ch01_l3_b": {
   "2": {
-   "state": "49ee25c63e34368668706486f9ffb0561cc471ce",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 21 photos; flat brown deep-terrain blocks in a few frames (placeholder look)"
   },
   "15": {
-   "state": "49ee25c63e34368668706486f9ffb0561cc471ce",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
+   "notes": "step 115: goal chip and says read in photos; deadend row OK"
   },
   "17": {
-   "state": "49ee25c63e34368668706486f9ffb0561cc471ce",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
+   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
   },
   "18": {
-   "state": "49ee25c63e34368668706486f9ffb0561cc471ce",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
+   "notes": "step 115: story card looked at; its picture is the same code-art placeholder"
   }
  },
  "ch01_l4_a": {
   "2": {
-   "state": "45936c92f638abc4a9a27ca8e7fdbe2231abd6c0",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 33 photos; flat dark root boards are code-art placeholders"
   },
   "15": {
-   "state": "45936c92f638abc4a9a27ca8e7fdbe2231abd6c0",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
+   "notes": "step 115: goal chip and says read in photos; deadend row OK"
   },
   "17": {
-   "state": "45936c92f638abc4a9a27ca8e7fdbe2231abd6c0",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
+   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
   },
   "18": {
-   "state": "45936c92f638abc4a9a27ca8e7fdbe2231abd6c0",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
+   "notes": "step 115: prep window looked at; DEFECT: the change button overlaps a party portrait (Q150)"
   }
  },
  "ch01_l1_a": {
@@ -127,38 +127,56 @@
  },
  "ch01_l4_b": {
   "2": {
-   "state": "b35d103a4b607527709d78890e595a60d853150e",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 30 photos; left of the shaft is a flat dark fill with a straight edge (noted in Q150)"
   },
   "15": {
-   "state": "b35d103a4b607527709d78890e595a60d853150e",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
+   "notes": "step 115: goal chip and says read in photos; deadend row OK"
   },
   "17": {
-   "state": "b35d103a4b607527709d78890e595a60d853150e",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
+   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
   },
   "18": {
-   "state": "b35d103a4b607527709d78890e595a60d853150e",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
+   "notes": "step 115: entry looked at (no card), loading name present"
   }
  },
  "ch01_l5_a": {
   "2": {
-   "state": "fdf5ac178c4cdd4b652eb791151daccf91ed4fef",
-   "notes": "step 114: fixed-clock photos of six bands + 15 places looked at on 21 Dec (docs/screens/baseline/review_l5a); thorn root now dark-tinted; heart glows and backdrop surf foam allowed"
+   "state": "1328a098a74528561a9ca5376ac12395a534715c",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 28 photos; flat brown deep terrain beside some ledges (noted in Q150)"
   },
   "15": {
-   "state": "fdf5ac178c4cdd4b652eb791151daccf91ed4fef",
-   "notes": "step 114: goal chip, says (need texts incl. v6_need_pollen), helper hints and Fenwyl trail read in the photos; deadend 0 (49 places)"
+   "state": "1328a098a74528561a9ca5376ac12395a534715c",
+   "notes": "step 115: goal chip and says read in photos; deadend row OK"
   },
   "17": {
-   "state": "fdf5ac178c4cdd4b652eb791151daccf91ed4fef",
-   "notes": "step 114: HUD same as L4 (hearts, coins, dew, arrows, swap, stay/come); in-scene H8 gate, no new screen"
+   "state": "1328a098a74528561a9ca5376ac12395a534715c",
+   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
   },
   "18": {
-   "state": "fdf5ac178c4cdd4b652eb791151daccf91ed4fef",
-   "notes": "step 114: loading with level_ch01_l5_a name, entry card gives old Pilo evolution 2, story says"
+   "state": "1328a098a74528561a9ca5376ac12395a534715c",
+   "notes": "step 115: prep window looked at; DEFECT: the change button overlaps a party portrait (Q150)"
+  }
+ },
+ "ch01_l5_b": {
+  "2": {
+   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
+   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 30 photos; leaf chamber labels crowd each other (noted in Q150)"
+  },
+  "15": {
+   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
+   "notes": "step 115: goal chip, says, helper hints read in photos; lines and tags overlap in the S3 leaf chamber (Q150)"
+  },
+  "17": {
+   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
+   "notes": "step 115: HUD photos looked at; same HUD as L4; no new screen"
+  },
+  "18": {
+   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
+   "notes": "step 115: title «تاج درخت», story card looked at; card picture is a code-art placeholder"
   }
  }
 }
