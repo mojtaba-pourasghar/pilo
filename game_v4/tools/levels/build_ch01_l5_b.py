@@ -105,7 +105,7 @@ def build(deed):
         # ---------------------------------------------------------------- S3 the leaf man
         {"type": "v6_say", "x": 3380, "y": S3F, "key": "l5b_say_chamber", "r": 120},
         {"type": "v6_trace", "x": 3590, "y": S3F, "need": ["Q4"]},
-        {"type": "v6_leafman", "x": 3640, "y": S3F, "flag": "leaf_awake"},
+        {"type": "v6_leafman", "x": 3540, "y": S3F, "flag": "leaf_awake"},
         {"type": "v6_task", "x": 3590, "y": S3F, "who": "hero", "flag": "leaf_awake", "look": "lamp", "hold": 1.4, "pieces": ["Q4"],
          "say": "l5b_say_awake", "tag": "l5b_tag_leaf"},
         {"type": "v6_say", "x": 3660, "y": S3F, "key": "l5b_say_dravo", "r": 90, "needs": ["leaf_awake"]},
