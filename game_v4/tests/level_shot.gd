@@ -25,6 +25,15 @@ func _run() -> void:
 	for pid in Pieces.table():
 		if id in Pieces.table()[pid].get("needed_in", []):
 			Pieces.grant(pid)
+	# (step 115) and every piece a shadowy place or a job of this level's data asks for (needed_in does not list them all:
+	# L4-A, L3-B, L4-B and L5-A photos froze behind such a window and checked the same spot many times)
+	var lf := "res://data/levels/%s.json" % id
+	if FileAccess.file_exists(lf):
+		var ld: Variant = JSON.parse_string(FileAccess.get_file_as_string(lf))
+		if ld is Dictionary:
+			for d in ld.get("props", []):
+				for pid in (d.get("need", []) as Array) + (d.get("pieces", []) as Array):
+					Pieces.grant(String(pid))
 	# (step 114) and the tools it requires: else the job that wants it opens the shop window and pauses the game (L5-A's gutter maker)
 	for n in Inventory.missing(id):
 		if String(n.kind) == "tool":
@@ -59,6 +68,9 @@ func _run() -> void:
 			hero.vine = null
 		hero.global_position = Vector2(x, float(p2[1]) if p2.size() > 1 else 400.0)
 		hero.velocity = Vector2.ZERO
+		if level.get("health") != null:        # (step 115: the drops between photos add up to a defeat, whose window pauses the game)
+			level.set("health", level.HEALTH_MAX)
+			level.set("_defeated", false)
 		if args.has("fixclock"):               # (each photo: its own seed, from where it is, and 2.0 s of game time from here)
 			seed(hash(String(xs)))
 		if args.has("egg"):
@@ -162,6 +174,8 @@ func _run() -> void:
 				if c is Enemy.Shot:
 					c.visible = false
 		await RenderingServer.frame_post_draw
+		if paused:
+			push_error("level_shot: the game is paused at x=%d - this photo shows an old frame" % int(x))
 		print("shot x=%d hero=%s state=%s" % [int(x), hero.global_position.round(), hero.state])
 		var shot := "s_%d%s%s.png" % [int(x), ("_y%d" % int(float(p2[1]))) if p2.size() > 1 and args.has("ytag") else "", "" if not args.has("face") else ("_r" if float(args.face) > 0.0 else "_l")]
 		get_root().get_viewport().get_texture().get_image().save_png("%s/%s" % [args.out, shot])
