@@ -11,6 +11,7 @@
   "scarcity",
   "painted_ground"
  ],
+ "cave_fill": false,
  "hit_flash": "warm",
  "_note": "TASK_48 part B: rebuilt in the V6 format from CH01_L5_PUZZLES_AND_SURVIVAL (L5-B). Written by tools/levels/build_ch01_l5_b.py - change it there. With the deed root_fence (more bark handholds).",
  "objective": "l5b_goal",
@@ -79,36 +80,6 @@
     4600
    ]
   ],
-  {
-   "pts": [
-    [
-     -400,
-     2600
-    ],
-    [
-     960,
-     2600
-    ],
-    [
-     1000,
-     2640
-    ]
-   ],
-   "depth": 1460
-  },
-  {
-   "pts": [
-    [
-     1650,
-     3460
-    ],
-    [
-     1700,
-     3460
-    ]
-   ],
-   "depth": 600
-  },
   {
    "pts": [
     [
@@ -459,6 +430,20 @@
    "y": 3800,
    "w": 40,
    "h": 320
+  },
+  {
+   "type": "v6_wall",
+   "x": 960,
+   "y": 4060,
+   "w": 80,
+   "h": 1460
+  },
+  {
+   "type": "v6_wall",
+   "x": 1675,
+   "y": 4060,
+   "w": 50,
+   "h": 600
   },
   {
    "type": "v6_wall",

@@ -40,8 +40,6 @@ def ledge(x0, x1, y):
 def build(deed):
     ground = [
         [[-400, F1], [7900, F1]],                                                       # the foot (nothing ever falls out)
-        {"pts": [[-400, 2600], [960, 2600], [1000, 2640]], "depth": 1460},              # the trunk's west side (to y 4060)
-        {"pts": [[1650, 3460], [1700, 3460]], "depth": 600},                            # the wall-jump shaft's east bark
         {"pts": [[3300, S3F], [5500, S3F]], "depth": 150},                              # S3 / S4's floor
         {"pts": [[5300, YARD], [7700, YARD]], "depth": 150},                            # the broad branch
         {"pts": [[6900, TOP], [7700, TOP]], "depth": 90},                               # the crown
@@ -78,6 +76,9 @@ def build(deed):
         *[{"type": "hang_root", "x": 990, "y": yy, "h": 640} for yy in (3240, 3840, 4060)],
         *[{"type": "hang_root", "x": xx, "y": 4060, "h": 400} for xx in (-200, 200, 640)],
         {"type": "v6_wall", "x": 1460, "y": REST, "w": 40, "h": 320},
+        # the trunk's west side and the wall-jump shaft's east bark (walls of their own: a slab of ground this deep was a flat dark block)
+        {"type": "v6_wall", "x": 960, "y": 4060, "w": 80, "h": 1460},
+        {"type": "v6_wall", "x": 1675, "y": 4060, "w": 50, "h": 600},
         # the hollow's east bark: the floor ends there (nothing to walk off into)
         {"type": "v6_wall", "x": 5520, "y": S3F, "w": 60, "h": 1060},
         {"type": "l1_sidemark", "x": 1560, "y": F1 + 5},
@@ -151,7 +152,7 @@ def build(deed):
 
     data = {
         "id": "CH01_LV05_B", "chapter_id": 1, "level_id": 5, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
-        "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "hit_flash": "warm",
+        "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "cave_fill": False, "hit_flash": "warm",
         "_note": "TASK_48 part B: rebuilt in the V6 format from CH01_L5_PUZZLES_AND_SURVIVAL (L5-B). Written by tools/levels/build_ch01_l5_b.py - change it there. "
                  + ("With the deed root_fence (more bark handholds)." if deed else "WITHOUT the deed (the trunk's handholds stop at the resting bough): ch01_l5_b_nodeed."),
         "objective": "l5b_goal", "difficulty": 4.0, "duration_target": 110, "bottom": 4900, "stars": [35, 70, 105],

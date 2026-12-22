@@ -231,7 +231,8 @@ func _ready() -> void:
 	_ground_looks()
 	if _due(0.35): await get_tree().process_frame
 	for lg in _ledges:
-		_cave_fill(lg[0], float(lg[1]))
+		if bool(data.get("cave_fill", true)):            # (L5-B, a tree in the open sky: no cavity painted under its boughs)
+			_cave_fill(lg[0], float(lg[1]))
 	for zi in range(1, ZONES.size()):
 		var bx := float(ZONES[zi][0])
 		var gyv := INF
