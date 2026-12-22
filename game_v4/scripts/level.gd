@@ -2263,7 +2263,7 @@ void fragment() { COLOR.a *= smoothstep(x0, x1, wx); }
 
 func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2Array()) -> void:
 	var look := Scenery.MossTerrain.new()
-	look.top = top
+	look.top = _no_undercut(top) if under.is_empty() and _mottled() else top
 	look.under = under
 	look.caps = under.is_empty()
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
@@ -2287,9 +2287,41 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 			look.fog = Color(0.24, 0.15, 0.09)
 			look.fog_soft = true
 	look.deep_caps = bool(data.get("v6", false)) and not look.wet.is_empty()
+	look.mottle = _mottled()
 	add_child(look)
 	if under.is_empty() and _branch_start(top[0]):
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
+
+
+## Q150: the smoothed line of a tall wall can loop back under itself; the dark of the deep earth then hangs over open air as
+## a flat ruled band. PAINT ONLY (the collision keeps the curve): the hollow is filled with rock up to a ragged face.
+func _no_undercut(top: PackedVector2Array) -> PackedVector2Array:
+	var steep := func(a: Vector2, b: Vector2) -> bool: return absf(b.x - a.x) < absf(b.y - a.y) * 0.25
+	var out := PackedVector2Array()
+	var hi := -INF
+	var i := 0
+	while i < top.size():
+		if top[i].x >= hi - 4.0:
+			hi = maxf(hi, top[i].x)
+			out.append(top[i])
+			i += 1
+			continue
+		# (the whole tall wall around the loop becomes one upright face at its foot: nothing hangs over, nothing to shade twice)
+		while out.size() > 1 and steep.call(out[out.size() - 2], out[out.size() - 1]):
+			out.remove_at(out.size() - 1)
+		var e := i
+		while e < top.size() - 1 and (top[e].x < hi or steep.call(top[e], top[e + 1])):
+			e += 1
+		hi = maxf(hi, top[e].x)
+		out.append(Vector2(hi, out[out.size() - 1].y))
+		out.append(Vector2(hi, top[e].y))
+		i = e + 1
+	return out
+
+
+## Q150: stony grain in the deep earth, from level 3 on (levels 1 and 2 are accepted as they are)
+func _mottled() -> bool:
+	return bool(data.get("v6", false)) and int(data.get("level_id", 0)) >= 3
 
 
 ## TASK_39 row 2 / rule 25: a run that BRANCHES off the surface of another one (its first point lies on it) must not begin with a straight vertical

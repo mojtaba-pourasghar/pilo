@@ -662,7 +662,8 @@
    "needs": [
     "gears_ok"
    ],
-   "why": "l5b_why_gears"
+   "why": "l5b_why_gears",
+   "why_r": 200
   },
   {
    "type": "v6_say",

@@ -312,12 +312,26 @@ class Gears extends V6.Base:
 				draw_circle(c + Vector2(-10, -12) * k, 12.0 * k, Color("5f8f3a"))
 				draw_circle(c + Vector2(10, -18) * k, 12.0 * k, Color("8dbf5a"))
 
+	## (Q150) the chamber holds several jobs: each of the gears' lines shows only where it is used, and nothing before the leaf man wakes
 	func labels() -> Array:
 		if done or level == null or not near_actor(700.0, 400.0):
 			return []
+		for n in d.get("needs", []):
+			if not st().has(String(n)):
+				return []
 		var y := float(d.y) - global_position.y
-		return [[Vector2(float(d.boards[0]) - global_position.x + 110.0, float(d.boards[1]) - global_position.y - 76.0), Strings.t("l5b_ask_water"), 24, Color("fff6dc")],
-			[Vector2(float(d.axle) - global_position.x, y - 120.0), Strings.t("l5b_tag_stand" if forged() else "l5b_tag_axle"), 22, Color("ffd27a")]]
+		var out: Array = []
+		var a: HeroBody = st().actor()
+		if a == null:
+			return out
+		var ax := absf(a.global_position.x - float(d.axle))
+		if ax < 150.0 and not forged():
+			out.append([Vector2(float(d.axle) - global_position.x, y - 120.0), Strings.t("l5b_tag_axle"), 22, Color("ffd27a")])
+		elif near_actor(260.0, 200.0):
+			out.append([Vector2(float(d.boards[0]) - global_position.x + 110.0, float(d.boards[1]) - global_position.y - 76.0), Strings.t("l5b_ask_water"), 24, Color("fff6dc")])
+			if forged():
+				out.append([Vector2(float(d.axle) - global_position.x, y - 120.0), Strings.t("l5b_tag_stand"), 22, Color("ffd27a")])
+		return out
 
 
 class GearTab extends Node2D:

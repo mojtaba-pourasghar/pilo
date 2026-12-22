@@ -36,6 +36,7 @@ class MossTerrain extends Node2D:
 	var under := PackedVector2Array()    ## a floating rock: its own underside line (left to right)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
+	var mottle := false                  ## Q150 (L3 on): the deep earth keeps a stony grain instead of one flat colour
 	var wet: Array = []                  ## [[x0, x1, water y], ...]: under water the ground has no grass and no cliff columns
 
 	func _under_water(q: Vector2) -> bool:
@@ -84,6 +85,7 @@ class MossTerrain extends Node2D:
 			shade.fog = fog
 			shade.fog_soft = fog_soft
 			shade.top = top
+			shade.mottle = mottle
 			shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
 			add_child(shade)
 		else:
@@ -326,6 +328,32 @@ class Shade extends MeshInstance2D:
 	var fog_soft := false
 	var top: PackedVector2Array
 	var max_d := 3000.0
+	var mottle := false
+	static var _grain: ShaderMaterial
+
+	## Rules 16 + 25: where the dark is almost solid, noise in WORLD space lets the painted stone show through in patches
+	## and shifts the colour, so a deep slab reads as rock and not as a flat rectangle with ruled sides.
+	static func _grain_material() -> ShaderMaterial:
+		if _grain == null:
+			var sh := Shader.new()
+			sh.code = """shader_type canvas_item;
+varying vec2 wp;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+void fragment() {
+	float big = n(wp / 190.0);
+	float mid = n(wp / 64.0 + 17.0);
+	float fine = n(wp / 17.0 + 41.0);
+	float deep = smoothstep(0.55, 0.9, COLOR.a);
+	COLOR.a -= deep * (0.06 + 0.30 * smoothstep(0.38, 0.78, big * 0.55 + mid * 0.45) + 0.08 * fine);
+	COLOR.rgb *= 1.0 + deep * ((mid - 0.5) * 0.55 + (fine - 0.5) * 0.3);
+}
+"""
+			_grain = ShaderMaterial.new()
+			_grain.shader = sh
+		return _grain
 
 	## One mesh for the whole run (TASK_08 item 6: one draw call instead of three polygons per segment).
 	func _ready() -> void:
@@ -357,6 +385,8 @@ class Shade extends MeshInstance2D:
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		mesh = m
+		if mottle and not use_parent_material:
+			material = _grain_material()
 
 
 ## A background layer of the forest (drawn over a strip `width` wide, repeated by its ParallaxLayer).

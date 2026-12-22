@@ -119,6 +119,12 @@ func _group_row() -> void:
 		members.append(["companion", String(_data.companion_id)])
 	for h in _helpers():
 		members.append(["helper", h])
+	# (Q150) four members do not fit at 220 apart beside the «change» button: they share the room right of it
+	var step := 220.0
+	if members.size() > 3:
+		step = (r.end.x - (r.position.x + 184.0)) / members.size()
+		x = r.end.x - step * 0.5
+	var wide := minf(200.0, step)
 	for m in members:
 		var kind := String(m[0])
 		var id := String(m[1])
@@ -137,9 +143,9 @@ func _group_row() -> void:
 				name_text = Strings.t(String(d.name))
 				role = Strings.t("role_" + String(d.roles[0]))
 				_portrait(id, Vector2(x, r.position.y + 90), 0.36)
-		_say(name_text, Rect2(x - 100, r.position.y + 92, 200, 26), 20)
-		_say(role, Rect2(x - 100, r.position.y + 118, 200, 24), 17, Color("ffd27a"))
-		x -= 220.0
+		_say(name_text, Rect2(x - wide * 0.5, r.position.y + 92, wide, 26), 20)
+		_say(role, Rect2(x - wide * 0.5, r.position.y + 118, wide, 24), 17, Color("ffd27a"))
+		x -= step
 	# (one fixed group per level so far: there is nothing to change to)
 	var change := Cards.button(_box, Strings.t("prep_change"), Vector2(r.position.x + 24, r.position.y + 52) * _k, Vector2(150, 44) * _k, Color("31476e"))
 	change.disabled = true

@@ -117,7 +117,7 @@ def build(deed):
              {"id": "forge", "role": "build", "who": "dravo+hero", "difficulty": 1, "note": "Dravo forges the broken gear; Arsam sets the three in the water's order"},
              {"id": "axle", "role": "heavy+ranged", "who": "pilo+hero", "difficulty": 2, "note": "Pilo form 2 holds the axle; three arrows in the order within 8 s"}]},
         {"type": "v6_secret", "x": 4150, "y": 2470},                                                        # clocket 2
-        {"type": "v6_gate", "x": 4270, "y": S3F, "h": 1300, "draw_h": 420, "needs": ["gears_ok"], "why": "l5b_why_gears"},
+        {"type": "v6_gate", "x": 4270, "y": S3F, "h": 1300, "draw_h": 420, "needs": ["gears_ok"], "why": "l5b_why_gears", "why_r": 200},
         # Perin's golden path (H11: optional; her free trial): from the perch on the crown's wind over the hollow, double dew
         {"type": "v6_say", "x": 4180, "y": 2480, "key": "l5b_say_perin", "r": 100},
         {"type": "v6_helper_zone", "helper": "perin", "x": 4180, "y": 2480, "x0": 4180, "x1": 5600, "mouth": 4180,

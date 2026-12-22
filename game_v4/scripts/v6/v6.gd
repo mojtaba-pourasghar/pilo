@@ -590,7 +590,7 @@ class Gate extends Base:
 			Props.draw_at(self, rock, at, 130.0 - float(i % 3) * 10.0, i % 2 == 1, Color(1, 1, 1, _fade))
 
 	func labels() -> Array:                      # rule 16: the way is closed for a reason that can be read
-		if not open and level != null and near_actor(420.0, 400.0):
+		if not open and level != null and near_actor(float(d.get("why_r", 420.0)), 400.0):
 			return [[Vector2(0, -250), Strings.t(String(d.get("why", "v6_closed"))), 24, Color("ffd27a")]]
 		return []
 

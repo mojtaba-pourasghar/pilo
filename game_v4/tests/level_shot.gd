@@ -157,9 +157,9 @@ func _run() -> void:
 				await RenderingServer.frame_post_draw
 				var now: Color = get_root().get_viewport().get_texture().get_image().get_pixelv(at)
 				c.visible = true
-				if absf(now.g - base.g) > 0.03:
+				if absf(now.g - base.g) + absf(now.r - base.r) + absf(now.b - base.b) > 0.02:
 					var sc: Script = c.get_script()
-					print("probe: ", c, " pos ", c.get("position"), " ", sc.get_instance_base_type() if sc != null else "", " d=", c.get("d"), " ", base, " -> ", now)
+					print("probe: ", c, " pos ", c.get("position"), " ", sc.resource_path if sc != null else "", " ", sc.get_global_name() if sc != null else &"", " z=", c.get("z_index"), " poly=", c.get("polygon").slice(0, 3) if c is Polygon2D else [], " ", base, " -> ", now)
 		if args.has("seq"):                        # a row of pictures while he moves on by himself (a slide): every 0.25 s
 			for i in int(args.seq):
 				await create_timer(0.25, true, false, true).timeout
