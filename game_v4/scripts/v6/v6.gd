@@ -54,6 +54,11 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_sapling": n = V6Gutter.Sapling.new()
 		"v6_flower": n = V6Gutter.Flower.new()
 		"v6_arena_gate": n = ArenaGate.new()
+		"v6_branch": n = V6Crown.Branch.new()
+		"v6_bend": n = V6Crown.Bend.new()
+		"v6_hold": n = V6Crown.Hold.new()
+		"v6_gears": n = V6Crown.Gears.new()
+		"v6_leafman": n = V6Crown.LeafMan.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null

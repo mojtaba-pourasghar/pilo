@@ -165,6 +165,13 @@ func arena_drive(a: Arena, mode: String) -> void:
 			var go: Vector2 = (m.pos as Vector2) - (h.pos as Vector2)
 			a.move = go.limit_length(1.0) if go.length() > 0.6 else Vector2.ZERO
 			return
+	if mode == "win" and String(step.get("on", "")) == "mushroom" and not a.on_mushroom():
+		var best := Vector2.INF                       # TASK_48 (L5-B): stand on a mushroom: its jump comes down there
+		for m in a.d.trampolines:
+			var p := Vector2(float(m[0]), float(m[1]))
+			if best == Vector2.INF or p.distance_to(a.boss.pos) < best.distance_to(a.boss.pos):
+				best = p
+		back = best
 	var to: Vector2 = back - h.pos
 	a.move = to.limit_length(1.0) if to.length() > 0.2 else Vector2.ZERO
 	if seen and String(a.boss.state) == "tele" and a.in_danger((h.pos as Vector2) + a.move * 0.2):

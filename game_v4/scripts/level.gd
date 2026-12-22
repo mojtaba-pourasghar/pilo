@@ -156,8 +156,8 @@ func _load_level() -> void:
 	# level 4 (TASK_47, V7): the roots and the knots of B beat 20 % slower only if the old part sang all three rhythms on the fifth trunk (deed root_song)
 	if id == "ch01_l4_b" and not Deeds.has("root_song"):
 		file = "ch01_l4_b_nodeed"
-	# level 5: the grown branch reaches the cliff only if the old part's sapling was watered (deed sapling_grown)
-	if id == "ch01_l5_b" and not Deeds.has("sapling_grown"):
+	# level 5 (TASK_48, V7): the trunk has more bark handholds only if the old part fenced the sapling with roots (deed root_fence)
+	if id == "ch01_l5_b" and not Deeds.has("root_fence"):
 		file = "ch01_l5_b_nodeed"
 	# level 6: the grown mushrooms build the high platforms only if the old part's seed was planted (deed seed_planted)
 	if id == "ch01_l6_b" and not Deeds.has("seed_planted"):

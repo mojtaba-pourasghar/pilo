@@ -27,6 +27,7 @@ var _atk_hit_done := false
 var cooldown := 0.0
 var _rig: Node2D                     ## FoxRig (Pilo) or the placeholder BlankRig (the elder Pilo of the old world)
 var kind_id := "pilo"                 ## "pilo" (the new world) or "pilo_elder" (the old world's)
+var _below_t := 0.0
 var order_stay := false               ## TASK_45: "بمان": it waits where it is (a weight plate) until "بیا"
 var waiting := false                  ## the hero is in the water: it sits on the bank (Q132 6)
 var _dry := Vector2.INF               ## the last place the hero stood on dry ground
@@ -305,6 +306,8 @@ func _ground_at(x: float, from_y: float) -> float:
 	var space := get_world_2d().direct_space_state
 	var q := PhysicsRayQueryParameters2D.create(Vector2(x, from_y), Vector2(x, from_y + 1400.0))
 	q.collision_mask = 1
+	if level != null and String(level.get("level_id")) == "ch01_l5_b":
+		q.collision_mask |= 1 << (Props.LAYER_ONEWAY - 1)      # TASK_48: a climb of boughs: Pilo stands on them too
 	var h := space.intersect_ray(q)
 	return h.position.y if not h.is_empty() else INF
 
@@ -399,6 +402,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		_vel.y = minf(_vel.y + 2300.0 * delta, 1500.0)
 	global_position += _vel * delta
+	# TASK_48 (L5-B, a climb): he stands a storey above and it cannot jump that high: Pilo's short flight after a moment
+	if level != null and String(level.get("level_id")) == "ch01_l5_b" and hero.is_on_floor() and hero.global_position.y < global_position.y - 130.0 \
+			and act == "follow" and not order_stay and not waiting:
+		_below_t += delta
+		if _below_t > 0.8:
+			_below_t = 0.0
+			global_position = hero.global_position + Vector2(-70.0 * hero.facing, -10.0)
+			_vel = Vector2.ZERO
+	else:
+		_below_t = 0.0
 	# too far (fell behind, a gap): come to the hero
 	if (global_position.distance_to(hero.global_position) > 1000.0 and not order_stay and not waiting) or global_position.y > hero.global_position.y + 900.0:
 		global_position = hero.global_position + Vector2(-90, -20)

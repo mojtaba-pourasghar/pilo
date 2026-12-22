@@ -1,0 +1,49 @@
+{
+ "_note": "TASK_48 part B (CH01_L5_PUZZLES_AND_SURVIVAL, L5-B S5): the arena «شاخهٔ پهن» of Spinroot (EN06). 7 x 4, two mushroom trampolines. Attacks: roll (a reflecting line, tele 0.6, half), thorns (radius 2, 0.7, half), jump (3 circles one after another, shadow 0.6, half; it lands on each), phase 2 thorn rain (6 small shadows, 0.7, half). H8: one helper fights (picked at the gate), the chain is role-based: shield (Dravo: his trampoline -> Arsam on its back -> Pilo's spark -> the arrow), distract (Quorin / Perin: a flash while it stands on an arena mushroom flings it over -> spark -> arrow). The jump lands where he stands: baiting it onto a mushroom is the way. PLACEHOLDER art. Numbers NEEDS_OWNER_APPROVAL.",
+ "era": "new",
+ "hero": "arsam",
+ "companion": "pilo",
+ "helper": "dravo",
+ "intro": "arena_intro_l5b",
+ "tele_floor": 0.6,
+ "trampolines": [[1.7, 2.8], [5.3, 1.2]],
+ "trampoline_r": 0.75,
+ "boss": {"name": "boss_spinroot", "rig": "en06_spinroot_murk", "freed": "en06_spinroot_freed", "scale": 0.6},
+ "chains": {
+  "shield": [
+   {"by": "helper", "act": "active", "icon": "tramp"},
+   {"by": "hero", "act": "hit", "icon": "jump"},
+   {"by": "companion", "act": "spark", "icon": "spark"},
+   {"by": "hero", "act": "hit", "icon": "aim"}
+  ],
+  "distract": [
+   {"by": "helper", "act": "active", "icon": "flash", "on": "mushroom"},
+   {"by": "companion", "act": "spark", "icon": "spark"},
+   {"by": "hero", "act": "hit", "icon": "aim"}
+  ]
+ },
+ "chain": [
+  {"by": "helper", "act": "active", "icon": "tramp"},
+  {"by": "hero", "act": "hit", "icon": "jump"},
+  {"by": "companion", "act": "spark", "icon": "spark"},
+  {"by": "hero", "act": "hit", "icon": "aim"}
+ ],
+ "phases": [
+  {"at": 100, "pause": 1.2, "combo": 2, "attacks": [
+   {"id": "roll", "shape": "line", "both": true, "tele": 0.6, "halves": 1, "window": 1.0, "sound": "tail", "w": 0.6},
+   {"id": "thorns", "shape": "radius", "r": 1.8, "tele": 0.8, "halves": 1, "window": 1.0, "sound": "shards"},
+   {"id": "jump", "shape": "circles", "seq": true, "lands": true, "n": 3, "r": 0.75, "tele": 0.6, "halves": 1, "window": 1.2, "sound": "slam"}
+  ]},
+  {"at": 50, "pause": 1.0, "combo": 2, "say": "arena_phase2_l5b", "attacks": [
+   {"id": "roll", "shape": "line", "both": true, "tele": 0.6, "halves": 1, "window": 1.0, "sound": "tail", "w": 0.6},
+   {"id": "thorns", "shape": "radius", "r": 1.8, "tele": 0.8, "halves": 1, "window": 1.0, "sound": "shards"},
+   {"id": "jump", "shape": "circles", "seq": true, "lands": true, "n": 3, "r": 0.75, "tele": 0.6, "halves": 1, "window": 1.2, "sound": "slam"},
+   {"id": "rain", "shape": "circles", "n": 6, "r": 0.45, "tele": 0.7, "halves": 1, "window": 1.0, "sound": "shards"}
+  ]}
+ ],
+ "chain_damage": 7,
+ "window_extra": 3,
+ "chain_window": 3.5,
+ "follow_tele": 0.75,
+ "dodge_cool": 1.3
+}

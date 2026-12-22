@@ -53,6 +53,26 @@
    400
   ],
   "upgrade_cooldown_k": 0.85,
+  "rootstomp": {
+   "name": "aux_rootstomp",
+   "card": "aux_card_rootstomp",
+   "_note": "TASK_48 (V7 catalog): from Stiltmurk (EN04), card after L4-B; its pound opens root knots (L5-B treasure). Its perk (hidden dew shown) has nothing to show yet: no level has hidden dew. NEEDS_OWNER_APPROVAL",
+   "from": "stiltmurk",
+   "open_after": "ch01_l4_b",
+   "coins": 500,
+   "diamonds": 38,
+   "rig": "rootstomp",
+   "power": {
+    "id": "pound",
+    "name": "aux_power_pound",
+    "cooldown": 6.0
+   },
+   "perk": {
+    "id": "hidden_dew",
+    "name": "aux_perk_hidden_dew"
+   },
+   "treasure": "root_knot"
+  },
   "nimbeak": {
    "name": "aux_nimbeak",
    "card": "aux_card_nimbeak",

@@ -115,6 +115,8 @@ RIGS = {
     "zago": person("#b8862e", "#5a4a32", "#8a8478", "#c9a07a", "staff", "#f3c24d", 0.9, 1.02, "#e0a83a"),
     "tasho": person("#3a6ea8", "#2e3a4a", "#2a2018", "#d2a07c", "sling", "#c8a15a", 0.92, 0.9, "#d0553a"),
     "smoke_crow": creature("bird", "#3a3442", "#2a2532", "#8a6a3a", 52),
+    "rootstomp": creature("stone", "#6b5a3a", "#55482f", "#9be37a", 66),
+    "leaf_man": person("#5f7a3a", "#4a5a30", "#8dbf5a", "#b09a70", "staff", "#8dbf5a", 0.95, 0.9),
     "burrling": creature("stone", "#8a6a3c", "#6a5230", "#9fc46a", 60),
 }
 

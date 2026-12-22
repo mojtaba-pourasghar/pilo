@@ -99,6 +99,11 @@ func use() -> bool:
 			if h.is_on_floor() and not h.swimming:
 				_puff = float(def.power.get("secs", 0.7))
 				did = true
+				_open_near(h, float(def.power.get("reach", 320.0)))    # (L5-B: it rolls through its own narrow tunnel)
+		"pound":                                              # Rootstomp (TASK_48 B): a stamp that opens a root knot near it
+			if h.is_on_floor() and not h.swimming and _open_near(h, float(def.power.get("reach", 320.0))):
+				_puff = 0.6
+				did = true
 		"water_lamp":                                         # Brinelet: light under water and 5 s more air
 			if h.swimming:
 				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))
@@ -112,6 +117,14 @@ func use() -> bool:
 		Snd.play("deny", -8.0)
 		level.say_queued(Strings.t("aux_nothing_" + String(def.power.id)), 2.4, "aux_nothing_" + String(def.power.id))
 	return did
+
+
+func _open_near(h: HeroBody, reach: float) -> bool:
+	for c in get_tree().get_nodes_in_group("v6_crack"):
+		if (c as Node2D).global_position.distance_to(h.global_position) < reach and bool(c.call("can_open", id)):
+			c.call("open_by", self)
+			return true
+	return false
 
 
 ## the trial is over: it waves and goes (its door stays open)

@@ -6,7 +6,8 @@ extends "res://tests/v6_base.gd"
 const DT := 1.0 / 60.0
 var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a", "arena_l4_b",
 		# TASK_48 (H8): from L5 one helper fights, picked at the gate; every allowed helper's chain is checked on its own
-		"arena_l5_a@tamrel", "arena_l5_a@fenwyl", "arena_l5_a@kimar", "arena_l5_a@zago"]
+		"arena_l5_a@tamrel", "arena_l5_a@fenwyl", "arena_l5_a@kimar", "arena_l5_a@zago",
+		"arena_l5_b@dravo", "arena_l5_b@quorin", "arena_l5_b@perin"]
 
 
 func run() -> void:

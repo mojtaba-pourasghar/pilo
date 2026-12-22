@@ -325,6 +325,9 @@ func do_helper() -> bool:
 		return false
 	var cfg: Dictionary = Party.load_cfg().helpers[String(d.helper)]
 	var first := _step()
+	if String(first.get("on", "")) == "mushroom" and not on_mushroom():
+		say("arena_wait_mushroom")     # TASK_48 (L5-B): the flash flings it only off a mushroom: nothing is spent
+		return false
 	if String(cfg.active.role) != "distract" and not first.is_empty() and String(first.by) == "helper" and chain_i == 0 and not opening():
 		say("arena_wait_opening")          # its shield is up: nothing is spent; the chain starts in the opening after its attack
 		return false
@@ -345,6 +348,14 @@ func do_helper() -> bool:
 			if chain_i > 0:
 				chain_t *= float(fx.effect_k)      # (its blow holds the guardian off longer: more time for the next step)
 	return true
+
+
+## TASK_48 (L5-B): the guardian stands on one of the arena's mushroom trampolines
+func on_mushroom() -> bool:
+	for m in d.get("trampolines", []):
+		if (boss.pos as Vector2).distance_to(Vector2(float(m[0]), float(m[1]))) < float(d.get("trampoline_r", 0.7)):
+			return true
+	return false
 
 
 ## the active role of the helper in the fight (shield / calm / bind / distract)
@@ -850,11 +861,19 @@ func _strike() -> void:
 	var shape := String(a.shape)
 	if shape == "circles" and a.get("seq", false):
 		var spot: Vector2 = a.spots[slam_i]
+		if a.get("lands", false):                            # TASK_48 (L5-B): its jump lands there (bait it onto a mushroom)
+			boss.pos = _clamp(spot)
 		for m in members:
 			if (m.pos - spot).length() < float(a.r):
 				hurt(m, int(a.halves))
 		Snd.play("atk_slam", -4.0)
 		_shake = 0.3
+		if a.get("lands", false) and on_mushroom():          # it came down on a mushroom: it bounces and sits dazed there
+			stats["on_mushroom"] = int(stats.get("on_mushroom", 0)) + 1
+			boss.state = "recover"
+			boss.t = float(a.window) + 0.4
+			boss.combo = 0
+			return
 		if slam_i < (a.spots as Array).size() - 1:
 			slam_i += 1
 			boss.t = 0.7
@@ -1125,6 +1144,13 @@ class Floor extends Node2D:
 			if a.fall_t <= 0.0:
 				draw_line(pp + Vector2(0, -20 * a._k), Vector2(high, 168.0 * a._k), Color("c8a15a"), 3.0)
 				_log(Vector2(high, 186.0 * a._k), 0.8)
+		for m in a.d.get("trampolines", []):             # TASK_48 (L5-B): the mushroom trampolines (placeholder)
+			var tp := a.screen(Vector2(float(m[0]), float(m[1])))
+			draw_rect(Rect2(tp + Vector2(-14, -18) * a._k, Vector2(28, 18) * a._k), Color("d8c29a"))
+			draw_set_transform(tp + Vector2(0, -22) * a._k, 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2.ZERO, float(a.d.get("trampoline_r", 0.7)) * 120.0 * a._k, Color("b0533f"))
+			draw_circle(Vector2.ZERO, float(a.d.get("trampoline_r", 0.7)) * 70.0 * a._k, Color("d98a5a"))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for c in a.d.get("columns", []):                 # TASK_46: the lily columns (cover from the glare)
 			var cp := a.screen(Vector2(float(c[0]), float(c[1])))
 			if a.d.get("hills", false):                  # L3-B: mud hills (cover), placeholder
