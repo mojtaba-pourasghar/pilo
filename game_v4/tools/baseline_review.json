@@ -37,56 +37,56 @@
  },
  "ch01_l3_a": {
   "2": {
-   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); hero framed in all 18; station boards and dark squares are code-art placeholders"
+   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
-   "notes": "step 115: goal chip and says read in photos; deadend row OK"
+   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
-   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
+   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "8106efea513600f6669ff4d026c0fbb7d0924b4c",
-   "notes": "step 115: entry prep window looked at; names and texts from strings"
+   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
+   "notes": "step 115: entry prep window looked at"
   }
  },
  "ch01_l3_b": {
   "2": {
-   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 21 photos; flat brown deep-terrain blocks in a few frames (placeholder look)"
+   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
-   "notes": "step 115: goal chip and says read in photos; deadend row OK"
+   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
-   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
+   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "f07543b0c970db6ed749068e4c011fe4ab483507",
-   "notes": "step 115: story card looked at; its picture is the same code-art placeholder"
+   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
+   "notes": "step 115: story card looked at; code-art placeholder picture"
   }
  },
  "ch01_l4_a": {
   "2": {
-   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 33 photos; flat dark root boards are code-art placeholders"
+   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
-   "notes": "step 115: goal chip and says read in photos; deadend row OK"
+   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
-   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
+   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "ea3c939c2deb530449443c2b790cd1fa27564e8d",
-   "notes": "step 115: prep window looked at; DEFECT: the change button overlaps a party portrait (Q150)"
+   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
+   "notes": "step 115: prep window looked at after the fix: four members beside the change button, no overlap"
   }
  },
  "ch01_l1_a": {
@@ -127,56 +127,56 @@
  },
  "ch01_l4_b": {
   "2": {
-   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 30 photos; left of the shaft is a flat dark fill with a straight edge (noted in Q150)"
+   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
-   "notes": "step 115: goal chip and says read in photos; deadend row OK"
+   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
-   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
+   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "698998704ce3c90cff7117bcaf6ce973da57ee55",
+   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
    "notes": "step 115: entry looked at (no card), loading name present"
   }
  },
  "ch01_l5_a": {
   "2": {
-   "state": "1328a098a74528561a9ca5376ac12395a534715c",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 28 photos; flat brown deep terrain beside some ledges (noted in Q150)"
+   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "1328a098a74528561a9ca5376ac12395a534715c",
-   "notes": "step 115: goal chip and says read in photos; deadend row OK"
+   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "1328a098a74528561a9ca5376ac12395a534715c",
-   "notes": "step 115: HUD photo looked at (hearts, coins, dew, goal chip, arrows, swap); no new screen"
+   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "1328a098a74528561a9ca5376ac12395a534715c",
-   "notes": "step 115: prep window looked at; DEFECT: the change button overlaps a party portrait (Q150)"
+   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
+   "notes": "step 115: prep window looked at after the fix: no overlap"
   }
  },
  "ch01_l5_b": {
   "2": {
-   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
-   "notes": "step 115: fixed-clock photos of the level looked at on 22 Dec (contact sheet, no frozen frames); 30 photos; leaf chamber labels crowd each other (noted in Q150)"
+   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
+   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
   },
   "15": {
-   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
-   "notes": "step 115: goal chip, says, helper hints read in photos; lines and tags overlap in the S3 leaf chamber (Q150)"
+   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
+   "notes": "step 115: goal chip and says read in photos; deadend run green"
   },
   "17": {
-   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
-   "notes": "step 115: HUD photos looked at; same HUD as L4; no new screen"
+   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
+   "notes": "step 115: HUD photos looked at; no new screen"
   },
   "18": {
-   "state": "cc1313ceaf24a2a2c966573e288901531e262daf",
-   "notes": "step 115: title «تاج درخت», story card looked at; card picture is a code-art placeholder"
+   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
+   "notes": "step 115: title and story card looked at; code-art placeholder picture"
   }
  }
 }
