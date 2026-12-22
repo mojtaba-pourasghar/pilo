@@ -391,7 +391,7 @@ func _free_murklings(limit: float) -> void:
 	while time < limit and not dead:
 		var target: Enemy = null
 		for c in level.get_children():
-			if c is Enemy and not (c is Enemy.Shot) and not c.released and String(c.kind) == "murkling" and absf(c.global_position.y - 1700.0) < 200.0:
+			if c is Enemy and not (c is Enemy.Shot) and not c.released and String(c.id) == "murkling" and absf(c.global_position.y - 1700.0) < 200.0:
 				target = c
 		if target == null:
 			return
