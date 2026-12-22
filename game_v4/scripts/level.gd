@@ -2150,6 +2150,77 @@ func _ground_looks() -> void:
 		chain = top.duplicate()
 	if not chain.is_empty():
 		_ground_look(chain, 0.0)
+	for st_ in data.get("soft_steps", []):
+		_soft_step(st_)
+
+
+## Q149 / rules 16 + 25: a step UP in the ground is a wall whose face was a ruled vertical line (L3-A at x 1990). Paint only:
+## below the floor the lower soil runs on into the wall and dissolves with a ragged noise edge; above the floor the face gets
+## an irregular rock silhouette, roots and a low mist. The collision stays the straight wall.
+func _soft_step(s: Dictionary) -> void:
+	var x := float(s.x)
+	var low := float(s.low)          # the lower floor (left of the wall)
+	var high := float(s.high)        # the top of the wall
+	var w := float(s.get("w", 320.0))
+	var era := ground_era(x - 1.0)
+	var under := Scenery.MossTerrain.new()
+	under.top = PackedVector2Array([Vector2(x - 260.0, low), Vector2(x + w + 120.0, low)])
+	under.caps = false
+	under.no_lip = true
+	under.era = era
+	under.depth = BOTTOM + 400.0
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float x0;
+uniform float w;
+uniform float y0;
+varying vec2 wp;
+float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	float a = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453); float b = fract(sin(dot(i + vec2(1, 0), vec2(12.9898, 78.233))) * 43758.5453);
+	float c = fract(sin(dot(i + vec2(0, 1), vec2(12.9898, 78.233))) * 43758.5453); float d = fract(sin(dot(i + vec2(1, 1), vec2(12.9898, 78.233))) * 43758.5453);
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+void fragment() {
+	float wob = (n(wp / 90.0) - 0.5) * 220.0 + (n(wp / 31.0) - 0.5) * 80.0;
+	COLOR.a *= (1.0 - smoothstep(x0 + 20.0, x0 + w, wp.x + wob)) * smoothstep(x0 - 230.0, x0 - 80.0, wp.x + wob * 0.5) * smoothstep(y0 + 10.0, y0 + 90.0, wp.y + wob * 0.35);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("x0", x)
+	m.set_shader_parameter("w", w)
+	m.set_shader_parameter("y0", low)
+	under.material = m
+	add_child(under)
+	var parts: Array = under.get_children()
+	while not parts.is_empty():
+		var nd_: Node = parts.pop_back()
+		if nd_ is CanvasItem:
+			(nd_ as CanvasItem).use_parent_material = true
+		parts.append_array(nd_.get_children())
+	# the face above the floor: the kit's own painted mossy column (the one already on top of the wall) repeated down the
+	# face, mirrored and nudged in turn, so its ragged painted silhouette replaces the ruled line (never more than ~40 px out)
+	var col: Texture2D = load("res://art/kit/%s_04.png" % era) if ResourceLoader.exists("res://art/kit/%s_04.png" % era) else null
+	if col == null:
+		return
+	var sc := 1.45
+	var step := col.get_height() * sc * 0.42
+	var y := high + step * 0.55
+	var k := 0
+	while y < low - 30.0:
+		var sp := Sprite2D.new()
+		sp.texture = col
+		sp.centered = false
+		sp.scale = Vector2(-sc, sc * (0.9 if k % 2 == 0 else 1.05))
+		var flip := k % 2 == 1
+		sp.flip_h = flip
+		sp.offset = Vector2(-col.get_width() * (0.38 if flip else 0.62), -12.0 / sc)
+		sp.position = Vector2(x + (14.0 if k % 2 == 0 else -8.0), y)
+		var shade_k := clampf((y - high) / (low - high), 0.0, 1.0)
+		sp.modulate = Color(1, 1, 1).lerp(Color(0.55, 0.6, 0.48), shade_k)
+		add_child(sp)
+		y += step
+		k += 1
 
 
 ## TASK_30: where the soil changes from one environment to the next, the new one fades in over the end of the old one

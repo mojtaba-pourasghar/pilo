@@ -68,14 +68,23 @@ static func spot_of(d: Dictionary) -> Vector2:
 	var spots: Array = d.get("spots", [])
 	if spots.is_empty():
 		return Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0)))
-	var rng := RandomNumberGenerator.new()
 	var s := Dev.env("KEY_SEED")
+	var p: Array
 	if s != "":
-		rng.seed = hash(s + String(d.get("id", "")))
+		p = spots[seeded_index(s, String(d.get("id", "")), spots.size())]
 	else:
-		rng.randomize()
-	var p: Array = spots[rng.randi() % spots.size()]
+		p = spots[randi() % spots.size()]
 	return Vector2(float(p[0]), float(p[1]))
+
+
+## Q149: a test seed maps evenly onto the choices: seeds 1, 2, 3 give three DIFFERENT layouts ((seed-1) * 7 mod n; 7 also spreads
+## the longer lists, e.g. the 24 orders of L4). A real play draws uniformly with randi(); this is only for KEY_SEED.
+static func seeded_index(s: String, key: String, n: int) -> int:
+	if s.is_valid_int():
+		return posmod((int(s) - 1) * 7, n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(s + key)
+	return rng.randi() % n
 
 
 ## TASK_46: ONE seed shared by the two parts of a level (the order of L3-A's levers is the order of L3-B's current gates).
@@ -84,9 +93,7 @@ static func spot_of(d: Dictionary) -> Vector2:
 static func pair_pick(key: String, n: int, renew := false) -> int:
 	var s := Dev.env("KEY_SEED")
 	if s != "":
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(s + key)
-		return rng.randi() % n
+		return seeded_index(s, key, n)
 	Economy._ensure()
 	if not Economy.state.has("pair_seeds"):
 		Economy.state["pair_seeds"] = {}

@@ -131,6 +131,7 @@ data = {
     "enemies": [["murkling_blue", 2350, 2070, 60], ["murkling_blue", 3600, 1180, 140]],
     "zones": [[-100000, "envA_old"], [2600, "envB"], [4150, "envC"], [5300, "envD"], [6400, "envA_old"]],
     "ground": ground,
+    "soft_steps": [{"x": 1990, "low": 2660, "high": 2300, "w": 320}],   # Q149: the wall face at x 1990 is never a ruled line
     "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "posts": [
         {"id": "t1", "helper": "tamrel", "x": 1540, "y": 2490, "line": "l3a_help_t1"},
         {"id": "t2", "helper": "tamrel", "x": 2790, "y": FLOOR3, "line": "l3a_help_t2"}]},

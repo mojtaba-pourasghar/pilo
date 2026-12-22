@@ -26,6 +26,7 @@ class MossTerrain extends Node2D:
 	var depth := 1600.0
 
 	var era := "new"                     ## which painted ground (art/ground/<era>_rock/_lip.png, tools/build_ground.py)
+	var no_lip := false                  ## soil only, no grass lip (Q149 soft steps)
 	var caps := true                     ## mossy cliff pieces from the kit at both ends of the run
 	var cap_l := true                    ## ... the left one (not where another run continues this one)
 	var cap_r := true
@@ -123,6 +124,8 @@ class MossTerrain extends Node2D:
 			var under: Line2D = lip.duplicate()
 			under.texture = load("res://art/ground/%s_lip_b.png" % era)
 			add_child(under)
+		if no_lip:
+			return
 		add_child(lip)
 		for i in range(1, stretches.size()):
 			if stretches[i].size() > 1:

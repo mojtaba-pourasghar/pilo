@@ -171,6 +171,14 @@
    "depth": 100
   }
  ],
+ "soft_steps": [
+  {
+   "x": 1990,
+   "low": 2660,
+   "high": 2300,
+   "w": 320
+  }
+ ],
  "party": {
   "hero": "grandfather",
   "companion": "pilo_elder",

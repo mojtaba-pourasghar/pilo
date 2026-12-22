@@ -179,7 +179,7 @@ class Gutters extends V6.Base:
 		z_index = 2
 		add_to_group("v6_gutters")
 		var ls: Array = d.layouts
-		layout = int(d.fixed_seed) if d.has("fixed_seed") else V6.pair_pick(String(d.get("id", "gutters")) + "_layout", ls.size())
+		layout = int(d.fixed_seed) if d.has("fixed_seed") else V6.pair_pick(String(d.get("id", "gutters")) + "_layout", ls.size(), String(level.get("level_id")).ends_with("_a"))
 		var lay: Dictionary = ls[layout % ls.size()]
 		cells = (lay.rows as Array).duplicate(true)
 		rots = (lay.rots as Array).duplicate(true)
@@ -637,7 +637,7 @@ class Channels extends V6.Base:
 	func _ready() -> void:
 		z_index = 2
 		add_to_group("v6_channels")
-		right = int(d.fixed) if d.has("fixed") else V6.pair_pick(String(d.get("id", "channels")) + "_right", 3)
+		right = int(d.fixed) if d.has("fixed") else V6.pair_pick(String(d.get("id", "channels")) + "_right", 3, String(level.get("level_id")).ends_with("_a"))
 		_hook.call_deferred()
 
 	func _hook() -> void:
