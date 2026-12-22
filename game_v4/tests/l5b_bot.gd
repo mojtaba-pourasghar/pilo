@@ -134,8 +134,6 @@ func leap(edge: float, land: float, y: float) -> void:
 		var at: Vector2 = level.v6.actor().global_position
 		if absf(at.y - y) < 20.0 and at.x >= land - 60.0:
 			return                                          # (already across)
-		if args.has("trace"):
-			print("      from ", level.v6.actor().global_position)
 		if edge > 1750.0 and edge < 2780.0:                  # (in the gusts: walk up to the edge in the calm)
 			await wait_calm(pt, 1.2)
 		await walk(edge, 14.0, "to the edge at %.0f" % edge)
@@ -143,13 +141,6 @@ func leap(edge: float, land: float, y: float) -> void:
 			return
 		if edge > 1750.0:
 			await wait_calm(pt, 1.5)
-		if args.has("trace"):
-			for c in level.get_children():
-				if c is Enemy:
-					print("      enemy ", c.id, " ", c.global_position, " released ", c.released, " state ", c.state, " cls ", c.get_script().resource_path)
-				if c is Enemy.Shot:
-					print("      shot ", c.global_position)
-			print("      edge ", edge, " hero ", level.v6.actor().global_position, " hits ", level.hits_by, " arrows ", level.hero.ammo)
 		level.control.run = 1.0
 		level.control.jump_power = 1.0
 		level.control.jump_dir = 1.0
@@ -159,10 +150,6 @@ func leap(edge: float, land: float, y: float) -> void:
 			time += 1.0 / 60.0
 			var a: HeroBody = level.v6.actor()
 			level.control.run = 1.0 if a.global_position.x < land - 20.0 else 0.0
-			if args.has("trace") and edge == 2640.0 and Engine.get_process_frames() % 4 == 0:
-				print("      j ", a.global_position, a.velocity, a.is_on_floor(), level.hits_by)
-			if args.has("trace") and edge > 2000.0 and Engine.get_process_frames() % 6 == 0:
-				print("      ", a.global_position, " v ", a.velocity, " floor ", a.is_on_floor(), " hits ", level.hits_by)
 			if time > 0.25 and a.is_on_floor():
 				break
 		level.control.run = 0.0
@@ -170,8 +157,6 @@ func leap(edge: float, land: float, y: float) -> void:
 			await tick()
 		if not get_nodes_in_group("trace_window").is_empty():
 			return                                          # (the closed place: the caller reads its window)
-		if args.has("trace"):
-			print("      landed ", level.v6.actor().global_position, " hits ", level.hits_by)
 		if absf(level.v6.actor().global_position.y - y) < 20.0 and level.v6.actor().global_position.x > edge + 60.0:
 			return
 		tries += 1
@@ -191,8 +176,6 @@ func clear_air(x0: float, x1: float, y: float) -> void:
 		for c in level.get_children():
 			if c is Enemy and not (c is Enemy.Shot) and c.global_position.x > x0 and c.global_position.x < x1 and absf(c.global_position.y - y) < 320.0 and not c.released and c.visible:
 				near = c
-		if args.has("trace"):
-			print("      clear: ", near.global_position if near != null else "none", " ammo ", level.hero.ammo)
 		if near == null or level.hero.ammo < 1.0:
 			return
 		level.control.strike_at = near.global_position
@@ -310,11 +293,7 @@ func hollow() -> void:
 		await until(func(): return absf(level.companion.global_position.x - kx) < 45.0 and absf(level.companion.global_position.y - 2260.0) < 40.0, 4.0, "", true)
 		level.v6.get_meta("hud").press_order()
 		await until(func(): return hold.held_t > 0.0, 2.0, "", true)
-		if args.has("trace"):
-			print("      knot: pilo ", level.companion.global_position, " stay ", level.companion.order_stay, " form ", level.companion.current_form(), " held ", hold.held_t, " hero ", level.v6.actor().global_position)
 		await walk(5005.0, 12.0, "to the ledge's edge", 2.0)
-		if args.has("trace"):
-			print("      edge: hero ", level.v6.actor().global_position, " held ", hold.held_t)
 		await climb_to(5130.0, 2140.0)
 		await climb_to(5340.0, 1980.0)
 		level.v6.get_meta("hud").press_order()

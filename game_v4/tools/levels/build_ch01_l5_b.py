@@ -78,6 +78,8 @@ def build(deed):
         *[{"type": "hang_root", "x": 990, "y": yy, "h": 640} for yy in (3240, 3840, 4060)],
         *[{"type": "hang_root", "x": xx, "y": 4060, "h": 400} for xx in (-200, 200, 640)],
         {"type": "v6_wall", "x": 1460, "y": REST, "w": 40, "h": 320},
+        # the hollow's east bark: the floor ends there (nothing to walk off into)
+        {"type": "v6_wall", "x": 5520, "y": S3F, "w": 60, "h": 1060},
         {"type": "l1_sidemark", "x": 1560, "y": F1 + 5},
         {"type": "v6_treasure", "x": -250, "y": F1, "aux": "rootstomp", "room": 60, "h": 220, "key": "ch01_l5_b_rootstomp",
          "reward": {"coins": 100, "materials": {"silver": 1}, "skin": "skin_arsam_leafbow"}},

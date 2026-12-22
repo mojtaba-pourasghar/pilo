@@ -8,7 +8,7 @@ const MIN_PX := 80.0
 
 func run() -> void:
 	root.size = Vector2i(1280, 720)
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b"]:
 		await load_level(id)
 		put(900.0)
 		await secs(3.0)

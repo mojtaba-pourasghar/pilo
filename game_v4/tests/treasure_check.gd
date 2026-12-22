@@ -78,6 +78,7 @@ func run() -> void:
 	await l4a_flooded()
 	await l4b_shardling()
 	await l5a_hive()
+	await l5b_rooms()
 	await unload()
 
 
@@ -256,6 +257,40 @@ func l4b_shardling() -> void:
 	put(at.x, at.y - 100.0)
 	await secs(0.6)
 	ok(t.taken and Economy.coins() - c0 == 80 and Inventory.skin_pieces("skin_pilo_tailshell") > 0, "L4-B: the chest: +%d coins and the skin piece" % (Economy.coins() - c0))
+
+
+## TASK_48 (L5-B): Rootstomp's room left of the tree's foot and the Burrling tunnel under the hollow: each only by its own
+## creature's power, neither is needed
+func l5b_rooms() -> void:
+	print("--- L5-B the Rootstomp room and the Burrling tunnel")
+	OS.set_environment("NO_AUX", "")
+	for row in [["rootstomp", "ch01_l5_b_rootstomp", 100, "silver"], ["burrling", "ch01_l5_b_burrling", 80, "iron"]]:
+		var who := String(row[0])
+		Economy.add_coins(3000)
+		Flow.complete(String(Inventory.aux_def(who).open_after), 3, 0)      # (his card is open)
+		Inventory.buy_aux(who)
+		Inventory.equip_aux(who)
+		await load_level("ch01_l5_b")
+		var t: Node2D = prop("v6_treasure", func(d): return String(d.aux) == who)
+		ok(t != null and not t.open and t.body != null and t.can_open(who) and not t.can_open("shardling"), "L5-B: the %s room is shut, only %s opens it" % [who, who])
+		var need := false
+		for d in level.data.props:
+			for f in d.get("needs", []):
+				if String(f) == String(row[1]):
+					need = true
+		ok(not need, "L5-B: nothing on the way needs the %s room" % who)
+		ok(int(t.d.reward.coins) == int(row[2]) and int((t.d.reward.materials as Dictionary).get(String(row[3]), 0)) == 1, "L5-B: the %s reward %s" % [who, str(t.d.reward)])
+		put(t.global_position.x - 70.0, t.global_position.y - 100.0)
+		level.hero.facing = 1.0
+		await secs(1.2)
+		var mate := AuxMate.of(level)
+		ok(mate != null and String(mate.id) == who and mate.use() and t.open, "L5-B: the owned %s opens it" % who)
+		var c0 := Economy.coins()
+		var at: Vector2 = t.chest_at()
+		put(at.x, at.y - 100.0)
+		await secs(0.8)
+		ok(t.taken and Economy.coins() - c0 == int(row[2]), "L5-B: the chest: +%d coins (at %s)" % [Economy.coins() - c0, str(level.hero.global_position)])
+		await unload()
 
 
 ## TASK_48 (L5-A): Zago's beehive (a helper zone, not a v6_treasure): over the hollow's chest the angry hive stings; only his

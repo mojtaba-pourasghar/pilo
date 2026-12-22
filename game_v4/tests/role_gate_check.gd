@@ -198,3 +198,39 @@ func run() -> void:
 	await secs(3.0)
 	ok(wh.done, "L5-A: old Pilo in form 2 (heavy) turns it")
 	await unload()
+	# TASK_48 (L5-B): the fruit is Quorin's, the gear is Dravo's to forge; the knot and the gears' axle want Pilo in form 2
+	OS.set_environment("FOX_STAGE", "2")
+	for piece in ["W5", "Q4"]:                              # (a missing piece's window would stop the game under this test)
+		Pieces.grant(piece)
+	await load_level("ch01_l5_b")
+	var fr := task("fruit_down")
+	put(fr.global_position.x, 3300.0)
+	await secs(2.4)
+	ok(not fr.done, "L5-B: the hero cannot bring Quorin's fruit down")
+	level.v6.set_flag("leaf_awake")
+	ok(not paused, "L5-B: no window stops the game while these are tried")
+	var gf := task("gear_forged")
+	put(gf.global_position.x, 2700.0)
+	await secs(2.4)
+	ok(not gf.done, "L5-B: the hero cannot forge Dravo's gear")
+	var c: Companion = level.companion
+	var g: Node2D = prop("v6_gears")
+	var knot_root: Node2D = prop("v6_hold")
+	var knot := Vector2(float(knot_root.d.knot[0]), float(knot_root.d.knot[1]))
+	for f in [1, 2]:
+		while int(c.call("current_form")) != f:
+			c.call("next_form")
+		put(float(g.d.axle) - 120.0, 2700.0)
+		c.global_position = Vector2(float(g.d.axle), 2790.0)
+		c.order_stay = true
+		await secs(0.4)
+		ok(g.axle_held() == (f == 2), "L5-B: Pilo form %d %s the gears' axle" % [f, "holds" if f == 2 else "cannot hold"])
+		put(knot.x - 150.0, knot.y - 60.0)
+		c.global_position = knot + Vector2(0, -10)
+		c.order_stay = true
+		await secs(0.6)
+		ok((knot_root.held_t > 0.0) == (f == 2), "L5-B: Pilo form %d %s the root knot" % [f, "holds" if f == 2 else "cannot hold"])
+		c.order_stay = false
+		await secs(3.6)
+	OS.set_environment("FOX_STAGE", "")
+	await unload()

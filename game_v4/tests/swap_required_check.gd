@@ -4,7 +4,7 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
@@ -19,6 +19,10 @@ func run() -> void:
 			for d in level.data.props:
 				if String(d.type) == "v6_levers" and need.has(String(d.set)):
 					for f in d.flags:
+						need[String(f)] = true
+				# TASK_48 (L5-B): the thin branch that flings him up is the only way to the chamber: its fruit is needed
+				if String(d.type) == "v6_bend":
+					for f in d.get("needs", []):
 						need[String(f)] = true
 				if String(d.type) == "v6_task" and need.has(String(d.flag)):
 					for f in d.get("needs", []):
@@ -55,6 +59,12 @@ func run() -> void:
 		var power_jobs: Array = pilo_jobs.filter(func(d): return d.has("power") and not d.has("form")).map(func(d): return "%s(%s)" % [d.flag, d.power])
 		if int(level.data.get("level_id", 0)) >= 4:
 			form_jobs = form_jobs + power_jobs
+		# TASK_48 (L5-B): the gears are a change either way (Dravo's forge or Pilo form 2 on the axle), the held root is Pilo form 2
+		for d in level.data.props:
+			if String(d.type) == "v6_gears" and need.has(String(d.get("set", ""))):
+				form_jobs.append("gears(dravo|✦2)")
+			if String(d.type) == "v6_hold":
+				form_jobs.append("hold(✦2)")
 		if form_jobs.is_empty():
 			ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
 		else:
