@@ -45,6 +45,9 @@ func _ready() -> void:
 	add_child(l)
 	await _frames(30)
 	var h: HeroBody = l.hero
+	for e in get_tree().get_nodes_in_group("enemy"):     # (only the test's own shooter: L5-B's murkling near the start shot him too)
+		e.queue_free()
+	await _frames(3)
 	var host := Enemy.make("murkling", h.global_position + Vector2(420, 0), l, 100.0)
 	l.add_child(host)
 	await _frames(5)
