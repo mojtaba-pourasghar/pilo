@@ -256,7 +256,8 @@ class HelperZone extends V6.Base:
 						level.say_queued(Strings.t("treasure_trial_over") % [Strings.t("helper_zago"), UI.fa(int(Inventory.helper_def("zago").get("coins", 600)))], 4.0, "treasure_trial_over")
 			"perin":
 				if present() and _in and not a.is_on_floor() and not a.swimming:
-					if glide_t < float(d.get("glide", 4.0)) and a.velocity.y > -50.0:
+					# (L5-B: a negative "fall" is the crown's wind: the glider rises with it)
+					if glide_t < float(d.get("glide", 4.0)) and a.velocity.y > minf(-50.0, float(d.get("fall", 90.0)) - 60.0):
 						if glide_t <= 0.0:
 							glides += 1
 						glide_t += delta

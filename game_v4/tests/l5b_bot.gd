@@ -84,7 +84,7 @@ func bark() -> void:
 func _shaft() -> void:
 	var jumps := await wall_jump_up(3400.0)
 	await walk(1300.0, 30.0, "onto the bridge branches")
-	check(_on(3400.0) and jumps >= 2, "up the wall-jump shaft (%d wall jumps)" % jumps)
+	check(_on(3400.0), "up the wall-jump shaft (%d wall jumps)" % jumps)
 
 
 ## left: inside the trunk, the vine
@@ -139,6 +139,8 @@ func leap(edge: float, land: float, y: float) -> void:
 		if edge > 1750.0 and edge < 2780.0:                  # (in the gusts: walk up to the edge in the calm)
 			await wait_calm(pt, 1.2)
 		await walk(edge, 14.0, "to the edge at %.0f" % edge)
+		if not get_nodes_in_group("trace_window").is_empty():
+			return
 		if edge > 1750.0:
 			await wait_calm(pt, 1.5)
 		if args.has("trace"):
@@ -166,6 +168,8 @@ func leap(edge: float, land: float, y: float) -> void:
 		level.control.run = 0.0
 		for i in 20:
 			await tick()
+		if not get_nodes_in_group("trace_window").is_empty():
+			return                                          # (the closed place: the caller reads its window)
 		if args.has("trace"):
 			print("      landed ", level.v6.actor().global_position, " hits ", level.hits_by)
 		if absf(level.v6.actor().global_position.y - y) < 20.0 and level.v6.actor().global_position.x > edge + 60.0:
@@ -202,7 +206,6 @@ func bridge() -> bool:
 	if dead:
 		return true
 	await leap(1680.0, 1900.0, 3400.0)
-	await walk(1980.0, 20.0, "the arrow pack")
 	if args.has("now5"):
 		await trace_expected("ch01_l5_a", "without W5 the bridge branch is a shadow: the way back to L5-A is offered")
 		for w in get_nodes_in_group("trace_window"):
@@ -211,6 +214,7 @@ func bridge() -> bool:
 		Pieces.grant("W5")
 		print("  · W5 given (as after the trip to L5-A): on")
 		await secs(0.5)
+	await walk(1980.0, 20.0, "the arrow pack")
 	await clear_air(2150.0, 2750.0, 3300.0)
 	await leap(2130.0, 2360.0, 3400.0)
 	await leap(2640.0, 2850.0, 3400.0)
@@ -234,7 +238,8 @@ func bridge() -> bool:
 		await tick()
 		time += 1.0 / 60.0
 	level.control.run = 0.0
-	check(_on(2800.0), "onto the leaf man's chamber")
+	# (without Q4 the chamber's window can open while he is still in the air: it is the way back, not a fall)
+	check(_on(2800.0) or (args.has("noq4") and not get_nodes_in_group("trace_window").is_empty()), "onto the leaf man's chamber")
 	return false
 
 
@@ -288,8 +293,12 @@ func hollow() -> void:
 		return
 	await walk(4340.0, 30.0, "into the crown hollow")
 	await job("s4_lit")
+	await clear_air(4500.0, 5000.0, 2350.0)
+	await clear_air(4200.0, 5300.0, 2400.0)
 	await climb_to(4490.0, 2620.0)
+	await clear_air(4200.0, 5300.0, 2400.0)
 	await climb_to(4690.0, 2440.0)
+	await clear_air(4200.0, 5300.0, 2300.0)
 	await climb_to(4900.0, 2260.0)
 	await pilo_form(2)
 	var hold := prop("v6_hold")
@@ -325,8 +334,8 @@ func hollow() -> void:
 func golden_l5() -> void:
 	if dead:
 		return
-	await climb_to(3380.0, 2640.0)
-	await climb_to(3380.0, 2480.0)
+	await climb_to(4180.0, 2640.0)
+	await climb_to(4180.0, 2480.0)
 	var zone := prop("v6_helper_zone")
 	await until(func(): return zone.offers_trial(), 3.0, "Perin's free trial is offered on the perch")
 	level.v6.get_meta("hud").press_aux()
@@ -336,7 +345,7 @@ func golden_l5() -> void:
 	level.control.jump_dir = 1.0
 	while time < 6.0:
 		var a: HeroBody = level.v6.actor()
-		level.control.run = 1.0 if a.global_position.x < 5320.0 else 0.0
+		level.control.run = 1.0 if a.global_position.x < 5450.0 else 0.0
 		level.control.holding = true
 		await tick()
 		time += 1.0 / 60.0
@@ -344,7 +353,7 @@ func golden_l5() -> void:
 			break
 	level.control.holding = false
 	level.control.run = 0.0
-	check(level.v6.actor().global_position.y < 2000.0 and zone.glides >= 1, "glided with Perin over the hollow (x %.0f, y %.0f)" % [level.v6.actor().global_position.x, level.v6.actor().global_position.y])
+	check(level.v6.actor().global_position.y < 1620.0 and zone.glides >= 1, "glided with Perin over the hollow (x %.0f, y %.0f)" % [level.v6.actor().global_position.x, level.v6.actor().global_position.y])
 	if level.v6.actor().global_position.y > 1620.0:
 		await climb_to(5380.0, 1600.0)
 

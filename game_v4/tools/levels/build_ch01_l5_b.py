@@ -58,7 +58,7 @@ def build(deed):
         ledge(1700, 2300, LOW), ledge(2300, 2900, LOW), ledge(1900, 1980, 3540), ledge(2860, 2940, 3540),
         ledge(2640, 2760, 3540),                          # the bird nest, behind the third branch
         # S3: steps to Perin's perch (the chamber's west end)
-        ledge(3320, 3440, 2640), ledge(3320, 3440, 2480),
+        ledge(4120, 4240, 2640), ledge(4120, 4240, 2480),
         # S4: up the crown hollow
         ledge(4420, 4560, 2620), ledge(4620, 4760, 2440), ledge(4800, 5020, MIDS),
         ledge(5250, 5460, 1980), ledge(5080, 5270, 1790),
@@ -101,7 +101,7 @@ def build(deed):
          "rise": 240},
         # ---------------------------------------------------------------- S3 the leaf man
         {"type": "v6_say", "x": 3380, "y": S3F, "key": "l5b_say_chamber", "r": 120},
-        {"type": "v6_trace", "x": 3520, "y": S3F, "need": ["Q4"]},
+        {"type": "v6_trace", "x": 3590, "y": S3F, "need": ["Q4"]},
         {"type": "v6_leafman", "x": 3640, "y": S3F, "flag": "leaf_awake"},
         {"type": "v6_task", "x": 3590, "y": S3F, "who": "hero", "flag": "leaf_awake", "look": "lamp", "hold": 1.4, "pieces": ["Q4"],
          "say": "l5b_say_awake", "tag": "l5b_tag_leaf"},
@@ -113,12 +113,12 @@ def build(deed):
          "solutions": [
              {"id": "forge", "role": "build", "who": "dravo+hero", "difficulty": 1, "note": "Dravo forges the broken gear; Arsam sets the three in the water's order"},
              {"id": "axle", "role": "heavy+ranged", "who": "pilo+hero", "difficulty": 2, "note": "Pilo form 2 holds the axle; three arrows in the order within 8 s"}]},
-        {"type": "v6_secret", "x": 3380, "y": 2470},                                                        # clocket 2
+        {"type": "v6_secret", "x": 4150, "y": 2470},                                                        # clocket 2
         {"type": "v6_gate", "x": 4270, "y": S3F, "h": 1300, "draw_h": 420, "needs": ["gears_ok"], "why": "l5b_why_gears"},
         # Perin's golden path (H11: optional; her free trial): from the perch on the crown's wind over the hollow, double dew
-        {"type": "v6_say", "x": 3380, "y": 2480, "key": "l5b_say_perin", "r": 100},
-        {"type": "v6_helper_zone", "helper": "perin", "x": 3380, "y": 2480, "x0": 3380, "x1": 5200, "mouth": 3380,
-         "glide": 4.0, "fall": -140.0, "speed": 480.0, "dir": 1.0},
+        {"type": "v6_say", "x": 4180, "y": 2480, "key": "l5b_say_perin", "r": 100},
+        {"type": "v6_helper_zone", "helper": "perin", "x": 4180, "y": 2480, "x0": 4180, "x1": 5600, "mouth": 4180,
+         "glide": 4.0, "fall": -250.0, "speed": 320.0, "dir": 1.0},
         # ---------------------------------------------------------------- S4 the crown hollow
         {"type": "v6_dark", "x": 4280, "y": S3F, "x0": 4280, "x1": 5480, "y0": 2000, "y1": 2860, "feather": 220, "on": 2.0, "every": 6.0,
          "lit_by": "s4_lit", "trail": [[4490, 2600], [4690, 2420], [4900, 2240], [5140, 2120], [5370, 1960]]},
@@ -182,7 +182,7 @@ def build(deed):
                       [[[1570, 3940], [1570, 3500]], 55],                                                    # the shaft: a string up it
                       [[[1900, 3340], [2080, 3340]], 60], [[[2380, 3340], [2600, 3340]], 55],                # S2
                       [[[4450, 2560], [4730, 2380]], 80], [[[5140, 2080], [5400, 1920]], 80],
-                      [[[3600, 2300], [5100, 2000]], 90],                                                    # the golden glide: double
+                      [[[4400, 2200], [5200, 1600]], 90],                                                    # the golden glide: double
                       [[[6000, 1540], [6100, 1540]], 50], [[[6980, 940], [7400, 940]], 80]],
         "cloak": True,
         "shots": [[x, y] for (a, b, y) in [(-200, 1600, 4540), (1000, 1600, 4000), (1000, 1600, 3600), (1060, 3000, 3340),
