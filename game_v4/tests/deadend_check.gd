@@ -161,6 +161,8 @@ func _makers() -> Dictionary:
 		var made: Array = []
 		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena", "v6_basket"]:
 			made.append(String(pd.flag))
+		if t == "v6_gears":                                       # (TASK_48 L5-B: the gears set their flag in the water's order)
+			made.append(String(pd.get("set", "gears_ok")))
 		if t == "v6_levers" and pd.has("set"):
 			made.append(String(pd.set))
 		if t == "v6_knots" and pd.has("set"):             # (TASK_47 L4-B: the drum room's four knots struck in W4's order)
@@ -304,6 +306,9 @@ func _run_v6() -> void:
 				continue
 			if level.get("health") != null:
 				level.set("health", level.HEALTH_MAX)
+			level.set("_finished", false)          # (the run to the right may have reached the way out)
+			hero.control = ctl
+			paused = false
 			await reset_hero(x, y)
 			await _no_window()
 			var l := await _try(-1.0, 5.0)
