@@ -373,6 +373,9 @@ func channels() -> void:
 			break
 		await until(func(): return ch.open_i < 0, 5.0, "the sluices are shut")
 		await walk(ch.sluice(i).x, 20.0, "to sluice %d" % i, 8.0)
+		await _free_murklings(5.0)                          # (a murkling beside him: free it first, a blow is for it)
+		await walk(ch.sluice(i).x, 20.0, "back to sluice %d" % i, 8.0)
+		await until(func(): return ch.open_i < 0, 5.0, "", true)
 		await _settle()
 		level.control.fire = true
 		await secs(0.6)

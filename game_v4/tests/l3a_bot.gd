@@ -242,6 +242,18 @@ func hatch() -> void:
 	var h := task("w3_hatch")
 	var at: Vector2 = h.global_position
 	print("  · the side hatch is at %.0f, %.0f" % [at.x, at.y])
+	if level.v6.actor().swimming and at.y < 1100.0:
+		# (Q149: seed 1 now hides it on the dry ledge: from the water below, swim up beside the ledge and onto it)
+		await walk(4360.0, 40.0, "beside the ledge, under water")
+		var up := 0.0
+		while up < 10.0 and not dead and (level.v6.actor().global_position.y > at.y + 20.0 or level.v6.actor().swimming):
+			var s: HeroBody = level.v6.actor()
+			if Engine.get_process_frames() % 15 == 0:
+				level.control.jump_power = 1.0
+			level.control.run = -0.6 if s.global_position.y < at.y + 80.0 else 0.0
+			await tick()
+			up += 1.0 / 60.0
+		level.control.run = 0.0
 	await walk(at.x, 30.0, "to the side hatch")
 	var time := 0.0
 	while time < 12.0 and not h.done and not dead:

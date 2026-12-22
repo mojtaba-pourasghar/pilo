@@ -655,8 +655,16 @@ class Channels extends V6.Base:
 		if not running() or st().has(String(d.flag)) or open_i >= 0 or st().actor_id() != "hero":
 			return
 		var a: HeroBody = st().actor()
+		for e in get_tree().get_nodes_in_group("enemy"):     # (Q149: a blow at the murkling beside him is not a blow at a sluice)
+			if not e.released and a != null and absf((e as Node2D).global_position.x - a.global_position.x) < 200.0 \
+					and ((e as Node2D).global_position.x - a.global_position.x) * a.facing > 0.0 and absf((e as Node2D).global_position.y - a.global_position.y) < 100.0:
+				return
+		for i in 3:                                          # (Q149: the sluice he stands at comes first: a blow toward the
+			if a != null and absf(a.global_position.x - sluice(i).x) < 70.0 and absf(a.global_position.y - global_position.y) < 120.0:
+				open(i)                                      # next one opened the neighbour and the right one could not be reached)
+				return
 		for i in 3:
-			if at.distance_to(sluice(i) + Vector2(0, -60)) < 110.0 or (a != null and absf(a.global_position.x - sluice(i).x) < 70.0 and absf(a.global_position.y - global_position.y) < 120.0):
+			if at.distance_to(sluice(i) + Vector2(0, -60)) < 110.0:
 				open(i)
 				return
 
@@ -753,7 +761,7 @@ class Petals extends V6.Base:
 			"gust":
 				var a: HeroBody = st().actor()
 				if a != null and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and absf(a.global_position.y - global_position.y) < float(d.get("h", 500.0)):
-					var k := 0.5 if a.is_on_floor() else 1.0
+					var k := float(d.get("floor_k", 0.5)) if a.is_on_floor() else 1.0
 					a.wind_x = dir() * float(d.get("push", 380.0)) * k
 					a.wind_hold = 3
 					pushed += delta
