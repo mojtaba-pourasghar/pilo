@@ -22,6 +22,9 @@ func _signature(n: Node, into: Dictionary) -> void:
 		var key := (n as Sprite2D).texture.resource_path
 		if key != "":
 			into[key] = int(into.get(key, 0)) + 1
+	if n is CollisionShape2D and (n as CollisionShape2D).one_way_collision:
+		var key2 := "board"                               # (TASK_48 L5-B: the deed adds bark handholds: code-drawn boards, no sprite)
+		into[key2] = int(into.get(key2, 0)) + 1
 	for c in n.get_children():
 		_signature(c, into)
 

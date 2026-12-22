@@ -152,7 +152,7 @@ def build(deed):
 
     data = {
         "id": "CH01_LV05_B", "chapter_id": 1, "level_id": 5, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox",
-        "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "cave_fill": False, "hit_flash": "warm",
+        "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "cave_fill": False, "deeds": {"root_fence": True}, "hit_flash": "warm",
         "_note": "TASK_48 part B: rebuilt in the V6 format from CH01_L5_PUZZLES_AND_SURVIVAL (L5-B). Written by tools/levels/build_ch01_l5_b.py - change it there. "
                  + ("With the deed root_fence (more bark handholds)." if deed else "WITHOUT the deed (the trunk's handholds stop at the resting bough): ch01_l5_b_nodeed."),
         "objective": "l5b_goal", "difficulty": 4.0, "duration_target": 110, "bottom": 4900, "stars": [35, 70, 105],
