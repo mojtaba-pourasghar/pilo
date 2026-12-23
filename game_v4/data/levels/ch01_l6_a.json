@@ -1,0 +1,1189 @@
+{
+ "id": "CH01_LV06_A",
+ "chapter_id": 1,
+ "level_id": 6,
+ "era": "old",
+ "hero_id": "grandfather",
+ "companion_id": "pilo_elder",
+ "companions": [
+  "pilo_elder",
+  "verdlin_elder"
+ ],
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
+ "hit_flash": "warm",
+ "_note": "TASK_49: built in the V6 format from CH01_L6_PUZZLES_AND_SURVIVAL (L6-A; H7: replaces the pre-V6 file of tools/gen_l6.py). Written by tools/levels/build_ch01_l6_a.py - change it there.",
+ "objective": "l6a_goal",
+ "difficulty": 4.0,
+ "duration_target": 110,
+ "bottom": 1900,
+ "stars": [
+  35,
+  70,
+  105
+ ],
+ "cages": [],
+ "key_spots": [],
+ "sections": [],
+ "vines": [],
+ "enemies": [],
+ "zones": [
+  [
+   -100000,
+   "envA_old"
+  ],
+  [
+   1600,
+   "envB"
+  ],
+  [
+   3450,
+   "envD"
+  ],
+  [
+   4600,
+   "envE"
+  ],
+  [
+   6050,
+   "envA_old"
+  ]
+ ],
+ "ground": [
+  [
+   [
+    -500,
+    1000
+   ],
+   [
+    650,
+    1000
+   ],
+   [
+    664,
+    1300
+   ],
+   [
+    1156,
+    1300
+   ],
+   [
+    1170,
+    1000
+   ],
+   [
+    1600,
+    1000
+   ],
+   [
+    1614,
+    1350
+   ],
+   [
+    3166,
+    1350
+   ],
+   [
+    3180,
+    1000
+   ],
+   [
+    5640,
+    1000
+   ],
+   [
+    5654,
+    1270
+   ],
+   [
+    6036,
+    1270
+   ],
+   [
+    6050,
+    1000
+   ],
+   [
+    9200,
+    1000
+   ]
+  ]
+ ],
+ "soft_steps": [
+  {
+   "x": 6050,
+   "low": 1270,
+   "high": 1000,
+   "w": 260
+  }
+ ],
+ "party": {
+  "hero": "grandfather",
+  "companion": "pilo_elder",
+  "helper": "tamrel",
+  "posts": [
+   {
+    "id": "f1",
+    "helper": "fenwyl",
+    "x": 1360,
+    "y": 1000,
+    "line": "l6a_help_f1"
+   },
+   {
+    "id": "t1",
+    "helper": "tamrel",
+    "x": 1500,
+    "y": 1000,
+    "line": "l6a_help_t1"
+   }
+  ]
+ },
+ "props": [
+  {
+   "type": "walkway",
+   "x0": 4780,
+   "x1": 5200,
+   "x": 4780,
+   "y": 640,
+   "stalk": 1020
+  },
+  {
+   "type": "walkway",
+   "x0": 5140,
+   "x1": 5920,
+   "x": 5140,
+   "y": 300,
+   "stalk": 1020
+  },
+  {
+   "type": "walkway",
+   "x0": 5636,
+   "x1": 6054,
+   "x": 5636,
+   "y": 1000,
+   "rests": true
+  },
+  {
+   "type": "v6_at",
+   "x": 100,
+   "y": 1000,
+   "flag": "at_valley",
+   "say": "l6a_say_start",
+   "r": 160,
+   "pan": [
+    7600,
+    900
+   ],
+   "pan_secs": 2.5,
+   "intro": true
+  },
+  {
+   "type": "v6_task",
+   "x": 330,
+   "y": 1000,
+   "who": "hero",
+   "flag": "pouch_out",
+   "look": "beam",
+   "hold": 0.6,
+   "tool": "seed_pouch",
+   "say": "l6a_say_pouch",
+   "tag": "l6a_tag_pouch"
+  },
+  {
+   "type": "v6_gate",
+   "x": 600,
+   "y": 1000,
+   "needs": [
+    "pouch_out"
+   ],
+   "why": "l6a_why_pouch"
+  },
+  {
+   "type": "v6_say",
+   "x": 660,
+   "y": 1000,
+   "key": "l6a_say_lesson",
+   "r": 60,
+   "needs": [
+    "pouch_out"
+   ]
+  },
+  {
+   "type": "l1_climb",
+   "x": 700,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 1300,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_soil",
+   "id": "s1",
+   "x": 910,
+   "y": 1300,
+   "soil": "wet",
+   "cap_y": 1000,
+   "cap_w": 240,
+   "needs": [
+    "pouch_out"
+   ],
+   "flag": "s1_grown",
+   "r": 70
+  },
+  {
+   "type": "v6_say",
+   "x": 910,
+   "y": 1300,
+   "key": "l6a_say_wet",
+   "r": 120
+  },
+  {
+   "type": "v6_say",
+   "x": 1300,
+   "y": 1000,
+   "key": "l6a_say_swap",
+   "r": 120
+  },
+  {
+   "type": "v6_say",
+   "x": 1400,
+   "y": 1000,
+   "key": "l6a_say_stone",
+   "r": 80
+  },
+  {
+   "type": "v6_say",
+   "x": 1540,
+   "y": 1000,
+   "key": "l6a_say_bridge",
+   "r": 80
+  },
+  {
+   "type": "v6_task",
+   "x": 1360,
+   "y": 1000,
+   "who": "fenwyl",
+   "flag": "soil_read",
+   "look": "lamp",
+   "hold": 1.2,
+   "needs": [
+    "pouch_out"
+   ],
+   "r": 70,
+   "say": "l6a_say_read",
+   "tag": "l6a_tag_read"
+  },
+  {
+   "type": "v6_task",
+   "x": 1500,
+   "y": 1000,
+   "who": "tamrel",
+   "flag": "bridge_beams",
+   "look": "beam",
+   "hold": 1.4,
+   "needs": [
+    "bridge_up"
+   ],
+   "r": 90,
+   "say": "l6a_say_beams",
+   "tag": "l6a_tag_beams"
+  },
+  {
+   "type": "v6_soil_bed",
+   "id": "bridge",
+   "x": 2390,
+   "y": 1350,
+   "xs": [
+    1740,
+    2000,
+    2260,
+    2520,
+    2780,
+    3040
+   ],
+   "floor": 1350,
+   "cap_y": 1000,
+   "cap_w": 110,
+   "gap": 76,
+   "layouts": [
+    "LRLLRR",
+    "RLRLLR",
+    "LLRRLR"
+   ],
+   "far_x": 3190,
+   "up": "bridge_up",
+   "across": "bridge_across",
+   "beam_flag": "bridge_beams",
+   "solutions": [
+    {
+     "id": "hero",
+     "role": "hero",
+     "who": "hero",
+     "difficulty": 3,
+     "note": "six seeds in the wet mounds, then across before the first one folds"
+    },
+    {
+     "id": "companion",
+     "role": "grow",
+     "who": "verdlin_elder",
+     "difficulty": 2,
+     "note": "elder Verdlin: grown at once and 8 s longer"
+    },
+    {
+     "id": "helper",
+     "role": "puzzle+build",
+     "who": "fenwyl+tamrel",
+     "difficulty": 1,
+     "note": "Fenwyl marks the wet mounds, Tamrel's beams hold the bridge"
+    }
+   ]
+  },
+  {
+   "type": "v6_soil",
+   "id": "s2p",
+   "x": 1900,
+   "y": 1350,
+   "soil": "dry",
+   "needs": [
+    "pouch_out"
+   ]
+  },
+  {
+   "type": "l1_climb",
+   "x": 1650,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 1350,
+   "exit_dir": -1
+  },
+  {
+   "type": "l1_climb",
+   "x": 3130,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 1350,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_spork",
+   "x": 2130,
+   "y": 1350,
+   "range": 200
+  },
+  {
+   "type": "v6_spork",
+   "x": 2650,
+   "y": 1350,
+   "range": 200
+  },
+  {
+   "type": "v6_secret",
+   "x": 2260,
+   "y": 800
+  },
+  {
+   "type": "v6_dew_store",
+   "x": 1500,
+   "y": 1350,
+   "n": 5
+  },
+  {
+   "type": "v6_at",
+   "x": 3260,
+   "y": 1000,
+   "flag": "at_far",
+   "r": 90,
+   "say": "l6a_say_across"
+  },
+  {
+   "type": "v6_say",
+   "x": 3420,
+   "y": 1000,
+   "key": "l6a_say_cave",
+   "r": 80
+  },
+  {
+   "type": "v6_dark",
+   "x": 3500,
+   "y": 1000,
+   "x0": 3500,
+   "x1": 4520,
+   "y0": 380,
+   "y1": 1060,
+   "feather": 220,
+   "on": 1.5,
+   "every": 6.0,
+   "lit_by": "roof_s3g",
+   "trail": [
+    [
+     3700,
+     940
+    ],
+    [
+     3900,
+     920
+    ],
+    [
+     4100,
+     950
+    ],
+    [
+     4300,
+     900
+    ]
+   ]
+  },
+  {
+   "type": "v6_soil",
+   "id": "s3g",
+   "x": 3700,
+   "y": 1000,
+   "soil": "glow",
+   "needs": [
+    "pouch_out"
+   ],
+   "roof_h": 230
+  },
+  {
+   "type": "v6_say",
+   "x": 3640,
+   "y": 1000,
+   "key": "l6a_say_glow",
+   "r": 100
+  },
+  {
+   "type": "v6_spork",
+   "x": 3960,
+   "y": 1000,
+   "range": 180
+  },
+  {
+   "type": "v6_piece",
+   "id": "P6",
+   "spots": [
+    [
+     3840,
+     1000
+    ],
+    [
+     4080,
+     1000
+    ],
+    [
+     4200,
+     1000
+    ]
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 4260,
+   "y": 1000,
+   "key": "l6a_say_crack",
+   "r": 80
+  },
+  {
+   "type": "v6_task",
+   "x": 4330,
+   "y": 1000,
+   "who": "pilo",
+   "companion": "pilo_elder",
+   "form": 1,
+   "flag": "crack_open",
+   "look": "latch",
+   "hold": 1.0,
+   "power": "small",
+   "say": "l6a_say_crack_open",
+   "tag": "l6a_tag_crack"
+  },
+  {
+   "type": "v6_gate",
+   "x": 4420,
+   "y": 1000,
+   "h": 800,
+   "draw_h": 420,
+   "needs": [
+    "crack_open"
+   ],
+   "why": "l6a_why_crack"
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4520,
+   "y": 980
+  },
+  {
+   "type": "v6_say",
+   "x": 4620,
+   "y": 1000,
+   "key": "l6a_say_crowns",
+   "r": 80
+  },
+  {
+   "type": "v6_soil",
+   "id": "s4a",
+   "x": 4700,
+   "y": 1000,
+   "soil": "dry",
+   "needs": [
+    "pouch_out"
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 4900,
+   "y": 640,
+   "key": "l6a_say_net",
+   "r": 120
+  },
+  {
+   "type": "v6_task",
+   "x": 4960,
+   "y": 640,
+   "who": "pilo",
+   "companion": "pilo_elder",
+   "form": 1,
+   "flag": "vine_down",
+   "look": "latch",
+   "hold": 1.0,
+   "power": "small",
+   "say": "l6a_say_vine",
+   "tag": "l6a_tag_net"
+  },
+  {
+   "type": "v6_soil",
+   "id": "s4v",
+   "x": 5010,
+   "y": 640,
+   "soil": "glow",
+   "by": "verdlin",
+   "on_ledge": true,
+   "needs": [
+    "vine_down"
+   ],
+   "flag": "vine_roof",
+   "roof_h": 260,
+   "r": 80
+  },
+  {
+   "type": "v6_gate",
+   "x": 5070,
+   "y": 640,
+   "h": 330,
+   "draw_h": 300,
+   "w": 40,
+   "look": "net",
+   "net": "vine_down",
+   "needs": [
+    "vine_down",
+    "vine_roof"
+   ],
+   "why": "l6a_why_net",
+   "why_r": 90
+  },
+  {
+   "type": "v6_vine_drop",
+   "x": 5120,
+   "y": 640,
+   "y0": 300,
+   "y1": 640,
+   "needs": [
+    "vine_down"
+   ],
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_gate",
+   "x": 5520,
+   "y": 1000,
+   "h": 660,
+   "draw_h": 660,
+   "w": 60,
+   "look": "roots",
+   "needs": [
+    "crown_across"
+   ],
+   "why": "l6a_why_roots",
+   "why_r": 300
+  },
+  {
+   "type": "v6_at",
+   "x": 5980,
+   "y": 1000,
+   "flag": "crown_across",
+   "r": 130
+  },
+  {
+   "type": "v6_rings",
+   "x": 5520,
+   "y": 300,
+   "rings": [
+    [
+     5220,
+     300
+    ],
+    [
+     5360,
+     300
+    ],
+    [
+     5500,
+     300
+    ],
+    [
+     5640,
+     300
+    ],
+    [
+     5780,
+     300
+    ]
+   ],
+   "pick": 3,
+   "grant": "W6"
+  },
+  {
+   "type": "v6_secret",
+   "x": 5880,
+   "y": 290
+  },
+  {
+   "type": "v6_say",
+   "x": 4900,
+   "y": 640,
+   "key": "l6a_say_up",
+   "r": 120
+  },
+  {
+   "type": "v6_sporefall",
+   "x": 4600,
+   "y": 1000,
+   "x0": 4600,
+   "x1": 5950,
+   "every": 5.0,
+   "first": 2.0,
+   "roofs": [
+    [
+     5250,
+     780,
+     240
+    ]
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 4760,
+   "y": 1000,
+   "key": "l6a_say_spores",
+   "r": 90
+  },
+  {
+   "type": "v6_soil",
+   "id": "s4g",
+   "x": 5300,
+   "y": 1000,
+   "soil": "glow",
+   "needs": [
+    "pouch_out"
+   ],
+   "roof_h": 220
+  },
+  {
+   "type": "v6_dew_store",
+   "x": 5300,
+   "y": 1000,
+   "n": 5
+  },
+  {
+   "type": "v6_say",
+   "x": 5720,
+   "y": 1000,
+   "key": "l6a_say_tunnel",
+   "r": 90
+  },
+  {
+   "type": "l1_climb",
+   "x": 5690,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 1270,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_treasure",
+   "x": 5840,
+   "y": 1270,
+   "aux": "burrling",
+   "room": 60,
+   "h": 200,
+   "soft": true,
+   "key": "ch01_l6_a_burrling",
+   "reward": {
+    "coins": 120,
+    "materials": {
+     "silver": 1
+    },
+    "skin": "skin_gf_mushroom_cape"
+   }
+  },
+  {
+   "type": "v6_secret",
+   "x": 5760,
+   "y": 1230
+  },
+  {
+   "type": "v6_say",
+   "x": 6080,
+   "y": 1000,
+   "key": "l6a_say_meadow",
+   "r": 80
+  },
+  {
+   "type": "v6_arena_gate",
+   "x": 6220,
+   "y": 1000,
+   "helpers": [
+    "tamrel",
+    "fenwyl"
+   ],
+   "world": "old"
+  },
+  {
+   "type": "v6_arena",
+   "x": 6760,
+   "y": 1000,
+   "arena": "arena_l6_a",
+   "flag": "boss_free",
+   "after": "l6a_say_after_guardian",
+   "rig": "en06_spinroot_murk",
+   "freed": "en06_spinroot_freed",
+   "scale": 0.62,
+   "cap": "#8a6a9a",
+   "materials": {
+    "silver": 1
+   }
+  },
+  {
+   "type": "v6_say",
+   "x": 7450,
+   "y": 1000,
+   "key": "l6a_say_valley",
+   "r": 100,
+   "needs": [
+    "boss_free"
+   ]
+  },
+  {
+   "type": "v6_soil",
+   "id": "s7a",
+   "x": 7700,
+   "y": 1000,
+   "soil": "dry",
+   "needs": [
+    "pouch_out"
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 7950,
+   "y": 1000,
+   "who": "pilo",
+   "companion": "verdlin_elder",
+   "flag": "deed_water",
+   "look": "lamp",
+   "hold": 1.6,
+   "r": 120,
+   "needs": [
+    "boss_free"
+   ],
+   "say": "l6a_say_deed",
+   "tag": "l6a_tag_deed"
+  },
+  {
+   "type": "v6_dew_store",
+   "x": 8150,
+   "y": 1000,
+   "n": 5
+  },
+  {
+   "type": "v6_at",
+   "x": 8450,
+   "y": 1000,
+   "flag": "l6a_done",
+   "needs": [
+    "boss_free"
+   ],
+   "say": "l6a_say_done"
+  }
+ ],
+ "rules": [
+  {
+   "all": [
+    "deed_water"
+   ],
+   "set": "water_deed_ok",
+   "deed": "mushroom_water"
+  }
+ ],
+ "goals": [
+  {
+   "key": "l6a_goal_pouch",
+   "x": 330,
+   "until": "pouch_out"
+  },
+  {
+   "key": "l6a_goal_first",
+   "x": 910,
+   "until": "s1_grown"
+  },
+  {
+   "key": "l6a_goal_bridge",
+   "x": 3260,
+   "until": "at_far"
+  },
+  {
+   "key": "l6a_goal_crack",
+   "x": 4330,
+   "until": "crack_open"
+  },
+  {
+   "key": "l6a_goal_crown",
+   "x": 4960,
+   "until": "crown_across"
+  },
+  {
+   "key": "l6a_goal_guardian",
+   "x": 6760,
+   "until": "boss_free"
+  },
+  {
+   "key": "l6a_goal_exit",
+   "x": 8450,
+   "until": "l6a_done"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "pouch_out",
+   "x": 1200
+  },
+  {
+   "flag": "at_far",
+   "x": 3260
+  },
+  {
+   "flag": "crack_open",
+   "x": 4500
+  },
+  {
+   "flag": "crown_across",
+   "x": 6050
+  },
+  {
+   "flag": "boss_free",
+   "x": 7000
+  }
+ ],
+ "checkpoints": [
+  [
+   100,
+   980
+  ],
+  [
+   1300,
+   980
+  ],
+  [
+   3300,
+   980
+  ],
+  [
+   4500,
+   980
+  ],
+  [
+   6050,
+   980
+  ],
+  [
+   7300,
+   980
+  ]
+ ],
+ "exit": [
+  8600,
+  1000
+ ],
+ "bounds": [
+  -350,
+  8900
+ ],
+ "camera_look": [
+  [
+   1700,
+   3100,
+   170
+  ],
+  [
+   4700,
+   5900,
+   -140
+  ]
+ ],
+ "dew_paths": [
+  [
+   [
+    [
+     100,
+     940
+    ],
+    [
+     500,
+     940
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     760,
+     900
+    ],
+    [
+     1060,
+     900
+    ]
+   ],
+   75
+  ],
+  [
+   [
+    [
+     1800,
+     940
+    ],
+    [
+     3100,
+     940
+    ]
+   ],
+   130
+  ],
+  [
+   [
+    [
+     2000,
+     1290
+    ],
+    [
+     2900,
+     1290
+    ]
+   ],
+   180
+  ],
+  [
+   [
+    [
+     3600,
+     940
+    ],
+    [
+     4200,
+     940
+    ]
+   ],
+   120
+  ],
+  [
+   [
+    [
+     4820,
+     580
+    ],
+    [
+     5040,
+     580
+    ]
+   ],
+   55
+  ],
+  [
+   [
+    [
+     5180,
+     240
+    ],
+    [
+     5860,
+     240
+    ]
+   ],
+   55
+  ],
+  [
+   [
+    [
+     4750,
+     940
+    ],
+    [
+     5500,
+     940
+    ]
+   ],
+   150
+  ],
+  [
+   [
+    [
+     7100,
+     940
+    ],
+    [
+     7500,
+     940
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     8000,
+     940
+    ],
+    [
+     8400,
+     940
+    ]
+   ],
+   80
+  ]
+ ],
+ "cloak": true,
+ "shots": [
+  [
+   -200,
+   940
+  ],
+  [
+   200,
+   940
+  ],
+  [
+   600,
+   940
+  ],
+  [
+   1000,
+   940
+  ],
+  [
+   1400,
+   940
+  ],
+  [
+   1800,
+   940
+  ],
+  [
+   2200,
+   940
+  ],
+  [
+   2600,
+   940
+  ],
+  [
+   3000,
+   940
+  ],
+  [
+   1900,
+   1290
+  ],
+  [
+   2300,
+   1290
+  ],
+  [
+   2700,
+   1290
+  ],
+  [
+   3400,
+   940
+  ],
+  [
+   3800,
+   940
+  ],
+  [
+   4200,
+   940
+  ],
+  [
+   4600,
+   940
+  ],
+  [
+   5000,
+   940
+  ],
+  [
+   5400,
+   940
+  ],
+  [
+   5800,
+   940
+  ],
+  [
+   4800,
+   580
+  ],
+  [
+   5200,
+   240
+  ],
+  [
+   5600,
+   240
+  ],
+  [
+   6200,
+   940
+  ],
+  [
+   6600,
+   940
+  ],
+  [
+   7000,
+   940
+  ],
+  [
+   7400,
+   940
+  ],
+  [
+   7800,
+   940
+  ],
+  [
+   8200,
+   940
+  ],
+  [
+   8600,
+   940
+  ]
+ ]
+}
