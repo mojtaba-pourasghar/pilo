@@ -34,7 +34,7 @@ def ledge(x0, x1, y, **kw):
 
 def build(deed):
     k = 1.095 if deed else 1.0
-    ground = [[[-500, G], [3300, G], [3314, DIP], [3696, DIP], [3710, G], [3850, G], [3864, PIT], [4426, PIT], [4440, G], [9700, G]]]
+    ground = [[[-500, G], [3300, G], [3314, DIP], [3696, DIP], [3710, G], [3850, G], [3864, PIT], [4350, PIT], [4392, PIT - 110], [4414, G + 90], [4440, G], [9700, G]]]
     boards = [ledge(3296, 3714, G, rests=True),                                             # over the cellar's mouth
               ledge(1140, 1360, 1660, stalk=G + 20),                                        # S1 over the root wall
               ledge(3040, 3190, END, stalk=G + 20),                                         # S2's end
@@ -174,6 +174,9 @@ def build(deed):
                                             (6600, 9100, 1940)]
                   for x in range(a, b + 1, 400)],
     }
+    if deed:        # (rule 2: A's deed is SEEN: a mushroom he watered has grown here too, a bonus spring with dew over it)
+        data["props"] += [fling(230, d=0.0, w=150)]
+        data["dew_paths"] += [[[[170, 1480], [300, 1480]], 60]]
     data["props"] += [{"type": "v6_at", "x": 3120, "y": END, "flag": "at_s3", "r": 140},
                       {"type": "v6_at", "x": 3240, "y": G, "flag": "at_s3", "r": 140}]
     return data

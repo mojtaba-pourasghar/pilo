@@ -41,6 +41,8 @@ func _ready() -> void:
 	Economy._ensure()
 	if OS.get_environment("LEVEL") == "ch01_l4_b":
 		Pieces.grant("Q3")                                # (step 113: without Q3 the altar's shadowy wall stands 220 px east of the start and eats the test bolts)
+	if OS.get_environment("LEVEL") == "ch01_l6_b":
+		Pieces.grant("Q5")                                # (L6-B: without Q5 the trace wall stands beside the start)
 	var l: Node = load("res://scenes/main.tscn").instantiate()
 	add_child(l)
 	await _frames(30)

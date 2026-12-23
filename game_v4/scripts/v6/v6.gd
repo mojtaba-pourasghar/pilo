@@ -1591,11 +1591,14 @@ class Treasure extends Base:
 			else:
 				draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
 		if d.get("flooded", false):                       # TASK_49: the sunken cellar: water stands in the hollow
-			var wp := PackedVector2Array()
+			var wp := PackedVector2Array()                    # (a pool in the round of the hollow: no ruled edge)
+			var mid := 10.0 + (room + 60.0) * 0.5
 			for i in 17:
-				wp.append(Vector2(10.0 + (room + 60.0) * i / 16.0, -h * 0.5 + sin(_t * 1.6 + i * 0.8) * 5.0))
-			wp.append(Vector2(room + 70.0, 0))
-			wp.append(Vector2(10, 0))
+				var x := mid + (room + 60.0) * 0.46 * (i / 8.0 - 1.0)
+				wp.append(Vector2(x, -h * 0.36 + sin(_t * 1.6 + i * 0.8) * 5.0))
+			for i in range(1, 12):
+				var an := PI * i / 12.0
+				wp.append(Vector2(mid + cos(an) * (room + 60.0) * 0.46, -h * 0.36 + sin(an) * h * 0.34))
 			draw_colored_polygon(wp, Color(0.16, 0.42, 0.5, 0.55))
 		if not taken:
 			var c := Vector2(room, 0)

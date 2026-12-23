@@ -11,6 +11,27 @@ const FLING_V := 1400.0
 const FLING_V_PRESS := 1620.0
 
 
+## a giant mushroom's stem from y0 down to y1: it leans and swells a little and carries grain (no ruled white column: rules 16 / 25)
+static func stem(on: CanvasItem, x: float, y0: float, y1: float, top_w: float, seed_n: float) -> void:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var grain := PackedVector2Array()
+	var n := maxi(8, int((y1 - y0) / 30.0))
+	for i in n + 1:
+		var u := i / float(n)
+		var y := lerpf(y0, y1, u)
+		var mid := x + sin(u * 5.0 + seed_n) * 14.0 * sin(u * PI) + sin(y * 0.031 + seed_n) * 7.0
+		var half := top_w * (0.8 + 0.55 * u * u + 0.2 * sin(y * 0.047 + seed_n * 3.0))
+		left.append(Vector2(mid - half, y))
+		right.append(Vector2(mid + half, y))
+		grain.append(Vector2(mid + half * 0.35 * sin(u * 9.0 + seed_n), y))
+	right.reverse()
+	on.draw_colored_polygon(left + right, Color("7d6a52"))
+	on.draw_polyline(left, Color(0.42, 0.33, 0.25, 0.6), 6.0, true)
+	on.draw_polyline(right, Color(0.42, 0.33, 0.25, 0.6), 6.0, true)
+	on.draw_polyline(grain, Color(0.42, 0.33, 0.25, 0.55), 4.0, true)
+
+
 class Hatch extends V6.Base:
 	var done := false
 
@@ -108,7 +129,7 @@ class Fling extends V6.Base:
 			return
 		var sq := 14.0 * clampf(_press / 0.18, 0.0, 1.0)
 		var dir := float(d.get("dir", 0.0))
-		draw_colored_polygon(PackedVector2Array([Vector2(-16, 14 + sq), Vector2(16, 14 + sq), Vector2(24, h), Vector2(-24, h)]), Color("e8dcc0"))
+		V6Valley.stem(self, 0.0, 14.0 + sq, h, 16.0, global_position.x)
 		var cap := PackedVector2Array()
 		for i in 13:
 			var ang := PI + PI * i / 12.0
@@ -117,6 +138,11 @@ class Fling extends V6.Base:
 		draw_line(Vector2(-w() * 0.5, sq), Vector2(w() * 0.5, sq), Color("e7a23b"), 12.0)
 		for s in [-0.25, 0.08, 0.3]:
 			draw_circle(Vector2(w() * s, sq + 10.0), 6.0, Color(1.0, 0.86, 0.55))
+		if float(d.get("k", 1.0)) > 1.0:                     # watered in A (deed mushroom_water): it blooms and stands taller
+			for s in [-0.38, -0.12, 0.2, 0.42]:
+				var f := Vector2(w() * s, sq - 4.0)
+				draw_line(f + Vector2(0, 6), f + Vector2(sin(_t * 2.0 + s * 9.0) * 3.0, -12), Color("5f8f3a"), 3.0)
+				draw_circle(f + Vector2(sin(_t * 2.0 + s * 9.0) * 3.0, -14), 6.0, Color("8fe0d0"))
 		if dir != 0.0:                                       # the arrow of light
 			var p := Vector2(dir * 26.0, -60.0 + 4.0 * sin(_t * 4.0))
 			var u := Vector2(dir * 0.6, -0.8)
@@ -162,7 +188,7 @@ class Crumble extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var h := float(d.get("base", float(d.y) + 900.0)) - float(d.y)
-		draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 - 16, 16), Vector2(w * 0.5 + 16, 16), Vector2(w * 0.5 + 26, h), Vector2(w * 0.5 - 26, h)]), Color("cfc3a6"))
+		V6Valley.stem(self, w * 0.5, 16.0, h, 17.0, global_position.x)
 		var a := 1.0 if gone < 0.0 else 0.2
 		var dx := sin(_t * 40.0) * 4.0 if shake >= 0.0 else 0.0
 		var cap := PackedVector2Array()
