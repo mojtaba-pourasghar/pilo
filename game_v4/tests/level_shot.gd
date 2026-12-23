@@ -32,8 +32,10 @@ func _run() -> void:
 		var ld: Variant = JSON.parse_string(FileAccess.get_file_as_string(lf))
 		if ld is Dictionary:
 			for d in ld.get("props", []):
-				for pid in (d.get("need", []) as Array) + (d.get("pieces", []) as Array):
-					Pieces.grant(String(pid))
+				for key in ["need", "pieces"]:                  # (a basket's "need" is a number: only piece lists count)
+					if d.get(key) is Array:
+						for pid in d[key]:
+							Pieces.grant(String(pid))
 	# (step 114) and the tools it requires: else the job that wants it opens the shop window and pauses the game (L5-A's gutter maker)
 	for n in Inventory.missing(id):
 		if String(n.kind) == "tool":

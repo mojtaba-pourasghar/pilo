@@ -1,182 +1,200 @@
 {
  "ch01_l2_a": {
   "2": {
-   "state": "42bbf4cb44e36e338bca95cb94d7f0dde01136e1",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "42bbf4cb44e36e338bca95cb94d7f0dde01136e1",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "42bbf4cb44e36e338bca95cb94d7f0dde01136e1",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "42bbf4cb44e36e338bca95cb94d7f0dde01136e1",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l2_b": {
   "2": {
-   "state": "c8565982cb673f2c93cd9ef3ed095977478a3bd5",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "c8565982cb673f2c93cd9ef3ed095977478a3bd5",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "c8565982cb673f2c93cd9ef3ed095977478a3bd5",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "c8565982cb673f2c93cd9ef3ed095977478a3bd5",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l3_a": {
   "2": {
-   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "79648a26f19ef62f7386e6fb704043c7bc75b21d",
-   "notes": "step 115: entry prep window looked at"
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l3_b": {
   "2": {
-   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "ae904d0cbeb317a0231b2fa889b27d2124f765aa",
-   "notes": "step 115: story card looked at; code-art placeholder picture"
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l4_a": {
   "2": {
-   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "a68b0bcbe619dcb9169affb3ecebeff7f43ea408",
-   "notes": "step 115: prep window looked at after the fix: four members beside the change button, no overlap"
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l1_a": {
   "2": {
-   "state": "e2826a936a0259e5477313759944d54586f1d384",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "e2826a936a0259e5477313759944d54586f1d384",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "e2826a936a0259e5477313759944d54586f1d384",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: HUD seen in the level photos (contact sheet); no new screen"
   },
   "18": {
-   "state": "e2826a936a0259e5477313759944d54586f1d384",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l1_b": {
   "2": {
-   "state": "b98d693929a51f8f78df45895a71fdba65e5d05b",
-   "notes": "step 114: the fixed-clock photos every 400 px looked at on 21 Dec (sheet per level); white/seam findings checked one by one and listed in the allow files."
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "b98d693929a51f8f78df45895a71fdba65e5d05b",
-   "notes": "step 114: goal chip, says, helper hints and trace-window texts read in the photos; deadend 0"
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "b98d693929a51f8f78df45895a71fdba65e5d05b",
-   "notes": "step 114: HUD unchanged (hearts, coins, dew, arrows, swap, stay/come); hub map still a placeholder (Q145-h)"
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: HUD seen in the level photos (contact sheet); no new screen"
   },
   "18": {
-   "state": "b98d693929a51f8f78df45895a71fdba65e5d05b",
-   "notes": "step 114: loading, goal card and story says unchanged; helper cards now have their Q147 texts"
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l4_b": {
   "2": {
-   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "c344299bd856af9a3a9837ab62e282cf5ef17997",
-   "notes": "step 115: entry looked at (no card), loading name present"
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l5_a": {
   "2": {
-   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "5f2c3058437f72636af20c6054b630eeeec50943",
-   "notes": "step 115: prep window looked at after the fix: no overlap"
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
   }
  },
  "ch01_l5_b": {
   "2": {
-   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
-   "notes": "step 115 after the Q150 fixes: fixed-clock photos looked at (contact sheet, no frozen frames); deep earth shows a stony grain"
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
   },
   "15": {
-   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
-   "notes": "step 115: goal chip and says read in photos; deadend run green"
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
   },
   "17": {
-   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
-   "notes": "step 115: HUD photos looked at; no new screen"
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
   },
   "18": {
-   "state": "007cf94711d66258c1f4964d0dbcdf1a8c3789d6",
-   "notes": "step 115: title and story card looked at; code-art placeholder picture"
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l6_a": {
+  "2": {
+   "state": "8d7956492699f48afa48e79db704dad9c2fc1448",
+   "notes": "step 116: 29 fixed-clock photos looked at (contact sheet); no frozen frames; code-art placeholders (soil mounds, mushroom stems and roofs, helper blank rigs)"
+  },
+  "15": {
+   "state": "8d7956492699f48afa48e79db704dad9c2fc1448",
+   "notes": "step 116: goal chip and says read in the photos and HUD; deadend run 51 positions, 0 dead"
+  },
+  "17": {
+   "state": "8d7956492699f48afa48e79db704dad9c2fc1448",
+   "notes": "step 116: HUD photo with the companion swap button looked at; prep window looked at (piece names fixed)"
+  },
+  "18": {
+   "state": "8d7956492699f48afa48e79db704dad9c2fc1448",
+   "notes": "step 116: prep window and level photos looked at; no story card exists for L6-A yet"
   }
  }
 }
