@@ -16,7 +16,7 @@
    "utility": {"id": "sling", "name": "power_sling"},
    "active": {"id": "flash", "name": "power_flash", "cooldown": 8.0, "role": "distract", "halves": 0},
    "special": {"id": "volley", "name": "power_volley", "charge": 26.0}},
-  "dravo": {"name": "helper_dravo", "world": "new", "join_after": "ch01_l4_b", "rig": "dravo", "color": "b0533f", "roles": ["build", "puzzle"],
+  "dravo": {"name": "helper_dravo", "world": "new", "join_after": "ch01_l5_b", "met_in": "ch01_l5_b", "_note": "Q151: he is met in L5-B S3 (his post there); before the part is finished he is not in the group, the prep window or the shop. The arena gate of L5-B (after the meeting) offers him.", "rig": "dravo", "color": "b0533f", "roles": ["build", "puzzle"],
    "utility": {"id": "forge", "name": "power_forge"},
    "active": {"id": "anvil", "name": "power_anvil", "cooldown": 10.0, "role": "shield", "halves": 0},
    "special": {"id": "quick_wall", "name": "power_wall", "charge": 24.0}},

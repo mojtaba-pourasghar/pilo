@@ -170,7 +170,8 @@ func _future_row() -> void:
 func _helpers() -> Array:
 	var out := []
 	for p in (_data.get("party", {}) as Dictionary).get("posts", []):
-		if not out.has(p.helper):
+		var h := Inventory.helper_def(String(p.helper))
+		if not out.has(p.helper) and not (h.has("met_in") and not Inventory.helper_open(String(p.helper))):     # (Q151: not met yet)
 			out.append(p.helper)
 	return out
 

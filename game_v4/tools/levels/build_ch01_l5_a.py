@@ -84,6 +84,9 @@ props = [
     {"type": "v6_task", "x": 380, "y": SPR, "who": "hero", "flag": "kit_out", "look": "beam", "hold": 0.6, "tool": "gutter_kit",
      "say": "l5a_say_kit", "tag": "l5a_tag_kit"},
     {"type": "v6_gate", "x": 470, "y": SPR, "needs": ["kit_out"], "why": "l5a_why_kit"},
+    {"type": "v6_dew_store", "x": -180, "y": SPR, "n": 5},   # Q151: Rootstomp only
+    {"type": "v6_dew_store", "x": 2750, "y": MID, "n": 5},   # Q151: Rootstomp only
+    {"type": "v6_dew_store", "x": 7950, "y": YARD, "n": 5},   # Q151: Rootstomp only
     {"type": "v6_say", "x": 620, "y": SPR, "key": "l5a_say_lesson", "r": 140, "needs": ["kit_out"]},
     {"type": "v6_gutters", "id": "g1", "x": 600, "y": 720, "w": 220, "h": 180, "spring": True, "place": True, "tool": "gutter_kit",
      "needs": ["kit_out"], "flag": "w1", "say": "l5a_say_w1", "src": [0, 0, "L"], "dst": [2, 0, "R"],

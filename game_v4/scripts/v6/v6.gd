@@ -24,6 +24,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_secret": n = Secret.new()
 		"v6_sound": n = Water.new()
 		"v6_treasure": n = Treasure.new()
+		"v6_dew_store": n = DewStore.new()
 		"v6_golden": n = Golden.new()
 		"v6_zip": n = Zip.new()
 		"v6_beat": n = V6Root.Beat.new()
@@ -1422,6 +1423,47 @@ class Water extends Base:
 ## cracked wall, ...). The door shows that creature; standing at it the first time offers ONE FREE TRIAL (the creature is lent,
 ## opens it and leaves); after that its price is shown. Inside: only coins, a material or a skin piece (never a W/P/Q, clocket or
 ## story piece - treasure_check reads the data). Taken once per save ("key").
+## Q151: a HIDDEN DEW STORE (Rootstomp's perk hidden_dew). Only with Rootstomp in the aux slot: within "see" px (300) it
+## glows faintly, and walking into it gives "n" dew. A bonus only: it never counts for the stars and nothing needs it.
+class DewStore extends Base:
+	var taken := false
+	var seen := false
+
+	func _ready() -> void:
+		z_index = 4
+		add_to_group("v6_dew_store")
+		drop_to_floor.call_deferred()
+
+	func _sniffs() -> bool:
+		return Inventory.aux() == "rootstomp"
+
+	func step(_delta: float) -> void:
+		if taken:
+			return
+		var a: HeroBody = st().actor()
+		seen = a != null and _sniffs() and near_actor(float(d.get("see", 300.0)), 260.0)
+		if not seen:
+			return
+		if st().actor_id() == "hero" and absf(a.global_position.x - global_position.x) < 56.0 and absf(a.global_position.y - global_position.y) < 100.0:
+			taken = true
+			seen = false
+			level.add_dew_hidden(int(d.get("n", 5)))
+			level.say_queued(Strings.t("dew_store_found"), 2.6, "dew_store_found")
+
+	func _draw() -> void:
+		if not seen:
+			return
+		var p := 0.5 + 0.5 * sin(_t * 3.0)
+		draw_texture_rect(BowShot._soft_dot(), Rect2(Vector2(-64, -98), Vector2(128, 128)), false, Color(1.0, 0.76, 0.3, 0.30 + 0.12 * p))
+		var drop := Props.tex("props/items/p00")
+		for i in 3:
+			var at := Vector2((i - 1) * 22.0, -4.0 - (14.0 if i == 1 else 0.0) - sin(_t * 2.6 + i * 2.0) * 3.0)
+			if drop:
+				Props.draw_at(self, drop, at, 34.0 if i == 1 else 28.0, false, Color(1.15, 0.92, 0.6, 0.85))
+			else:
+				draw_circle(at + Vector2(0, -12), 10.0, Color(1.0, 0.78, 0.3, 0.85))
+
+
 class Treasure extends Base:
 	var body: StaticBody2D
 	var open := false

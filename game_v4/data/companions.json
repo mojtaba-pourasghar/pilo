@@ -56,7 +56,7 @@
   "rootstomp": {
    "name": "aux_rootstomp",
    "card": "aux_card_rootstomp",
-   "_note": "TASK_48 (V7 catalog): from Stiltmurk (EN04), card after L4-B; its pound opens root knots (L5-B treasure). Its perk (hidden dew shown) has nothing to show yet: no level has hidden dew. NEEDS_OWNER_APPROVAL",
+   "_note": "TASK_48 (V7 catalog): from Stiltmurk (EN04), card after L4-B; its pound opens root knots (L5-B treasure). Its perk (Q151): v6_dew_store props (2-3 per part from L5 on, 5 dew each) glow within 300 px and can be taken only with it; never needed. NEEDS_OWNER_APPROVAL",
    "from": "stiltmurk",
    "open_after": "ch01_l4_b",
    "coins": 500,

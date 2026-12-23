@@ -70,7 +70,10 @@ def build(deed):
     props = [
         # ---------------------------------------------------------------- S1 the great trunk
         {"type": "v6_say", "x": 0, "y": F1, "key": "l5b_say_start", "r": 200},
-        {"type": "v6_say", "x": 620, "y": F1, "key": "l5b_say_deed" if deed else "l5b_say_nodeed", "r": 140},
+        {"type": "v6_dew_store", "x": 350, "y": F1, "n": 5},   # Q151: Rootstomp only
+    {"type": "v6_dew_store", "x": 2480, "y": LOW, "n": 5},   # Q151: Rootstomp only
+    {"type": "v6_dew_store", "x": 4940, "y": MIDS, "n": 5},   # Q151: Rootstomp only
+    {"type": "v6_say", "x": 620, "y": F1, "key": "l5b_say_deed" if deed else "l5b_say_nodeed", "r": 140},
         {"type": "v6_say", "x": 950, "y": F1, "key": "l5b_say_ways", "r": 120},
         {"type": "l1_climb", "x": 1060, "y": S2F + 20, "y0": S2F + 20, "y1": F1, "exit_dir": 1},          # inside: the vine
         *[{"type": "hang_root", "x": 990, "y": yy, "h": 640} for yy in (3240, 3840, 4060)],

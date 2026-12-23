@@ -69,6 +69,7 @@ var coins_got := 0                   ## coins and hearts picked up in this play 
 var hearts_got := 0
 var clockets := 0
 var dew_total := 0                   ## the dew the level holds (for the star rule)
+var dew_hidden := 0                  ## Q151: dew from hidden stores (Rootstomp): a bonus, never counted for the stars
 var _trail: Line2D
 var _dust: CPUParticles2D
 var _finished := false
@@ -1000,6 +1001,13 @@ func add_dew(n := 1) -> void:
 		_combo_label.add_theme_color_override("font_color", Color("ffd34d") if golden_t > 0.0 else Color("fff6dc"))
 
 
+## Q151: a hidden store found with Rootstomp: the dew is the player's, but it is not part of the level's star count.
+func add_dew_hidden(n: int) -> void:
+	var before := dew
+	add_dew(n)
+	dew_hidden += dew - before
+
+
 ## Drops burst out of something (a pouch) and fly to the hero.
 func burst_dew(at: Vector2, n: int, to: Node2D) -> void:
 	for i in n:
@@ -1173,7 +1181,7 @@ func finish() -> void:
 	if Flow.level != "":
 		# started from the menus: keep the progress and show the designed result screen
 		var got_before := Flow.stars(level_id)
-		var res := Economy.on_finish({"level_id": level_id, "part": "a" if level_id.ends_with("_a") else "b", "dew": dew, "dew_total": maxi(dew_total, dew), "clockets": clockets, "deaths": Economy.deaths()})
+		var res := Economy.on_finish({"level_id": level_id, "part": "a" if level_id.ends_with("_a") else "b", "dew": dew - dew_hidden, "dew_extra": dew_hidden, "dew_total": maxi(dew_total, dew - dew_hidden), "clockets": clockets, "deaths": Economy.deaths()})
 		var shown := int(res.stars)            # the stars of the economy rules (they also decide the rewards)
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout

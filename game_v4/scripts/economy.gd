@@ -305,7 +305,7 @@ static func on_finish(stats: Dictionary) -> Dictionary:
 	var st := stars_for(stats)
 	var repeat: bool = int(state.finished.get(lid, 0)) > 0
 	var mult: float = float(cfg.repeat_multiplier) if repeat else 1.0
-	var dew := int(stats.get("dew", 0))
+	var dew := int(stats.get("dew", 0)) + int(stats.get("dew_extra", 0))     # (Q151: hidden dew pays, but stars_for() above never saw it)
 	var clk := int(stats.get("clockets", 0))
 	var coins_got := int(round((dew * float(cfg.dew_to_coin) + clk * float(cfg.clocket_coins)) * mult))
 	coins_got += int(round(float(finish_reward(lid, String(stats.get("part", "a")))) * mult))

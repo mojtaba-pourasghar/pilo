@@ -41,7 +41,7 @@
    {"id": "rain", "shape": "circles", "n": 6, "r": 0.45, "tele": 0.7, "halves": 1, "window": 1.0, "sound": "shards"}
   ]}
  ],
- "chain_damage": 7,
+ "chain_damage": 9,
  "window_extra": 3,
  "chain_window": 3.5,
  "follow_tele": 0.75,
