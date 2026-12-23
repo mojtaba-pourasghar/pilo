@@ -156,8 +156,8 @@ func _ready() -> void:
 	await _frames(3)
 	# TASK_26: the moving root lashes out when it becomes solid: under it costs a heart, on top of it nothing
 	Economy.state.hearts = 5
-	# (step 113: ch01_l4_b is now a V6 level with no moving root; the old-style ch01_l6_b gets one past its x1, as the old L4-B had)
-	var l4: Node = _level("ch01_l6_b")
+	# (step 113: ch01_l4_b is now a V6 level with no moving root; the old-style ch01_l7_b gets one past its x1, as the old L4-B had)
+	var l4: Node = _level("ch01_l7_b")
 	await _frames(20)
 	var h4: HeroBody = l4.hero
 	var root_d := {"type": "pulse_root", "x": float(l4.data.x1) + 170.0, "y": 940.0, "w": 200, "period": 3.0, "phase": 0.0}

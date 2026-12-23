@@ -97,6 +97,8 @@ const REACTION := Vector2(0.2, 0.55)
 func arena_drive(a: Arena, mode: String) -> void:
 	var h: Dictionary = a.hero()
 	a.move = Vector2.ZERO
+	if a.swap_t > 0.0 and mode in ["win", "skilled", "with_companion"] and OS.get_environment("NOSWAP") == "":
+		a.do_swap()                                      # TASK_49 (L6-B): the other companion comes in between the phases
 	if mode == "stand":
 		# right in front of it, never moving
 		h.pos = (a.boss.pos as Vector2) + Vector2(float(a.boss.face) * 1.2, 0.0)

@@ -269,6 +269,19 @@
     }
    }
   },
+  "verdlin": {
+   "_note": "TASK_49 (L6-B): the new world's Verdlin hatches from the egg of Q5 in L6-B S1, free. Grows a mushroom / root; in the arena it grabs the feet (3 s).",
+   "hero": "arsam",
+   "from_story": false,
+   "awaken_coins": 0,
+   "names": [
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1"
+   ],
+   "free_stage_after": {},
+   "powers": {"grow": {"stage": 1, "energy": 0, "value": [8.0, 10.0, 12.0]}}
+  },
   "verdlin_elder": {
    "_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); L6-A (TASK_49): grows mushroom / root: a seed beside it is grown at once and its platform stands 8 s longer (scripts/v6/mushroom_props.gd); in the arena it grabs the roots (3 s).",
    "hero": "grandfather",

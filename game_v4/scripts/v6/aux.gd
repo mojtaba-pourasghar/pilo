@@ -117,6 +117,9 @@ func use() -> bool:
 				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))
 				_puff = 1.2
 				did = true
+			elif _open_near(h, float(def.power.get("reach", 320.0))):      # TASK_49 (L6-B): its lamp shows the sunken cellar's chest
+				_puff = 1.2
+				did = true
 	if did:
 		cool = cooldown()
 		used += 1

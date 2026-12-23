@@ -7,7 +7,9 @@ const DT := 1.0 / 60.0
 var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "arena_l3_b_nodeed", "arena_l4_a", "arena_l4_b",
 		# TASK_48 (H8): from L5 one helper fights, picked at the gate; every allowed helper's chain is checked on its own
 		"arena_l5_a@tamrel", "arena_l5_a@fenwyl", "arena_l5_a@kimar", "arena_l5_a@zago",
-		"arena_l5_b@dravo", "arena_l5_b@quorin", "arena_l5_b@perin", "arena_l6_a@tamrel", "arena_l6_a@fenwyl"]
+		"arena_l5_b@dravo", "arena_l5_b@quorin", "arena_l5_b@perin", "arena_l6_a@tamrel", "arena_l6_a@fenwyl",
+		# TASK_49 (L6-B): the helper at the gate x the companion at the door (the other may be called between the phases)
+		"arena_l6_b@dravo+verdlin", "arena_l6_b@dravo+pilo", "arena_l6_b@quorin+verdlin", "arena_l6_b@quorin+pilo"]
 
 
 func run() -> void:
@@ -101,7 +103,8 @@ func run() -> void:
 
 func open(host: Node, id: String, seed_n: int) -> Arena:
 	OS.set_environment("KEY_SEED", str(seed_n))
-	OS.set_environment("ARENA_HELPER", id.get_slice("@", 1) if "@" in id else "")
+	OS.set_environment("ARENA_HELPER", id.get_slice("@", 1).get_slice("+", 0) if "@" in id else "")
+	OS.set_environment("ARENA_COMPANION", id.get_slice("+", 1) if "+" in id else "")
 	var a := Arena.make(id.get_slice("@", 0), host)
 	a.manual = true
 	host.add_child(a)

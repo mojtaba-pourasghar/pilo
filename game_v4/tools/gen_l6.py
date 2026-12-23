@@ -114,6 +114,6 @@ def make_b(deed: bool):
 
 
 make_a()
-make_b(True)
-make_b(False)
+# make_b(True)    # TASK_49: L6-B is V6 now (tools/levels/build_ch01_l6_b.py)
+# make_b(False)
 print("ok")

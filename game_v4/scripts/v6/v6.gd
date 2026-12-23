@@ -65,6 +65,11 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_hold": n = V6Crown.Hold.new()
 		"v6_gears": n = V6Crown.Gears.new()
 		"v6_leafman": n = V6Crown.LeafMan.new()
+		"v6_hatch": n = V6Valley.Hatch.new()
+		"v6_fling": n = V6Valley.Fling.new()
+		"v6_crumble": n = V6Valley.Crumble.new()
+		"v6_root": n = V6Valley.Root.new()
+		"v6_capdoor": n = V6Valley.CapDoor.new()
 		_:
 			push_warning("unknown prop " + String(d.type))
 			return null
@@ -946,7 +951,8 @@ class Trace extends Base:
 	func _ready() -> void:
 		z_index = 4
 		add_to_group("v6_trace")
-		drop_to_floor()
+		if not bool(d.get("air", false)):                  # (TASK_49: a trace at a height stays there: the way below is free)
+			drop_to_floor()
 		if Pieces.has_all(d.get("need", [])):
 			open = true
 			return
@@ -1584,6 +1590,13 @@ class Treasure extends Base:
 					draw_colored_polygon(ring, Color(0.11, 0.16, 0.17, [0.18, 0.4, 0.92][r]))
 			else:
 				draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
+		if d.get("flooded", false):                       # TASK_49: the sunken cellar: water stands in the hollow
+			var wp := PackedVector2Array()
+			for i in 17:
+				wp.append(Vector2(10.0 + (room + 60.0) * i / 16.0, -h * 0.5 + sin(_t * 1.6 + i * 0.8) * 5.0))
+			wp.append(Vector2(room + 70.0, 0))
+			wp.append(Vector2(10, 0))
+			draw_colored_polygon(wp, Color(0.16, 0.42, 0.5, 0.55))
 		if not taken:
 			var c := Vector2(room, 0)
 			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))

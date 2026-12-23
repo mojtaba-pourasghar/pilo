@@ -234,3 +234,47 @@ func run() -> void:
 		await secs(3.6)
 	OS.set_environment("FOX_STAGE", "")
 	await unload()
+	await l6b_gates()
+
+
+## TASK_49 (L6-B): only Verdlin grows the S1 mushroom; only Pilo (spark) lights S3; only Pilo's small form opens the key's
+## lock; the hero cannot do Verdlin's cap roots or Dravo's lever.
+func l6b_gates() -> void:
+	OS.set_environment("FOX_STAGE", "2")
+	Pieces.grant("Q5")
+	await load_level("ch01_l6_b")
+	var soil: Node2D = prop("v6_soil")
+	level.v6.set_flag("verdlin_out")
+	await secs(0.3)
+	put(soil.global_position.x - 40.0, soil.global_position.y - 100.0)
+	await secs(2.0)
+	ok(soil.state == "bare", "L6-B: without Verdlin walking with him nothing grows")
+	while String(level.companion.kind_id) != "verdlin":
+		level.companion.next_form()
+		await secs(0.3)
+	await secs(1.0)
+	ok(soil.state != "bare", "L6-B: Verdlin by the wet soil grows the mushroom")
+	var lamp := task("s3_lit")
+	put(lamp.global_position.x, lamp.global_position.y - 100.0)
+	await secs(2.4)
+	ok(not lamp.done, "L6-B: Verdlin cannot make Pilo's spark")
+	level.v6.carry["cap_key"] = 1
+	var lock := task("key_ok")
+	while not (String(level.companion.kind_id) == "pilo" and level.companion.current_form() == 2):
+		level.companion.next_form()
+		await secs(0.3)
+	put(lock.global_position.x, lock.global_position.y - 100.0)
+	await secs(2.4)
+	ok(not lock.done, "L6-B: big Pilo does not fit through the stem's hole")
+	while not (String(level.companion.kind_id) == "pilo" and level.companion.current_form() == 1):
+		level.companion.next_form()
+		await secs(0.3)
+	await secs(2.4)
+	ok(lock.done, "L6-B: small Pilo opens the key's lock from inside")
+	for flag in ["two_held", "lever3"]:
+		var n := task(flag)
+		put(n.global_position.x, n.global_position.y - 100.0)
+		await secs(2.4)
+		ok(not n.done, "L6-B: the hero alone cannot do %s" % flag)
+	OS.set_environment("FOX_STAGE", "")
+	await unload()

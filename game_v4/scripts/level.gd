@@ -157,12 +157,12 @@ func _load_level() -> void:
 	# level 4 (TASK_47, V7): the roots and the knots of B beat 20 % slower only if the old part sang all three rhythms on the fifth trunk (deed root_song)
 	if id == "ch01_l4_b" and not Deeds.has("root_song"):
 		file = "ch01_l4_b_nodeed"
+	# level 6 (TASK_49, V7): B's springs throw 20 % higher only if elder Verdlin watered the mushrooms in A (deed mushroom_water)
+	if id == "ch01_l6_b" and not Deeds.has("mushroom_water"):
+		file = "ch01_l6_b_nodeed"
 	# level 5 (TASK_48, V7): the trunk has more bark handholds only if the old part fenced the sapling with roots (deed root_fence)
 	if id == "ch01_l5_b" and not Deeds.has("root_fence"):
 		file = "ch01_l5_b_nodeed"
-	# level 6: the grown mushrooms build the high platforms only if the old part's seed was planted (deed seed_planted)
-	if id == "ch01_l6_b" and not Deeds.has("seed_planted"):
-		file = "ch01_l6_b_nodeed"
 	# level 7: the notes stay carved on the trunks only if the old part's lullaby was played (deed lullaby_notes)
 	if id == "ch01_l7_b" and not Deeds.has("lullaby_notes"):
 		file = "ch01_l7_b_nodeed"
@@ -434,7 +434,7 @@ func _ready() -> void:
 		companion.hero = hero
 		companion.level = self
 		for other in data.get("companions", []):          # TASK_49: the second companion, when he has it (✦ changes)
-			if String(other) != companion.kind_id and Inventory.has_companion(String(other)):
+			if String(other) != companion.kind_id and String(other) != String(data.get("hatch", "")) and Inventory.has_companion(String(other)):
 				companion.others.append(String(other))
 		add_child(companion)
 	if bool(data.get("l1", false)):

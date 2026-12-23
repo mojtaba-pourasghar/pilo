@@ -311,5 +311,5 @@ class Pad extends Control:
 				_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))
 			else:                                          # TASK_49: which companion walks with him now
 				var who := String(level.companion.get("kind_id"))
-				var tag := Strings.t("form_verdlin") if who == "verdlin_elder" else Strings.t("form_pilo") + UI.fa(int(level.companion.call("current_form")))
+				var tag := Strings.t("form_verdlin") if who.begins_with("verdlin") else Strings.t("form_pilo") + UI.fa(int(level.companion.call("current_form")))
 				_text(r2.get_center() + Vector2(0, 8 * k), "✦ " + tag, int(19 * k))

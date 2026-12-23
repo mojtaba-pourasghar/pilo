@@ -195,8 +195,8 @@ func _portrait(id: String, feet: Vector2, scale: float) -> void:
 			f.modulate = Companion.ELDER_TINT
 		f.scale = Vector2.ONE * 0.12 * scale * _k
 		rig = f
-	elif id == "verdlin_elder":
-		var v := BlankRig.make(id)
+	elif id.begins_with("verdlin"):
+		var v := BlankRig.make("verdlin_elder")
 		v.scale = Vector2.ONE * 1.3 * scale * _k
 		rig = v
 	elif id == "grandfather":

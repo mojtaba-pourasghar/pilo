@@ -180,6 +180,8 @@ func _makers() -> Dictionary:
 				pd["needs"] = (pd.get("needs", []) as Array) + [String(pd.support)]
 		if t == "v6_soil" and pd.has("flag"):              # (TASK_49 L6-A: the mound's mushroom stands)
 			made.append(String(pd.flag))
+		if t in ["v6_capdoor"] and pd.has("set"):          # (TASK_49 L6-B: the three caps open together)
+			made.append(String(pd.set))
 		if t == "v6_soil_bed":                             # (all six stand / he is across)
 			made.append_array([String(pd.get("up", "bridge_up")), String(pd.get("across", "bridge_across"))])
 		if t == "v6_item":

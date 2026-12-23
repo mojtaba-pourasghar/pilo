@@ -93,20 +93,23 @@ func looks() -> Array:
 	var pilo_top := elder_stage() if "pilo_elder" in [kind_id] + others else 0
 	for f in maxi(pilo_top, 0):
 		out.append(["pilo_elder", f + 1])
+	if "pilo" in [kind_id] + others:                    # TASK_49 (L6-B): Pilo's own forms, then Verdlin
+		for f in mini(stage_for_progress(), 2):
+			out.append(["pilo", f + 1])
 	for o in ([kind_id] + others):
-		if o != "pilo_elder" and not out.has([o, 1]):
+		if o != "pilo_elder" and o != "pilo" and not out.has([o, 1]):
 			out.append([o, 1])
 	return out
 
 
 func look_now() -> Array:
-	return [kind_id, current_form() if kind_id == "pilo_elder" else 1]
+	return [kind_id, current_form() if kind_id in ["pilo_elder", "pilo"] else 1]
 
 
 ## walk as another of his companions (a puff of light where one leaves and the other comes: rule 16)
 func become(to: String, to_form := 1) -> void:
 	if to == kind_id:
-		if to == "pilo_elder":
+		if to in ["pilo_elder", "pilo"]:
 			set_form(to_form)
 		return
 	var from := kind_id
@@ -121,10 +124,18 @@ func become(to: String, to_form := 1) -> void:
 	if to == "pilo_elder":
 		form = to_form
 		_cfg.scale = _elder_base() * (ELDER_FORM2 if form >= 2 else 1.0)
+	elif to == "pilo":
+		stage = stage_for_progress()
+		form = to_form if to_form < stage else 0
+		_cfg = d_fox().stage_rules[str(current_form())]
+		_rig.free()
+		var cub := FoxRig.new()
+		cub.build(d_fox().stages[current_form() - 1].rig)
+		_rig = cub
 	_rig.scale = Vector2(_face, 1.0) * float(_cfg.scale)
 	add_child(_rig)
 	_ring()
-	Snd.play("switch_role", -6.0, 1.2 if to == "pilo_elder" else 0.8)
+	Snd.play("switch_role", -6.0, 1.2 if to.begins_with("pilo") else 0.8)
 
 
 func _elder_base() -> float:
@@ -132,9 +143,18 @@ func _elder_base() -> float:
 	return maxf(float(d.stage_rules["1"].scale) * ELDER_SIZE, MIN_CUB_SCALE)
 
 
+func d_fox() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+
+
 func _build_rig() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
-	if kind_id == "verdlin_elder":                    # PLACEHOLDER rig (rule 27) until its parts sheet
+	var d: Dictionary = d_fox()
+	if kind_id == "pilo":                             # (only to have a node: become() builds the form he asked for)
+		stage = stage_for_progress()
+		_cfg = d.stage_rules[str(stage)]
+		_rig = Node2D.new()
+		return
+	if kind_id.begins_with("verdlin"):                    # PLACEHOLDER rig (rule 27) until its parts sheet
 		stage = 1
 		_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
 		_cfg.scale = 1.0
@@ -151,7 +171,7 @@ func _build_rig() -> void:
 
 
 func current_form() -> int:
-	if kind_id == "verdlin_elder":
+	if kind_id.begins_with("verdlin"):
 		return 0
 	return form if form > 0 else stage
 

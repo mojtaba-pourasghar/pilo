@@ -17,7 +17,7 @@ func run() -> void:
 		var jobs := {}
 		for p in data.get("props", []):
 			if String(p.get("type", "")) == "v6_task":
-				jobs[String(p.flag)] = String(p.get("who", "hero"))
+				jobs[String(p.flag)] = String(p.get("companion", p.get("who", "hero"))) if String(p.get("who", "hero")) == "pilo" else String(p.get("who", "hero"))
 		for p in data.get("props", []):
 			if not bool(p.get("puzzle", false)):
 				continue
@@ -29,6 +29,9 @@ func run() -> void:
 				whole = whole and s.has("id") and s.has("role") and s.has("who") and s.has("difficulty")
 				diffs[int(s.get("difficulty", 0))] = true
 				var flag := String(s.get("flag", ""))
+				if String(p.type) == "v6_capdoor" and String(s.id) == "hero":      # L6-B: the hero's way is the door's own three caps
+					ok((p.caps as Array).size() == 3, "%s v6_capdoor: the way «hero» (%s, difficulty %d) is built (three caps, one high)" % [f, s.role, int(s.difficulty)])
+					continue
 				if String(p.type) == "v6_knots":                 # L4-B: the drum room's ways are its own mechanics, not jobs
 					var kinds: Array = (p.get("pads", []) as Array).map(func(q): return String(q[2]))
 					var can := (String(s.id) == "arrows" and (p.knots as Array).size() == 4) or (String(s.id) == "pads" and kinds.count("hero") >= 1 and kinds.count("heavy") >= 1 and kinds.size() == 4)

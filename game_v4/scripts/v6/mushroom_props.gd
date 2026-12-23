@@ -20,7 +20,7 @@ static var COL := {"wet": Color("4a3a26"), "dry": Color("a58f66"), "glow": Color
 ## the second companion is elder Verdlin and it is the one walking with him, near this place
 static func verdlin_here(level: Node, at: Vector2) -> bool:
 	var c: Node2D = level.get("companion")
-	return c != null and String(c.get("kind_id")) == "verdlin_elder" and c.global_position.distance_to(at) < VERDLIN_R
+	return c != null and String(c.get("kind_id")).begins_with("verdlin") and c.global_position.distance_to(at) < VERDLIN_R
 
 
 ## PLACEHOLDER cap (rule 10) over a guardian's rig: a flat mushroom cap with spots, never white
@@ -101,6 +101,10 @@ class Soil extends V6.Base:
 		_press = maxf(0.0, _press - delta)
 		match state:
 			"bare":
+				if String(d.get("by", "")) == "verdlin":     # TASK_49 (L6-B): no seed of his: Verdlin grows it where it stands by it
+					if V6Mush.verdlin_here(level, global_position) and near_actor(float(d.get("r", 160.0)), 200.0) and st().all_of(d.get("needs", [])):
+						plant()
+					return
 				_why = missing()
 				if _why == "" and ready_hands("hero", float(d.get("r", 52.0))):
 					progress += delta / float(d.get("hold", 0.7))
@@ -191,7 +195,7 @@ class Soil extends V6.Base:
 		if state == "bare":
 			if progress > 0.0:
 				draw_arc(Vector2(0, -60), 18.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 24, Color("ffd27a"), 6.0)
-			elif near_actor(120.0, 140.0) and _why == "":
+			elif near_actor(120.0, 140.0) and (_why == "" or d.has("by")):
 				V6.marker(self, Vector2(0, -74), _t)
 			return
 		if state == "growing":                            # the growing light: how far it is

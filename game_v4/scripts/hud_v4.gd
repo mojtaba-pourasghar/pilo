@@ -357,7 +357,7 @@ func _draw() -> void:
 		# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
 		var ff: Texture2D = Props.ap("fox_face")
 		if ff != null:
-			if level.companion.get("kind_id") == "verdlin_elder":              # (TASK_49: a leaf-green face until Verdlin's portrait is painted)
+			if String(level.companion.get("kind_id")).begins_with("verdlin"):              # (TASK_49: a leaf-green face until Verdlin's portrait is painted)
 				cm = cm * Color(0.45, 0.72, 0.35)
 			if level.companion.get("kind_id") == "pilo_elder":                 # (Q132 3: the old world's cub, dark like it is in the world)
 				cm = cm * Companion.ELDER_TINT.lightened(0.12)

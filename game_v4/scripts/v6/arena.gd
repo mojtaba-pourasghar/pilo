@@ -59,6 +59,8 @@ var fall_t := 0.0                ## B: the rope is loosed from the pipe behind i
 var chosen := ""                 ## TASK_48 (H8): the helper picked at the arena gate ("" = the data's helper / ARENA_HELPER)
 var fountains := 0               ## TASK_48 (L5-A): times the guardian was led into the fountain (tests)
 var springs: Array = []          ## TASK_49 (L6-A): the two planting places: {pos, t (growth left, -1 = bare)}
+var swap_t := 0.0                ## TASK_49 (L6-B): between the phases the other companion may be called (the ✦ button)
+var swaps := 0
 var flings := 0                  ## TASK_49: times its jump was thrown off a spring mushroom (tests)
 var spore := {}                  ## TASK_47 (L4-B Stiltmurk): the spore cloud on the floor {pos, r, t}: slows, no harm; Pilo's spark clears it
 var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
@@ -94,6 +96,12 @@ func _ready() -> void:
 	var front := Front.new()
 	front.a = self
 	add_child(front)
+	if d.has("companions"):                                  # TASK_49 (L6-B): the companion with him at the door fights
+		var who := OS.get_environment("ARENA_COMPANION")
+		if who == "" and level != null and level.get("companion") != null:
+			who = String(level.companion.kind_id)
+		if who in d.companions:
+			d.companion = who
 	_pick_chain()
 	_add_member("hero", String(d.hero), Vector2(1.2, 2.4), 1.0)
 	_add_member("companion", String(d.companion), Vector2(0.6, 3.2), 1.0)
@@ -106,7 +114,7 @@ func _ready() -> void:
 	_cap(rig)
 	boss = {"rig": rig, "pos": Vector2(5.2, 2.0), "face": -1.0, "state": "idle", "t": 1.6, "attack": {}, "stun": 0.0, "distract": 0.0, "hp": 100.0, "stuck": 0.0, "goto": Vector2.INF}
 	for s in (d.get("secret", {}) as Dictionary).get("spring", []):
-		springs.append({"pos": Vector2(float(s[0]), float(s[1])), "t": -1.0})
+		springs.append({"pos": Vector2(float(s[0]), float(s[1])), "t": 0.0 if bool(d.secret.get("grown", false)) else -1.0, "wait": 0.0})
 	if d.has("intro"):
 		say(String(d.intro))
 	var top := CanvasLayer.new()
@@ -134,7 +142,7 @@ func _cap(rig: PartRig) -> void:
 ## TASK_48 (V7 H8): from L5 one helper of the world fights, picked at the gate; the chain is role-based: "chains" holds one for
 ## each role an allowed helper's active power plays (shield / calm / bind ...), and the picked helper's role chooses it.
 func _pick_chain() -> void:
-	if not d.has("chains"):
+	if not d.has("chains") and not d.has("phase_chains"):
 		return
 	var who := chosen
 	if who == "":
@@ -143,10 +151,12 @@ func _pick_chain() -> void:
 		who = String(d.helper)
 	d.helper = who
 	var role := String(Party.load_cfg().helpers[who].active.role)
-	if (d.chains as Dictionary).has(role):
+	if (d.get("chains", {}) as Dictionary).has(role):
 		d.chain = d.chains[role]
-	elif not d.has("chain"):
+	elif not d.has("chain") and d.has("chains"):
 		d.chain = (d.chains as Dictionary).values()[0]
+	if d.has("phase_chains"):                                 # TASK_49 (L6-B): the chain of this phase, the helper's role and who is with him
+		d.chain = d.phase_chains[str(phase)][role][String(d.companion)]
 
 
 func _drop_heal() -> void:
@@ -166,6 +176,8 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 			var r := GrandfatherRig.new()
 			r.set_base_scale(0.214)
 			rig = r
+		"verdlin":
+			rig = BlankRig.make("verdlin_elder")
 		"pilo", "pilo_elder":                  # the old world's cub: the same fox rig, stage 1, dark (never a grey doll)
 			var f := FoxRig.new()
 			var cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
@@ -278,7 +290,7 @@ func do_attack() -> bool:
 		_drain(secret)                                       # under it: the root drops and ties its legs 3 s (double window)
 		return true
 	for s in springs:
-		if float(s.t) < 0.0 and (h.pos - (s.pos as Vector2)).length() < 0.6:
+		if float(s.t) < 0.0 and not secret.has("regrow") and (h.pos - (s.pos as Vector2)).length() < 0.6:
 			s.t = float((d.secret as Dictionary).get("grow", 1.5))
 			say("arena_spring_planted")
 			Snd.play("dew", -4.0, 1.7)
@@ -340,6 +352,25 @@ func do_companion() -> bool:
 	return true
 
 
+## TASK_49 (L6-B): between the phases the other companion comes in (the ✦ button while it is offered)
+func do_swap() -> bool:
+	if over or swap_t <= 0.0 or not d.has("companions"):
+		return false
+	swap_t = 0.0
+	var list: Array = d.companions
+	var next := String(list[(list.find(String(d.companion)) + 1) % list.size()])
+	d.companion = next
+	var old: Dictionary = members[1]
+	old.rig.queue_free()
+	_add_member("companion", next, old.pos, old.face)
+	members[1] = members.pop_back()
+	swaps += 1
+	chain_i = 0
+	_pick_chain()
+	Snd.play("switch_role", -4.0, 1.1)
+	return true
+
+
 ## the helper's portrait: its active power
 func do_helper() -> bool:
 	var p := helper()
@@ -361,7 +392,7 @@ func do_helper() -> bool:
 		spore = {}                                           # TASK_49 (L6-A): the calm song clears the sleeping spores
 		stats["spore_cleared"] = int(stats.get("spore_cleared", 0)) + 1
 	if String(cfg.active.role) == "distract":
-		boss.stun = maxf(boss.stun, 2.0 * float(fx.effect_k))
+		boss.stun = maxf(boss.stun, float(d.get("flash_stun", 2.0)) * float(fx.effect_k))
 		boss.flash = 0.5
 		if String(boss.state) == "tele" and String(boss.attack.get("shape", "")) == "reflect":
 			boss.state = "idle"
@@ -389,6 +420,7 @@ func _on_spring() -> bool:
 	for s in springs:
 		if float(s.t) == 0.0 and (boss.pos as Vector2).distance_to(s.pos) < float(secret.get("r", 0.8)):
 			s.t = -1.0
+			s.wait = float(secret.get("regrow", 0.0))
 			flings += 1
 			stats.secret += 1
 			boss.stuck = float(secret.get("secs", 3.0))
@@ -537,6 +569,13 @@ func _lower(amount: float) -> void:
 		boss.state = "idle"
 		boss.t = 1.0
 		boss.combo = 0
+		if d.has("companions"):                              # TASK_49: the other companion may come in now
+			swap_t = float(d.get("swap_secs", 6.0))
+			say("arena_swap_offer")
+		if d.has("phase_chains"):
+			chain_i = 0
+			window_t = 0.0
+			_pick_chain()
 		Snd.play("boss_roar", -3.0)
 		_drop_heal()
 	if float(boss.hp) <= 0.0:
@@ -634,6 +673,11 @@ func step(delta: float) -> void:
 	for s in springs:
 		if float(s.t) > 0.0:
 			s.t = maxf(0.0, float(s.t) - delta)
+		elif float(s.t) < 0.0 and float(s.get("wait", 0.0)) > 0.0:   # TASK_49 (L6-B): its own springs stand up again
+			s.wait = float(s.wait) - delta
+			if float(s.wait) <= 0.0:
+				s.t = 0.0
+	swap_t = maxf(0.0, swap_t - delta)
 	if not spore.is_empty():
 		spore.t = float(spore.t) - delta
 		if float(spore.t) <= 0.0:
@@ -1124,7 +1168,7 @@ func _keys() -> void:
 ## rect of a button: attack / special / dodge / companion bottom right, the portraits top left
 func button_rect(name: String) -> Rect2:
 	var k := _k
-	var r := {"attack": Vector3(150, 140, 70), "dodge": Vector3(300, 100, 54), "special": Vector3(140, 300, 52), "companion": Vector3(290, 240, 52)}
+	var r := {"attack": Vector3(150, 140, 70), "dodge": Vector3(300, 100, 54), "special": Vector3(140, 300, 52), "companion": Vector3(290, 240, 52), "swap": Vector3(430, 210, 46)}
 	if r.has(name):
 		var v: Vector3 = r[name]
 		var c := Vector2(_view.x - v.x * k, _view.y - v.y * k)
@@ -1135,6 +1179,10 @@ func button_rect(name: String) -> Rect2:
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if swap_t > 0.0 and button_rect("swap").grow(8.0).has_point(event.position):
+				do_swap()
+				get_viewport().set_input_as_handled()
+				return
 			for n in ["attack", "dodge", "special", "companion", "helper"]:
 				if button_rect(n).grow(8.0).has_point(event.position):
 					call("do_" + n)
@@ -1158,6 +1206,7 @@ func _input(event: InputEvent) -> void:
 			KEY_Z: do_dodge()
 			KEY_V: do_companion()
 			KEY_B: do_helper()
+			KEY_N: do_swap()
 
 
 # ------------------------------------------------------------------------------------------------ drawing (placeholder)
@@ -1444,6 +1493,12 @@ class Front extends Node2D:
 			if n == "special":
 				draw_arc(c, r.size.x * 0.5 + 6 * k, -PI / 2, -PI / 2 + TAU * a.special, 32, Color("9fe6c8"), 6.0)
 			_t(c + Vector2(0, 8 * k), Strings.t("btn_" + n), int(24 * k))
+		if a.swap_t > 0.0:                                  # TASK_49: ✦ call the other companion (between the phases)
+			var sr := a.button_rect("swap")
+			draw_circle(sr.get_center(), sr.size.x * 0.5, Color("101c36", 0.92))
+			draw_circle(sr.get_center(), sr.size.x * 0.5 - 7 * k, Color("5f8f3a"))
+			draw_arc(sr.get_center(), sr.size.x * 0.5 - 3 * k, -PI / 2, -PI / 2 + TAU * a.swap_t / float(a.d.get("swap_secs", 6.0)), 40, Color("ffd27a"), 6.0)
+			_t(sr.get_center() + Vector2(0, 8 * k), "✦", int(30 * k))
 		var stick := Vector2(150 * k, v.y - 140 * k)
 		draw_circle(stick, 72 * k, Color(0.06, 0.11, 0.22, 0.5))
 		draw_circle(stick + a.move.limit_length(1.0) * 40.0 * k, 32 * k, Color(0.9, 0.85, 0.7, 0.75))

@@ -1,1 +1,1185 @@
-{"id": "CH01_LV06_B", "chapter_id": 1, "level_id": 6, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox", "objective": "c1_l6b_goal", "duration_target": 95, "difficulty": 3, "j1": 5200, "x1": 8700, "deeds": {"seed_planted": false}, "zones": [[-100000, "envA_new"], [3400, "envB"], [9900, "envC"]], "vines": [], "ponds": [], "leaves": [], "enemies": [["murkling", 1900, 1000, 200], ["spinroot", 6100, 960, 300], ["spinroot", 8200, 980, 250], ["stumpguard", 10400, 900, 200]], "cages": [[5960, 553], [6800, 1040], [6800, 1340, "hidden"]], "checkpoints": [[300, 876], [3500, 960], [5080, 960], [5500, 960], [7400, 976], [8600, 980], [9700, 980]], "exit": [12600, 880], "bounds": [-300, 13100], "camera_look": [[4600, 5800, 100]], "sections": [[1500, "c1_l6b_s1"], [3500, "c1_l6b_s2"], [4800, "c1_l6b_s3"], [6700, "c1_l6b_s4"], [8100, "c1_l6b_s5"], [10200, "c1_l6b_s6"]], "stars": [20, 35, 50], "story_events": [{"at": 900, "who": "fox", "line": "ch01.lv06.b.1"}, {"at": 6200, "who": "fox", "line": "ch01.lv06.b.2"}], "paths": {"main": ["P0", "P1_spring", "spores", "J1", "P3", "caps", "P5", "gate"], "lower": ["J1", "pit", "bed", "ramp"], "upper": ["J1", "spring", "walk", "door", "cage"], "hidden": ["bed", "moss", "cage3", "bed"]}, "key_spots": [[700, 874], [6600, 1034], [10700, 894]], "ground": [[[-400, 880], [700, 880], [1100, 920], [1500, 1000], [2800, 1000], [3200, 960], [5200, 960]], {"pts": [[5450, 960], [5800, 960], [6100, 960], [6400, 1040], [7200, 1040], [7500, 980], [8300, 980], [8700, 980]], "depth": 200}, {"pts": [[8700, 1230], [9050, 1230], [9600, 980]], "depth": 140}, {"pts": [[9600, 980], [10100, 980], [10500, 900], [11100, 900], [11600, 880], [12900, 880]], "depth": 200}, {"pts": [[4900, 1300], [5200, 1300], [6100, 1300], [6500, 1340], [7300, 1340], [7700, 1260], [8200, 1100], [8400, 985]], "depth": 140}], "props": [{"type": "walkway", "x0": 4780, "x1": 5040, "y": 880, "y1": 880}, {"type": "spring", "x": 4910, "y": 880, "power": 1650}, {"type": "walkway", "x0": 5080, "x1": 6020, "y": 560, "y1": 550}, {"type": "chest", "x": 6400, "y": 1340, "drops": 5}, {"type": "hide_moss", "x": 6700, "y": 1160, "h": 300}, {"type": "secret_door", "x": 5840, "y": 553, "h": 300, "group": "b6"}, {"type": "glyph", "x": 3700, "y": 960.0, "group": "b6", "order": 3, "total": 3, "deed": "", "show_order": false, "kind": "spore"}, {"type": "glyph", "x": 4150, "y": 960.0, "group": "b6", "order": 1, "total": 3, "deed": "", "show_order": false, "kind": "spore"}, {"type": "glyph", "x": 4600, "y": 960.0, "group": "b6", "order": 2, "total": 3, "deed": "", "show_order": false, "kind": "spore"}, {"type": "mush", "x": 8950, "y": 935, "w": 200}, {"type": "mush", "x": 9350, "y": 935, "w": 200}, {"type": "pit_hurt", "x0": 8700, "x1": 9100, "y": 1230}, {"type": "mud", "x0": 6450, "x1": 6850, "y": 1040, "kind": "mud"}, {"type": "deco", "art": "props/envA_new/p12", "x": 300, "y": 882, "h": 170, "flip": false}, {"type": "deco", "art": "props/envA_new/p19", "x": 950, "y": 907, "h": 150, "flip": true}, {"type": "deco", "art": "props/envA_new/p24", "x": 1600, "y": 1002, "h": 130, "flip": false}, {"type": "deco", "art": "props/envA_new/p26", "x": 2250, "y": 1002, "h": 110, "flip": true}, {"type": "deco", "art": "props/envA_new/p11", "x": 2900, "y": 992, "h": 260, "flip": false}, {"type": "deco", "art": "props/envB/p18", "x": 3500, "y": 962, "h": 170, "flip": false}, {"type": "deco", "art": "props/envB/p19", "x": 4150, "y": 962, "h": 180, "flip": true}, {"type": "deco", "art": "props/envB/p21", "x": 5500, "y": 962, "h": 300, "flip": false}, {"type": "deco", "art": "props/envB/p11", "x": 6150, "y": 975, "h": 420, "flip": true}, {"type": "deco", "art": "props/envB/p15", "x": 6800, "y": 1042, "h": 230, "flip": false}, {"type": "deco", "art": "props/envB/p18", "x": 7450, "y": 992, "h": 170, "flip": true}, {"type": "deco", "art": "props/envB/p19", "x": 8100, "y": 982, "h": 180, "flip": false}, {"type": "deco", "art": "props/envA_new/p12", "x": 9600, "y": 982, "h": 170, "flip": true}, {"type": "deco", "art": "props/envA_new/p19", "x": 10300, "y": 942, "h": 150, "flip": false}, {"type": "deco", "art": "props/envA_new/p24", "x": 11000, "y": 902, "h": 130, "flip": true}, {"type": "deco", "art": "props/envA_new/p26", "x": 11700, "y": 882, "h": 110, "flip": false}, {"type": "deco", "art": "props/envA_new/p11", "x": 12400, "y": 882, "h": 260, "flip": true}, {"type": "life", "kind": "mist", "x": 1100, "y": 960, "w": 1500, "thick": 100, "color": [0.84, 0.9, 0.97, 0.17]}, {"type": "life", "kind": "rays", "x": 700, "y": 100, "h": 800, "w": 180, "color": [0.78, 0.88, 1.0]}, {"type": "life", "kind": "rays", "x": 2500, "y": 100, "h": 800, "w": 180, "color": [0.78, 0.88, 1.0]}, {"type": "life", "kind": "butterflies", "x": 1800, "y": 960, "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]}, {"type": "life", "kind": "glow_flower", "x": 3500, "y": 960, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 3700, "y": 540, "h": 1100}, {"type": "life", "kind": "drip", "x": 3830, "y": 630, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 4020, "y": 960, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 4220, "y": 540, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 4540, "y": 960, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 4740, "y": 540, "h": 1100}, {"type": "life", "kind": "drip", "x": 4870, "y": 630, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 5060, "y": 960, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 5260, "y": 540, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 5580, "y": 960, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 5780, "y": 540, "h": 1100}, {"type": "life", "kind": "drip", "x": 5910, "y": 630, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 6100, "y": 960, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 6300, "y": 540, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 6620, "y": 1040, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 6820, "y": 620, "h": 1100}, {"type": "life", "kind": "drip", "x": 6950, "y": 710, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 7140, "y": 1040, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 7340, "y": 620, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 7660, "y": 980, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 7860, "y": 560, "h": 1100}, {"type": "life", "kind": "drip", "x": 7990, "y": 650, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 8180, "y": 980, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 8380, "y": 560, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 8700, "y": 980, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 8900, "y": 560, "h": 1100}, {"type": "life", "kind": "drip", "x": 9030, "y": 650, "h": 300}, {"type": "life", "kind": "mist", "x": 10700, "y": 850, "w": 1500, "thick": 100, "color": [0.9, 0.86, 0.95, 0.18]}, {"type": "life", "kind": "rays", "x": 10300, "y": 100, "h": 800, "w": 180, "color": [0.95, 0.85, 1.0]}, {"type": "life", "kind": "rays", "x": 12100, "y": 100, "h": 800, "w": 180, "color": [0.95, 0.85, 1.0]}, {"type": "life", "kind": "butterflies", "x": 11350, "y": 850, "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]}, {"type": "pickup", "kind": "coin", "x": 5200, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5400, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5600, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5780, "y": 480}, {"type": "pickup", "kind": "heart", "x": 5960, "y": 470}, {"type": "pickup", "kind": "heart", "x": 7000, "y": 1230}, {"type": "pickup", "kind": "coin", "x": 5500, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 5900, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 6700, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 7100, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 400, "y": 680}, {"type": "pickup", "kind": "coin", "x": 800, "y": 690}, {"type": "pickup", "kind": "coin", "x": 1300, "y": 760}, {"type": "pickup", "kind": "coin", "x": 1800, "y": 800}, {"type": "pickup", "kind": "coin", "x": 2400, "y": 800}, {"type": "pickup", "kind": "coin", "x": 3000, "y": 780}, {"type": "pickup", "kind": "coin", "x": 3800, "y": 760}, {"type": "pickup", "kind": "coin", "x": 4300, "y": 760}, {"type": "pickup", "kind": "coin", "x": 5600, "y": 760}, {"type": "pickup", "kind": "coin", "x": 5900, "y": 760}, {"type": "pickup", "kind": "coin", "x": 6600, "y": 840}, {"type": "pickup", "kind": "coin", "x": 7400, "y": 800}, {"type": "pickup", "kind": "coin", "x": 7800, "y": 780}, {"type": "pickup", "kind": "coin", "x": 8300, "y": 780}, {"type": "pickup", "kind": "coin", "x": 9700, "y": 780}, {"type": "pickup", "kind": "coin", "x": 10200, "y": 760}, {"type": "pickup", "kind": "coin", "x": 10700, "y": 700}, {"type": "pickup", "kind": "coin", "x": 11300, "y": 692}, {"type": "pickup", "kind": "coin", "x": 12000, "y": 680}, {"type": "pickup", "kind": "coin", "x": 8950, "y": 840}, {"type": "pickup", "kind": "coin", "x": 9350, "y": 840}], "dew_paths": [[[[5150, 480], [5350, 470], [5550, 470], [5800, 470], [6000, 480]], 100], [[[5000, 1220], [5400, 1220], [5900, 1220], [6400, 1260], [7000, 1260], [7500, 1220]], 120], [[[5200, 890], [5250, 819], [5300, 776], [5350, 776], [5400, 819], [5450, 890]], 90], [[[200, 800], [310, 800], [420, 800], [530, 800], [640, 800], [750, 805], [860, 816], [970, 827], [1080, 838], [1190, 858], [1300, 880], [1410, 902], [1520, 920], [1630, 920], [1740, 920], [1850, 920], [1960, 920], [2070, 920], [2180, 920], [2290, 920], [2400, 920], [2510, 920], [2620, 920], [2730, 920], [2840, 916], [2950, 905], [3060, 894], [3170, 883], [3280, 880]], 110], [[[3300, 880], [3410, 880], [3520, 880], [3630, 880], [3740, 880], [3850, 880], [3960, 880], [4070, 880], [4180, 880], [4290, 880], [4400, 880], [4510, 880], [4620, 880], [4730, 880], [4840, 880], [4950, 880], [5060, 880]], 110], [[[5450, 880], [5550, 880], [5650, 880], [5750, 880], [5850, 880], [5950, 880], [6050, 880], [6150, 893], [6250, 920], [6350, 947], [6450, 960], [6550, 960], [6650, 960], [6750, 960], [6850, 960], [6950, 960], [7050, 960], [7150, 960], [7250, 950], [7350, 930], [7450, 910], [7550, 900], [7650, 900], [7750, 900], [7850, 900], [7950, 900], [8050, 900], [8150, 900], [8250, 900], [8350, 900], [8450, 900], [8550, 900]], 100], [[[9600, 900], [9710, 900], [9820, 900], [9930, 900], [10040, 900], [10150, 890], [10260, 868], [10370, 846], [10480, 824], [10590, 820], [10700, 820], [10810, 820], [10920, 820], [11030, 820], [11140, 818], [11250, 814], [11360, 810], [11470, 805], [11580, 801], [11690, 800], [11800, 800], [11910, 800], [12020, 800], [12130, 800], [12240, 800], [12350, 800], [12460, 800], [12570, 800], [12680, 800]], 110], [[[8880, 860], [8950, 830], [9020, 860]], 70], [[[9280, 860], [9350, 830], [9420, 860]], 70]]}
+{
+ "id": "CH01_LV06_B",
+ "chapter_id": 1,
+ "level_id": 6,
+ "era": "new",
+ "hero_id": "arsam",
+ "companion_id": "companion_fox",
+ "companions": [
+  "companion_fox",
+  "verdlin"
+ ],
+ "hatch": "verdlin",
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
+ "cave_fill": false,
+ "deeds": {
+  "mushroom_water": true
+ },
+ "hit_flash": "warm",
+ "_note": "TASK_49 part B: built in the V6 format from CH01_L6_PUZZLES_AND_SURVIVAL (L6-B). Written by tools/levels/build_ch01_l6_b.py - change it there. WITHOUT the deed: ch01_l6_b_nodeed.",
+ "objective": "l6b_goal",
+ "difficulty": 4.0,
+ "duration_target": 115,
+ "bottom": 2900,
+ "stars": [
+  35,
+  70,
+  105
+ ],
+ "cages": [],
+ "key_spots": [],
+ "sections": [],
+ "vines": [],
+ "enemies": [],
+ "zones": [
+  [
+   -100000,
+   "envA_new"
+  ],
+  [
+   1500,
+   "envE"
+  ],
+  [
+   3300,
+   "envD"
+  ],
+  [
+   4650,
+   "envB"
+  ],
+  [
+   6700,
+   "envA_new"
+  ]
+ ],
+ "ground": [
+  [
+   [
+    -500,
+    2000
+   ],
+   [
+    3300,
+    2000
+   ],
+   [
+    3314,
+    2270
+   ],
+   [
+    3696,
+    2270
+   ],
+   [
+    3710,
+    2000
+   ],
+   [
+    3850,
+    2000
+   ],
+   [
+    3864,
+    2340
+   ],
+   [
+    4426,
+    2340
+   ],
+   [
+    4440,
+    2000
+   ],
+   [
+    9700,
+    2000
+   ]
+  ]
+ ],
+ "party": {
+  "hero": "arsam",
+  "companion": "companion_fox",
+  "helper": "quorin",
+  "posts": [
+   {
+    "id": "d1",
+    "helper": "dravo",
+    "x": 6640,
+    "y": 2000,
+    "line": "l6b_help_d1"
+   }
+  ]
+ },
+ "props": [
+  {
+   "type": "walkway",
+   "x0": 3296,
+   "x1": 3714,
+   "x": 3296,
+   "y": 2000,
+   "rests": true
+  },
+  {
+   "type": "walkway",
+   "x0": 1140,
+   "x1": 1360,
+   "x": 1140,
+   "y": 1660,
+   "stalk": 2020
+  },
+  {
+   "type": "walkway",
+   "x0": 3040,
+   "x1": 3190,
+   "x": 3040,
+   "y": 1660,
+   "stalk": 2020
+  },
+  {
+   "type": "walkway",
+   "x0": 4620,
+   "x1": 4900,
+   "x": 4620,
+   "y": 1000,
+   "stalk": 2020
+  },
+  {
+   "type": "walkway",
+   "x0": 5420,
+   "x1": 5700,
+   "x": 5420,
+   "y": 1000,
+   "stalk": 2020
+  },
+  {
+   "type": "walkway",
+   "x0": 6220,
+   "x1": 6520,
+   "x": 6220,
+   "y": 1000,
+   "stalk": 2020
+  },
+  {
+   "type": "v6_at",
+   "x": 60,
+   "y": 2000,
+   "flag": "at_start",
+   "say": "l6b_say_start",
+   "r": 180
+  },
+  {
+   "type": "v6_trace",
+   "x": 300,
+   "y": 2000,
+   "need": [
+    "Q5"
+   ]
+  },
+  {
+   "type": "v6_hatch",
+   "x": 460,
+   "y": 2000,
+   "flag": "verdlin_out",
+   "companion": "verdlin"
+  },
+  {
+   "type": "v6_task",
+   "x": 460,
+   "y": 2000,
+   "who": "hero",
+   "flag": "verdlin_out",
+   "look": "lamp",
+   "hold": 1.2,
+   "pieces": [
+    "Q5"
+   ],
+   "say": "l6b_say_hatch",
+   "tag": "l6b_tag_egg"
+  },
+  {
+   "type": "v6_say",
+   "x": 600,
+   "y": 2000,
+   "key": "l6b_say_swap",
+   "r": 90,
+   "needs": [
+    "verdlin_out"
+   ]
+  },
+  {
+   "type": "v6_soil",
+   "id": "g1",
+   "x": 900,
+   "y": 2000,
+   "soil": "wet",
+   "by": "verdlin",
+   "cap_y": 1800,
+   "cap_w": 200,
+   "needs": [
+    "verdlin_out"
+   ],
+   "flag": "g1_grown",
+   "r": 160
+  },
+  {
+   "type": "v6_say",
+   "x": 780,
+   "y": 2000,
+   "key": "l6b_say_grow",
+   "r": 80,
+   "needs": [
+    "verdlin_out"
+   ]
+  },
+  {
+   "type": "v6_gate",
+   "x": 1110,
+   "y": 2000,
+   "h": 1200,
+   "draw_h": 320,
+   "needs": [
+    "g1_grown"
+   ],
+   "why": "l6b_why_grow"
+  },
+  {
+   "type": "v6_say",
+   "x": 1440,
+   "y": 2000,
+   "key": "l6b_say_springs",
+   "r": 100
+  },
+  {
+   "type": "v6_fling",
+   "x": 1620,
+   "y": 1800,
+   "base": 2000,
+   "dir": 1.0,
+   "vx": 430.0,
+   "k": 1.0
+  },
+  {
+   "type": "v6_fling",
+   "x": 2020,
+   "y": 1800,
+   "base": 2000,
+   "dir": 1.0,
+   "vx": 430.0,
+   "k": 1.0
+  },
+  {
+   "type": "v6_fling",
+   "x": 2420,
+   "y": 1800,
+   "base": 2000,
+   "dir": 1.0,
+   "vx": 430.0,
+   "k": 1.0,
+   "needs_piece": "W6"
+  },
+  {
+   "type": "v6_fling",
+   "x": 2820,
+   "y": 1800,
+   "base": 2000,
+   "dir": 1.0,
+   "vx": 430.0,
+   "k": 1.0
+  },
+  {
+   "type": "v6_trace",
+   "x": 2420,
+   "y": 1600,
+   "need": [
+    "W6"
+   ],
+   "air": true
+  },
+  {
+   "type": "v6_fallhurt",
+   "x": 1500,
+   "y": 2000,
+   "x0": 1500,
+   "x1": 3040,
+   "drop": 520,
+   "below": 1930,
+   "halves": 1
+  },
+  {
+   "type": "v6_spork",
+   "x": 2220,
+   "y": 2000,
+   "range": 200
+  },
+  {
+   "type": "v6_spork",
+   "x": 2720,
+   "y": 2000,
+   "range": 200
+  },
+  {
+   "type": "l1_climb",
+   "x": 3020,
+   "y": 1680,
+   "y0": 1680,
+   "y1": 2000,
+   "exit_dir": 1
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "x": 3110,
+   "y": 1660
+  },
+  {
+   "type": "v6_secret",
+   "x": 3200,
+   "y": 1630
+  },
+  {
+   "type": "v6_say",
+   "x": 3280,
+   "y": 2000,
+   "key": "l6b_say_dark",
+   "r": 80
+  },
+  {
+   "type": "v6_dark",
+   "x": 3400,
+   "y": 2000,
+   "x0": 3320,
+   "x1": 4640,
+   "y0": 1400,
+   "y1": 2420,
+   "feather": 240,
+   "on": 1.8,
+   "every": 6.0,
+   "lit_by": "s3_lit",
+   "trail": [
+    [
+     3760,
+     1930
+    ],
+    [
+     4150,
+     1920
+    ],
+    [
+     4540,
+     1930
+    ]
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3240,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "pilo",
+   "flag": "s3_lit",
+   "look": "lamp",
+   "hold": 1.0,
+   "power": "spark",
+   "say": "l6b_say_lit",
+   "tag": "l6b_tag_spark"
+  },
+  {
+   "type": "v6_gate",
+   "x": 3285,
+   "y": 2000,
+   "h": 1200,
+   "draw_h": 300,
+   "needs": [
+    "s3_lit"
+   ],
+   "why": "l6b_why_dark"
+  },
+  {
+   "type": "v6_say",
+   "x": 3500,
+   "y": 2000,
+   "key": "l6b_say_cellar",
+   "r": 90
+  },
+  {
+   "type": "l1_climb",
+   "x": 3340,
+   "y": 2020,
+   "y0": 2020,
+   "y1": 2270,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_treasure",
+   "x": 3520,
+   "y": 2270,
+   "aux": "brinelet",
+   "room": 100,
+   "h": 210,
+   "soft": true,
+   "flooded": true,
+   "key": "ch01_l6_b_brinelet",
+   "reward": {
+    "coins": 120,
+    "materials": {
+     "silver": 1
+    },
+    "skin": "skin_pilo_mushroom"
+   }
+  },
+  {
+   "type": "v6_spores",
+   "x": 3760,
+   "y": 2000,
+   "clouds": [
+    [
+     3760,
+     1900,
+     90,
+     "s3_lit"
+    ]
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3790,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "verdlin",
+   "flag": "root_bridge",
+   "look": "rope",
+   "hold": 1.0,
+   "say": "l6b_say_bridge",
+   "tag": "l6b_tag_root"
+  },
+  {
+   "type": "v6_root",
+   "x": 3846,
+   "y": 2000,
+   "x0": 3846,
+   "x1": 4444,
+   "flag": "root_bridge"
+  },
+  {
+   "type": "l1_climb",
+   "x": 3890,
+   "y": 2020,
+   "y0": 2020,
+   "y1": 2340,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_spork",
+   "x": 4540,
+   "y": 2000,
+   "range": 90
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 4520,
+   "y": 1980
+  },
+  {
+   "type": "v6_say",
+   "x": 4560,
+   "y": 2000,
+   "key": "l6b_say_hooks",
+   "r": 70
+  },
+  {
+   "type": "v6_helper_zone",
+   "helper": "tasho",
+   "x": 4520,
+   "y": 2000,
+   "x0": 4470,
+   "x1": 5200,
+   "mouth": 4540,
+   "points": [
+    [
+     4600,
+     1700
+    ],
+    [
+     4640,
+     1400
+    ],
+    [
+     4680,
+     1110
+    ]
+   ],
+   "reach": 330.0
+  },
+  {
+   "type": "l1_climb",
+   "x": 4670,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 2000,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_say",
+   "x": 4820,
+   "y": 1000,
+   "key": "l6b_say_crowns",
+   "r": 100
+  },
+  {
+   "type": "v6_crumble",
+   "x": 5090,
+   "y": 1000,
+   "x0": 5090,
+   "x1": 5230,
+   "base": 2000
+  },
+  {
+   "type": "v6_crumble",
+   "x": 5890,
+   "y": 1000,
+   "x0": 5890,
+   "x1": 6030,
+   "base": 2000
+  },
+  {
+   "type": "l1_climb",
+   "x": 5460,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 2000,
+   "exit_dir": 1
+  },
+  {
+   "type": "l1_climb",
+   "x": 6260,
+   "y": 1020,
+   "y0": 1020,
+   "y1": 2000,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_item",
+   "id": "cap_key",
+   "kind": "cap_key",
+   "x": 4860,
+   "y": 1000,
+   "spots": [
+    [
+     4860,
+     1000
+    ],
+    [
+     5640,
+     1000
+    ],
+    [
+     6350,
+     1000
+    ]
+   ],
+   "say": "l6b_say_key",
+   "flag": "got_key"
+  },
+  {
+   "type": "v6_secret",
+   "x": 5560,
+   "y": 970
+  },
+  {
+   "type": "v6_task",
+   "x": 6460,
+   "y": 1000,
+   "who": "pilo",
+   "companion": "pilo",
+   "form": 1,
+   "carry": "cap_key",
+   "flag": "key_ok",
+   "look": "latch",
+   "hold": 1.0,
+   "power": "small",
+   "say": "l6b_say_unlocked",
+   "tag": "l6b_tag_stem"
+  },
+  {
+   "type": "v6_say",
+   "x": 6600,
+   "y": 2000,
+   "key": "l6b_say_capdoor",
+   "r": 120
+  },
+  {
+   "type": "v6_task",
+   "x": 6720,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "verdlin",
+   "flag": "two_held",
+   "look": "rope",
+   "hold": 1.0,
+   "needs": [
+    "key_ok"
+   ],
+   "say": "l6b_say_two",
+   "tag": "l6b_tag_two"
+  },
+  {
+   "type": "v6_task",
+   "x": 6640,
+   "y": 2000,
+   "who": "dravo",
+   "flag": "lever3",
+   "look": "beam",
+   "hold": 1.6,
+   "needs": [
+    "key_ok"
+   ],
+   "say": "l6b_say_lever",
+   "tag": "l6b_tag_lever"
+  },
+  {
+   "type": "v6_fling",
+   "x": 6860,
+   "y": 1850,
+   "base": 2000,
+   "dir": 0.0,
+   "vx": 430.0,
+   "k": 1.0
+  },
+  {
+   "type": "v6_capdoor",
+   "x": 7100,
+   "y": 2000,
+   "caps": [
+    [
+     6960,
+     1860
+    ],
+    [
+     7010,
+     1720
+    ],
+    [
+     6980,
+     1460
+    ]
+   ],
+   "needs": [
+    "key_ok"
+   ],
+   "two": "two_held",
+   "lever": "lever3",
+   "puzzle": true,
+   "set": "door_open",
+   "window": 3.0,
+   "why": "l6b_why_door",
+   "solutions": [
+    {
+     "id": "hero",
+     "role": "ranged",
+     "who": "hero",
+     "difficulty": 3,
+     "note": "three arrows in 3 s, the high cap from the air off the spring"
+    },
+    {
+     "id": "companion",
+     "role": "grow",
+     "who": "verdlin",
+     "flag": "two_held",
+     "difficulty": 2,
+     "note": "Verdlin's roots hold two caps, one arrow"
+    },
+    {
+     "id": "helper",
+     "role": "build",
+     "who": "dravo",
+     "flag": "lever3",
+     "difficulty": 1,
+     "note": "Dravo's three-pronged lever opens all"
+    }
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 7240,
+   "y": 2000,
+   "key": "l6b_say_king",
+   "r": 90
+  },
+  {
+   "type": "v6_arena_gate",
+   "x": 7340,
+   "y": 2000,
+   "helpers": [
+    "quorin",
+    "dravo"
+   ],
+   "world": "new"
+  },
+  {
+   "type": "v6_arena",
+   "x": 7900,
+   "y": 2000,
+   "arena": "arena_l6_b",
+   "flag": "boss_free",
+   "needs": [
+    "door_open"
+   ],
+   "after": "l6b_say_after_guardian",
+   "rig": "en06_spinroot_murk",
+   "freed": "en06_spinroot_freed",
+   "scale": 0.74,
+   "cap": "#8a3a5a",
+   "materials": {
+    "silver": 1
+   }
+  },
+  {
+   "type": "v6_say",
+   "x": 8300,
+   "y": 2000,
+   "key": "l6b_say_note",
+   "r": 120,
+   "needs": [
+    "boss_free"
+   ]
+  },
+  {
+   "type": "v6_piece",
+   "id": "Q6",
+   "spots": [
+    [
+     8600,
+     2000
+    ]
+   ]
+  },
+  {
+   "type": "v6_secret",
+   "x": 8780,
+   "y": 1960
+  },
+  {
+   "type": "v6_at",
+   "x": 8950,
+   "y": 2000,
+   "flag": "l6b_done",
+   "needs": [
+    "boss_free",
+    "piece_Q6"
+   ],
+   "say": "l6b_say_done"
+  },
+  {
+   "type": "v6_at",
+   "x": 3120,
+   "y": 1660,
+   "flag": "at_s3",
+   "r": 140
+  },
+  {
+   "type": "v6_at",
+   "x": 3240,
+   "y": 2000,
+   "flag": "at_s3",
+   "r": 140
+  }
+ ],
+ "rules": [],
+ "goals": [
+  {
+   "key": "l6b_goal_egg",
+   "x": 460,
+   "until": "verdlin_out"
+  },
+  {
+   "key": "l6b_goal_grow",
+   "x": 900,
+   "until": "g1_grown"
+  },
+  {
+   "key": "l6b_goal_springs",
+   "x": 3150,
+   "until": "at_s3"
+  },
+  {
+   "key": "l6b_goal_light",
+   "x": 3240,
+   "until": "s3_lit"
+  },
+  {
+   "key": "l6b_goal_bridge",
+   "x": 3790,
+   "until": "root_bridge"
+  },
+  {
+   "key": "l6b_goal_key",
+   "x": 5640,
+   "until": "got_key"
+  },
+  {
+   "key": "l6b_goal_lock",
+   "x": 6460,
+   "until": "key_ok"
+  },
+  {
+   "key": "l6b_goal_door",
+   "x": 6980,
+   "until": "door_open"
+  },
+  {
+   "key": "l6b_goal_king",
+   "x": 7900,
+   "until": "boss_free"
+  },
+  {
+   "key": "l6b_goal_note",
+   "x": 8600,
+   "until": "piece_Q6"
+  },
+  {
+   "key": "l6b_goal_exit",
+   "x": 8950,
+   "until": "l6b_done"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "verdlin_out",
+   "x": 700
+  },
+  {
+   "flag": "g1_grown",
+   "x": 1400
+  },
+  {
+   "flag": "at_s3",
+   "x": 3230
+  },
+  {
+   "flag": "s3_lit",
+   "x": 3600
+  },
+  {
+   "flag": "root_bridge",
+   "x": 4500
+  },
+  {
+   "flag": "key_ok",
+   "x": 6550
+  },
+  {
+   "flag": "door_open",
+   "x": 7200
+  },
+  {
+   "flag": "boss_free",
+   "x": 8150
+  }
+ ],
+ "checkpoints": [
+  [
+   100,
+   1980
+  ],
+  [
+   1450,
+   1980
+  ],
+  [
+   3150,
+   1640
+  ],
+  [
+   4500,
+   1980
+  ],
+  [
+   6600,
+   1980
+  ],
+  [
+   7230,
+   1980
+  ],
+  [
+   8200,
+   1980
+  ]
+ ],
+ "exit": [
+  9100,
+  2000
+ ],
+ "bounds": [
+  -350,
+  9400
+ ],
+ "camera_look": [
+  [
+   1500,
+   3000,
+   -140
+  ],
+  [
+   3300,
+   3700,
+   200
+  ],
+  [
+   4650,
+   6600,
+   -60
+  ],
+  [
+   6700,
+   7100,
+   -200
+  ]
+ ],
+ "dew_paths": [
+  [
+   [
+    [
+     100,
+     1940
+    ],
+    [
+     380,
+     1940
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     1150,
+     1600
+    ],
+    [
+     1350,
+     1600
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     1750,
+     1360
+    ],
+    [
+     1900,
+     1360
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     2150,
+     1360
+    ],
+    [
+     2300,
+     1360
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     2550,
+     1360
+    ],
+    [
+     2700,
+     1360
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     1800,
+     1940
+    ],
+    [
+     2600,
+     1940
+    ]
+   ],
+   200
+  ],
+  [
+   [
+    [
+     4060,
+     1940
+    ],
+    [
+     4380,
+     1940
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     5060,
+     920
+    ],
+    [
+     5260,
+     920
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     5860,
+     920
+    ],
+    [
+     6060,
+     920
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     8300,
+     1940
+    ],
+    [
+     8500,
+     1940
+    ]
+   ],
+   70
+  ]
+ ],
+ "cloak": true,
+ "shots": [
+  [
+   -200,
+   1940
+  ],
+  [
+   200,
+   1940
+  ],
+  [
+   600,
+   1940
+  ],
+  [
+   1000,
+   1940
+  ],
+  [
+   1400,
+   1940
+  ],
+  [
+   1400,
+   1600
+  ],
+  [
+   1800,
+   1600
+  ],
+  [
+   2200,
+   1600
+  ],
+  [
+   2600,
+   1600
+  ],
+  [
+   3000,
+   1600
+  ],
+  [
+   3200,
+   1940
+  ],
+  [
+   3600,
+   1940
+  ],
+  [
+   4000,
+   1940
+  ],
+  [
+   4400,
+   1940
+  ],
+  [
+   4700,
+   940
+  ],
+  [
+   5100,
+   940
+  ],
+  [
+   5500,
+   940
+  ],
+  [
+   5900,
+   940
+  ],
+  [
+   6300,
+   940
+  ],
+  [
+   6600,
+   1940
+  ],
+  [
+   7000,
+   1940
+  ],
+  [
+   7400,
+   1940
+  ],
+  [
+   7800,
+   1940
+  ],
+  [
+   8200,
+   1940
+  ],
+  [
+   8600,
+   1940
+  ],
+  [
+   9000,
+   1940
+  ]
+ ]
+}

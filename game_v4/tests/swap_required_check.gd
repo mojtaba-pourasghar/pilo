@@ -4,11 +4,11 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b", "ch01_l6_b"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
-			if String(d.type) in ["v6_gate", "v6_solid", "v6_basket", "v6_arena"]:
+			if String(d.type) in ["v6_gate", "v6_solid", "v6_basket", "v6_arena", "v6_capdoor"]:
 				for f in d.get("needs", []):
 					need[String(f)] = true
 			if String(d.type) == "v6_fountain" and d.has("block"):
@@ -37,6 +37,9 @@ func run() -> void:
 					for t in level.data.props:
 						if String(t.type) == "v6_task" and need.has(String(t.flag)) and float(t.x) > float(d.x0) and float(t.x) < float(d.x1) and float(t.y) < float(d.high):
 							need[String(d.flag)] = true
+		# TASK_49 (L6-B): a needed Verdlin mushroom / root (soil "by" verdlin, the root bridge over the pit) is a change too
+		var verdlin_jobs: Array = level.data.props.filter(func(d): return String(d.type) == "v6_soil" and String(d.get("by", "")) == "verdlin" and need.has(String(d.flag))).map(func(d): return String(d.flag))
+		verdlin_jobs += level.data.props.filter(func(d): return String(d.type) == "v6_task" and String(d.get("companion", "")) == "verdlin" and level.data.props.any(func(r): return String(r.type) == "v6_root" and String(r.flag) == String(d.flag))).map(func(d): return "%s(verdlin)" % d.flag)
 		var forced: Array = []
 		for d in level.data.props:
 			if String(d.type) == "v6_task" and String(d.who) != "hero" and String(d.who) != "pilo" and need.has(String(d.flag)):
@@ -68,7 +71,7 @@ func run() -> void:
 		if form_jobs.is_empty():
 			ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
 		else:
-			var all: Array = forced + form_jobs + arena_chain
+			var all: Array = forced + form_jobs + arena_chain + verdlin_jobs
 			ok(all.size() >= 3, "%s: %d forced changes %s" % [id, all.size(), str(all)])
 		var gate := prop("v6_gate")
 		var gx: float = gate.global_position.x

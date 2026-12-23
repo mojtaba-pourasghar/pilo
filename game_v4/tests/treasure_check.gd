@@ -79,6 +79,7 @@ func run() -> void:
 	await l4b_shardling()
 	await l5a_hive()
 	await l5b_rooms()
+	await l6b_cellar()
 	await unload()
 
 
@@ -291,6 +292,66 @@ func l5b_rooms() -> void:
 		await secs(0.8)
 		ok(t.taken and Economy.coins() - c0 == int(row[2]), "L5-B: the chest: +%d coins (at %s)" % [Economy.coins() - c0, str(level.hero.global_position)])
 		await unload()
+
+
+## TASK_49 (L6-B): the sunken cellar under S3 (Brinelet's lamp opens it; her free trial was for L4-A, here the owned one):
+## down the vine through the walkway, the chest, and up again the same way. Never needed.
+func l6b_cellar() -> void:
+	print("--- L6-B the sunken cellar (Brinelet)")
+	OS.set_environment("NO_AUX", "")
+	Economy.add_coins(3000)
+	Flow.complete(String(Inventory.aux_def("brinelet").open_after), 3, 0)
+	Inventory.buy_aux("brinelet")
+	Inventory.equip_aux("brinelet")
+	await load_level("ch01_l6_b")
+	var t: Node2D = prop("v6_treasure")
+	ok(t != null and not t.open and t.body != null and t.can_open("brinelet") and not t.can_open("shardling"), "L6-B: the cellar is shut, only Brinelet opens it")
+	ok(int(t.d.reward.coins) == 120 and int(t.d.reward.materials.silver) == 1 and String(t.d.reward.skin) == "skin_pilo_mushroom", "L6-B: the reward is 120 coins, 1 silver, the mushroom Pilo skin piece")
+	put(3340.0, 1960.0)
+	await secs(0.4)
+	var down := await _vine(true, 2270.0)
+	ok(down, "L6-B: down the vine into the cellar (at %s)" % str(level.hero.global_position.round()))
+	put_now(t.global_position.x - 90.0, t.global_position.y)
+	await secs(1.0)
+	var mate := AuxMate.of(level)
+	ok(mate != null and String(mate.id) == "brinelet" and mate.use() and t.open, "L6-B: the owned Brinelet's lamp opens it")
+	var c0 := Economy.coins()
+	var time := 0.0
+	while time < 6.0 and not t.taken:
+		level.control.run = signf(t.chest_at().x - level.hero.global_position.x)
+		await process_frame
+		time += 1.0 / 60.0
+	level.control.run = 0.0
+	ok(t.taken and Economy.coins() - c0 == 120, "L6-B: walked to the chest: +%d coins" % (Economy.coins() - c0))
+	time = 0.0
+	while time < 6.0 and absf(level.hero.global_position.x - 3340.0) > 10.0:
+		level.control.run = signf(3340.0 - level.hero.global_position.x)
+		await process_frame
+		time += 1.0 / 60.0
+	level.control.run = 0.0
+	var up := await _vine(false, 2000.0)
+	ok(up, "L6-B: and up again the same way (at %s)" % str(level.hero.global_position.round()))
+
+
+func put_now(x: float, y: float) -> void:
+	level.hero.global_position = Vector2(x, y - 4.0)
+	level.hero.velocity = Vector2.ZERO
+
+
+func _vine(down: bool, y: float) -> bool:
+	var time := 0.0
+	while time < 8.0:
+		var a: HeroBody = level.hero
+		if a.is_on_floor() and absf(a.global_position.y - y) < 40.0:
+			level.control.holding = false
+			return true
+		level.control.holding = not down
+		level.control.drop = down and Engine.get_process_frames() % 10 == 0
+		level.control.run = 0.0 if down or a.global_position.y > y - 40.0 else 0.6
+		await process_frame
+		time += 1.0 / 60.0
+	level.control.holding = false
+	return false
 
 
 ## TASK_48 (L5-A): Zago's beehive (a helper zone, not a v6_treasure): over the hollow's chest the angry hive stings; only his
