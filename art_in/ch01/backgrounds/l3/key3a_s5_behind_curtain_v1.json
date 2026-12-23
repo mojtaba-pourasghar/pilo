@@ -1,0 +1,7 @@
+{
+ "id": "key3a_s5_behind_curtain",
+ "prompt": "2D side-scrolling platformer game background, strict side view, walkable ground along the bottom third, wide panorama. Bright saturated glossy mobile-game cartoon illustration, thick dark-navy outlines, soft painterly gradients, chunky rounded shapes, two-tone cel shading with glossy highlights, sellable casual-game quality, subtle Persian tile and arabesque motifs carved in old stones.  Long ago: warm glowing colors with soft light-blue rim light, light from top-left. Fully underwater grotto behind a waterfall curtain seen from inside, image filled edge to edge with water and rock, turquoise light rays, air pockets under a rocky ceiling, water plants, a small iron side sluice gate in the rock with an empty handle socket. Layered depth: far, middle and near layers for parallax. Painted fully edge to edge. No pure white anywhere (foam and mist are pale teal). No characters, no animals, no text, no letters, no logo, no signature, no artist mark, no black bars, full-bleed image.",
+ "model": "@cf/leonardo/lucid-origin",
+ "size": "1536x768",
+ "status": "draft"
+}

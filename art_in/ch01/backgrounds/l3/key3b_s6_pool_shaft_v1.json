@@ -1,0 +1,7 @@
+{
+ "id": "key3b_s6_pool_shaft",
+ "prompt": "2D side-scrolling platformer game background, strict side view, walkable ground along the bottom third, wide panorama. Bright saturated glossy mobile-game cartoon illustration, thick dark-navy outlines, soft painterly gradients, chunky rounded shapes, two-tone cel shading with glossy highlights, sellable casual-game quality, subtle Persian tile and arabesque motifs carved in old stones.  Present day: slightly weary colors with soft orange rim light, light from top-left. A cave pool at the bottom of a tall vertical shaft, turquoise water, four mounds of mud around the pool, a small pipe on the right mound, a shaft of light from far above. Layered depth: far, middle and near layers for parallax. Painted fully edge to edge. No pure white anywhere (foam and mist are pale teal). No characters, no animals, no text, no letters, no logo.",
+ "model": "@cf/leonardo/lucid-origin",
+ "size": "1536x768",
+ "status": "draft"
+}
