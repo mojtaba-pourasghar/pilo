@@ -114,6 +114,11 @@ func use() -> bool:
 			if h.is_on_floor() and not h.swimming and _open_near(h, float(def.power.get("reach", 320.0))):
 				_puff = 0.6
 				did = true
+		"pollen_light":                                       # TASK_50 (Dustwing): pollen that lights the dark for a while
+			_puff = float(def.power.get("secs", 10.0))
+			did = true
+			for n in get_tree().get_nodes_in_group("v6_night"):
+				n.set("pollen", float(def.power.get("secs", 10.0)))
 		"cap_spring":                                         # TASK_49 (Capling): a one-shot spring mushroom at his feet
 			if h.is_on_floor() and not h.swimming:
 				_puff = 0.6

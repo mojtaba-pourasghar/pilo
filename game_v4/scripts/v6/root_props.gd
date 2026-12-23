@@ -59,6 +59,10 @@ class Beat extends V6.Base:
 	## L4-B: "needs": the roots sleep (in, never out) until the altar wakes them; "w4_slot": k - its beat follows the W4 order
 	## (the seed shared with L4-A: the order the marks show); "hold": {"flag", "secs"} - Quorin's sling holds its knot out that long,
 	## then the job can be done again
+	## TASK_50 (OB66): "lit_only": it is there (to see and to stand on) only in firefly or lantern light
+	func seen() -> bool:
+		return not d.has("lit_only") or V6Memory.lit(self, global_position + Vector2((float(d.x1) - float(d.x0)) * 0.5, 0), 120.0)
+
 	func asleep() -> bool:
 		return not st().all_of(d.get("needs", []))
 
@@ -92,7 +96,7 @@ class Beat extends V6.Base:
 				_hold_t = float(d.hold.get("secs", 4.0))
 				holds += 1
 		var n := now()
-		var want := (pinned() or out_at(n.x)) and not asleep()
+		var want := (pinned() or out_at(n.x)) and not asleep() and seen()
 		if want != solid:
 			solid = want
 			flips += 1
@@ -106,6 +110,10 @@ class Beat extends V6.Base:
 		var w := float(d.x1) - float(d.x0)
 		var n := now()
 		var root := Color("4f7a3a")
+		if not seen():
+			for i in 3:                                          # (a faint hint where it waits)
+				draw_circle(Vector2(w * (0.2 + 0.3 * i), 8.0 + 4.0 * sin(_t * 2.0 + i)), 3.0, Color(1.0, 0.83, 0.42, 0.35))
+			return
 		if asleep():                                            # asleep: curled into the wall, dull (no pulse)
 			draw_rect(Rect2(-18, 2, 40, 18), root.darkened(0.45))
 			draw_rect(Rect2(-18, -6, 20, 34), root.darkened(0.25))

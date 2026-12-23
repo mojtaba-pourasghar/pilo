@@ -178,6 +178,12 @@ func _makers() -> Dictionary:
 			if pd.has("support"):
 				pd = pd.duplicate()
 				pd["needs"] = (pd.get("needs", []) as Array) + [String(pd.support)]
+		if t == "v6_emblems":                             # (TASK_50 L7-A: the three roles, each brought first, stand in their sockets)
+			made.append(String(pd.set))
+			pd = pd.duplicate()
+			pd["needs"] = (pd.sockets as Array).map(func(q): return String(q.has))
+		if t in ["v6_waves", "v6_memory"]:                # (TASK_50: the waves pass / the memory is shown)
+			made.append(String(pd.flag))
 		if t == "v6_soil" and pd.has("flag"):              # (TASK_49 L6-A: the mound's mushroom stands)
 			made.append(String(pd.flag))
 		if t in ["v6_capdoor"] and pd.has("set"):          # (TASK_49 L6-B: the three caps open together)

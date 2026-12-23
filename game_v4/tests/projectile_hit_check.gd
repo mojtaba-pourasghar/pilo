@@ -49,6 +49,9 @@ func _ready() -> void:
 	var h: HeroBody = l.hero
 	for e in get_tree().get_nodes_in_group("enemy"):     # (only the test's own shooter: L5-B's murkling near the start shot him too)
 		e.queue_free()
+	if OS.get_environment("LEVEL") == "ch01_l7_a":            # (TASK_50: the lantern gate stands between the start and the test's shooter)
+		for g in get_tree().get_nodes_in_group("v6_gate"):
+			g.queue_free()
 	await _frames(3)
 	var host := Enemy.make("murkling", h.global_position + Vector2(420, 0), l, 100.0)
 	l.add_child(host)

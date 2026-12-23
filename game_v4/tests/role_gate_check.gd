@@ -277,4 +277,39 @@ func l6b_gates() -> void:
 		await secs(2.4)
 		ok(not n.done, "L6-B: the hero alone cannot do %s" % flag)
 	OS.set_environment("FOX_STAGE", "")
+	# TASK_50 (L7-A): the lantern needs the bought lantern and bell; the SMALL role needs Pilo in form 1; the GROW role needs elder
+	# Verdlin; a socket takes its role only when the role was brought
+	Inventory.awaken("pilo_elder")
+	Inventory.awaken("verdlin_elder")
+	await load_level("ch01_l7_a")
+	var lantern := task("lantern_on")
+	put(lantern.global_position.x, 2800.0)
+	await secs(2.0)
+	ok(not lantern.done and lantern.why == "tool", "L7-A: no lantern without the bought lantern and bell (why=%s)" % lantern.why)
+	var g := prop("v6_gate", func(d): return d.needs.has("lantern_on"))
+	ok(g.body != null and not g.open, "L7-A: the way is shut until the lantern is lit")
+	Economy.add_coins(300)
+	Inventory.buy_tool("lantern_bell")
+	await secs(2.0)
+	ok(lantern.done and g.open, "L7-A: with it bought the lantern is lit and the way opens")
+	for i in 4:
+		if String(level.companion.kind_id) == "verdlin_elder":
+			break
+		level.v6.get_meta("hud").press_form()
+		await secs(0.4)
+	var small := task("has_small")
+	put(small.global_position.x, 2200.0)
+	await secs(1.5)
+	ok(not small.done and small.why == "companion", "L7-A: the crack under water wants Pilo, not Verdlin (why=%s)" % small.why)
+	for i in 4:
+		if String(level.companion.kind_id) == "pilo_elder":
+			break
+		level.v6.get_meta("hud").press_form()
+		await secs(0.4)
+	var grow := task("has_grow")
+	put(grow.global_position.x, 700.0)
+	await secs(2.0)
+	ok(not grow.done and grow.why == "companion", "L7-A: the seed wants elder Verdlin (why=%s)" % grow.why)
+	var em := prop("v6_emblems")
+	ok(not em.ready_for("strike") and not em.ready_for("grow"), "L7-A: an empty socket takes nothing before the role is brought")
 	await unload()

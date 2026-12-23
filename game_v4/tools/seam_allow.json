@@ -28,12 +28,12 @@
  {"level": "ch01_l2_a", "x0": 4510, "x1": 4550, "why": "the painted wooden post of the walkway (drawn upright thing; looked at 21 Dec, step 114)"},
  {"level": "ch01_l3_b", "x0": 4860, "x1": 4890, "why": "the same inner side of the pool basin wall as the entry at 4890, a few px further left (looked at 21 Dec, step 114)"},
  {"level": "ch01_l2_b", "x0": 7140, "x1": 7200, "why": "a wooden support post under the built planks (placeholder code art): an upright object, not a seam; looked at in step 116"},
- {"level": "ch01_l6_b", "x0": 5930, "x1": 5990, "why": "the drawn stem of the second crumbling cap over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 4640, "x1": 4710, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 4810, "x1": 4890, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 5440, "x1": 5510, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 5610, "x1": 5690, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 6240, "x1": 6320, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 6420, "x1": 6500, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)"},
- {"level": "ch01_l6_b", "x0": 3320, "x1": 3400, "why": "the painted vine he climbs out of the cellar with (drawn upright thing, looked at 23 Dec)"}
+ {"level": "ch01_l6_b", "x0": 5930, "x1": 5990, "why": "the drawn stem of the second crumbling cap over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 4640, "x1": 4710, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 4810, "x1": 4890, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 5440, "x1": 5510, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 5610, "x1": 5690, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 6240, "x1": 6320, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 6420, "x1": 6500, "why": "a drawn giant-mushroom stem carrying a crown board, over the dark crown backdrop (placeholder upright thing, looked at 23 Dec)", "until_final_art": true},
+ {"level": "ch01_l6_b", "x0": 3320, "x1": 3400, "why": "the painted vine he climbs out of the cellar with (drawn upright thing, looked at 23 Dec)", "until_final_art": true}
 ]

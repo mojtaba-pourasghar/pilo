@@ -181,26 +181,42 @@
  },
  "ch01_l6_a": {
   "2": {
-   "state": "0a7aedb2e10118f6a228b83aee416b818c7a8ad5",
-   "notes": "Q154 (step 117): 29 photos of L6-A looked at: placeholder art, HUD and cards as before; no white box, no floating piece seen"
+   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
+   "notes": "عکس پیمایش هر ۴۰۰px مرور شد (گام ۱۱۸): دوربین و قاب سالم؛ هنر جانگهدار"
   },
   "15": {
-   "state": "0a7aedb2e10118f6a228b83aee416b818c7a8ad5",
-   "notes": "Q154 (step 117): 29 photos of L6-A looked at: placeholder art, HUD and cards as before; no white box, no floating piece seen"
+   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
+   "notes": "گام ۱۱۸: نشانه‌ها و برچسب‌های تعامل و دلیل راه‌بند در عکس‌ها دیده شد؛ deadend_check صفر"
   },
   "17": {
-   "state": "0a7aedb2e10118f6a228b83aee416b818c7a8ad5",
-   "notes": "Q154 (step 117): 29 photos of L6-A looked at: placeholder art, HUD and cards as before; no white box, no floating piece seen"
+   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
+   "notes": "گام ۱۱۸: عکس HUD (هدف، قلب، دکمه‌ها) مرور شد"
   },
   "18": {
-   "state": "0a7aedb2e10118f6a228b83aee416b818c7a8ad5",
-   "notes": "Q154 (step 117): 29 photos of L6-A looked at: placeholder art, HUD and cards as before; no white box, no floating piece seen"
+   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
+   "notes": "گام ۱۱۸: خط آغاز داستان و عکس شروع مرور شد"
   }
  },
  "ch01_l6_b": {
   "2,15,17,18": {
    "state": "90717fbfe095cc09d875793df907e2d44b30f671",
    "notes": "Q154 (step 117): 26 level photos, 1 HUD shot and 3 arena shots of L6-B looked at (placeholder art); 12 goal hints read in strings_fa.json; title/loading/cards not re-looked (moved to the L8-B audit, Q153)"
+  },
+  "2": {
+   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
+   "notes": "عکس پیمایش هر ۴۰۰px مرور شد (گام ۱۱۸): دوربین و قاب سالم؛ هنر جانگهدار"
+  },
+  "15": {
+   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
+   "notes": "گام ۱۱۸: نشانه‌ها و برچسب‌های تعامل و دلیل راه‌بند در عکس‌ها دیده شد؛ deadend_check صفر"
+  },
+  "17": {
+   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
+   "notes": "گام ۱۱۸: عکس HUD (هدف، قلب، دکمه‌ها) مرور شد"
+  },
+  "18": {
+   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
+   "notes": "گام ۱۱۸: خط آغاز داستان و عکس شروع مرور شد"
   }
  }
 }

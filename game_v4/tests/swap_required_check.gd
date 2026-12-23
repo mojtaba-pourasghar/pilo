@@ -4,11 +4,11 @@ extends "res://tests/v6_base.gd"
 
 
 func run() -> void:
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b", "ch01_l6_a", "ch01_l6_b"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l3_b", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b", "ch01_l6_a", "ch01_l6_b", "ch01_l7_a"]:
 		await load_level(id)
 		var need := {}
 		for d in level.data.props:
-			if String(d.type) in ["v6_gate", "v6_solid", "v6_basket", "v6_arena", "v6_capdoor"]:
+			if String(d.type) in ["v6_gate", "v6_solid", "v6_basket", "v6_arena", "v6_capdoor", "v6_waves", "v6_memory"]:
 				for f in d.get("needs", []):
 					need[String(f)] = true
 			if String(d.type) == "v6_fountain" and d.has("block"):
@@ -17,6 +17,9 @@ func run() -> void:
 		# lifts the log to a needed lever)
 		for _pass in 4:
 			for d in level.data.props:
+				if String(d.type) == "v6_emblems" and need.has(String(d.set)):       # TASK_50: each role has to be brought first
+					for s in d.sockets:
+						need[String(s.has)] = true
 				if String(d.type) == "v6_levers" and need.has(String(d.set)):
 					for f in d.flags:
 						need[String(f)] = true
@@ -40,6 +43,13 @@ func run() -> void:
 		# TASK_49 (L6-B): a needed Verdlin mushroom / root (soil "by" verdlin, the root bridge over the pit) is a change too
 		var verdlin_jobs: Array = level.data.props.filter(func(d): return String(d.type) == "v6_soil" and String(d.get("by", "")) == "verdlin" and need.has(String(d.flag))).map(func(d): return String(d.flag))
 		verdlin_jobs += level.data.props.filter(func(d): return String(d.type) == "v6_task" and String(d.get("companion", "")) == "verdlin" and level.data.props.any(func(r): return String(r.type) == "v6_root" and String(r.flag) == String(d.flag))).map(func(d): return "%s(verdlin)" % d.flag)
+		var roles: Array = []                  # TASK_50 (L7): the roles that only a ✦ companion can bring or place
+		for d in level.data.props:
+			if String(d.type) == "v6_emblems":
+				roles = ["emblem_grow(✦verdlin)", "emblem_small(✦1)"]
+				for t in level.data.props:
+					if String(t.type) == "v6_task" and need.has(String(t.flag)) and String(t.get("companion", "")) == "verdlin_elder" and String(t.flag) != "order_read":
+						roles.append("%s(✦verdlin)" % t.flag)
 		var forced: Array = []
 		for d in level.data.props:
 			if String(d.type) == "v6_task" and String(d.who) != "hero" and String(d.who) != "pilo" and need.has(String(d.flag)):
@@ -68,14 +78,14 @@ func run() -> void:
 				form_jobs.append("gears(dravo|✦2)")
 			if String(d.type) == "v6_hold":
 				form_jobs.append("hold(✦2)")
-		if form_jobs.is_empty():
+		if form_jobs.is_empty() and roles.is_empty():
 			ok(forced.size() >= 3, "%s: %d forced helper switches %s (+%d Pilo jobs)" % [id, forced.size(), str(forced), pilo_jobs.size()])
 		else:
-			var all: Array = forced + form_jobs + arena_chain + verdlin_jobs
+			var all: Array = forced + form_jobs + arena_chain + verdlin_jobs + roles
 			ok(all.size() >= 3, "%s: %d forced changes %s" % [id, all.size(), str(all)])
 		var gate := prop("v6_gate")
 		var gx: float = gate.global_position.x
-		put(gx - 200.0)
+		put(gx - 200.0, gate.global_position.y - 100.0)
 		level.control.run = 1.0
 		for i in 180:
 			await process_frame

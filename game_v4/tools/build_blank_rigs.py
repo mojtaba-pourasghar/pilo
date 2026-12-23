@@ -121,6 +121,9 @@ RIGS = {
     # TASK_49 (L6): elder Verdlin, the second companion (a leaf-and-root creature) and Capling - placeholders
     "verdlin_elder": creature("stone", "#5f7a3a", "#4a5a30", "#d9643a", 84),
     "capling": creature("stone", "#d9643a", "#e8dcc0", "#8fe0d0", 56),
+    # TASK_50 (L7): the Murk echo (OB68: a faceless shadow with two violet eyes, a smoky tail) and Dustwing - placeholders
+    "echo": creature("bird", "#3b2a55", "#2c2042", "#a77be0", 70),
+    "dustwing": creature("bird", "#e8d27a", "#b9a7e0", "#8fe0d0", 44),
 }
 
 # the root beetle of L4-A (TASK_47) was written into the json by hand: kept as it is

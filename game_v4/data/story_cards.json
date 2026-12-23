@@ -83,5 +83,6 @@
    "W6"
   ],
   "_note": "Q153: text from V6_07 «L6 درهٔ قارچ‌ها»; NEEDS_OWNER_APPROVAL"
- }
+ },
+ "ch01_l7": {"in": ["story_ch01_l7_in_1", "story_ch01_l7_in_2", "story_ch01_l7_in_3"], "mid": ["story_ch01_l7_mid_1"], "mid_partial": ["story_ch01_l7_mid_partial_1"], "out": ["story_ch01_l7_out_1", "story_ch01_l7_out_2"], "full_needs": ["W7"], "_note": "TASK_50: text from V6_07 «L7 باغ پنهان»; NEEDS_OWNER_APPROVAL"}
 }

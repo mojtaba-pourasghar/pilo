@@ -148,7 +148,20 @@
     "perk": {"id": "soft_fall", "name": "aux_perk_soft_fall"},
     "treasure": "tall_ledge"
    },
-   "burrling": {
+   "dustwing": {
+   "name": "aux_dustwing",
+   "card": "aux_card_dustwing",
+   "_note": "TASK_50 (V7 catalog): the pollen moth born of the Murk echoes of L7; its card is L7-A's reward. Power: pollen light (10 s of light, shows a hidden way); perk: spore clouds slow 30% less. NEEDS_OWNER_APPROVAL",
+   "from": "murk_echo",
+   "open_after": "ch01_l7_a",
+   "coins": 700,
+   "diamonds": 54,
+   "rig": "dustwing",
+   "power": {"id": "pollen_light", "name": "aux_power_pollen_light", "cooldown": 20.0, "secs": 10.0},
+   "perk": {"id": "spore_ease", "name": "aux_perk_spore_ease"},
+   "treasure": "dark_room"
+  },
+  "burrling": {
     "name": "aux_burrling",
     "card": "aux_card_burrling",
     "_note": "TASK_48 (V7 catalog): the calm thorn-ball, from Spinroot (EN06); its card is L5-A's reward (open after ch01_l5_a). Its treasures (narrow tunnels) come with L5-B. NEEDS_OWNER_APPROVAL",

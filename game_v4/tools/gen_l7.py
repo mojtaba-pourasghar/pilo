@@ -107,7 +107,7 @@ def make_b(deed: bool):
     finish(L, d, "ch01_l7_b" if deed else "ch01_l7_b_nodeed")
 
 
-make_a()
+# make_a()  # TASK_50: L7-A is the V6 level of tools/levels/build_ch01_l7_a.py
 make_b(True)
 make_b(False)
 print("ok")
