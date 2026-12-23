@@ -122,12 +122,30 @@ RIGS = {
     "verdlin_elder": creature("stone", "#5f7a3a", "#4a5a30", "#d9643a", 84),
     "capling": creature("stone", "#d9643a", "#e8dcc0", "#8fe0d0", 56),
     # TASK_50 (L7): the Murk echo (OB68: a faceless shadow with two violet eyes, a smoky tail) and Dustwing - placeholders
-    "echo": creature("bird", "#3b2a55", "#2c2042", "#a77be0", 70),
     "dustwing": creature("bird", "#e8d27a", "#b9a7e0", "#8fe0d0", 44),
 }
 
 # the root beetle of L4-A (TASK_47) was written into the json by hand: kept as it is
 RIGS["root_beetle"] = json.loads('{"kind": "beast", "height": 50, "parts": {"body": {"parent": null, "at": [0, -27.0], "shape": "ellipse", "size": [43.2, 32.4], "color": "#4a3522", "z": 2, "off": [0, 0]}, "neck": {"parent": "body", "at": [13.5, -5.4], "shape": "capsule", "size": [10.8, 10.8], "color": "#4a3522", "z": 3, "off": [0, -4]}, "head": {"parent": "neck", "at": [4, -8.1], "shape": "ellipse", "size": [27.0, 22.68], "color": "#4a3522", "z": 5, "off": [6, -4]}, "eye": {"parent": "head", "at": [8.64, -4.32], "shape": "ellipse", "size": [6, 8], "color": "#d8f0a0", "z": 7, "off": [0, 0]}, "tail_a": {"parent": "body", "at": [-18.9, 0], "shape": "capsule", "size": [10.8, 19.439999999999998], "color": "#33251a", "z": 1, "off": [-8, -4]}, "tail_b": {"parent": "tail_a", "at": [-16.2, -6], "shape": "ellipse", "size": [17.28, 11.88], "color": "#33251a", "z": 1, "off": [-6, -2]}, "ear_n": {"parent": "body", "at": [-4, -16.2], "shape": "poly", "size": [16, 22], "color": "#9be37a", "z": 6, "off": [0, -8]}, "ear_f": {"parent": "body", "at": [-16, -14.040000000000001], "shape": "poly", "size": [12, 18], "color": "#9be37a", "z": 1, "off": [0, -6]}, "leg_f_near": {"parent": "body", "at": [14, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 4, "off": [0, 7]}, "leg_b_near": {"parent": "body", "at": [-14, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 4, "off": [0, 7]}, "leg_f_far": {"parent": "body", "at": [8, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 1, "off": [0, 7]}, "leg_b_far": {"parent": "body", "at": [-20, 12.959999999999999], "shape": "capsule", "size": [12, 20], "color": "#33251a", "z": 1, "off": [0, 7]}}, "_note": "L4-A root beetle: PLACEHOLDER blank rig (rule 10/27); CH01_L4_ASSETS_NEEDED"}')
+
+# TASK_50 OB68: the Murk echo - a faceless shadow with two purple eyes and a smoky tail (no beak, no mouth)
+def _p(parent, at, shape, size, color, z, off=(0, 0)):
+    return {"parent": parent, "at": list(at), "shape": shape, "size": list(size), "color": color, "z": z, "off": list(off)}
+
+
+RIGS["echo"] = {"kind": "beast", "height": 70, "_note": "PLACEHOLDER blank rig (rule 10/27); CH01_L7_ASSETS_NEEDED", "parts": {
+    "body": _p(None, (0, -35), "ellipse", (46, 50), "#3b2a55", 2),
+    "neck": _p("body", (5, -18), "capsule", (22, 16), "#3b2a55", 3, (0, -4)),
+    "head": _p("neck", (2, -12), "ellipse", (38, 34), "#3b2a55", 5, (0, -4)),
+    "eye": _p("head", (13, -3), "ellipse", (8, 6), "#a77be0", 7),
+    "ear_n": _p("head", (-1, -4), "ellipse", (8, 6), "#a77be0", 7),
+    "ear_f": _p("body", (-8, -12), "ellipse", (34, 30), "#2c2042", 1, (-6, 0)),
+    "tail_a": _p("body", (-20, 8), "ellipse", (32, 24), "#2c2042", 1, (-8, 0)),
+    "tail_b": _p("tail_a", (-22, 2), "ellipse", (22, 14), "#2c2042", 1, (-6, 0)),
+    "leg_f_near": _p("body", (8, 20), "ellipse", (16, 22), "#3b2a55", 4, (0, 7)),
+    "leg_b_near": _p("body", (-10, 20), "ellipse", (14, 18), "#2c2042", 4, (0, 6)),
+    "leg_f_far": _p("body", (14, 18), "ellipse", (12, 16), "#2c2042", 1, (0, 5)),
+    "leg_b_far": _p("body", (-18, 16), "ellipse", (10, 14), "#2c2042", 1, (0, 4))}}
 
 json.dump(RIGS, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("wrote", len(RIGS), "rigs:", ", ".join(RIGS))

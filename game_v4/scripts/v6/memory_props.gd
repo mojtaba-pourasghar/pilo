@@ -514,6 +514,7 @@ class Waves extends V6.Base:
 						if q.z >= 130.0 and (e.pos as Vector2).distance_to(Vector2(q.x, q.y)) <= q.z * 0.9:
 							inside = true
 				e.stun = maxf(0.0, float(e.stun) - delta)
+				rig.modulate.a = 0.55 if float(e.stun) > 0.0 else 1.0      # the bell dries it up: it goes pale
 				if inside:
 					e.lit = float(e.lit) + delta
 					if n != null and n.dark_now():                 # holding it off costs oil
@@ -537,11 +538,6 @@ class Waves extends V6.Base:
 	func _draw() -> void:
 		if _ring_t > 0.0:
 			draw_arc(_ring_at - global_position, 420.0 * (1.0 - _ring_t / 0.5), 0, TAU, 48, Color(0.97, 0.73, 0.33, _ring_t), 8.0)
-		for e in echoes:
-			if float(e.gone) <= 0.0:
-				var p: Vector2 = (e.pos as Vector2) - global_position
-				for s in [-9.0, 9.0]:
-					draw_circle(p + Vector2(s, -12), 5.0 if float(e.stun) <= 0.0 else 2.5, Color("a77be0"))
 		if state == "wave" or state == "rest":
 			var a: HeroBody = st().actor()
 			if a != null:

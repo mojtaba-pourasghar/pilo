@@ -131,7 +131,7 @@ props = [
     {"type": "v6_say", "x": 3500, "y": HY, "key": "l7a_say_east", "r": 80},
     {"type": "v6_task", "x": 3620, "y": HY, "who": "hero", "flag": "spring_calm", "look": "lever", "strike": 3, "r": 90,
      "say": "l7a_say_lever", "tag": "l7a_tag_lever"},
-    {"type": "l1_water", "x0": 3710, "x1": 4490, "y": WATER, "floor": BED, "rim": True, "bed_tint": [0.25, 0.65, 0.7]},
+    {"type": "l1_water", "x0": 3700, "x1": 4500, "y": WATER, "floor": BED, "rim": True, "tight": True, "bed_tint": [0.25, 0.65, 0.7]},
     {"type": "l1_climb", "x": 3760, "y": HY + 10, "y0": HY + 10, "y1": BED, "exit_dir": -1},
     {"type": "l1_climb", "x": 4400, "y": HY + 10, "y0": HY + 10, "y1": BED, "exit_dir": 1},
     {"type": "v6_gate", "x": 4090, "y": BED, "h": 322, "draw_h": 300, "w": 34, "look": "roots", "needs": ["spring_calm"], "why": "l7a_why_grate"},
@@ -143,14 +143,14 @@ props = [
     # the piece of the song stone: in one of the three wings
     {"type": "v6_piece", "id": "P7", "spots": [[440, HY], [3300, AY2], [4760, HY]]},
     # ---------------------------------------------------------------- S7 the lit garden
-    {"type": "v6_zip", "x": 1660, "y": HY, "x1": 3000, "y1": GY, "needs": ["waves_done"]},
+    {"type": "v6_zip", "x": 1660, "y": HY, "x1": 2920, "y1": GY, "needs": ["waves_done"]},
     {"type": "v6_gate", "x": 2820, "y": GY, "h": 600, "draw_h": 380, "w": 50, "look": "roots", "needs": ["waves_done"], "why": "l7a_why_wall"},
-    {"type": "v6_memory", "x": 3200, "y": GY, "flag": "memory_seen", "needs": ["waves_done"], "r": 200, "secs": 8},
-    {"type": "v6_task", "x": 3440, "y": GY, "who": "hero", "flag": "deed_bell", "look": "lever", "strike": 3, "needs": ["memory_seen"], "r": 90,
+    {"type": "v6_memory", "x": 3050, "y": GY, "flag": "memory_seen", "needs": ["waves_done"], "r": 200, "secs": 8},
+    {"type": "v6_task", "x": 3260, "y": GY, "who": "hero", "flag": "deed_bell", "look": "lever", "strike": 3, "needs": ["memory_seen"], "r": 90,
      "say": "l7a_say_deed", "tag": "l7a_tag_deed"},
-    {"type": "v6_dew_store", "x": 3550, "y": GY, "n": 5},
-    {"type": "v6_gate", "x": 3660, "y": GY, "h": 500, "needs": ["memory_seen"], "why": "l7a_why_memory"},
-    {"type": "v6_at", "x": 3720, "y": GY, "flag": "l7a_done", "needs": ["memory_seen"], "say": "l7a_say_done"},
+    {"type": "v6_dew_store", "x": 3360, "y": GY, "n": 5},
+    {"type": "v6_gate", "x": 3460, "y": GY, "h": 500, "needs": ["memory_seen"], "why": "l7a_why_memory"},
+    {"type": "v6_at", "x": 3510, "y": GY, "flag": "l7a_done", "needs": ["memory_seen"], "say": "l7a_say_done"},
 ]
 
 data = {
@@ -180,11 +180,11 @@ data = {
         {"key": "l7a_goal_small", "x": 4390, "y": BED, "until": "has_small"},
         {"key": "l7a_goal_place", "x": 2500, "y": HY, "until": "roles_placed"},
         {"key": "l7a_goal_waves", "x": 2790, "y": HY, "until": "waves_done"},
-        {"key": "l7a_goal_memory", "x": 3200, "y": GY, "until": "memory_seen"},
-        {"key": "l7a_goal_exit", "x": 3850, "y": GY, "until": "l7a_done"}],
+        {"key": "l7a_goal_memory", "x": 3050, "y": GY, "until": "memory_seen"},
+        {"key": "l7a_goal_exit", "x": 3620, "y": GY, "until": "l7a_done"}],
     "resume_flags": [{"flag": "lantern_on", "x": 1900}, {"flag": "garden_open", "x": 2600}, {"flag": "at_hall", "x": 2760}],
     "checkpoints": [[1520, GY - 20], [2500, GY - 20], [2760, HY - 20]],
-    "exit": [3850, GY],
+    "exit": [3620, GY],
     "bounds": [-350, 5300],
     "dew_paths": [[[[1540, GY - 60], [2240, GY - 60]], 100],                        # S1: 8 dew
                   [[[2440, HY - 60], [3100, HY - 60]], 110],
@@ -193,7 +193,7 @@ data = {
                   [[[3800, WATER + 90], [4300, WATER + 90]], 100],
                   [[[2900, GY - 60], [3560, GY - 60]], 90]],
     "cloak": True,
-    "shots": [[x, y] for (a, b, y) in [(1500, 3900, GY - 60), (200, 5000, HY - 60), (2200, 2900, AY1 - 60), (3000, 3700, AY2 - 60),
+    "shots": [[x, y] for (a, b, y) in [(1500, 3620, GY - 60), (200, 5000, HY - 60), (2200, 2900, AY1 - 60), (3000, 3700, AY2 - 60),
                                         (3800, 4400, WATER + 100)]
               for x in range(a, b + 1, 400)],
 }

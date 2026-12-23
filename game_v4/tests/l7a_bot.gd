@@ -249,12 +249,13 @@ func lit_garden() -> void:
 	if dead:
 		return
 	await walk(1660.0, 30.0, "to the rope down to the lit garden")
-	await walk(3000.0, 60.0, "down to the lit garden")
-	await walk(3200.0, 40.0, "the memory")
+	await walk(2920.0, 60.0, "down to the lit garden")
+	await walk(3050.0, 40.0, "the memory")
+	ok(not level.hero.swimming, "the lit garden is dry (the spring above does not reach down here)")
 	await until(func(): return level.v6.has("memory_seen"), 14.0, "the memory of the first heart")
 	if not args.has("nodeed"):
-		await knock("deed_bell", 3390.0, 3440.0)
-	await finish_line(3850.0)
+		await knock("deed_bell", 3210.0, 3260.0)
+	await finish_line(3620.0)
 
 
 # ------------------------------------------------------------------------------------------------ helpers of this level

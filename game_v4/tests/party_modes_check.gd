@@ -41,6 +41,8 @@ func run() -> void:
 					others.append(who)
 		print("--- %s: helper %s, jobs: hero %d, companion %d, helper %d" % [level_id, helper, jobs.hero, jobs.companion, jobs.helper])
 		ok(others.is_empty(), "%s: every job belongs to the hero, the companion or the helper(s) %s %s" % [level_id, str(helpers), str(others)])
+		if arena_id == "":                      # (TASK_50: a level without a guardian, L7-A: the jobs are the whole check)
+			continue
 		var needs := {}
 		for step in Arena.load_data(arena_id).chain:
 			if String(step.by) != "hero":

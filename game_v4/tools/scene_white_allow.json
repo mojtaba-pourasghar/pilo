@@ -106,5 +106,7 @@
  {"level": "ch01_l5_b", "x0": 6990, "x1": 7100, "y0": 860, "y1": 960, "why": "the pale painted sky seen between the vines / the painted clouds of the backdrop (old-kit background art, looked at, step 115; NEEDS_OWNER_APPROVAL)", "until_final_art": true},
  {"level": "ch01_l5_b", "x0": 7870, "x1": 7970, "y0": 860, "y1": 960, "why": "the pale painted sky seen between the vines / the painted clouds of the backdrop (old-kit background art, looked at, step 115; NEEDS_OWNER_APPROVAL)", "until_final_art": true},
  {"level": "ch01_l5_b", "x0": 5740, "x1": 5840, "y0": 1400, "y1": 1500, "why": "the pale painted sky seen between the vines / the painted clouds of the backdrop (old-kit background art, looked at, step 115; NEEDS_OWNER_APPROVAL)", "until_final_art": true},
- {"level": "ch01_l6_a", "x0": 4430, "x1": 4610, "y0": 880, "y1": 1060, "why": "the painted highlight of the heart pickup (designed glow, approved Q124 for hearts)"}
+ {"level": "ch01_l6_a", "x0": 4430, "x1": 4610, "y0": 880, "y1": 1060, "why": "the painted highlight of the heart pickup (designed glow, approved Q124 for hearts)"},
+ {"level": "ch01_l7_a", "x0": 2915, "x1": 2965, "y0": 1925, "y1": 1970, "why": "the painted glint on the hub heart pickup (designed highlight)"},
+ {"level": "ch01_l7_a", "x0": 3700, "x1": 4500, "y0": 2025, "y1": 2060, "why": "the surface light line of the spring water (the same water as L1)"}
 ]
