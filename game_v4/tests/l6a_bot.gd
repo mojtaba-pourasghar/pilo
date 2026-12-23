@@ -44,7 +44,7 @@ func play_l6a() -> void:
 			await tick()
 			tt += 1.0 / 60.0
 		level.control.run = 0.0
-		check(level.v6.actor().global_position.x < 430.0, "the gate before the valley stays shut without the seed pouch")
+		check(level.v6.actor().global_position.x < 600.0, "the gate before the valley stays shut without the seed pouch")
 		ok(not level.v6.has("s1_grown"), "L6-A without the seed pouch stops at the role gate")
 		return
 	await until(func(): return task("pouch_out").done, 4.0, "done: pouch_out")

@@ -344,7 +344,8 @@ class Plank extends Node2D:
 		var y1 := float(d.get("y1", d.y)) - float(d.y)
 		Props.one_way_body(self, Vector2(0, 0), Vector2(x1, y1))
 		z_index = -1 if String(d.type) != "log" else 1
-		if String(d.type) == "walkway":
+		# TASK_49: "rests" (on both rims of a pit) or "stalk" (on giant mushroom stems): no hanging roots
+		if String(d.type) == "walkway" and not d.has("rests") and not d.has("stalk"):
 			for x in [x1 * 0.08, x1 * 0.92]:
 				var r := HangRoot.new()
 				r.d = {"h": 1100.0}
@@ -365,6 +366,32 @@ class Plank extends Node2D:
 				draw_texture_rect(bt, Rect2(-50.0, -bh * 0.3, bl + 80.0, bh), false)
 				draw_set_transform(Vector2.ZERO)
 				return
+		if d.has("stalk"):                                   # the giant mushrooms that carry a crown's boards down to the ground
+			var foot := float(d.stalk) - float(d.y)
+			for sx in [x1 * 0.2, x1 * 0.8]:
+				# a bent stem, narrow at the neck and swelling to the foot (no ruled vertical lines, rules 16 / 25)
+				var left := PackedVector2Array()
+				var right := PackedVector2Array()
+				for i in 13:
+					var k := i / 12.0
+					var cx: float = sx + sin(k * PI * 1.6 + sx) * 18.0
+					var half := 15.0 + 14.0 * k * k + sin(k * 23.0 + sx) * 2.5
+					left.append(Vector2(cx - half, lerpf(30.0, foot, k)))
+					right.append(Vector2(cx + half, lerpf(30.0, foot, k)))
+				var mid := PackedVector2Array()
+				for i in 13:
+					mid.append(left[i].lerp(right[i], 0.3))
+				right.reverse()
+				left.append_array(right)
+				draw_colored_polygon(left, Color("9c8462"))
+				draw_polyline(mid, Color("b7a17c"), 7.0)
+				for i in 6:
+					draw_circle(mid[i * 2 + 1] + Vector2(9, 0), 4.0 + (i % 3), Color("7d6749"))
+			var cap := PackedVector2Array()
+			for i in 17:
+				var a := PI * i / 16.0
+				cap.append(Vector2(x1 * 0.5 - cos(a) * (x1 * 0.5 + 40.0), 66.0 - sin(a) * 56.0))
+			draw_colored_polygon(cap, Color("a9503c"))
 		var t := Props.tex(name)
 		if t == null:
 			return

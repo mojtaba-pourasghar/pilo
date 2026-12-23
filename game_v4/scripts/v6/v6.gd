@@ -1569,7 +1569,21 @@ class Treasure extends Base:
 		var room := float(d.get("room", 160.0))
 		# the room behind: a dark hollow in the rock with the chest
 		if bool(d.get("wall", true)):
-			draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
+			if d.get("soft", false):                             # (TASK_49: a root hollow with a ragged edge, no ruled lines: rules 16 / 25)
+				var hole := PackedVector2Array([Vector2(10, 0)])
+				for i in 25:
+					var a := PI - PI * i / 24.0
+					var k := 1.0 + 0.10 * sin(i * 2.7) + 0.05 * sin(i * 7.3)
+					hole.append(Vector2(10.0 + (room + 60.0) * 0.5 + cos(a) * (room + 60.0) * 0.5 * k, -sin(a) * h * k))
+				hole.append(Vector2(room + 70.0, 0))
+				for r in 3:                                       # (three rings, each lighter: it dissolves into the rock)
+					var ring := PackedVector2Array()
+					var mid := Vector2(10.0 + (room + 60.0) * 0.5, 0)
+					for q in hole:
+						ring.append(mid + (q - mid) * (1.0 + 0.09 * (2 - r)))
+					draw_colored_polygon(ring, Color(0.11, 0.16, 0.17, [0.18, 0.4, 0.92][r]))
+			else:
+				draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
 		if not taken:
 			var c := Vector2(room, 0)
 			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))

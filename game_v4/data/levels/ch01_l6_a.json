@@ -46,6 +46,10 @@
   ],
   [
    4600,
+   "envE"
+  ],
+  [
+   6050,
    "envA_old"
   ]
  ],
@@ -109,6 +113,14 @@
    ]
   ]
  ],
+ "soft_steps": [
+  {
+   "x": 6050,
+   "low": 1270,
+   "high": 1000,
+   "w": 260
+  }
+ ],
  "party": {
   "hero": "grandfather",
   "companion": "pilo_elder",
@@ -136,21 +148,24 @@
    "x0": 4780,
    "x1": 5060,
    "x": 4780,
-   "y": 640
+   "y": 640,
+   "stalk": 1020
   },
   {
    "type": "walkway",
    "x0": 5140,
    "x1": 5920,
    "x": 5140,
-   "y": 300
+   "y": 300,
+   "stalk": 1020
   },
   {
    "type": "walkway",
    "x0": 5636,
    "x1": 6054,
    "x": 5636,
-   "y": 1000
+   "y": 1000,
+   "rests": true
   },
   {
    "type": "v6_at",
@@ -180,7 +195,7 @@
   },
   {
    "type": "v6_gate",
-   "x": 430,
+   "x": 600,
    "y": 1000,
    "needs": [
     "pouch_out"
@@ -189,10 +204,10 @@
   },
   {
    "type": "v6_say",
-   "x": 560,
+   "x": 660,
    "y": 1000,
    "key": "l6a_say_lesson",
-   "r": 100,
+   "r": 60,
    "needs": [
     "pouch_out"
    ]
@@ -633,6 +648,7 @@
    "aux": "burrling",
    "room": 60,
    "h": 200,
+   "soft": true,
    "key": "ch01_l6_a_burrling",
    "reward": {
     "coins": 120,

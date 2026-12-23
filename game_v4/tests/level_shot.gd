@@ -55,6 +55,8 @@ func _run() -> void:
 	await create_timer(float(args.get("intro_wait", "2.0")) if args.has("intro") else 2.0, true, false, true).timeout
 	var level: Node2D = current_scene
 	var hero: HeroBody = level.hero
+	for door in get_nodes_in_group("v6_arena"):          # (step 116: photos of the world, not of a guardian's arena: it would take the screen)
+		door.set("freed", true)
 	DirAccess.make_dir_recursive_absolute(String(args.out))
 	level.control.set_process(false)
 	if args.has("key") and level.key_node != null:      # stand beside the time key of this play
@@ -83,6 +85,14 @@ func _run() -> void:
 			await create_timer(0.5, true, false, true).timeout
 			level.control.holding = true
 		await create_timer(float(args.get("wait", "2.0")), true, false, true).timeout
+		if paused:          # (step 116: a way-back window or an arena the hero was put beside paused the game: shut it, look again)
+			for w in get_nodes_in_group("trace_window"):
+				w.call("close")
+			for w in get_nodes_in_group("arena"):
+				w.queue_free()
+			await process_frame
+			paused = false
+			await create_timer(1.0, true, false, true).timeout
 		if hero.vine != null and not args.has("hold"):   # (the drop caught a vine: a walking picture is taken from the ground)
 			hero.vine.call("let_go")
 			hero.vine = null

@@ -29,20 +29,20 @@ XS = [1740, 2000, 2260, 2520, 2780, 3040]
 LAYOUTS = ["LRLLRR", "RLRLLR", "LLRRLR"]
 
 
-def ledge(x0, x1, y):
-    return {"type": "walkway", "x0": x0, "x1": x1, "x": x0, "y": y}
+def ledge(x0, x1, y, **kw):
+    return dict({"type": "walkway", "x0": x0, "x1": x1, "x": x0, "y": y}, **kw)
 
 
 ground = [[[-500, Y], [650, Y], [664, PIT1], [1156, PIT1], [1170, Y], [1600, Y], [1614, PIT2], [3166, PIT2], [3180, Y], [5640, Y], [5654, PIT5], [6036, PIT5], [6050, Y], [9200, Y]]]
-boards = [ledge(4780, 5060, A_Y), ledge(5140, 5920, TOP), ledge(5636, 6054, Y)]
+boards = [ledge(4780, 5060, A_Y, stalk=Y + 20), ledge(5140, 5920, TOP, stalk=Y + 20), ledge(5636, 6054, Y, rests=True)]
 
 props = [
     # ---------------------------------------------------------------- S1 the valley
     {"type": "v6_at", "x": 100, "y": Y, "flag": "at_valley", "say": "l6a_say_start", "r": 160, "pan": [7600, 900], "pan_secs": 2.5, "intro": True},
     {"type": "v6_task", "x": 330, "y": Y, "who": "hero", "flag": "pouch_out", "look": "beam", "hold": 0.6, "tool": "seed_pouch",
      "say": "l6a_say_pouch", "tag": "l6a_tag_pouch"},
-    {"type": "v6_gate", "x": 430, "y": Y, "needs": ["pouch_out"], "why": "l6a_why_pouch"},
-    {"type": "v6_say", "x": 560, "y": Y, "key": "l6a_say_lesson", "r": 100, "needs": ["pouch_out"]},
+    {"type": "v6_gate", "x": 600, "y": Y, "needs": ["pouch_out"], "why": "l6a_why_pouch"},
+    {"type": "v6_say", "x": 660, "y": Y, "key": "l6a_say_lesson", "r": 60, "needs": ["pouch_out"]},
     {"type": "l1_climb", "x": 700, "y": Y + 20, "y0": Y + 20, "y1": PIT1, "exit_dir": -1},          # out of the dip: only back
     {"type": "v6_soil", "id": "s1", "x": 910, "y": PIT1, "soil": "wet", "cap_y": CAP, "cap_w": 240, "needs": ["pouch_out"],
      "flag": "s1_grown", "r": 70},
@@ -96,7 +96,7 @@ props = [
     # ---------------------------------------------------------------- S5 the root tunnel (the Burrling's)
     {"type": "v6_say", "x": 5720, "y": Y, "key": "l6a_say_tunnel", "r": 90},
     {"type": "l1_climb", "x": 5690, "y": Y + 20, "y0": Y + 20, "y1": PIT5, "exit_dir": -1},
-    {"type": "v6_treasure", "x": 5840, "y": PIT5, "aux": "burrling", "room": 60, "h": 200, "key": "ch01_l6_a_burrling",
+    {"type": "v6_treasure", "x": 5840, "y": PIT5, "aux": "burrling", "room": 60, "h": 200, "soft": True, "key": "ch01_l6_a_burrling",
      "reward": {"coins": 120, "materials": {"silver": 1}, "skin": "skin_gf_mushroom_cape"}},
     {"type": "v6_secret", "x": 5760, "y": PIT5 - 40},                                               # clocket 3
     # ---------------------------------------------------------------- S6 the arena
@@ -120,8 +120,9 @@ data = {
     "_note": "TASK_49: built in the V6 format from CH01_L6_PUZZLES_AND_SURVIVAL (L6-A; H7: replaces the pre-V6 file of tools/gen_l6.py). Written by tools/levels/build_ch01_l6_a.py - change it there.",
     "objective": "l6a_goal", "difficulty": 4.0, "duration_target": 110, "bottom": 1900, "stars": [35, 70, 105],
     "cages": [], "key_spots": [], "sections": [], "vines": [], "enemies": [],
-    "zones": [[-100000, "envA_old"], [1600, "envB"], [3450, "envD"], [4600, "envA_old"]],
+    "zones": [[-100000, "envA_old"], [1600, "envB"], [3450, "envD"], [4600, "envE"], [6050, "envA_old"]],
     "ground": ground,
+    "soft_steps": [{"x": 6050, "low": PIT5, "high": Y, "w": 260}],          # (the tunnel's east rim: a ragged rock face, no ruled line)
     "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "posts": [
         {"id": "f1", "helper": "fenwyl", "x": 1360, "y": Y, "line": "l6a_help_f1"},
         {"id": "t1", "helper": "tamrel", "x": 1500, "y": Y, "line": "l6a_help_t1"}]},
