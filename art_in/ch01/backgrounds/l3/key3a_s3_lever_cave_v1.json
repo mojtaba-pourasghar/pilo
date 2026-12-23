@@ -1,7 +1,0 @@
-{
- "id": "key3a_s3_lever_cave",
- "prompt": "2D side-scrolling platformer game background, strict side view, walkable ground along the bottom third, wide panorama. Bright saturated glossy mobile-game cartoon illustration, thick dark-navy outlines, soft painterly gradients, chunky rounded shapes, two-tone cel shading with glossy highlights, sellable casual-game quality, subtle Persian tile and arabesque motifs carved in old stones.  Long ago: warm glowing colors with soft light-blue rim light, light from top-left. A dark cave chamber above a waterfall (deep teal-black), two turquoise pools at different heights, three old wood-and-iron levers on stone ledges, a round stone gate, faint carved fish murals, torch-amber light shafts. Layered depth: far, middle and near layers for parallax. Painted fully edge to edge. No pure white anywhere (foam and mist are pale teal). No characters, no animals, no text, no letters, no logo.",
- "model": "@cf/leonardo/lucid-origin",
- "size": "1536x768",
- "status": "draft"
-}

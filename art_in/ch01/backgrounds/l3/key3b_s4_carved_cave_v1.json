@@ -1,7 +1,0 @@
-{
- "id": "key3b_s4_carved_cave",
- "prompt": "2D side-scrolling platformer game background, orthographic flat side view like a theatre stage, no perspective, no vanishing point, the ground is a horizontal strip running left to right along the bottom third, wide panorama. Bright saturated glossy mobile-game cartoon illustration, thick dark-navy outlines, soft painterly gradients, chunky rounded shapes, two-tone cel shading with glossy highlights, sellable casual-game quality, subtle Persian tile and arabesque motifs carved in old stones.  Present day: slightly weary colors with soft orange rim light, light from top-left. A dark cave chamber seen from the side, a horizontal empty stone channel running left to right along the floor and three small stone sluice gates in the back wall, faint carved wave patterns (no writing), a log raft resting in the dry channel, a heavy round stone pressure plate. Layered depth: far, middle and near layers for parallax. Painted fully edge to edge. No pure white anywhere (foam and mist are pale teal). No characters, no animals, no text, no letters, no logo, no signature, no artist mark, no black bars, full-bleed image.",
- "model": "@cf/leonardo/lucid-origin",
- "size": "1536x768",
- "status": "draft"
-}
