@@ -142,6 +142,9 @@ func arena_drive(a: Arena, mode: String) -> void:
 			away = perp.normalized() if perp.length() > 0.02 else dir.orthogonal()
 			if a._clamp((h.pos as Vector2) + away * 0.6).distance_to((h.pos as Vector2) + away * 0.6) > 0.1:
 				away = -away
+		if a.boss.attack.has("gap_at"):                       # TASK_49: the ring of little shrooms: out through its gap
+			var gap: Vector2 = a._clamp(a.boss.attack.gap_at)
+			away = (gap - (h.pos as Vector2)).limit_length(1.0) if gap.distance_to(h.pos) > 0.1 else Vector2.ZERO
 		a.move = away
 		if float(a.boss.t) < 0.3:
 			a.do_dodge()

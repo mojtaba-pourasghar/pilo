@@ -433,6 +433,9 @@ func _ready() -> void:
 		companion.kind_id = "pilo_elder" if String(data.companion_id) == "pilo_elder" else "pilo"
 		companion.hero = hero
 		companion.level = self
+		for other in data.get("companions", []):          # TASK_49: the second companion, when he has it (✦ changes)
+			if String(other) != companion.kind_id and Inventory.has_companion(String(other)):
+				companion.others.append(String(other))
 		add_child(companion)
 	if bool(data.get("l1", false)):
 		_l1_setup()

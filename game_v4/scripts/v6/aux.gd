@@ -60,6 +60,8 @@ func _ready() -> void:
 				h.air_k = float(perk.get("value", 1.15))
 			"dew_trail":
 				level.set_meta("dew_trail", true)
+			"soft_fall":                                      # TASK_49 (Capling): a long fall does no harm
+				level.set_meta("soft_fall", true)
 			"thorn_safe":                                     # Burrling (TASK_48): a marked thorn root (OB53) does not hurt
 				level.set_meta("thorn_safe", true)
 	Snd.play("dew", -6.0, 1.3)
@@ -104,6 +106,12 @@ func use() -> bool:
 			if h.is_on_floor() and not h.swimming and _open_near(h, float(def.power.get("reach", 320.0))):
 				_puff = 0.6
 				did = true
+		"cap_spring":                                         # TASK_49 (Capling): a one-shot spring mushroom at his feet
+			if h.is_on_floor() and not h.swimming:
+				_puff = 0.6
+				did = true
+				h.velocity.y = -V6Mush.SPRING_V
+				h.state = "jump"
 		"water_lamp":                                         # Brinelet: light under water and 5 s more air
 			if h.swimming:
 				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))

@@ -149,6 +149,8 @@ class HelperZone extends V6.Base:
 	var smokes := 0
 	var stings := 0
 	var _buzz := 0.0
+	var hooks := 0                  ## tasho: golden hook points reached
+	var _hook := -1
 	var taken := false
 
 	func _ready() -> void:
@@ -254,6 +256,27 @@ class HelperZone extends V6.Base:
 					level.call("_banner", Strings.t("treasure_got") % UI.fa(int(r.get("coins", 0))))
 					if lent:
 						level.say_queued(Strings.t("treasure_trial_over") % [Strings.t("helper_zago"), UI.fa(int(Inventory.helper_def("zago").get("coins", 600)))], 4.0, "treasure_trial_over")
+			"tasho":                                       # TASK_49: golden hooks: in the air beside one, his rope pulls him up to it
+				if not present():
+					_hook = -1
+					return
+				var pts: Array = d.get("points", [])
+				if _hook < 0 and _in and not a.is_on_floor() and a.velocity.y < 200.0:
+					for i in pts.size():
+						var p := Vector2(float(pts[i][0]), float(pts[i][1]))
+						if p.y < a.global_position.y - 60.0 and p.distance_to(a.global_position) < float(d.get("reach", 330.0)):
+							_hook = i
+							Snd.play("rope_cut", -6.0, 1.5)
+							break
+				if _hook >= 0:
+					var to := Vector2(float(pts[_hook][0]), float(pts[_hook][1])) - a.global_position
+					if to.length() < 50.0:
+						hooks += 1
+						_hook = -1
+						a.velocity = Vector2(a.facing * 260.0, -720.0)     # let go with a last swing up
+						a.state = "jump"
+					else:
+						a.velocity = to.normalized() * 950.0
 			"perin":
 				if present() and _in and not a.is_on_floor() and not a.swimming:
 					# (L5-B: a negative "fall" is the crown's wind: the glider rises with it)
@@ -280,6 +303,14 @@ class HelperZone extends V6.Base:
 		return [[a.global_position - global_position + Vector2(0, -260), Strings.t("treasure_trial") % Strings.t("helper_" + hid()), 22, Color("9fe6c8")]]
 
 	func _draw() -> void:
+		if hid() == "tasho":                                     # the golden hooks on their pegs, and his rope while it pulls
+			for i in (d.get("points", []) as Array).size():
+				var q := Vector2(float(d.points[i][0]), float(d.points[i][1])) - global_position
+				draw_line(q + Vector2(0, -60), q, Color("5a3d22"), 8.0)
+				draw_arc(q + Vector2(0, 10), 14.0, -0.6, PI * 1.1, 14, Color("f3c24d"), 6.0)
+				if i == _hook:
+					draw_line(q + Vector2(0, 16), st().actor().global_position + Vector2(0, -70) - global_position, Color("c8a15a"), 4.0)
+			return
 		if hid() == "zago":
 			var hx := chest_at().x - global_position.x           # the hive hangs from the branch over the chest (rule 17)
 			draw_line(Vector2(hx, -260), Vector2(hx, -170), Color("5a3d22"), 6.0)

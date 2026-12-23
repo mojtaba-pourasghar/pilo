@@ -245,6 +245,7 @@ class FallHurt extends V6.Base:
 			return
 		if _air and a.global_position.x > float(d.x0) and a.global_position.x < float(d.x1) and a.global_position.y - _top > float(d.get("drop", 260.0)):
 			falls += 1
-			level.call("hurt", a.global_position.x, "fall", int(d.get("halves", 1)))
+			if not level.has_meta("soft_fall"):       # (TASK_49: Capling's perk)
+				level.call("hurt", a.global_position.x, "fall", int(d.get("halves", 1)))
 		_air = false
 		_top = INF

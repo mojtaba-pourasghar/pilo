@@ -118,6 +118,9 @@ RIGS = {
     "rootstomp": creature("stone", "#6b5a3a", "#55482f", "#9be37a", 66),
     "leaf_man": person("#5f7a3a", "#4a5a30", "#8dbf5a", "#b09a70", "staff", "#8dbf5a", 0.95, 0.9),
     "burrling": creature("stone", "#8a6a3c", "#6a5230", "#9fc46a", 60),
+    # TASK_49 (L6): elder Verdlin, the second companion (a leaf-and-root creature) and Capling - placeholders
+    "verdlin_elder": creature("stone", "#5f7a3a", "#4a5a30", "#d9643a", 84),
+    "capling": creature("stone", "#d9643a", "#e8dcc0", "#8fe0d0", 56),
 }
 
 # the root beetle of L4-A (TASK_47) was written into the json by hand: kept as it is

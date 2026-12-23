@@ -26,7 +26,7 @@ func _ready() -> void:
 	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
 	hint_rect = Rect2(Vector2(24.0, 164.0) * _k, Vector2(72, 72) * _k)
 	aux_rect = Rect2(Vector2(_view.x - 600.0 * _k, _view.y - 214.0 * _k), Vector2(84, 84) * _k)
-	form_rect = Rect2(Vector2(330.0 * _k, _view.y - 86.0 * _k), Vector2(72, 64) * _k)
+	form_rect = Rect2(Vector2(330.0 * _k, _view.y - 86.0 * _k), Vector2(72 if level.data.get("companions", []).is_empty() else 132, 64) * _k)
 	_pad = Pad.new()
 	_pad.hud = self
 	add_child(_pad)
@@ -307,4 +307,9 @@ class Pad extends Control:
 			var r2 := hud.form_rect
 			draw_rect(r2, Color("3a2f5a"))
 			draw_rect(r2, Color("e8b94a"), false, 3.0)
-			_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))
+			if (level.companion.get("others") as Array).is_empty():
+				_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))
+			else:                                          # TASK_49: which companion walks with him now
+				var who := String(level.companion.get("kind_id"))
+				var tag := Strings.t("form_verdlin") if who == "verdlin_elder" else Strings.t("form_pilo") + UI.fa(int(level.companion.call("current_form")))
+				_text(r2.get_center() + Vector2(0, 8 * k), "✦ " + tag, int(19 * k))

@@ -57,7 +57,7 @@ def make_a():
     life_open(L, [(J + 3400, J + 6000)], [1.0, 0.92, 0.7, 0.18], [1.0, 0.9, 0.62])
     L.coins([400, 800, 1200, 3200, 3500, 4000, 4400, J + 400, J + 700, J + 1400, J + 2200, J + 2600, J + 3300, J + 3800, J + 4500, J + 5000])
     L.pick += [{"type": "pickup", "kind": "coin", "x": x, "y": 770} for x in (1950, 2350, 2750)]
-    finish(L, d, "ch01_l6_a")
+    pass  # TASK_49: ch01_l6_a.json is the V6 file of tools/levels/build_ch01_l6_a.py now; this pre-V6 writer must not overwrite it
 
 
 def make_b(deed: bool):

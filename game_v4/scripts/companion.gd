@@ -82,7 +82,77 @@ func _ready() -> void:
 var form := 0                          ## 0 = its stage (nothing chosen yet)
 
 
+## TASK_49: the second companion. "others": the story companions of this level besides Pilo (level data "companions"); one walks
+## with him at a time and ✦ goes through the looks: Pilo's forms, then the other(s). Empty = one companion (every level before L6).
+var others: Array = []
+var swaps := 0
+
+
+func looks() -> Array:
+	var out: Array = []
+	var pilo_top := elder_stage() if "pilo_elder" in [kind_id] + others else 0
+	for f in maxi(pilo_top, 0):
+		out.append(["pilo_elder", f + 1])
+	for o in ([kind_id] + others):
+		if o != "pilo_elder" and not out.has([o, 1]):
+			out.append([o, 1])
+	return out
+
+
+func look_now() -> Array:
+	return [kind_id, current_form() if kind_id == "pilo_elder" else 1]
+
+
+## walk as another of his companions (a puff of light where one leaves and the other comes: rule 16)
+func become(to: String, to_form := 1) -> void:
+	if to == kind_id:
+		if to == "pilo_elder":
+			set_form(to_form)
+		return
+	var from := kind_id
+	if not others.has(from):
+		others.append(from)
+	others.erase(to)
+	kind_id = to
+	swaps += 1
+	order_stay = false
+	_rig.queue_free()
+	_build_rig()
+	if to == "pilo_elder":
+		form = to_form
+		_cfg.scale = _elder_base() * (ELDER_FORM2 if form >= 2 else 1.0)
+	_rig.scale = Vector2(_face, 1.0) * float(_cfg.scale)
+	add_child(_rig)
+	_ring()
+	Snd.play("switch_role", -6.0, 1.2 if to == "pilo_elder" else 0.8)
+
+
+func _elder_base() -> float:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+	return maxf(float(d.stage_rules["1"].scale) * ELDER_SIZE, MIN_CUB_SCALE)
+
+
+func _build_rig() -> void:
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+	if kind_id == "verdlin_elder":                    # PLACEHOLDER rig (rule 27) until its parts sheet
+		stage = 1
+		_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
+		_cfg.scale = 1.0
+		var b := BlankRig.make("verdlin_elder")
+		_rig = b
+		return
+	stage = elder_stage()
+	_cfg = (d.stage_rules["1"] as Dictionary).duplicate()
+	_cfg.scale = _elder_base()
+	var cub := FoxRig.new()
+	cub.build(d.stages[0].rig)
+	cub.modulate = ELDER_TINT
+	_rig = cub
+
+
 func current_form() -> int:
+	if kind_id == "verdlin_elder":
+		return 0
 	return form if form > 0 else stage
 
 
@@ -95,6 +165,8 @@ static func elder_stage() -> int:
 
 
 func form_count() -> int:
+	if not others.is_empty():
+		return looks().size()
 	if kind_id == "pilo_elder":
 		return mini(stage, 2)
 	var top := stage
@@ -104,6 +176,12 @@ func form_count() -> int:
 
 
 func next_form() -> void:
+	if not others.is_empty():
+		var all := looks()
+		var i := all.find(look_now())
+		var nx: Array = all[(i + 1) % all.size()]
+		become(String(nx[0]), int(nx[1]))
+		return
 	var n := form_count()
 	if n <= 1:
 		return
@@ -453,5 +531,9 @@ func _physics_process(delta: float) -> void:
 		rate = 0.6 + absf(_vel.x) / 600.0
 	_phase += delta * rate
 	_rig.scale = Vector2(_face * float(_cfg.scale), float(_cfg.scale))
-	_rig.anim(st, _phase if st in ["idle", "walk", "run", "happy", "jump", "fall", "sit"] else _anim_t, delta)
+	if _rig is BlankRig:                              # TASK_49: Verdlin's placeholder rig
+		(_rig as BlankRig).pose = {"walk": "walk", "run": "run", "happy": "happy", "attack": "attack", "jump": "jump", "fall": "jump"}.get(st, "idle")
+		(_rig as BlankRig).tick(delta, _vel.x)
+	else:
+		_rig.anim(st, _phase if st in ["idle", "walk", "run", "happy", "jump", "fall", "sit"] else _anim_t, delta)
 	_update_bubble(delta)

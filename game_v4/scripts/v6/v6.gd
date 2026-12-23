@@ -25,6 +25,11 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_sound": n = Water.new()
 		"v6_treasure": n = Treasure.new()
 		"v6_dew_store": n = DewStore.new()
+		"v6_soil": n = V6Mush.Soil.new()
+		"v6_soil_bed": n = V6Mush.Bed.new()
+		"v6_rings": n = V6Mush.Rings.new()
+		"v6_sporefall": n = V6Mush.SporeFall.new()
+		"v6_spork": n = V6Mush.Spork.new()
 		"v6_golden": n = Golden.new()
 		"v6_zip": n = Zip.new()
 		"v6_beat": n = V6Root.Beat.new()
@@ -342,6 +347,8 @@ class Task extends Base:
 			return "needs"
 		if not Pieces.has_all(d.get("pieces", [])):           # TASK_46 (H2): P2 sits on the side hatch: W3 needs it
 			return "piece"
+		if d.has("companion") and (level.companion == null or String(level.companion.get("kind_id")) != String(d.companion)):
+			return "companion"                                  # TASK_49: only the companion walking with him now (✦)
 		if d.has("form") and level.companion != null and int(level.companion.call("current_form")) != int(d.form):
 			return "form"                                       # TASK_46 part B (H4): Pilo has to be in this form (✦)
 		var tool := String(d.get("tool", ""))
@@ -1052,6 +1059,8 @@ class ArenaDoor extends Base:
 		var k := float(d.get("scale", 0.62))
 		rig.scale = Vector2(-k, k)
 		rig.position.y = 6.0
+		if d.has("cap"):                                     # TASK_49: placeholder mushroom cap over the borrowed rig
+			rig.add_child(V6Mush.cap_shape(Color(String(d.cap))))
 		body = StaticBody2D.new()
 		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
@@ -1097,6 +1106,8 @@ class ArenaDoor extends Base:
 		freed = true
 		body.queue_free()
 		rig.build(String(d.get("freed", "en02_barkshield_freed")))
+		if d.has("cap"):                                     # its cap takes its colour back
+			rig.add_child(V6Mush.cap_shape(Color(String(d.get("cap_freed", "#d9643a")))))
 		Snd.play("boss_free", -2.0)
 		var pay := Economy.guardian_reward(String(level.get("level_id")))      # Q139: freeing the guardian pays (from level 3)
 		if pay > 0:

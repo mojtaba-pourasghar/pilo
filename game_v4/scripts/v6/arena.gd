@@ -58,6 +58,8 @@ var _veil: ColorRect
 var fall_t := 0.0                ## B: the rope is loosed from the pipe behind it: the log comes down (V6_04)
 var chosen := ""                 ## TASK_48 (H8): the helper picked at the arena gate ("" = the data's helper / ARENA_HELPER)
 var fountains := 0               ## TASK_48 (L5-A): times the guardian was led into the fountain (tests)
+var springs: Array = []          ## TASK_49 (L6-A): the two planting places: {pos, t (growth left, -1 = bare)}
+var flings := 0                  ## TASK_49: times its jump was thrown off a spring mushroom (tests)
 var spore := {}                  ## TASK_47 (L4-B Stiltmurk): the spore cloud on the floor {pos, r, t}: slows, no harm; Pilo's spark clears it
 var blind := 0.0                 ## TASK_46 (L3-A Brinelet): the lantern's glare: the edges go dark (amber/teal, never white: H6)
 var dark_t := 0.0                ## TASK_46 (L3-B Murk, phase 2): it swallows the light: 3 s only the lantern shows, then dazed 2 s
@@ -101,7 +103,10 @@ func _ready() -> void:
 	var rig := PartRig.new()
 	_world.add_child(rig)
 	rig.build(String(d.boss.rig))
+	_cap(rig)
 	boss = {"rig": rig, "pos": Vector2(5.2, 2.0), "face": -1.0, "state": "idle", "t": 1.6, "attack": {}, "stun": 0.0, "distract": 0.0, "hp": 100.0, "stuck": 0.0, "goto": Vector2.INF}
+	for s in (d.get("secret", {}) as Dictionary).get("spring", []):
+		springs.append({"pos": Vector2(float(s[0]), float(s[1])), "t": -1.0})
 	if d.has("intro"):
 		say(String(d.intro))
 	var top := CanvasLayer.new()
@@ -117,6 +122,13 @@ func _ready() -> void:
 	Snd.play("arena_in", -4.0)
 	_drop_heal()
 	_place()
+
+
+## TASK_49: a PLACEHOLDER mushroom cap over a guardian whose own rig sheet is not made yet ("boss": {"cap": colour})
+func _cap(rig: PartRig) -> void:
+	if not d.boss.has("cap"):
+		return
+	rig.add_child(V6Mush.cap_shape(Color(String(d.boss.cap))))
 
 
 ## TASK_48 (V7 H8): from L5 one helper of the world fights, picked at the gate; the chain is role-based: "chains" holds one for
@@ -265,6 +277,12 @@ func do_attack() -> bool:
 		Snd.play("arrow", -3.0)                              # TASK_47 (L4-B secret): an arrow at the hanging root while it stands
 		_drain(secret)                                       # under it: the root drops and ties its legs 3 s (double window)
 		return true
+	for s in springs:
+		if float(s.t) < 0.0 and (h.pos - (s.pos as Vector2)).length() < 0.6:
+			s.t = float((d.secret as Dictionary).get("grow", 1.5))
+			say("arena_spring_planted")
+			Snd.play("dew", -4.0, 1.7)
+			return true
 	var first := _step()
 	if not first.is_empty() and String(first.by) == "hero" and String(first.act) == "hook" and dist < float(first.get("reach", 2.6)) and (chain_i > 0 or is_open()):
 		Snd.play("rope_cut", -4.0, 1.3)                      # the grandfather's hook catches its lantern from a few steps
@@ -309,6 +327,10 @@ func do_companion() -> bool:
 	if not step.is_empty() and String(step.by) == "companion" and (chain_i > 0 or is_open()):
 		if String(step.act) == "distract":
 			boss.distract = 3.0
+		elif String(step.act) == "grab":                     # TASK_49: elder Verdlin's roots hold its feet 3 s
+			boss.stuck = maxf(float(boss.stuck), float(step.get("secs", 3.0)))
+			boss.state = "idle"
+			boss.t = 0.8
 		_advance_chain()
 	else:
 		boss.distract = 1.5
@@ -335,6 +357,9 @@ func do_helper() -> bool:
 	p.cool = float(cfg.active.cooldown) * float(fx.cooldown_k)
 	p.act = 0.7
 	Snd.play("shield_spark" if String(cfg.active.role) != "distract" else "quorin_flash", -3.0)
+	if String(cfg.active.role) == "calm" and not spore.is_empty() and d.get("song_clears", false):
+		spore = {}                                           # TASK_49 (L6-A): the calm song clears the sleeping spores
+		stats["spore_cleared"] = int(stats.get("spore_cleared", 0)) + 1
 	if String(cfg.active.role) == "distract":
 		boss.stun = maxf(boss.stun, 2.0 * float(fx.effect_k))
 		boss.flash = 0.5
@@ -358,6 +383,25 @@ func on_mushroom() -> bool:
 	return false
 
 
+## TASK_49: the jump ended on a grown spring mushroom: it is thrown and lies upside down "secs" (the mushroom is used up)
+func _on_spring() -> bool:
+	var secret: Dictionary = d.get("secret", {})
+	for s in springs:
+		if float(s.t) == 0.0 and (boss.pos as Vector2).distance_to(s.pos) < float(secret.get("r", 0.8)):
+			s.t = -1.0
+			flings += 1
+			stats.secret += 1
+			boss.stuck = float(secret.get("secs", 3.0))
+			boss.state = "idle"
+			boss.t = 0.8
+			boss.combo = 0
+			say("arena_spring_fling")
+			Snd.play("jump", -2.0, 0.5)
+			_shake = 0.6
+			return true
+	return false
+
+
 ## the active role of the helper in the fight (shield / calm / bind / distract)
 func role() -> String:
 	return String(Party.load_cfg().helpers[String(d.helper)].active.role)
@@ -366,6 +410,8 @@ func role() -> String:
 ## TASK_48: the opening for the FIRST link of a chain. In the fountain arena (L5-A) only just after its attack (its roll can be
 ## turned then), not while it still sits dazed from the last chain (else one helper could keep it there for ever)
 func opening() -> bool:
+	if d.get("open_when_spent", false):                      # TASK_49: only when its combo is over (else it could be held for ever)
+		return String(boss.state) == "recover" and int(boss.get("combo", 0)) <= 0
 	if d.has("fountain"):                                    # (Tamrel's plank: after the last roll of a combo, when it is spent)
 		return String(boss.state) == "recover" and (int(boss.get("combo", 0)) <= 0 or role() != "shield")
 	return is_open()
@@ -506,6 +552,7 @@ func _win() -> void:
 	shots.clear()
 	var at: Vector2 = boss.rig.position
 	boss.rig.build(String(d.boss.freed))
+	_cap(boss.rig)
 	boss.rig.position = at
 	Snd.play("boss_free", -2.0)
 	heals.clear()
@@ -584,6 +631,9 @@ func step(delta: float) -> void:
 		m.act = maxf(0.0, m.act - delta)
 	_combo_t = maxf(0.0, _combo_t - delta)
 	blind = maxf(0.0, blind - delta)
+	for s in springs:
+		if float(s.t) > 0.0:
+			s.t = maxf(0.0, float(s.t) - delta)
 	if not spore.is_empty():
 		spore.t = float(spore.t) - delta
 		if float(spore.t) <= 0.0:
@@ -765,6 +815,15 @@ func _pick_attack() -> Dictionary:
 			a.from = boss.pos
 		"spore":
 			a.spots = [target.pos]
+		"circles" when a.get("ring", false):                  # TASK_49: n places round the hero, one of them left open
+			var gap := _rng.randi() % int(a.get("n", 6))
+			var turn := _rng.randf() * TAU
+			var ring: Array = []
+			for i in int(a.get("n", 6)):
+				if i != gap:
+					ring.append(target.pos + Vector2.from_angle(turn + TAU * i / float(a.get("n", 6))) * Vector2(float(a.get("d", 1.1)), float(a.get("d", 1.1))))
+			a.spots = ring
+			a.gap_at = target.pos + Vector2.from_angle(turn + TAU * gap / float(a.get("n", 6))) * float(a.get("d", 1.1))
 		"circles", "leap":
 			var spots: Array = [target.pos]
 			for i in (int(a.get("n", 3)) - 1 if String(a.shape) == "circles" else 0):
@@ -868,6 +927,8 @@ func _strike() -> void:
 				hurt(m, int(a.halves))
 		Snd.play("atk_slam", -4.0)
 		_shake = 0.3
+		if a.get("lands", false) and _on_spring():          # TASK_49: it came down on his spring mushroom: flung, upside down
+			return
 		if a.get("lands", false) and on_mushroom():          # it came down on a mushroom: it bounces and sits dazed there
 			stats["on_mushroom"] = int(stats.get("on_mushroom", 0)) + 1
 			boss.state = "recover"
@@ -1144,6 +1205,17 @@ class Floor extends Node2D:
 			if a.fall_t <= 0.0:
 				draw_line(pp + Vector2(0, -20 * a._k), Vector2(high, 168.0 * a._k), Color("c8a15a"), 3.0)
 				_log(Vector2(high, 186.0 * a._k), 0.8)
+		for s in a.springs:                              # TASK_49: the two planting places (and the spring grown there)
+			var sp := a.screen(s.pos)
+			draw_circle(sp, 22.0 * a._k, Color("a58f66"))
+			if float(s.t) < 0.0:
+				draw_arc(sp, 30.0 * a._k, 0.0, TAU, 24, Color("8fe0d0"), 3.0)
+			else:
+				var k := 1.0 - clampf(float(s.t) / 1.5, 0.0, 1.0)
+				draw_rect(Rect2(sp + Vector2(-8, -30 * k) * a._k, Vector2(16, 30 * k) * a._k), Color("e8dcc0"))
+				draw_set_transform(sp + Vector2(0, -30 * k) * a._k, 0.0, Vector2(1.0, 0.5))
+				draw_circle(Vector2.ZERO, (14.0 + 22.0 * k) * a._k, Color("b38ad9"))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		for m in a.d.get("trampolines", []):             # TASK_48 (L5-B): the mushroom trampolines (placeholder)
 			var tp := a.screen(Vector2(float(m[0]), float(m[1])))
 			draw_rect(Rect2(tp + Vector2(-14, -18) * a._k, Vector2(28, 18) * a._k), Color("d8c29a"))

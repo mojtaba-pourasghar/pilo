@@ -135,6 +135,19 @@
    },
    "treasure": "deep_pool"
    },
+   "capling": {
+    "name": "aux_capling",
+    "card": "aux_card_capling",
+    "_note": "TASK_49 (V7 catalog): the little cap under Elder Mushroom's cap; its card is L6-A's reward. Power: a one-shot spring mushroom at his feet (10 s); perk: a long fall does not hurt. NEEDS_OWNER_APPROVAL",
+    "from": "elder_mushroom",
+    "open_after": "ch01_l6_a",
+    "coins": 650,
+    "diamonds": 50,
+    "rig": "capling",
+    "power": {"id": "cap_spring", "name": "aux_power_cap_spring", "cooldown": 10.0},
+    "perk": {"id": "soft_fall", "name": "aux_perk_soft_fall"},
+    "treasure": "tall_ledge"
+   },
    "burrling": {
     "name": "aux_burrling",
     "card": "aux_card_burrling",
@@ -257,7 +270,7 @@
    }
   },
   "verdlin_elder": {
-   "_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); its powers come with L6-A (V6_01: grows mushroom/root).",
+   "_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); L6-A (TASK_49): grows mushroom / root: a seed beside it is grown at once and its platform stands 8 s longer (scripts/v6/mushroom_props.gd); in the arena it grabs the roots (3 s).",
    "hero": "grandfather",
    "from_story": false,
    "awaken_coins": 80,
@@ -267,7 +280,7 @@
     "companion_verdlin_elder_1"
    ],
    "free_stage_after": {},
-   "powers": {}
+   "powers": {"grow": {"stage": 1, "energy": 0, "value": [8.0, 10.0, 12.0]}}
   }
  }
 }

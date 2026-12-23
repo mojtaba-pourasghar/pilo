@@ -117,6 +117,9 @@ func _group_row() -> void:
 	var members: Array = [["hero", String(party.get("hero", _data.get("hero_id", "")))]]
 	if String(_data.get("companion_id", "")) != "":
 		members.append(["companion", String(_data.companion_id)])
+	for other in _data.get("companions", []):                 # TASK_49: the second companion, when he has it
+		if String(other) != String(_data.get("companion_id", "")) and Inventory.has_companion(String(other)):
+			members.append(["companion", String(other)])
 	for h in _helpers():
 		members.append(["helper", h])
 	# (Q150) four members do not fit at 220 apart beside the «change» button: they share the room right of it
@@ -187,6 +190,10 @@ func _portrait(id: String, feet: Vector2, scale: float) -> void:
 			f.modulate = Companion.ELDER_TINT
 		f.scale = Vector2.ONE * 0.12 * scale * _k
 		rig = f
+	elif id == "verdlin_elder":
+		var v := BlankRig.make(id)
+		v.scale = Vector2.ONE * 1.3 * scale * _k
+		rig = v
 	elif id == "grandfather":
 		var g := PartRig.new()
 		g.build("grandfather")
