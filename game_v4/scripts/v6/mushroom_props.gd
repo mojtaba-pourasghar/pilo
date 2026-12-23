@@ -23,19 +23,48 @@ static func verdlin_here(level: Node, at: Vector2) -> bool:
 	return c != null and String(c.get("kind_id")).begins_with("verdlin") and c.global_position.distance_to(at) < VERDLIN_R
 
 
-## PLACEHOLDER cap (rule 10) over a guardian's rig: a flat mushroom cap with spots, never white
+## PLACEHOLDER cap (rule 10) on a guardian's rig: a flat mushroom cap with spots, never white. It SITS on the body (rule 25, Q155):
+## it is a child of the body bone, its underside sunk CAP_SINK texture px below the body picture's top, so it leans and breathes with it.
+const CAP_SINK := 46.0
+
+
+static func attach_cap(rig: PartRig, col: Color) -> Node2D:
+	var body := rig.bones.get("body") as Node2D
+	var sp: Sprite2D = null
+	if body != null:
+		for c in body.get_children():
+			if c is Sprite2D:
+				sp = c
+				break
+	var cap := cap_shape(col)
+	if sp == null or sp.texture == null:
+		rig.add_child(cap)
+		return cap
+	var used := sp.texture.get_image().get_used_rect()
+	var at := sp.transform * (Vector2(used.position) + Vector2(used.size.x * 0.5, CAP_SINK) + sp.offset)
+	cap.position = at
+	cap.z_index = 20
+	body.add_child(cap)
+	return cap
+
+
+## the cap's picture, its underside's middle at (0, 0)
 static func cap_shape(col: Color) -> Node2D:
 	var n := Node2D.new()
+	n.name = "cap"
 	n.z_index = 20
 	var poly := Polygon2D.new()
 	var pts := PackedVector2Array()
 	for i in 17:
 		var ang := PI + PI * i / 16.0
-		pts.append(Vector2(cos(ang) * 230.0, sin(ang) * 150.0 - 330.0))
+		pts.append(Vector2(cos(ang) * 190.0, sin(ang) * 130.0))
+	for i in range(1, 8):                                  # the underside hugs the crown of the head (no ruled line)
+		var u := i / 8.0
+		pts.append(Vector2(190.0 - 380.0 * u, 34.0 * sin(u * PI)))
 	poly.polygon = pts
 	poly.color = col
 	n.add_child(poly)
-	for s in [[-120.0, -390.0, 26.0], [10.0, -440.0, 34.0], [130.0, -385.0, 22.0]]:
+	for s in [[-95.0, -50.0, 22.0], [6.0, -92.0, 28.0], [104.0, -46.0, 18.0]]:
 		var dot := Polygon2D.new()
 		var dp := PackedVector2Array()
 		for i in 12:

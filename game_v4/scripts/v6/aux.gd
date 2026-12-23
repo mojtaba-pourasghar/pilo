@@ -14,6 +14,7 @@ var trial := false              ## lent by a treasure room for its free trial: i
 var used := 0                   ## times the power was used (tests)
 var _t := 0.0
 var _puff := 0.0
+var _lamp: Sprite2D
 var _leave := -1.0
 
 
@@ -49,6 +50,13 @@ func _ready() -> void:
 	rig = BlankRig.make(String(def.get("rig", id)))
 	rig.scale = Vector2.ONE * 0.9
 	add_child(rig)
+	if id == "brinelet":                                      # (Q155: it lights the water around it)
+		_lamp = Sprite2D.new()
+		_lamp.texture = BowShot._soft_dot()
+		_lamp.material = BowShot._add()
+		_lamp.modulate = Color(0.45, 0.85, 0.9, 0.0)
+		_lamp.scale = Vector2.ONE * 7.0
+		add_child(_lamp)
 	var h: HeroBody = level.hero
 	position = h.global_position + Vector2(-90.0 * h.facing, -40.0)
 	if not trial:                                             # the small permanent perk (V7 catalog)
@@ -115,6 +123,7 @@ func use() -> bool:
 		"water_lamp":                                         # Brinelet: light under water and 5 s more air
 			if h.swimming:
 				h.breath = minf(HeroBody.BREATH_MAX * h.air_k + float(def.power.get("air", 5.0)), h.breath + float(def.power.get("air", 5.0)))
+				_open_near(h, float(def.power.get("reach", 320.0)))   # (Q155: under water its light also finds the hidden room)
 				_puff = 1.2
 				did = true
 			elif _open_near(h, float(def.power.get("reach", 320.0))):      # TASK_49 (L6-B): its lamp shows the sunken cellar's chest
@@ -150,6 +159,8 @@ func _process(delta: float) -> void:
 	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
 	if h == null:
 		return
+	if _lamp != null:
+		_lamp.modulate.a = move_toward(_lamp.modulate.a, (0.75 if _puff > 0.0 else 0.45) if h.swimming else 0.0, delta * 1.5)
 	if _puff > 0.0 and String(def.power.id) == "roll":          # the roll carries him (on top of his own run)
 		h.wind_x = h.facing * float(def.power.get("speed", 520.0))
 		h.wind_hold = 3

@@ -146,7 +146,7 @@
   {
    "type": "walkway",
    "x0": 4780,
-   "x1": 5060,
+   "x1": 5200,
    "x": 4780,
    "y": 640,
    "stalk": 1020
@@ -535,15 +535,88 @@
    ]
   },
   {
-   "type": "v6_soil",
-   "id": "s4b",
-   "x": 5000,
+   "type": "v6_say",
+   "x": 4900,
    "y": 640,
-   "soil": "dry",
+   "key": "l6a_say_net",
+   "r": 120
+  },
+  {
+   "type": "v6_task",
+   "x": 4960,
+   "y": 640,
+   "who": "pilo",
+   "companion": "pilo_elder",
+   "form": 1,
+   "flag": "vine_down",
+   "look": "latch",
+   "hold": 1.0,
+   "power": "small",
+   "say": "l6a_say_vine",
+   "tag": "l6a_tag_net"
+  },
+  {
+   "type": "v6_soil",
+   "id": "s4v",
+   "x": 5010,
+   "y": 640,
+   "soil": "glow",
+   "by": "verdlin",
    "on_ledge": true,
    "needs": [
-    "pouch_out"
-   ]
+    "vine_down"
+   ],
+   "flag": "vine_roof",
+   "roof_h": 260,
+   "r": 80
+  },
+  {
+   "type": "v6_gate",
+   "x": 5070,
+   "y": 640,
+   "h": 330,
+   "draw_h": 300,
+   "w": 40,
+   "look": "net",
+   "net": "vine_down",
+   "needs": [
+    "vine_down",
+    "vine_roof"
+   ],
+   "why": "l6a_why_net",
+   "why_r": 90
+  },
+  {
+   "type": "v6_vine_drop",
+   "x": 5120,
+   "y": 640,
+   "y0": 300,
+   "y1": 640,
+   "needs": [
+    "vine_down"
+   ],
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_gate",
+   "x": 5520,
+   "y": 1000,
+   "h": 660,
+   "draw_h": 660,
+   "w": 60,
+   "look": "roots",
+   "needs": [
+    "crown_across"
+   ],
+   "why": "l6a_why_roots",
+   "why_r": 300
+  },
+  {
+   "type": "v6_at",
+   "x": 5980,
+   "y": 1000,
+   "flag": "crown_across",
+   "r": 130
   },
   {
    "type": "v6_rings",
@@ -612,7 +685,7 @@
   {
    "type": "v6_soil",
    "id": "s4g",
-   "x": 5600,
+   "x": 5300,
    "y": 1000,
    "soil": "glow",
    "needs": [
@@ -779,6 +852,11 @@
    "until": "crack_open"
   },
   {
+   "key": "l6a_goal_crown",
+   "x": 4960,
+   "until": "crown_across"
+  },
+  {
    "key": "l6a_goal_guardian",
    "x": 6760,
    "until": "boss_free"
@@ -801,6 +879,10 @@
   {
    "flag": "crack_open",
    "x": 4500
+  },
+  {
+   "flag": "crown_across",
+   "x": 6050
   },
   {
    "flag": "boss_free",

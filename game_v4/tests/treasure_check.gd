@@ -303,34 +303,66 @@ func l6b_cellar() -> void:
 	Flow.complete(String(Inventory.aux_def("brinelet").open_after), 3, 0)
 	Inventory.buy_aux("brinelet")
 	Inventory.equip_aux("brinelet")
+	Inventory.equip_aux("")
 	await load_level("ch01_l6_b")
 	var t: Node2D = prop("v6_treasure")
-	ok(t != null and not t.open and t.body != null and t.can_open("brinelet") and not t.can_open("shardling"), "L6-B: the cellar is shut, only Brinelet opens it")
+	ok(t != null and not t.open and t.body != null and t.can_open("brinelet") and not t.can_open("shardling"), "L6-B: the cellar's far room is shut, only Brinelet opens it")
 	ok(int(t.d.reward.coins) == 120 and int(t.d.reward.materials.silver) == 1 and String(t.d.reward.skin) == "skin_pilo_mushroom", "L6-B: the reward is 120 coins, 1 silver, the mushroom Pilo skin piece")
-	put(3340.0, 1960.0)
-	await secs(0.4)
-	var down := await _vine(true, 2270.0)
-	ok(down, "L6-B: down the vine into the cellar (at %s)" % str(level.hero.global_position.round()))
-	put_now(t.global_position.x - 90.0, t.global_position.y)
+	put_now(3340.0, 2000.0)
+	await secs(0.3)
+	await _swim_to(Vector2(3560.0, 2420.0), 6.0)
+	ok(level.hero.swimming and level.hero.global_position.y > 2300.0, "L6-B: real water: he dives into the cellar (at %s)" % str(level.hero.global_position.round()))
+	ok(level.hero.breath < HeroBody.BREATH_MAX - 0.2, "L6-B: under water the air runs down (%.1f s left)" % level.hero.breath)
+	await _swim_to(Vector2(3720.0, 2450.0), 2.5)
+	ok(level.hero.global_position.x < 3600.0, "L6-B: without Brinelet the root curtain bars the deep end (x %.0f)" % level.hero.global_position.x)
+	await _swim_to(Vector2(3455.0, 2545.0), 4.0)
+	var low: float = level.hero.breath
 	await secs(1.0)
+	ok(level.hero.in_pocket != null and level.hero.breath >= low, "L6-B: the air pocket under the arch gives air (%.1f -> %.1f)" % [low, level.hero.breath])
+	await _swim_to(Vector2(3360.0, 2040.0), 6.0)
+	await _swim_to(Vector2(3330.0, 1900.0), 3.0, true)
+	await secs(0.5)
+	ok(level.hero.global_position.y < 2040.0 and not level.hero.swimming, "L6-B: out of the water again (at %s)" % str(level.hero.global_position.round()))
+	Inventory.equip_aux("brinelet")
+	await load_level("ch01_l6_b")
+	t = prop("v6_treasure")
+	put_now(3340.0, 2000.0)
+	await secs(0.3)
+	await _swim_to(Vector2(3530.0, 2440.0), 6.0)
 	var mate := AuxMate.of(level)
-	ok(mate != null and String(mate.id) == "brinelet" and mate.use() and t.open, "L6-B: the owned Brinelet's lamp opens it")
+	var before: float = level.hero.breath
+	var used: bool = mate != null and String(mate.id) == "brinelet" and mate.use()
+	ok(used and level.hero.breath >= before + 4.9 and t.open, "L6-B: Brinelet's lamp under water: +5 s air (%.1f -> %.1f) and the curtain opens" % [before, level.hero.breath])
 	var c0 := Economy.coins()
+	await _swim_to(Vector2(t.chest_at().x, 2460.0), 4.0)
+	await secs(0.3)
+	ok(t.taken and Economy.coins() - c0 == 120, "L6-B: swum to the chest: +%d coins" % (Economy.coins() - c0))
+	await _swim_to(Vector2(3360.0, 2040.0), 8.0)
+	await _swim_to(Vector2(3330.0, 1900.0), 3.0, true)
+	await secs(0.5)
+	ok(level.hero.global_position.y < 2040.0 and level.lives_lost == 0, "L6-B: and back up, no heart lost (at %s)" % str(level.hero.global_position.round()))
+
+
+## swim with the inputs a finger gives: left / right, a stroke up (jump), a dive (drop)
+func _swim_to(at: Vector2, limit: float, leap := false) -> void:
 	var time := 0.0
-	while time < 6.0 and not t.taken:
-		level.control.run = signf(t.chest_at().x - level.hero.global_position.x)
-		await process_frame
+	var cool := 0.0
+	while time < limit:
+		var a: HeroBody = level.hero
+		var dx := at.x - a.global_position.x
+		var dy := at.y - a.global_position.y
+		if absf(dx) < 16.0 and absf(dy) < 30.0 and not leap:
+			break
+		level.control.run = clampf(dx / 60.0, -1.0, 1.0)
+		level.control.drop = dy > 40.0
+		cool -= 1.0 / 60.0
+		if dy < -40.0 and cool <= 0.0:
+			level.control.jump_power = 1.0
+			cool = 0.35
+		await physics_frame
 		time += 1.0 / 60.0
 	level.control.run = 0.0
-	ok(t.taken and Economy.coins() - c0 == 120, "L6-B: walked to the chest: +%d coins" % (Economy.coins() - c0))
-	time = 0.0
-	while time < 6.0 and absf(level.hero.global_position.x - 3340.0) > 10.0:
-		level.control.run = signf(3340.0 - level.hero.global_position.x)
-		await process_frame
-		time += 1.0 / 60.0
-	level.control.run = 0.0
-	var up := await _vine(false, 2000.0)
-	ok(up, "L6-B: and up again the same way (at %s)" % str(level.hero.global_position.round()))
+	level.control.drop = false
 
 
 func put_now(x: float, y: float) -> void:

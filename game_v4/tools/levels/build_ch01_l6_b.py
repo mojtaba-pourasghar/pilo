@@ -24,7 +24,8 @@ G = 2000          # the valley floor
 CAP = 1800        # the spring caps of S2
 END = 1660        # S2's last bough
 CROWN = 1000      # S4
-DIP = 2270        # the cellar under S3
+DIP = 2500        # the flooded cellar under S3 (Q155: real water, rules 17 / 26)
+WATER = 2040      # its surface, under the boards of its mouth
 PIT = 2340        # the dark pit
 
 
@@ -34,8 +35,8 @@ def ledge(x0, x1, y, **kw):
 
 def build(deed):
     k = 1.095 if deed else 1.0
-    ground = [[[-500, G], [3300, G], [3314, DIP], [3696, DIP], [3710, G], [3850, G], [3864, PIT], [4350, PIT], [4392, PIT - 110], [4414, G + 90], [4440, G], [9700, G]]]
-    boards = [ledge(3296, 3714, G, rests=True),                                             # over the cellar's mouth
+    ground = [[[-500, G], [3300, G], [3314, DIP], [3766, DIP], [3780, G], [3850, G], [3864, PIT], [4350, PIT], [4392, PIT - 110], [4414, G + 90], [4440, G], [9700, G]]]
+    boards = [ledge(3296, 3796, G, rests=True),                                             # over the cellar's mouth
               ledge(1140, 1360, 1660, stalk=G + 20),                                        # S1 over the root wall
               ledge(3040, 3190, END, stalk=G + 20),                                         # S2's end
               ledge(4620, 4900, CROWN, stalk=G + 20), ledge(5420, 5700, CROWN, stalk=G + 20), ledge(6220, 6520, CROWN, stalk=G + 20)]
@@ -76,7 +77,9 @@ def build(deed):
         {"type": "v6_gate", "x": 3285, "y": G, "h": 1200, "draw_h": 300, "needs": ["s3_lit"], "why": "l6b_why_dark"},
         {"type": "v6_say", "x": 3500, "y": G, "key": "l6b_say_cellar", "r": 90},
         {"type": "l1_climb", "x": 3340, "y": G + 20, "y0": G + 20, "y1": DIP, "exit_dir": -1},
-        {"type": "v6_treasure", "x": 3520, "y": DIP, "aux": "brinelet", "room": 100, "h": 210, "soft": True, "flooded": True,
+        {"type": "l1_water", "x0": 3300, "x1": 3780, "y": WATER, "rim": True, "floor": DIP, "bed_tint": [0.34, 0.5, 0.6]},
+        {"type": "l1_airpocket", "x": 3470, "y": DIP, "w": 230},
+        {"type": "v6_treasure", "x": 3620, "y": DIP, "aux": "brinelet", "room": 90, "h": 210, "soft": True, "wall_h": DIP - G - 34,
          "key": "ch01_l6_b_brinelet", "reward": {"coins": 120, "materials": {"silver": 1}, "skin": "skin_pilo_mushroom"}},
         {"type": "v6_spores", "x": 3760, "y": G, "clouds": [[3760, 1900, 90, "s3_lit"]]},
         {"type": "v6_task", "x": 3790, "y": G, "who": "pilo", "companion": "verdlin", "flag": "root_bridge", "look": "rope", "hold": 1.0,

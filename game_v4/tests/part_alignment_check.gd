@@ -128,8 +128,42 @@ func _ready() -> void:
 				worst_hair = maxf(worst_hair, ((rig.bones[n] as Node2D).position - (hair0[n] as Vector2)).length())
 		ok(worst_patch < 0.01, "%s: the eye and the mouth keep their place on the head over 5 frames (drift %.3f)" % [p, worst_patch])
 		ok(worst_hair < 0.01 or rig.current["head"] == "tq", "%s: the ponytail and the strands keep their place on the head (drift %.3f, head %s)" % [p, worst_hair, rig.current["head"]])
+	await _caps()
 	print("\n%d checks, %d failed" % [_n, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## Q155 (rule 25): a guardian's placeholder cap SITS on its body: it hangs on the body bone, and its underside lies on the body
+## picture's own opaque pixels, in every pose, for both pictures (before and after it is freed).
+func _caps() -> void:
+	for who in ["en06_spinroot_murk", "en06_spinroot_freed"]:
+		var rig := PartRig.new()
+		add_child(rig)
+		rig.build(who)
+		var cap := V6Mush.attach_cap(rig, Color("8a3a5a"))
+		var body := rig.bones["body"] as Node2D
+		var sp: Sprite2D = null
+		for c in body.get_children():
+			if c is Sprite2D:
+				sp = c
+				break
+		ok(cap.get_parent() == body, "%s: the cap is part of the body (it moves with it)" % who)
+		var img := sp.texture.get_image()
+		for pose in [0.0, 0.7, 1.9]:
+			body.rotation = sin(pose * 3.0) * 0.1
+			body.scale = Vector2(1.0 - 0.02 * pose, 1.0 + 0.03 * pose)
+			await get_tree().process_frame
+			var on := 0
+			var all := 0
+			for i in 21:                                      # along the underside of the cap, its middle part
+				var x := lerpf(-90.0, 90.0, i / 20.0)
+				var u := (190.0 - x) / 380.0
+				var q := sp.global_transform.affine_inverse() * (cap.global_transform * Vector2(x, 34.0 * sin(u * PI)))
+				all += 1
+				if q.x >= 0 and q.y >= 0 and q.x < img.get_width() and q.y < img.get_height() and img.get_pixelv(Vector2i(q)).a > 0.5:
+					on += 1
+			ok(on >= all / 2, "%s pose %.1f: the cap rests on the body (%d of %d points of its underside on the body's pixels)" % [who, pose, on, all])
+		rig.queue_free()
 
 
 func _mean_dark(im: Image) -> Color:

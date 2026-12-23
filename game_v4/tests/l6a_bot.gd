@@ -241,21 +241,34 @@ func cave() -> void:
 func crowns() -> void:
 	if dead:
 		return
+	var a1 := soil("s4a")
+	await as_companion("pilo_elder")
+	await plant(a1, "the spring at the foot")
+	await wait_still(func(): return a1.state == "grown", 20.0, "the spring mushroom grows")
+	await spring_up(a1, 4890.0, 640.0)
+	# Q155: the net (Pilo SMALL), then the roof over the vine (Verdlin)
+	await as_companion("pilo_elder", 1)
+	var net := task("vine_down")
+	await walk(4960.0, 16.0, "to the root net")
+	await until(func(): return net.done, 10.0, "done: vine_down")
+	await secs(1.2)
+	check(not level.v6.has("vine_roof"), "the spore cloud still shuts the vine before Verdlin's roof")
+	await as_companion("verdlin_elder")
+	var roof := soil("s4v")
+	await walk(5010.0, 16.0, "beside the vine")
+	await wait_still(func(): return roof.state == "grown", 20.0, "Verdlin's roof grows over the vine")
+	await secs(1.0)
+	await walk(5120.0, 16.0, "to the vine")
+	await up_vine(5120.0, 300.0, 1.0)
 	if not args.has("now6") and not args.has("nop5"):
-		var a1 := soil("s4a")
-		await plant(a1, "the spring at the foot")
-		await wait_still(func(): return a1.state == "grown", 20.0, "the spring mushroom grows")
-		await spring_up(a1, 4890.0, 640.0)
-		var a2 := soil("s4b")
-		await plant(a2, "the spring on the first step")
-		await wait_still(func(): return a2.state == "grown", 20.0, "the second spring grows")
-		await spring_up(a2, 5240.0, 300.0)
 		var rings: Node2D = prop("v6_rings")
 		for i in rings.good:
 			await walk(rings.ring_at(i).x, 14.0, "ring %d" % i)
 			await wait_still(func(): return rings.done.has(i), 4.0, "planted on ring %d" % i)
 		check(Pieces.has("W6"), "W6: three seeds in the stone's pattern")
-		await walk(6020.0, 60.0, "down from the crown", 15.0)
+	await walk(6020.0, 60.0, "down from the crown", 15.0)
+	await secs(0.8)
+	check(level.v6.has("crown_across"), "over the crown: the roots behind fall away")
 	await walk(6100.0, 40.0, "to the meadow")
 
 

@@ -136,7 +136,7 @@ func _ready() -> void:
 func _cap(rig: PartRig) -> void:
 	if not d.boss.has("cap"):
 		return
-	rig.add_child(V6Mush.cap_shape(Color(String(d.boss.cap))))
+	V6Mush.attach_cap(rig, Color(String(d.boss.cap)))
 
 
 ## TASK_48 (V7 H8): from L5 one helper of the world fights, picked at the gate; the chain is role-based: "chains" holds one for

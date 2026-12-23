@@ -9,6 +9,7 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 	match String(d.type):
 		"v6_task": n = Task.new()
 		"v6_gate": n = Gate.new()
+		"v6_vine_drop": n = VineDrop.new()
 		"v6_solid": n = Solid.new()
 		"v6_item": n = Item.new()
 		"v6_basket": n = Basket.new()
@@ -596,16 +597,56 @@ class Gate extends Base:
 	func _draw() -> void:
 		if _fade <= 0.0:
 			return
+		if d.has("look"):
+			_draw_growth()
+			return
 		var rock: Texture2D = L1.tex("stone_b")
 		var sink := (1.0 - _fade) * 90.0
 		for i in int(ceil(float(d.get("draw_h", 1040.0)) / 52.0)):      # a tumble of rock as tall as the view (L4-A "draw_h": a low tunnel)
 			var at := Vector2((i % 2) * 22.0 - 11.0, -i * 52.0 + sink)
 			Props.draw_at(self, rock, at, 130.0 - float(i % 3) * 10.0, i % 2 == 1, Color(1, 1, 1, _fade))
 
+	## Q155 (L6-A): a wall of old roots ("roots"), or a root net and, once it is pulled away, a spore cloud ("net"). No ruled
+	## edge (rules 16 / 25): every strand waves.
+	func _draw_growth() -> void:
+		var hh := float(d.get("draw_h", 600.0))
+		var netted := d.has("net") and not st().has(String(d.net))
+		if String(d.look) == "roots" or netted:
+			var n := 7 if String(d.look) == "roots" else 5
+			for r in n:
+				var line := PackedVector2Array()
+				for q in 25:
+					var u := q / 24.0
+					line.append(Vector2((r - n * 0.5) * 13.0 + sin(u * 11.0 + r * 1.7) * 15.0, -hh * u * (0.92 + 0.08 * sin(r * 2.3))))
+				draw_polyline(line, Color("5b4a36" if r % 2 == 0 else "6d5a3e", _fade), 15.0 - (r % 3) * 3.0, true)
+			if netted:
+				for r in 6:
+					var y := -hh * (r + 0.5) / 6.5
+					draw_polyline(PackedVector2Array([Vector2(-40, y + 14), Vector2(-8, y - 6), Vector2(14, y + 10), Vector2(40, y - 12)]), Color("7d6a48", _fade), 7.0, true)
+		else:
+			for i in 16:
+				var u := fposmod(i * 0.137 + _t * 0.06, 1.0)
+				draw_circle(Vector2(sin(i * 2.4 + _t) * 34.0, -hh * u), 20.0 + 9.0 * sin(i * 1.3 + _t * 2.0), Color(0.55, 0.34, 0.75, 0.32 * _fade))
+
 	func labels() -> Array:                      # rule 16: the way is closed for a reason that can be read
 		if not open and level != null and near_actor(float(d.get("why_r", 420.0)), 400.0):
 			return [[Vector2(0, -250), Strings.t(String(d.get("why", "v6_closed"))), 24, Color("ffd27a")]]
 		return []
+
+
+## Q155 (L6-A): a vine that is let down when its job is done: an ordinary climbing vine from then on ("y0" top, "y1" foot).
+class VineDrop extends Base:
+	var vine: Node2D
+
+	func _ready() -> void:
+		add_to_group("v6_vine_drop")
+
+	func step(_delta: float) -> void:
+		if vine == null and st().all_of(d.get("needs", [])):
+			vine = L1.make({"type": "l1_climb", "x": d.x, "y": float(d.y1) + 20.0, "y0": d.y0, "y1": d.y1, "exit_dir": d.get("exit_dir", 1)}, level)
+			vine.position = Vector2(float(d.x), float(d.y1) + 20.0)
+			level.add_child(vine)
+			Snd.play("log_creak", -6.0, 1.2)
 
 
 ## A platform that appears when its job is done (the helper's plank, the lowered bridge).
@@ -1066,7 +1107,7 @@ class ArenaDoor extends Base:
 		rig.scale = Vector2(-k, k)
 		rig.position.y = 6.0
 		if d.has("cap"):                                     # TASK_49: placeholder mushroom cap over the borrowed rig
-			rig.add_child(V6Mush.cap_shape(Color(String(d.cap))))
+			V6Mush.attach_cap(rig, Color(String(d.cap)))
 		body = StaticBody2D.new()
 		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
@@ -1113,7 +1154,7 @@ class ArenaDoor extends Base:
 		body.queue_free()
 		rig.build(String(d.get("freed", "en02_barkshield_freed")))
 		if d.has("cap"):                                     # its cap takes its colour back
-			rig.add_child(V6Mush.cap_shape(Color(String(d.get("cap_freed", "#d9643a")))))
+			V6Mush.attach_cap(rig, Color(String(d.get("cap_freed", "#d9643a"))))
 		Snd.play("boss_free", -2.0)
 		var pay := Economy.guardian_reward(String(level.get("level_id")))      # Q139: freeing the guardian pays (from level 3)
 		if pay > 0:
@@ -1493,6 +1534,8 @@ class Treasure extends Base:
 		z_index = 4
 		add_to_group("v6_crack")
 		add_to_group("v6_treasure")
+		if d.has("wall_h"):
+			z_index = 9                                     # (Q155: the root curtain is seen through the water)
 		drop_to_floor.call_deferred()
 		taken = Inventory.treasure_taken(key())
 		open = taken or not bool(d.get("wall", true))        # TASK_47 (L4-A): "wall": false - the long flooded way itself is the door
@@ -1502,9 +1545,10 @@ class Treasure extends Base:
 		body.set_meta("no_climb", true)
 		var col := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(60.0, float(d.get("h", 260.0)))
+		var wall := float(d.get("wall_h", d.get("h", 260.0)))   # (Q155: a flooded room's curtain fills the whole water column)
+		rect.size = Vector2(60.0, wall)
 		col.shape = rect
-		col.position = Vector2(0, -float(d.get("h", 260.0)) * 0.5)
+		col.position = Vector2(0, -wall * 0.5)
 		body.add_child(col)
 		add_child(body)
 
@@ -1590,16 +1634,14 @@ class Treasure extends Base:
 					draw_colored_polygon(ring, Color(0.11, 0.16, 0.17, [0.18, 0.4, 0.92][r]))
 			else:
 				draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
-		if d.get("flooded", false):                       # TASK_49: the sunken cellar: water stands in the hollow
-			var wp := PackedVector2Array()                    # (a pool in the round of the hollow: no ruled edge)
-			var mid := 10.0 + (room + 60.0) * 0.5
-			for i in 17:
-				var x := mid + (room + 60.0) * 0.46 * (i / 8.0 - 1.0)
-				wp.append(Vector2(x, -h * 0.36 + sin(_t * 1.6 + i * 0.8) * 5.0))
-			for i in range(1, 12):
-				var an := PI * i / 12.0
-				wp.append(Vector2(mid + cos(an) * (room + 60.0) * 0.46, -h * 0.36 + sin(an) * h * 0.34))
-			draw_colored_polygon(wp, Color(0.16, 0.42, 0.5, 0.55))
+		if d.has("wall_h") and not open:                  # (Q155: what bars the way under water is seen: a curtain of old roots)
+			var wh := float(d.wall_h)
+			for r in 5:
+				var line := PackedVector2Array()
+				for q in 17:
+					var u := q / 16.0
+					line.append(Vector2(-24.0 + r * 12.0 + sin(u * 9.0 + r * 1.9) * 9.0 + sin(_t * 1.1 + r + u * 3.0) * 3.0, -wh * u))
+				draw_polyline(line, Color("5b4a36") if r % 2 == 0 else Color("6d5a3e"), 11.0 - (r % 3) * 2.0, true)
 		if not taken:
 			var c := Vector2(room, 0)
 			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))

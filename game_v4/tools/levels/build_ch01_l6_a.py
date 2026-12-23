@@ -34,7 +34,7 @@ def ledge(x0, x1, y, **kw):
 
 
 ground = [[[-500, Y], [650, Y], [664, PIT1], [1156, PIT1], [1170, Y], [1600, Y], [1614, PIT2], [3166, PIT2], [3180, Y], [5640, Y], [5654, PIT5], [6036, PIT5], [6050, Y], [9200, Y]]]
-boards = [ledge(4780, 5060, A_Y, stalk=Y + 20), ledge(5140, 5920, TOP, stalk=Y + 20), ledge(5636, 6054, Y, rests=True)]
+boards = [ledge(4780, 5200, A_Y, stalk=Y + 20), ledge(5140, 5920, TOP, stalk=Y + 20), ledge(5636, 6054, Y, rests=True)]
 
 props = [
     # ---------------------------------------------------------------- S1 the valley
@@ -85,13 +85,26 @@ props = [
     # ---------------------------------------------------------------- S4 the crowns (and the spores below)
     {"type": "v6_say", "x": 4620, "y": Y, "key": "l6a_say_crowns", "r": 80},
     {"type": "v6_soil", "id": "s4a", "x": 4700, "y": Y, "soil": "dry", "needs": ["pouch_out"]},
-    {"type": "v6_soil", "id": "s4b", "x": 5000, "y": A_Y, "soil": "dry", "on_ledge": True, "needs": ["pouch_out"]},
+    # Q155: the third change: a root net shuts the foot of the vine to the crown; elder Pilo SMALL slips through and lets
+    # the vine down, then elder Verdlin grows a mushroom roof over it against the spore cloud (two changes in one job).
+    {"type": "v6_say", "x": 4900, "y": A_Y, "key": "l6a_say_net", "r": 120},
+    {"type": "v6_task", "x": 4960, "y": A_Y, "who": "pilo", "companion": "pilo_elder", "form": 1, "flag": "vine_down", "look": "latch",
+     "hold": 1.0, "power": "small", "say": "l6a_say_vine", "tag": "l6a_tag_net"},
+    {"type": "v6_soil", "id": "s4v", "x": 5010, "y": A_Y, "soil": "glow", "by": "verdlin", "on_ledge": True, "needs": ["vine_down"],
+     "flag": "vine_roof", "roof_h": 260, "r": 80},
+    {"type": "v6_gate", "x": 5070, "y": A_Y, "h": 330, "draw_h": 300, "w": 40, "look": "net", "net": "vine_down",
+     "needs": ["vine_down", "vine_roof"], "why": "l6a_why_net", "why_r": 90},
+    {"type": "v6_vine_drop", "x": 5120, "y": A_Y, "y0": TOP, "y1": A_Y, "needs": ["vine_down"], "exit_dir": 1},
+    # the floor way past here is grown shut by roots: the way on is over the crown; they fall away behind him
+    {"type": "v6_gate", "x": 5520, "y": Y, "h": Y - TOP - 40, "draw_h": Y - TOP - 40, "w": 60, "look": "roots",
+     "needs": ["crown_across"], "why": "l6a_why_roots", "why_r": 300},
+    {"type": "v6_at", "x": 5980, "y": Y, "flag": "crown_across", "r": 130},
     {"type": "v6_rings", "x": 5520, "y": TOP, "rings": [[5220, TOP], [5360, TOP], [5500, TOP], [5640, TOP], [5780, TOP]], "pick": 3, "grant": "W6"},
     {"type": "v6_secret", "x": 5880, "y": TOP - 10},                                             # clocket 2
     {"type": "v6_say", "x": 4900, "y": A_Y, "key": "l6a_say_up", "r": 120},
     {"type": "v6_sporefall", "x": 4600, "y": Y, "x0": 4600, "x1": 5950, "every": 5.0, "first": 2.0, "roofs": [[5250, 780, 240]]},
     {"type": "v6_say", "x": 4760, "y": Y, "key": "l6a_say_spores", "r": 90},
-    {"type": "v6_soil", "id": "s4g", "x": 5600, "y": Y, "soil": "glow", "needs": ["pouch_out"], "roof_h": 220},
+    {"type": "v6_soil", "id": "s4g", "x": 5300, "y": Y, "soil": "glow", "needs": ["pouch_out"], "roof_h": 220},
     {"type": "v6_dew_store", "x": 5300, "y": Y, "n": 5},                                         # Q151
     # ---------------------------------------------------------------- S5 the root tunnel (the Burrling's)
     {"type": "v6_say", "x": 5720, "y": Y, "key": "l6a_say_tunnel", "r": 90},
@@ -133,9 +146,11 @@ data = {
         {"key": "l6a_goal_first", "x": 910, "until": "s1_grown"},
         {"key": "l6a_goal_bridge", "x": 3260, "until": "at_far"},
         {"key": "l6a_goal_crack", "x": 4330, "until": "crack_open"},
+        {"key": "l6a_goal_crown", "x": 4960, "until": "crown_across"},
         {"key": "l6a_goal_guardian", "x": 6760, "until": "boss_free"},
         {"key": "l6a_goal_exit", "x": 8450, "until": "l6a_done"}],
     "resume_flags": [{"flag": "pouch_out", "x": 1200}, {"flag": "at_far", "x": 3260}, {"flag": "crack_open", "x": 4500},
+                     {"flag": "crown_across", "x": 6050},
                      {"flag": "boss_free", "x": 7000}],
     "checkpoints": [[100, Y - 20], [1300, Y - 20], [3300, Y - 20], [4500, Y - 20], [6050, Y - 20], [7300, Y - 20]],
     "exit": [8600, Y],
