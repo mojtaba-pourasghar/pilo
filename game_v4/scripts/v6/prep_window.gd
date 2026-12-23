@@ -90,7 +90,7 @@ func _needed_row(missing: Array) -> void:
 				name_text = Strings.t("item_" + id)
 				V4.pic(_box, "i_hammer", Vector2(r.get_center().x, r.position.y + 62) * _k, 46 * _k)
 			"companion":
-				name_text = Strings.t("companion_%s_short" % id)
+				name_text = _companion_name(id)
 				_portrait(id, Vector2(r.get_center().x, r.position.y + 89), 0.55)
 			"helper":
 				name_text = Strings.t(String(Inventory.helper_def(id).name))
@@ -105,6 +105,11 @@ func _needed_row(missing: Array) -> void:
 			b.disabled = Economy.coins() < int(lack.coins)
 			b.pressed.connect(_buy_needed.bind(String(lack.kind), id))
 			buy_buttons[id] = b
+
+
+## the old levels name the fox "companion_fox": its own string (no "_short" key)
+func _companion_name(id: String) -> String:
+	return Strings.t(id + "_name" if id.begins_with("companion_") else "companion_%s_short" % id)
 
 
 # ------------------------------------------------------------ row 2: my group
@@ -138,7 +143,7 @@ func _group_row() -> void:
 				name_text = Strings.t("prep_hero_" + id)
 				_portrait(id, Vector2(x, r.position.y + 90), 0.21)
 			"companion":
-				name_text = Strings.t("companion_%s_short" % id)
+				name_text = _companion_name(id)
 				role = Strings.t("prep_role_companion")
 				_portrait(id, Vector2(x, r.position.y + 90), 0.7)
 			"helper":
