@@ -46,5 +46,34 @@ func _ready() -> void:
 	ok(Inventory.stage("pilo") == 1 and Inventory.stage("pilo_elder") == 0, "Pilo comes with the story; the old-world cub must be woken")
 	Flow.complete("ch01_l2_b", 1, 0)
 	ok(Inventory.stage("pilo") == 2, "stage 2 is the free gift at the end of L2B")
+	# Q157: spore_ease, the general companion ability: every spore cloud slows 30 % less with it, and exactly as before without
+	for with_moth in [false, true]:
+		if with_moth:
+			Economy.add_coins(2000)
+			Flow.complete("ch01_l7_a", 1, 0)
+			ok(Inventory.buy_aux("dustwing") and Inventory.equip_aux("dustwing"), "Dustwing is bought and sits in the slot")
+		var tag := "with Dustwing" if with_moth else "without Dustwing"
+		var k4 := 0.72 if with_moth else 0.6            # Stiltmurk's cloud (arena_l4_b, k 0.6)
+		var k6 := 0.755 if with_moth else 0.65          # the drowsy falling spores (L6, k 0.65)
+		ok(is_equal_approx(Inventory.spore_slow(0.6), k4) and is_equal_approx(Inventory.spore_slow(0.65), k6),
+			"%s: a cloud leaves %.3f / %.3f of the speed" % [tag, Inventory.spore_slow(0.6), Inventory.spore_slow(0.65)])
+		var ar := Arena.make("arena_l4_b", self)
+		ar.manual = true
+		add_child(ar)
+		await get_tree().process_frame
+		var h: Dictionary = ar.hero()
+		var from: Vector2 = h.pos
+		ar.spore = {"pos": from, "r": 100.0, "t": 9.0, "k": 0.6}
+		ar.move = Vector2.RIGHT
+		ar._move_hero(0.1)
+		var waded: float = h.pos.x - from.x
+		h.pos = from
+		ar.spore = {}
+		ar._move_hero(0.1)
+		var free_run: float = h.pos.x - from.x
+		ok(free_run > 0.0 and absf(waded / free_run - k4) < 0.01, "%s: in the arena's cloud he covers %.2f of a clear step" % [tag, waded / maxf(free_run, 0.001)])
+		ar.queue_free()
+		get_tree().paused = false
+		await get_tree().process_frame
 	print("companion_check: %d checks, %d failed" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)

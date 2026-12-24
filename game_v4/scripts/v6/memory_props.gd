@@ -97,6 +97,8 @@ class Night extends V6.Base:
 		var a: HeroBody = st().actor()
 		if a != null and windy_at(a.global_position):
 			r *= 0.7
+		for w in get_tree().get_nodes_in_group("v6_waves"):
+			r /= float(w.call("shrink"))                  # Q157: the last wave presses on the lantern
 		if pollen > 0.0:
 			r = maxf(r, 520.0)
 		return r
@@ -129,9 +131,12 @@ class Night extends V6.Base:
 			_dark_t = 0.0
 			return
 		if pollen <= 0.0:
-			oil = maxf(0.0, oil - delta / float(d.get("burn", 100.0)))
+			var k := 1.0
+			for w in get_tree().get_nodes_in_group("v6_waves"):
+				k = float(w.call("burn_k"))
+			oil = maxf(0.0, oil - delta * k / float(d.get("burn", 100.0)))
 		min_oil = minf(min_oil, oil)
-		if oil <= 0.3 and Inventory.supply("lamp_oil") > 0:      # the spare oil from the shop pours itself in
+		if oil <= 0.3 and bool(d.get("pour", true)) and Inventory.supply("lamp_oil") > 0:      # the spare oil from the shop pours itself in
 			Inventory.use_supply("lamp_oil")
 			oils_used += 1
 			refill(0.7)
@@ -172,7 +177,7 @@ class Night extends V6.Base:
 			return
 		var p := a.global_position - global_position + Vector2(-32, -196)
 		draw_rect(Rect2(p, Vector2(64, 9)), Color(0.05, 0.08, 0.14, 0.9))
-		draw_rect(Rect2(p + Vector2(1, 1), Vector2(62.0 * oil, 7)), Color("f7b955") if oil > 0.3 else Color("c0392b"))
+		draw_rect(Rect2(p + Vector2(1, 1), Vector2(62.0 * oil, 7)), Color(String(d.get("gauge", "#f7b955"))) if oil > 0.3 else Color("c0392b"))
 		draw_circle(p + Vector2(-10, 4), 8.0 + sin(_t * 9.0), Color("f7b955", 0.95 if oil > V6Memory.DARK_OIL else 0.35))
 
 
@@ -208,7 +213,7 @@ class Ember extends V6.Base:
 			var n := V6Memory.night_of(self)
 			var w := get_tree().get_nodes_in_group("v6_waves")
 			if n != null:
-				n.refill(delta * (0.12 if not w.is_empty() and String(w[0].get("state")) == "wave" else 0.5))
+				n.refill(delta * (float(d.get("wave_refill", 0.12)) if not w.is_empty() and String(w[0].get("state")) == "wave" else 0.5))
 
 	func _draw() -> void:
 		if not st().all_of(d.get("needs", [])):
@@ -376,14 +381,42 @@ class Waves extends V6.Base:
 	var hits := 0
 	var rings := 0             ## the bell
 	var bell_cool := 0.0
+	var flanked := 0           ## flankers that have come (tests)
+	var cues := 0              ## warnings given before a wave or a flanker (rule 21)
+	var hit_log: Array = []    ## (tests) "wave:side:lit" of the echoes that reached him
 	var _spawned := 0
+	var _times: Array = []     ## the seeded second of each spawn of this wave
+	var _flank_t := -1.0       ## the second the flanker comes (-1: none)
+	var _flank_side := 0       ## its side, fixed when it is announced
+	var _cued := false
+	var _rng := RandomNumberGenerator.new()
 	var _ring_t := 0.0
 	var _ring_at := Vector2.ZERO
 
 	func _ready() -> void:
 		z_index = 63
 		add_to_group("v6_waves")
+		_rng.seed = V6.seeded_index(Dev.env("KEY_SEED"), "l7_waves", 1000003) if Dev.env("KEY_SEED") != "" else randi()
 		_hook.call_deferred()
+
+	## Q157: every brazier that was never built leaves that side to the lantern, which burns harder ("dark_burn" each)
+	func burn_k() -> float:
+		if state != "wave":
+			return 1.0
+		return 1.0 + float(d.get("dark_burn", 0.0)) * missing()
+
+	func missing() -> int:
+		var n := 0
+		for f in d.get("braziers", []):
+			if not st().has(String(f)):
+				n += 1
+		return n
+
+	func _wave_d() -> Dictionary:
+		return (d.waves as Array)[mini(k, count() - 1)]
+
+	func shrink() -> float:
+		return float((d.waves as Array)[k].get("shrink", 1.0)) if state == "wave" and k < count() else 1.0
 
 	func _hook() -> void:
 		var h: HeroBody = level.get("hero")
@@ -409,14 +442,19 @@ class Waves extends V6.Base:
 		var a: HeroBody = st().actor()
 		if a == null:
 			return false
-		bell_cool = 6.0
+		bell_cool = float(_wave_d().get("bell_cool", 6.0))
 		rings += 1
 		_ring_t = 0.5
 		_ring_at = a.global_position + Vector2(0, -90)
 		Snd.play("dew", -2.0, 0.5)
 		for e in echoes:
-			if (e.pos as Vector2).distance_to(_ring_at) < 420.0:
+			if (e.pos as Vector2).distance_to(_ring_at) < 420.0 and float(e.gone) <= 0.0:
 				e.stun = 2.0
+				e.lit = float(e.lit) + float(_wave_d().get("bell_lit", 0.8))       # dried: part of the freeing is done
+				if float(e.lit) >= float(e.free):
+					e.gone = 0.01
+					freed += 1
+					Snd.play("boss_free", -16.0, 1.6)
 		return true
 
 	func step(delta: float) -> void:
@@ -436,19 +474,35 @@ class Waves extends V6.Base:
 				if start_allowed():
 					state = "rest"
 					t = float(d.get("prep", 5.0))
-					level.say_queued(Strings.t("l7_say_waves_start"), 3.0, "l7_say_waves_start")
+					_cued = false
+					var k_start := String(d.get("say_start", "l7_say_waves_start"))
+					level.say_queued(Strings.t(k_start), 3.0, k_start)
+					if missing() > 0:
+						var k_dark := String(d.get("say_missing", "l7_say_no_brazier"))
+						level.say_queued(Strings.t(k_dark), 3.0, k_dark)
 			"rest":
 				t -= delta
+				if t <= 3.0 and not _cued:          # rule 21: every wave is announced, by ear and by eye
+					_cued = true
+					cues += 1
+					Snd.play("tele_push", -8.0, 0.55)
 				if t <= 0.0:
 					_begin()
 			"wave":
 				t += delta
 				var w: Dictionary = d.waves[k]
 				var secs := float(d.get("secs", 30.0))
-				var n := int(w.n)
-				while _spawned < n and t >= secs * 0.7 * float(_spawned) / float(n):
+				while _spawned < _times.size() and t >= float(_times[_spawned]):
 					_spawn(w, _spawned)
 					_spawned += 1
+				if _flank_t >= 0.0 and _flank_side == 0 and t >= _flank_t - 1.2:       # announced 1.2 s ahead, on the side behind him
+					var a: HeroBody = st().actor()
+					_flank_side = -1 if a == null or a.facing > 0.0 else 1
+					cues += 1
+					Snd.play("tele_push", -6.0, 0.8)
+				if _flank_t >= 0.0 and t >= _flank_t:
+					_flank(w)
+					_flank_t = -1.0
 				_move(delta)
 				if t >= secs:
 					_end_wave()
@@ -457,6 +511,20 @@ class Waves extends V6.Base:
 		state = "wave"
 		t = 0.0
 		_spawned = 0
+		var w: Dictionary = d.waves[k]
+		var span := float(d.get("secs", 30.0)) * 0.7
+		var n := int(w.n)
+		_times = []
+		var group := int(w.get("group", 1))           # how many come together
+		var groups := int(ceil(float(n) / float(group)))
+		var at := 0.0
+		for i in n:
+			if i % group == 0:
+				at = maxf(0.0, span * float(i / group) / float(groups) + _rng.randf_range(-0.8, 0.8))
+			_times.append(at + 0.25 * float(i % group))
+		_times.sort()
+		_flank_t = float(d.get("secs", 30.0)) * _rng.randf_range(0.25, 0.75) if int(w.get("flank", 0)) > 0 else -1.0
+		_flank_side = 0
 		Snd.play("arena_in", -10.0)
 		level.say_queued(Strings.t("l7_say_wave_%d" % (k + 1)), 2.6, "l7_say_wave_%d" % (k + 1))
 
@@ -475,6 +543,7 @@ class Waves extends V6.Base:
 		else:
 			state = "rest"
 			t = float(d.get("rest", 10.0))
+			_cued = false
 			level.say_queued(Strings.t("l7_say_rest"), 2.6, "l7_say_rest%d" % k)
 
 	func _spawn(w: Dictionary, i: int) -> void:
@@ -485,10 +554,25 @@ class Waves extends V6.Base:
 		var pos := Vector2(float(d.x0) if side < 0 else float(d.x1), float(d.y) - 90.0 - float((i * 37) % 60))
 		if side == 0:
 			pos = Vector2(clampf(mid.x + float((i * 131) % 300) - 150.0, float(d.x0), float(d.x1)), float(d.y) - 620.0)
+		_add_echo(w, pos, false)
+
+	## Q157: the one that goes round - it comes from behind him, straight at its full speed, not slowed by any light
+	func _flank(w: Dictionary) -> void:
+		var a: HeroBody = st().actor()
+		if a == null:
+			return
+		var n := V6Memory.night_of(self)
+		var far := (n.radius() if n != null else 260.0) + 40.0
+		flanked += 1
+		_add_echo(w, Vector2(a.global_position.x + float(_flank_side) * far, a.global_position.y - 90.0), true)
+
+	func _add_echo(w: Dictionary, pos: Vector2, flank: bool) -> void:
 		var rig := BlankRig.make("echo")
 		add_child(rig)
 		rig.global_position = pos
-		echoes.append({"rig": rig, "pos": pos, "lit": 0.0, "stun": 0.0, "gone": 0.0, "speed": float(w.get("speed", d.get("speed", 90.0)))})
+		echoes.append({"rig": rig, "pos": pos, "lit": 0.0, "stun": 0.0, "gone": 0.0, "flank": flank, "top": not flank and pos.y < float(d.y) - 300.0,
+			"free": float(w.get("free", 1.6)), "slow": 1.0 if flank else float(w.get("slow", 0.55)), "drain": float(w.get("drain", 0.012)),
+			"speed": float(w.get("speed", d.get("speed", 90.0)))})
 		Snd.play("tele_push", -18.0, 0.45)
 
 	func _move(delta: float) -> void:
@@ -508,27 +592,35 @@ class Waves extends V6.Base:
 					echoes.erase(e)
 					continue
 			else:
-				var inside := false
+				var mine := false              # the lantern itself holds it (that costs oil)
+				var standing := false          # a brazier / the old ember holds it (half as strong, and free)
 				if n != null:
-					for q in n.lights:
-						if q.z >= 130.0 and (e.pos as Vector2).distance_to(Vector2(q.x, q.y)) <= q.z * 0.9:
-							inside = true
+					for li in n.lights.size():
+						var q: Vector3 = n.lights[li]
+						if q.z >= (100.0 if li == 0 else 130.0) and (e.pos as Vector2).distance_to(Vector2(q.x, q.y)) <= q.z * 0.9:
+							if li == 0:
+								mine = true
+							else:
+								standing = true
+				var inside := mine or standing
 				e.stun = maxf(0.0, float(e.stun) - delta)
 				rig.modulate.a = 0.55 if float(e.stun) > 0.0 else 1.0      # the bell dries it up: it goes pale
 				if inside:
-					e.lit = float(e.lit) + delta
-					if n != null and n.dark_now():                 # holding it off costs oil
-						n.oil = maxf(0.0, n.oil - delta * 0.012)
-					if float(e.lit) >= 1.6:
+					var dry := float(e.stun) > 0.0
+					e.lit = float(e.lit) + delta * ((1.0 if mine else 0.0) + (float(d.get("standing_k", 0.5)) if standing else 0.0)) * (1.5 if dry else 1.0)
+					if n != null and n.dark_now() and mine and not dry:
+						n.oil = maxf(0.0, n.oil - delta * float(e.drain))
+					if float(e.lit) >= float(e.free):
 						e.gone = 0.01
 						freed += 1
 						Snd.play("boss_free", -16.0, 1.6)
 				if float(e.stun) <= 0.0:
 					var to := mid - (e.pos as Vector2)
-					e.pos = (e.pos as Vector2) + to.normalized() * float(e.speed) * (0.55 if inside else 1.0) * delta
-					if to.length() < 42.0 and not inside:
+					e.pos = (e.pos as Vector2) + to.normalized() * float(e.speed) * (float(e.slow) if inside else 1.0) * delta
+					if to.length() < 42.0 and float(e.gone) <= 0.0:
 						if level.call("hurt", (e.pos as Vector2).x, "echo", 1):
 							hits += 1
+							hit_log.append("w%d %s lit=%.1f" % [k + 1, "flank" if e.flank else ("top" if e.top else "side"), e.lit])
 							e.gone = 0.01
 			rig.global_position = e.pos
 			rig.facing = -1.0 if mid.x < (e.pos as Vector2).x else 1.0
@@ -538,6 +630,18 @@ class Waves extends V6.Base:
 	func _draw() -> void:
 		if _ring_t > 0.0:
 			draw_arc(_ring_at - global_position, 420.0 * (1.0 - _ring_t / 0.5), 0, TAU, 48, Color(0.97, 0.73, 0.33, _ring_t), 8.0)
+		var cam: HeroBody = st().actor()
+		if cam != null:                                  # the sight cue: two purple eyes on the side they will come from
+			var sides: Array = []
+			if state == "rest" and _cued and k < count():
+				sides = (d.waves as Array)[k].sides
+			elif state == "wave" and _flank_side != 0 and _flank_t >= 0.0:
+				sides = [_flank_side]
+			for side in sides:
+				var c := cam.global_position - global_position + Vector2(float(side) * 260.0, -130.0 if int(side) != 0 else -330.0)
+				var glow := 0.55 + 0.35 * sin(_t * 6.0)
+				for dx in [-12.0, 12.0]:
+					draw_circle(c + Vector2(dx, 0), 8.0, Color(0.65, 0.48, 0.88, glow))
 		if state == "wave" or state == "rest":
 			var a: HeroBody = st().actor()
 			if a != null:
@@ -635,6 +739,22 @@ class Memory extends V6.Base:
 		for i in 24:
 			var ang := TAU * i / 24.0
 			frame.append(c + Vector2(cos(ang) * 190.0, sin(ang) * 122.0) * (1.0 + 0.04 * sin(ang * 5.0)))
+		if String(d.get("scene", "")) == "silver":                # L7-B: the young forest guardian beside the grandfather
+			draw_colored_polygon(frame, Color(0.84, 0.87, 0.91, 0.95 * a))
+			var ink := Color(0.2, 0.24, 0.32, a)
+			var man := c + Vector2(-62, 42)
+			draw_circle(man + Vector2(0, -26), 20.0, ink)
+			draw_line(man + Vector2(0, -8), man + Vector2(0, 36), ink, 18.0)
+			var beast := c + Vector2(52.0 - 7.0 * page, 40)              # it comes nearer picture by picture
+			draw_circle(beast + Vector2(0, 8), 34.0, ink)
+			draw_circle(beast + Vector2(-26, -20), 19.0, ink)
+			for side in [-1.0, 1.0]:
+				var root := beast + Vector2(-26 + 9.0 * side, -34)
+				draw_line(root, root + Vector2(20 * side, -30), ink, 5.0)
+				draw_line(root + Vector2(10 * side, -15), root + Vector2(30 * side, -16), ink, 4.0)
+			if page >= 2:
+				draw_circle(c + Vector2(-8, 4), 8.0 + 3.0 * (page - 2), Color(0.45, 0.62, 0.75, a))
+			return
 		draw_colored_polygon(frame, Color(0.84, 0.72, 0.52, 0.94 * a))
 		draw_circle(c + Vector2(-60, 30), 22.0, Color(0.3, 0.22, 0.2, a))          # the grandfather, young
 		draw_line(c + Vector2(-60, 50), c + Vector2(-60, 88), Color(0.3, 0.22, 0.2, a), 20.0)
@@ -668,6 +788,10 @@ class Oil extends V6.Base:
 		if taken:
 			return
 		var y := -26.0 + sin(_t * 2.0) * 4.0
+		if bool(d.get("spark", false)):                  # L7-B: a time spark (the new part's light), not a flask
+			draw_circle(Vector2(0, y), 24.0, Color(0.6, 0.83, 0.9, 0.2))
+			V6Lull.note_icon(self, "spark", Vector2(0, y), Color("9ad3e6"), 1.1 + 0.1 * sin(_t * 4.0))
+			return
 		draw_circle(Vector2(0, y), 24.0, Color(0.97, 0.73, 0.33, 0.16))
 		draw_colored_polygon(PackedVector2Array([Vector2(-13, y + 14), Vector2(13, y + 14), Vector2(11, y - 6), Vector2(4, y - 12), Vector2(-4, y - 12), Vector2(-11, y - 6)]), Color("c9932e"))
 		draw_rect(Rect2(-4, y - 20, 8, 8), Color("8a5a2b"))

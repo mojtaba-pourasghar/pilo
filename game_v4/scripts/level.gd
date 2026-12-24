@@ -164,7 +164,7 @@ func _load_level() -> void:
 	if id == "ch01_l5_b" and not Deeds.has("root_fence"):
 		file = "ch01_l5_b_nodeed"
 	# level 7: the notes stay carved on the trunks only if the old part's lullaby was played (deed lullaby_notes)
-	if id == "ch01_l7_b" and not Deeds.has("lullaby_notes"):
+	if id == "ch01_l7_b" and not Deeds.has("memory_bell"):
 		file = "ch01_l7_b_nodeed"
 	# level 8: the keeper reads the actions of the lullaby slower (the telegraphs 1.3 s instead of 0.9 s) only if the song stone was carried (deed song_stone)
 	if id == "ch01_l8_b" and not Deeds.has("song_stone"):

@@ -210,6 +210,7 @@ class Spores extends V6.Base:
 			return
 		for c in d.clouds:
 			if not cleared(c) and Vector2(float(c[0]), float(c[1])).distance_to(a.global_position + Vector2(0, -60)) < float(c[2]):
+				a.mud_k = Inventory.spore_slow(0.65)      # Q157: spore_ease
 				a.mud = 1.0
 				slowed += delta
 

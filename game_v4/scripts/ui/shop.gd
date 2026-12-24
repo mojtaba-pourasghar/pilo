@@ -225,7 +225,7 @@ func _creature(id: String, form: int, feet: Vector2, k: float) -> Node2D:
 			e.modulate = Companion.ELDER_TINT
 			rig = e
 		else:
-			var b := BlankRig.make(id)
+			var b := BlankRig.make("verdlin_elder" if id.begins_with("verdlin") else id)
 			b.scale = Vector2.ONE * k
 			rig = b
 	rig.position = feet

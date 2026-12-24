@@ -414,6 +414,7 @@ class SporeFall extends V6.Base:
 		var a: HeroBody = st().actor()
 		drowsy = maxf(0.0, drowsy - delta)
 		if a != null and drowsy > 0.0:
+			a.mud_k = Inventory.spore_slow(0.65)      # Q157: spore_ease
 			a.mud = 1.0
 		cloud = maxf(0.0, cloud - delta)
 		if a == null or a.global_position.x < float(d.x0) or a.global_position.x > float(d.x1) or absf(a.global_position.y - float(d.y)) > 500.0:

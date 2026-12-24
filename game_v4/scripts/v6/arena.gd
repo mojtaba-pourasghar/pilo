@@ -704,7 +704,7 @@ func _move_hero(delta: float) -> void:
 	var h := hero()
 	var v := move.limit_length(1.0) * 3.0 * float(d.get("slow", 1.0))
 	if in_spore(h.pos):                                      # TASK_47 (L4-B): inside the spore cloud it wades (no harm)
-		v *= float(spore.get("k", 0.6))
+		v *= Inventory.spore_slow(float(spore.get("k", 0.6)))      # Q157: spore_ease
 		stats["spore_slowed"] = float(stats.get("spore_slowed", 0.0)) + delta
 	h.pos = _clamp(h.pos + v * delta)
 	h.speed = v.length()

@@ -181,20 +181,20 @@
  },
  "ch01_l6_a": {
   "2": {
-   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
-   "notes": "عکس پیمایش هر ۴۰۰px مرور شد (گام ۱۱۸): دوربین و قاب سالم؛ هنر جانگهدار"
+   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
+   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l6_a seen on a contact sheet; hero framed, no uncovered area"
   },
   "15": {
-   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
-   "notes": "گام ۱۱۸: نشانه‌ها و برچسب‌های تعامل و دلیل راه‌بند در عکس‌ها دیده شد؛ deadend_check صفر"
+   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
+   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
   },
   "17": {
-   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
-   "notes": "گام ۱۱۸: عکس HUD (هدف، قلب، دکمه‌ها) مرور شد"
+   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
+   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l6_a seen; hearts, goal, buttons legible; code placeholder art, not final"
   },
   "18": {
-   "state": "981ce9ca2b3547556b3ddb0e4e68e610a44b8e11",
-   "notes": "گام ۱۱۸: خط آغاز داستان و عکس شروع مرور شد"
+   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
+   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
   }
  },
  "ch01_l6_b": {
@@ -203,38 +203,56 @@
    "notes": "Q154 (step 117): 26 level photos, 1 HUD shot and 3 arena shots of L6-B looked at (placeholder art); 12 goal hints read in strings_fa.json; title/loading/cards not re-looked (moved to the L8-B audit, Q153)"
   },
   "2": {
-   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
-   "notes": "عکس پیمایش هر ۴۰۰px مرور شد (گام ۱۱۸): دوربین و قاب سالم؛ هنر جانگهدار"
+   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
+   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l6_b seen on a contact sheet; hero framed, no uncovered area"
   },
   "15": {
-   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
-   "notes": "گام ۱۱۸: نشانه‌ها و برچسب‌های تعامل و دلیل راه‌بند در عکس‌ها دیده شد؛ deadend_check صفر"
+   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
+   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
   },
   "17": {
-   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
-   "notes": "گام ۱۱۸: عکس HUD (هدف، قلب، دکمه‌ها) مرور شد"
+   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
+   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l6_b seen; hearts, goal, buttons legible; code placeholder art, not final"
   },
   "18": {
-   "state": "a64d20c5240590e587fb6a143664a89e11abbcf6",
-   "notes": "گام ۱۱۸: خط آغاز داستان و عکس شروع مرور شد"
+   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
+   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
   }
  },
  "ch01_l7_a": {
   "2": {
-   "state": "d2bd2bc1015511ebfa8603c319fd7810fb95022c",
-   "notes": "عکس پیمایش هر ۴۰۰px مرور شد (گام ۱۱۸)؛ تاریکی شب و دایرهٔ فانوس جداگانه در عکس با پرچم lantern_on دیده شد؛ هنر جانگهدار"
+   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
+   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l7_a seen on a contact sheet; hero framed, no uncovered area"
   },
   "15": {
-   "state": "d2bd2bc1015511ebfa8603c319fd7810fb95022c",
-   "notes": "گام ۱۱۸: برچسب‌های تعامل، جملهٔ راه‌بندها و هدف HUD در عکس‌ها دیده شد؛ deadend_check صفر"
+   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
+   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
   },
   "17": {
-   "state": "d2bd2bc1015511ebfa8603c319fd7810fb95022c",
-   "notes": "گام ۱۱۸: عکس HUD (هدف، قلب، نقشهٔ هاب، دکمه‌ها) مرور شد"
+   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
+   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l7_a seen; hearts, goal, buttons legible; code placeholder art, not final"
   },
   "18": {
-   "state": "d2bd2bc1015511ebfa8603c319fd7810fb95022c",
-   "notes": "گام ۱۱۸: خط آغاز و عکس شروع مرور شد؛ تصویر تمام‌صفحهٔ کارت داستان دیده نشد (story_check ۲۰/۰)"
+   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
+   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
+  }
+ },
+ "ch01_l7_b": {
+  "2": {
+   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
+   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l7_b seen on a contact sheet; hero framed, no uncovered area"
+  },
+  "15": {
+   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
+   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
+  },
+  "17": {
+   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
+   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l7_b seen; hearts, goal, buttons legible; code placeholder art, not final"
+  },
+  "18": {
+   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
+   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
   }
  }
 }

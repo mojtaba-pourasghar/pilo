@@ -134,6 +134,18 @@ static func equip_aux(id: String) -> bool:
 	return true
 
 
+## Q157: how much of a spore cloud's slowness is left, with the companion's perk "spore_ease" (30 % less); 1.0 without it,
+## so every level plays exactly as before. slow(k): the speed factor a cloud of factor k gives now.
+static func spore_left() -> float:
+	if OS.get_environment("NO_AUX") != "" or aux() == "":
+		return 1.0
+	return 0.7 if String(aux_def(aux()).get("perk", {}).get("id", "")) == "spore_ease" else 1.0
+
+
+static func spore_slow(k: float) -> float:
+	return 1.0 - (1.0 - k) * spore_left()
+
+
 ## one free trial per aux creature (V7 §sales: «یک بار امتحان رایگان»)
 ## TASK_47: the optional helpers' (Kimar, Perin, ...) one free trial in the whole game, like the aux companions'
 static func helper_trial_used(id: String) -> bool:

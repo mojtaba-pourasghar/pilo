@@ -73,7 +73,7 @@ props = [
     {"type": "l1_climb", "x": 2640, "y": HY - 170, "y0": HY - 170, "y1": GY, "exit_dir": 1},
     # ---------------------------------------------------------------- S2 the memory room (the hub)
     {"type": "v6_at", "x": 2760, "y": HY, "flag": "at_hall", "say": "l7a_say_hall", "r": 140, "pan": [2600, 1650], "pan_secs": 2.2},
-    {"type": "v6_ember", "x": 2790, "y": HY, "r": 230, "wave_r": 165, "refill": True},                           # the old ember: always there
+    {"type": "v6_ember", "x": 2790, "y": HY, "r": 230, "wave_r": 165, "refill": True, "wave_refill": 0.0},                           # the old ember: always there
     {"type": "v6_painting", "x": 2620, "y": HY - 400, "read": "order_read"},
     {"type": "v6_emblems", "x": 2500, "y": HY, "set": "roles_placed", "orders": ORDERS, "sockets": [
         {"role": "strike", "x": 2250, "y": HY, "has": "has_strike"},
@@ -89,7 +89,6 @@ props = [
      "hold": 1.4, "pieces": ["P6"], "grant": "W7", "needs": ["lantern_on"], "r": 50, "say": "l7a_say_w7", "tag": "l7a_tag_w7"},
     {"type": "v6_say", "x": 2300, "y": HY, "key": "l7a_say_later", "r": 80, "needs": ["at_hall"]},
     {"type": "v6_oil", "x": 2380, "y": HY},                                                       # main path oil 2 of 2
-    {"type": "pickup", "kind": "heart", "x": 2960, "y": HY - 20},                                 # main path: the one heart
     # the braziers (the waves): Tamrel builds one, Fenwyl keeps the second lantern, the grandfather lights the third
     {"type": "v6_task", "x": 1900, "y": HY, "who": "tamrel", "flag": "brazier_t", "look": "beam", "hold": 1.4, "needs": ["roles_placed"], "r": 90,
      "say": "l7a_say_brazier", "tag": "l7a_tag_brazier"},
@@ -99,7 +98,12 @@ props = [
     {"type": "v6_ember", "x": 3440, "y": HY, "r": 240, "needs": ["brazier_f"], "refill": True},
     {"type": "v6_waves", "x": 2600, "y": HY, "x0": 1750, "x1": 3650, "start0": 1900, "start1": 3500, "flag": "waves_done",
      "needs": ["roles_placed"], "secs": 30, "rest": 10, "prep": 6,
-     "waves": [{"n": 4, "sides": [-1], "speed": 90}, {"n": 6, "sides": [-1, 1], "speed": 115}, {"n": 8, "sides": [-1, 1, 0], "speed": 135}]},
+     # Q157: wave 1 teaches; wave 2 from both sides; wave 3 at 160, one that goes round behind, and a lantern 1.3 times smaller
+     "braziers": ["brazier_t", "brazier_f"], "dark_burn": 2.0,
+     "waves": [{"n": 4, "sides": [-1], "speed": 90, "free": 1.6, "slow": 0.55, "drain": 0.012, "bell_lit": 0.8},
+               {"n": 6, "sides": [-1, 1], "speed": 115, "free": 1.6, "slow": 0.55, "drain": 0.025, "bell_lit": 0.8},
+               {"n": 8, "sides": [-1, 1, 0], "speed": 160, "free": 2.6, "slow": 0.7, "drain": 0.095, "flank": 1, "shrink": 1.3,
+                "group": 2, "bell_cool": 4.0, "bell_lit": 1.8}]},
     # ---------------------------------------------------------------- S3 west: the rhythm garden (OB66)
     {"type": "v6_say", "x": 1560, "y": HY, "key": "l7a_say_west", "r": 100},
     {"type": "v6_beat", "x": 1200, "y": HY, "x0": 1200, "x1": 1340, "bpm": 66, "pattern": "1110", "drum": True, "lit_only": True},
@@ -139,6 +143,7 @@ props = [
     {"type": "v6_task", "x": 4390, "y": BED, "who": "pilo", "companion": "pilo_elder", "form": 1, "flag": "has_small", "look": "latch",
      "hold": 1.0, "swim": True, "power": "small", "r": 100, "say": "l7a_say_got_small", "tag": "l7a_tag_small"},
     {"type": "v6_oil", "x": 4640, "y": HY},
+    {"type": "pickup", "kind": "heart", "x": 3580, "y": HY - 20},                                 # main path: the one heart (the hub's east end, clear of the waves' ground)
     {"type": "v6_zip", "x": 4900, "y": HY, "x1": 3200, "y1": HY},
     # the piece of the song stone: in one of the three wings
     {"type": "v6_piece", "id": "P7", "spots": [[440, HY], [3300, AY2], [4760, HY]]},
@@ -156,9 +161,9 @@ props = [
 data = {
     "id": "CH01_LV07_A", "chapter_id": 1, "level_id": 7, "era": "old", "hero_id": "grandfather", "companion_id": "pilo_elder",
     "companions": ["pilo_elder", "verdlin_elder"],
-    "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "hit_flash": "warm",
+    "v6": True, "systems": ["camera", "scarcity", "painted_ground"], "cave_fill": False, "hit_flash": "warm",
     "_note": "TASK_50: built in the V6 format from CH01_L7_PUZZLES_AND_SURVIVAL (L7-A; replaces the pre-V6 file). Written by tools/levels/build_ch01_l7_a.py - change it there.",
-    "objective": "l7a_goal", "difficulty": 4.0, "duration_target": 120, "bottom": 3600, "stars": [35, 70, 105],
+    "objective": "l7a_goal", "difficulty": 4.0, "duration_target": 215, "bottom": 3600, "stars": [35, 70, 105],
     "cages": [], "key_spots": [], "sections": [], "vines": [], "enemies": [],
     "zones": [[-100000, "envE"], [1700, "envD"], [3700, "envB"]],
     "ground": ground,

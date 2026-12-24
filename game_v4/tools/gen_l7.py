@@ -108,6 +108,6 @@ def make_b(deed: bool):
 
 
 # make_a()  # TASK_50: L7-A is the V6 level of tools/levels/build_ch01_l7_a.py
-make_b(True)
-make_b(False)
+# make_b(True)   # L7-B is V6 now: tools/levels/build_ch01_l7_b.py
+# make_b(False)
 print("ok")

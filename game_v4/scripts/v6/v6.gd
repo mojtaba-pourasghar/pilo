@@ -16,6 +16,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_painting": n = V6Memory.Painting.new()
 		"v6_waves": n = V6Memory.Waves.new()
 		"v6_chord": n = V6Memory.Chord.new()
+		"v6_lullaby": n = V6Lull.Lullaby.new()
+		"v6_bloom": n = V6Lull.Bloom.new()
 		"v6_memory": n = V6Memory.Memory.new()
 		"v6_oil": n = V6Memory.Oil.new()
 		"v6_solid": n = Solid.new()

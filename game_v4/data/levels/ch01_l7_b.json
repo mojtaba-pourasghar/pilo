@@ -1,1 +1,1412 @@
-{"id": "CH01_LV07_B", "chapter_id": 1, "level_id": 7, "era": "new", "hero_id": "arsam", "companion_id": "companion_fox", "objective": "c1_l7b_goal", "duration_target": 100, "difficulty": 3, "j1": 5200, "x1": 8700, "deeds": {"lullaby_notes": true}, "zones": [[-100000, "envA_new"], [3400, "envB"], [9900, "envD"]], "vines": [], "ponds": [], "leaves": [], "enemies": [["murkling", 1900, 800, 200], ["murkling", 6700, 1040, 220], ["murkling", 10400, 900, 200]], "cages": [[5960, 553], [6800, 1040], [6800, 1340, "hidden"]], "checkpoints": [[300, 876], [3300, 880], [5080, 960], [5500, 960], [7400, 976], [8600, 980], [9700, 980]], "exit": [12600, 880], "bounds": [-300, 13100], "camera_look": [[4600, 5800, 100]], "sections": [[1500, "c1_l7b_s1"], [3500, "c1_l7b_s2"], [4800, "c1_l7b_s3"], [6700, "c1_l7b_s4"], [8100, "c1_l7b_s5"], [10200, "c1_l7b_s6"]], "stars": [20, 35, 50], "story_events": [{"at": 900, "who": "fox", "line": "ch01.lv07.b.1"}, {"at": 6200, "who": "fox", "line": "ch01.lv07.b.2"}], "paths": {"main": ["P0", "trunks", "J1", "dry_pond", "leaves", "memory_tree"], "lower": ["J1", "dry_pond_bed", "ramp"], "upper": ["J1", "spring", "branch", "door", "cage"], "hidden": ["bed", "moss", "cage3"]}, "key_spots": [[700, 874], [6600, 1034], [10700, 894]], "ground": [[[-400, 880], [700, 880], [1100, 840], [1600, 800], [2800, 800], [3200, 880], [4900, 960], [5200, 960]], {"pts": [[5450, 960], [5800, 960], [6100, 960], [6400, 1040], [7200, 1040], [7500, 980], [8300, 980], [8700, 980]], "depth": 200}, {"pts": [[8700, 1230], [9050, 1230], [9600, 980]], "depth": 140}, {"pts": [[9600, 980], [10100, 980], [10500, 900], [11100, 900], [11600, 880], [12900, 880]], "depth": 200}, {"pts": [[4900, 1300], [5200, 1300], [6100, 1300], [6500, 1340], [7300, 1340], [7700, 1260], [8200, 1100], [8400, 985]], "depth": 140}], "props": [{"type": "walkway", "x0": 4780, "x1": 5040, "y": 880, "y1": 880}, {"type": "spring", "x": 4910, "y": 880, "power": 1650}, {"type": "walkway", "x0": 5080, "x1": 6020, "y": 560, "y1": 550}, {"type": "chest", "x": 6400, "y": 1340, "drops": 5}, {"type": "hide_moss", "x": 6700, "y": 1160, "h": 300}, {"type": "secret_door", "x": 5840, "y": 553, "h": 300, "group": "b7"}, {"type": "glyph", "x": 3700, "y": 903.5294117647059, "group": "b7", "order": 2, "total": 3, "deed": "", "show_order": true, "kind": "bell"}, {"type": "glyph", "x": 4150, "y": 924.7058823529412, "group": "b7", "order": 1, "total": 3, "deed": "", "show_order": true, "kind": "bell"}, {"type": "glyph", "x": 4600, "y": 945.8823529411765, "group": "b7", "order": 3, "total": 3, "deed": "", "show_order": true, "kind": "bell"}, {"type": "crumble", "x": 8850, "y": 960, "w": 200}, {"type": "crumble", "x": 9150, "y": 960, "w": 200}, {"type": "crumble", "x": 9450, "y": 960, "w": 200}, {"type": "pit_hurt", "x0": 8700, "x1": 9100, "y": 1230}, {"type": "mud", "x0": 6450, "x1": 6850, "y": 1040, "kind": "mud"}, {"type": "current", "x0": 9800, "x1": 10600, "y": 920, "push": -150, "petals": true}, {"type": "deco", "art": "props/envA_new/p12", "x": 300, "y": 882, "h": 170, "flip": false}, {"type": "deco", "art": "props/envA_new/p19", "x": 950, "y": 857, "h": 150, "flip": true}, {"type": "deco", "art": "props/envA_new/p24", "x": 1600, "y": 802, "h": 130, "flip": false}, {"type": "deco", "art": "props/envA_new/p26", "x": 2250, "y": 802, "h": 110, "flip": true}, {"type": "deco", "art": "props/envA_new/p11", "x": 2900, "y": 822, "h": 260, "flip": false}, {"type": "deco", "art": "props/envB/p18", "x": 3500, "y": 896, "h": 170, "flip": false}, {"type": "deco", "art": "props/envB/p19", "x": 4150, "y": 927, "h": 180, "flip": true}, {"type": "deco", "art": "props/envB/p21", "x": 5500, "y": 962, "h": 300, "flip": false}, {"type": "deco", "art": "props/envB/p11", "x": 6150, "y": 975, "h": 420, "flip": true}, {"type": "deco", "art": "props/envB/p15", "x": 6800, "y": 1042, "h": 230, "flip": false}, {"type": "deco", "art": "props/envB/p18", "x": 7450, "y": 992, "h": 170, "flip": true}, {"type": "deco", "art": "props/envB/p19", "x": 8100, "y": 982, "h": 180, "flip": false}, {"type": "deco", "art": "props/envA_new/p12", "x": 9600, "y": 982, "h": 170, "flip": true}, {"type": "deco", "art": "props/envA_new/p19", "x": 10300, "y": 942, "h": 150, "flip": false}, {"type": "deco", "art": "props/envA_new/p24", "x": 11000, "y": 902, "h": 130, "flip": true}, {"type": "deco", "art": "props/envA_new/p26", "x": 11700, "y": 882, "h": 110, "flip": false}, {"type": "deco", "art": "props/envA_new/p11", "x": 12400, "y": 882, "h": 260, "flip": true}, {"type": "life", "kind": "mist", "x": 1100, "y": 760, "w": 1500, "thick": 100, "color": [0.84, 0.9, 0.97, 0.17]}, {"type": "life", "kind": "rays", "x": 700, "y": 100, "h": 800, "w": 180, "color": [0.78, 0.88, 1.0]}, {"type": "life", "kind": "rays", "x": 2500, "y": 100, "h": 800, "w": 180, "color": [0.78, 0.88, 1.0]}, {"type": "life", "kind": "butterflies", "x": 1800, "y": 760, "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]}, {"type": "life", "kind": "glow_flower", "x": 3500, "y": 894, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 3700, "y": 474, "h": 1100}, {"type": "life", "kind": "drip", "x": 3830, "y": 564, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 4020, "y": 919, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 4220, "y": 499, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 4540, "y": 943, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 4740, "y": 523, "h": 1100}, {"type": "life", "kind": "drip", "x": 4870, "y": 613, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 5060, "y": 960, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 5260, "y": 540, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 5580, "y": 960, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 5780, "y": 540, "h": 1100}, {"type": "life", "kind": "drip", "x": 5910, "y": 630, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 6100, "y": 960, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 6300, "y": 540, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 6620, "y": 1040, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 6820, "y": 620, "h": 1100}, {"type": "life", "kind": "drip", "x": 6950, "y": 710, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 7140, "y": 1040, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 7340, "y": 620, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 7660, "y": 980, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 7860, "y": 560, "h": 1100}, {"type": "life", "kind": "drip", "x": 7990, "y": 650, "h": 300}, {"type": "life", "kind": "glow_flower", "x": 8180, "y": 980, "color": [0.9, 0.5, 0.95]}, {"type": "hang_root", "x": 8380, "y": 560, "h": 1100}, {"type": "life", "kind": "glow_flower", "x": 8700, "y": 980, "color": [0.35, 0.9, 0.85]}, {"type": "hang_root", "x": 8900, "y": 560, "h": 1100}, {"type": "life", "kind": "drip", "x": 9030, "y": 650, "h": 300}, {"type": "life", "kind": "mist", "x": 10700, "y": 850, "w": 1500, "thick": 100, "color": [0.9, 0.86, 0.95, 0.18]}, {"type": "life", "kind": "rays", "x": 10300, "y": 100, "h": 800, "w": 180, "color": [0.95, 0.85, 1.0]}, {"type": "life", "kind": "rays", "x": 12100, "y": 100, "h": 800, "w": 180, "color": [0.95, 0.85, 1.0]}, {"type": "life", "kind": "butterflies", "x": 11350, "y": 850, "r": 240, "n": 4, "color": [1.0, 0.85, 0.5]}, {"type": "pickup", "kind": "coin", "x": 5200, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5400, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5600, "y": 480}, {"type": "pickup", "kind": "coin", "x": 5780, "y": 480}, {"type": "pickup", "kind": "heart", "x": 5960, "y": 470}, {"type": "pickup", "kind": "heart", "x": 7000, "y": 1230}, {"type": "pickup", "kind": "coin", "x": 5500, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 5900, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 6700, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 7100, "y": 1200}, {"type": "pickup", "kind": "coin", "x": 400, "y": 680}, {"type": "pickup", "kind": "coin", "x": 800, "y": 670}, {"type": "pickup", "kind": "coin", "x": 1300, "y": 624}, {"type": "pickup", "kind": "coin", "x": 1800, "y": 600}, {"type": "pickup", "kind": "coin", "x": 2400, "y": 600}, {"type": "pickup", "kind": "coin", "x": 3000, "y": 640}, {"type": "pickup", "kind": "coin", "x": 3600, "y": 699}, {"type": "pickup", "kind": "coin", "x": 4200, "y": 727}, {"type": "pickup", "kind": "coin", "x": 5600, "y": 760}, {"type": "pickup", "kind": "coin", "x": 5900, "y": 760}, {"type": "pickup", "kind": "coin", "x": 6600, "y": 840}, {"type": "pickup", "kind": "coin", "x": 7400, "y": 800}, {"type": "pickup", "kind": "coin", "x": 7800, "y": 780}, {"type": "pickup", "kind": "coin", "x": 8300, "y": 780}, {"type": "pickup", "kind": "coin", "x": 9700, "y": 780}, {"type": "pickup", "kind": "coin", "x": 10200, "y": 760}, {"type": "pickup", "kind": "coin", "x": 10700, "y": 700}, {"type": "pickup", "kind": "coin", "x": 11300, "y": 692}, {"type": "pickup", "kind": "coin", "x": 12000, "y": 680}, {"type": "pickup", "kind": "coin", "x": 8850, "y": 880}, {"type": "pickup", "kind": "coin", "x": 9150, "y": 880}, {"type": "pickup", "kind": "coin", "x": 9450, "y": 880}], "dew_paths": [[[[5150, 480], [5350, 470], [5550, 470], [5800, 470], [6000, 480]], 100], [[[5000, 1220], [5400, 1220], [5900, 1220], [6400, 1260], [7000, 1260], [7500, 1220]], 120], [[[5200, 890], [5250, 819], [5300, 776], [5350, 776], [5400, 819], [5450, 890]], 90], [[[200, 800], [310, 800], [420, 800], [530, 800], [640, 800], [750, 795], [860, 784], [970, 773], [1080, 762], [1190, 753], [1300, 744], [1410, 735], [1520, 726], [1630, 720], [1740, 720], [1850, 720], [1960, 720], [2070, 720], [2180, 720], [2290, 720], [2400, 720], [2510, 720], [2620, 720], [2730, 720], [2840, 728], [2950, 750], [3060, 772], [3170, 794], [3280, 804], [3390, 809], [3500, 814], [3610, 819], [3720, 824], [3830, 830], [3940, 835], [4050, 840], [4160, 845], [4270, 850], [4380, 856], [4490, 861], [4600, 866], [4710, 871], [4820, 876], [4930, 880], [5040, 880]], 110], [[[5450, 880], [5550, 880], [5650, 880], [5750, 880], [5850, 880], [5950, 880], [6050, 880], [6150, 893], [6250, 920], [6350, 947], [6450, 960], [6550, 960], [6650, 960], [6750, 960], [6850, 960], [6950, 960], [7050, 960], [7150, 960], [7250, 950], [7350, 930], [7450, 910], [7550, 900], [7650, 900], [7750, 900], [7850, 900], [7950, 900], [8050, 900], [8150, 900], [8250, 900], [8350, 900], [8450, 900], [8550, 900]], 100], [[[9600, 900], [9710, 900], [9820, 900], [9930, 900], [10040, 900], [10150, 890], [10260, 868], [10370, 846], [10480, 824], [10590, 820], [10700, 820], [10810, 820], [10920, 820], [11030, 820], [11140, 818], [11250, 814], [11360, 810], [11470, 805], [11580, 801], [11690, 800], [11800, 800], [11910, 800], [12020, 800], [12130, 800], [12240, 800], [12350, 800], [12460, 800], [12570, 800], [12680, 800]], 110]]}
+{
+ "id": "CH01_LV07_B",
+ "chapter_id": 1,
+ "level_id": 7,
+ "era": "new",
+ "hero_id": "arsam",
+ "companion_id": "companion_fox",
+ "companions": [
+  "companion_fox",
+  "verdlin"
+ ],
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
+ "cave_fill": false,
+ "deeds": {
+  "memory_bell": true
+ },
+ "hit_flash": "warm",
+ "_note": "TASK_50 part B: built in the V6 format from CH01_L7_PUZZLES_AND_SURVIVAL (L7-B). Written by tools/levels/build_ch01_l7_b.py - change it there. With the deed memory_bell (one wave fewer).",
+ "objective": "l7b_goal",
+ "difficulty": 4.0,
+ "duration_target": 220,
+ "bottom": 3600,
+ "stars": [
+  35,
+  70,
+  105
+ ],
+ "cages": [],
+ "key_spots": [],
+ "sections": [],
+ "vines": [],
+ "enemies": [],
+ "zones": [
+  [
+   -100000,
+   "envE"
+  ],
+  [
+   1700,
+   "envD"
+  ],
+  [
+   3700,
+   "envB"
+  ]
+ ],
+ "ground": [
+  {
+   "pts": [
+    [
+     -400,
+     2000
+    ],
+    [
+     700,
+     2000
+    ]
+   ],
+   "depth": 160
+  },
+  {
+   "pts": [
+    [
+     660,
+     2300
+    ],
+    [
+     1440,
+     2300
+    ]
+   ],
+   "depth": 140
+  },
+  {
+   "pts": [
+    [
+     1400,
+     2000
+    ],
+    [
+     2580,
+     2000
+    ]
+   ],
+   "depth": 160
+  },
+  {
+   "pts": [
+    [
+     2700,
+     2000
+    ],
+    [
+     3700,
+     2000
+    ]
+   ],
+   "depth": 160
+  },
+  {
+   "pts": [
+    [
+     3660,
+     2320
+    ],
+    [
+     4540,
+     2320
+    ]
+   ],
+   "depth": 140
+  },
+  {
+   "pts": [
+    [
+     4500,
+     2000
+    ],
+    [
+     5500,
+     2000
+    ]
+   ],
+   "depth": 160
+  },
+  [
+   [
+    900,
+    2900
+   ],
+   [
+    4400,
+    2900
+   ]
+  ]
+ ],
+ "party": {
+  "hero": "arsam",
+  "companion": "companion_fox",
+  "helper": "quorin",
+  "posts": [
+   {
+    "id": "q1",
+    "helper": "quorin",
+    "x": 1960,
+    "y": 2000,
+    "line": "l7b_help_q1"
+   },
+   {
+    "id": "d1",
+    "helper": "dravo",
+    "x": 3310,
+    "y": 2000,
+    "line": "l7b_help_d1"
+   }
+  ]
+ },
+ "props": [
+  {
+   "type": "walkway",
+   "x0": 2570,
+   "x1": 2720,
+   "x": 2570,
+   "y": 2000
+  },
+  {
+   "type": "walkway",
+   "x0": 2140,
+   "x1": 2840,
+   "x": 2140,
+   "y": 1200,
+   "stalk": 1580
+  },
+  {
+   "type": "walkway",
+   "x0": 2990,
+   "x1": 3660,
+   "x": 2990,
+   "y": 860,
+   "stalk": 1300
+  },
+  {
+   "type": "walkway",
+   "x0": 4610,
+   "x1": 4900,
+   "x": 4610,
+   "y": 1640,
+   "stalk": 2000
+  },
+  {
+   "type": "walkway",
+   "x0": 2020,
+   "x1": 2180,
+   "x": 2020,
+   "y": 1830,
+   "stalk": 2000
+  },
+  {
+   "type": "v6_night",
+   "x": 0,
+   "y": 2000,
+   "x0": -500,
+   "x1": 5600,
+   "y0": 0,
+   "y1": 2600,
+   "needs": [
+    "at_hall"
+   ],
+   "until": "waves_done",
+   "burn": 90,
+   "pour": false,
+   "gauge": "#9ad3e6"
+  },
+  {
+   "type": "v6_at",
+   "x": 1520,
+   "y": 2900,
+   "flag": "at_start",
+   "say": "l7b_say_start",
+   "r": 160,
+   "pan": [
+    2400,
+    2700
+   ],
+   "pan_secs": 2.5,
+   "intro": true
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "flowers",
+   "x": 1900,
+   "y": 2900,
+   "w": 520,
+   "needs": [
+    "notes_awake"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "flowers",
+   "x": 2560,
+   "y": 2900,
+   "w": 300,
+   "needs": [
+    "notes_awake"
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 2160,
+   "y": 2900,
+   "who": "hero",
+   "flag": "notes_awake",
+   "look": "lamp",
+   "hold": 1.2,
+   "pieces": [
+    "Q6"
+   ],
+   "say": "l7b_say_first_note",
+   "tag": "l7b_tag_note"
+  },
+  {
+   "type": "v6_trace",
+   "x": 2300,
+   "y": 2900,
+   "need": [
+    "Q6"
+   ]
+  },
+  {
+   "type": "v6_gate",
+   "x": 2380,
+   "y": 2900,
+   "h": 600,
+   "draw_h": 420,
+   "w": 50,
+   "look": "roots",
+   "needs": [
+    "notes_awake"
+   ],
+   "why": "l7b_why_silent"
+  },
+  {
+   "type": "l1_climb",
+   "x": 2640,
+   "y": 1830,
+   "y0": 1830,
+   "y1": 2900,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_at",
+   "x": 2760,
+   "y": 2000,
+   "flag": "at_hall",
+   "say": "l7b_say_hall",
+   "r": 140,
+   "pan": [
+    2600,
+    1650
+   ],
+   "pan_secs": 2.2
+  },
+  {
+   "type": "v6_ember",
+   "x": 2790,
+   "y": 2000,
+   "r": 230,
+   "wave_r": 165,
+   "refill": true,
+   "wave_refill": 0.0
+  },
+  {
+   "type": "v6_lullaby",
+   "x": 2760,
+   "y": 2000,
+   "stones": {
+    "spark": 2260,
+    "grow": 2500,
+    "arrow": 3080
+   },
+   "tablet": 2900,
+   "needs": [
+    "notes_all"
+   ],
+   "set": "lullaby_done",
+   "box": "music_box",
+   "box_note": "spark",
+   "window": 14.0,
+   "memory_secs": 9.0
+  },
+  {
+   "type": "v6_task",
+   "x": 2900,
+   "y": 2000,
+   "who": "hero",
+   "flag": "order_read",
+   "look": "lamp",
+   "hold": 3.0,
+   "needs": [
+    "at_hall"
+   ],
+   "r": 60,
+   "say": "l7b_say_read",
+   "tag": "l7b_tag_read"
+  },
+  {
+   "type": "v6_oil",
+   "x": 2380,
+   "y": 2000,
+   "spark": true
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 2980,
+   "y": 1980
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "x": 3180,
+   "y": 2000
+  },
+  {
+   "type": "v6_task",
+   "x": 1900,
+   "y": 2000,
+   "who": "quorin",
+   "flag": "blink",
+   "look": "lamp",
+   "hold": 1.0,
+   "needs": [
+    "notes_all"
+   ],
+   "r": 140,
+   "say": "l7b_say_blink",
+   "tag": "l7b_tag_blink"
+  },
+  {
+   "type": "v6_ember",
+   "x": 1900,
+   "y": 2000,
+   "r": 250,
+   "needs": [
+    "blink"
+   ],
+   "blink": [
+    4.0,
+    1.0
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3400,
+   "y": 2000,
+   "who": "dravo",
+   "flag": "tower",
+   "look": "beam",
+   "hold": 1.4,
+   "needs": [
+    "notes_all"
+   ],
+   "r": 120,
+   "say": "l7b_say_tower",
+   "tag": "l7b_tag_tower"
+  },
+  {
+   "type": "v6_ember",
+   "x": 3440,
+   "y": 2000,
+   "r": 240,
+   "needs": [
+    "tower"
+   ],
+   "refill": true
+  },
+  {
+   "type": "v6_task",
+   "x": 3160,
+   "y": 2000,
+   "who": "dravo",
+   "flag": "music_box",
+   "look": "beam",
+   "hold": 1.4,
+   "needs": [
+    "notes_all"
+   ],
+   "r": 70,
+   "say": "l7b_say_box",
+   "tag": "l7b_tag_box"
+  },
+  {
+   "type": "v6_waves",
+   "x": 2600,
+   "y": 2000,
+   "x0": 1750,
+   "x1": 3650,
+   "start0": 1900,
+   "start1": 3500,
+   "flag": "waves_done",
+   "needs": [
+    "notes_all"
+   ],
+   "secs": 30,
+   "rest": 10,
+   "prep": 8,
+   "braziers": [
+    "blink",
+    "tower"
+   ],
+   "dark_burn": 1.0,
+   "say_start": "l7b_say_waves",
+   "say_missing": "l7b_say_no_light",
+   "waves": [
+    {
+     "n": 4,
+     "sides": [
+      -1
+     ],
+     "speed": 90,
+     "free": 1.4,
+     "slow": 0.55,
+     "drain": 0.012
+    },
+    {
+     "n": 6,
+     "sides": [
+      -1,
+      1,
+      0
+     ],
+     "speed": 135,
+     "free": 1.6,
+     "slow": 0.6,
+     "drain": 0.03,
+     "flank": 1,
+     "shrink": 1.15
+    }
+   ]
+  },
+  {
+   "type": "v6_say",
+   "x": 1640,
+   "y": 2000,
+   "key": "l7b_say_west",
+   "r": 100
+  },
+  {
+   "type": "v6_task",
+   "x": 1520,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "pilo",
+   "flag": "crystal_lit",
+   "look": "lamp",
+   "hold": 1.0,
+   "power": "spark",
+   "r": 80,
+   "say": "l7b_say_crystals",
+   "tag": "l7b_tag_spark"
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "crystal",
+   "x": 1460,
+   "y": 2000,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "crystal",
+   "x": 1150,
+   "y": 2300,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "crystal",
+   "x": 880,
+   "y": 2300,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "crystal",
+   "x": 560,
+   "y": 2000,
+   "needs": [
+    "crystal_deep"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "crystal",
+   "x": 300,
+   "y": 2000,
+   "needs": [
+    "crystal_deep"
+   ]
+  },
+  {
+   "type": "v6_beat",
+   "x": 1200,
+   "y": 2000,
+   "x0": 1200,
+   "x1": 1340,
+   "bpm": 66,
+   "pattern": "1110",
+   "drum": true,
+   "lit_only": true,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_beat",
+   "x": 980,
+   "y": 2000,
+   "x0": 980,
+   "x1": 1140,
+   "bpm": 66,
+   "pattern": "1011",
+   "drum": true,
+   "lit_only": true,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_beat",
+   "x": 760,
+   "y": 2000,
+   "x0": 760,
+   "x1": 920,
+   "bpm": 66,
+   "pattern": "1101",
+   "drum": true,
+   "lit_only": true,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_ember",
+   "x": 1270,
+   "y": 1960,
+   "r": 190,
+   "blink": [
+    3.0,
+    1.5
+   ],
+   "phase": 0.0,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_ember",
+   "x": 1060,
+   "y": 1960,
+   "r": 190,
+   "blink": [
+    3.0,
+    1.5
+   ],
+   "phase": 1.5,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_ember",
+   "x": 840,
+   "y": 1960,
+   "r": 190,
+   "blink": [
+    3.0,
+    1.5
+   ],
+   "phase": 3.0,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "l1_climb",
+   "x": 1372,
+   "y": 2020,
+   "y0": 2020,
+   "y1": 2300,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_oil",
+   "x": 620,
+   "y": 2000,
+   "spark": true
+  },
+  {
+   "type": "v6_secret",
+   "x": 520,
+   "y": 1880
+  },
+  {
+   "type": "v6_say",
+   "x": 640,
+   "y": 2000,
+   "key": "l7b_say_deep",
+   "r": 60,
+   "needs": [
+    "crystal_lit"
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 560,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "pilo",
+   "flag": "crystal_deep",
+   "look": "lamp",
+   "hold": 1.2,
+   "power": "spark",
+   "needs": [
+    "crystal_lit"
+   ],
+   "r": 60,
+   "say": "l7b_say_deep_lit",
+   "tag": "l7b_tag_spark"
+  },
+  {
+   "type": "v6_task",
+   "x": 380,
+   "y": 2000,
+   "who": "pilo",
+   "companion": "pilo",
+   "flag": "note_spark",
+   "look": "lamp",
+   "hold": 1.2,
+   "power": "spark",
+   "needs": [
+    "crystal_deep"
+   ],
+   "r": 90,
+   "say": "l7b_say_got_spark",
+   "tag": "l7b_tag_crystal"
+  },
+  {
+   "type": "v6_zip",
+   "x": 240,
+   "y": 2000,
+   "x1": 1600,
+   "y1": 2000
+  },
+  {
+   "type": "v6_say",
+   "x": 2080,
+   "y": 2000,
+   "key": "l7b_say_up",
+   "r": 90
+  },
+  {
+   "type": "l1_climb",
+   "x": 2100,
+   "y": 1030,
+   "y0": 1030,
+   "y1": 2000,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_say",
+   "x": 2260,
+   "y": 1200,
+   "key": "l7b_say_spores",
+   "r": 90
+  },
+  {
+   "type": "v6_spores",
+   "x": 2500,
+   "y": 1200,
+   "clouds": [
+    [
+     2400,
+     1130,
+     130
+    ],
+    [
+     2660,
+     1130,
+     110
+    ]
+   ]
+  },
+  {
+   "type": "v6_soil",
+   "id": "arbor",
+   "x": 2800,
+   "y": 1200,
+   "soil": "wet",
+   "cap_y": 1030,
+   "cap_w": 220,
+   "by": "verdlin",
+   "r": 90,
+   "on_ledge": true
+  },
+  {
+   "type": "v6_secret",
+   "x": 2700,
+   "y": 1070
+  },
+  {
+   "type": "v6_oil",
+   "x": 3060,
+   "y": 860,
+   "spark": true
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "big_flower",
+   "x": 3520,
+   "y": 860,
+   "needs": [
+    "note_grow"
+   ]
+  },
+  {
+   "type": "v6_task",
+   "x": 3460,
+   "y": 860,
+   "who": "pilo",
+   "companion": "verdlin",
+   "flag": "note_grow",
+   "look": "lamp",
+   "hold": 1.4,
+   "r": 80,
+   "say": "l7b_say_got_grow",
+   "tag": "l7b_tag_flower"
+  },
+  {
+   "type": "v6_zip",
+   "x": 3610,
+   "y": 860,
+   "x1": 2980,
+   "y1": 2000
+  },
+  {
+   "type": "v6_say",
+   "x": 3500,
+   "y": 2000,
+   "key": "l7b_say_east",
+   "r": 80
+  },
+  {
+   "type": "v6_task",
+   "x": 3620,
+   "y": 2000,
+   "who": "hero",
+   "flag": "channel_open",
+   "look": "lever",
+   "hold": 1.2,
+   "r": 80,
+   "say": "l7b_say_lever",
+   "tag": "l7b_tag_lever"
+  },
+  {
+   "type": "l1_water",
+   "x0": 3700,
+   "x1": 4500,
+   "y": 2030,
+   "floor": 2320,
+   "rim": true,
+   "tight": true,
+   "bed_tint": [
+    0.3,
+    0.55,
+    0.62
+   ]
+  },
+  {
+   "type": "l1_climb",
+   "x": 3760,
+   "y": 2010,
+   "y0": 2010,
+   "y1": 2320,
+   "exit_dir": -1
+  },
+  {
+   "type": "l1_climb",
+   "x": 4400,
+   "y": 2010,
+   "y0": 2010,
+   "y1": 2320,
+   "exit_dir": 1
+  },
+  {
+   "type": "v6_gate",
+   "x": 4090,
+   "y": 2320,
+   "h": 322,
+   "draw_h": 300,
+   "w": 34,
+   "look": "roots",
+   "needs": [
+    "channel_open"
+   ],
+   "why": "l7b_why_channel"
+  },
+  {
+   "type": "l1_fish",
+   "x0": 4130,
+   "x1": 4330,
+   "y": 2140,
+   "speed": 60,
+   "guard": true,
+   "cone_clip": true,
+   "standoff": true,
+   "size": 0.55
+  },
+  {
+   "type": "v6_piece",
+   "id": "Q7",
+   "spots": [
+    [
+     4360,
+     2320
+    ]
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "bells",
+   "x": 5080,
+   "y": 2000,
+   "w": 240,
+   "needs": [
+    "note_ranged"
+   ]
+  },
+  {
+   "type": "v6_target",
+   "x": 5080,
+   "y": 1810,
+   "flag": "note_ranged",
+   "say": "l7b_say_got_arrow"
+  },
+  {
+   "type": "v6_oil",
+   "x": 4660,
+   "y": 2000,
+   "spark": true
+  },
+  {
+   "type": "v6_secret",
+   "x": 4800,
+   "y": 1890
+  },
+  {
+   "type": "v6_zip",
+   "x": 5200,
+   "y": 2000,
+   "x1": 3200,
+   "y1": 2000
+  },
+  {
+   "type": "v6_helper_zone",
+   "helper": "perin",
+   "x": 2150,
+   "y": 1200,
+   "x0": 900,
+   "x1": 2140,
+   "mouth": 2150,
+   "glide": 4.0,
+   "fall": 90.0,
+   "speed": 460.0,
+   "dir": -1.0
+  },
+  {
+   "type": "v6_helper_zone",
+   "helper": "perin",
+   "x": 2830,
+   "y": 1200,
+   "x0": 2850,
+   "x1": 4800,
+   "mouth": 2830,
+   "glide": 4.0,
+   "fall": 90.0,
+   "speed": 460.0,
+   "dir": 1.0
+  },
+  {
+   "type": "v6_helper_zone",
+   "helper": "tasho",
+   "x": 4560,
+   "y": 2000,
+   "x0": 4480,
+   "x1": 4960,
+   "mouth": 4560,
+   "points": [
+    [
+     4570,
+     1780
+    ],
+    [
+     4590,
+     1550
+    ]
+   ],
+   "reach": 330.0
+  },
+  {
+   "type": "v6_treasure",
+   "x": 4700,
+   "y": 1640,
+   "aux": "capling",
+   "wall": false,
+   "room": 130,
+   "key": "ch01_l7_b_balcony",
+   "reward": {
+    "coins": 150,
+    "materials": {
+     "clock_mote": 1
+    },
+    "skin": "skin_arsam_silverbow"
+   }
+  },
+  {
+   "type": "v6_zip",
+   "x": 1660,
+   "y": 2000,
+   "x1": 2920,
+   "y1": 2900,
+   "needs": [
+    "song_over"
+   ]
+  },
+  {
+   "type": "v6_gate",
+   "x": 2820,
+   "y": 2900,
+   "h": 600,
+   "draw_h": 380,
+   "w": 50,
+   "look": "roots",
+   "needs": [
+    "song_over"
+   ],
+   "why": "l7b_why_wall"
+  },
+  {
+   "type": "v6_memory",
+   "x": 3050,
+   "y": 2900,
+   "flag": "silver_seen",
+   "needs": [
+    "song_over"
+   ],
+   "r": 200,
+   "secs": 8,
+   "scene": "silver"
+  },
+  {
+   "type": "v6_dew_store",
+   "x": 3360,
+   "y": 2900,
+   "n": 5
+  },
+  {
+   "type": "v6_gate",
+   "x": 3460,
+   "y": 2900,
+   "h": 500,
+   "needs": [
+    "silver_seen"
+   ],
+   "why": "l7b_why_memory"
+  },
+  {
+   "type": "v6_at",
+   "x": 3510,
+   "y": 2900,
+   "flag": "l7b_done",
+   "needs": [
+    "silver_seen"
+   ],
+   "say": "l7b_say_done"
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "keepsake",
+   "x": 2100,
+   "y": 2000
+  }
+ ],
+ "rules": [
+  {
+   "all": [
+    "note_spark",
+    "note_grow",
+    "note_ranged"
+   ],
+   "set": "notes_all"
+  },
+  {
+   "all": [
+    "waves_done",
+    "lullaby_done"
+   ],
+   "set": "song_over"
+  }
+ ],
+ "hubmap": {
+  "hall": [
+   1600,
+   3700
+  ],
+  "door_flag": "notes_all",
+  "spokes": [
+   {
+    "flag": "note_spark",
+    "dir": "left",
+    "area": [
+     -400,
+     0,
+     1600,
+     2400
+    ]
+   },
+   {
+    "flag": "note_grow",
+    "dir": "up",
+    "area": [
+     1900,
+     300,
+     3700,
+     1300
+    ]
+   },
+   {
+    "flag": "note_ranged",
+    "dir": "right",
+    "area": [
+     3700,
+     1400,
+     5600,
+     2500
+    ]
+   }
+  ]
+ },
+ "goals": [
+  {
+   "key": "l7b_goal_note",
+   "x": 2160,
+   "y": 2900,
+   "until": "notes_awake"
+  },
+  {
+   "key": "l7b_goal_hall",
+   "x": 2760,
+   "y": 2000,
+   "until": "at_hall"
+  },
+  {
+   "key": "l7b_goal_spark",
+   "x": 380,
+   "y": 2000,
+   "until": "note_spark"
+  },
+  {
+   "key": "l7b_goal_grow",
+   "x": 3460,
+   "y": 860,
+   "until": "note_grow"
+  },
+  {
+   "key": "l7b_goal_arrow",
+   "x": 5080,
+   "y": 2000,
+   "until": "note_ranged"
+  },
+  {
+   "key": "l7b_goal_song",
+   "x": 2500,
+   "y": 2000,
+   "until": "lullaby_done"
+  },
+  {
+   "key": "l7b_goal_waves",
+   "x": 2790,
+   "y": 2000,
+   "until": "waves_done"
+  },
+  {
+   "key": "l7b_goal_memory",
+   "x": 3050,
+   "y": 2900,
+   "until": "silver_seen"
+  },
+  {
+   "key": "l7b_goal_exit",
+   "x": 3620,
+   "y": 2900,
+   "until": "l7b_done"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "notes_awake",
+   "x": 2600
+  },
+  {
+   "flag": "at_hall",
+   "x": 2760
+  }
+ ],
+ "checkpoints": [
+  [
+   1520,
+   2880
+  ],
+  [
+   2500,
+   2880
+  ],
+  [
+   2760,
+   1980
+  ]
+ ],
+ "exit": [
+  3620,
+  2900
+ ],
+ "bounds": [
+  -350,
+  5400
+ ],
+ "dew_paths": [
+  [
+   [
+    [
+     1560,
+     2840
+    ],
+    [
+     2100,
+     2840
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     2440,
+     1940
+    ],
+    [
+     3100,
+     1940
+    ]
+   ],
+   110
+  ],
+  [
+   [
+    [
+     480,
+     1920
+    ],
+    [
+     640,
+     1920
+    ]
+   ],
+   40
+  ],
+  [
+   [
+    [
+     780,
+     1930
+    ],
+    [
+     1320,
+     1930
+    ]
+   ],
+   110
+  ],
+  [
+   [
+    [
+     2200,
+     1140
+    ],
+    [
+     2600,
+     1140
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     3040,
+     800
+    ],
+    [
+     3400,
+     800
+    ]
+   ],
+   70
+  ],
+  [
+   [
+    [
+     3800,
+     2120
+    ],
+    [
+     4300,
+     2120
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     2900,
+     2840
+    ],
+    [
+     3560,
+     2840
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     2040,
+     1780
+    ],
+    [
+     2160,
+     1780
+    ]
+   ],
+   40
+  ]
+ ],
+ "cloak": true,
+ "shots": [
+  [
+   1500,
+   2840
+  ],
+  [
+   1900,
+   2840
+  ],
+  [
+   2300,
+   2840
+  ],
+  [
+   2700,
+   2840
+  ],
+  [
+   3100,
+   2840
+  ],
+  [
+   3500,
+   2840
+  ],
+  [
+   200,
+   1940
+  ],
+  [
+   600,
+   1940
+  ],
+  [
+   1000,
+   1940
+  ],
+  [
+   1400,
+   1940
+  ],
+  [
+   1800,
+   1940
+  ],
+  [
+   2200,
+   1940
+  ],
+  [
+   2600,
+   1940
+  ],
+  [
+   3000,
+   1940
+  ],
+  [
+   3400,
+   1940
+  ],
+  [
+   3800,
+   1940
+  ],
+  [
+   4200,
+   1940
+  ],
+  [
+   4600,
+   1940
+  ],
+  [
+   5000,
+   1940
+  ],
+  [
+   2200,
+   1140
+  ],
+  [
+   2600,
+   1140
+  ],
+  [
+   3000,
+   800
+  ],
+  [
+   3400,
+   800
+  ],
+  [
+   3800,
+   2130
+  ],
+  [
+   4200,
+   2130
+  ]
+ ]
+}

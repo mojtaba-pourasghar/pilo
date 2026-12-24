@@ -14,6 +14,7 @@ signal shot_requested(at: Vector2, target: Node2D)   ## the bow shot (hero_view.
 var invuln := 0.0                 ## seconds of blinking safety after a hurt (TASK_25)
 var hurt_t := 0.0                 ## seconds the control is locked after a hurt (the short knock-back)
 var mud := 0.0                    ## > 0 while in soft mud / pollen (a Mud sets it every physics frame): 0.65 speed
+var mud_k := 0.65                 ## Q157: the speed factor while mud > 0 (a spore cloud with spore_ease is lighter)
 var slip := 0.0                   ## > 0 while on a wet rock (a WetRock sets it every physics frame)
 const RUN_MAX := 560.0
 const ACCEL := 3200.0
@@ -209,7 +210,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, _leap_vx, AIR_ACCEL * 0.5 * delta)
 	else:
 		_leap_vx = INF
-		var target := run * RUN_MAX * (0.65 if mud > 0.0 else 1.0) * (0.9 if egg else 1.0)      # TASK_32: the egg is in his arms: a little slower
+		var target := run * RUN_MAX * (mud_k if mud > 0.0 else 1.0) * (0.9 if egg else 1.0)      # TASK_32: the egg is in his arms: a little slower
 		var rate: float
 		if grounded:
 			if absf(run) < 0.05:
@@ -226,6 +227,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, target, rate * delta)
 	slip = 0.0
 	mud = 0.0
+	mud_k = 0.65
 	if absf(velocity.x) > 30.0:
 		facing = signf(velocity.x)
 
