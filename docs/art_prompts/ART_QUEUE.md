@@ -1,6 +1,6 @@
 # صف هنر فصل ۱ (ART_QUEUE)
 
-> ساخته‌شده در ۲۴ دسامبر ۲۰۲۶ از همهٔ `docs/art_prompts/CH01_L*_ASSETS_NEEDED.md` (L2 تا L7). هر شب مدیر پروژه ۱۲ مورد بعدیِ «pending» را به ترتیب همین فهرست پرامپت می‌کند (`docs/art_prompts/daily/<تاریخ>.md` و `tools/art/manifest.json`).
+> ساخته‌شده در ۲۴ دسامبر ۲۰۲۶ از همهٔ `docs/art_prompts/CH01_L*_ASSETS_NEEDED.md` (L2 تا L7)؛ ۲۵ دسامبر موارد تازهٔ L7-B و L8-A اضافه شد. هر شب مدیر پروژه ۱۲ مورد بعدیِ «pending» را به ترتیب همین فهرست پرامپت می‌کند (`docs/art_prompts/daily/<تاریخ>.md` و `tools/art/manifest.json`).
 > مالک تصویرها را روی کامپیوتر خودش با `tools/voice-studio` (زبانهٔ Tools، Cloudflare FLUX) می‌سازد؛ کلیدها فقط روی کامپیوتر مالک‌اند (قانون ۱۲).
 > همهٔ هنرها پیش‌نویس‌اند تا مالک تأیید کند (قانون ۱۰). مرحلهٔ ۱ بسته است و در این صف نیست (قانون ۲۸).
 
@@ -10,7 +10,7 @@
 
 **یادداشت سبک:** مالک در ۲۳ دسامبر سبک «کارتونی براق با خط دور ضخیم» را برای پس‌زمینه‌ها رد کرد؛ پس‌زمینه‌ها با پیشوند «نقاشی کتاب‌قصه» در `manifest.json` ساخته می‌شوند (هم‌سبک L1/L2). پیشوند `docs/design_sheets/02_style_prompt.md` برای ورق‌های شخصیت باقی است؛ پیش از نوبت ورق‌های ریگ باید روشن شود (پرسش در فایل روزانهٔ ۲۴ دسامبر).
 
-**L7-B، L8-A و L8-B هنوز فایل ASSETS_NEEDED ندارند**؛ پس از نوشته‌شدن آن فایل‌ها به صف اضافه می‌شوند.
+**L8-B هنوز فایل ASSETS_NEEDED ندارد**؛ پس از نوشته‌شدن آن به صف اضافه می‌شود. (L7-B و L8-A در ۲۵ دسامبر اضافه شدند.)
 
 ---
 
@@ -39,18 +39,18 @@
 | key4a_s5_vine_chimney | 4-A | تونل بالا، دودکش پیچک | queued 2026-12-24 |
 | key4a_s5b_drowned_tunnel | 4-A | تونل غرق‌شده | queued 2026-12-24 |
 | key4a_s6_root_arena | 4-A | آرنای ریشه‌زار (۳/۴) | queued 2026-12-24 |
-| key4a_s7_exit_grove | 4-A | بیشهٔ روشن خروج | pending |
-| key4b_s1_crystal_hall | 4-B | سالن بلور کم‌نور کف چاه | pending |
-| key4b_s2_root_well | 4-B | چاه ریشهٔ نیمه‌تاریک (سه ستون) | pending |
-| key4b_s3_root_wall | 4-B | دیوارهٔ ریشه‌دار | pending |
-| key4b_s4_spore_corridor | 4-B | راهروی اسپوری تاریک | pending |
-| key4b_s5_rhythm_room | 4-B | تالار گرد ضرب | pending |
-| key4b_s6_under_roots_arena | 4-B | آرنای زیر ریشه‌ها (۳/۴) | pending |
-| key4b_s7_sunny_surface | 4-B | جنگل آفتابی سطح، درخت هزارساله در افق | pending |
-| key5a_s1_spring_heights | 5-A | بلندی چشمه (تپهٔ باز آفتابی) | pending |
-| key5a_s2_green_slope | 5-A | دامنهٔ میانی سبز | pending |
-| key5a_s3_waterwheel_wall | 5-A | دیوارهٔ چرخ آبی | pending |
-| key5a_s4_root_cave | 5-A | غار ریشهٔ تاریک زیر آب | pending |
+| key4a_s7_exit_grove | 4-A | بیشهٔ روشن خروج | queued 2026-12-25 |
+| key4b_s1_crystal_hall | 4-B | سالن بلور کم‌نور کف چاه | queued 2026-12-25 |
+| key4b_s2_root_well | 4-B | چاه ریشهٔ نیمه‌تاریک (سه ستون) | queued 2026-12-25 |
+| key4b_s3_root_wall | 4-B | دیوارهٔ ریشه‌دار | queued 2026-12-25 |
+| key4b_s4_spore_corridor | 4-B | راهروی اسپوری تاریک | queued 2026-12-25 |
+| key4b_s5_rhythm_room | 4-B | تالار گرد ضرب | queued 2026-12-25 |
+| key4b_s6_under_roots_arena | 4-B | آرنای زیر ریشه‌ها (۳/۴) | queued 2026-12-25 |
+| key4b_s7_sunny_surface | 4-B | جنگل آفتابی سطح، درخت هزارساله در افق | queued 2026-12-25 |
+| key5a_s1_spring_heights | 5-A | بلندی چشمه (تپهٔ باز آفتابی) | queued 2026-12-25 |
+| key5a_s2_green_slope | 5-A | دامنهٔ میانی سبز | queued 2026-12-25 |
+| key5a_s3_waterwheel_wall | 5-A | دیوارهٔ چرخ آبی | queued 2026-12-25 |
+| key5a_s4_root_cave | 5-A | غار ریشهٔ تاریک زیر آب | queued 2026-12-25 |
 | key5a_s5_sapling_yard_arena | 5-A | حیاط نهال (آرنا ۳/۴) | pending |
 | key5b_s1_trunk_foot | 5-B | پای تنهٔ عظیم، نور صبح | pending |
 | key5b_s2_branches_mist | 5-B | شاخه‌ها در مه | pending |
@@ -73,6 +73,15 @@
 | key7a_s4_vine_arbor | 7-A | آلاچیق پیچک | pending |
 | key7a_s5_underground_spring | 7-A | چشمهٔ فیروزه‌ای زیرزمینی | pending |
 | key7a_s6_bright_garden | 7-A | باغ روشن | pending |
+| key7b_s1_faded_garden | 7-B | باغ خاموش و بی‌رنگ (همان باغ A سال‌ها بعد) | pending |
+| key7b_s2_memory_hall | 7-B | تالار خاطره (هاب؛ تاریک و روشن) | pending |
+| key7b_s3_crystal_wing | 7-B | بال بلور: غار بلورهای آوازخوان | pending |
+| key7b_s4_flower_wing | 7-B | بال گل: باغ بالا با گرد هاگ | pending |
+| key7b_s5_bell_tower | 7-B | بال زنگ: برج زنگ‌ها و آب‌راهه | pending |
+| key7b_s7_bright_hub | 7-B | هاب روشن / باغ روشن (خاطرهٔ نقره‌ای) | pending |
+| key8a_s1_dawn_slope | 8-A | دامنهٔ سپیده با بچه‌شاخ‌ریشه‌های خفته | pending |
+| key8a_s2_antler_cave | 8-A | غار شاخ‌ها با نور کهربایی | pending |
+| key8a_s3_nest_ritual | 8-A | لانه و صحنهٔ آیین | pending |
 | key2_waterfall_v5 / key2_canopy_v5 / key2_hollowlog_v5 | 2 | سه نقاشی کلیدی L2 (مرجع سبک) | delivered — needs PM review |
 | key2_forest_shore | 2 | کرانهٔ جنگلی روشن | pending |
 | key2_orange_dusk | 2-B | غروب نارنجی (فرار) | pending |
@@ -125,6 +134,12 @@
 | rig_echo_murk | 7-A | پژواک Murk (ترسناک نباشد) | pending |
 | rig_dustwing | 7-A | پروانهٔ گرده | pending |
 | rig_tamrel_fenwyl_l7 | 7-A | حالت منقل‌سازی تامرل و فانوس دوم فنویل | pending |
+| rig_quorin_draavo_l7b | 7-B | چشمک کورین؛ درآوو در حال ساختن برج نور و جعبهٔ موسیقی | pending |
+| rig_companions_sit_l7b | 7-B | پیلو و وردلین نشسته روی سنگ نت (حالت «بمان») | pending |
+| rig_antlet | 8-A | آهوک شاخ‌نور (خواب، جنبیدن، بیدار شدن) | pending |
+| rig_antlerion_young | 8-A | شاخ‌ریشهٔ جوان (دودزده و آرام؛ سه نما برای آرنای ۳/۴) | pending |
+| rig_pilo_elder_evo3 | 8-A | پیلوی کهن شکل ۳ | pending |
+| rig_l8a_helper_poses | 8-A | وردلین کهن (دیوار ریشه)، تامرل (سنگر)، فنویل (لالایی) | pending |
 
 ## ۳) افکت‌ها
 
@@ -143,6 +158,8 @@
 | fx_l5b_petal_pollen | 5-B | باد گلبرگ، ابر گرده (OB57)، باران خار | pending |
 | fx_l6_spore_growth | 6-A/B | ابر اسپور و سایهٔ تلگراف، جهش رشد، پاشیدن بذر، گرد لرزش کلاه، رویش ریشه | pending |
 | fx_l7_lantern_flame | 7-A | نور فانوس، شعله و اخگر منقل، نور گرده، محوشدن پژواک | pending |
+| fx_l7b_lullaby | 7-B | نور سه نت، آواز بلور، لرزش زنگ، جرقهٔ زمان، نور خاطرهٔ نقره‌ای (نه سفید)، نشانهٔ پیش از موج | pending |
+| fx_l8a_ritual | 8-A | حلقهٔ نور، موج دود مورک، روشن شدن شاخ‌ها، سایهٔ تکهٔ شاخ افتان | pending |
 
 ## ۴) اشیاء
 
@@ -169,6 +186,10 @@
 | prop_l6b_springs_caps | 6-B | فنرهای کمانی، کلاه ریزان، پل ریشه، تخم وردلین (۳ حالت)، کلید قارچی و قفل، درِ کلاهی و سه کلاه هدف، اهرم سه‌شاخه، قلاب‌های طلایی | pending |
 | prop_l7a_lantern_brazier | 7-A | فانوس دستی پدربزرگ با زنگ، منقل (۳ حالت)، اخگر کهن، شیشهٔ روغن | pending |
 | prop_l7a_memory_set | 7-A | سه جایگاه نقش و نشان‌ها، نقاشی سقف، فانوس خاطره، دیوار پیچک، سنگ بادشکن، طناب، سکوهای نوری، کرم‌تاب‌ها، دیوار ریشهٔ زیر آب، بالکن گنج | pending |
+| prop_l7b_note_stones_bells | 7-B | سه سنگ نت با نشان، زنگ آویخته و پایه، لوح کهنه (خاموش/روشن)، زنگ خاطره و سکو، دستهٔ زنگ‌های برج | pending |
+| prop_l7b_garden_crystal | 7-B | گل‌های باغ (بی‌رنگ/رنگی)، بلور آوازخوان، گل بزرگ (بسته/باز)، جرقهٔ زمان، برج نور، جعبهٔ موسیقی، قلاب طلایی تاشو، بالکن زنگ، پوستهٔ «کمان نقره‌ای» | pending |
+| prop_l8a_antler_set | 8-A | پل‌های مارپیچ شاخ، تکهٔ شاخ افتان، سنگ اصلی و دو سنگ فرعی آواز (خاموش/روشن)، کوزهٔ روغن | pending |
+| prop_l8a_ritual_set | 8-A | سنگ ضرب و زنگولهٔ آیین، دیوار ریشه، سنگر تامرل، گنج گوشهٔ تاریک، پوستهٔ «کت ساعت‌ساز»، آیکون «قطعهٔ نگهبان» | pending |
 
 ## ۵) رابط و کارت‌های داستان (فقط با طرح تأییدشده در `docs/design_sheets/SCREEN_DESIGNS.md`)
 
@@ -180,3 +201,5 @@
 | story_l2 | 2 | ۸ کارت داستان L2 | pending |
 | story_l6 | 6 | کارت‌های داستان L6 | pending |
 | story_l7 | 7 | ۷ کارت داستان L7 + چهار تصویر نمایش خاطره | pending |
+| story_l7b_memory | 7-B | نمایش خاطره: سه تصویر ترتیب نت + چهار تصویر Antlerion جوان و پدربزرگ (قرارداد: ۵) | pending |
+| story_l8a | 8-A | کارت آهوک و تصویرهای بی‌متن کارت‌های داستان L8-A | pending |
