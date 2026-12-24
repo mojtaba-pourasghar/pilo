@@ -69,7 +69,8 @@ def build(deed):
         {"type": "v6_at", "x": 2760, "y": HY, "flag": "at_hall", "say": "l7b_say_hall", "r": 140, "pan": [2600, 1650], "pan_secs": 2.2},
         {"type": "v6_ember", "x": 2790, "y": HY, "r": 230, "wave_r": 165, "refill": True, "wave_refill": 0.0},
         {"type": "v6_lullaby", "x": 2760, "y": HY, "stones": {"spark": 2260, "grow": 2500, "arrow": 3080}, "tablet": 2900,
-         "needs": ["notes_all"], "set": "lullaby_done", "box": "music_box", "box_note": "spark", "window": 14.0, "memory_secs": 9.0},
+         "needs": ["notes_all"], "set": "lullaby_done", "box": "music_box", "box_note": "spark", "window": 14.0, "memory_secs": 9.0,
+         **({"encore": {"needs": ["bell_rung"], "set": "encore_done", "verses": 3}} if deed else {})},
         {"type": "v6_task", "x": 2900, "y": HY, "who": "hero", "flag": "order_read", "look": "lamp", "hold": 3.0, "needs": ["at_hall"], "r": 60,
          "say": "l7b_say_read", "tag": "l7b_tag_read"},
         {"type": "v6_oil", "x": 2380, "y": HY, "spark": True},                                          # main path light 1
@@ -156,7 +157,10 @@ def build(deed):
     ]
     if deed:            # (rule 2: A's deed is SEEN: the bell of memory hangs in the room, with a low board and dew under it)
         boards = boards + [ledge(2020, 2180, HY - 170, stalk=HY)]
-        props += [{"type": "v6_bloom", "kind": "keepsake", "x": 2100, "y": HY}]
+        props += [{"type": "v6_bloom", "kind": "keepsake", "x": 2100, "y": HY},
+                  # (Q158) after the waves he rings it himself and it gives back the further verses: the removed wave's place
+                  {"type": "v6_task", "x": 2100, "y": HY, "who": "hero", "flag": "bell_rung", "look": "lamp", "hold": 1.5,
+                   "needs": ["waves_done"], "r": 80, "say": "l7b_say_bell", "tag": "l7b_tag_bell"}]
 
     dew = [[[[1560, GY - 60], [2100, GY - 60]], 80],                                   # S1: 8 dew
            [[[2440, HY - 60], [3100, HY - 60]], 110],
@@ -182,7 +186,7 @@ def build(deed):
             {"id": "d1", "helper": "dravo", "x": 3310, "y": HY, "line": "l7b_help_d1"}]},
         "props": boards + props,
         "rules": [{"all": ["note_spark", "note_grow", "note_ranged"], "set": "notes_all"},
-                  {"all": ["waves_done", "lullaby_done"], "set": "song_over"}],
+                  {"all": ["waves_done", "lullaby_done"] + (["encore_done"] if deed else []), "set": "song_over"}],
         "hubmap": {"hall": [1600, 3700], "door_flag": "notes_all", "spokes": [
             {"flag": "note_spark", "dir": "left", "area": [-400, 0, 1600, 2400]},
             {"flag": "note_grow", "dir": "up", "area": [1900, 300, 3700, 1300]},
@@ -195,6 +199,8 @@ def build(deed):
             {"key": "l7b_goal_arrow", "x": 5080, "y": HY, "until": "note_ranged"},
             {"key": "l7b_goal_song", "x": 2500, "y": HY, "until": "lullaby_done"},
             {"key": "l7b_goal_waves", "x": 2790, "y": HY, "until": "waves_done"},
+            *([{"key": "l7b_goal_bell", "x": 2100, "y": HY, "until": "bell_rung"},
+              {"key": "l7b_goal_encore", "x": 2500, "y": HY, "until": "encore_done"}] if deed else []),
             {"key": "l7b_goal_memory", "x": 3050, "y": GY, "until": "silver_seen"},
             {"key": "l7b_goal_exit", "x": 3620, "y": GY, "until": "l7b_done"}],
         "resume_flags": [{"flag": "notes_awake", "x": 2600}, {"flag": "at_hall", "x": 2760}],

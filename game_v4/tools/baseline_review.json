@@ -181,20 +181,20 @@
  },
  "ch01_l6_a": {
   "2": {
-   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
-   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l6_a seen on a contact sheet; hero framed, no uncovered area"
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "15": {
-   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
-   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "17": {
-   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
-   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l6_a seen; hearts, goal, buttons legible; code placeholder art, not final"
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "18": {
-   "state": "1909d78fb93feb4857e2aa41fe7edb7fc94491ec",
-   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   }
  },
  "ch01_l6_b": {
@@ -203,56 +203,56 @@
    "notes": "Q154 (step 117): 26 level photos, 1 HUD shot and 3 arena shots of L6-B looked at (placeholder art); 12 goal hints read in strings_fa.json; title/loading/cards not re-looked (moved to the L8-B audit, Q153)"
   },
   "2": {
-   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
-   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l6_b seen on a contact sheet; hero framed, no uncovered area"
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "15": {
-   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
-   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "17": {
-   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
-   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l6_b seen; hearts, goal, buttons legible; code placeholder art, not final"
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "18": {
-   "state": "e1dd9e345e8096c5e33bc554b4f12d5044c75f19",
-   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   }
  },
  "ch01_l7_a": {
   "2": {
-   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
-   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l7_a seen on a contact sheet; hero framed, no uncovered area"
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "15": {
-   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
-   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "17": {
-   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
-   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l7_a seen; hearts, goal, buttons legible; code placeholder art, not final"
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   },
   "18": {
-   "state": "d65a38dcbd2c46a155d22726ff00caf5307055a8",
-   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
   }
  },
  "ch01_l7_b": {
   "2": {
-   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
-   "notes": "Claude Code 2026-12-24: all 400px photos of ch01_l7_b seen on a contact sheet; hero framed, no uncovered area"
+   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
+   "notes": "Claude Code 2026-12-24: 400px photos of ch01_l7_b after the encore change seen on a contact sheet"
   },
   "15": {
-   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
-   "notes": "Claude Code 2026-12-24: hint bubbles/labels seen in the photos and HUD shot; deadend_check 0 dead (only L1 has a docs/HINTS file)"
+   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
+   "notes": "Claude Code 2026-12-24: hint bubbles in the photos; bell and encore goals seen in a separate shot; deadend_check 0 dead"
   },
   "17": {
-   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
-   "notes": "Claude Code 2026-12-24: one HUD shot of ch01_l7_b seen; hearts, goal, buttons legible; code placeholder art, not final"
+   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
+   "notes": "Claude Code 2026-12-24: HUD shots of the bell goal and the encore seen; code placeholder art, not final"
   },
   "18": {
-   "state": "331599743e706bc2a9bc4cdb75d771f8d771311b",
-   "notes": "Claude Code 2026-12-24: chapter story cards open with Persian text; placeholder picture; L7 out card has the Latin word Antlerion"
+   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
+   "notes": "Claude Code 2026-12-24: chapter story cards unchanged since the last review; placeholder picture"
   }
  }
 }

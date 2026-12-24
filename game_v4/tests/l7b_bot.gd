@@ -153,9 +153,26 @@ func song_and_waves() -> void:
 			level.v6.get_meta("hud").press_order()
 			await until(func(): return lull.seated.has(who[1]), 4.0, "%s stays on its stone" % who[0])
 		await as_companion("pilo", 1)
+	await sing(lull, "lullaby_done", 12)
+	check(level.v6.has("lullaby_done"), "the lullaby is sung in order %s (%.0f s, %d wrong)" % [str(lull.order), t - started, lull.wrong])
+	await hold_the_hall(w)
+	if lull.d.has("encore") and not dead:
+		var from := t
+		await as_companion("pilo", 1)
+		await job("bell_rung")
+		await sing(lull, "encore_done", 30)
+		check(level.v6.has("encore_done"), "the further verses are sung after the waves (%.0f s, %d wrong)" % [t - from, lull.wrong])
+
+
+func sing(lull: Node2D, flag: String, most: int) -> void:
 	var tries := 0
-	while not level.v6.has("lullaby_done") and tries < 12 and not dead:
+	while not level.v6.has(flag) and tries < most and not dead:
 		tries += 1
+		if lull.verse > 0 and lull.memory_t >= 0.0:       # the bell is still showing the verse
+			await until(func(): return lull.memory_t < 0.0, 14.0, "the bell shows the verse")
+		if level.v6.has(flag) or lull.at >= lull.order.size():
+			await secs(0.3)
+			continue
 		var note := String(lull.order[lull.at])
 		var before: int = lull.at
 		if note == "arrow":
@@ -171,8 +188,11 @@ func song_and_waves() -> void:
 			if absf(a.global_position.x - x) < 60.0:       # already there: step off and back so it sounds again
 				await walk(x + 220.0, 20.0, "off the stone")
 			await walk(x, 20.0, "the %s stone" % note)
-			await until(func(): return lull.at > before or level.v6.has("lullaby_done"), 3.0, "", true)
-	check(level.v6.has("lullaby_done"), "the lullaby is sung in order %s (%.0f s, %d wrong)" % [str(lull.order), t - started, lull.wrong])
+			var v: int = lull.verse
+			await until(func(): return lull.at > before or lull.verse != v or level.v6.has(flag), 3.0, "", true)
+
+
+func hold_the_hall(w: Node2D) -> void:
 	await walk(2800.0, 30.0, "to the old ember")
 	var time := 0.0
 	while time < 220.0 and not level.v6.has("waves_done") and not dead:

@@ -5,6 +5,8 @@ extends RefCounted
 ##                        order. The order is shown by the memory of the room (piece W7), or read from the old tablet without it.
 ##                        Ways: all three by hand (✦ and the bow); «بمان»: a companion left on its stone keeps answering;
 ##                        Dravo's music box plays one note by itself.
+##                        "encore" {needs, set, verses}: (Q158, only with A's deed) after the waves the memory bell shows more verses of
+##                        the song, in the other seeded orders; they stand where the removed wave stood.
 ##   Bloom    v6_bloom    something of this place that wakes with a flag: "kind": flowers | big_flower | crystal | bells | keepsake
 
 const ORDERS := [["spark", "grow", "arrow"], ["grow", "arrow", "spark"], ["arrow", "spark", "grow"]]
@@ -46,6 +48,8 @@ class Lullaby extends V6.Base:
 	var wrong := 0                   ## (tests)
 	var seated := {}                 ## note -> true: a companion was told to stay there
 	var by_box := 0                  ## notes the music box played (tests)
+	var verse := 0                   ## 0: the lullaby itself; 1..: the verses of the encore
+	var _first := 0                  ## the seeded order of the lullaby
 	var flash := {}                  ## note -> seconds it still glows
 	var memory_t := -1.0             ## the memory show (W7)
 	var chime: V6Lull.Chime
@@ -57,20 +61,42 @@ class Lullaby extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_lullaby")
-		order = V6Lull.ORDERS[V6.pair_pick("ch01_l7_lullaby", V6Lull.ORDERS.size())]
+		_first = V6.pair_pick("ch01_l7_lullaby", V6Lull.ORDERS.size())
+		order = V6Lull.ORDERS[_first]
 		chime = V6Lull.Chime.new()
 		chime.song = self
 		chime.position = Vector2(float(d.stones.arrow) - float(d.x), -float(d.get("chime_h", 250.0)))
 		add_child(chime)
 
 	func ready_now() -> bool:
-		return st().all_of(d.get("needs", [])) and not st().has(String(d.set))
+		if not st().all_of(d.get("needs", [])):
+			return false
+		return not st().has(String(d.set)) or encore_open()
+
+	## the further verses may be sung now
+	func encore_open() -> bool:
+		var e: Dictionary = d.get("encore", {})
+		return not e.is_empty() and st().has(String(d.set)) and st().all_of(e.get("needs", [])) and not st().has(String(e.set))
+
+	## every verse there is in this level has been sung
+	func finished() -> bool:
+		var e: Dictionary = d.get("encore", {})
+		return st().has(String(d.set)) and (e.is_empty() or st().has(String(e.set)))
+
+	func _next_verse() -> void:
+		verse += 1
+		order = V6Lull.ORDERS[(_first + verse) % V6Lull.ORDERS.size()]
+		at = 0
+		_left = 0.0
+		_hold.clear()
+		memory_t = 0.0                                       # the bell shows this verse, then it is played
+		level.say_queued(Strings.t("l7b_say_encore%d" % mini(verse, 3)), 3.5, "l7b_say_encore%d" % verse)
 
 	func stone(note: String) -> Vector2:
 		return Vector2(float(d.stones[note]), global_position.y)
 
 	func sound(note: String, auto: bool) -> void:
-		if not ready_now():
+		if not ready_now() or (verse > 0 and memory_t >= 0.0) or at >= order.size():
 			return
 		flash[note] = 1.2
 		sounds += 1
@@ -89,8 +115,14 @@ class Lullaby extends V6.Base:
 		_auto = 0.9
 		st().set_flag("note_%d_played" % at)
 		if at >= order.size():
-			st().set_flag(String(d.set))
-			level.say_queued(Strings.t("l7b_say_sung"), 3.5, "l7b_say_sung")
+			if verse == 0:
+				st().set_flag(String(d.set))
+				level.say_queued(Strings.t("l7b_say_sung"), 3.5, "l7b_say_sung")
+			elif verse < int(d.encore.verses):
+				_next_verse()
+			else:
+				st().set_flag(String(d.encore.set))
+				level.say_queued(Strings.t("l7b_say_encore_done"), 3.5, "l7b_say_encore_done")
 
 	func step(delta: float) -> void:
 		for n in flash.keys():
@@ -110,11 +142,13 @@ class Lullaby extends V6.Base:
 			if memory_t >= float(d.get("memory_secs", 6.0)):
 				memory_t = -1.0
 				st().set_flag("order_read")
-		if st().has(String(d.set)):
+		if encore_open() and verse == 0:
+			_next_verse()
+		if finished() or (st().has(String(d.set)) and not encore_open()):
 			at = order.size()
 			chime.remove_from_group("strikeable")
 			return
-		if not ready_now():
+		if not ready_now() or (verse > 0 and memory_t >= 0.0):
 			return
 		if not chime.is_in_group("strikeable"):
 			chime.add_to_group("strikeable")
@@ -161,7 +195,7 @@ class Lullaby extends V6.Base:
 
 	func _draw() -> void:
 		var o := global_position
-		var live := st().has(String(d.set))
+		var live := st().has(String(d.set)) and not encore_open()
 		for note in d.stones:
 			var p := stone(note) - o
 			var lit: bool = live or float(flash.get(note, 0.0)) > 0.0
@@ -192,7 +226,7 @@ class Lullaby extends V6.Base:
 		draw_rect(Rect2(tab.x - 80, tab.y - 34, 160, 74), Color("6a6e86"))
 		for i in 3:
 			var q := tab + Vector2(-48.0 + 48.0 * i, 4)
-			if st().has("order_read"):
+			if st().has("order_read") and not (verse > 0 and memory_t >= 0.0):
 				var note := String(order[i])
 				V6Lull.note_icon(self, note, q, Color(V6Lull.COL[note], 1.0 if i >= at else 0.35))
 			else:

@@ -332,7 +332,14 @@
    "box": "music_box",
    "box_note": "spark",
    "window": 14.0,
-   "memory_secs": 9.0
+   "memory_secs": 9.0,
+   "encore": {
+    "needs": [
+     "bell_rung"
+    ],
+    "set": "encore_done",
+    "verses": 3
+   }
   },
   {
    "type": "v6_task",
@@ -1041,6 +1048,21 @@
    "kind": "keepsake",
    "x": 2100,
    "y": 2000
+  },
+  {
+   "type": "v6_task",
+   "x": 2100,
+   "y": 2000,
+   "who": "hero",
+   "flag": "bell_rung",
+   "look": "lamp",
+   "hold": 1.5,
+   "needs": [
+    "waves_done"
+   ],
+   "r": 80,
+   "say": "l7b_say_bell",
+   "tag": "l7b_tag_bell"
   }
  ],
  "rules": [
@@ -1055,7 +1077,8 @@
   {
    "all": [
     "waves_done",
-    "lullaby_done"
+    "lullaby_done",
+    "encore_done"
    ],
    "set": "song_over"
   }
@@ -1141,6 +1164,18 @@
    "x": 2790,
    "y": 2000,
    "until": "waves_done"
+  },
+  {
+   "key": "l7b_goal_bell",
+   "x": 2100,
+   "y": 2000,
+   "until": "bell_rung"
+  },
+  {
+   "key": "l7b_goal_encore",
+   "x": 2500,
+   "y": 2000,
+   "until": "encore_done"
   },
   {
    "key": "l7b_goal_memory",
