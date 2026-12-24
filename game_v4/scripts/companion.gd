@@ -382,6 +382,8 @@ func _update_bubble(delta: float) -> void:
 	var line: Variant = level.get("_last_banner") if level.get("v6") != null else null
 	if line != null and is_instance_valid(line) and (line as Control).get_global_rect().grow(8.0).intersects(_bubble.get_global_rect()):
 		_bubble.position.y = (line as Control).get_global_rect().end.y + 12.0       # (two lines never lie on each other)
+	if level.has_method("off_hub_map"):
+		level.call("off_hub_map", _bubble)
 
 
 ## is this point under the surface of a pond? (feet; the banks above it are dry)

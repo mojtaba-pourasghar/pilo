@@ -32,6 +32,13 @@ func _ready() -> void:
 	add_child(_pad)
 
 
+## the screen rectangle of the small hub map (empty where the level has none)
+func map_rect() -> Rect2:
+	if level == null or (level.data.get("hubmap", {}) as Dictionary).is_empty():
+		return Rect2()
+	return Rect2(Vector2(130 - 96, 410 - 70) * _k, Vector2(192, 140) * _k)
+
+
 func has_order_button() -> bool:
 	return String(level.data.get("companion_id", "")) == "companion_fox" and level.companion != null
 

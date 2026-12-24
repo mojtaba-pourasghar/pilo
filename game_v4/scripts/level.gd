@@ -598,6 +598,8 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(_last_banner) and hero != null:      # Q50: the words never sit on the climbing hands
 		_last_banner.self_modulate.a = move_toward(_last_banner.self_modulate.a, 0.0 if hero.climbing else 1.0, _delta * 6.0)
 	_tick_text(_delta)
+	if is_instance_valid(_last_banner):
+		off_hub_map(_last_banner)
 	health_flash = maxf(0.0, health_flash - _delta)
 	_ammo_t = maxf(0.0, _ammo_t - _delta)
 	if hero != null and int(l1.get("berries_held", 0)) > 0:      # TASK_37 row 3: the pouch at his belt glows a little while it holds berries
@@ -1685,6 +1687,20 @@ func _dodge_words(delta: float) -> void:
 		_last_banner.set_meta("age", float(_last_banner.get_meta("age", 0.0)) + delta)
 		if _line_y >= 0.0 and float(_last_banner.get_meta("age", 0.0)) > 0.4:
 			_last_banner.position = _last_banner.position.lerp(Vector2(_line_x, _line_y), minf(1.0, delta * 8.0))
+
+
+## Q159: no spoken line or banner lies on the small map of a hub level ("hubmap"): it moves to the right of it.
+func off_hub_map(box: Control) -> void:
+	var h6: Variant = v6.get_meta("hud") if v6 != null and v6.has_meta("hud") else null
+	if h6 == null:
+		return
+	var m: Rect2 = h6.call("map_rect")
+	if m.size.x <= 0.0 or not box.get_global_rect().intersects(m.grow(6.0)):
+		return
+	box.position.x = m.end.x + 10.0
+	var right := box.get_viewport_rect().size.x - 8.0
+	if box.position.x + box.size.x > right:                     # too wide to stand beside it: above it
+		box.position = Vector2(maxf(8.0, right - box.size.x), m.position.y - box.size.y - 10.0)
 
 
 func _l1_tick(delta: float) -> void:

@@ -4,6 +4,7 @@ extends "res://tests/l7a_bot.gd"
 ##   godot --headless --path game_v4 --fixed-fps 60 -s res://tests/l7b_bot.gd -- [--seed=N] [--order=wue|uew|ewu]
 ##   [--way=hero|companion|helper] [--nodeed] [--now7] [--nolights]
 ## --way: the three ways to play the lullaby. --nolights: neither Quorin nor Dravo is asked for a light.
+## --chain: the save A left (tests/chain_bot_l7.sh): neither the deed nor W7 is given or taken here.
 
 
 func run() -> void:
@@ -15,9 +16,13 @@ func run() -> void:
 	OS.set_environment("FOX_STAGE", "2")
 	Inventory.awaken("verdlin")
 	Pieces.grant("Q6")
-	if not args.has("now7"):
+	if args.has("chain"):
+		pass
+	elif not args.has("now7"):
 		Pieces.grant("W7")
-	if args.has("nodeed"):
+	if args.has("chain"):
+		pass
+	elif args.has("nodeed"):
 		DirAccess.remove_absolute(OS.get_environment("DEEDS_PATH"))
 	else:
 		Deeds.set_done("memory_bell")
