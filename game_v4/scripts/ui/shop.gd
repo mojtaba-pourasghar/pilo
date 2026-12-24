@@ -11,6 +11,9 @@ signal closed
 
 const SIZE := Vector2(1920, 1080)
 const TABS := ["companions", "helpers", "hero", "tools", "supplies", "looks", "money"]
+const SUPPLY_ICONS := {"wedge": "i_hammer", "rope": "i_friends", "lamp_oil": "i_dew"}
+## swaps red and blue where the pixel is bluish: the drop turns amber, its gold leaves stay
+const OIL_TINT := "shader_type canvas_item;\nvoid fragment() { vec4 c = texture(TEXTURE, UV); if (c.b > c.r) { c.rgb = vec3(c.b, c.g * 0.85, c.r); } COLOR = c; }"
 const TAB_ICONS := ["i_paw", "i_friends", "i_hero", "i_hammer", "i_heart", "i_crown", "i_coin"]
 const TAB_X := 1752.0
 const TAB_Y0 := 236.0
@@ -558,17 +561,33 @@ func _page_supplies() -> void:
 		["fill_gem", Strings.t("shop_fill_hearts"), UI.fa(pd * maxi(missing, 1)) + gem, _buy_hearts.bind(0, true)]]
 	for i in offers.size():
 		_card(offers[i][0], Rect2(1224.0 - 376.0 * i, 250, 350, 350), "i_heart", offers[i][1], offers[i][2], offers[i][3])
-	var packs: Array = Economy.cfg.get("arrow_packs", [])          # TASK_37 row 2: light arrows for coins
+	# row 2: the arrow packs (TASK_37 row 2), then the grandfather's consumables (Q143: wedge and rope; Q156: the lantern's
+	# spare oil, put in this tab by the owner) - six cards of one size, right to left
+	var packs: Array = Economy.cfg.get("arrow_packs", [])
+	var n := 0
 	for k in packs.size():
-		_card("arrows_%d" % k, Rect2(1224.0 - 376.0 * k, 640, 350, 350), "i_bow", UI.fa(int(packs[k][0])) + " " + Strings.t("shop_unit_arrows"),
+		_card("arrows_%d" % k, _supply_rect(n), "i_bow", UI.fa(int(packs[k][0])) + " " + Strings.t("shop_unit_arrows"),
 			UI.fa(int(packs[k][1])) + coin, _buy_arrows.bind(k))
-	var sup: Dictionary = Inventory.shop().get("supplies", {})               # Q143: the grandfather's wedge and rope (one each)
-	var i2 := 0
-	for id in ["wedge", "rope"]:
+		n += 1
+	var sup: Dictionary = Inventory.shop().get("supplies", {})
+	for id in SUPPLY_ICONS:
 		if sup.has(id):
-			_card("supply_" + id, Rect2(96.0 + 180.0 * i2, 640, 170, 350), "i_hammer" if id == "wedge" else "i_friends",
+			var before := _page.get_child_count()
+			_card("supply_" + id, _supply_rect(n), SUPPLY_ICONS[id],
 				Strings.t("supply_" + id) + " (" + UI.fa(Inventory.supply(id)) + ")", UI.fa(int(sup[id].coins)) + coin, _buy_supply.bind(id))
-			i2 += 1
+			if id == "lamp_oil":                 # PLACEHOLDER icon: the blue drop turned amber, so it is not read as dew
+				var sh := Shader.new()
+				sh.code = OIL_TINT
+				var mat := ShaderMaterial.new()
+				mat.shader = sh
+				for c in _page.get_children().slice(before):
+					if c is TextureRect and (c as TextureRect).texture == V4.tex("i_dew"):
+						(c as TextureRect).material = mat
+			n += 1
+
+
+func _supply_rect(n: int) -> Rect2:
+	return Rect2(1338.0 - 248.4 * n, 640, 236, 350)
 
 
 func _buy_supply(id: String) -> void:

@@ -28,4 +28,12 @@ func run() -> void:
 	level.hero.struck.emit(Vector2(2000, 1940))
 	await secs(0.3)
 	ok(level.v6.has("test_chord"), "all three sound together: the chord is made")
+	# Q156: a spare flask bought in the shop (the supplies tab) pours itself into the lantern when it runs low
+	var night: Node = get_first_node_in_group("v6_night")
+	var had := Inventory.supply("lamp_oil")
+	Inventory.add_supply("lamp_oil", 1)
+	level.v6.set_flag("lantern_on")
+	night.set("oil", 0.2)
+	await secs(0.5)
+	ok(Inventory.supply("lamp_oil") == had and float(night.get("oil")) > 0.8, "the spare oil pours in at low oil and is used up")
 	await unload()
