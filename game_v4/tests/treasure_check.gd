@@ -80,7 +80,31 @@ func run() -> void:
 	await l5a_hive()
 	await l5b_rooms()
 	await l6b_cellar()
+	await l8a_horns()
 	await unload()
+
+
+## TASK_51 (L8-A): the dark nook under the slope: only Dustwing's pollen light opens its gift; never needed
+func l8a_horns() -> void:
+	print("--- L8-A the dark nook")
+	OS.set_environment("NO_AUX", "")
+	Economy.add_coins(3000)
+	Flow.complete(String(Inventory.aux_def("dustwing").open_after), 3, 0)
+	Inventory.buy_aux("dustwing")
+	Inventory.equip_aux("dustwing")
+	await load_level("ch01_l8_a")
+	var t: Node2D = prop("v6_treasure")
+	ok(t != null and String(t.d.aux) == "dustwing" and not t.open and t.can_open("dustwing") and not t.can_open("shardling"), "L8-A: the nook's gift is shut, only Dustwing's light opens it")
+	ok(int(t.d.reward.coins) == 200 and int(t.d.reward.materials.guardian_part) == 1 and String(t.d.reward.skin) == "skin_gf_clockmaker_coat", "L8-A: the reward is 200 coins, 1 guardian part, the clockmaker's coat piece")
+	put(t.global_position.x + 60.0, t.global_position.y - 100.0)
+	await secs(1.2)
+	var mate := AuxMate.of(level)
+	ok(mate != null and String(mate.id) == "dustwing" and mate.use() and t.open, "L8-A: the owned Dustwing's power opens it")
+	var c0 := Economy.coins()
+	var at: Vector2 = t.chest_at()
+	put(at.x, at.y - 100.0)
+	await secs(0.6)
+	ok(t.taken and Economy.coins() - c0 == 200 and Inventory.skin_pieces("skin_gf_clockmaker_coat") > 0, "L8-A: the chest: +%d coins and the skin piece" % (Economy.coins() - c0))
 
 
 ## TASK_46 part B: the Nimbeak cloud nest over the slide landing of L3-B: only Nimbeak's puff opens its cloud door; the free

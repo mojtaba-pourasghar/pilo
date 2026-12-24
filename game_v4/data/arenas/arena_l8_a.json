@@ -1,0 +1,29 @@
+{
+ "_note": "TASK_51 part A (CH01_L8_PUZZLES_AND_SURVIVAL, L8-A S3): the ritual of light in the young Antlerion's lair, on the 7 x 4 arena floor (scripts/v6/ritual.gd). Three rounds: 80 BPM from one side; 100 BPM, the side changes; stone and bell by turns. PLACEHOLDER. Numbers NEEDS_OWNER_APPROVAL.",
+ "won_say": "ritual_won",
+  "mode": "ritual",
+ "era": "old",
+ "hero": "grandfather",
+ "companion": "pilo_elder",
+ "helper": "tamrel",
+ "helper2": "fenwyl",
+ "intro": "ritual_intro",
+ "chain": [],
+ "boss": {"name": "boss_antlerion_young", "rig": "antlerion_calm", "freed": "antlerion_freed", "scale": 0.46},
+ "stone": [3.5, 2.0],
+ "bell": [4.1, 2.9],
+ "young": [4.9, 1.2],
+ "reach": 1.4,
+ "push": 0.22,
+ "false_step": 0.05,
+ "wall_beats": 8,
+ "wall_cool": 14.0,
+ "wall_k": 0.4,
+ "barricade_at": 0.7,
+ "song_slow": 1.25,
+ "rounds": [
+  {"bpm": 80, "beats": 24, "pattern": "x", "sides": "l", "window": 0.2, "advance": 0.13},
+  {"bpm": 100, "beats": 32, "pattern": "xxx.xxxx", "sides": "lr", "switch": 7, "window": 0.18, "advance": 0.14},
+  {"bpm": 92, "beats": 32, "pattern": "xxxx", "inst": "sb", "sides": "rl", "switch": 8, "window": 0.18, "advance": 0.14}
+ ]
+}

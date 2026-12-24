@@ -106,8 +106,9 @@ func _init() -> void:
 		quit(1)
 		return
 	elif level.level_id == "ch01_l8_a":
-		do_deed = not OS.get_cmdline_user_args().has("--deed=0")
-		route = _route_l8a(which)
+		print("FAIL play_bot has no route for L8-A (V6): run tests/l8a_bot.gd (tests/chain_bot_l8.sh)")
+		quit(1)
+		return
 	elif level.level_id.begins_with("ch01_l8_b"):
 		route = _route_l8b(which)
 	elif level.level_id.begins_with("ch01_l1_b"):
@@ -829,21 +830,7 @@ func _route_l6b(which: String) -> Array:
 ## ---- CH01_LV07: no route here. Level 7 is V6 (hub, night, roles): tests/l7a_bot.gd and tests/l7b_bot.gd play it (chain_bot_l7.sh).
 
 
-## ---- CH01_LV08 (TASK L8)
-func _route_l8a(which: String) -> Array:
-	var r := []
-	var J: float = float(level.data.j1)
-	r.append(_hop_to("the columns, to the song stone", 2290.0, 40.0))
-	if do_deed:
-		r.append({"name": "work: take the song stone (hold 1.2 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(1), "timeout": 5.0})
-	_j1_steps(r, which, J)
-	r.append(_hop_to("the practice wave, to the altar", J + 5090.0, 90.0))
-	if do_deed:
-		r.append({"name": "work: the altar (hold 1.5 s)", "run": 0.0, "hold": true, "done": func(h): return _spot_done(2), "timeout": 6.0})
-	r.append({"name": "run to the gate", "run": 1.0, "act": func(h, c, st): _hop(h, c), "done": func(h): return h.control == null, "timeout": 40.0})
-	return r
-
-
+## ---- CH01_LV08 (TASK L8). L8-A is V6 since TASK_51 (tests/l8a_bot.gd); only the old L8-B route is left until L8-B is rebuilt.
 func _route_l8b(which: String) -> Array:
 	var r := []
 	var J: float = float(level.data.j1)
@@ -1003,9 +990,6 @@ func _phys() -> void:
 			print("FAIL ", failures[-1])
 		if level.level_id == "ch01_l6_a" and do_deed and not level.deed_flags.has("seed_planted"):
 			failures.append("the seed deed was not done: %s" % str(level.deed_flags))
-			print("FAIL ", failures[-1])
-		if level.level_id == "ch01_l8_a" and do_deed and not level.deed_flags.has("song_stone"):
-			failures.append("the song-stone deed was not done: %s" % str(level.deed_flags))
 			print("FAIL ", failures[-1])
 		if level.level_id.begins_with("ch01_l8_b") and not level.boss_freed:
 			failures.append("Antlerion was not freed")

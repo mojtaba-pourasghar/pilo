@@ -188,6 +188,8 @@ func _makers() -> Dictionary:
 				made.append(String(pd.encore.set))
 		if t in ["v6_waves", "v6_memory"]:                # (TASK_50: the waves pass / the memory is shown)
 			made.append(String(pd.flag))
+		if t in ["v6_lairshow", "v6_sidestones"]:          # (TASK_51 L8-A: the horns light / the two side stones are lit)
+			made.append(String(pd.flag))
 		if t == "v6_soil" and pd.has("flag"):              # (TASK_49 L6-A: the mound's mushroom stands)
 			made.append(String(pd.flag))
 		if t in ["v6_capdoor"] and pd.has("set"):          # (TASK_49 L6-B: the three caps open together)

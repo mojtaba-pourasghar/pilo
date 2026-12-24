@@ -1319,6 +1319,22 @@ func arena_lost() -> void:
 	_defeat("down")
 
 
+## TASK_51 (L8-A): sent back a few steps (a woken Antlet): the screen dims and comes back, so the move is never a jump cut
+## (rule 16)
+func fade_blink() -> void:
+	var top := CanvasLayer.new()
+	top.layer = 30
+	add_child(top)
+	var veil := ColorRect.new()
+	veil.color = Color("101c36")
+	veil.size = get_viewport().get_visible_rect().size
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(veil)
+	var tw := top.create_tween()
+	tw.tween_property(veil, "modulate:a", 0.0, 0.55)
+	tw.tween_callback(top.queue_free)
+
+
 ## level 2 on: a bush hides whoever the player is steering while they go slowly inside it
 func _v6_hide() -> void:
 	var who: HeroBody = v6.actor()

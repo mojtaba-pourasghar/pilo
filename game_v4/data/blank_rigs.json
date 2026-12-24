@@ -6269,6 +6269,228 @@
    }
   }
  },
+ "antlet": {
+  "kind": "beast",
+  "height": 58,
+  "parts": {
+   "body": {
+    "parent": null,
+    "at": [
+     0,
+     -29.0
+    ],
+    "shape": "ellipse",
+    "size": [
+     46.400000000000006,
+     34.8
+    ],
+    "color": "#b98e58",
+    "z": 2,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "neck": {
+    "parent": "body",
+    "at": [
+     14.5,
+     -5.800000000000001
+    ],
+    "shape": "capsule",
+    "size": [
+     11.600000000000001,
+     11.600000000000001
+    ],
+    "color": "#b98e58",
+    "z": 3,
+    "off": [
+     0,
+     -4
+    ]
+   },
+   "head": {
+    "parent": "neck",
+    "at": [
+     4,
+     -8.7
+    ],
+    "shape": "ellipse",
+    "size": [
+     29.0,
+     24.36
+    ],
+    "color": "#b98e58",
+    "z": 5,
+    "off": [
+     6,
+     -4
+    ]
+   },
+   "eye": {
+    "parent": "head",
+    "at": [
+     9.28,
+     -4.64
+    ],
+    "shape": "ellipse",
+    "size": [
+     6,
+     8
+    ],
+    "color": "#2a1d12",
+    "z": 7,
+    "off": [
+     0,
+     0
+    ]
+   },
+   "tail_a": {
+    "parent": "body",
+    "at": [
+     -20.299999999999997,
+     0
+    ],
+    "shape": "capsule",
+    "size": [
+     11.600000000000001,
+     20.88
+    ],
+    "color": "#8a6a44",
+    "z": 1,
+    "off": [
+     -8,
+     -4
+    ]
+   },
+   "tail_b": {
+    "parent": "tail_a",
+    "at": [
+     -17.4,
+     -6
+    ],
+    "shape": "ellipse",
+    "size": [
+     18.56,
+     12.76
+    ],
+    "color": "#8a6a44",
+    "z": 1,
+    "off": [
+     -6,
+     -2
+    ]
+   },
+   "ear_n": {
+    "parent": "body",
+    "at": [
+     -4,
+     -17.4
+    ],
+    "shape": "poly",
+    "size": [
+     16,
+     22
+    ],
+    "color": "#f2c46b",
+    "z": 6,
+    "off": [
+     0,
+     -8
+    ]
+   },
+   "ear_f": {
+    "parent": "body",
+    "at": [
+     -16,
+     -15.08
+    ],
+    "shape": "poly",
+    "size": [
+     12,
+     18
+    ],
+    "color": "#f2c46b",
+    "z": 1,
+    "off": [
+     0,
+     -6
+    ]
+   },
+   "leg_f_near": {
+    "parent": "body",
+    "at": [
+     14,
+     13.92
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#8a6a44",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_near": {
+    "parent": "body",
+    "at": [
+     -14,
+     13.92
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#8a6a44",
+    "z": 4,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_f_far": {
+    "parent": "body",
+    "at": [
+     8,
+     13.92
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#8a6a44",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   },
+   "leg_b_far": {
+    "parent": "body",
+    "at": [
+     -20,
+     13.92
+    ],
+    "shape": "capsule",
+    "size": [
+     12,
+     20
+    ],
+    "color": "#8a6a44",
+    "z": 1,
+    "off": [
+     0,
+     7
+    ]
+   }
+  }
+ },
  "root_beetle": {
   "kind": "beast",
   "height": 50,

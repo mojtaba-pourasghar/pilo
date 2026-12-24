@@ -28,6 +28,10 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_say": n = Say.new()
 		"v6_piece": n = Piece.new()
 		"v6_arena": n = ArenaDoor.new()
+		"v6_antlet": n = V6Lair.Antlet.new()                # TASK_51 (L8-A)
+		"v6_splinter": n = V6Lair.Splinter.new()
+		"v6_sidestones": n = V6Lair.SideStones.new()
+		"v6_lairshow": n = V6Lair.Show.new()
 		"v6_at": n = FlagAt.new()
 		"v6_loose": n = Loose.new()
 		"v6_target": n = Target.new()
@@ -1130,6 +1134,10 @@ class ArenaDoor extends Base:
 
 	func step(delta: float) -> void:
 		_cool = maxf(0.0, _cool - delta)
+		if freed and bool(d.get("stay", false)):             # TASK_51 (L8-A): the young Antlerion stays in its lair
+			rig.position.y = 6.0 + sin(_t * 2.2) * 3.0
+			Arena.beast(rig, _t, false)
+			return
 		if freed:
 			modulate.a = move_toward(modulate.a, 0.0, delta * 0.7)
 			rig.position.x += 90.0 * delta
@@ -1172,7 +1180,8 @@ class ArenaDoor extends Base:
 			level.set("coins_got", int(level.get("coins_got")) + pay)
 		for m in (d.get("materials", {}) as Dictionary):       # TASK_48 (L5-A): «۲۵ سکه + آهن»
 			Inventory.add_material(String(m), int(d.materials[m]))
-		level.say_queued(Strings.t("arena_freed"), 3.0, "arena_freed")
+		var won_key := String(d.get("won_say", "arena_freed"))
+		level.say_queued(Strings.t(won_key), 3.0, won_key)
 		if d.has("after"):
 			level.say_queued(Strings.t(String(d.after)), 3.4, String(d.after))
 		st().set_flag(String(d.flag))
@@ -1291,6 +1300,7 @@ class Loose extends Base:
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(w, 24.0)
 		col.shape = rect
+		col.one_way_collision = bool(d.get("oneway", false))       # TASK_51: a side bridge overhead is jumped up through
 		col.position = Vector2(w * 0.5, 12.0)
 		body.add_child(col)
 		body.set_meta("surface", "wood")
@@ -1331,11 +1341,12 @@ class Loose extends Base:
 			a = 1.0 if fallen < 3.0 else 1.0
 		var off := Vector2(0, drop + (sin(_t * 44.0) * 3.5 if shake > 0.0 else 0.0))
 		var tilt := drop * 0.0016
+		var horn: Array = ["b08a55", "f2c46b", "c9a46a"] if String(d.get("look", "")) == "horn" else ["7a5130", "a9794a", "8a5f34"]
 		draw_set_transform(off + Vector2(0, 0), tilt, Vector2.ONE)
-		draw_rect(Rect2(-22, 0, w + 44.0, 26), Color("7a5130", a))
-		draw_rect(Rect2(-22, 0, w + 44.0, 7), Color("a9794a", a))
-		draw_circle(Vector2(-22, 13), 13.0, Color("8a5f34", a))
-		draw_circle(Vector2(w + 22.0, 13), 13.0, Color("8a5f34", a))
+		draw_rect(Rect2(-22, 0, w + 44.0, 26), Color(horn[0], a))
+		draw_rect(Rect2(-22, 0, w + 44.0, 7), Color(horn[1], a))
+		draw_circle(Vector2(-22, 13), 13.0, Color(horn[2], a))
+		draw_circle(Vector2(w + 22.0, 13), 13.0, Color(horn[2], a))
 		for i in 3:                                   # the cracks that give it away (rule 16)
 			var x := w * (0.3 + 0.2 * i)
 			draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x + 9, 12), Vector2(x + 3, 24)]), Color("2a1d12", a), 3.0)

@@ -19,6 +19,16 @@ func _init() -> void:
 			for key in (cards[card] as Dictionary).get(part, []):
 				if not all.has(String(key)):
 					bad.append("card %s: the text %s is missing" % [card, key])
+	# (and every chain piece has its name: a missing key would be shown as it is - "piece_P7" on the screen)
+	var chain: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/pieces.json"))
+	for id in chain.get("pieces", chain):
+		if not String(id).begins_with("_") and not all.has("piece_" + String(id)):
+			bad.append("piece %s has no name" % id)
+	for f in DirAccess.get_files_at("res://data/levels"):          # (TASK_51: every treasure door has its line)
+		if f.ends_with(".json"):
+			for d in (JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/" + f)) as Dictionary).get("props", []):
+				if String(d.get("type", "")) == "v6_treasure" and not all.has("treasure_door_" + String(d.aux)):
+					bad.append("%s: treasure_door_%s is missing" % [f, d.aux])
 	for t in texts:
 		count += 1
 		if latin.search(tokens.sub(String(t[1]), "", true)) != null:

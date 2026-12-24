@@ -50,7 +50,7 @@ def make_a():
     life_cave(L, 3100, J + 3100, lambda x: L.gy(x))
     life_open(L, [(J + 3400, J + 6000)], [1.0, 0.92, 0.7, 0.18], [1.0, 0.9, 0.62])
     L.coins([400, 800, 1200, 1700, 2200, 2800, 3500, 4000, 4500, J + 400, J + 700, J + 1400, J + 2200, J + 2600, J + 3300, J + 4500, J + 5000, J + 5500])
-    finish(L, d, "ch01_l8_a")
+    return                          # TASK_51: L8-A is now built by tools/levels/build_ch01_l8_a.py (V6)
 
 
 def make_b(deed: bool):

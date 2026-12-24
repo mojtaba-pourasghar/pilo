@@ -73,8 +73,9 @@ static func load_data(id: String) -> Dictionary:
 
 
 static func make(id: String, lvl: Node) -> Arena:
-	var a := Arena.new()
-	a.d = load_data(id)
+	var data := load_data(id)
+	var a: Arena = Ritual.new() if String(data.get("mode", "")) == "ritual" else Arena.new()   # TASK_51 (L8-A)
+	a.d = data
 	a.level = lvl
 	return a
 
@@ -156,7 +157,8 @@ func _pick_chain() -> void:
 	elif not d.has("chain") and d.has("chains"):
 		d.chain = (d.chains as Dictionary).values()[0]
 	if d.has("phase_chains"):                                 # TASK_49 (L6-B): the chain of this phase, the helper's role and who is with him
-		d.chain = d.phase_chains[str(phase)][role][String(d.companion)]
+		var by_role: Variant = d.phase_chains[str(phase)][role]           # (H9: with both companions in, no per-companion key)
+		d.chain = by_role[String(d.companion)] if by_role is Dictionary else by_role
 
 
 func _drop_heal() -> void:
@@ -354,9 +356,11 @@ func do_companion() -> bool:
 
 ## TASK_49 (L6-B): between the phases the other companion comes in (the ✦ button while it is offered)
 func do_swap() -> bool:
-	if over or swap_t <= 0.0 or not d.has("companions"):
+	if over or swap_t <= 0.0 or not (d.has("companions") or d.has("helpers")):
 		return false
 	swap_t = 0.0
+	if d.has("helpers"):                                     # TASK_51 (V7 H9, L8-B): four fight, the helper changes between phases
+		return _swap_helper()
 	var list: Array = d.companions
 	var next := String(list[(list.find(String(d.companion)) + 1) % list.size()])
 	d.companion = next
@@ -364,6 +368,23 @@ func do_swap() -> bool:
 	old.rig.queue_free()
 	_add_member("companion", next, old.pos, old.face)
 	members[1] = members.pop_back()
+	swaps += 1
+	chain_i = 0
+	_pick_chain()
+	Snd.play("switch_role", -4.0, 1.1)
+	return true
+
+
+## H9: the next of "helpers" comes in where the last one stood, with his own hearts and the chain of his role
+func _swap_helper() -> bool:
+	var list: Array = d.helpers
+	var next := String(list[(list.find(String(d.helper)) + 1) % list.size()])
+	var old: Dictionary = members[2]
+	old.rig.queue_free()
+	_add_member("helper", next, old.pos, old.face)
+	members[2] = members.pop_back()
+	d.helper = next
+	chosen = next
 	swaps += 1
 	chain_i = 0
 	_pick_chain()
@@ -569,9 +590,9 @@ func _lower(amount: float) -> void:
 		boss.state = "idle"
 		boss.t = 1.0
 		boss.combo = 0
-		if d.has("companions"):                              # TASK_49: the other companion may come in now
+		if d.has("companions") or d.has("helpers"):          # TASK_49: the other companion may come in now (H9: the other helper)
 			swap_t = float(d.get("swap_secs", 6.0))
-			say("arena_swap_offer")
+			say("arena_swap_helper" if d.has("helpers") else "arena_swap_offer")
 		if d.has("phase_chains"):
 			chain_i = 0
 			window_t = 0.0
@@ -595,7 +616,7 @@ func _win() -> void:
 	boss.rig.position = at
 	Snd.play("boss_free", -2.0)
 	heals.clear()
-	say("arena_freed")
+	say(String(d.get("won_say", "arena_freed")))        # (TASK_51: the ritual frees no stone beast)
 
 
 func _lose() -> void:

@@ -119,6 +119,7 @@ func use() -> bool:
 			did = true
 			for n in get_tree().get_nodes_in_group("v6_night"):
 				n.set("pollen", float(def.power.get("secs", 10.0)))
+			_open_near(h, float(def.power.get("reach", 320.0)))   # TASK_51 (L8-A): its light also shows the dark nook's gift
 		"cap_spring":                                         # TASK_49 (Capling): a one-shot spring mushroom at his feet
 			if h.is_on_floor() and not h.swimming:
 				_puff = 0.6

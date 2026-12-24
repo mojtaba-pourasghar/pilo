@@ -43,6 +43,10 @@ func run() -> void:
 		ok(others.is_empty(), "%s: every job belongs to the hero, the companion or the helper(s) %s %s" % [level_id, str(helpers), str(others)])
 		if arena_id == "":                      # (TASK_50: a level without a guardian, L7-A: the jobs are the whole check)
 			continue
+		if String(Arena.load_data(arena_id).get("mode", "")) == "ritual":
+			# TASK_51 (L8-A): not a chain fight: the contract gives three ways to one rite (hero alone included): tests/ritual_check.gd
+			print("    %s is a ritual (no chain): its three ways are tried by ritual_check" % arena_id)
+			continue
 		var needs := {}
 		for step in Arena.load_data(arena_id).chain:
 			if String(step.by) != "hero":

@@ -249,7 +249,7 @@
     "companion_elder_2",
     "companion_elder_3"
    ],
-   "free_stage_after": {},
+   "free_stage_after": {"ch01_l8_a": 3},
    "powers": {
     "weight_plate": {
      "stage": 1,

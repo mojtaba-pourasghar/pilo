@@ -221,8 +221,8 @@
  },
  "ch01_l7_a": {
   "2": {
-   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
-   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+   "state": "30355f56c786d3a5e5015abefaf2073f2495bdc0",
+   "notes": "25 photos at 9338c249 viewed as a contact sheet: no seam, no white, no floating; placeholders only"
   },
   "15": {
    "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
@@ -239,20 +239,38 @@
  },
  "ch01_l7_b": {
   "2": {
-   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
-   "notes": "Claude Code 2026-12-24: 400px photos of ch01_l7_b after the encore change seen on a contact sheet"
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "25 photos at 9338c249 viewed as a contact sheet: no seam, no white, no floating; placeholders only"
   },
   "15": {
-   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
-   "notes": "Claude Code 2026-12-24: hint bubbles in the photos; bell and encore goals seen in a separate shot; deadend_check 0 dead"
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "hint bubbles seen in the photos; deadend_check 0 dead"
   },
   "17": {
-   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
-   "notes": "Claude Code 2026-12-24: HUD shots of the bell goal and the encore seen; code placeholder art, not final"
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "verse bubbles and hub line clear of the minimap (review_l7b, review_l7a photos); baseline photos themselves have no HUD"
   },
   "18": {
-   "state": "e58471843c7bd19ffc1b4712188f8aaaf194e85d",
-   "notes": "Claude Code 2026-12-24: chapter story cards unchanged since the last review; placeholder picture"
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "story cards sheet (review_l7b/story_cards_l7.jpg) viewed; no Latin text (strings_check)"
+  }
+ },
+ "ch01_l8_a": {
+  "2": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "16 photos every 400 px viewed: three environments, no seam, no floating; placeholders only"
+  },
+  "15": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "goal chip and hint bubbles readable (hud.jpg, photos); deadend_check 0 dead"
+  },
+  "17": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "HUD photo and the three ritual screens viewed"
+  },
+  "18": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "the story cards of ch01_l8 viewed (placeholder pictures); strings_check 0 Latin"
   }
  }
 }

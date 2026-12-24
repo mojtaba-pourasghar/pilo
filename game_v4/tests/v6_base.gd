@@ -11,6 +11,8 @@ func _init() -> void:
 	var dir := OS.get_user_data_dir() + "/v6check_" + OS.get_environment("V6_TAG")      # (V6_TAG: runs side by side keep their own files)
 	for pair in [["EC_PATH", "eco"], ["PIECES_PATH", "pieces"], ["CARDS_PATH", "cards"], ["DEEDS_PATH", "deeds"], ["PROGRESS_PATH", "progress"]]:
 		var path: String = dir + String(pair[1]) + ".json"
+		if OS.get_environment("KEEP_SAVE") != "" and OS.get_environment(String(pair[0])) != "":
+			continue                                   # (tests/chain_bot_l7.sh: part B goes on from the save part A left)
 		OS.set_environment(String(pair[0]), path)
 		DirAccess.remove_absolute(path)
 	OS.set_environment("SKIP_LOADING", "1")

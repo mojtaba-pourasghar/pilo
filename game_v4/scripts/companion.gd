@@ -13,6 +13,7 @@ const ELDER_TINT := Color(0.46, 0.38, 0.44)
 const MIN_CUB_SCALE := 0.083           ## Q134: the cub is never under 80 px on the screen (at the level zoom 1.22)
 const ARENA_CUB_SCALE := 0.1           ## ... and in the arena (its own units, times the perspective)
 const ELDER_FORM2 := 1.35              ## TASK_48 (L5-A): the elder cub's form 2 (its evolution 2, the gift of the L5 entry card) is this
+const ELDER_FORM3 := 2.1          ## TASK_51: the third evolution (L8-A's gift), NEEDS_OWNER_APPROVAL
                                        ## much bigger and HEAVY (turns L5-A's water wheel); ✦ takes it back to form 1 (SMALL)
 var hero: HeroBody
 var level: Node
@@ -233,8 +234,8 @@ func set_form(to: int) -> void:
 func evolve(to: int) -> void:
 	if to <= stage:
 		return
-	if kind_id == "pilo_elder":                         # TASK_48: the elder cub grows (form 2) in front of the player
-		stage = mini(to, 2)
+	if kind_id == "pilo_elder":                         # TASK_48: the elder cub grows (form 2; TASK_51: form 3) in front of the player
+		stage = mini(to, 3)
 		form = 0
 		_elder_scale(0.8)
 		_ring()
@@ -256,7 +257,7 @@ func evolve(to: int) -> void:
 func _elder_scale(secs: float) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	var base := maxf(float(d.stage_rules["1"].scale) * ELDER_SIZE, MIN_CUB_SCALE)
-	_cfg.scale = base * (ELDER_FORM2 if current_form() >= 2 else 1.0)
+	_cfg.scale = base * (ELDER_FORM3 if current_form() >= 3 else (ELDER_FORM2 if current_form() >= 2 else 1.0))
 	create_tween().tween_property(_rig, "scale", Vector2(_face, 1.0) * float(_cfg.scale), secs).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
