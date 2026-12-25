@@ -51,18 +51,18 @@
 | key5a_s2_green_slope | 5-A | دامنهٔ میانی سبز | queued 2026-12-25 |
 | key5a_s3_waterwheel_wall | 5-A | دیوارهٔ چرخ آبی | queued 2026-12-25 |
 | key5a_s4_root_cave | 5-A | غار ریشهٔ تاریک زیر آب | queued 2026-12-25 |
-| key5a_s5_sapling_yard_arena | 5-A | حیاط نهال (آرنا ۳/۴) | pending |
-| key5b_s1_trunk_foot | 5-B | پای تنهٔ عظیم، نور صبح | pending |
-| key5b_s2_branches_mist | 5-B | شاخه‌ها در مه | pending |
-| key5b_s3_leafman_chamber | 5-B | اتاقک درون تنه | pending |
-| key5b_s4_crown_cave | 5-B | غار تاج تاریک | pending |
-| key5b_s5_broad_branch_arena | 5-B | آرنای شاخهٔ پهن (۳/۴) | pending |
-| key5b_s6_above_clouds | 5-B | تاج بالای ابرها، نمای دره | pending |
-| key6a_s1_dusk_valley | 6-A | درهٔ غروب | pending |
-| key6a_s2_planting_garden | 6-A | باغ کاشت | pending |
-| key6a_s3_damp_cave | 6-A | غار نمناک | pending |
-| key6a_s4_above_caps | 6-A | بالای تاج‌ها | pending |
-| key6b_s1_giant_valley | 6-B | درهٔ روشن قارچ‌های غول | pending |
+| key5a_s5_sapling_yard_arena | 5-A | حیاط نهال (آرنا ۳/۴) | queued 2026-12-26 |
+| key5b_s1_trunk_foot | 5-B | پای تنهٔ عظیم، نور صبح | queued 2026-12-26 |
+| key5b_s2_branches_mist | 5-B | شاخه‌ها در مه | queued 2026-12-26 |
+| key5b_s3_leafman_chamber | 5-B | اتاقک درون تنه | queued 2026-12-26 |
+| key5b_s4_crown_cave | 5-B | غار تاج تاریک | queued 2026-12-26 |
+| key5b_s5_broad_branch_arena | 5-B | آرنای شاخهٔ پهن (۳/۴) | queued 2026-12-26 |
+| key5b_s6_above_clouds | 5-B | تاج بالای ابرها، نمای دره | queued 2026-12-26 |
+| key6a_s1_dusk_valley | 6-A | درهٔ غروب | queued 2026-12-26 |
+| key6a_s2_planting_garden | 6-A | باغ کاشت | queued 2026-12-26 |
+| key6a_s3_damp_cave | 6-A | غار نمناک | queued 2026-12-26 |
+| key6a_s4_above_caps | 6-A | بالای تاج‌ها | queued 2026-12-26 |
+| key6b_s1_giant_valley | 6-B | درهٔ روشن قارچ‌های غول | queued 2026-12-26 |
 | key6b_s2_under_caps | 6-B | زیر کلاه‌ها | pending |
 | key6b_s3_cap_tops | 6-B | روی تاج کلاه‌ها | pending |
 | key6b_s4_capdoor_foot | 6-B | پای درِ کلاهی | pending |
