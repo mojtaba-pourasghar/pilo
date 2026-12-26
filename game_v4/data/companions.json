@@ -1,0 +1,333 @@
+{
+ "_note": "TASK_43 rows 2-4. Numbers and the evolution names are placeholders (NEEDS_OWNER_APPROVAL, Q123). The morph pictures of the states are art work and are not here.",
+ "states": [
+  "calm",
+  "move",
+  "attack",
+  "evolve"
+ ],
+ "state_seconds": {
+  "attack": 1.2,
+  "evolve": 2.5
+ },
+ "morph_seconds": 0.3,
+ "sizes_px": [
+  58,
+  92,
+  145
+ ],
+ "commands": [
+  "come",
+  "stay"
+ ],
+ "energy_max": 100,
+ "energy_per_time_spark": 25,
+ "power_levels": 3,
+ "upgrade": {
+  "_note": "V6_01 §1.8 (Q131): one level per companion, 0..3; every level makes the powers that last a time 25% longer. L1 has no companion of this kind.",
+  "coins": [
+   100,
+   200,
+   350
+  ],
+  "duration_step": 0.25
+ },
+ "growth": {
+  "2": {
+   "xp": 100,
+   "coins": 1200,
+   "seeds": 0
+  },
+  "3": {
+   "xp": 300,
+   "coins": 2500,
+   "seeds": 1
+  }
+ },
+ "aux": {
+  "_note": "TASK_46 (V7 H10): the AUX COMPANION SLOT. One bought creature sits in it: it follows the hero, has ONE exploration power on its own button (cooldown) and one small permanent perk, works in both worlds, and is NEVER an arena member. Its card opens with open_after (a level finished). Every name and price NEEDS_OWNER_APPROVAL. diamonds: ~1 diamond = 13 coins (V7). Treasures it opens: H11 (coins, material, look only).",
+  "slots": 1,
+  "upgrade_coins": [
+   120,
+   240,
+   400
+  ],
+  "upgrade_cooldown_k": 0.85,
+  "rootstomp": {
+   "name": "aux_rootstomp",
+   "card": "aux_card_rootstomp",
+   "_note": "TASK_48 (V7 catalog): from Stiltmurk (EN04), card after L4-B; its pound opens root knots (L5-B treasure). Its perk (Q151): v6_dew_store props (2-3 per part from L5 on, 5 dew each) glow within 300 px and can be taken only with it; never needed. NEEDS_OWNER_APPROVAL",
+   "from": "stiltmurk",
+   "open_after": "ch01_l4_b",
+   "coins": 500,
+   "diamonds": 38,
+   "rig": "rootstomp",
+   "power": {
+    "id": "pound",
+    "name": "aux_power_pound",
+    "cooldown": 6.0
+   },
+   "perk": {
+    "id": "hidden_dew",
+    "name": "aux_perk_hidden_dew"
+   },
+   "treasure": "root_knot"
+  },
+  "antlet": {
+"name": "aux_antlet",
+"card": "aux_card_antlet",
+"_note": "TASK_51 (V7 catalog, Q160/Q161): the young horned one of Antlerion's lair; its card opens when chapter 1 is finished. Power: horn light calms the dudaks near him (no fight). Perk (the owner after Q162, in place of +half a heart at the start, which a full start made empty): a shield that takes the first half heart of harm in each level: campaign only (never in a race, duel or split time, rule 5), no effect in level 1; each arena fight has its own half too (the arena has its own hearts). NEEDS_OWNER_APPROVAL",
+"from": "antlerion",
+"open_after": "ch01_l8_b",
+"coins": 900,
+"diamonds": 69,
+"rig": "antlet",
+"power": {
+"id": "horn_calm",
+"name": "aux_power_horn_calm",
+"cooldown": 20.0,
+"radius": 520.0
+},
+"perk": {
+"id": "shield_half_heart",
+"name": "aux_perk_shield_half_heart"
+},
+"treasure": "chapter2"
+},
+"nimbeak": {
+   "name": "aux_nimbeak",
+   "card": "aux_card_nimbeak",
+   "_card_note": "Q147: the card line of each helper is aux_card_<id> in strings_fa.json (all 8 written, NEEDS_OWNER_APPROVAL)",
+   "from": "murkling",
+   "open_after": "ch01_l2_b",
+   "coins": 300,
+   "diamonds": 23,
+   "rig": "nimbeak",
+   "power": {
+    "id": "double_jump",
+    "name": "aux_power_double_jump",
+    "cooldown": 6.0
+   },
+   "perk": {
+    "id": "dew_trail",
+    "name": "aux_perk_dew_trail"
+   },
+   "treasure": "cloud_ledge"
+  },
+  "shardling": {
+   "name": "aux_shardling",
+   "card": "aux_card_shardling",
+   "from": "barkshield",
+   "open_after": "ch01_l2_b",
+   "coins": 400,
+   "diamonds": 31,
+   "rig": "shardling",
+   "power": {
+    "id": "crack_wall",
+    "name": "aux_power_crack_wall",
+    "cooldown": 4.0,
+    "reach": 320.0
+   },
+   "perk": {
+    "id": "knockback",
+    "name": "aux_perk_knockback",
+    "value": 0.8
+   },
+   "treasure": "cracked_wall"
+  },
+  "brinelet": {
+   "name": "aux_brinelet",
+   "card": "aux_card_brinelet",
+   "from": "brinelet",
+   "open_after": "ch01_l3_a",
+   "coins": 450,
+   "diamonds": 35,
+   "rig": "brinelet",
+   "power": {
+    "id": "water_lamp",
+    "name": "aux_power_water_lamp",
+    "cooldown": 12.0,
+    "air": 5.0
+   },
+   "perk": {
+    "id": "oxygen",
+    "name": "aux_perk_oxygen",
+    "value": 1.15
+   },
+   "treasure": "deep_pool"
+   },
+   "capling": {
+    "name": "aux_capling",
+    "card": "aux_card_capling",
+    "_note": "TASK_49 (V7 catalog): the little cap under Elder Mushroom's cap; its card is L6-A's reward. Power: a one-shot spring mushroom at his feet (10 s); perk: a long fall does not hurt. NEEDS_OWNER_APPROVAL",
+    "from": "elder_mushroom",
+    "open_after": "ch01_l6_a",
+    "coins": 650,
+    "diamonds": 50,
+    "rig": "capling",
+    "power": {"id": "cap_spring", "name": "aux_power_cap_spring", "cooldown": 10.0},
+    "perk": {"id": "soft_fall", "name": "aux_perk_soft_fall"},
+    "treasure": "tall_ledge"
+   },
+   "dustwing": {
+   "name": "aux_dustwing",
+   "card": "aux_card_dustwing",
+   "_note": "TASK_50 (V7 catalog): the pollen moth born of the Murk echoes of L7; its card is L7-A's reward. Power: pollen light (10 s of light, shows a hidden way); perk: spore clouds slow 30% less. NEEDS_OWNER_APPROVAL",
+   "from": "murk_echo",
+   "open_after": "ch01_l7_a",
+   "coins": 700,
+   "diamonds": 54,
+   "rig": "dustwing",
+   "power": {"id": "pollen_light", "name": "aux_power_pollen_light", "cooldown": 20.0, "secs": 10.0},
+   "perk": {"id": "spore_ease", "name": "aux_perk_spore_ease"},
+   "treasure": "dark_room"
+  },
+  "burrling": {
+    "name": "aux_burrling",
+    "card": "aux_card_burrling",
+    "_note": "TASK_48 (V7 catalog): the calm thorn-ball, from Spinroot (EN06); its card is L5-A's reward (open after ch01_l5_a). Its treasures (narrow tunnels) come with L5-B. NEEDS_OWNER_APPROVAL",
+    "from": "spinroot",
+    "open_after": "ch01_l5_a",
+    "coins": 550,
+    "diamonds": 42,
+    "rig": "burrling",
+    "power": {
+     "id": "roll",
+     "name": "aux_power_roll",
+     "cooldown": 5.0,
+     "secs": 0.7,
+     "speed": 520.0
+    },
+    "perk": {
+     "id": "thorn_safe",
+     "name": "aux_perk_thorn_safe"
+    },
+    "treasure": "narrow_tunnel"
+   }
+ },
+ "companions": {
+  "pilo": {
+   "hero": "arsam",
+   "from_story": true,
+   "awaken_coins": 0,
+   "names": [
+    "companion_pilo_1",
+    "companion_pilo_2",
+    "companion_pilo_3"
+   ],
+   "free_stage_after": {
+    "ch01_l2_b": 2,
+    "ch01_l8_b": 3
+   },
+   "powers": {
+    "weight_plate": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      1.0,
+      1.5,
+      2.0
+     ]
+    },
+    "small_gap": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "only_stage": 1
+    },
+    "spark": {
+     "stage": 1,
+     "energy": 25,
+     "duration": true,
+     "value": [
+      2.0,
+      2.5,
+      3.0
+     ]
+    },
+    "hold_platform": {
+     "stage": 2,
+     "energy": 50,
+     "duration": true,
+     "value": [
+      3.0,
+      4.0,
+      5.0
+     ]
+    }
+   }
+  },
+  "pilo_elder": {
+   "hero": "grandfather",
+   "from_story": false,
+   "awaken_coins": 70,
+   "names": [
+    "companion_elder_1",
+    "companion_elder_2",
+    "companion_elder_3"
+   ],
+   "free_stage_after": {"ch01_l8_a": 3},
+   "powers": {
+    "weight_plate": {
+     "stage": 1,
+     "energy": 0,
+     "value": [
+      0.75,
+      1.0,
+      1.5
+     ]
+    },
+    "small": {
+     "stage": 1,
+     "energy": 0,
+     "_note": "TASK_46 (V7 H4): the elder cub squeezes through a small latch hole (L3-A S5).",
+     "value": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "spark": {
+     "stage": 1,
+     "energy": 34,
+     "duration": true,
+     "value": [
+      1.5,
+      2.0,
+      2.5
+     ]
+    }
+   }
+  },
+  "verdlin": {
+   "_note": "TASK_49 (L6-B): the new world's Verdlin hatches from the egg of Q5 in L6-B S1, free. Grows a mushroom / root; in the arena it grabs the feet (3 s).",
+   "hero": "arsam",
+   "from_story": false,
+   "awaken_coins": 0,
+   "names": [
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1"
+   ],
+   "free_stage_after": {"ch01_l8_b": 2},
+   "powers": {"grow": {"stage": 1, "energy": 0, "value": [8.0, 10.0, 12.0]}}
+  },
+  "verdlin_elder": {
+   "_note": "Q138: awakening price only (placeholder, NEEDS_OWNER_APPROVAL); L6-A (TASK_49): grows mushroom / root: a seed beside it is grown at once and its platform stands 8 s longer (scripts/v6/mushroom_props.gd); in the arena it grabs the roots (3 s).",
+   "hero": "grandfather",
+   "from_story": false,
+   "awaken_coins": 80,
+   "names": [
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1",
+    "companion_verdlin_elder_1"
+   ],
+   "free_stage_after": {},
+   "powers": {"grow": {"stage": 1, "energy": 0, "value": [8.0, 10.0, 12.0]}}
+  }
+ }
+}
