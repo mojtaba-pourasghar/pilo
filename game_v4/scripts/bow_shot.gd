@@ -123,6 +123,7 @@ func _bow_pos() -> Vector2:
 
 
 func _process(delta: float) -> void:
+	delta *= Inventory.bow_speed(level)                  # Q166: rank 2: the whole shot is 25 % quicker
 	cooldown = maxf(0.0, cooldown - delta)
 	if _t < 0.0:
 		return

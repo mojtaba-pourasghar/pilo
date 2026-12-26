@@ -59,7 +59,8 @@ func run() -> void:
 			times.append(t)
 			await close(a)
 		times.sort()
-		ok(wins >= 16, "%s: a skilled player wins most fights (%d of 20)" % [id, wins])
+		var need := 19 if id.begins_with("arena_l8_b") else 16        # (Q166: at most one loss in 20 there)
+		ok(wins >= need, "%s: a skilled player wins most fights (%d of 20)" % [id, wins])
 		ok(bitten >= 14, "%s: and still loses at least half a heart in %d of 20 (>= 14)" % [id, bitten])
 		var lo := 180.0 if id.begins_with("arena_l8_b") else 90.0     # (the owner, after Q162: the chapter's last arena is the long one)
 		var hi := 250.0 if id.begins_with("arena_l8_b") else 150.0

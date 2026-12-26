@@ -275,20 +275,20 @@
  },
  "ch01_l8_b": {
   "2": {
-   "state": "ee798a47854db915edab421e75d612548d6d3f28",
-   "notes": "step 122 changed only the arena numbers; level layout and the 14 photos (review_l8b) as looked at in step 121"
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "walk photos every 400px viewed (step 125)"
   },
   "15": {
-   "state": "ee798a47854db915edab421e75d612548d6d3f28",
-   "notes": "goal line and helper prompt as in hud.jpg (step 121); deadend 0"
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "hints in walk photos viewed; arena texts in review_l8b"
   },
   "17": {
-   "state": "ee798a47854db915edab421e75d612548d6d3f28",
-   "notes": "HUD unchanged since step 121 (hud.jpg, arena_phases.jpg)"
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "HUD in walk, arena and reward photos viewed"
   },
   "18": {
-   "state": "ee798a47854db915edab421e75d612548d6d3f28",
-   "notes": "title, loading, cards, prep window unchanged since step 121 (review_row18/l8.jpg)"
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "row18 l8 loading/cards/prep viewed; known buy-button overlap (Q162)"
   }
  }
 }

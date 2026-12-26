@@ -80,6 +80,17 @@ var lullabies := 0
 var box_note := -1               ## Dravo's music box holds this note by itself
 var beat_t := 0.0
 var _beat_used := -1
+## Q166: variety instead of repetition (all from the data; an arena without these keys is as before)
+var fawns: Array = []            ## smoke-stricken fawns {pos, cool}: calmed by Pilo or by a horn light, never hurt
+var knots: Array = []            ## the root shield's knots: while one stands nothing reaches the guardian
+var need_swap := false           ## the forced change of helper in the middle of phase 2 (H9)
+var chasm := -1.0                ## the lullaby's last part: the floor opens at this u (-1 = whole)
+var bridged := false             ## Pilo lies across it
+const BRIDGE_GROW := 1.5         ## grown this much to reach over it (GIANT for the arena, the cub still seen whole)
+var _rot := {}                   ## the next attack of each rotating phase
+var _variant := 0                ## the next order of the chain
+var _forced := false
+var _rest := 0                   ## Q166: after a chain its shield stays up until it has shown this many attacks ("rest")
 var giant_t := -1.0              ## the win: Pilo grows and makes the bridge of his body
 
 
@@ -189,6 +200,8 @@ func _pick_chain() -> void:
 	if d.has("phase_chains"):                                 # TASK_49 (L6-B): the chain of this phase, the helper's role and who is with him
 		var by_role: Variant = d.phase_chains[str(phase)][role]           # (H9: with both companions in, no per-companion key)
 		d.chain = by_role[String(d.companion)] if by_role is Dictionary else by_role
+		if not (d.chain as Array).is_empty() and d.chain[0] is Array:      # Q166: several orders, one after another
+			d.chain = d.chain[_variant % (d.chain as Array).size()]
 
 
 func _drop_heal() -> void:
@@ -223,7 +236,7 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 			rig = BlankRig.make(who)
 	_world.add_child(rig)
 	var hp := 6 + (int(Inventory.helper_fx(who).halves) if kind == "helper" else 0)      # (helper upgrade 2)
-	members.append({"kind": kind, "who": who, "rig": rig, "scale": s, "pos": pos, "hp": hp, "max": hp, "face": face, "invuln": 0.0, "downed": false, "revive": 0.0, "speed": 0.0, "cool": 0.0, "act": 0.0})
+	members.append({"kind": kind, "who": who, "rig": rig, "scale": s, "base": s, "pos": pos, "hp": hp, "max": hp, "face": face, "invuln": 0.0, "downed": false, "revive": 0.0, "speed": 0.0, "cool": 0.0, "act": 0.0})
 
 
 func hero() -> Dictionary:
@@ -251,7 +264,7 @@ var songs := 0
 func _helper2_step(delta: float) -> void:
 	var st := _step()
 	var h2 := helper2()
-	if h2.is_empty() or st.is_empty() or String(st.by) != "helper2" or h2.downed:
+	if h2.is_empty() or st.is_empty() or String(st.by) != "helper2" or h2.downed or gated() or resting():
 		_h2_t = 0.0
 		return
 	_h2_t += delta
@@ -284,6 +297,10 @@ func _start_lullaby() -> void:
 	lit = [0.0, 0.0, 0.0]
 	song_step = 0
 	lullabies = 0
+	chasm = -1.0
+	bridged = false
+	knots.clear()
+	fawns.clear()
 	mist = {}
 	chain_i = 0
 	window_t = 0.0
@@ -296,7 +313,7 @@ func _send_to_note() -> bool:
 		who.append(helper2())
 	for i in who.size():
 		var m: Dictionary = who[i]
-		if not m.has("post"):
+		if not m.has("post") and not (bridged and i == 0):
 			m.post = notes[i]
 			m.act = 0.5
 			Snd.play("dew", -3.0, 1.2 + 0.2 * i)
@@ -315,8 +332,14 @@ func note_on(i: int) -> bool:
 
 
 ## seconds from the nearest beat (negative before it)
+func beat_len() -> float:
+	if lullabies >= int(d.lullaby.get("fast_after", 99)):
+		return float(d.lullaby.get("fast_beat", 1.0))
+	return float(d.lullaby.get("beat", 1.2))
+
+
 func off_beat() -> float:
-	var p := float(d.lullaby.get("beat", 1.2))
+	var p := beat_len()
 	return fposmod(beat_t + p * 0.5, p) - p * 0.5
 
 
@@ -328,7 +351,7 @@ func _strike_note(at: Vector2) -> bool:
 			i = k
 	if i < 0:
 		return false
-	var beat := roundi(beat_t / float(d.lullaby.get("beat", 1.2)))
+	var beat := roundi(beat_t / beat_len())
 	if absf(off_beat()) > float(d.lullaby.get("window", 0.32)) or beat == _beat_used:
 		stats["off_beat"] = int(stats.get("off_beat", 0)) + 1
 		Snd.play("deny", -12.0)
@@ -340,7 +363,7 @@ func _strike_note(at: Vector2) -> bool:
 		song_step += 1
 		stats["notes"] = int(stats.get("notes", 0)) + 1
 		boss.t = float(boss.t) + float(d.lullaby.get("slow", 0.35))     # each right note slows its attacks
-		if song_step >= 3:
+		if song_step >= int(d.lullaby.get("steps", 3)):
 			song_step = 0
 			lullabies += 1
 			var need := int(d.lullaby.get("rounds", 3))
@@ -351,11 +374,50 @@ func _strike_note(at: Vector2) -> bool:
 			boss.state = "idle"
 			boss.t = 1.0
 			say("arena_lullaby_%d" % mini(lullabies, 3))
+			if lullabies == int(d.lullaby.get("fast_after", 99)):
+				beat_t = 0.0
+				_beat_used = -1
+				say("arena_lull_fast")
+			var gap: Dictionary = d.lullaby.get("chasm", {})
+			if not gap.is_empty() and lullabies == int(gap.after) and lullabies < need:
+				_open_chasm()
 			Snd.play("boss_stagger", -5.0, 1.3)
 			if lullabies >= need:
 				boss.hp = 0.0
 				_win()
 	return true
+
+
+func _calm(i: int) -> void:
+	fawns.remove_at(i)
+	stats["calmed"] = int(stats.get("calmed", 0)) + 1
+	Snd.play("dew", -4.0, 1.8)
+
+
+## Q166: the opening in the floor: only along Pilo's body does one cross it
+func _blocked(from: Vector2, to: Vector2) -> Vector2:
+	if chasm < 0.0:
+		return to
+	var half := float(d.lullaby.chasm.half)
+	if absf(to.x - chasm) >= half or (bridged and absf(to.y - float(d.lullaby.chasm.v)) < float(d.lullaby.chasm.w)):
+		return to
+	return Vector2(chasm + (half if from.x > chasm else -half), to.y)
+
+
+## between the farthest note and the other two
+func _open_chasm() -> void:
+	var xs: Array = notes.map(func(n): return (n as Vector2).x)
+	xs.sort()
+	chasm = (float(xs[1]) + float(xs[2])) * 0.5
+	var half := float(d.lullaby.chasm.half)
+	for m in members:
+		if absf(m.pos.x - chasm) < half:
+			m.pos.x = chasm - half
+	var c := companion()
+	c.erase("post")                                          # Pilo leaves his note: he is needed as the bridge
+	say("arena_chasm")
+	_shake = 0.9
+	Snd.play("log_break", -3.0)
 
 
 func _lair_step(delta: float) -> void:
@@ -374,6 +436,20 @@ func _lair_step(delta: float) -> void:
 				stats["flowers"] = int(stats.get("flowers", 0)) + 1
 				Snd.play("dew", -5.0, 1.6)
 			mist = {}
+	var h := hero()
+	for i in range(fawns.size() - 1, -1, -1):                # Q166: the fawns drift to him; a horn's light calms them
+		var f: Dictionary = fawns[i]
+		f.cool = maxf(0.0, float(f.cool) - delta)
+		f.pos = _clamp((f.pos as Vector2).move_toward(h.pos, delta * float(d.get("fawn_speed", 0.6))))
+		for p in pillars:
+			if p.broken and (p.pos as Vector2).distance_to(f.pos) < float(d.get("pillar_r", 0.9)):
+				_calm(i)
+				f = {}
+				break
+		if not f.is_empty() and f.cool <= 0.0 and (f.pos as Vector2).distance_to(h.pos) < 0.35:
+			f.cool = 3.0
+			stats["fawn_bumps"] = int(stats.get("fawn_bumps", 0)) + 1
+			hurt(h, 1)
 	if in_lullaby():
 		beat_t += delta
 		for i in 3:
@@ -404,7 +480,7 @@ func do_dodge() -> bool:
 	dodge_cool = float(d.get("dodge_cool", 1.3))
 	h.invuln = 0.3
 	var dir := move.normalized() if move.length() > 0.2 else Vector2(-h.face, 0)
-	h.pos = _clamp(h.pos + dir * 1.25)
+	h.pos = _blocked(h.pos, _clamp(h.pos + dir * 1.25))
 	Snd.play("jump", -6.0, 1.4)
 	return true
 
@@ -413,7 +489,7 @@ func do_attack() -> bool:
 	var h := hero()
 	if over or attack_cool > 0.0 or h.downed:
 		return false
-	attack_cool = 0.55
+	attack_cool = 0.55 / (Inventory.bow_speed(level) if String(d.hero) == "arsam" else 1.0)
 	h.act = 0.3
 	combo_hits = combo_hits + 1 if _combo_t > 0.0 else 1
 	_combo_t = 1.0
@@ -426,6 +502,12 @@ func do_attack() -> bool:
 	h.face = signf(boss.pos.x - h.pos.x) if absf(boss.pos.x - h.pos.x) > 0.05 else h.face
 	if in_lullaby() and _strike_note(h.pos):
 		return true
+	for i in knots.size():
+		if (h.pos - (knots[i] as Vector2)).length() < float(d.get("knot_r", 0.8)):
+			knots.remove_at(i)
+			Snd.play("rope_cut", -4.0)
+			_shake = 0.2
+			return true
 	var pl := _step()
 	if not pl.is_empty() and String(pl.act) == "pillar" and (chain_i > 0 or is_open()):
 		for p2 in pillars:
@@ -493,6 +575,23 @@ func do_special() -> bool:
 ## the companion button: the role the chain waits for, else a short distraction
 func do_companion() -> bool:
 	var c := companion()
+	if chasm >= 0.0 and not bridged and not over:            # Q166: «پل»: GIANT Pilo lies across the opening
+		bridged = true
+		c.post = Vector2(chasm, float(d.lullaby.chasm.v))
+		c.act = 0.7
+		say("arena_bridge")
+		Snd.play("piece_found", -4.0, 0.7)
+		return true
+	if not fawns.is_empty() and not over and c.cool <= 0.0 and not c.downed:      # Q166: SMALL Pilo slips to the nearest fawn
+		var best := 0
+		for i in fawns.size():
+			if (fawns[i].pos as Vector2).distance_to(c.pos) < (fawns[best].pos as Vector2).distance_to(c.pos):
+				best = i
+		c.pos = _clamp((fawns[best].pos as Vector2) + Vector2(-0.3, 0.1))
+		c.cool = float(d.get("fawn_cool", 2.0))
+		c.act = 0.7
+		_calm(best)
+		return true
 	if in_lullaby() and not over:                            # TASK_51: «بمان»: the next companion goes to its note and stays
 		return _send_to_note()
 	if over or c.cool > 0.0 or c.downed:
@@ -525,6 +624,7 @@ func do_swap() -> bool:
 	if over or swap_t <= 0.0 or not (d.has("companions") or d.has("helpers")):
 		return false
 	swap_t = 0.0
+	need_swap = false
 	if d.has("helpers"):                                     # TASK_51 (V7 H9, L8-B): four fight, the helper changes between phases
 		return _swap_helper()
 	var list: Array = d.companions
@@ -565,6 +665,9 @@ func do_helper() -> bool:
 		return false
 	var cfg: Dictionary = Party.load_cfg().helpers[String(d.helper)]
 	var first := _step()
+	if (gated() or resting()) and not first.is_empty() and String(first.by) == "helper" and not in_lullaby():
+		say("arena_wait_opening" if resting() else "arena_gated")
+		return false
 	if String(first.get("on", "")) == "mushroom" and not on_mushroom():
 		say("arena_wait_mushroom")     # TASK_48 (L5-B): the flash flings it only off a mushroom: nothing is spent
 		return false
@@ -690,7 +793,19 @@ func _step() -> Dictionary:
 	return c[chain_i] if window_t <= 0.0 and chain_i < c.size() else {}
 
 
+## Q166: something stands between the party and the guardian: the chain waits
+func gated() -> bool:
+	return need_swap or not fawns.is_empty() or not knots.is_empty()
+
+
+## Q166: the chain cannot start again before the guardian has shown its next patterns
+func resting() -> bool:
+	return int(stats.attacks) < _rest
+
+
 func _advance_chain() -> void:
+	if gated() or resting():
+		return
 	if String((d.chain as Array)[chain_i].act) == "small":
 		fall_t = 1.4
 		Snd.play("rope_cut", -4.0)
@@ -714,10 +829,17 @@ func _advance_chain() -> void:
 		boss.stun = window_t
 		boss.state = "idle"
 		boss.t = 1.0
+		_rest = int(stats.attacks) + int((d.phases[phase - 1] as Dictionary).get("rest", 0))
 		_lower(float((d.get("chain_damage_role", {}) as Dictionary).get(role(), (d.phases[phase - 1] as Dictionary).get("chain_damage", d.get("chain_damage", CHAIN_DAMAGE)))))
 		say("arena_chain")
 		Snd.play("boss_stagger", -4.0)
 		_shake = 0.35
+		(stats.get_or_add("chain_log", []) as Array).append([phase, " ".join((d.chain as Array).map(func(c): return String(c.icon)))])
+		if d.has("phase_chains"):
+			_variant += 1
+			var keep := chain_i
+			_pick_chain()
+			chain_i = keep
 
 
 ## behind it: on the side its face is turned away from
@@ -731,8 +853,11 @@ func _strike_boss(amount: float, from_back: bool) -> void:
 			say("arena_only_song")
 		stats["deaf"] = int(stats.get("deaf", 0)) + 1
 		return
+	if not knots.is_empty() or not fawns.is_empty():         # Q166: behind its roots, or minding its fawns
+		boss.rig.modulate = Color(0.8, 0.9, 0.7)
+		return
 	var step := _step()
-	if not step.is_empty() and String(step.by) == "hero" and String(step.act) != "pillar" and (String(step.act) != "attack_back" or from_back):
+	if not step.is_empty() and not gated() and not resting() and String(step.by) == "hero" and String(step.act) != "pillar" and (String(step.act) != "attack_back" or from_back):
 		_advance_chain()
 		return
 	if window_t > 0.0:
@@ -758,7 +883,16 @@ func _lower(amount: float) -> void:
 	for i in (d.phases as Array).size():
 		if float(boss.hp) <= float(d.phases[i].at):
 			next = maxi(next, i + 1)
+	if d.has("forced_swap") and not _forced and next == int(d.forced_swap.phase) and phase == next and float(boss.hp) <= float(d.forced_swap.at):
+		_forced = true
+		need_swap = true
+		chain_i = 0
+		say("arena_forced_swap")
+		_drop_heal()                                         # (the long phase is two halves: a heart for the second)
 	if next != phase:
+		_rest = 0
+		knots.clear()
+		fawns.clear()
 		phase = next
 		say(String(d.phases[phase - 1].get("say", "arena_phase")))
 		_show_t = 1.3
@@ -897,6 +1031,8 @@ func step(delta: float) -> void:
 			if float(s.wait) <= 0.0:
 				s.t = 0.0
 	swap_t = maxf(0.0, swap_t - delta)
+	if need_swap:
+		swap_t = maxf(swap_t, 1.0)                           # the button stays until it is pressed
 	if not spore.is_empty():
 		spore.t = float(spore.t) - delta
 		if float(spore.t) <= 0.0:
@@ -905,6 +1041,8 @@ func step(delta: float) -> void:
 	glow_t += delta
 	boss.turned = maxf(0.0, float(boss.get("turned", 0.0)) - delta)
 	boss.flash = maxf(0.0, float(boss.get("flash", 0.0)) - delta)
+	if bridged:
+		companion().scale = move_toward(float(companion().scale), float(companion().base) * BRIDGE_GROW, delta * 1.2)
 	_move_hero(delta)
 	_allies(delta)
 	_helper2_step(delta)
@@ -926,7 +1064,7 @@ func _move_hero(delta: float) -> void:
 	if in_spore(h.pos):                                      # TASK_47 (L4-B): inside the spore cloud it wades (no harm)
 		v *= Inventory.spore_slow(float(spore.get("k", 0.6)))      # Q157: spore_ease
 		stats["spore_slowed"] = float(stats.get("spore_slowed", 0.0)) + delta
-	h.pos = _clamp(h.pos + v * delta)
+	h.pos = _blocked(h.pos, _clamp(h.pos + v * delta))
 	h.speed = v.length()
 	if absf(v.x) > 0.2:
 		h.face = signf(v.x)
@@ -1038,7 +1176,7 @@ func _allies(delta: float) -> void:
 			want = boss.pos + Vector2(-float(boss.face) * 1.3, 0.0)
 		var to: Vector2 = _clamp(want) - m.pos
 		var v := to.limit_length(1.0) * (2.6 if to.length() > 0.15 else 0.0)
-		m.pos = _clamp(m.pos + v * delta)
+		m.pos = _clamp(m.pos + v * delta) if m.kind == "companion" and bridged else _blocked(m.pos, _clamp(m.pos + v * delta))
 		m.speed = v.length()
 		m.face = signf(boss.pos.x - m.pos.x) if absf(boss.pos.x - m.pos.x) > 0.05 else m.face
 		if m.kind == "helper" and not in_lullaby() and m.act <= 0.0 and m.cool <= 0.0 and (boss.pos - m.pos).length() < 1.6 and String(boss.state) == "recover":
@@ -1052,6 +1190,9 @@ func _allies(delta: float) -> void:
 func _pick_attack() -> Dictionary:
 	var list: Array = d.phases[phase - 1].attacks
 	var a: Dictionary = (list[_rng.randi() % list.size()] as Dictionary).duplicate(true)
+	if d.phases[phase - 1].get("rotate", false):              # Q166: the patterns come in turn
+		a = (list[int(_rot.get(phase, 0)) % list.size()] as Dictionary).duplicate(true)
+		_rot[phase] = int(_rot.get(phase, 0)) + 1
 	var every := float(d.phases[phase - 1].get("glow_every", 0.0))
 	if every > 0.0 and glow_t >= every:                       # TASK_46: phase 2 glares every 8 s
 		for x in list:
@@ -1183,6 +1324,7 @@ func _warn(follow_up := false) -> void:
 	boss.attack.tele = boss.t
 	stats.tele_min = minf(float(stats.tele_min), float(boss.t))
 	stats.attacks += 1
+	(stats.get_or_add("patterns", []) as Array).append([phase, String(boss.attack.get("id", boss.attack.shape))])
 	Snd.play("tele_" + String(boss.attack.get("sound", boss.attack.get("id", "push"))), -6.0)      # ("sound": a placeholder reuse)
 
 
@@ -1238,6 +1380,20 @@ func _strike() -> void:
 		stats["rhythm"] = int(stats.get("rhythm", 0)) + 1
 		say("arena_rhythm")
 		Snd.play("wood_work", -4.0, 1.2)
+		return
+	if shape == "fawns" or shape == "roots":                 # Q166: its fawns come out of the smoke / it raises its root shield
+		if shape == "fawns" and fawns.is_empty():
+			for i in int(a.get("n", 3)):
+				fawns.append({"pos": Vector2(_rng.randf_range(0.8, W - 0.8), 0.5 + i * 1.2), "cool": 2.0})
+			say("arena_fawns")
+		elif shape == "roots" and knots.is_empty():
+			for i in int(a.get("n", 3)):
+				knots.append(_clamp((boss.pos as Vector2) + Vector2.from_angle(TAU * i / float(a.get("n", 3)) + 0.5) * 1.5))
+			say("arena_roots")
+		chain_i = 0
+		Snd.play("wood_work", -4.0, 0.8)
+		boss.state = "recover"
+		boss.t = minf(float(a.window), 0.2) if int(boss.get("combo", 0)) > 0 else float(a.window)
 		return
 	if shape == "mist":                                      # TASK_51 (L8-B): Murk mist (no harm): Verdlin's flower clears it
 		mist = {"spots": a.spots, "r": float(a.r), "t": float(a.get("stay", 7.0)), "flower": float(a.get("flower", 2.5))}
@@ -1552,8 +1708,40 @@ class Floor extends Node2D:
 			else:
 				draw_colored_polygon(PackedVector2Array([pp3 + Vector2(-24, 0) * a._k, pp3 + Vector2(-12, -130) * a._k, pp3 + Vector2(-34, -176) * a._k, pp3 + Vector2(-2, -146) * a._k, pp3 + Vector2(12, -188) * a._k, pp3 + Vector2(14, -120) * a._k, pp3 + Vector2(24, 0) * a._k]), Color("c9a46a"))
 				draw_line(pp3 + Vector2(-8, -8) * a._k, pp3 + Vector2(-2, -112) * a._k, Color("8a6a44"), 5.0 * a._k)
+		if a.chasm >= 0.0:                                   # Q166: the opening: ragged rocky edges, dark below
+			var half := float(a.d.lullaby.chasm.half)
+			var left := PackedVector2Array()
+			var right := PackedVector2Array()
+			for i in 13:
+				var vv := Arena.H * i / 12.0
+				left.append(a.screen(Vector2(a.chasm - half + 0.09 * sin(i * 2.3), vv)))
+				right.append(a.screen(Vector2(a.chasm + half + 0.09 * sin(i * 3.1 + 1.0), vv)))
+			var back := right.duplicate()
+			back.reverse()
+			draw_colored_polygon(left + back, Color("151a22"))
+			for edge in [left, right]:
+				for q in edge:
+					draw_circle(q, 9.0 * a._k, Color("6b6656"))
+			if a.bridged:                                    # Pilo's long warm body across it
+				var bv := float(a.d.lullaby.chasm.v)
+				draw_line(a.screen(Vector2(a.chasm - half - 0.15, bv)), a.screen(Vector2(a.chasm + half + 0.15, bv)), Color("c9682e"), 46.0 * a._k)
+				draw_line(a.screen(Vector2(a.chasm - half - 0.15, bv)) + Vector2(0, -12) * a._k, a.screen(Vector2(a.chasm + half + 0.15, bv)) + Vector2(0, -12) * a._k, Color("f0954a"), 14.0 * a._k)
+		for kn in a.knots:                                   # Q166: the root shield's knots, and the roots up to it
+			var kp := a.screen(kn)
+			draw_line(kp, a.screen(a.boss.pos) + Vector2(0, -60) * a._k, Color("4a3524"), 7.0 * a._k)
+			for j in 3:
+				draw_circle(kp + Vector2((j - 1) * 15.0, -12.0 - 9.0 * (j % 2)) * a._k, 15.0 * a._k, Color("6d4a2c"))
+			draw_circle(kp + Vector2(0, -26) * a._k, 6.0 * a._k, Color("9fc46a"))
+		for f in a.fawns:                                    # Q166: smoke-stricken fawns (placeholder), purple smoke round them
+			var fp := a.screen(f.pos)
+			_oval(f.pos, 0.34, Color(0.36, 0.25, 0.48, 0.35), 0.0)
+			draw_rect(Rect2(fp + Vector2(-22, -44) * a._k, Vector2(40, 24) * a._k), Color("a5794a"))
+			draw_circle(fp + Vector2(24, -50) * a._k, 13.0 * a._k, Color("b98a58"))
+			for lx in [-18.0, -6.0, 6.0, 14.0]:
+				draw_line(fp + Vector2(lx, -22) * a._k, fp + Vector2(lx, 0) * a._k, Color("7a5230"), 5.0 * a._k)
+			draw_circle(fp + Vector2(28, -52) * a._k, 3.0 * a._k, Color("c79be0"))
 		if a.in_lullaby():                                   # the three notes: a ring that closes on the beat
-			var period := float(a.d.lullaby.get("beat", 1.2))
+			var period := a.beat_len()
 			var close := 1.0 - fposmod(a.beat_t, period) / period
 			for i in a.notes.size():
 				var on := a.note_on(i)
@@ -1726,12 +1914,12 @@ class Front extends Node2D:
 		var chain: Array = a.d.chain
 		for i in chain.size():
 			var c := Vector2(v.x * 0.5 + (i - (chain.size() - 1) * 0.5) * 96.0 * k, 118 * k)
-			var lit: bool = i == a.chain_i and a.window_t <= 0.0
+			var lit: bool = i == a.chain_i and a.window_t <= 0.0 and not a.resting() and not a.gated()
 			draw_circle(c, (26.0 if lit else 21.0) * k, Color("e8b94a") if i < a.chain_i or a.window_t > 0.0 else (Color("2f7d4f") if lit else Color("26334f")))
 			_t(c + Vector2(0, 7 * k), Strings.t("chain_" + String(chain[i].icon)), int(18 * k))
 		if a.in_lullaby():                                   # three notes of this lullaby, three lullabies
 			for i in 3:
-				draw_circle(Vector2(v.x * 0.5 + (i - 1) * 56.0 * k, 118 * k), 16.0 * k, Color("e8b94a") if i < a.song_step else Color("26334f"))
+				draw_circle(Vector2(v.x * 0.5 + (i - 1) * 56.0 * k, 118 * k), 16.0 * k, Color("e8b94a") if i < a.song_step * 3 / int(a.d.lullaby.get("steps", 3)) else Color("26334f"))
 				draw_circle(Vector2(v.x * 0.5 + (i - 1) * 30.0 * k, 156 * k), 8.0 * k, Color("9fe6c8") if i < a.lullabies else Color("26334f"))
 		if a.window_t > 0.0:
 			_t(Vector2(v.x * 0.5, 166 * k), Strings.t("arena_window"), int(28 * k), Color("9fe6c8"))
@@ -1775,7 +1963,7 @@ class Front extends Node2D:
 			draw_arc(c, r.size.x * 0.5 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
 			if n == "special":
 				draw_arc(c, r.size.x * 0.5 + 6 * k, -PI / 2, -PI / 2 + TAU * a.special, 32, Color("9fe6c8"), 6.0)
-			_t(c + Vector2(0, 8 * k), Strings.t("order_stay" if n == "companion" and a.in_lullaby() else "btn_" + n), int(24 * k))
+			_t(c + Vector2(0, 8 * k), Strings.t("btn_bridge" if n == "companion" and a.chasm >= 0.0 and not a.bridged else ("order_stay" if n == "companion" and a.in_lullaby() else "btn_" + n)), int(24 * k))
 		if a.swap_t > 0.0:                                  # TASK_49: ✦ call the other companion (between the phases)
 			var sr := a.button_rect("swap")
 			draw_circle(sr.get_center(), sr.size.x * 0.5, Color("101c36", 0.92))

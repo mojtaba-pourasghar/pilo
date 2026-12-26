@@ -120,6 +120,25 @@ static func buy_aux(id: String) -> bool:
 	return true
 
 
+## Q166: the «کمان رد» (TOOLS_WEAPONS_UPGRADE_BIBLE §4): rank 2 is the reward of chapter 1: 25 % quicker. Only the saved rank and
+## its effect; the upgrade screen is not designed yet. (BOW_RANK: tests only.)
+static func bow_rank() -> int:
+	var forced := Dev.env("BOW_RANK")
+	return int(forced) if forced != "" else int(_st().get("bow_rank", 1))
+
+
+static func grant_bow(rank: int) -> void:
+	_st()["bow_rank"] = maxi(rank, int(_st().get("bow_rank", 1)))
+	Economy._save()
+
+
+## how much quicker the bow is drawn and let fly in this level: rank 2 in the campaign only (rule 5) and never in level 1 (rule 28)
+static func bow_speed(lvl: Node) -> float:
+	if bow_rank() < 2 or (lvl != null and (String(lvl.get_meta("play_mode", "campaign")) != "campaign" or str(lvl.get("level_id")).begins_with("ch01_l1"))):
+		return 1.0
+	return 1.25
+
+
 ## the one in the slot ("" = empty)
 static func aux() -> String:
 	var id := String(_st().get("aux_slot", ""))

@@ -161,14 +161,27 @@ func arena_drive(a: Arena, mode: String) -> void:
 	if back.x < 0.4 or back.x > 6.6:
 		back = Vector2(clampf(back.x, 0.4, 6.6), a.boss.pos.y)
 	var chain: Array = a.d.chain
-	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 and a.chain_i < chain.size() else {}
+	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 and a.chain_i < chain.size() and not a.resting() else {}
 	if mode == "win" and not step.is_empty():
 		if helper_ok and String(step.by) == "helper" and (a.chain_i > 0 or a.opening()):
 			a.do_helper()
 		elif companion_ok and String(step.by) == "companion" and (a.chain_i > 0 or a.opening()):
 			a.do_companion()
+	if mode == "win" and companion_ok and a.chasm >= 0.0 and not a.bridged:
+		a.do_companion()                                     # Q166: «پل»
+	if mode == "win" and companion_ok and not a.fawns.is_empty() and float(a.companion().cool) <= 0.0:
+		a.do_companion()                                     # Q166: the fawns
+	if mode == "win" and not a.knots.is_empty():             # Q166: cut the knots, the nearest first
+		var kn: Vector2 = a.knots[0]
+		for q in a.knots:
+			if (q as Vector2).distance_to(h.pos) < kn.distance_to(h.pos):
+				kn = q
+		a.move = (kn - (h.pos as Vector2)).limit_length(1.0) if kn.distance_to(h.pos) > 0.4 else Vector2.ZERO
+		if kn.distance_to(h.pos) < 0.7:
+			a.do_attack()
+		return
 	if mode == "win" and a.in_lullaby():                     # TASK_51 (L8-B): the three notes
-		if companion_ok and not (a.companion().has("post") and a.helper2().has("post")) and float(a.companion().cool) <= 0.0:
+		if companion_ok and a.chasm < 0.0 and not (a.companion().has("post") and a.helper2().has("post")) and float(a.companion().cool) <= 0.0:
 			a.do_companion()                                 # «بمان»
 		if helper_ok and a.box_note < 0 and float(a.helper().cool) <= 0.0:
 			a.do_helper()
@@ -184,6 +197,12 @@ func arena_drive(a: Arena, mode: String) -> void:
 			want = 0
 		var at: Vector2 = a.notes[want]
 		a.move = (at - (h.pos as Vector2)).limit_length(1.0) if at.distance_to(h.pos) > 0.2 else Vector2.ZERO
+		if a.chasm >= 0.0 and (at.x - a.chasm) * (h.pos.x - a.chasm) < 0.0:      # across: over Pilo's back
+			var bv := float(a.d.lullaby.chasm.v)
+			var side := signf(h.pos.x - a.chasm)
+			var mouth := Vector2(a.chasm + side * 0.55, bv)
+			var goal := mouth if absf(h.pos.y - bv) > 0.15 else Vector2(a.chasm - side * 0.7, bv)
+			a.move = (goal - (h.pos as Vector2)).limit_length(1.0) if goal.distance_to(h.pos) > 0.05 else Vector2.ZERO
 		if at.distance_to(h.pos) < 0.45 and absf(a.off_beat()) < 0.15:
 			a.do_attack()
 		return

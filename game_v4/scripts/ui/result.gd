@@ -51,7 +51,11 @@ func _ready() -> void:
 		UI.text(s, rows[i][1], Rect2(690, y - 38.0, 360, 76), 36, gold, 8)
 	var line := Strings.t("result_pilo_deed") if level_id == "ch01_l1_b" and not repeat else Strings.t("ce_chapter_line") if chapter_end and not repeat else Strings.t("result_repeat") if repeat else (Strings.t("result_new_stars") if new_stars else Strings.t("result_stars_line").replace("{n}", UI.fa(stars)))
 	V4.plate(s, Rect2(560, 628, 560, 84), "plate_wide")
-	UI.text(s, line, Rect2(580, 628, 520, 84), 32, gold, 8)
+	if chapter_end and not repeat:                          # Q166: the reward card names the bow's new rank too
+		UI.text(s, line, Rect2(580, 635, 520, 40), 26, gold, 8)
+		UI.text(s, Strings.t("ce_bow_rank"), Rect2(580, 671, 520, 34), 21, gold, 6)
+	else:
+		UI.text(s, line, Rect2(580, 628, 520, 84), 32, gold, 8)
 	V4.button(s, "b_blue", Vector2(688, 836), 170.0, "gl_restart", func(): Flow.play(get_tree(), level_id, true))
 	var next := V4.button(s, "b_pill_m", Vector2(986, 836), 300.0, "i_play", func():
 		var n := Flow.next_of(level_id)
