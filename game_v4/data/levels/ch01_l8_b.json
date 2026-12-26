@@ -1,0 +1,650 @@
+{
+ "id": "CH01_LV08_B",
+ "chapter_id": 1,
+ "level_id": 8,
+ "era": "new",
+ "hero_id": "arsam",
+ "companion_id": "companion_fox",
+ "companions": [
+  "companion_fox",
+  "verdlin"
+ ],
+ "v6": true,
+ "systems": [
+  "camera",
+  "scarcity",
+  "painted_ground"
+ ],
+ "cave_fill": false,
+ "deeds": {
+  "song_stone": true
+ },
+ "hit_flash": "warm",
+ "_note": "TASK_51 part B: built in the V6 format from CH01_L8_PUZZLES_AND_SURVIVAL (L8-B; replaces the pre-V6 file). Written by tools/levels/build_ch01_l8_b.py - change it there. With the deed song_stone.",
+ "objective": "l8b_goal",
+ "difficulty": 5.0,
+ "duration_target": 300,
+ "bottom": 2700,
+ "stars": [
+  35,
+  70,
+  105
+ ],
+ "cages": [],
+ "key_spots": [],
+ "sections": [],
+ "vines": [],
+ "enemies": [
+  [
+   "murkling",
+   560,
+   1360,
+   90
+  ]
+ ],
+ "zones": [
+  [
+   -100000,
+   "envE"
+  ],
+  [
+   1850,
+   "envB"
+  ],
+  [
+   3550,
+   "envD"
+  ]
+ ],
+ "ground": [
+  {
+   "pts": [
+    [
+     -400,
+     1300
+    ],
+    [
+     200,
+     1320
+    ],
+    [
+     700,
+     1380
+    ],
+    [
+     1150,
+     1440
+    ],
+    [
+     1650,
+     1500
+    ],
+    [
+     2000,
+     1500
+    ]
+   ],
+   "depth": 720
+  },
+  {
+   "pts": [
+    [
+     2560,
+     1500
+    ],
+    [
+     2960,
+     1500
+    ]
+   ],
+   "depth": 720
+  },
+  {
+   "pts": [
+    [
+     3520,
+     1500
+    ],
+    [
+     5900,
+     1500
+    ]
+   ],
+   "depth": 720
+  },
+  [
+   [
+    1940,
+    1760
+   ],
+   [
+    2620,
+    1760
+   ]
+  ],
+  [
+   [
+    2900,
+    1760
+   ],
+   [
+    3580,
+    1760
+   ]
+  ]
+ ],
+ "party": {
+  "hero": "arsam",
+  "companion": "companion_fox",
+  "helper": "quorin",
+  "posts": []
+ },
+ "props": [
+  {
+   "type": "v6_at",
+   "x": 170,
+   "y": 1320,
+   "flag": "at_start",
+   "say": "l8b_say_start",
+   "r": 130,
+   "pan": [
+    1500,
+    1250
+   ],
+   "pan_secs": 2.4,
+   "intro": true
+  },
+  {
+   "type": "v6_treasure",
+   "x": 60,
+   "y": 1320,
+   "aux": "nimbeak",
+   "h": 220,
+   "room": -110,
+   "key": "ch01_l8_b_nimbeak",
+   "reward": {
+    "coins": 200,
+    "skin": "skin_pilo_hornlight"
+   }
+  },
+  {
+   "type": "v6_beetle",
+   "x": 960,
+   "y": 1420,
+   "x0": 760,
+   "x1": 1100,
+   "arrows": true,
+   "bold": true
+  },
+  {
+   "type": "v6_spork",
+   "x": 1300,
+   "y": 1460,
+   "range": 140
+  },
+  {
+   "type": "v6_secret",
+   "x": 700,
+   "y": 1180
+  },
+  {
+   "type": "v6_trace",
+   "x": 1520,
+   "y": 1490,
+   "need": [
+    "Q7"
+   ]
+  },
+  {
+   "type": "v6_noteshow",
+   "x": 1650,
+   "y": 1500,
+   "arena": "arena_l8_b",
+   "flag": "notes_seen",
+   "r": 110
+  },
+  {
+   "type": "v6_gate",
+   "x": 1820,
+   "y": 1500,
+   "h": 620,
+   "draw_h": 340,
+   "w": 50,
+   "look": "roots",
+   "needs": [
+    "notes_seen"
+   ],
+   "why": "l8b_why_notes"
+  },
+  {
+   "type": "v6_say",
+   "x": 1900,
+   "y": 1500,
+   "key": "l8b_say_bridge",
+   "r": 80
+  },
+  {
+   "type": "v6_task",
+   "x": 1950,
+   "y": 1500,
+   "who": "pilo",
+   "companion": "verdlin",
+   "flag": "bridge_grown",
+   "look": "lamp",
+   "hold": 1.4,
+   "power": "grow",
+   "r": 90,
+   "say": "l8b_say_grown",
+   "tag": "l8b_tag_grow"
+  },
+  {
+   "type": "v6_solid",
+   "x": 2000,
+   "y": 1500,
+   "x0": 2000,
+   "x1": 2560,
+   "needs": [
+    "bridge_grown"
+   ],
+   "oneway": true
+  },
+  {
+   "type": "l1_climb",
+   "x": 2030,
+   "y": 1390,
+   "y0": 1390,
+   "y1": 1760,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_say",
+   "x": 2700,
+   "y": 1500,
+   "key": "l8b_say_horn",
+   "r": 90
+  },
+  {
+   "type": "v6_task",
+   "x": 2890,
+   "y": 1500,
+   "who": "pilo",
+   "companion": "pilo",
+   "form": 2,
+   "flag": "horn_held",
+   "look": "beam",
+   "hold": 1.2,
+   "r": 80,
+   "say": "l8b_say_held",
+   "tag": "l8b_tag_hold"
+  },
+  {
+   "type": "v6_solid",
+   "x": 2960,
+   "y": 1500,
+   "x0": 2960,
+   "x1": 3520,
+   "needs": [
+    "horn_held"
+   ],
+   "oneway": true
+  },
+  {
+   "type": "l1_climb",
+   "x": 2990,
+   "y": 1390,
+   "y0": 1390,
+   "y1": 1760,
+   "exit_dir": -1
+  },
+  {
+   "type": "v6_secret",
+   "x": 2760,
+   "y": 1330
+  },
+  {
+   "type": "v6_say",
+   "x": 3600,
+   "y": 1500,
+   "key": "l8b_say_gate",
+   "r": 90,
+   "without": [
+    "W8"
+   ]
+  },
+  {
+   "type": "pickup",
+   "kind": "heart",
+   "x": 3660,
+   "y": 1480
+  },
+  {
+   "type": "pickup",
+   "kind": "arrows",
+   "x": 3740,
+   "y": 1500
+  },
+  {
+   "type": "v6_trace",
+   "x": 3840,
+   "y": 1500,
+   "need": [
+    "W8"
+   ]
+  },
+  {
+   "type": "v6_arena_gate",
+   "x": 3980,
+   "y": 1500,
+   "helpers": [
+    "quorin",
+    "dravo"
+   ],
+   "world": "new",
+   "gap": 120
+  },
+  {
+   "type": "v6_secret",
+   "x": 4300,
+   "y": 1350
+  },
+  {
+   "type": "v6_arena",
+   "x": 4700,
+   "y": 1500,
+   "arena": "arena_l8_b",
+   "flag": "boss_free",
+   "needs": [],
+   "rig": "antlerion_murk",
+   "freed": "antlerion_freed",
+   "scale": 0.66,
+   "won_say": "arena_won_l8b",
+   "after": "l8b_say_heart"
+  },
+  {
+   "type": "v6_morning",
+   "x": 5000,
+   "y": 1500,
+   "needs": [
+    "boss_free"
+   ]
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "flowers",
+   "x": 5050,
+   "y": 1500,
+   "w": 420,
+   "needs": [
+    "boss_free"
+   ]
+  },
+  {
+   "type": "v6_at",
+   "x": 5250,
+   "y": 1500,
+   "flag": "l8b_done",
+   "needs": [
+    "boss_free"
+   ],
+   "say": "l8b_say_done"
+  },
+  {
+   "type": "walkway",
+   "x0": 3420,
+   "x1": 3560,
+   "x": 3420,
+   "y": 1330,
+   "stalk": 1500
+  },
+  {
+   "type": "v6_bloom",
+   "kind": "keepsake",
+   "x": 4140,
+   "y": 1500
+  },
+  {
+   "type": "v6_say",
+   "x": 4100,
+   "y": 1500,
+   "key": "l8b_say_stone_lit",
+   "r": 70
+  }
+ ],
+ "goals": [
+  {
+   "key": "l8b_goal_down",
+   "x": 1650,
+   "y": 1500,
+   "until": "notes_seen"
+  },
+  {
+   "key": "l8b_goal_bridge",
+   "x": 1950,
+   "y": 1500,
+   "until": "bridge_grown"
+  },
+  {
+   "key": "l8b_goal_horn",
+   "x": 2890,
+   "y": 1500,
+   "until": "horn_held"
+  },
+  {
+   "key": "l8b_goal_arena",
+   "x": 4500,
+   "y": 1500,
+   "until": "boss_free"
+  },
+  {
+   "key": "l8b_goal_exit",
+   "x": 5350,
+   "y": 1500,
+   "until": "l8b_done"
+  }
+ ],
+ "resume_flags": [
+  {
+   "flag": "notes_seen",
+   "x": 1880
+  },
+  {
+   "flag": "bridge_grown",
+   "x": 2620
+  },
+  {
+   "flag": "horn_held",
+   "x": 3600
+  }
+ ],
+ "checkpoints": [
+  [
+   170,
+   1300
+  ],
+  [
+   1880,
+   1480
+  ],
+  [
+   2620,
+   1480
+  ],
+  [
+   3640,
+   1480
+  ]
+ ],
+ "exit": [
+  5400,
+  1500
+ ],
+ "bounds": [
+  -350,
+  5800
+ ],
+ "dew_paths": [
+  [
+   [
+    [
+     220,
+     1240
+    ],
+    [
+     900,
+     1300
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     1100,
+     1370
+    ],
+    [
+     1450,
+     1400
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     2060,
+     1440
+    ],
+    [
+     2500,
+     1440
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     3020,
+     1440
+    ],
+    [
+     3460,
+     1440
+    ]
+   ],
+   90
+  ],
+  [
+   [
+    [
+     2080,
+     1700
+    ],
+    [
+     2480,
+     1700
+    ]
+   ],
+   100
+  ],
+  [
+   [
+    [
+     3600,
+     1440
+    ],
+    [
+     3800,
+     1440
+    ]
+   ],
+   60
+  ],
+  [
+   [
+    [
+     5000,
+     1440
+    ],
+    [
+     5350,
+     1440
+    ]
+   ],
+   80
+  ],
+  [
+   [
+    [
+     3430,
+     1280
+    ],
+    [
+     3550,
+     1280
+    ]
+   ],
+   40
+  ]
+ ],
+ "cloak": false,
+ "shots": [
+  [
+   100,
+   1300
+  ],
+  [
+   500,
+   1300
+  ],
+  [
+   900,
+   1300
+  ],
+  [
+   1300,
+   1300
+  ],
+  [
+   1700,
+   1300
+  ],
+  [
+   1900,
+   1440
+  ],
+  [
+   2300,
+   1440
+  ],
+  [
+   2700,
+   1440
+  ],
+  [
+   3100,
+   1440
+  ],
+  [
+   3500,
+   1440
+  ],
+  [
+   3900,
+   1440
+  ],
+  [
+   4300,
+   1440
+  ],
+  [
+   4700,
+   1440
+  ],
+  [
+   5100,
+   1440
+  ]
+ ]
+}
