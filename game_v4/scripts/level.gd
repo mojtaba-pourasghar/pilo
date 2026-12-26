@@ -758,10 +758,8 @@ func hurt(from_x: float, kind: String, halves := 2) -> bool:
 		return false                      # TASK_44: the hero is safe while the helper works
 	Snd.play("hurt")
 	Snd.play("hit", -4.0)
-	lives_lost += 1
 	hits_by[kind] = int(hits_by.get(kind, 0)) + 1
-	health = maxi(0, health - maxi(1, halves))
-	health_flash = 0.6
+	_lose(maxi(1, halves))
 	hero.invuln = 1.2
 	hero.hurt_knock(signf(hero.global_position.x - from_x) if absf(hero.global_position.x - from_x) > 4.0 else -hero.facing)
 	cam.call("shake", 7.0)
@@ -787,14 +785,27 @@ func drown_hit() -> void:
 	if hero == null or _defeated or _rescuing or _finished:
 		return
 	Snd.play("hurt", -3.0, 0.8)
-	lives_lost += 1
 	hits_by["drown"] = int(hits_by.get("drown", 0)) + 1
-	health = maxi(0, health - 1)
-	health_flash = 0.6
+	_lose(1)
 	WaterFx.breath(self, hero.global_position + Vector2(hero.facing * 14.0, -84.0), hero.surface_y)
 	cam.call("shake", 3.0)
 	if health <= 0:
 		_defeat("drown")
+
+
+## Damage to the hearts, in halves. The Antlet's shield (the owner, after Q162) takes the first half heart of the level's harm
+## (aux.gd sets "shield_half", campaign only); a hit it takes whole costs no heart and no life.
+func _lose(halves: int) -> void:
+	if get_meta("shield_half", false):
+		remove_meta("shield_half")
+		halves -= 1
+		say_queued(Strings.t("aux_shield_used"), 2.4, "aux_shield_used")
+		Snd.play("dew", -3.0, 0.8)
+	if halves <= 0:
+		return
+	lives_lost += 1
+	health = maxi(0, health - halves)
+	health_flash = 0.6
 
 
 ## health back (a heart pickup, a checkpoint of level 1)
@@ -966,10 +977,8 @@ func _to_checkpoint() -> void:
 
 ## a fall into an abyss or the water: a heart, and back (level 1: the bubble carries him to the last safe place)
 func respawn() -> void:
-	lives_lost += 1
 	hits_by["fall"] = int(hits_by.get("fall", 0)) + 1
-	health = maxi(0, health - 2)
-	health_flash = 0.6
+	_lose(2)
 	if not lives_on():
 		if health <= 0:
 			health = HEALTH_MAX                # (a defeat: he is carried to the save point with full hearts)
@@ -1776,10 +1785,8 @@ func rescue(kind: String) -> void:
 	if _rescuing or _finished or hero == null or hero.frozen:
 		return
 	if kind in ["smoke", "chase"] and not _defeated:     # TASK_37 row 1: the smoke (and its guard) that reach him take a heart
-		lives_lost += 1
 		hits_by[kind] = int(hits_by.get(kind, 0)) + 1
-		health = maxi(0, health - 2)
-		health_flash = 0.6
+		_lose(2)
 		Snd.play("hurt")
 		if health <= 0:
 			_defeat(kind)                 # (his knees first; then this same carry back, with full hearts)

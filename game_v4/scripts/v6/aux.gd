@@ -76,10 +76,9 @@ func _ready() -> void:
 				level.set_meta("dew_trail", true)
 			"soft_fall":                                      # TASK_49 (Capling): a long fall does no harm
 				level.set_meta("soft_fall", true)
-			"extra_half_heart":                               # TASK_51 (Antlet, Q160/Q161)
+			"shield_half_heart":                              # TASK_51 (Antlet; the owner after Q162): see level.gd _lose
 				if perk_allowed(level):
-					var top := 6                             # (Level.HEALTH_MAX: 3 hearts)
-					level.set("health", mini(top, int(level.get("health")) + 1))   # never above the hearts the HUD shows
+					level.set_meta("shield_half", true)
 			"thorn_safe":                                     # Burrling (TASK_48): a marked thorn root (OB53) does not hurt
 				level.set_meta("thorn_safe", true)
 	Snd.play("dew", -6.0, 1.3)

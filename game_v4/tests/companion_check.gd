@@ -75,20 +75,19 @@ func _ready() -> void:
 		ar.queue_free()
 		get_tree().paused = false
 		await get_tree().process_frame
-	# TASK_51 (Q161): the antlet: +½ heart in the campaign only, never above the HUD's hearts, nothing in a race or in level 1
+	# TASK_51 (Q161): the antlet: a half-heart shield in the campaign only, nothing in a race, a duel or level 1
 	Flow.complete("ch01_l8_b", 1, 0)
 	Economy.add_coins(2000)
 	ok(Inventory.buy_aux("antlet") and Inventory.equip_aux("antlet"), "the Antlet is bought (900) and sits in the slot")
-	for c2 in [["campaign", "ch01_l2_a", 4, 5], ["campaign", "ch01_l2_a", 6, 6], ["race", "ch01_l2_a", 4, 4], ["duel", "ch01_l2_a", 4, 4], ["campaign", "ch01_l1_a", 4, 4]]:
+	for c2 in [["campaign", "ch01_l2_a", true], ["race", "ch01_l2_a", false], ["duel", "ch01_l2_a", false], ["campaign", "ch01_l1_a", false]]:
 		var lv := FakeLevel.new()
 		lv.set_meta("play_mode", c2[0])
 		lv.level_id = c2[1]
-		lv.health = c2[2]
 		lv.hero = HeroBody.new()
 		lv.add_child(lv.hero)
 		add_child(lv)
 		AuxMate.attach(lv)
-		ok(lv.health == c2[3], "Antlet, %s %s: %d halves -> %d (%d)" % [c2[0], c2[1], c2[2], lv.health, c2[3]])
+		ok(lv.health == 6 and bool(lv.get_meta("shield_half", false)) == c2[2], "Antlet, %s %s: shield %s, hearts unchanged" % [c2[0], c2[1], str(c2[2])])
 		lv.queue_free()
 	Inventory.equip_aux("")
 	var bare := FakeLevel.new()
@@ -96,9 +95,41 @@ func _ready() -> void:
 	bare.health = 4
 	add_child(bare)
 	AuxMate.attach(bare)
-	ok(bare.health == 4 and AuxMate.of(bare) == null, "without the Antlet nothing changes (4 halves stay 4)")
+	ok(bare.health == 4 and AuxMate.of(bare) == null and not bare.has_meta("shield_half"), "without the Antlet there is no shield")
+	await antlet_harm()
 	print("companion_check: %d checks, %d failed" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## the shield in a real level: the first half heart of harm is taken, once; the next harm is whole again
+func antlet_harm() -> void:
+	OS.set_environment("NO_CARD", "1")
+	OS.set_environment("NO_INTRO", "1")
+	OS.set_environment("NO_AUX", "1")
+	OS.set_environment("LEVEL", "ch01_l2_a")
+	var l: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(l)
+	for i in 30:
+		await get_tree().physics_frame
+	l.set_meta("shield_half", true)
+	l.health = 6
+	l.lives_lost = 0
+	l.hero.invuln = 0.0
+	l.hurt(l.hero.global_position.x + 50.0, "test", 1)
+	ok(l.health == 6 and l.lives_lost == 0 and not l.has_meta("shield_half"), "the first half-heart hit is taken whole by the shield")
+	l.hero.invuln = 0.0
+	l.hurt(l.hero.global_position.x + 50.0, "test", 1)
+	ok(l.health == 5 and l.lives_lost == 1, "the next hit costs its half heart (the shield works once)")
+	l.set_meta("shield_half", true)
+	l.health = 6
+	l.hero.invuln = 0.0
+	l.hurt(l.hero.global_position.x + 50.0, "test", 2)
+	ok(l.health == 5, "of a whole-heart hit the shield takes half")
+	l.set_meta("shield_half", true)
+	l.health = 6
+	l.drown_hit()
+	ok(l.health == 6 and not l.has_meta("shield_half"), "it also takes the first half heart of drowning")
+	l.queue_free()
 
 
 class FakeLevel extends Node2D:

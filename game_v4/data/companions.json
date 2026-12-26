@@ -76,7 +76,7 @@
   "antlet": {
 "name": "aux_antlet",
 "card": "aux_card_antlet",
-"_note": "TASK_51 (V7 catalog, Q160/Q161): the young horned one of Antlerion's lair; its card opens when chapter 1 is finished. Power: horn light calms the dudaks near him (no fight). Perk: +half a heart at the start of a level: campaign only (never in a race, duel or split time, rule 5), never above the hearts the HUD shows, no effect in level 1. NEEDS_OWNER_APPROVAL",
+"_note": "TASK_51 (V7 catalog, Q160/Q161): the young horned one of Antlerion's lair; its card opens when chapter 1 is finished. Power: horn light calms the dudaks near him (no fight). Perk (the owner after Q162, in place of +half a heart at the start, which a full start made empty): a shield that takes the first half heart of harm in each level: campaign only (never in a race, duel or split time, rule 5), no effect in level 1 or inside an arena (the arena has its own hearts). NEEDS_OWNER_APPROVAL",
 "from": "antlerion",
 "open_after": "ch01_l8_b",
 "coins": 900,
@@ -89,8 +89,8 @@
 "radius": 520.0
 },
 "perk": {
-"id": "extra_half_heart",
-"name": "aux_perk_extra_half_heart"
+"id": "shield_half_heart",
+"name": "aux_perk_shield_half_heart"
 },
 "treasure": "chapter2"
 },
