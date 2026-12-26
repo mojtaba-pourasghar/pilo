@@ -130,6 +130,30 @@ func antlet_harm() -> void:
 	l.drown_hit()
 	ok(l.health == 6 and not l.has_meta("shield_half"), "it also takes the first half heart of drowning")
 	l.queue_free()
+	await get_tree().process_frame
+	for mode in ["campaign", "race", "none"]:                 # (and in an arena: its own half heart, the campaign only)
+		var lv := FakeLevel.new()
+		lv.level_id = "ch01_l8_b"
+		lv.set_meta("play_mode", "campaign" if mode == "none" else mode)
+		lv.hero = HeroBody.new()
+		lv.add_child(lv.hero)
+		add_child(lv)
+		if mode != "none":
+			AuxMate.spawn(lv, "antlet", false)
+		var ar := Arena.make("arena_l8_b", lv)
+		ar.manual = true
+		lv.add_child(ar)
+		await get_tree().process_frame
+		var h: Dictionary = ar.hero()
+		ar.hurt(h, 1)
+		var first := int(h.hp)
+		h.invuln = 0.0
+		ar.hurt(h, 1)
+		var want := [6, 5] if mode == "campaign" else [5, 4]
+		ok(first == want[0] and int(h.hp) == want[1], "arena, %s: after two half-heart hits %d then %d halves" % [mode, first, int(h.hp)])
+		get_tree().paused = false
+		lv.queue_free()
+		await get_tree().process_frame
 
 
 class FakeLevel extends Node2D:

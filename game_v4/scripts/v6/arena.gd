@@ -47,6 +47,7 @@ var _stick_at := Vector2.ZERO
 var _said := ""
 var _say_t := 0.0
 var _log_cool := 0.0
+var shield := false               ## the Antlet's half-heart shield, not yet used in this fight
 var heals: Array = []            ## {pos, t}: one heart on the floor per phase (rule 23), taken only when the hero is hurt
 var combo_hits := 0              ## blows in quick succession; the third is stronger
 var _combo_t := 0.0
@@ -119,6 +120,8 @@ func _ready() -> void:
 		if who in d.companions:
 			d.companion = who
 	_pick_chain()
+	var mate := AuxMate.of(level)                            # (the owner: the Antlet's shield works in an arena too;
+	shield = mate != null and not mate.trial and String((mate.def.get("perk", {}) as Dictionary).get("id", "")) == "shield_half_heart" and AuxMate.perk_allowed(level)   # the arena has its own hearts, so its own half)
 	_add_member("hero", String(d.hero), Vector2(1.2, 2.4), 1.0)
 	_add_member("companion", String(d.companion), Vector2(0.6, 3.2), 1.0)
 	_add_member("helper", String(d.helper), Vector2(0.7, 1.4), 1.0)
@@ -818,6 +821,11 @@ func hurt(m: Dictionary, halves: int) -> bool:
 		stats.dodged += 1
 		return false
 	m.invuln = 1.0 if m.kind == "hero" else 3.0      # (an ally is not worn down by one combo)
+	if shield and m.kind == "hero" and halves > 0:
+		shield = false
+		halves -= 1
+		say("aux_shield_used")
+		Snd.play("dew", -3.0, 0.8)
 	m.hp = maxi(0, int(m.hp) - halves)
 	Snd.play("hurt", -4.0)
 	if m.kind == "hero":
