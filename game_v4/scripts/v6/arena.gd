@@ -711,7 +711,7 @@ func _advance_chain() -> void:
 		boss.stun = window_t
 		boss.state = "idle"
 		boss.t = 1.0
-		_lower(float((d.get("chain_damage_role", {}) as Dictionary).get(role(), d.get("chain_damage", CHAIN_DAMAGE))))
+		_lower(float((d.get("chain_damage_role", {}) as Dictionary).get(role(), (d.phases[phase - 1] as Dictionary).get("chain_damage", d.get("chain_damage", CHAIN_DAMAGE)))))
 		say("arena_chain")
 		Snd.play("boss_stagger", -4.0)
 		_shake = 0.35

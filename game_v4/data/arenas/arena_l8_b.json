@@ -1,5 +1,5 @@
 {
- "_note": "TASK_51 part B (CH01_L8, L8-B S3): the arena «لانهٔ شاخ‌ها» of Antlerion, 7 x 4, four horn pillars. H9: Arsam, Pilo, Verdlin and one helper (Quorin or Dravo), who may be changed between the phases (✦). Phase 1 (100-65) smoke; phase 2 (65-30) smoke-caught; phase 3 (30-0) the three-note lullaby. With the deed song_stone the first phase's bar is 10 % shorter. The guardian is FREED, never killed. Numbers NEEDS_OWNER_APPROVAL.",
+ "_note": "TASK_51 part B (CH01_L8, L8-B S3): the arena «لانهٔ شاخ‌ها» of Antlerion, 7 x 4, four horn pillars. H9: Arsam, Pilo, Verdlin and one helper (Quorin or Dravo), who may be changed between the phases (✦). Phase 1 (100-65) smoke; phase 2 (65-30) smoke-caught; phase 3 (30-0) the three-note lullaby. With the deed song_stone the first phase's bar is 10 % shorter. The guardian is FREED, never killed. Longer on the owner's word after Q162 (middle fight 180 .. 250 s for this arena, in place of 90 .. 150); chain_damage per phase. Numbers NEEDS_OWNER_APPROVAL.",
  "era": "new",
  "hero": "arsam",
  "companion": "pilo",
@@ -203,7 +203,7 @@
  "phases": [
   {
    "at": 100,
-   "pause": 0.6,
+   "pause": 1.2,
    "combo": 2,
    "attacks": [
     {
@@ -237,12 +237,13 @@
      "window": 1.2,
      "sound": "slam"
     }
-   ]
+   ],
+   "chain_damage": 5.0
   },
   {
    "at": 65,
-   "pause": 0.8,
-   "combo": 2,
+   "pause": 1.4,
+   "combo": 1,
    "say": "arena_phase2_l8b",
    "attacks": [
     {
@@ -277,11 +278,12 @@
      "flower": 2.5,
      "sound": "shards"
     }
-   ]
+   ],
+   "chain_damage": 0.85
   },
   {
    "at": 30,
-   "pause": 1.8,
+   "pause": 2.0,
    "combo": 1,
    "say": "arena_phase3_l8b",
    "attacks": [
@@ -310,7 +312,7 @@
   }
  ],
  "chain_damage": 5.5,
- "window_extra": 2.0,
+ "window_extra": 1.0,
  "chain_window": 3.5,
  "flash_stun": 0.4
 }
