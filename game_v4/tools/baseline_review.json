@@ -1,0 +1,294 @@
+{
+ "ch01_l2_a": {
+  "2": {
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "7ddf94f084d95e6b8e2007075d1d662d40cdffa1",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l2_b": {
+  "2": {
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "d4f6e7d55dbb0f8bccd01fdaf3f7867278b8bab4",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l3_a": {
+  "2": {
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "e50e06282d5f754a56c2ee23df68494c526dd7eb",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l3_b": {
+  "2": {
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "5c44a3105100f19edbc31d7f74926f36b271edf8",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l4_a": {
+  "2": {
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "ff12d4676ef4d270a7154a7b7c0cf5cf74869378",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l1_a": {
+  "2": {
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: HUD seen in the level photos (contact sheet); no new screen"
+  },
+  "18": {
+   "state": "cd92a4bb62f6072ce93dc79e055e7659d3305990",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l1_b": {
+  "2": {
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: HUD seen in the level photos (contact sheet); no new screen"
+  },
+  "18": {
+   "state": "1bd9a3a460a80fe3a907ce7127f09188e74aecf1",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l4_b": {
+  "2": {
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "8d38d935ff7b4fdd81a4cb272a101d8947428d2f",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l5_a": {
+  "2": {
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "86d37df557ca0d27b2233e162de538c64c3f4133",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l5_b": {
+  "2": {
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: all fixed-clock photos looked at as a contact sheet; no frozen frames; known placeholder art only"
+  },
+  "15": {
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: goal chip / says read in the photos and HUD; deadend run green (V6 levels)"
+  },
+  "17": {
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: one in-game photo with HUD looked at; no new screen"
+  },
+  "18": {
+   "state": "c9a9a195a5b29f159a6c1481a9f71c48445d2dcb",
+   "notes": "step 116: level photos looked at; title, loading and story cards NOT re-looked (unchanged since the last review)"
+  }
+ },
+ "ch01_l6_a": {
+  "2": {
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "15": {
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "17": {
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "18": {
+   "state": "bcd3a4246c47f862acafeb4f55220be0ce6c3150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  }
+ },
+ "ch01_l6_b": {
+  "2,15,17,18": {
+   "state": "90717fbfe095cc09d875793df907e2d44b30f671",
+   "notes": "Q154 (step 117): 26 level photos, 1 HUD shot and 3 arena shots of L6-B looked at (placeholder art); 12 goal hints read in strings_fa.json; title/loading/cards not re-looked (moved to the L8-B audit, Q153)"
+  },
+  "2": {
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "15": {
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "17": {
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "18": {
+   "state": "82d5975bedd279625d15b6e388547da7f8daf150",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  }
+ },
+ "ch01_l7_a": {
+  "2": {
+   "state": "30355f56c786d3a5e5015abefaf2073f2495bdc0",
+   "notes": "25 photos at 9338c249 viewed as a contact sheet: no seam, no white, no floating; placeholders only"
+  },
+  "15": {
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "17": {
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  },
+  "18": {
+   "state": "1c41c1f1477fa42906e90f871d802965db44d0c2",
+   "notes": "Claude Code 2026-12-24: restamp, photos not retaken: since the full run and review of today only the L7-B encore changed (lullaby_props.gd, used by L7-B alone)"
+  }
+ },
+ "ch01_l7_b": {
+  "2": {
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "25 photos at 9338c249 viewed as a contact sheet: no seam, no white, no floating; placeholders only"
+  },
+  "15": {
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "hint bubbles seen in the photos; deadend_check 0 dead"
+  },
+  "17": {
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "verse bubbles and hub line clear of the minimap (review_l7b, review_l7a photos); baseline photos themselves have no HUD"
+  },
+  "18": {
+   "state": "333a9f933c92367bca00faeaa112c98aec88bdd9",
+   "notes": "story cards sheet (review_l7b/story_cards_l7.jpg) viewed; no Latin text (strings_check)"
+  }
+ },
+ "ch01_l8_a": {
+  "2": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "16 photos every 400 px viewed: three environments, no seam, no floating; placeholders only"
+  },
+  "15": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "goal chip and hint bubbles readable (hud.jpg, photos); deadend_check 0 dead"
+  },
+  "17": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "HUD photo and the three ritual screens viewed"
+  },
+  "18": {
+   "state": "dbce69f044fd5b447875ce590298fbedf587640d",
+   "notes": "the story cards of ch01_l8 viewed (placeholder pictures); strings_check 0 Latin"
+  }
+ },
+ "ch01_l8_b": {
+  "2": {
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "walk photos every 400px viewed (step 125)"
+  },
+  "15": {
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "hints in walk photos viewed; arena texts in review_l8b"
+  },
+  "17": {
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "HUD in walk, arena and reward photos viewed"
+  },
+  "18": {
+   "state": "5fdfa9945f22737c9ce901d928ca474706d74998",
+   "notes": "row18 l8 loading/cards/prep viewed; known buy-button overlap (Q162)"
+  }
+ }
+}
