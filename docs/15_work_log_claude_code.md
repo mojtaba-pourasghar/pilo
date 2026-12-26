@@ -812,3 +812,14 @@ Q90 (۴): contact_check هنوز ۱۰ مورد دارد؛ Q87 (شمارندهٔ 
 **L8-A:** `tools/levels/build_ch01_l8_a.py` ← `data/levels/ch01_l8_a.json` (جای فایل قدیمی)، `scripts/v6/ritual.gd` (آیین)، `scripts/v6/lair_props.gd`، `data/arenas/arena_l8_a.json`، `tests/l8a_bot.gd`، `tests/ritual_check.gd`. زیرساخت L8-B: تعویض یاور بین فازها با چهار عضو (H9، `arena.gd`، `tests/h9_check.gd`).
 **ایرادهای پیدا و رفع‌شده:** نور Dustwing هیچ درِ گنجی را باز نمی‌کرد (`aux.gd`)؛ سفیدی لای شاخ‌های ریگ `antlerion_calm`؛ پل‌های فرعی راه پرش را می‌بستند؛ تکهٔ افتان شاخ روی لبهٔ سنگ فرعی می‌افتاد.
 **نتیجه:** baseline L8-A صفر ردیف ناتمام؛ ربات ۸ حالت بی‌شکست؛ عکس‌ها `docs/screens/baseline/review_l8a/`؛ گزارش و پرسش‌ها در Q160.
+
+
+## گام ۱۲۱ (۲۶ دسامبر ۲۰۲۶): Q161 — هالهٔ شاخ‌ریشه، L8-B «شاخ‌ریشه»، آهوک و ممیزی پایان فصل ۱ (بدون هنر نهایی)
+
+- هالهٔ دور شاخ‌ها و برگ‌های ریگ `antlerion_{murk,calm,freed}` پاک شد (`tools/clean_antler_halo.py`؛ قبل/بعد: `docs/screens/baseline/review_l8b/antler_halo_before_after.jpg`)؛ قاعدهٔ زمان در `docs/DECISIONS.md`.
+- **L8-B:** `tools/levels/build_ch01_l8_b.py`، `data/arenas/arena_l8_b.json` (سه فاز، ستون‌ها، مه، لالایی سه‌نتی، H9)، `arena.gd`، `lair_props.gd`؛ deed «سنگ روشن»؛ گنج Nimbeak؛ دو کلید نقشه؛ `tests/l8b_bot.gd`، `chain_bot_l8`.
+- **آهوک شاخ‌نور:** قدرت `horn_calm` و پرک (فقط کمپین) در `aux.gd`؛ `companion_check`.
+- فایل‌های پیش از V6 دیگر ساخته نمی‌شوند (`gen_l8.py`، مسیر L8-B در `play_bot`)؛ `antlerion_check` (آزمون نسخهٔ قدیمی) حذف شد.
+- **ممیزی فصل:** `docs/CH01_ECONOMY_AUDIT.md`، `docs/CH01_OWNER_APPROVALS.md`، `docs/art_prompts/CH01_ALL_ASSETS_NEEDED.md`، عکس‌های ردیف ۱۸ (`review_row18/`، `tests/row18_shot.gd`).
+- **رفع‌شده در ممیزی:** زیرعنوان لودینگ L3 تا L8 کلید لاتین خام بود؛ کارت‌های داستان L4 در داده نبود؛ دیوارهٔ صاف گودال‌های L8-B؛ `projectile_hit_check` تیرِ آزادشده را می‌خواند.
+- baseline L8-B همهٔ ردیف‌ها سبز؛ رگرسیون L1 تا L8 سبز؛ `deed_check` هشت جفت سبز. گزارش و پرسش‌ها: Q162. «فصل ۱ تمام» اعلام نشده.

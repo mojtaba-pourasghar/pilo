@@ -9,7 +9,8 @@ var ARENAS: Array = ["arena_l2_a", "arena_l2_b", "arena_l3_a", "arena_l3_b", "ar
 		"arena_l5_a@tamrel", "arena_l5_a@fenwyl", "arena_l5_a@kimar", "arena_l5_a@zago",
 		"arena_l5_b@dravo", "arena_l5_b@quorin", "arena_l5_b@perin", "arena_l6_a@tamrel", "arena_l6_a@fenwyl",
 		# TASK_49 (L6-B): the helper at the gate x the companion at the door (the other may be called between the phases)
-		"arena_l6_b@dravo+verdlin", "arena_l6_b@dravo+pilo", "arena_l6_b@quorin+verdlin", "arena_l6_b@quorin+pilo"]
+		"arena_l6_b@dravo+verdlin", "arena_l6_b@dravo+pilo", "arena_l6_b@quorin+verdlin", "arena_l6_b@quorin+pilo",
+		"arena_l8_b@dravo", "arena_l8_b@quorin"]                 # TASK_51 (H9): four fight; either helper at the gate
 
 
 func run() -> void:

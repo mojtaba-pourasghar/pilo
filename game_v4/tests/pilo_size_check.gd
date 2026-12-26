@@ -8,9 +8,9 @@ const MIN_PX := 80.0
 
 func run() -> void:
 	root.size = Vector2i(1280, 720)
-	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b", "ch01_l6_a", "ch01_l6_b", "ch01_l7_a", "ch01_l8_a"]:
+	for id in ["ch01_l2_a", "ch01_l2_b", "ch01_l3_a", "ch01_l4_a", "ch01_l4_b", "ch01_l5_a", "ch01_l5_b", "ch01_l6_a", "ch01_l6_b", "ch01_l7_a", "ch01_l8_a", "ch01_l8_b"]:
 		await load_level(id)
-		var at: Array = {"ch01_l7_a": [2000.0, 2800.0], "ch01_l8_a": [150.0, 1400.0]}.get(id, [900.0, 200.0])
+		var at: Array = {"ch01_l7_a": [2000.0, 2800.0], "ch01_l8_a": [150.0, 1400.0], "ch01_l8_b": [900.0, 1500.0]}.get(id, [900.0, 200.0])
 		put(at[0], at[1])
 		await secs(3.0)
 		var k: float = level.cam.zoom.y

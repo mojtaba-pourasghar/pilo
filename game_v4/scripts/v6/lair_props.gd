@@ -255,3 +255,72 @@ class Show extends V6.Base:
 				draw_line(from, from + Vector2(s * float(b[1]), float(b[2])), horn, 11.0, true)
 			if glow > 0.0:
 				draw_texture_rect(BowShot._soft_dot(), Rect2(top - Vector2(150, 150), Vector2(300, 300)), false, Color(0.95, 0.77, 0.42, 0.4 * glow))
+
+
+## TASK_51 part B (L8-B S1): the horn note-writer (Q7) writes on the ground where the three notes of the lullaby will lie: a
+## small map of the lair (7 x 4) with the three places the arena will use (the same draw, V6.pair_pick). "flag" once read.
+class NoteShow extends V6.Base:
+	var places: Array = []
+	var t := 0.0
+
+	func _ready() -> void:
+		z_index = 1
+		add_to_group("v6_noteshow")
+		drop_to_floor()
+		places = Arena.note_places(Arena.load_data(String(d.arena)).lullaby)
+
+	func step(delta: float) -> void:
+		if not Pieces.has_all(["Q7"]):
+			return
+		if t <= 0.0 and not (near_actor(float(d.get("r", 120.0)), 260.0) and st().actor_id() == "hero"):
+			return
+		if t == 0.0:
+			Snd.play("piece_found", -6.0, 1.4)
+			level.say_queued(Strings.t("l8b_say_notes"), 3.4, "l8b_say_notes")
+		t += delta
+		if t >= float(d.get("secs", 2.5)) and not st().has(String(d.flag)):
+			st().set_flag(String(d.flag))
+
+	func _draw() -> void:
+		var w := 280.0
+		var h := 160.0
+		var o := Vector2(-w * 0.5, -h - 130.0)
+		draw_rect(Rect2(o, Vector2(w, h)), Color(0.18, 0.15, 0.22, 0.85))
+		draw_rect(Rect2(o, Vector2(w, h)), Color("c9a46a"), false, 5.0)
+		for x in [-w * 0.5 + 24.0, w * 0.5 - 24.0]:                       # it stands on two stakes (nothing floats)
+			draw_line(Vector2(x, 4.0), Vector2(x, -130.0), Color("6a4a2c"), 12.0)
+		if t <= 0.0:
+			draw_circle(o + Vector2(w, h) * 0.5, 12.0, Color(0.6, 0.82, 0.95, 0.4))
+			return
+		for i in places.size():
+			if t < 0.4 * i:
+				continue
+			var p: Vector2 = o + Vector2((places[i] as Vector2).x / Arena.W * w, (places[i] as Vector2).y / Arena.H * h)
+			draw_circle(p, 13.0 + 2.0 * sin(_t * 4.0 + i), Color("f0a13a"))
+			draw_line(p + Vector2(11, 0), p + Vector2(11, -34), Color("ffd27a"), 5.0)
+			for n in i + 1:
+				draw_line(p + Vector2(11, -34 + 9 * n), p + Vector2(26, -26 + 9 * n), Color("ffd27a"), 5.0)
+
+
+## TASK_51 part B (S4): once the guardian is freed the morning light (#FFE2A8) comes over the cleansed lair, slowly (rule 16)
+class Morning extends V6.Base:
+	var k := 0.0
+
+	func _ready() -> void:
+		z_index = -1
+		add_to_group("v6_morning")
+
+	func step(delta: float) -> void:
+		if st().all_of(d.get("needs", [])):
+			k = move_toward(k, 1.0, delta / float(d.get("secs", 4.0)))
+
+	func _draw() -> void:
+		if k <= 0.0:
+			return
+		var dot := BowShot._soft_dot()
+		for i in 7:
+			var at := Vector2((i - 3) * 320.0, -560.0 + 50.0 * sin(i * 1.9) + 10.0 * sin(_t * 0.8 + i))
+			draw_texture_rect(dot, Rect2(at - Vector2(420, 420), Vector2(840, 840)), false, Color(1.0, 0.886, 0.66, 0.2 * k))
+		for i in 24:                                                       # motes rising in it
+			var p := Vector2(fmod(i * 197.0, 1500.0) - 750.0, -fmod(_t * 34.0 + i * 71.0, 520.0))
+			draw_circle(p, 4.0, Color(0.95, 0.76, 0.42, 0.7 * k))

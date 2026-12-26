@@ -59,7 +59,7 @@ func _v6(id: String) -> void:
 	e.queue_free()
 	await _frames(3)
 	# the helper's turn: the hero is safe
-	if l.v6.party != null:
+	if l.v6.party != null and not l.v6.party.posts.is_empty():
 		var post: Node2D = l.v6.party.posts[0].node
 		var was: Vector2 = h.global_position
 		h.global_position = post.global_position + Vector2(0, -4)
@@ -91,7 +91,7 @@ func _v6(id: String) -> void:
 
 func _ready() -> void:
 	var only := OS.get_environment("LEVEL")
-	if only.begins_with("ch01_l2"):
+	if only.begins_with("ch01_l2") or only.begins_with("ch01_l8"):
 		OS.unset_environment("FREE_MODE")
 		OS.set_environment("ECON_TEST", "1")
 		OS.set_environment("NO_CARD", "1")
@@ -156,11 +156,12 @@ func _ready() -> void:
 	await _frames(3)
 	# TASK_26: the moving root lashes out when it becomes solid: under it costs a heart, on top of it nothing
 	Economy.state.hearts = 5
-	# (step 113: ch01_l4_b is now a V6 level with no moving root; the old-style ch01_l8_b (L7-B is V6 since TASK_50) gets one past its x1)
-	var l4: Node = _level("ch01_l8_b")
+	# (TASK_51: every part from L2 on is V6 now; no level has a moving root any more, so one is put above the ground at L3-A's start)
+	var l4: Node = _level("ch01_l3_a")
 	await _frames(20)
 	var h4: HeroBody = l4.hero
-	var root_d := {"type": "pulse_root", "x": float(l4.data.x1) + 170.0, "y": 940.0, "w": 200, "period": 3.0, "phase": 0.0}
+	var root_x: float = h4.global_position.x + 260.0
+	var root_d := {"type": "pulse_root", "x": root_x, "y": h4.global_position.y - 260.0, "w": 200, "period": 3.0, "phase": 0.0}
 	var made: Node2D = Props.make(root_d, l4)
 	if made != null:
 		made.position = Vector2(root_d.x, root_d.y)
@@ -168,10 +169,10 @@ func _ready() -> void:
 	await _frames(3)
 	var pr: Node = null
 	for n in l4.get_children():
-		if n.has_method("solid_left") and n.has_method("period") and n.position.y > 900.0 and n.position.x > float(l4.data.x1):
+		if n.has_method("solid_left") and n.has_method("period") and absf(n.position.x - root_x) < 1.0:
 			pr = n
 			break
-	ok(pr != null, "a moving root stands past the level end (old-style level)")
+	ok(pr != null, "a moving root stands (old-style prop)")
 	if pr != null:
 		pr._t = pr.period() - 0.02                        # just before it is pulled in again and re-extends
 		h4.velocity = Vector2.ZERO
@@ -186,7 +187,7 @@ func _ready() -> void:
 		h4.velocity = Vector2.ZERO
 		b4 = l4.health
 		await _frames(int(Engine.physics_ticks_per_second * 0.3))
-		ok(l4.health == b4, "standing on top of the root is safe")
+		ok(l4.health == b4, "standing on top of the root is safe (%s)" % str(l4.hits_by))
 	h4.invuln = 0.0
 	l4.hurt(h4.global_position.x + 100.0, "test")
 	await _frames(3)

@@ -109,5 +109,6 @@
  {"level": "ch01_l6_a", "x0": 4430, "x1": 4610, "y0": 880, "y1": 1060, "why": "the painted highlight of the heart pickup (designed glow, approved Q124 for hearts)"},
  {"level": "ch01_l7_a", "x0": 3535, "x1": 3585, "y0": 1925, "y1": 1970, "why": "the painted glint on the hub heart pickup (designed highlight)"},
  {"level": "ch01_l7_a", "x0": 3700, "x1": 4500, "y0": 2025, "y1": 2060, "why": "the surface light line of the spring water (the same water as L1)", "until_final_art": true},
- {"level": "ch01_l8_a", "x0": 3460, "x1": 3560, "y0": 2210, "y1": 2300, "why": "the painted catch-light of the heart pickup (the same heart picture as every level; designed, under 80 px)"}
+ {"level": "ch01_l8_a", "x0": 3460, "x1": 3560, "y0": 2210, "y1": 2300, "why": "the painted catch-light of the heart pickup (the same heart picture as every level; designed, under 80 px)"},
+ {"level": "ch01_l8_b", "x0": 3600, "x1": 3690, "y0": 1425, "y1": 1495, "why": "the specular highlight of the heart pickup (designed, under 80 px; the same heart as in the other levels) [TASK_51 B, asked in Q162; until the final art comes]", "until_final_art": true}
 ]

@@ -73,7 +73,28 @@
    },
    "treasure": "root_knot"
   },
-  "nimbeak": {
+  "antlet": {
+"name": "aux_antlet",
+"card": "aux_card_antlet",
+"_note": "TASK_51 (V7 catalog, Q160/Q161): the young horned one of Antlerion's lair; its card opens when chapter 1 is finished. Power: horn light calms the dudaks near him (no fight). Perk: +half a heart at the start of a level: campaign only (never in a race, duel or split time, rule 5), never above the hearts the HUD shows, no effect in level 1. NEEDS_OWNER_APPROVAL",
+"from": "antlerion",
+"open_after": "ch01_l8_b",
+"coins": 900,
+"diamonds": 69,
+"rig": "antlet",
+"power": {
+"id": "horn_calm",
+"name": "aux_power_horn_calm",
+"cooldown": 20.0,
+"radius": 520.0
+},
+"perk": {
+"id": "extra_half_heart",
+"name": "aux_perk_extra_half_heart"
+},
+"treasure": "chapter2"
+},
+"nimbeak": {
    "name": "aux_nimbeak",
    "card": "aux_card_nimbeak",
    "_card_note": "Q147: the card line of each helper is aux_card_<id> in strings_fa.json (all 8 written, NEEDS_OWNER_APPROVAL)",
@@ -292,7 +313,7 @@
     "companion_verdlin_elder_1",
     "companion_verdlin_elder_1"
    ],
-   "free_stage_after": {},
+   "free_stage_after": {"ch01_l8_b": 2},
    "powers": {"grow": {"stage": 1, "energy": 0, "value": [8.0, 10.0, 12.0]}}
   },
   "verdlin_elder": {

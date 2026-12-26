@@ -1,23 +1,21 @@
 #!/bin/bash
-## TASK_25 / TASK_51: the chain of level 8: play the OLD part (A, V6: l8a_bot) then the NEW part (B, still pre-V6: play_bot) in the
-## same save, as a player would.
-##   A with the deed done -> B shows its effect; without it B is still finishable.
-## Scratch deeds file (DEEDS_PATH). Usage: tests/chain_bot_l8.sh [seed]
+## Level 8 as a player lives it: the OLD part (A) and then the NEW part (B) in the SAME save (deed, P7, W8), with the V6 bots.
+##   A with the song stone kept lit -> B's guardian starts with a shorter bar; without it B is still finishable.
+## Usage: tests/chain_bot_l8.sh [seed]
 cd "$(dirname "$0")/.."
 SEED=${1:-1}
-export DEEDS_PATH=${DEEDS_PATH:-/tmp/deeds_chain_l8.json}
-unset DEEDS
+T=$(mktemp -d)
 fail=0
-for deed in 1 0; do
-  for broute in main lower upper hidden; do
-    rm -f "$DEEDS_PATH"
-    flag=""; [ "$deed" = 0 ] && flag="--nodeed"
-    a=$(KEEP_SAVE=1 EC_PATH=/tmp/chain_l8_ec.json PIECES_PATH=/tmp/chain_l8_pieces.json CARDS_PATH=/tmp/chain_l8_cards.json PROGRESS_PATH=/tmp/chain_l8_pr.json \
-        V6_TAG=chain8_$SEED timeout 600 godot --headless --path . --fixed-fps 60 -s res://tests/l8a_bot.gd -- --seed=$SEED $flag 2>&1 | grep -aE "played|^FAIL|checks" | tr '\n' ' ')
-    rm -f /tmp/chain_l8_ec.json /tmp/chain_l8_pieces.json /tmp/chain_l8_cards.json /tmp/chain_l8_pr.json
-    b=$(EXPECT_DEED=$deed KEY_SEED=$SEED LEVEL=ch01_l8_b timeout 300 godot --headless --path . --fixed-fps 60 -s res://tests/play_bot.gd -- --quiet --route=$broute 2>&1 | grep -E "ROUTE|^FAIL|deed song_stone" | head -3 | tr '\n' ' ')
-    echo "A(deed=$deed) -> B($broute): $a| $b | save: $(cat $DEEDS_PATH 2>/dev/null)"
-    if ! echo "$a" | grep -q ", 0 failed" || ! echo "$b" | grep -q "failures=0"; then fail=1; fi
-  done
+for deed in "" "--nodeed"; do
+  rm -rf "${T:?}/save"; mkdir -p "$T/save"
+  run() { TMPDIR=$T/save EC_PATH=$T/save/ec.json PROGRESS_PATH=$T/save/pr.json STORY_PATH=$T/save/st.json CARDS_PATH=$T/save/c.json \
+      DEEDS_PATH=$T/save/deeds.json PIECES_PATH=$T/save/pieces.json KEEP_SAVE=1 V6_TAG=chain8_$SEED \
+      timeout 900 godot --headless --path . --fixed-fps 60 -s "res://tests/$1.gd" -- --seed=$SEED "${@:2}" 2>&1 | grep -aE "played|^FAIL|checks|SCRIPT"; }
+  a=$(run l8a_bot $deed); rm -f "$T/save/ec.json"
+  b=$(run l8b_bot --chain $deed)
+  printf 'A %s\n%s\nB %s\n%s\n' "${deed:-(deed)}" "$a" "${deed:-(deed)}" "$b"
+  echo "$a" | grep -q ", 0 failed" && echo "$b" | grep -q ", 0 failed" || fail=1
 done
+rm -rf "${T:?}"
+echo "chain_bot_l8: fail=$fail"
 exit $fail

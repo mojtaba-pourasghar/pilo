@@ -1,0 +1,316 @@
+{
+ "_note": "TASK_51 part B (CH01_L8, L8-B S3): the arena «لانهٔ شاخ‌ها» of Antlerion, 7 x 4, four horn pillars. H9: Arsam, Pilo, Verdlin and one helper (Quorin or Dravo), who may be changed between the phases (✦). Phase 1 (100-65) smoke; phase 2 (65-30) smoke-caught; phase 3 (30-0) the three-note lullaby. With the deed song_stone the first phase's bar is 10 % shorter. The guardian is FREED, never killed. Numbers NEEDS_OWNER_APPROVAL.",
+ "era": "new",
+ "hero": "arsam",
+ "companion": "pilo",
+ "helper2": "verdlin",
+ "helper": "dravo",
+ "helpers": [
+  "quorin",
+  "dravo"
+ ],
+ "intro": "arena_intro_l8b",
+ "won_say": "arena_won_l8b",
+ "deed": "song_stone",
+ "deed_hp": 96.5,
+ "tele_floor": 0.6,
+ "swap_secs": 6.0,
+ "follow_tele": 0.65,
+ "dodge_cool": 1.3,
+ "helper2_delay": 0.6,
+ "boss": {
+  "name": "boss_antlerion",
+  "rig": "antlerion_murk",
+  "freed": "antlerion_freed",
+  "scale": 0.7
+ },
+ "water": true,
+ "pillars": [
+  [
+   1.3,
+   0.6
+  ],
+  [
+   5.7,
+   0.6
+  ],
+  [
+   1.3,
+   3.3
+  ],
+  [
+   5.7,
+   3.3
+  ]
+ ],
+ "pillar_r": 0.9,
+ "pillar_regrow": 14.0,
+ "phase_chains": {
+  "1": {
+   "shield": [
+    {
+     "by": "hero",
+     "act": "hit",
+     "icon": "aim"
+    },
+    {
+     "by": "companion",
+     "act": "spark",
+     "icon": "spark"
+    },
+    {
+     "by": "helper",
+     "act": "active",
+     "icon": "plank"
+    }
+   ],
+   "distract": [
+    {
+     "by": "hero",
+     "act": "hit",
+     "icon": "aim"
+    },
+    {
+     "by": "companion",
+     "act": "spark",
+     "icon": "spark"
+    },
+    {
+     "by": "helper",
+     "act": "active",
+     "icon": "flash"
+    }
+   ]
+  },
+  "2": {
+   "shield": [
+    {
+     "by": "helper",
+     "act": "active",
+     "icon": "plank"
+    },
+    {
+     "by": "helper2",
+     "act": "grab",
+     "icon": "bind",
+     "secs": 3.0
+    },
+    {
+     "by": "hero",
+     "act": "pillar",
+     "icon": "horn"
+    },
+    {
+     "by": "hero",
+     "act": "hit",
+     "icon": "aim"
+    }
+   ],
+   "distract": [
+    {
+     "by": "helper",
+     "act": "active",
+     "icon": "flash"
+    },
+    {
+     "by": "helper2",
+     "act": "grab",
+     "icon": "bind",
+     "secs": 3.0
+    },
+    {
+     "by": "hero",
+     "act": "hit",
+     "icon": "aim"
+    }
+   ]
+  },
+  "3": {
+   "shield": [],
+   "distract": []
+  }
+ },
+ "chain": [
+  {
+   "by": "hero",
+   "act": "hit",
+   "icon": "aim"
+  },
+  {
+   "by": "companion",
+   "act": "spark",
+   "icon": "spark"
+  },
+  {
+   "by": "helper",
+   "act": "active",
+   "icon": "plank"
+  }
+ ],
+ "lullaby": {
+  "sets": [
+   [
+    [
+     1.6,
+     1.0
+    ],
+    [
+     3.5,
+     3.0
+    ],
+    [
+     5.4,
+     1.2
+    ]
+   ],
+   [
+    [
+     1.8,
+     2.9
+    ],
+    [
+     3.4,
+     0.8
+    ],
+    [
+     5.3,
+     2.8
+    ]
+   ],
+   [
+    [
+     2.0,
+     1.2
+    ],
+    [
+     2.6,
+     3.1
+    ],
+    [
+     5.0,
+     2.0
+    ]
+   ]
+  ],
+  "beat": 1.2,
+  "window": 0.32,
+  "hold": 6.0,
+  "r": 0.55,
+  "rounds": 3,
+  "slow": 0.35
+ },
+ "giant_scale": 2.4,
+ "phases": [
+  {
+   "at": 100,
+   "pause": 0.6,
+   "combo": 2,
+   "attacks": [
+    {
+     "id": "sweep",
+     "shape": "cone",
+     "half": 1.3,
+     "len": 2.9,
+     "tele": 1.0,
+     "follow": 0.9,
+     "halves": 2,
+     "window": 1.3,
+     "sound": "slam"
+    },
+    {
+     "id": "rain",
+     "shape": "circles",
+     "n": 6,
+     "r": 0.55,
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.1,
+     "sound": "shards"
+    },
+    {
+     "id": "slam",
+     "shape": "cone",
+     "half": 0.55,
+     "len": 4.5,
+     "tele": 0.8,
+     "halves": 1,
+     "window": 1.2,
+     "sound": "slam"
+    }
+   ]
+  },
+  {
+   "at": 65,
+   "pause": 0.8,
+   "combo": 2,
+   "say": "arena_phase2_l8b",
+   "attacks": [
+    {
+     "id": "charge",
+     "shape": "line",
+     "n": 3,
+     "tele": 0.7,
+     "next_tele": 0.6,
+     "halves": 2,
+     "window": 1.3,
+     "w": 0.55,
+     "sound": "slam"
+    },
+    {
+     "id": "shock",
+     "shape": "radius",
+     "r": 2.3,
+     "tele": 1.0,
+     "halves": 1,
+     "window": 1.2,
+     "sound": "shards"
+    },
+    {
+     "id": "mist",
+     "shape": "mist",
+     "n": 4,
+     "r": 0.8,
+     "tele": 0.8,
+     "halves": 0,
+     "window": 1.1,
+     "stay": 7.0,
+     "flower": 2.5,
+     "sound": "shards"
+    }
+   ]
+  },
+  {
+   "at": 30,
+   "pause": 1.8,
+   "combo": 1,
+   "say": "arena_phase3_l8b",
+   "attacks": [
+    {
+     "id": "sweep",
+     "shape": "cone",
+     "half": 1.3,
+     "len": 2.9,
+     "tele": 1.2,
+     "follow": 0.9,
+     "halves": 2,
+     "window": 1.6,
+     "sound": "slam"
+    },
+    {
+     "id": "rain",
+     "shape": "circles",
+     "n": 6,
+     "r": 0.55,
+     "tele": 1.0,
+     "halves": 1,
+     "window": 1.4,
+     "sound": "shards"
+    }
+   ]
+  }
+ ],
+ "chain_damage": 5.5,
+ "window_extra": 2.0,
+ "chain_window": 3.5,
+ "flash_stun": 0.4
+}

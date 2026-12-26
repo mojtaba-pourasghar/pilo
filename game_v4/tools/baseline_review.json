@@ -272,5 +272,23 @@
    "state": "dbce69f044fd5b447875ce590298fbedf587640d",
    "notes": "the story cards of ch01_l8 viewed (placeholder pictures); strings_check 0 Latin"
   }
+ },
+ "ch01_l8_b": {
+  "2": {
+   "state": "9e379caaeed3786e0cda43069ea652817aa28e51",
+   "notes": "14 photos every 400 px: pit walls now natural stone after making the pits shallow; no holes (review_l8b)"
+  },
+  "15": {
+   "state": "9e379caaeed3786e0cda43069ea652817aa28e51",
+   "notes": "goal line and helper prompt readable (hud.jpg); deadend 0"
+  },
+  "17": {
+   "state": "9e379caaeed3786e0cda43069ea652817aa28e51",
+   "notes": "HUD: hearts, key tray, arrows, form button (hud.jpg); arena HUD in arena_phases.jpg"
+  },
+  "18": {
+   "state": "9e379caaeed3786e0cda43069ea652817aa28e51",
+   "notes": "title, loading, story cards in/mid/out, prep window (review_row18/l8.jpg); card pictures are placeholders"
+  }
  }
 }

@@ -124,7 +124,7 @@ func arena_drive(a: Arena, mode: String) -> void:
 		return
 	if seen and a.in_danger(h.pos) and mode != "hit_only":
 		var away := Vector2(0.0, 1.0 if h.pos.y < 2.0 else -1.0)
-		if String(a.boss.attack.shape) == "radius":
+		if String(a.boss.attack.shape) == "radius" or (String(a.boss.attack.shape) == "cone" and float(a.boss.attack.get("half", 0.55)) > 1.0):
 			away = (h.pos - (a.boss.pos as Vector2)).normalized()
 			var next: Vector2 = (h.pos as Vector2) + away * 0.7        # with its back to the edge it goes round, not into it
 			if a._clamp(next).distance_to(next) > 0.1:
@@ -161,12 +161,32 @@ func arena_drive(a: Arena, mode: String) -> void:
 	if back.x < 0.4 or back.x > 6.6:
 		back = Vector2(clampf(back.x, 0.4, 6.6), a.boss.pos.y)
 	var chain: Array = a.d.chain
-	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 else {}
+	var step: Dictionary = chain[a.chain_i] if a.window_t <= 0.0 and a.chain_i < chain.size() else {}
 	if mode == "win" and not step.is_empty():
 		if helper_ok and String(step.by) == "helper" and (a.chain_i > 0 or a.opening()):
 			a.do_helper()
 		elif companion_ok and String(step.by) == "companion" and (a.chain_i > 0 or a.opening()):
 			a.do_companion()
+	if mode == "win" and a.in_lullaby():                     # TASK_51 (L8-B): the three notes
+		if companion_ok and not (a.companion().has("post") and a.helper2().has("post")) and float(a.companion().cool) <= 0.0:
+			a.do_companion()                                 # «بمان»
+		if helper_ok and a.box_note < 0 and float(a.helper().cool) <= 0.0:
+			a.do_helper()
+		var want := -1                                       # the note he must sound next: a silent one, else the nearest
+		for i in a.notes.size():
+			if not a.note_on(i) and (want < 0 or (a.notes[i] as Vector2).distance_to(h.pos) < (a.notes[want] as Vector2).distance_to(h.pos)):
+				want = i
+		if want < 0:
+			for i in a.notes.size():
+				if a.box_note != i and (want < 0 or (a.notes[i] as Vector2).distance_to(h.pos) < (a.notes[want] as Vector2).distance_to(h.pos)):
+					want = i
+		if want < 0:
+			want = 0
+		var at: Vector2 = a.notes[want]
+		a.move = (at - (h.pos as Vector2)).limit_length(1.0) if at.distance_to(h.pos) > 0.2 else Vector2.ZERO
+		if at.distance_to(h.pos) < 0.45 and absf(a.off_beat()) < 0.15:
+			a.do_attack()
+		return
 	for m in [a.companion(), a.helper()]:          # a kneeling ally first: stand by it until it gets up
 		if bool(m.downed):
 			var go: Vector2 = (m.pos as Vector2) - (h.pos as Vector2)
@@ -179,6 +199,16 @@ func arena_drive(a: Arena, mode: String) -> void:
 			if best == Vector2.INF or p.distance_to(a.boss.pos) < best.distance_to(a.boss.pos):
 				best = p
 		back = best
+	if mode == "win" and not step.is_empty() and String(step.get("act", "")) == "pillar" and a.chain_i > 0:
+		var best2 := Vector2.INF                             # TASK_51: to the nearest whole pillar and break it onto him
+		for p in a.pillars:
+			if not p.broken and (best2 == Vector2.INF or (p.pos as Vector2).distance_to(h.pos) < best2.distance_to(h.pos)):
+				best2 = p.pos
+		if best2 != Vector2.INF:
+			a.move = (best2 - (h.pos as Vector2)).limit_length(1.0) if best2.distance_to(h.pos) > 0.5 else Vector2.ZERO
+			if best2.distance_to(h.pos) < 0.8:
+				a.do_attack()
+			return
 	var to: Vector2 = back - h.pos
 	a.move = to.limit_length(1.0) if to.length() > 0.2 else Vector2.ZERO
 	if seen and String(a.boss.state) == "tele" and a.in_danger((h.pos as Vector2) + a.move * 0.2):

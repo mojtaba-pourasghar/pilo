@@ -18,6 +18,12 @@ var _lamp: Sprite2D
 var _leave := -1.0
 
 
+## rule 5 / Q161: a perk that changes the hearts is for the campaign only: never in a race, a duel or a split time (those modes
+## set the level's meta "play_mode"; none is built yet) and never in level 1 (rule 28)
+static func perk_allowed(lvl: Node) -> bool:
+	return String(lvl.get_meta("play_mode", "campaign")) == "campaign" and not String(lvl.get("level_id")).begins_with("ch01_l1")
+
+
 ## the bought one in the slot, at the start of a V6 level (nothing when the slot is empty)
 static func attach(lvl: Node2D) -> AuxMate:
 	var which := Inventory.aux()
@@ -70,6 +76,10 @@ func _ready() -> void:
 				level.set_meta("dew_trail", true)
 			"soft_fall":                                      # TASK_49 (Capling): a long fall does no harm
 				level.set_meta("soft_fall", true)
+			"extra_half_heart":                               # TASK_51 (Antlet, Q160/Q161)
+				if perk_allowed(level):
+					var top := 6                             # (Level.HEALTH_MAX: 3 hearts)
+					level.set("health", mini(top, int(level.get("health")) + 1))   # never above the hearts the HUD shows
 			"thorn_safe":                                     # Burrling (TASK_48): a marked thorn root (OB53) does not hurt
 				level.set_meta("thorn_safe", true)
 	Snd.play("dew", -6.0, 1.3)
@@ -120,6 +130,13 @@ func use() -> bool:
 			for n in get_tree().get_nodes_in_group("v6_night"):
 				n.set("pollen", float(def.power.get("secs", 10.0)))
 			_open_near(h, float(def.power.get("reach", 320.0)))   # TASK_51 (L8-A): its light also shows the dark nook's gift
+		"horn_calm":                                          # TASK_51 (Antlet): its horn's light calms the dudaks near it: no fight
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if String(e.get("id")) == "murkling" and not bool(e.get("released")) and (e as Node2D).global_position.distance_to(h.global_position) < float(def.power.get("radius", 520.0)):
+					e.call("release")
+					did = true
+			if did:
+				_puff = 1.0
 		"cap_spring":                                         # TASK_49 (Capling): a one-shot spring mushroom at his feet
 			if h.is_on_floor() and not h.swimming:
 				_puff = 0.6

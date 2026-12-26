@@ -107,6 +107,5 @@ def make_b(deed: bool):
 
 
 make_a()
-make_b(True)
-make_b(False)
+# TASK_51: L8-B is built by tools/levels/build_ch01_l8_b.py (V6); make_b() is the old pre-V6 layout and is not written any more
 print("ok")

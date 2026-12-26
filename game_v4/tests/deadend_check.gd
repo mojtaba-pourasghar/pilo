@@ -159,7 +159,7 @@ func _makers() -> Dictionary:
 	for pd in level.data["props"]:
 		var t := String(pd.type)
 		var made: Array = []
-		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena", "v6_basket"]:
+		if pd.has("flag") and t in ["v6_task", "v6_at", "v6_target", "v6_arena", "v6_basket", "v6_noteshow"]:
 			made.append(String(pd.flag))
 		if t == "v6_gears":                                       # (TASK_48 L5-B: the gears set their flag in the water's order)
 			made.append(String(pd.get("set", "gears_ok")))

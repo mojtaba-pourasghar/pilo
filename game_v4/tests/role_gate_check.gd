@@ -314,6 +314,21 @@ func l6b_gates() -> void:
 	ok(not em.ready_for("strike") and not em.ready_for("grow"), "L7-A: an empty socket takes nothing before the role is brought")
 	# TASK_51 (L8-A): each job of the lair's mouth wants its own one; the song stone wants P7 and the bought song badge; the
 	# ritual's ground stays shut until the stone is whole
+	# TASK_51 (L8-B): the broken bridge is Verdlin's, the shaking horn Pilo's second form; the lair stays shut without W8
+	await load_level("ch01_l8_b")
+	var bridge := task("bridge_grown")
+	put(bridge.global_position.x, 1500.0)
+	await secs(2.0)
+	ok(not bridge.done, "L8-B: the grandson cannot bridge the gap himself (Verdlin's job)")
+	var horn2 := task("horn_held")
+	put(horn2.global_position.x, 1500.0)
+	await secs(2.0)
+	ok(not horn2.done, "L8-B: nor hold the shaking horn (Pilo's second form)")
+	put(3840.0, 1500.0)
+	await secs(1.0)
+	ok(paused and root.find_children("*", "CanvasLayer", true, false).any(func(n): return n.get_script() != null and n.get_script().resource_path.ends_with("trace_window.gd")) and get_nodes_in_group("arena").is_empty(),
+		"L8-B: without W8 the trace (back to L8-A) opens before the gate; no fight begins")
+	paused = false
 	await load_level("ch01_l8_a")
 	var horn := task("horn_propped")
 	put(horn.global_position.x, 2200.0)

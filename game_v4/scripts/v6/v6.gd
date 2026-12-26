@@ -32,6 +32,8 @@ static func make(d: Dictionary, level: Node) -> Node2D:
 		"v6_splinter": n = V6Lair.Splinter.new()
 		"v6_sidestones": n = V6Lair.SideStones.new()
 		"v6_lairshow": n = V6Lair.Show.new()
+		"v6_noteshow": n = V6Lair.NoteShow.new()         # TASK_51 (L8-B)
+		"v6_morning": n = V6Lair.Morning.new()
 		"v6_at": n = FlagAt.new()
 		"v6_loose": n = Loose.new()
 		"v6_target": n = Target.new()

@@ -88,8 +88,11 @@ func _ready() -> void:
 	await _frames(100)
 	ok(h.unseen, "under the spread cloak he is unseen")
 	var cov := host.spawn_bolt(chest + Vector2(300, 0), Vector2(-420, 0), 0.0, 0.3, 1)
-	await _frames(140)
-	ok(l.health == 6 and cov.covered, "hidden behind a bush: the bolt bursts on the cover, no heart lost")
+	var on_cover := false                                  # (read while it lives: the burst bolt is freed a moment later)
+	for i in 140:
+		await get_tree().physics_frame
+		on_cover = on_cover or (is_instance_valid(cov) and cov.covered)
+	ok(l.health == 6 and on_cover, "hidden behind a bush: the bolt bursts on the cover, no heart lost")
 	h.cloak = false
 	if bush != null:
 		bush.queue_free()

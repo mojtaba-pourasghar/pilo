@@ -762,6 +762,8 @@ class Beetle extends V6.Base:
 			h.struck.connect(_on_struck)
 
 	func in_dark() -> bool:
+		if d.get("bold", false):                              # TASK_51 (L8-B): the smoky slope: it comes at him as in the dark
+			return true
 		for dk in get_tree().get_nodes_in_group("v6_dark"):
 			if dk.covers(global_position):
 				return not dk.lit()

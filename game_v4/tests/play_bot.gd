@@ -110,7 +110,9 @@ func _init() -> void:
 		quit(1)
 		return
 	elif level.level_id.begins_with("ch01_l8_b"):
-		route = _route_l8b(which)
+		print("FAIL play_bot has no route for L8-B (V6): run tests/l8b_bot.gd (tests/chain_bot_l8.sh)")
+		quit(1)
+		return
 	elif level.level_id.begins_with("ch01_l1_b"):
 		match which:
 			"lower":

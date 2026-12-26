@@ -75,5 +75,34 @@ func _ready() -> void:
 		ar.queue_free()
 		get_tree().paused = false
 		await get_tree().process_frame
+	# TASK_51 (Q161): the antlet: +½ heart in the campaign only, never above the HUD's hearts, nothing in a race or in level 1
+	Flow.complete("ch01_l8_b", 1, 0)
+	Economy.add_coins(2000)
+	ok(Inventory.buy_aux("antlet") and Inventory.equip_aux("antlet"), "the Antlet is bought (900) and sits in the slot")
+	for c2 in [["campaign", "ch01_l2_a", 4, 5], ["campaign", "ch01_l2_a", 6, 6], ["race", "ch01_l2_a", 4, 4], ["duel", "ch01_l2_a", 4, 4], ["campaign", "ch01_l1_a", 4, 4]]:
+		var lv := FakeLevel.new()
+		lv.set_meta("play_mode", c2[0])
+		lv.level_id = c2[1]
+		lv.health = c2[2]
+		lv.hero = HeroBody.new()
+		lv.add_child(lv.hero)
+		add_child(lv)
+		AuxMate.attach(lv)
+		ok(lv.health == c2[3], "Antlet, %s %s: %d halves -> %d (%d)" % [c2[0], c2[1], c2[2], lv.health, c2[3]])
+		lv.queue_free()
+	Inventory.equip_aux("")
+	var bare := FakeLevel.new()
+	bare.level_id = "ch01_l2_a"
+	bare.health = 4
+	add_child(bare)
+	AuxMate.attach(bare)
+	ok(bare.health == 4 and AuxMate.of(bare) == null, "without the Antlet nothing changes (4 halves stay 4)")
 	print("companion_check: %d checks, %d failed" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+class FakeLevel extends Node2D:
+	const HEALTH_MAX := 6
+	var health := 6
+	var level_id := ""
+	var hero: HeroBody

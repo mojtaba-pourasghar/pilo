@@ -1199,6 +1199,9 @@ func finish() -> void:
 			if cards != null:
 				await cards.done
 		var chapter_end: bool = level_id == "ch01_l8_b"
+		if chapter_end:                                      # TASK_51: the two map keys of chapter 2
+			Economy.state["map_keys"] = maxi(2, int(Economy.state.get("map_keys", 0)))
+			Economy._save()
 		if chapter_end and OS.get_environment("NO_CHAPTER_END") == "":
 			var ce := ChapterEnd.new()
 			add_child(ce)
