@@ -1,0 +1,28 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+.env
+*.env
+tools/audio/.cache/
+__pycache__/
+venv/
+art_src/_old/
+
+# ویدیوهای بازبینی در گیت نرود (حجم مخزن)؛ فقط jpg/png/md
+docs/screens/**/*.mp4
+*.mov
+*.webm
+*.tmp
+# ۲۷ دسامبر ۲۰۲۶ (مالک): عکس‌های بازبینی در گیت کامیت نمی‌شوند؛ فقط گزارش متنی (.md/.txt)
+docs/screens/**/*.png
+docs/screens/**/*.jpg
+docs/screens/**/*.jpeg
+docs/screens/**/*.gif
+docs/screens/**/*.webp
