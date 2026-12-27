@@ -10,7 +10,7 @@
 
 **یادداشت سبک:** مالک در ۲۳ دسامبر سبک «کارتونی براق با خط دور ضخیم» را برای پس‌زمینه‌ها رد کرد؛ پس‌زمینه‌ها با پیشوند «نقاشی کتاب‌قصه» در `manifest.json` ساخته می‌شوند (هم‌سبک L1/L2). پیشوند `docs/design_sheets/02_style_prompt.md` برای ورق‌های شخصیت باقی است؛ پیش از نوبت ورق‌های ریگ باید روشن شود (پرسش در فایل روزانهٔ ۲۴ دسامبر).
 
-(L7-B و L8-A در ۲۵ دسامبر اضافه شدند.) **۲۷ دسامبر:** موارد L8-B از بخش B فایل `CH01_L8_ASSETS_NEEDED.md` و قرارداد `docs/narrative/CH01_L8_PUZZLES_AND_SURVIVAL.md` اضافه شدند (پس‌زمینه، ریگ، افکت، اشیاء).
+(L7-B و L8-A در ۲۵ دسامبر اضافه شدند.) **۲۷ دسامبر:** موارد L8-B از بخش B فایل `CH01_L8_ASSETS_NEEDED.md` و قرارداد `docs/narrative/CH01_L8_PUZZLES_AND_SURVIVAL.md` اضافه شدند (پس‌زمینه، ریگ، افکت، اشیاء). **۲۸ دسامبر:** آخرین پس‌زمینه‌های L7-B و L8 و اولین پس‌زمینهٔ باقی‌ماندهٔ L2 صف شدند؛ از شب بعد نوبت سه پس‌زمینهٔ دیگر L2 و بعد ورق‌های ریگ است.
 
 ---
 
@@ -75,19 +75,19 @@
 | key7a_s6_bright_garden | 7-A | باغ روشن | queued 2026-12-27 |
 | key7b_s1_faded_garden | 7-B | باغ خاموش و بی‌رنگ (همان باغ A سال‌ها بعد) | queued 2026-12-27 |
 | key7b_s2_memory_hall | 7-B | تالار خاطره (هاب؛ تاریک و روشن) | queued 2026-12-27 |
-| key7b_s3_crystal_wing | 7-B | بال بلور: غار بلورهای آوازخوان | pending |
-| key7b_s4_flower_wing | 7-B | بال گل: باغ بالا با گرد هاگ | pending |
-| key7b_s5_bell_tower | 7-B | بال زنگ: برج زنگ‌ها و آب‌راهه | pending |
-| key7b_s7_bright_hub | 7-B | هاب روشن / باغ روشن (خاطرهٔ نقره‌ای) | pending |
-| key8a_s1_dawn_slope | 8-A | دامنهٔ سپیده با بچه‌شاخ‌ریشه‌های خفته | pending |
-| key8a_s2_antler_cave | 8-A | غار شاخ‌ها با نور کهربایی | pending |
-| key8a_s3_nest_ritual | 8-A | لانه و صحنهٔ آیین | pending |
-| key8b_s1_smoky_slope | 8-B | لانهٔ بیرونی: دامنهٔ دودزده (همان دامنهٔ A سال‌ها بعد) | pending |
-| key8b_s2_antler_bridges | 8-B | پل شاخ‌ها: بقایای شکستهٔ پل شاخی A با دو شکاف | pending |
-| key8b_s3_antler_nest_arena | 8-B | آرنای «لانهٔ شاخ‌ها» (۳/۴؛ ستون‌ها، آب و سنگ جدا) | pending |
-| key8b_s4_cleansed_nest_dawn | 8-B | لانهٔ پاک‌شده در نور صبح #FFE2A8 | pending |
+| key7b_s3_crystal_wing | 7-B | بال بلور: غار بلورهای آوازخوان | queued 2026-12-28 |
+| key7b_s4_flower_wing | 7-B | بال گل: باغ بالا با گرد هاگ | queued 2026-12-28 |
+| key7b_s5_bell_tower | 7-B | بال زنگ: برج زنگ‌ها و آب‌راهه | queued 2026-12-28 |
+| key7b_s7_bright_hub | 7-B | هاب روشن / باغ روشن (خاطرهٔ نقره‌ای) | queued 2026-12-28 |
+| key8a_s1_dawn_slope | 8-A | دامنهٔ سپیده با بچه‌شاخ‌ریشه‌های خفته | queued 2026-12-28 |
+| key8a_s2_antler_cave | 8-A | غار شاخ‌ها با نور کهربایی | queued 2026-12-28 |
+| key8a_s3_nest_ritual | 8-A | لانه و صحنهٔ آیین | queued 2026-12-28 |
+| key8b_s1_smoky_slope | 8-B | لانهٔ بیرونی: دامنهٔ دودزده (همان دامنهٔ A سال‌ها بعد) | queued 2026-12-28 |
+| key8b_s2_antler_bridges | 8-B | پل شاخ‌ها: بقایای شکستهٔ پل شاخی A با دو شکاف | queued 2026-12-28 |
+| key8b_s3_antler_nest_arena | 8-B | آرنای «لانهٔ شاخ‌ها» (۳/۴؛ ستون‌ها، آب و سنگ جدا) | queued 2026-12-28 |
+| key8b_s4_cleansed_nest_dawn | 8-B | لانهٔ پاک‌شده در نور صبح #FFE2A8 | queued 2026-12-28 |
 | key2_waterfall_v5 / key2_canopy_v5 / key2_hollowlog_v5 | 2 | سه نقاشی کلیدی L2 (مرجع سبک) | delivered — needs PM review |
-| key2_forest_shore | 2 | کرانهٔ جنگلی روشن | pending |
+| key2_forest_shore | 2 | کرانهٔ جنگلی روشن | queued 2026-12-28 |
 | key2_orange_dusk | 2-B | غروب نارنجی (فرار) | pending |
 | key2_arena_dry_shore / key2_arena_third_gap | 2 | دو پس‌زمینهٔ آرنا (کرانهٔ خشک، دهانهٔ سوم) | pending |
 
