@@ -792,7 +792,7 @@ func drown_hit() -> void:
 
 
 ## Damage to the hearts, in halves. The Antlet's shield (the owner, after Q162) takes the first half heart of the level's harm
-## (aux.gd sets "shield_half", campaign only); a hit it takes whole costs no heart and no life.
+## (aux_mate.gd sets "shield_half", campaign only); a hit it takes whole costs no heart and no life.
 func _lose(halves: int) -> void:
 	if get_meta("shield_half", false):
 		remove_meta("shield_half")
