@@ -43,7 +43,7 @@ class MossTerrain extends Node2D:
 
 	func _under_water(q: Vector2) -> bool:
 		for w in wet:
-			if q.x >= float(w[0]) and q.x <= float(w[1]) and q.y > float(w[2]) + 14.0:
+			if q.x >= float(w[0]) and q.x <= float(w[1]) and q.y > float(w[2]) + 14.0 and not (side_grass and w.size() > 3 and q.y > float(w[3])):      # (Q177: the ground far below a pond's own floor is dry)
 				return true
 		return false
 
@@ -131,6 +131,11 @@ class MossTerrain extends Node2D:
 			for i in stretches.size():
 				stretches[i] = _rounded(stretches[i])
 		pts = stretches[0]
+		if turns and ledge > 0.0:
+			for side in [0, 1]:                          # (the bare cut end of a pond's floor: painted boulders down its side)
+				var qw: Vector2 = top[0] if side == 0 else top[top.size() - 1]
+				if (cap_l if side == 0 else cap_r) and _under_water(qw):
+					_boulder_side(qw, side == 0)
 		if turns:
 			for side in [0, 1]:
 				if (side == 0 and not cap_l) or (side == 1 and not cap_r):
@@ -220,6 +225,24 @@ class MossTerrain extends Node2D:
 								more.offset.x = -col.get_width() * 0.38
 							add_child(more)
 							move_child(more, sp.get_index())
+
+	func _boulder_side(q: Vector2, left: bool) -> void:
+		var y := q.y + 26.0
+		var k := 0
+		while y < q.y + ledge + 60.0:
+			var sp := Sprite2D.new()
+			var stone := KitArt.pic("ch01_items/hazards/boulder_a")
+			sp.texture = stone
+			sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			sp.scale = Vector2.ONE * ((128.0 + 22.0 * (k % 2)) / stone.get_height())
+			sp.flip_h = (k % 2 == 1) != left
+			sp.rotation = 0.5 * k
+			sp.position = Vector2(q.x + (10.0 - 14.0 * (k % 2)) * (1.0 if left else -1.0), y)
+			sp.modulate = Color(0.62, 0.66, 0.62)
+			sp.z_index = 1
+			add_child(sp)
+			y += 76.0
+			k += 1
 
 	## the end of the grass band: it turns a round corner on one pivot (its soil side) and hangs down the face, one unbroken picture
 	func _corner(tex: Texture2D, e: Vector2, dir: Vector2, lw: float, left: bool, rx: float, u0: float) -> void:
