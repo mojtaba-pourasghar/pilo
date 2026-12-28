@@ -148,20 +148,15 @@
    "depth": 220
   }
  ],
- "party": {
-  "hero": "arsam",
-  "companion": "companion_fox",
-  "helper": "quorin",
-  "posts": [
-   {
-    "id": "q1",
-    "helper": "quorin",
-    "x": 1260,
-    "y": 3200,
-    "line": "l4b_help_q1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "calls": [
+    {"id": "q1", "who": "quorin", "x": 1280, "y": 3200, "zone": 170, "jobs": ["s2_hold"], "line": "l4b_help_q1"},
+    {"id": "p1", "who": "pilo", "x": 1140, "y": 2800, "zone": 170, "jobs": ["s3_ladder"], "form": 1},
+    {"id": "p2", "who": "pilo", "x": 1750, "y": 2000, "zone": 170, "jobs": ["s4_lit"]},
+    {"id": "p3", "who": "pilo", "x": 2010, "y": 2000, "zone": 170, "jobs": ["sp1"], "needs": ["s4_lit"]},
+    {"id": "p4", "who": "pilo", "x": 2550, "y": 2000, "zone": 170, "jobs": ["sp2"], "needs": ["sp1"]},
+    {"id": "p5", "who": "pilo", "x": 3560, "y": 2000, "zone": 330, "ask": "v6_knots:heavy", "opt": true, "form": 2}
+  ]},
  "props": [
   {
    "type": "walkway",

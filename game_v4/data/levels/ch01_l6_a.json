@@ -121,27 +121,16 @@
    "w": 260
   }
  ],
- "party": {
-  "hero": "grandfather",
-  "companion": "pilo_elder",
-  "helper": "tamrel",
-  "posts": [
-   {
-    "id": "f1",
-    "helper": "fenwyl",
-    "x": 1360,
-    "y": 1000,
-    "line": "l6a_help_f1"
-   },
-   {
-    "id": "t1",
-    "helper": "tamrel",
-    "x": 1500,
-    "y": 1000,
-    "line": "l6a_help_t1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "calls": [
+    {"id": "v1", "who": "verdlin", "x": 1500, "y": 1000, "zone": 60, "ask": "v6_soil:wake", "opt": true, "needs": ["s1_grown"]},
+    {"id": "f1", "who": "fenwyl", "x": 1340, "y": 1000, "zone": 90, "jobs": ["soil_read"], "opt": true, "line": "l6a_help_f1"},
+    {"id": "t1", "who": "tamrel", "x": 1510, "y": 1000, "zone": 90, "jobs": ["bridge_beams"], "opt": true, "line": "l6a_help_t1"},
+    {"id": "p1", "who": "pilo", "x": 4310, "y": 1000, "zone": 170, "jobs": ["crack_open"], "form": 1},
+    {"id": "p2", "who": "pilo", "x": 4960, "y": 640, "zone": 130, "jobs": ["vine_down"], "form": 1},
+    {"id": "v2", "who": "verdlin", "x": 5000, "y": 640, "zone": 130, "ask": "v6_soil:s4v"},
+    {"id": "v3", "who": "verdlin", "x": 7930, "y": 1000, "zone": 170, "jobs": ["deed_water"]}
+  ]},
  "props": [
   {
    "type": "walkway",

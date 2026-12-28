@@ -291,34 +291,12 @@
    "depth": 120
   }
  ],
- "party": {
-  "hero": "grandfather",
-  "companion": "pilo_elder",
-  "helper": "tamrel",
-  "posts": [
-   {
-    "id": "f1",
-    "helper": "fenwyl",
-    "x": -260,
-    "y": 1000,
-    "line": "l4a_help_f1"
-   },
-   {
-    "id": "t1",
-    "helper": "tamrel",
-    "x": 940,
-    "y": 1700,
-    "line": "l4a_help_t1"
-   },
-   {
-    "id": "f2",
-    "helper": "fenwyl",
-    "x": 1640,
-    "y": 1700,
-    "line": "l4a_help_f2"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "calls": [
+    {"id": "t1", "who": "tamrel", "x": 900, "y": 1700, "zone": 170, "jobs": ["s3_plank"], "opt": true, "line": "l4a_help_t1"},
+    {"id": "f1", "who": "fenwyl", "x": 1660, "y": 1700, "zone": 170, "jobs": ["drums_read"], "opt": true, "line": "l4a_help_f2"},
+    {"id": "p1", "who": "pilo", "x": 1980, "y": 2500, "zone": 170, "jobs": ["s4_hole"], "form": 1}
+  ]},
  "props": [
   {
    "type": "walkway",

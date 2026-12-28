@@ -19,6 +19,11 @@ static var COL := {"wet": Color("4a3a26"), "dry": Color("a58f66"), "glow": Color
 
 ## the second companion is elder Verdlin and it is the one walking with him, near this place
 static func verdlin_here(level: Node, at: Vector2) -> bool:
+	if level.get("v6") != null and level.v6.party is PartyCall:      # step 130: it was called here once and woke this ground
+		for p in level.get_meta("verdlin_woke", []):
+			if (p as Vector2).distance_to(at) < VERDLIN_R:
+				return true
+		return false
 	var c: Node2D = level.get("companion")
 	return c != null and String(c.get("kind_id")).begins_with("verdlin") and c.global_position.distance_to(at) < VERDLIN_R
 
@@ -94,6 +99,7 @@ class Soil extends V6.Base:
 	func _ready() -> void:
 		z_index = 2
 		add_to_group("v6_soil")
+		add_to_group("v6_power")
 		soil = String(d.get("soil", "wet"))
 		if not bool(d.get("on_ledge", false)):         # (on a one-way ledge its y is given: the ray would look through it)
 			drop_to_floor.call_deferred()
@@ -116,6 +122,33 @@ class Soil extends V6.Base:
 			return "tool"
 		return ""
 
+	## step 130 (Q177): is Verdlin wanted here ("grow": it alone can grow this; "wake": its breath makes his own seeds quick)
+	func call_open(key: String) -> bool:
+		if key != String(d.get("id", "")) and key != "wake":
+			return false
+		if key == "wake":
+			return String(d.get("by", "")) != "verdlin" and soil == "wet" and not V6Mush.verdlin_here(level, global_position)
+		return state == "bare" and st().all_of(d.get("needs", []))
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		var by_it := String(d.get("by", "")) == "verdlin"
+		if who != "verdlin" or absf(body.global_position.x - global_position.x) > (float(d.get("r", 160.0)) + 30.0 if by_it else 460.0) \
+				or absf(body.global_position.y - global_position.y) > (260.0 if by_it else 460.0) or not st().all_of(d.get("needs", [])):
+			return false
+		if not by_it and not call_open("wake"):
+			return false
+		var woke: Array = level.get_meta("verdlin_woke", [])
+		woke.append(global_position)
+		if not by_it:                                 # (its breath runs through the whole wet meadow)
+			for n in get_tree().get_nodes_in_group("v6_soil"):
+				if String(n.d.get("by", "")) != "verdlin" and String(n.soil) == "wet":
+					woke.append((n as Node2D).global_position)
+		level.set_meta("verdlin_woke", woke)
+		if by_it and state == "bare":
+			plant()
+			held = soil == "wet"                     # (it goes away again: what it grew stays)
+		return true
+
 	func plant() -> void:
 		if state != "bare":
 			return
@@ -130,6 +163,8 @@ class Soil extends V6.Base:
 		_press = maxf(0.0, _press - delta)
 		match state:
 			"bare":
+				if String(d.get("by", "")) == "verdlin" and st().party is PartyCall:
+					return                                 # (step 130: power_by)
 				if String(d.get("by", "")) == "verdlin":     # TASK_49 (L6-B): no seed of his: Verdlin grows it where it stands by it
 					if V6Mush.verdlin_here(level, global_position) and near_actor(float(d.get("r", 160.0)), 200.0) and st().all_of(d.get("needs", [])):
 						plant()

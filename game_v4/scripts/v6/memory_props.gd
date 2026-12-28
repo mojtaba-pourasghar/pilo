@@ -245,6 +245,7 @@ class Emblems extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_emblems")
+		add_to_group("v6_power")
 		var orders: Array = d.orders
 		var i := V6.seeded_index(Dev.env("KEY_SEED"), "l7_emblems", orders.size()) if Dev.env("KEY_SEED") != "" else randi() % orders.size()
 		order = orders[i]
@@ -279,7 +280,20 @@ class Emblems extends V6.Base:
 		if near("strike", 120.0) or (absf(at.x - float(s.x)) < 110.0 and absf(at.y - float(s.y)) < 200.0):
 			place("strike")
 
+	## step 130: Verdlin / Pilo is called to its socket and wakes the emblem with its own power
+	func call_open(key: String) -> bool:
+		return ready_for(key)
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		var role: String = {"verdlin": "grow", "pilo": "small"}.get(who, "")
+		if role == "" or not ready_for(role) or body.global_position.distance_to(at_of(socket(role))) > 130.0:
+			return false
+		place(role)
+		return true
+
 	func companion_ok(role: String) -> bool:
+		if st().party is PartyCall:
+			return false
 		var c: Companion = level.get("companion")
 		if c == null:
 			return false

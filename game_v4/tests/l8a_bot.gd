@@ -262,6 +262,8 @@ func up_vine(x: float, top: float, side: float) -> void:
 
 
 func as_companion(kind: String, form := 1) -> void:
+	if level.v6.party is PartyCall:                   # step 130: nobody walks with him
+		return
 	if dead:
 		return
 	var c: Companion = level.companion
@@ -287,6 +289,9 @@ func lair() -> void:
 ## the helper steps out beside the hero: walk it onto its job
 func helper_job_near(post_id: String, flag: String) -> void:
 	if dead:
+		return
+	if level.v6.party is PartyCall:
+		await call_flag(flag)
 		return
 	var p: Party = level.v6.party
 	var post: Dictionary = {}

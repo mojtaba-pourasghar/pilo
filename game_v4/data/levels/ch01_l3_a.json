@@ -179,27 +179,13 @@
    "w": 320
   }
  ],
- "party": {
-  "hero": "grandfather",
-  "companion": "pilo_elder",
-  "helper": "tamrel",
-  "posts": [
-   {
-    "id": "t1",
-    "helper": "tamrel",
-    "x": 1540,
-    "y": 2490,
-    "line": "l3a_help_t1"
-   },
-   {
-    "id": "t2",
-    "helper": "tamrel",
-    "x": 2790,
-    "y": 1000,
-    "line": "l3a_help_t2"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "calls": [
+    {"id": "t1", "who": "tamrel", "x": 1560, "y": 2490, "zone": 170, "jobs": ["s2_plank"], "line": "l3a_help_t1"},
+    {"id": "t2", "who": "tamrel", "x": 2740, "y": 1000, "zone": 170, "jobs": ["g1_open"], "line": "l3a_help_t2"},
+    {"id": "t3", "who": "tamrel", "x": 3080, "y": 1000, "zone": 170, "jobs": ["lv2"]},
+    {"id": "p1", "who": "pilo", "x": 5180, "y": 1000, "zone": 170, "jobs": ["s5_latch"], "form": 1}
+  ]},
  "props": [
   {
    "type": "walkway",

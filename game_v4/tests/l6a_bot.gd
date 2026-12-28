@@ -114,6 +114,8 @@ func wait_still(cond: Callable, limit: float, what: String) -> void:
 
 ## walk as a companion: ✦ until it is the one with him
 func as_companion(kind: String, form := 1) -> void:
+	if level.v6.party is PartyCall:                   # step 130: nobody walks with him
+		return
 	var c: Companion = level.companion
 	for i in 4:
 		if String(c.kind_id) == kind and (kind != "pilo_elder" or c.current_form() == form):
@@ -196,6 +198,9 @@ func bridge() -> void:
 	if way() == "helper":
 		await helper_job("f1", "soil_read")
 		check(bed.wet_mound(0).d.good, "Fenwyl's light marks the wet mounds")
+	if way() == "companion":
+		await call_ask("v1")
+		check(V6Mush.verdlin_here(level, bed.wet_mound(5).global_position), "Verdlin woke the wet meadow")
 	# down the left vine to the meadow and plant the six wet mounds
 	await walk(1760.0, 30.0, "down to the meadow")
 	for c in 6:
@@ -232,8 +237,8 @@ func cave() -> void:
 	await until(func(): return Pieces.has("P6"), 3.0, "P6 taken")
 	await as_companion("pilo_elder", 1)
 	var crack := task("crack_open")
-	await walk(4330.0, 20.0, "to the crack")
-	await until(func(): return crack.done, 8.0, "done: crack_open")
+	await job("crack_open")
+	check(crack.done, "the crack is open")
 	await walk(4560.0, 40.0, "through the crack's gate")
 
 
@@ -249,13 +254,13 @@ func crowns() -> void:
 	# Q155: the net (Pilo SMALL), then the roof over the vine (Verdlin)
 	await as_companion("pilo_elder", 1)
 	var net := task("vine_down")
-	await walk(4960.0, 16.0, "to the root net")
-	await until(func(): return net.done, 10.0, "done: vine_down")
+	await job("vine_down")
+	check(net.done, "the net is open")
 	await secs(1.2)
 	check(not level.v6.has("vine_roof"), "the spore cloud still shuts the vine before Verdlin's roof")
 	await as_companion("verdlin_elder")
 	var roof := soil("s4v")
-	await walk(5010.0, 16.0, "beside the vine")
+	await call_ask("v2", 5010.0)
 	await wait_still(func(): return roof.state == "grown", 20.0, "Verdlin's roof grows over the vine")
 	await secs(1.0)
 	await walk(5120.0, 16.0, "to the vine")
@@ -316,5 +321,5 @@ func deed() -> void:
 		return
 	await as_companion("verdlin_elder")
 	var n := task("deed_water")
-	await walk(7950.0, 30.0, "to the planted mushrooms")
-	await until(func(): return n.done, 10.0, "done: deed_water")
+	await job("deed_water")
+	check(n.done, "the mushrooms are watered")

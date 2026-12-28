@@ -84,7 +84,6 @@ func bridges() -> void:
 	await walk(1900.0, 30.0, "to the broken bridges")
 	if args.has("fall"):
 		await drop_and_climb(2300.0, 2030.0)
-	await as_companion("verdlin")
 	await job("bridge_grown")
 	await walk(2890.0, 30.0, "over Verdlin's bridge")
 	await as_form(2)
@@ -119,6 +118,8 @@ func drop_and_climb(into: float, vine: float) -> void:
 
 
 func as_form(form: int) -> void:
+	if level.v6.party is PartyCall:                   # step 130: nobody walks with him
+		return
 	if dead:
 		return
 	var c: Companion = level.companion

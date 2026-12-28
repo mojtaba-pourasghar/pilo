@@ -212,41 +212,14 @@
    "depth": 1300
   }
  ],
- "party": {
-  "hero": "grandfather",
-  "companion": "pilo_elder",
-  "helper": "tamrel",
-  "posts": [
-   {
-    "id": "f1",
-    "helper": "fenwyl",
-    "x": 1650,
-    "y": 1000,
-    "line": "l5a_help_f1"
-   },
-   {
-    "id": "t1",
-    "helper": "tamrel",
-    "x": 1430,
-    "y": 1000,
-    "line": "l5a_help_t1"
-   },
-   {
-    "id": "f2",
-    "helper": "fenwyl",
-    "x": 3450,
-    "y": 1700,
-    "line": "l5a_help_f2"
-   },
-   {
-    "id": "t2",
-    "helper": "tamrel",
-    "x": 7450,
-    "y": 2000,
-    "line": "l5a_help_t2"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "calls": [
+    {"id": "t1", "who": "tamrel", "x": 1430, "y": 1000, "zone": 110, "jobs": ["s2_posts"], "line": "l5a_help_t1"},
+    {"id": "f1", "who": "fenwyl", "x": 1650, "y": 1000, "zone": 110, "jobs": ["g2_read"], "opt": true, "line": "l5a_help_f1"},
+    {"id": "p1", "who": "pilo", "x": 3000, "y": 1700, "zone": 170, "jobs": ["wheel_on"], "form": 2},
+    {"id": "f2", "who": "fenwyl", "x": 3450, "y": 1700, "zone": 170, "jobs": ["ch_read"], "opt": true, "line": "l5a_help_f2"},
+    {"id": "t2", "who": "tamrel", "x": 7440, "y": 2000, "zone": 170, "jobs": ["deed_fence"], "line": "l5a_help_t2"}
+  ]},
  "props": [
   {
    "type": "walkway",

@@ -292,20 +292,13 @@
    ]
   ]
  ],
- "party": {
-  "hero": "arsam",
-  "companion": "companion_fox",
-  "helper": "quorin",
-  "posts": [
-   {
-    "id": "q1",
-    "helper": "quorin",
-    "x": 2410,
-    "y": 1230,
-    "line": "l3b_help_q1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "calls": [
+    {"id": "q1", "who": "quorin", "x": 2410, "y": 1230, "zone": 170, "jobs": ["b_log"], "line": "l3b_help_q1"},
+    {"id": "p1", "who": "pilo", "x": 3690, "y": 1400, "zone": 170, "jobs": ["s3_inside"], "form": 1},
+    {"id": "p2", "who": "pilo", "x": 4220, "y": 1400, "zone": 170, "jobs": ["s4_lit"]},
+    {"id": "p3", "who": "pilo", "x": 5500, "y": 1350, "zone": 170, "jobs": ["s4_plate"], "form": 2}
+  ]},
  "props": [
   {
    "type": "walkway",

@@ -5,7 +5,10 @@ extends Party
 ## "needs": [flags], "from": -1 | 1}]}. Nobody walks behind the hero. At a work place the player is told to call the companion of
 ## that work; he comes in from off the screen, the WHOLE game goes to him (camera, stick, jump, his own power button), with no limit
 ## of time or distance, while the hero stands safe; when the work is done the player is told to switch to the hero, and the companion
-## walks out of the scene. "who": a helper's id, or "pilo" (Pilo; in the old world the elder cub).
+## walks out of the scene. "who": a helper's id, or "pilo" (Pilo; in the old world the elder cub), or "verdlin".
+## Step 130 (Q177, L3-L8): "ask": "group:key" instead of "jobs": a thing of that group says itself whether it wants him now
+## (call_open(key)) and takes his power (power_by(who, body) -> bool); "opt": an easier way, offered by the button, never asked for;
+## "or_flag": it is done another way; "swim": a job under water (the hero may call from the water, and both keep their breath).
 
 const STEP_IN := 360.0          ## he comes in from this far beside the hero
 const ENTER_MAX := 2.4          ## seconds at most until he is there
@@ -21,6 +24,7 @@ var _told := {}                 ## messages already said (call id + "in" / "out"
 var _rig: Node2D
 var _anim := ""
 var _anim_t := 0.0
+var _held: Array = []           ## where a swimming hero waits, and his breath (nothing happens to him meanwhile)
 var _flash := 0.0               ## his power, away from a job (seconds left of the pose)
 
 
@@ -47,6 +51,9 @@ func _exit_tree() -> void:
 
 ## name, colour and power of a member (Pilo is no helper of party.json)
 func def_of(who: String) -> Dictionary:
+	if who == "verdlin":
+		return {"name": "companion_verdlin_elder_short" if String(level.data.get("companion_id", "")) == "pilo_elder" else "companion_verdlin_short",
+			"rig": "verdlin_elder", "color": "6f8f4a", "roles": ["pilo"], "utility": {"id": "grow", "name": "power_grow"}}
 	if who != "pilo":
 		return cfg.helpers[who]
 	var elder := String(level.data.get("companion_id", "")) == "pilo_elder"
@@ -77,7 +84,30 @@ func place(p: Dictionary) -> Vector2:
 
 
 func finished(p: Dictionary) -> bool:
+	if p.d.has("or_flag") and level.v6.has(String(p.d.or_flag)):
+		return true
+	if p.d.has("ask"):
+		return not _asked_for(p)
 	return level.v6.all_of(p.d.jobs)
+
+
+func _asked_for(p: Dictionary) -> bool:
+	var ask := String(p.d.ask).split(":")
+	for n in get_tree().get_nodes_in_group(ask[0]):
+		if bool(n.call("call_open", ask[1] if ask.size() > 1 else "")):
+			return true
+	return false
+
+
+## his job can be done now (a job that still waits for a piece or another flag asks for nobody)
+func _ripe(p: Dictionary) -> bool:
+	var any := false
+	for n in get_tree().get_nodes_in_group("v6_task"):
+		if (p.d.get("jobs", []) as Array).has(String(n.d.flag)) and String(n.d.get("who", "hero")) == String(p.d.who) and not bool(n.done):
+			any = true
+			if String(n.call("missing")) == "":
+				return true
+	return not any
 
 
 func near_post() -> Dictionary:
@@ -87,7 +117,7 @@ func near_post() -> Dictionary:
 	var best: Dictionary = {}
 	var bd := INF
 	for p in posts:
-		if finished(p) or not level.v6.all_of(p.d.get("needs", [])):
+		if finished(p) or not level.v6.all_of(p.d.get("needs", [])) or not _ripe(p):
 			continue
 		var at := place(p)
 		var dx := absf(hero.global_position.x - at.x)
@@ -99,7 +129,10 @@ func near_post() -> Dictionary:
 
 func can_switch() -> bool:
 	var hero: HeroBody = level.hero
-	return body == null and not near_post().is_empty() and hero.is_on_floor() and hero.pose == "" and not hero.frozen
+	if body != null or hero.pose != "" or hero.frozen:
+		return false
+	var p := near_post()
+	return not p.is_empty() and (hero.is_on_floor() or (hero.swimming and bool(p.d.get("swim", false))))
 
 
 ## the line of the goal chip while a switch is asked for ("" = the goal itself)
@@ -107,7 +140,7 @@ func prompt() -> String:
 	if body != null:
 		return Strings.t("call_back") % hero_name() if finished(active) else ""
 	var p := near_post()
-	return "" if p.is_empty() else Strings.t("call_who") % Strings.t(String(p.h.name))
+	return "" if p.is_empty() or bool(p.d.get("opt", false)) else Strings.t("call_who") % Strings.t(String(p.h.name))
 
 
 func _tell(key: String) -> void:
@@ -130,12 +163,12 @@ func switch_to_near() -> bool:
 	if far < 300.0 and _reach(hero, -first) > far:
 		_side = -first
 		far = _reach(hero, -first)
-	if far < 90.0:                            # (no way in: he steps out beside him)
+	if far < 90.0 or hero.swimming:                            # (no way in: he steps out beside him)
 		_side = 0.0
 	body = HeroBody.new()
 	body.name = "HelperBody"
 	var x: float = hero.global_position.x + _side * far
-	body.position = Vector2(x, float(level.floor_below(x, hero.global_position.y - 220.0)) - 2.0) if _side != 0.0 else hero.global_position + Vector2(0.0, -2.0)
+	body.position = Vector2(x, float(level.floor_below(x, hero.global_position.y - 90.0)) - 2.0) if _side != 0.0 else hero.global_position + Vector2(0.0, -2.0)
 	body.facing = -_side if _side != 0.0 else hero.facing
 	body.z_index = 5
 	_ctl = TouchControl.new()                 # (his own legs until he is there; never in the tree: it reads no finger)
@@ -148,7 +181,7 @@ func switch_to_near() -> bool:
 	hero.add_collision_exception_with(body)
 	body.ranged = false
 	body.power = use_power
-	_rig = make_rig(String(p.d.who))
+	_rig = make_rig(String(p.d.who), int(p.d.get("form", 0)))
 	body.add_child(_rig)
 	_rig.modulate.a = 0.0
 	hero.control = null
@@ -156,6 +189,7 @@ func switch_to_near() -> bool:
 	level.control.hero = body
 	level.cam.set("hero", body)
 	phase = "enter"
+	_held = [hero.global_position, hero.breath]
 	_enter_t = 0.0
 	switches[p.d.id] = int(switches.get(p.d.id, 0)) + 1
 	Snd.play("switch_role", -6.0)
@@ -184,18 +218,23 @@ func _reach(hero: HeroBody, s: float) -> float:
 	return absf(x - hero.global_position.x)
 
 
-func make_rig(who: String) -> Node2D:
+## `want`: the form this job asks for (0: the one he has): small for a hole, big for a heavy thing; no button is needed for it
+func make_rig(who: String, want := 0) -> Node2D:
 	if who != "pilo":
-		return BlankRig.make(String(cfg.helpers[who].rig))
+		return BlankRig.make(String(def_of(who).rig))
 	var fox := FoxRig.new()
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
 	var c: Companion = level.companion
 	var elder := c != null and c.kind_id == "pilo_elder"
-	var form := 1 if elder or c == null else c.current_form()
+	var form := 1 if elder or c == null else (clampi(want, 1, 3) if want > 0 else c.current_form())
 	fox.build(d.stages[form - 1].rig)
 	if elder:
 		fox.modulate = Companion.ELDER_TINT
 	fox.scale = Vector2.ONE * (float(c._cfg.scale) if c != null else 0.085)
+	if elder and want > 0:
+		fox.scale = Vector2.ONE * c._elder_base() * (Companion.ELDER_FORM2 if want == 2 else (Companion.ELDER_FORM3 if want >= 3 else 1.0))
+	elif c != null and want > 0:
+		fox.scale = Vector2.ONE * float(d.stage_rules[str(form)].scale)
 	fox.set_meta("k", fox.scale.x)
 	return fox
 
@@ -211,8 +250,12 @@ func use_power() -> bool:
 				and bool(n.call("near_actor", float(n.d.get("r", 95.0)))):
 			pressed = n
 			return true
+	for n in get_tree().get_nodes_in_group("v6_power"):       # (a thing that takes his power by itself)
+		if bool(n.call("power_by", who, body)):
+			_flash = 0.5
+			return true
 	_flash = 0.5
-	if who != "quorin" and who != "pilo":
+	if who != "quorin" and who != "pilo" and who != "verdlin":
 		return false                                  # (a close blow: HeroBody's own strike)
 	var best: Node2D = null
 	var bd := 520.0
@@ -256,10 +299,12 @@ func switch_back(reason := "button") -> void:
 	if body == null:
 		return
 	var hero: HeroBody = level.hero
+	if hero.swimming and _held.size() == 2:
+		hero.breath = float(_held[1])
 	level.control.hero = hero
 	hero.control = level.control
 	level.cam.set("hero", hero)
-	hero.remove_collision_exception_with(body)
+	# (the hero keeps his exception with him: one who walks out never pushes the hero)
 	if _ctl == null:
 		_ctl = TouchControl.new()
 	body.control = _ctl
@@ -329,14 +374,28 @@ func _physics_process(delta: float) -> void:
 		return
 	if body == null:
 		var p := near_post()
-		if not p.is_empty():
+		if not p.is_empty() and not bool(p.d.get("opt", false)):
 			_tell(String(p.d.id) + "in")
 		return
 	_flash = maxf(0.0, _flash - delta)
+	var wet: bool = bool(active.d.get("swim", false))
+	if hero.swimming:                                 # he waits in the water, holding on where he is
+		hero.global_position = _held[0]
+		hero.velocity = Vector2.ZERO
+		hero.breath = float(_held[1])
+	elif hero.is_on_floor() and hero.get_platform_velocity().length() < 1.0:      # nothing pushes him about while he waits
+		hero.global_position.x = (_held[0] as Vector2).x
+	if wet:
+		body.breath = HeroBody.BREATH_MAX
 	_rig.modulate.a = move_toward(_rig.modulate.a, 1.0, delta * 3.5)
 	if phase == "enter":
 		_enter_t += delta
-		var to := hero.global_position.x + signf(place(active).x - hero.global_position.x + 0.01) * 95.0
+		var off := clampf(place(active).x - hero.global_position.x, -95.0, 95.0)      # (beside the work, never past it)
+		if absf(off) < 55.0:
+			off = 55.0 * (signf(off) if absf(off) > 20.0 else (_side if _side != 0.0 else 1.0))
+		var to := hero.global_position.x + off
+		if absf(float(level.floor_below(to, hero.global_position.y - 90.0)) - hero.global_position.y) > 60.0:      # (a pit beside him: he stops at his side)
+			to = hero.global_position.x + _side * 60.0
 		var dx := to - body.global_position.x
 		_ctl.run = signf(dx) * 0.85
 		if absf(dx) < 26.0 or _enter_t > ENTER_MAX or _side == 0.0 and _enter_t > 0.3:
@@ -352,7 +411,7 @@ func _physics_process(delta: float) -> void:
 	_move_rig(_rig, body, delta, pressed != null and absf(body.velocity.x) < 40.0, _flash > 0.0)
 	if finished(active):
 		_tell(String(active.d.id) + "out")
-	if body.global_position.y > float(level.BOTTOM) - 200.0 or body.swimming:      # (no limit of distance; he only never swims or falls away)
+	if body.global_position.y > float(level.BOTTOM) - 200.0 or (body.swimming and not wet):      # (no limit of distance; he only never swims or falls away)
 		body.global_position = hero.global_position + Vector2(-70.0 * hero.facing, -6.0)
 		body.velocity = Vector2.ZERO
 		body.swimming = false

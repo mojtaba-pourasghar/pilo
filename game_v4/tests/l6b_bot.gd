@@ -58,8 +58,7 @@ func valley() -> void:
 	await until(func(): return egg.done, 6.0, "done: verdlin_out")
 	await secs(0.4)
 	check(Inventory.has_companion("verdlin"), "Verdlin hatched, free")
-	await as_companion("verdlin")
-	await walk(900.0, 20.0, "to the wet soil")
+	await call_ask("v1", 880.0)
 	await until(func(): return level.v6.has("g1_grown"), 25.0, "Verdlin's mushroom stands (the gate opens)")
 	await walk(1440.0, 30.0, "over the root wall")
 
@@ -134,15 +133,9 @@ func under_caps() -> void:
 	if dead:
 		return
 	await walk(3300.0 - 70.0, 30.0, "down under the caps")
-	await as_companion("pilo", 1)
-	var lamp := task("s3_lit")
-	await walk(3240.0, 20.0, "to the dark")
-	await until(func(): return lamp.done, 10.0, "done: s3_lit")
+	await job("s3_lit")
 	await walk(3700.0, 40.0, "through the dark")
-	await as_companion("verdlin")
-	var br := task("root_bridge")
-	await walk(3790.0, 20.0, "to the dark pit")
-	await until(func(): return br.done, 10.0, "done: root_bridge")
+	await job("root_bridge")
 	await secs(0.8)
 	await walk(4520.0, 30.0, "over the root bridge")
 	await walk(4660.0, 20.0, "to the vine up to the crowns")
@@ -172,10 +165,7 @@ func crowns_b() -> void:
 		for h in pairs[k]:
 			await leap(float(h[0]), 1.0, float(h[1]), 1000.0, 0.75)
 		k += 1
-	await as_companion("pilo", 1)
-	var lock := task("key_ok")
-	await walk(6460.0, 20.0, "to the stem's hole")
-	await until(func(): return lock.done, 10.0, "done: key_ok (Pilo small)")
+	await job("key_ok")
 	await walk(6270.0, 12.0, "to the vine down")
 	var time := 0.0
 	while time < 9.0 and not dead:
@@ -206,10 +196,7 @@ func cap_door() -> void:
 		return
 	var door: Node2D = prop("v6_capdoor")
 	if way() == "companion":
-		await as_companion("verdlin")
-		var two := task("two_held")
-		await walk(6720.0, 20.0, "to the caps")
-		await until(func(): return two.done, 8.0, "done: two_held")
+		await job("two_held")
 		await walk(6780.0, 20.0, "before the door")
 		var tries := 0
 		while not door.done and tries < 3 and not dead:
@@ -251,7 +238,6 @@ func cap_door() -> void:
 func king() -> void:
 	if dead:
 		return
-	await as_companion(String(args.get("with", "verdlin")), 1)
 	var gate: Node2D = prop("v6_arena_gate")
 	await walk((gate.rigs[arena_who()] as Node2D).global_position.x, 30.0, "the helper gate")
 	await until(func(): return gate.chosen == arena_who(), 4.0, "%s is picked for the arena" % arena_who())

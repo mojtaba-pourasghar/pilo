@@ -77,7 +77,6 @@ func memory_room() -> void:
 func crystal_cave() -> void:
 	if dead:
 		return
-	await as_companion("pilo", 1)
 	await job("crystal_lit")
 	await walk(1420.0, 30.0, "to the crystal cave")
 	await cross_beats()
@@ -93,14 +92,12 @@ func upper_garden() -> void:
 		return
 	await walk(2100.0, 20.0, "to the vine up")
 	await up_vine(2100.0, 1200.0, 1.0)
-	await as_companion("verdlin")
 	var m := soil("arbor")
-	await walk(2800.0, 20.0, "the wet mound")
+	await call_ask("v0")
 	await wait_still(func(): return m.state == "grown", 20.0, "Verdlin grows the platform")
 	await leap(2660.0, 1.0, 2830.0, 1030.0, 0.8)
 	await leap(2880.0, 1.0, 3060.0, 860.0, 0.9)
 	await job("note_grow")
-	await as_companion("pilo", 1)
 	await walk(3610.0, 30.0, "to the upper garden's rope")
 	await walk(2900.0, 50.0, "the rope down to the hall")
 
@@ -150,20 +147,16 @@ func song_and_waves() -> void:
 	if way() == "helper":
 		await helper_job("d1", "music_box")
 	var started := t
-	if way() == "companion":                   # both left on their stones with «بمان»; then only the arrow is his
-		for who in [["pilo", "spark"], ["verdlin", "grow"]]:
-			await as_companion(String(who[0]))
-			await walk(float(lull.d.stones[who[1]]), 20.0, "the %s stone" % who[1])
-			await secs(1.2)
-			level.v6.get_meta("hud").press_order()
-			await until(func(): return lull.seated.has(who[1]), 4.0, "%s stays on its stone" % who[0])
-		await as_companion("pilo", 1)
+	if way() != "helper":                      # Pilo and Verdlin wake their stones; then only the arrow is his
+		await call_ask("p3")
+		check(lull.seated.has("spark"), "Pilo woke the spark stone")
+	await call_ask("v2")
+	check(lull.seated.has("grow"), "Verdlin woke the grow stone")
 	await sing(lull, "lullaby_done", 12)
 	check(level.v6.has("lullaby_done"), "the lullaby is sung in order %s (%.0f s, %d wrong)" % [str(lull.order), t - started, lull.wrong])
 	await hold_the_hall(w)
 	if lull.d.has("encore") and not dead:
 		var from := t
-		await as_companion("pilo", 1)
 		await job("bell_rung")
 		await sing(lull, "encore_done", 30)
 		check(level.v6.has("encore_done"), "the further verses are sung after the waves (%.0f s, %d wrong)" % [t - from, lull.wrong])
@@ -187,14 +180,7 @@ func sing(lull: Node2D, flag: String, most: int) -> void:
 		elif lull.seated.has(note) or (way() == "helper" and note == "spark"):
 			await secs(1.0)
 		else:
-			await as_companion("pilo" if note == "spark" else "verdlin", 1)
-			var x := float(lull.d.stones[note])
-			var a: HeroBody = level.v6.actor()
-			if absf(a.global_position.x - x) < 60.0:       # already there: step off and back so it sounds again
-				await walk(x + 220.0, 20.0, "off the stone")
-			await walk(x, 20.0, "the %s stone" % note)
-			var v: int = lull.verse
-			await until(func(): return lull.at > before or lull.verse != v or level.v6.has(flag), 3.0, "", true)
+			check(false, "a stone that nobody woke: " + note)
 
 
 func hold_the_hall(w: Node2D) -> void:

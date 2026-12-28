@@ -98,7 +98,7 @@ func switch_to_near() -> bool:
 	hero.velocity.x = 0.0
 	level.control.hero = body
 	level.cam.set("hero", body)
-	work_left = float(cfg.switch.work_seconds) + float(Inventory.helper_fx(String(p.d.helper)).work_seconds)
+	work_left = float(cfg.switch.work_seconds)
 	work_total = work_left
 	switches[p.d.id] = int(switches.get(p.d.id, 0)) + 1
 	if int(switches[p.d.id]) == 1 and p.d.has("line"):

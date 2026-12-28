@@ -123,27 +123,14 @@
    "depth": 90
   }
  ],
- "party": {
-  "hero": "arsam",
-  "companion": "companion_fox",
-  "helper": "quorin",
-  "posts": [
-   {
-    "id": "q1",
-    "helper": "quorin",
-    "x": 2850,
-    "y": 3400,
-    "line": "l5b_help_q1"
-   },
-   {
-    "id": "d1",
-    "helper": "dravo",
-    "x": 3680,
-    "y": 2800,
-    "line": "l5b_help_d1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "calls": [
+    {"id": "q1", "who": "quorin", "x": 2860, "y": 3400, "zone": 170, "jobs": ["fruit_down"], "line": "l5b_help_q1"},
+    {"id": "d1", "who": "dravo", "x": 3690, "y": 2800, "zone": 130, "jobs": ["gear_forged"], "line": "l5b_help_d1", "or_flag": "axle_held"},
+    {"id": "p0", "who": "pilo", "x": 4130, "y": 2800, "zone": 130, "ask": "v6_gears:axle", "opt": true, "form": 2},
+    {"id": "p1", "who": "pilo", "x": 4370, "y": 2800, "zone": 100, "jobs": ["s4_lit"]},
+    {"id": "p2", "who": "pilo", "x": 4960, "y": 2260, "zone": 170, "ask": "v6_hold:knot", "form": 2}
+  ]},
  "props": [
   {
    "type": "walkway",

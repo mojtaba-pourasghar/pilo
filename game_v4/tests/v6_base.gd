@@ -246,3 +246,35 @@ func arena_drive(a: Arena, mode: String) -> void:
 	if close_enough and (a.window_t > 0.0 or (hero_step and a._behind(h.pos)) or mode == "hit_only"):
 		a.do_attack()
 		a.do_special()
+
+
+## step 130 (Q177): the call `id` done as the player does it: at the work place the switch button, the one who comes stands at each
+## job, his power button, back to the hero. True = the message then says to switch back / the thing asks for nobody any more.
+func do_call(id: String) -> bool:
+	var p := level.v6.party as PartyCall
+	var c: Dictionary = p.posts.filter(func(q): return String(q.d.id) == id)[0]
+	put(p.place(c).x, p.place(c).y - 100.0)
+	await secs(0.7)
+	if not p.can_switch() or String(p.near_post().d.id) != id or not p.switch_to_near():
+		return false
+	for i in 240:
+		if p.phase == "work":
+			break
+		await process_frame
+	var spots: Array = []
+	for f in c.d.get("jobs", []):
+		for n in get_nodes_in_group("v6_task"):
+			if String(n.d.flag) == String(f) and String(n.d.who) == String(c.d.who):
+				spots.append(n)
+	if spots.is_empty():
+		spots.append(null)
+	for n in spots:
+		var at: Vector2 = p.place(c) if n == null else (n as Node2D).global_position
+		put(at.x, at.y - 100.0)
+		await secs(0.6)
+		level.control.fire = true
+		await secs(0.4 if n == null else float(n.d.get("hold", 1.4)) + 0.4)
+	var good := p.finished(c)
+	p.switch_back("button")
+	await secs(0.2)
+	return good

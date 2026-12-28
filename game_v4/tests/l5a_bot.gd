@@ -345,17 +345,7 @@ func _hop_to(x: float, y: float) -> void:
 func wheel() -> void:
 	if dead:
 		return
-	var w := task("wheel_on")
-	await walk(w.global_position.x, 30.0, "to the water wheel")
-	var hud = level.v6.get_meta("hud")
-	var n := 0
-	while int(level.companion.call("current_form")) != 2 and n < 4:
-		hud.press_form()
-		await secs(0.4)
-		n += 1
-	check(int(level.companion.call("current_form")) == 2, "✦ the elder cub in form 2 (heavy)")
-	await until(func(): return w.done, 10.0, "done: wheel_on (the elder cub turns the wheel; its axle lifts the rock)")
-	hud.press_form()
+	await job("wheel_on")
 	await secs(0.3)
 
 

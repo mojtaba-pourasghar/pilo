@@ -139,27 +139,18 @@
    ]
   ]
  ],
- "party": {
-  "hero": "arsam",
-  "companion": "companion_fox",
-  "helper": "quorin",
-  "posts": [
-   {
-    "id": "q1",
-    "helper": "quorin",
-    "x": 1960,
-    "y": 2000,
-    "line": "l7b_help_q1"
-   },
-   {
-    "id": "d1",
-    "helper": "dravo",
-    "x": 3310,
-    "y": 2000,
-    "line": "l7b_help_d1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "calls": [
+    {"id": "v0", "who": "verdlin", "x": 2800, "y": 1200, "zone": 140, "ask": "v6_soil:arbor"},
+    {"id": "p1", "who": "pilo", "x": 1500, "y": 2000, "zone": 170, "jobs": ["crystal_lit"]},
+    {"id": "p2", "who": "pilo", "x": 520, "y": 2000, "zone": 200, "jobs": ["crystal_deep", "note_spark"]},
+    {"id": "v1", "who": "verdlin", "x": 3440, "y": 860, "zone": 170, "jobs": ["note_grow"]},
+    {"id": "p3", "who": "pilo", "x": 2260, "y": 2000, "zone": 115, "ask": "v6_lullaby:spark", "or_flag": "music_box"},
+    {"id": "v2", "who": "verdlin", "x": 2500, "y": 2000, "zone": 115, "ask": "v6_lullaby:grow"},
+    {"id": "q1", "who": "quorin", "x": 1930, "y": 2000, "zone": 140, "jobs": ["blink"], "opt": true, "line": "l7b_help_q1"},
+    {"id": "d1", "who": "dravo", "x": 3160, "y": 2000, "zone": 100, "jobs": ["music_box"], "opt": true, "line": "l7b_help_d1"},
+    {"id": "d2", "who": "dravo", "x": 3400, "y": 2000, "zone": 120, "jobs": ["tower"], "opt": true}
+  ]},
  "props": [
   {
    "type": "walkway",

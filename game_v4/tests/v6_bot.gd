@@ -285,8 +285,52 @@ func job(flag: String) -> void:
 	if dead:
 		return
 	var n := task(flag)
+	if level.v6.has(flag):
+		return
+	if level.v6.party is PartyCall:                   # step 130: another's job: he is called for it
+		for m in get_nodes_in_group("v6_task"):
+			if String(n.d.get("who", "hero")) != "hero" and String(m.d.flag) == flag and String(m.d.get("who", "hero")) == "hero":
+				n = m
+		if String(n.d.get("who", "hero")) != "hero":
+			await call_flag(flag)
+			return
 	await walk(n.global_position.x, 30.0, "job " + flag)
 	await until(func(): return n.done, 8.0, "done: " + flag)
+
+
+## step 130: the call that has this job ("letter": only a call whose id begins so: two of them may know the same job)
+func call_flag(flag: String, letter := "") -> void:
+	for q in level.v6.party.posts:
+		if (q.d.get("jobs", []) as Array).has(flag) and (letter == "" or String(q.d.id).begins_with(letter)):
+			await call_job(String(q.d.id), q.d.jobs)
+			return
+	check(false, "a call for " + flag)
+
+
+## step 130: a call of a thing that takes his power by itself ("ask"): walk there, call, onto it, the power button, back
+func call_ask(id: String, at := INF, when := Callable()) -> void:
+	if dead:
+		return
+	var p: PartyCall = level.v6.party
+	var c: Dictionary = {}
+	for q in p.posts:
+		if String(q.d.id) == id:
+			c = q
+	if absf(level.v6.actor().global_position.x - p.place(c).x) > float(c.d.zone) - 20.0:
+		await walk(p.place(c).x, 40.0, "the work place " + id)
+	await until(func(): return p.can_switch() and String(p.near_post().d.id) == id, 8.0, "%s can be called (%s)" % [String(c.d.who), id])
+	if dead:
+		return
+	level.v6.get_meta("hud").press_switch()
+	await until(func(): return p.phase == "work", 4.0, "%s came in and has the game" % String(c.d.who))
+	await walk(at if at < INF else p.place(c).x, 24.0, "%s to its place" % String(c.d.who), 14.0)
+	await secs(0.3)
+	if when.is_valid():
+		await until(when, 4.0, "", true)
+	level.control.fire = true
+	await secs(0.4)
+	level.v6.get_meta("hud").press_switch()
+	await until(func(): return level.v6.actor() == level.hero and p.leaving.is_empty(), 4.0, "%s left the scene" % String(c.d.who))
 
 
 ## step 129 (Q174): walk to the work place, call the companion of that work, play him (walk, his power button), switch back
@@ -321,6 +365,9 @@ func call_job(id: String, flags: Array) -> void:
 
 func helper_job(post_id: String, flag: String) -> void:
 	if dead:
+		return
+	if level.v6.party is PartyCall:
+		await call_flag(flag, post_id.left(1))
 		return
 	var p: Party = level.v6.party
 	var post: Dictionary = {}

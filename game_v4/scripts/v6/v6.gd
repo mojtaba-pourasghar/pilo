@@ -303,6 +303,9 @@ class Task extends Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_task")
+		if String(d.get("companion", "")).begins_with("verdlin") and String(level.data.get("party_model", "")) == "call":
+			d = d.duplicate()                          # step 130: Verdlin is called by its own name
+			d.who = "verdlin"
 		if d.has("spots"):
 			position = V6.spot_of(d)
 		if d.has("alt_for"):
@@ -390,9 +393,10 @@ class Task extends Base:
 			return "needs"
 		if not Pieces.has_all(d.get("pieces", [])):           # TASK_46 (H2): P2 sits on the side hatch: W3 needs it
 			return "piece"
-		if d.has("companion") and (level.companion == null or String(level.companion.get("kind_id")) != String(d.companion)):
+		var pc := st().party as PartyCall
+		if pc == null and d.has("companion") and (level.companion == null or String(level.companion.get("kind_id")) != String(d.companion)):
 			return "companion"                                  # TASK_49: only the companion walking with him now (✦)
-		if d.has("form") and level.companion != null and int(level.companion.call("current_form")) != int(d.form):
+		if pc == null and d.has("form") and level.companion != null and int(level.companion.call("current_form")) != int(d.form):
 			return "form"                                       # TASK_46 part B (H4): Pilo has to be in this form (✦)
 		var tool := String(d.get("tool", ""))
 		if tool != "" and Inventory.tool_level(tool) <= 0:
@@ -403,6 +407,11 @@ class Task extends Base:
 		if c != "" and int(st().carry.get(c, 0)) < int(d.get("n", 1)):
 			return "carry"
 		return ""
+
+	## step 130: a helper at upgrade level 2 works quicker
+	func _quick() -> float:
+		var who := String(d.get("who", "hero"))
+		return 1.0 if who in ["hero", "pilo", "verdlin"] else float(Inventory.helper_fx(who).work_k)
 
 	func _working(on: bool) -> void:
 		var a: HeroBody = st().actor()
@@ -437,7 +446,7 @@ class Task extends Base:
 		if d.has("strike"):
 			return                                     # (knocked, not held: _on_struck)
 		if why == "" and (ready_hands(String(d.get("who", "hero")), float(d.get("r", 95.0))) or _swim_hands()):
-			progress += delta / float(d.get("hold", 1.4))
+			progress += delta / (float(d.get("hold", 1.4)) * (_quick() if st().party is PartyCall else 1.0))
 			_working(true)
 			if progress >= 1.0:
 				_finish()
@@ -448,7 +457,8 @@ class Task extends Base:
 
 	## TASK_46: a job under water ("swim": true): the swimming hero holds still beside it
 	func _swim_hands() -> bool:
-		if not bool(d.get("swim", false)) or st().actor_id() != "hero":
+		var who := String(d.get("who", "hero")) if st().party is PartyCall else "hero"
+		if not bool(d.get("swim", false)) or st().actor_id() != who or (who != "hero" and not (st().party as PartyCall).works_on(self)):
 			return false
 		var a: HeroBody = st().actor()
 		return a.swimming and a.global_position.distance_to(global_position + Vector2(0, -40)) < float(d.get("r", 95.0)) + 40.0 and a.velocity.length() < 160.0
@@ -597,12 +607,15 @@ class Task extends Base:
 			out.append([Vector2(0, -214), Strings.t("call_power") % Strings.t(String(pc.active.h.utility.name)), 24, Color("ffd27a")])
 			return out
 		var who := String(d.get("who", "hero"))
-		if who == "pilo" and level != null and String(level.data.get("companion_id", "")) == "pilo_elder":
-			who = "pilo_elder"
+		var elder: bool = level != null and String(level.data.get("companion_id", "")) == "pilo_elder"
 		var p: Variant = st().party if level != null else null
 		var offered: bool = p != null and ((p.is_switched() and String(p.active.d.helper) == who) or (p.can_switch() and String(p.near_post().d.helper) == who))
 		if who != "hero" and not offered and st().all_of(d.get("needs", [])):     # (a job that has to wait names nobody yet)
-			out.append([Vector2(0, -214), Strings.t(("companion_" if who.begins_with("pilo") else "helper_") + who + "_short"), 22, Color("ffd27a")])
+			if who in ["pilo", "verdlin"]:
+				who = "companion_" + who + ("_elder" if elder else "")
+			else:
+				who = "helper_" + who
+			out.append([Vector2(0, -214), Strings.t(who + "_short"), 22, Color("ffd27a")])
 		if level != null and near_actor(float(d.get("r", 95.0)) * 2.2):
 			if d.has("tag"):
 				out.append([Vector2(0, -256), Strings.t(String(d.tag)), 22, Color("fff6dc")])

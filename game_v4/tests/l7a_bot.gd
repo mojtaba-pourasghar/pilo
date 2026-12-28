@@ -81,9 +81,7 @@ func hall() -> void:
 	await secs(1.0)
 	match way():
 		"verdlin":
-			await as_companion("verdlin_elder")
-			var flower: Node2D = prop("v6_task", func(d): return String(d.flag) == "order_read" and String(d.get("companion", "")) == "verdlin_elder")
-			await walk(flower.global_position.x, 20.0, "under the painting")
+			await call_flag("order_read", "v")
 			await until(func(): return level.v6.has("order_read"), 8.0, "Verdlin's light flower shows the painting")
 			await as_companion("pilo_elder")
 		"fenwyl":
@@ -110,7 +108,16 @@ func east() -> void:
 		level.control.run = clampf((4390.0 - a.global_position.x) / 80.0, -0.4, 0.4) if absf(4390.0 - a.global_position.x) > 30.0 else 0.0
 		if a.swimming and a.global_position.y < 2270.0 and Engine.get_process_frames() % 14 == 0:
 			level.control.drop = true
-		return n.done, 14.0, "done: has_small (Pilo through the crack under water)")
+		return (level.v6.party as PartyCall).can_switch() and a.breath < HeroBody.BREATH_MAX, 14.0, "under water beside the crack Pilo can be called")
+	var p: PartyCall = level.v6.party
+	var air: float = level.hero.breath
+	level.v6.get_meta("hud").press_switch()
+	await until(func(): return p.phase == "work", 4.0, "Pilo came in under water")
+	await secs(0.2)
+	level.control.fire = true
+	await until(func(): return n.done, 6.0, "done: has_small (Pilo through the crack under water)")
+	check(level.hero.breath >= air - 0.05, "the grandfather's breath did not run while he waited (%.1f -> %.1f)" % [air, level.hero.breath])
+	level.v6.get_meta("hud").press_switch()
 	await climb_out()
 	await take_piece(3700.0, 5300.0)
 	await walk(4900.0, 30.0, "to the spring's rope")
@@ -211,11 +218,11 @@ func sockets() -> void:
 				await knock("placed_%d" % (em.placed.size() + 1), 2320.0, 2250.0)
 			"grow":
 				await as_companion("verdlin_elder")
-				await walk(2470.0, 20.0, "the leaf's socket")
+				await call_ask("v3")
 				await until(func(): return em.placed.has("grow"), 6.0, "the GROW role stands")
 			"small":
 				await as_companion("pilo_elder", 1)
-				await walk(2900.0, 20.0, "the paw's socket")
+				await call_ask("p2")
 				await until(func(): return em.placed.has("small"), 6.0, "the SMALL role stands")
 	check(level.v6.has("roles_placed") and em.wrong == 0, "the three roles stand in the ceiling's order %s" % str(em.order))
 
@@ -354,6 +361,8 @@ func wait_still(cond: Callable, limit: float, what: String) -> void:
 
 
 func as_companion(kind: String, form := 1) -> void:
+	if level.v6.party is PartyCall:                   # step 130: nobody walks with him
+		return
 	if dead:
 		return
 	var c: Companion = level.companion

@@ -247,13 +247,7 @@ func chamber(way: String) -> bool:
 			await walk(sx, 14.0, "onto the stand of gear %d" % k)
 			await until(func(): return g.placed > k or g.done, 4.0, "gear %d is set" % k)
 	else:
-		await pilo_form(2)
-		var ax := float(g.d.axle)
-		await walk(ax + 60.0, 15.0, "east of the axle plate")
-		await walk(ax - 120.0, 8.0, "Pilo onto the axle plate")
-		await until(func(): return absf(level.companion.global_position.x - ax) < 40.0, 4.0, "Pilo is on the axle plate")
-		level.v6.get_meta("hud").press_order()
-		await secs(0.4)
+		await call_ask("p0")
 		check(g.axle_held(), "Pilo form 2 holds the axle")
 		var k := 0
 		var tries := 0
@@ -267,7 +261,6 @@ func chamber(way: String) -> bool:
 			level.control.strike_at = at
 			await until(func(): return g.placed != before or g.done, 1.6, "", true)
 			tries += 1
-		level.v6.get_meta("hud").press_order()
 	check(g.done and level.v6.has("gears_ok"), "the gears in the water's order: the way on opens")
 	return false
 
@@ -285,20 +278,14 @@ func hollow() -> void:
 	await climb_to(4690.0, 2440.0)
 	await clear_air(4200.0, 5300.0, 2300.0)
 	await climb_to(4900.0, 2260.0)
-	await pilo_form(2)
 	var hold := prop("v6_hold")
-	var kx := float(hold.d.knot[0])
+	await call_ask("p2")
+	check(hold.held_t > 0.0, "Pilo tied the branch down")
 	var tries := 0
 	while tries < 4 and not dead:
-		await walk(kx + 45.0, 12.0, "east of the knot")
-		await walk(kx - 110.0, 8.0, "Pilo onto the knot")
-		await until(func(): return absf(level.companion.global_position.x - kx) < 45.0 and absf(level.companion.global_position.y - 2260.0) < 40.0, 4.0, "", true)
-		level.v6.get_meta("hud").press_order()
-		await until(func(): return hold.held_t > 0.0, 2.0, "", true)
 		await walk(5005.0, 12.0, "to the ledge's edge", 2.0)
 		await climb_to(5130.0, 2140.0)
 		await climb_to(5340.0, 1980.0)
-		level.v6.get_meta("hud").press_order()
 		tries += 1
 		if level.v6.actor().global_position.y < 2000.0:
 			break

@@ -38,17 +38,28 @@ func run() -> void:
 		a.queue_free()
 		await frames(2)
 		var fx := Inventory.helper_fx("tamrel")
-		ok(is_equal_approx(float(fx.work_seconds), 3.0 if lv >= 2 else 0.0), "level %d: %.0f s more work in a switch" % [lv, float(fx.work_seconds)])
+		ok(is_equal_approx(float(fx.work_k), 0.6 if lv >= 2 else 1.0), "level %d: his jobs take x%.1f of their time" % [lv, float(fx.work_k)])
 	ok(spent == [80, 160, 300], "prices 80 / 160 / 300 (%s)" % str(spent))
 	c0 = Economy.coins()
 	ok(not Inventory.upgrade_helper("tamrel") and Economy.coins() == c0, "no fourth level")
-	# the levels still on the posts model (L3 and on) give the extra seconds; a called companion (L2) has no limit at all
+	# a called companion has no time limit (step 129-130): level 2 makes his jobs quicker
 	Economy.add_coins(1000)
 	await load_level("ch01_l3_a")
-	var party: Party = level.v6.party
-	var mine: Array = party.posts.filter(func(q): return String(q.d.helper) == "tamrel")
-	var base := float(mine[0].d.get("seconds", mine[0].h.get("work_seconds", 12.0)))
-	put((mine[0].node as Node2D).global_position.x, (mine[0].node as Node2D).global_position.y - 60.0)
-	await secs(1.0)
-	ok(party.switch_to_near() and is_equal_approx(party.work_total, base + 3.0), "level 2+: a switch in L3-A lasts %.0f s (was %.0f)" % [party.work_total, base])
+	var job := task("s2_plank")
+	var p: PartyCall = level.v6.party
+	put(1560.0, 2380.0)
+	await secs(0.7)
+	p.switch_to_near()
+	for i in 240:
+		if p.phase == "work":
+			break
+		await process_frame
+	put(job.global_position.x, 2380.0)
+	await secs(0.6)
+	level.control.fire = true
+	var took := 0.0
+	while not job.done and took < 4.0:
+		await process_frame
+		took += 1.0 / 60.0
+	ok(job.done and absf(took - float(job.d.hold) * 0.6) < 0.25, "level 2+: Tamrel's plank takes %.2f s (was %.1f)" % [took, float(job.d.hold)])
 	await unload()

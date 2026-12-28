@@ -171,6 +171,8 @@ func trace_expected(to: String, what: String) -> void:
 
 ## ✦ until Pilo is in the form the job needs
 func pilo_form(n: int) -> void:
+	if level.v6.party is PartyCall:                   # step 130: nobody walks with him
+		return
 	if dead:
 		return
 	var hud = level.v6.get_meta("hud")

@@ -61,7 +61,6 @@ func run() -> void:
 	# cub's latch at the end of S5 is Pilo's ("small")
 	OS.set_environment("NO_AUX", "1")
 	await load_level("ch01_l3_a")
-	var p3: Party = level.v6.party
 	var hook := task("lv2_hook")
 	var lv2 := task("lv2")
 	put(lv2.global_position.x, 900.0)
@@ -74,14 +73,7 @@ func run() -> void:
 	ok(Inventory.buy_tool("lever_hook") != false, "L3-A: the hook is bought in the shop")
 	await secs(2.0)
 	ok(hook.done, "L3-A: with the hook bought the grandfather sets it")
-	var post: Node2D = p3.posts.filter(func(q): return String(q.d.id) == "t2")[0].node
-	put(post.global_position.x, 900.0)
-	await secs(0.5)
-	ok(p3.switch_to_near(), "L3-A: the switch to Tamrel at t2")
-	put(lv2.global_position.x, 900.0)
-	await secs(2.6)
-	ok(lv2.done, "L3-A: Tamrel pulls the hooked lever")
-	p3.switch_back("button")
+	ok(await do_call("t3") and lv2.done, "L3-A: Tamrel, called, pulls the hooked lever")
 	# TASK_46 part B (L3-B): the log over the chasm is Quorin's; the pipe wants Pilo SMALL (form 1), the plate Pilo HEAVY (form 2):
 	# the wrong form says so (why = "form") and ✦ fixes it
 	OS.set_environment("FOX_STAGE", "2")
@@ -94,21 +86,15 @@ func run() -> void:
 	ok(not blog.done, "L3-B: Arsam cannot drop the hanging log (Quorin's sling)")
 	var pipe2 := task("s3_inside")
 	put(pipe2.global_position.x, 1250.0)
-	level.companion.global_position = level.hero.global_position + Vector2(-80, 0)
 	await secs(2.4)
-	ok(not pipe2.done and pipe2.why == "form", "L3-B: big Pilo does not fit the pipe (why=%s)" % pipe2.why)
-	level.v6.get_meta("hud").press_form()
-	await secs(2.6)
-	ok(int(level.companion.call("current_form")) == 1 and pipe2.done, "L3-B: ✦ form 1 (small): Pilo goes through the pipe")
+	ok(not pipe2.done, "L3-B: Arsam does not fit the pipe")
+	ok(await do_call("p1") and pipe2.done, "L3-B: Pilo, called small, goes through the pipe")
 	level.v6.set_flag("gates_ok")
 	var plate := task("s4_plate")
 	put(plate.global_position.x, 1200.0)
-	level.companion.global_position = level.hero.global_position + Vector2(-80, 0)
 	await secs(2.4)
-	ok(not plate.done and plate.why == "form", "L3-B: small Pilo is too light for the plate (why=%s)" % plate.why)
-	level.v6.get_meta("hud").press_form()
-	await secs(2.6)
-	ok(int(level.companion.call("current_form")) == 2 and plate.done, "L3-B: ✦ form 2 (heavy): Pilo pushes the stone onto the plate")
+	ok(not plate.done, "L3-B: Arsam cannot push the stone onto the plate")
+	ok(await do_call("p3") and plate.done, "L3-B: Pilo, called big, pushes the stone onto the plate")
 	OS.set_environment("FOX_STAGE", "")
 	# TASK_47 (L4-A): the rhythm hammer is the required purchase: without it the hall's job says so and the trunks take no
 	# blow; bought, both work. Fenwyl's reading is hers, the plank on the beatless root Tamrel's, the root hole the elder cub's
@@ -157,31 +143,22 @@ func run() -> void:
 	ok(not hold.done, "L4-B: Arsam cannot hold the root's knot for Quorin")
 	var lit := task("s4_lit")
 	put(lit.global_position.x, 1800.0)
-	level.companion.global_position = level.hero.global_position + Vector2(-90, 0)
-	await secs(0.3)
+	await secs(2.0)
+	ok(not lit.done, "L4-B: Arsam cannot light the corridor")
 	ok(String(lit.d.who) == "pilo" and String(lit.d.power) == "spark", "L4-B: the corridor's light is Pilo's spark (who %s, power %s)" % [lit.d.who, lit.d.power])
 	var lad := task("s3_ladder")
 	put(lad.global_position.x, 2700.0)
-	level.companion.global_position = level.hero.global_position + Vector2(-80, 0)
-	while int(level.companion.call("current_form")) != 2:
-		level.companion.call("next_form")
 	await secs(2.6)
-	ok(not lad.done, "L4-B: Pilo in form 2 does not pass the root hole (the ladder waits for ✦ form 1)")
-	while int(level.companion.call("current_form")) != 1:
-		level.companion.call("next_form")
-	await secs(2.6)
-	ok(lad.done, "L4-B: Pilo SMALL (✦ form 1) frees the vine ladder")
+	ok(not lad.done, "L4-B: the vine ladder waits for Pilo")
+	ok(await do_call("p1") and lad.done, "L4-B: Pilo, called small, frees the vine ladder")
 	var kn: Node2D = prop("v6_knots")
 	var heavy: Array = []
 	for q in kn.d.pads:
 		if String(q[2]) == "heavy":
 			heavy = q
-	put(float(heavy[0]) + 300.0, 1900.0)
-	level.companion.global_position = Vector2(float(heavy[0]), float(heavy[1]))
-	level.companion.order_stay = true
-	await secs(0.2)
-	ok(kn._pilo_pad == -1, "L4-B: Pilo SMALL told «بمان» on a heavy root does not press it")
-	level.companion.order_stay = false
+	put(float(heavy[0]), 1900.0)
+	await secs(0.4)
+	ok(kn.by.pad == 0 and kn.wrongs == 0, "L4-B: Arsam on a heavy root does not press it")
 	OS.set_environment("FOX_STAGE", "")
 	# TASK_48 (L5-A): the spring's job wants the gutter maker (the required purchase: the job says so and offers the shop);
 	# the posts under the gutters are Tamrel's; the water wheel wants old Pilo in form 2 (heavy)
@@ -199,15 +176,9 @@ func run() -> void:
 	level.v6.set_flag("w2")
 	var wh := task("wheel_on")
 	put(wh.global_position.x + 40.0, 1600.0)
-	level.companion.global_position = Vector2(wh.global_position.x, wh.global_position.y - 10.0)
-	while int(level.companion.call("current_form")) != 1:
-		level.companion.call("next_form")
 	await secs(2.6)
-	ok(not wh.done, "L5-A: old Pilo in form 1 cannot push the water wheel")
-	while int(level.companion.call("current_form")) != 2:
-		level.companion.call("next_form")
-	await secs(3.0)
-	ok(wh.done, "L5-A: old Pilo in form 2 (heavy) turns it")
+	ok(not wh.done, "L5-A: the grandfather cannot push the water wheel")
+	ok(await do_call("p1") and wh.done, "L5-A: old Pilo, called heavy, turns it")
 	await unload()
 	# TASK_48 (L5-B): the fruit is Quorin's, the gear is Dravo's to forge; the knot and the gears' axle want Pilo in form 2
 	OS.set_environment("FOX_STAGE", "2")
@@ -224,25 +195,16 @@ func run() -> void:
 	put(gf.global_position.x, 2700.0)
 	await secs(2.4)
 	ok(not gf.done, "L5-B: the hero cannot forge Dravo's gear")
-	var c: Companion = level.companion
 	var g: Node2D = prop("v6_gears")
 	var knot_root: Node2D = prop("v6_hold")
-	var knot := Vector2(float(knot_root.d.knot[0]), float(knot_root.d.knot[1]))
-	for f in [1, 2]:
-		while int(c.call("current_form")) != f:
-			c.call("next_form")
-		put(float(g.d.axle) - 120.0, 2700.0)
-		c.global_position = Vector2(float(g.d.axle), 2790.0)
-		c.order_stay = true
-		await secs(0.4)
-		ok(g.axle_held() == (f == 2), "L5-B: Pilo form %d %s the gears' axle" % [f, "holds" if f == 2 else "cannot hold"])
-		put(knot.x - 150.0, knot.y - 60.0)
-		c.global_position = knot + Vector2(0, -10)
-		c.order_stay = true
-		await secs(0.6)
-		ok((knot_root.held_t > 0.0) == (f == 2), "L5-B: Pilo form %d %s the root knot" % [f, "holds" if f == 2 else "cannot hold"])
-		c.order_stay = false
-		await secs(3.6)
+	put(float(g.d.axle), 2700.0)
+	await secs(0.6)
+	ok(not g.axle_held(), "L5-B: Arsam on the axle's plate does not hold it")
+	put(float(knot_root.d.knot[0]), float(knot_root.d.knot[1]) - 60.0)
+	await secs(0.6)
+	ok(knot_root.held_t <= 0.0, "L5-B: Arsam on the root knot does not hold it")
+	ok(await do_call("p0") and g.axle_held(), "L5-B: Pilo, called to the axle, wedges it")
+	ok(await do_call("p2") and knot_root.held_t > 0.0, "L5-B: Pilo, called to the knot, ties it: the platform stays")
 	OS.set_environment("FOX_STAGE", "")
 	await unload()
 	await l6b_gates()
@@ -259,29 +221,18 @@ func l6b_gates() -> void:
 	await secs(0.3)
 	put(soil.global_position.x - 40.0, soil.global_position.y - 100.0)
 	await secs(2.0)
-	ok(soil.state == "bare", "L6-B: without Verdlin walking with him nothing grows")
-	while String(level.companion.kind_id) != "verdlin":
-		level.companion.next_form()
-		await secs(0.3)
-	await secs(1.0)
-	ok(soil.state != "bare", "L6-B: Verdlin by the wet soil grows the mushroom")
+	ok(soil.state == "bare", "L6-B: without Verdlin nothing grows")
+	ok(await do_call("v1") and soil.state != "bare", "L6-B: Verdlin, called to the wet soil, grows the mushroom")
 	var lamp := task("s3_lit")
 	put(lamp.global_position.x, lamp.global_position.y - 100.0)
 	await secs(2.4)
-	ok(not lamp.done, "L6-B: Verdlin cannot make Pilo's spark")
+	ok(not lamp.done, "L6-B: Arsam cannot make Pilo's spark")
 	level.v6.carry["cap_key"] = 1
 	var lock := task("key_ok")
-	while not (String(level.companion.kind_id) == "pilo" and level.companion.current_form() == 2):
-		level.companion.next_form()
-		await secs(0.3)
 	put(lock.global_position.x, lock.global_position.y - 100.0)
 	await secs(2.4)
-	ok(not lock.done, "L6-B: big Pilo does not fit through the stem's hole")
-	while not (String(level.companion.kind_id) == "pilo" and level.companion.current_form() == 1):
-		level.companion.next_form()
-		await secs(0.3)
-	await secs(2.4)
-	ok(lock.done, "L6-B: small Pilo opens the key's lock from inside")
+	ok(not lock.done, "L6-B: Arsam does not fit through the stem's hole")
+	ok(await do_call("p2") and lock.done, "L6-B: Pilo, called small, opens the key's lock from inside")
 	for flag in ["two_held", "lever3"]:
 		var n := task(flag)
 		put(n.global_position.x, n.global_position.y - 100.0)
@@ -303,26 +254,18 @@ func l6b_gates() -> void:
 	Inventory.buy_tool("lantern_bell")
 	await secs(2.0)
 	ok(lantern.done and g.open, "L7-A: with it bought the lantern is lit and the way opens")
-	for i in 4:
-		if String(level.companion.kind_id) == "verdlin_elder":
-			break
-		level.v6.get_meta("hud").press_form()
-		await secs(0.4)
 	var small := task("has_small")
 	put(small.global_position.x, 2200.0)
 	await secs(1.5)
-	ok(not small.done and small.why == "companion", "L7-A: the crack under water wants Pilo, not Verdlin (why=%s)" % small.why)
-	for i in 4:
-		if String(level.companion.kind_id) == "pilo_elder":
-			break
-		level.v6.get_meta("hud").press_form()
-		await secs(0.4)
+	ok(not small.done, "L7-A: the grandfather does not fit the crack under water")
+	ok(await do_call("p1") and small.done, "L7-A: old Pilo, called in the water, brings the role from the crack")
 	var grow := task("has_grow")
 	put(grow.global_position.x, 700.0)
 	await secs(2.0)
-	ok(not grow.done and grow.why == "companion", "L7-A: the seed wants elder Verdlin (why=%s)" % grow.why)
+	ok(not grow.done, "L7-A: the seed does not grow for the grandfather")
+	ok(await do_call("v2") and grow.done, "L7-A: elder Verdlin, called, grows the seed")
 	var em := prop("v6_emblems")
-	ok(not em.ready_for("strike") and not em.ready_for("grow"), "L7-A: an empty socket takes nothing before the role is brought")
+	ok(not em.ready_for("strike"), "L7-A: an empty socket takes nothing before the role is brought")
 	# TASK_51 (L8-A): each job of the lair's mouth wants its own one; the song stone wants P7 and the bought song badge; the
 	# ritual's ground stays shut until the stone is whole
 	# TASK_51 (L8-B): the broken bridge is Verdlin's, the shaking horn Pilo's second form; the lair stays shut without W8

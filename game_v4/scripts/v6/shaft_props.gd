@@ -28,6 +28,7 @@ class Knots extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_knots")
+		add_to_group("v6_power")
 		for i in (d.knots as Array).size():
 			var k := KnotTarget.new()
 			k.owner_knots = self
@@ -56,6 +57,23 @@ class Knots extends V6.Base:
 
 	func current() -> int:
 		return int(order()[pos]) if pos < 4 else -1
+
+	## step 130: Pilo is called for a heavy root when its knot is the next one; his power presses it on the beat
+	func call_open(_key: String) -> bool:
+		return not done and st().all_of(d.get("needs", [])) and String(d.pads[current()][2]) == "heavy"
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		if who != "pilo" or done:
+			return false
+		var i := pad_at(body.global_position, "heavy")
+		if i < 0:
+			return false
+		if i != current():
+			_wrong()
+		elif glowing():
+			by.pad += 1
+			_count()
+		return true
 
 	func pad_at(p: Vector2, kind: String) -> int:
 		for i in (d.pads as Array).size():
@@ -92,7 +110,7 @@ class Knots extends V6.Base:
 		# Pilo form 2, told «بمان» on a heavy root
 		var c: Node2D = level.companion
 		var pp := -1
-		if c != null and c.visible and bool(c.get("order_stay")) and int(c.call("current_form")) >= 2:
+		if c != null and not (st().party is PartyCall) and c.visible and bool(c.get("order_stay")) and int(c.call("current_form")) >= 2:
 			pp = pad_at(c.global_position, "heavy")
 		if pp != _pilo_pad and pp >= 0 and pp != current():
 			_wrong()

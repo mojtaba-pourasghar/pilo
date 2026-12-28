@@ -110,20 +110,15 @@
    ]
   ]
  ],
- "party": {
-  "hero": "arsam",
-  "companion": "companion_fox",
-  "helper": "quorin",
-  "posts": [
-   {
-    "id": "d1",
-    "helper": "dravo",
-    "x": 6640,
-    "y": 2000,
-    "line": "l6b_help_d1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "arsam", "companion": "companion_fox", "helper": "quorin", "calls": [
+    {"id": "v1", "who": "verdlin", "x": 860, "y": 2000, "zone": 190, "ask": "v6_soil:g1"},
+    {"id": "p1", "who": "pilo", "x": 3220, "y": 2000, "zone": 170, "jobs": ["s3_lit"]},
+    {"id": "v2", "who": "verdlin", "x": 3760, "y": 2000, "zone": 170, "jobs": ["root_bridge"]},
+    {"id": "p2", "who": "pilo", "x": 6440, "y": 1000, "zone": 170, "jobs": ["key_ok"], "form": 1},
+    {"id": "d1", "who": "dravo", "x": 6620, "y": 2000, "zone": 70, "jobs": ["lever3"], "opt": true, "line": "l6b_help_d1"},
+    {"id": "v3", "who": "verdlin", "x": 6740, "y": 2000, "zone": 70, "jobs": ["two_held"], "opt": true}
+  ]},
  "props": [
   {
    "type": "walkway",

@@ -136,27 +136,17 @@
    ]
   ]
  ],
- "party": {
-  "hero": "grandfather",
-  "companion": "pilo_elder",
-  "helper": "tamrel",
-  "posts": [
-   {
-    "id": "f1",
-    "helper": "fenwyl",
-    "x": 3240,
-    "y": 2000,
-    "line": "l7a_help_f1"
-   },
-   {
-    "id": "t1",
-    "helper": "tamrel",
-    "x": 1940,
-    "y": 2000,
-    "line": "l7a_help_t1"
-   }
-  ]
- },
+ "party_model": "call",
+  "party": {"hero": "grandfather", "companion": "pilo_elder", "helper": "tamrel", "calls": [
+    {"id": "v1", "who": "verdlin", "x": 2780, "y": 2000, "zone": 130, "jobs": ["order_read"]},
+    {"id": "f1", "who": "fenwyl", "x": 3290, "y": 2000, "zone": 80, "jobs": ["order_read"], "opt": true, "line": "l7a_help_f1"},
+    {"id": "v2", "who": "verdlin", "x": 3460, "y": 860, "zone": 170, "jobs": ["has_grow"]},
+    {"id": "p1", "who": "pilo", "x": 4350, "y": 2300, "zone": 170, "jobs": ["has_small"], "form": 1, "swim": true},
+    {"id": "v3", "who": "verdlin", "x": 2470, "y": 2000, "zone": 100, "ask": "v6_emblems:grow"},
+    {"id": "p2", "who": "pilo", "x": 2900, "y": 2000, "zone": 110, "ask": "v6_emblems:small", "form": 1},
+    {"id": "t1", "who": "tamrel", "x": 1920, "y": 2000, "zone": 120, "jobs": ["brazier_t"], "opt": true, "line": "l7a_help_t1"},
+    {"id": "f2", "who": "fenwyl", "x": 3380, "y": 2000, "zone": 120, "jobs": ["brazier_f"], "opt": true}
+  ]},
  "props": [
   {
    "type": "walkway",

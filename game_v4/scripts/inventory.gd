@@ -321,7 +321,7 @@ static func helper_fx(id: String) -> Dictionary:
 	var lv := helper_level(id)
 	return {"cooldown_k": float(up.cooldown_k) if lv >= 1 else 1.0,
 		"halves": int(up.halves) if lv >= 2 else 0,
-		"work_seconds": float(up.work_seconds) if lv >= 2 else 0.0,
+		"work_k": float(up.work_k) if lv >= 2 else 1.0,       # step 130: a called companion has no time limit; level 2 makes his hands quicker
 		"charge_k": float(up.charge_k) if lv >= 3 else 1.0,
 		"effect_k": float(up.effect_k) if lv >= 3 else 1.0}
 

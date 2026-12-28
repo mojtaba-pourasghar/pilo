@@ -99,12 +99,25 @@ class Hold extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_hold")
+		add_to_group("v6_power")
 		body = Props.one_way_body(self, Vector2.ZERO, Vector2(float(d.x1) - float(d.x0), 0.0), 20.0)
 		body.set_meta("surface", "wood")
 		col = body.get_child(0)
 		col.set_deferred("disabled", true)
 
+	## step 130: Pilo is called to the knot, ties the branch down and goes; the platform stays
+	func call_open(_key: String) -> bool:
+		return not st().has("hold_tied")
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		if who != "pilo" or st().has("hold_tied") or absf(body.global_position.x - float(d.knot[0])) > 90.0 or absf(body.global_position.y - float(d.knot[1])) > 110.0:
+			return false
+		st().set_flag("hold_tied")
+		return true
+
 	func on_knot() -> bool:
+		if st().party is PartyCall:
+			return st().has("hold_tied")
 		var c: Companion = level.companion
 		return c != null and c.order_stay and c.current_form() >= 2 and absf(c.global_position.x - float(d.knot[0])) < 60.0 \
 			and absf(c.global_position.y - float(d.knot[1])) < 90.0
@@ -114,7 +127,7 @@ class Hold extends V6.Base:
 		if not on:
 			tired = false
 		if held_t > 0.0:
-			held_t -= delta
+			held_t -= 0.0 if st().party is PartyCall else delta
 			if held_t <= 0.0:
 				tired = on                                   # it let go: «بیا», then «بمان» again
 				col.set_deferred("disabled", true)
@@ -162,6 +175,7 @@ class Gears extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_gears")
+		add_to_group("v6_power")
 		for i in 3:
 			var k := GearTab.new()
 			k.owner_gears = self
@@ -192,8 +206,22 @@ class Gears extends V6.Base:
 
 	## Pilo form 2 holds the axle (way 2)
 	func axle_held() -> bool:
+		if st().party is PartyCall:
+			return st().has("axle_held")
+
 		var c: Companion = level.companion
 		return c != null and c.visible and c.order_stay and c.current_form() >= 2 and absf(c.global_position.x - float(d.axle)) < 60.0
+
+	## step 130: Pilo is called to the axle and wedges it for good
+	func call_open(_key: String) -> bool:
+		return not done and awake() and not st().has("axle_held")
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		if who != "pilo" or not call_open("") or absf(body.global_position.x - float(d.axle)) > 80.0 or absf(body.global_position.y - float(d.y)) > 140.0:
+			return false
+		st().set_flag("axle_held")
+		Snd.play("lever_pull", -4.0, 0.8)
+		return true
 
 	func awake() -> bool:
 		return st().all_of(d.get("needs", []))

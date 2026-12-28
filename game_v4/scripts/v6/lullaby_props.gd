@@ -61,6 +61,7 @@ class Lullaby extends V6.Base:
 	func _ready() -> void:
 		z_index = 3
 		add_to_group("v6_lullaby")
+		add_to_group("v6_power")
 		_first = V6.pair_pick("ch01_l7_lullaby", V6Lull.ORDERS.size())
 		order = V6Lull.ORDERS[_first]
 		chime = V6Lull.Chime.new()
@@ -171,7 +172,23 @@ class Lullaby extends V6.Base:
 				by_box += 1
 			sound(next, true)
 
+	## step 130 (Q177): Pilo / Verdlin is called to its stone; its power wakes the stone and it keeps answering in its turn
+	func call_open(key: String) -> bool:
+		return ready_now() and not seated.has(key)
+
+	func power_by(who: String, body: HeroBody) -> bool:
+		for note in V6Lull.WHO:
+			if String(V6Lull.WHO[note]) == who and call_open(note) and body.global_position.distance_to(stone(note)) < 150.0:
+				seated[note] = true
+				flash[note] = 1.2
+				Snd.play("piece_found", -6.0, V6Lull.PITCH[note])
+				st().set_flag("stone_" + String(note))
+				return true
+		return false
+
 	func _companion(delta: float, a: HeroBody) -> void:
+		if st().party is PartyCall:
+			return
 		var c: Companion = level.companion
 		if c == null or a == null:
 			return
@@ -203,7 +220,7 @@ class Lullaby extends V6.Base:
 			draw_colored_polygon(PackedVector2Array([p + Vector2(-40, 0), p + Vector2(40, 0), p + Vector2(26, -34), p + Vector2(-26, -34)]), Color("5e6b5a"))
 			draw_circle(p + Vector2(0, -52), 22.0, Color(col, 0.35 if not lit else 0.95))
 			V6Lull.note_icon(self, note, p + Vector2(0, -52), Color(col.lightened(0.3), 1.0 if lit else 0.7))
-			if seated.has(note):
+			if seated.has(note) and not (st().party is PartyCall):
 				var c: Companion = level.companion
 				if c == null or String(c.kind_id) != String(V6Lull.WHO[note]):    # it waits there while the other walks
 					var b := p + Vector2(46, 0)

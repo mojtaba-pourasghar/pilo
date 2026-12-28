@@ -322,7 +322,7 @@ func drum_room(way: String) -> void:
 			await _pad_knot(kn, k)
 		time += 2.0
 	check(kn.done and level.v6.has("knots_ok"), "the four knots struck in W4's order on the beat (wrong %d): the roots build the way up" % kn.wrongs)
-	if way == "pads" and level.companion.order_stay:
+	if way == "pads" and not (level.v6.party is PartyCall) and level.companion.order_stay:
 		level.v6.get_meta("hud").press_order()
 
 
@@ -364,6 +364,9 @@ func _pad_knot(kn: Node, k: int) -> void:
 		level.control.run = 0.0
 	else:
 		var px := float(p[0])
+		if level.v6.party is PartyCall:                # step 130: he is called, runs onto it and presses it on the beat
+			await call_ask("p5", px, func(): return kn.glowing() and kn.now().y < 0.25)
+			return
 		# Pilo walks 120 px behind him: coming from the east he stops 120 px west of the heavy root, facing west, so it stops on it
 		await walk(px + 60.0, 15.0, "east of the heavy root")
 		await walk(px - 120.0, 8.0, "Pilo onto the heavy root", 4.0)
