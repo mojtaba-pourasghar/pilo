@@ -868,6 +868,6 @@ Q90 (۴): contact_check هنوز ۱۰ مورد دارد؛ Q87 (شمارندهٔ 
 
 - **مدل صدا زدن:** `scripts/v6/party_call.gd` (دادهٔ مرحله `"party_model": "call"`)؛ دنبال‌کردن در L2 حذف؛ L3 تا L8 تا تأیید مالک با مدل قبلی.
 - **نیاز، خرید، انتخاب:** `prep_window.gd`، `inventory.gd`، `economy.json`، `party.json`، `companions.json`؛ جدول: `CH01_ECONOMY_AUDIT.md`.
-- **هنر به‌جای کد:** `kit_art.gd`، `art/kit_v6/`، `art/cards/` (سازنده `tools/build_kit_v6.py`)؛ ریگ موقت یاورها و پدربزرگ جوان `tools/build_helper_rigs.py`؛ کارت‌ها و آرنا با پس‌زمینهٔ نقاشی.
+- **هنر به‌جای کد:** `kit_art.gd`، `art/kit_v6/`، `art/cards/` (سازنده `tools/build_kit_v6.py`)؛ ریگ موقت یاورها و پدربزرگ جوان `tools/build_helper_rigs.py`؛ آرنا با پس‌زمینهٔ نقاشی. **Q176:** هر ۵۰ کارت داستان یک نقاشی تمام‌صفحه، بی‌قاب و بی‌اسپرایت (`cards.gd`، `story_cards.json`)؛ ۳۷ نقاشی P1 در `CH01_ALL_ASSETS_NEEDED.md`.
 - **تست:** `world_check`، `switch_check`، `foot_slide_check` تازه؛ `purchase_gate_check` بازنویسی؛ رگرسیون و زنجیره‌های L1 تا L8 و همهٔ آرناها سبز؛ بن‌بست L2 صفر.
 - **نقص:** سُرخوردن پای خود قهرمان؛ وسایل L3 تا L8، دکمه‌های آرنا و قاب پنجره‌ها هنوز کدی؛ آهوک هنرش وصل نشده؛ APK و وب دوباره ساخته نشد. گزارش: Q175.

@@ -19,6 +19,11 @@ func run() -> void:
 			for key in (Cards.data()[pair] as Dictionary).get(part, []):
 				if not art.has(key) or not ResourceLoader.exists("res://art/cards/%s.jpg" % String(art[key].bg)):
 					no_art.append(key)
+	var pasted: Array = []
+	for key in art:                                  # Q176: one whole painting, nothing put upon it
+		if (art[key] as Dictionary).keys().any(func(k): return not ["bg", "crop"].has(k)):
+			pasted.append(key)
+	ok(pasted.is_empty(), "no card has anything pasted on its painting %s" % str(pasted))
 	ok(no_art.is_empty(), "every story card has its painted scene %s" % str(no_art))
 	ok(missing.is_empty(), "every story card has its text %s" % str(missing))
 	ok(Cards.keys_of("ch01_l2", "in").size() == 3 and Cards.keys_of("ch01_l2", "out").size() == 2, "3 entry cards, 2 end cards")

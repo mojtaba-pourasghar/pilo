@@ -143,3 +143,7 @@ scene("heart", "E", ALL, (60, 60, 1620, 860))
 for n, f in {"falls": "key2_waterfall", "log": "key2_hollowlog", "canopy": "key2_canopy"}.items():
     save(Image.open(os.path.join(B, f + "_v5.png")), (40, 20, 1640, 924), n)
 save(Image.open(os.path.join(B, "layers", "envC_L6_fore_v2.png")), (20, 40, 1756, 800), "water")
+# Q176: a card is one whole painting: the painted grounds of level 1 as well
+for n, f in {"dawn": "dawn", "garden_l1": "garden", "grey": "grey", "meadow_dawn": "meadow_dawn", "dusk": "meadow_dusk", "night": "meadow_night", "pond": "pond",
+             "pond_under": "pond_under", "trunk": "trunk", "cage": "cage_cave"}.items():
+    save(Image.open(os.path.join(HERE, "..", "..", "art_in", "ch01", "env", "l1_%s_far.png" % f)), (20, 10, 1580, 790), n)
