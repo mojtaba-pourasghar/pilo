@@ -345,6 +345,17 @@ static func fish(ci: CanvasItem, at: Vector2, length: float, mod := Color.WHITE)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
+## a box of soft shade: full inside, at its edges and corners the fall-off of the painted glow
+static func soft_box(ci: CanvasItem, r: Rect2, f: float, col: Color) -> void:
+	var t := BowShot.soft_orb(1.0)
+	var xs := [r.position.x, r.position.x + f, r.end.x - f, r.end.x]
+	var ys := [r.position.y, r.position.y + f, r.end.y - f, r.end.y]
+	var u := [0.0, 63.5, 64.5, 128.0]
+	for i in 3:
+		for j in 3:
+			ci.draw_texture_rect_region(t, Rect2(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j]), Rect2(u[i], u[j], u[i + 1] - u[i], u[j + 1] - u[j]), col)
+
+
 ## a hollow in the rock: a soft darkness (many layers, no edge anywhere)
 static func hollow_dark(ci: CanvasItem, r: Rect2, col := Color(0.05, 0.07, 0.08), a := 0.9) -> void:
 	var dot := BowShot._soft_dot()

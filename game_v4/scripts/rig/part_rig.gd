@@ -179,6 +179,70 @@ func set_variant(part: String, variant: String) -> void:
 	sprites[part] = variants[part][variant]
 
 
+## Step 131 (Q179): a gait whose feet stay where they were put. The sole of the standing leg goes back under the body exactly as fast as
+## the body goes forward; both legs are bent to that by their two bones. `gait` is set by the owner (the heroes from level 2 on, the called
+## companions); level 1 keeps its own cycle (rule 28).
+var gait := false
+var gait_sole := Vector2(150.0, 280.0)      ## the sole's resting point on the boot's picture (the same point _anchor() puts on the ground)
+
+
+## [length of the leg, share of the cycle a foot is down, half of the way it goes back meanwhile, 0 walk .. 1 run]
+func _gait_size(sp: float) -> Array:
+	var leg := (base_pos["shin_n"] as Vector2).length() + (base_pos["boot_n"] as Vector2).length()
+	var u := smoothstep(0.3, 0.85, sp)
+	return [leg, lerpf(0.6, 0.27, u), leg * lerpf(0.4, 0.58, u) * lerpf(0.35, 1.0, clampf(sp / 0.27, 0.0, 1.0)), u]
+
+
+## cycles a second at this speed (world px/s, + = the way he looks)
+func gait_rate(v: float, sp: float) -> float:
+	var g := _gait_size(sp)
+	return v / maxf(global_transform.y.length(), 0.001) * float(g[1]) / (2.0 * float(g[2]))
+
+
+## the angles of both legs at this moment of the cycle, and "lift": how high the lower foot is over the ground (rig px)
+func gait_legs(ph0: float, sp: float) -> Dictionary:
+	var g := _gait_size(sp)
+	var leg: float = g[0]
+	var d: float = g[1]
+	var way: float = g[2]
+	var u: float = g[3]
+	var out := {"lift": INF}
+	var drop := sqrt(leg * leg * 0.99 - way * way)                     # the hip over the ankles, at the foot's far ends
+	drop += (leg * 0.985 - drop) * lerpf(0.4, 0.0, u) * (0.5 + 0.5 * cos((ph0 - d * 0.5) * TAU * 2.0))       # (a walk rises over the standing leg)
+	drop += 14.0 * u * (0.5 - 0.5 * cos((ph0 - d * 0.5) * TAU * 2.0))                                       # (a run rises between the steps)
+	for pair in [["n", ph0], ["f", ph0 + 0.5]]:
+		var side: String = pair[0]
+		var ph := fposmod(float(pair[1]), 1.0)
+		var x := way * (1.0 - 2.0 * ph / d)
+		var up := 0.0
+		var foot := 0.0
+		if ph >= d:                                                     # the swing: it leaves and arrives at the speed of the ground
+			var s := (ph - d) / (1.0 - d)
+			var m := -2.0 * way / d * (1.0 - d) * lerpf(1.0, 0.45, u)
+			x = -way * (2.0 * s * s * s - 3.0 * s * s + 1.0) + m * (s * s * s - 2.0 * s * s + s) + way * (3.0 * s * s - 2.0 * s * s * s) + m * (s * s * s - s * s)
+			up = leg * lerpf(0.12, 0.42, u) * lerpf(0.4, 1.0, clampf(sp / 0.27, 0.0, 1.0)) * sin(PI * pow(s, 0.8))
+			foot = lerpf(0.25, 0.6, u) * sin(PI * minf(s * 1.6, 1.0)) - 0.2 * sin(PI * s) * s
+		out.lift = minf(out.lift, up)
+		var a := base_pos["shin_" + side] as Vector2
+		var b := base_pos["boot_" + side] as Vector2
+		var sole := gait_sole * (scales["boot_" + side] as Vector2) - (pivots["boot_" + side] as Vector2)
+		var ang := foot
+		var th := 0.0
+		var sh := 0.0
+		for i in 4:                                                     # (the boot may not turn more than BOOT_LIM on the shin: the ankle gives way)
+			var to := Vector2(x + sole.x, drop + sole.y - up) - sole.rotated(ang)
+			var r := clampf(to.length(), absf(a.length() - b.length()) + 4.0, (a.length() + b.length()) * 0.998)
+			var bend := acos(clampf((r * r - a.length_squared() - b.length_squared()) / (2.0 * a.length() * b.length()), -1.0, 1.0))
+			var da := atan2(-to.x, to.y) - atan2(b.length() * sin(bend), a.length() + b.length() * cos(bend))
+			th = da - atan2(-a.x, a.y)
+			sh = da + bend - atan2(-b.x, b.y) - th
+			ang = clampf(foot, th + sh - BOOT_LIM, th + sh + BOOT_LIM)
+		out["thigh_" + side] = th
+		out["shin_" + side] = sh
+		out["boot_" + side] = ang - th - sh
+	return out
+
+
 func set_angle(part: String, angle: float) -> void:
 	if bones.has(part):
 		(bones[part] as Node2D).rotation = rest[part] + angle

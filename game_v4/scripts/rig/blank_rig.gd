@@ -20,7 +20,6 @@ const CREATURE := {
 	"burrling": {"rig": "en06_spinroot_freed", "mod": [1.05, 0.95, 0.8]}, "root_beetle": {"rig": "en06_spinroot_murk", "mod": [0.85, 0.75, 0.95]},
 	"capling": {"rig": "en01_murkling_freed", "mod": [0.95, 0.8, 0.62], "cap": true}, "antlet": {"rig": "antlerion_calm", "mod": [1.05, 0.98, 0.9]},
 	"echo": {"rig": "en01_murkling_murk", "mod": [0.62, 0.85, 1.35, 0.85]}}
-const STRIDE := {"grandfather": [1.12, 1.62], "arsam": [0.95, 1.42]}      ## ground covered in one cycle of the legs, in heights: walk, run
 const TALL := {"grandfather": 778.0, "arsam": 750.0, "verdlin": 860.0}      ## crown to sole, rig px
 static var _db := {}
 
@@ -110,6 +109,7 @@ func _build_paint(rig_name: String) -> bool:
 		paint.call("set_base_scale", k)
 		paint.scale = Vector2.ONE * k
 		paint.set("on_floor", true)
+		paint.gait = true                                  # (their feet stay where they were put, like the heroes')
 	for w in ["wing_c", "wing_l", "wing_r"]:
 		if paint.bones.has(w):
 			(paint.bones[w] as Node2D).visible = false
@@ -233,9 +233,6 @@ func _drive_paint(delta: float, speed: float) -> void:
 	var air := pose == "jump"
 	paint.set("facing", facing)
 	paint.set("on_floor", not air)
-	var run := clampf(absf(speed) / 560.0, 0.0, 1.0)
-	var step: Array = STRIDE["grandfather" if paint is GrandfatherRig else "arsam"]
-	paint.set("cadence", absf(speed) / (height * lerpf(float(step[0]), float(step[1]), run)) if absf(speed) > 20.0 else -1.0)      # (one cycle = two steps of his own legs)
 	paint.set("vel", Vector2(speed, -300.0) if air else Vector2(speed, 0.0))
 	var old_man := paint is GrandfatherRig
 	var a := ""

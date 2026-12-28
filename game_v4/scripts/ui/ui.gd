@@ -6,6 +6,11 @@ extends RefCounted
 static var _layout := {}
 
 
+## screen px per unit of the 1280 x 720 design: the whole design always fits, in a narrow window too (step 131)
+static func fit(view: Vector2) -> float:
+	return minf(view.x / 1280.0, view.y / 720.0)
+
+
 static func tex(name: String) -> Texture2D:
 	return load("res://art/ui/%s.png" % name)
 
@@ -31,15 +36,15 @@ static func stage(parent: Node, size: Vector2, back_alpha := 1.0) -> Control:
 	s.size = size
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(s)
-	var fit := func():
+	var place := func():
 		var view := root.get_viewport_rect().size
 		var k := minf(view.x / size.x, view.y / size.y)
 		s.scale = Vector2(k, k)
 		s.position = (view - size * k) * 0.5
-	root.ready.connect(fit)
-	root.resized.connect(fit)
+	root.ready.connect(place)
+	root.resized.connect(place)
 	if root.is_inside_tree():
-		fit.call()
+		place.call()
 	return s
 
 

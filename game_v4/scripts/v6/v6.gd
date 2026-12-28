@@ -164,7 +164,7 @@ static func clear_of(level: Node, rect: Rect2) -> float:
 		_placed_at = frame
 		_placed.clear()
 	var view := level.get_viewport().get_visible_rect().size
-	var top: Array = [Rect2(view.x * 0.25, 0.0, view.x * 0.5, 170.0 * view.y / 720.0)]     # progress bar and goal chip
+	var top: Array = [Rect2(view.x * 0.25, 0.0, view.x * 0.5, 170.0 * UI.fit(view))]     # progress bar and goal chip
 	var line: Variant = level.get("_last_banner")
 	if line != null and is_instance_valid(line) and (line as Control).visible:
 		top.append((line as Control).get_global_rect())
@@ -213,7 +213,7 @@ class Labels extends Node2D:
 			var box := Rect2(at + Vector2(-w * 0.5, -size * 1.05), Vector2(w, size * 1.5))
 			var on: Rect2 = to_screen * box
 			var view := get_viewport_rect().size
-			if on.end.x > view.x - 190.0 * view.y / 720.0 and on.position.x < view.x and level_calls():
+			if on.end.x > view.x - 190.0 * UI.fit(view) and on.position.x < view.x and level_calls():
 				continue                                  # (step 129: never under the faces and the buttons at the right edge)
 			if on.end.x > 0.0 and on.position.x < view.x:
 				at.y += V6.clear_of(of.get("level"), on) / zoom

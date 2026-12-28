@@ -727,18 +727,7 @@ class Dark extends V6.Base:
 		var k := 0.25 if lit() else 0.82
 		var col := Color(0.055, 0.075, 0.09, k)
 		var f := minf(maxf(float(d.get("feather", 0.0)), 150.0), minf(w, h) * 0.45)      # (the darkness fades out at its edges; never a straight cut)
-		var clear := Color(col.r, col.g, col.b, 0.0)
-		draw_rect(Rect2(o + Vector2(f, f), Vector2(w - 2 * f, h - 2 * f)), col)
-		var a0 := o
-		var b0 := o + Vector2(w, 0)
-		var c0 := o + Vector2(w, h)
-		var e0 := o + Vector2(0, h)
-		var ia := a0 + Vector2(f, f)
-		var ib := b0 + Vector2(-f, f)
-		var ic := c0 + Vector2(-f, -f)
-		var ie := e0 + Vector2(f, -f)
-		for q in [[a0, b0, ib, ia], [b0, c0, ic, ib], [c0, e0, ie, ic], [e0, a0, ia, ie]]:
-			draw_polygon(PackedVector2Array(q), PackedColorArray([clear, clear, col, col]))
+		KitArt.soft_box(self, Rect2(o, Vector2(w, h)).grow(f * 0.2), f * 1.2, col)
 		for p in d.get("trail", []):                              # the light worms: little glowing creatures on their trail
 			var c := Vector2(float(p[0]), float(p[1])) - global_position
 			KitArt.glow(self, c, 70.0 if lit() else 26.0, Color(0.6, 0.95, 0.5, 0.5 if lit() else 0.6))

@@ -22,7 +22,7 @@ var _view := Vector2.ZERO
 func _ready() -> void:
 	layer = 22
 	_view = get_viewport().get_visible_rect().size
-	_k = _view.y / 720.0
+	_k = UI.fit(_view)
 	switch_rect = Rect2(Vector2(_view.x - 470.0 * _k, _view.y - 262.0 * _k), Vector2(108, 108) * _k)
 	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
 	hint_rect = Rect2(Vector2(24.0, 164.0) * _k, Vector2(72, 72) * _k)

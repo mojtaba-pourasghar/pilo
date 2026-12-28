@@ -114,7 +114,7 @@ func _ready() -> void:
 	get_tree().paused = true
 	_rng.seed = int(Dev.env("KEY_SEED")) if Dev.env("KEY_SEED") != "" else randi()
 	_view = get_viewport().get_visible_rect().size
-	_k = _view.y / 720.0
+	_k = UI.fit(_view)
 	_draw_node = Floor.new()
 	_draw_node.a = self
 	add_child(_draw_node)

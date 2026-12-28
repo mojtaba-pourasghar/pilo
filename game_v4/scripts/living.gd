@@ -57,6 +57,8 @@ class Mist extends Node2D:
 	static var _puff: Texture2D
 
 	static func puff() -> Texture2D:
+		if BowShot.painted:
+			return BowShot.soft_orb(0.9)
 		if _puff == null:
 			if ResourceLoader.exists("res://art/fx/puff.png"):
 				_puff = load("res://art/fx/puff.png")

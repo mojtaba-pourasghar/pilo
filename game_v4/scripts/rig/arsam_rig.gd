@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 1.0 / 20.0)
 	var sp_x := absf(vel.x)
 	var sp := clampf(sp_x / RUN_MAX, 0.0, 1.0)
-	var moving := smoothstep(15.0, 140.0, sp_x)
+	var moving := smoothstep(4.0, 60.0, sp_x) if gait else smoothstep(15.0, 140.0, sp_x)
 	var a_world := (vel - _prev_vel) / maxf(delta, 0.0001)
 	_prev_vel = vel
 	_acc = _acc.lerp(a_world * Vector2(facing, 1.0), 1.0 - exp(-14.0 * delta))
@@ -190,7 +190,7 @@ func _process(delta: float) -> void:
 			_crouch_target = 0.0
 	_land_face = maxf(0.0, _land_face - delta)
 	var rate := 1.0 - exp(-13.0 * delta)
-	w_run = lerpf(w_run, moving if (on_floor and not sliding) else 0.0, rate)
+	w_run = lerpf(w_run, moving if (on_floor and not sliding) else 0.0, 1.0 - exp(-26.0 * delta) if gait and moving > w_run else rate)
 	w_air = lerpf(w_air, 0.0 if (on_floor or on_vine or sliding) else 1.0, 1.0 - exp(-16.0 * delta))
 	w_glide = lerpf(w_glide, 1.0 if (gliding and not on_floor and not on_vine) else 0.0, 1.0 - exp(-9.0 * delta))
 	w_vine = lerpf(w_vine, 1.0 if on_vine else 0.0, 1.0 - exp(-12.0 * delta))
@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 	w_act = lerpf(w_act, 1.0 if (act != "" and ActPose.is_act(act)) else 0.0, 1.0 - exp(-14.0 * delta))
 	if on_floor and not sliding:
 		# cycles per second: a walk is slow, a full run is a 0.5 s cycle
-		phase += delta * (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run
+		phase += delta * (gait_rate(vel.x * facing, sp) if gait else (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run)
 	var idle_w := maxf(0.0, 1.0 - w_run - w_air - w_vine - w_slide)
 	if on_floor and not sliding and not on_vine and sp_x < 15.0 and _anticipating <= 0.0 and _land_t <= 0.0:
 		_still_t += delta
@@ -215,8 +215,10 @@ func _process(delta: float) -> void:
 	for k in pose:
 		var target: float = pose[k]
 		var cur: float = _smooth.get(k, target)
-		var step := (target - cur) * (1.0 - exp(-34.0 * delta))
-		cur += clampf(step, -MAX_TURN * delta, MAX_TURN * delta)
+		var quick: bool = gait and w_run > 0.5 and (k.begins_with("thigh") or k.begins_with("shin") or k.begins_with("boot") or k == "hips_lift")
+		var step := (target - cur) * (1.0 - exp((-90.0 if quick else -34.0) * delta))
+		var most: float = 1e9 if quick and k == "hips_lift" else (30.0 if quick else MAX_TURN) * delta
+		cur += clampf(step, -most, most)
 		_smooth[k] = cur
 		if k != "hips_lift" and k != "lean_y":
 			set_angle(String(k), cur)
@@ -350,6 +352,10 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	run["torso"] = 0.1 + 0.24 * sp + 0.035 * sin(phase * TAU * 2.0 + 0.6)      # 15-20 deg forward at full speed
 	run["head"] = -0.06 - 0.14 * sp - 0.03 * sin(phase * TAU * 2.0)
 	run["hips_lift"] = (6.0 + 30.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
+	if gait:
+		var legs := gait_legs(phase, sp)
+		for k in legs:
+			run["hips_lift" if k == "lift" else k] = legs[k]
 	# ---- air. Launch (fast rise): body stretched, arms thrown up-forward. Apex: both knees tucked up, arms wide
 	# (keypose 2). Fall: leaning back, arms up and open, legs apart and loose, scarf up (keypose 3).
 	var rise := clampf(-vel.y / 800.0, 0.0, 1.0)

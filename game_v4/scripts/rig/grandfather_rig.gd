@@ -132,6 +132,7 @@ func _ready() -> void:
 
 
 func _init_springs() -> void:
+	gait_sole = Vector2(BOOT_W * SOLE_X, BOOT_H)
 	_spr.clear()
 	for n in ["cape", "pony", "strand_1", "strand_2", "strand_3", "strand_4", "arm_n", "arm_f", "head"]:
 		_spr[n] = [0.0, 0.0]
@@ -173,7 +174,7 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 1.0 / 20.0)
 	var sp_x := absf(vel.x)
 	var sp := clampf(sp_x / RUN_MAX, 0.0, 1.0)
-	var moving := smoothstep(15.0, 140.0, sp_x)
+	var moving := smoothstep(4.0, 60.0, sp_x) if gait else smoothstep(15.0, 140.0, sp_x)
 	_acc = _acc.lerp(((vel - _prev_vel) / maxf(delta, 0.0001)) * Vector2(facing, 1.0), 1.0 - exp(-14.0 * delta))
 	_prev_vel = vel
 	if _anticipating > 0.0:
@@ -185,7 +186,7 @@ func _process(delta: float) -> void:
 		_land_t -= delta
 		if _land_t <= 0.0:
 			_crouch_target = 0.0
-	w_run = lerpf(w_run, moving if (on_floor and not sliding) else 0.0, 1.0 - exp(-13.0 * delta))
+	w_run = lerpf(w_run, moving if (on_floor and not sliding) else 0.0, 1.0 - exp(-26.0 * delta) if gait and moving > w_run else 1.0 - exp(-13.0 * delta))
 	w_air = lerpf(w_air, 0.0 if (on_floor or on_vine or sliding) else 1.0, 1.0 - exp(-16.0 * delta))
 	w_glide = lerpf(w_glide, 1.0 if (gliding and not on_floor and not on_vine) else 0.0, 1.0 - exp(-9.0 * delta))
 	w_vine = lerpf(w_vine, 1.0 if on_vine else 0.0, 1.0 - exp(-12.0 * delta))
@@ -201,7 +202,7 @@ func _process(delta: float) -> void:
 		egg_sp.visible = carry and swim == ""
 		egg_sp.position = ActPose.egg_at(act, act_t, EGG_AT) + Vector2(0.0, 5.0 * sin(phase * TAU * 2.0 - 0.8) * w_run)    # it rides a moment late (and goes down with the hands when set down)
 	if on_floor and not sliding:
-		phase += delta * (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run
+		phase += delta * (gait_rate(vel.x * facing, sp) if gait else (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run)
 	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1 and w_measure < 0.1:
 		_still_t += delta
 	else:
@@ -215,7 +216,9 @@ func _process(delta: float) -> void:
 	for k in pose:
 		var target: float = pose[k]
 		var cur: float = _smooth.get(k, target)
-		cur += clampf((target - cur) * (1.0 - exp(-34.0 * delta)), -MAX_TURN * delta, MAX_TURN * delta)
+		var quick: bool = gait and w_run > 0.5 and (k.begins_with("thigh") or k.begins_with("shin") or k.begins_with("boot") or k == "lift")
+		var most: float = 1e9 if quick and k == "lift" else (30.0 if quick else MAX_TURN) * delta
+		cur += clampf((target - cur) * (1.0 - exp((-90.0 if quick else -34.0) * delta)), -most, most)
 		_smooth[k] = cur
 		if k != "lift":
 			set_angle(String(k), cur)
@@ -287,6 +290,8 @@ func _compose(sp: float, idle_w: float) -> Dictionary:
 	run["torso"] = 0.1 + 0.26 * sp + 0.045 * sin(phase * TAU * 2.0 + 0.6)
 	run["head"] = -0.06 - 0.14 * sp
 	run["lift"] = (8.0 + 40.0 * sp) * (0.5 + 0.5 * cos(phase * TAU * 2.0 + 0.9))
+	if gait:
+		run.merge(gait_legs(phase, sp), true)
 	var rise := clampf(-vel.y / 800.0, 0.0, 1.0)
 	var fall := clampf((vel.y - 60.0) / 420.0, 0.0, 1.0)
 	var apex := 1.0 - clampf(absf(vel.y) / 520.0, 0.0, 1.0)

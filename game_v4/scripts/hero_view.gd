@@ -45,6 +45,7 @@ func _ready() -> void:
 	if who == "grandfather" and big == 1.0:      # step 129 (Q174 row 5): from level 2 on he wears the red cape and scarf (level 1 is closed)
 		rig.build("grandfather_v6")
 	rig.call("set_base_scale", HERO_SCALE * ((GF_SCALE if big > 1.0 else GF_TALL) if who == "grandfather" else (L1_ARSAM if big > 1.0 else 1.0)) * big)
+	rig.gait = big == 1.0      # step 131: from level 2 on his feet do not slide (level 1 is closed: rule 28)
 	add_child(rig)
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
 	_light = Sprite2D.new()

@@ -106,6 +106,14 @@ static func line(box: Control, value: String, y: float, size: int, color := Colo
 	return l
 
 
+## a line longer than its place is written smaller
+static func fit_line(l: Label) -> void:
+	var size := l.get_theme_font_size("font_size")
+	var wide := l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	if wide > l.size.x - 4.0:
+		l.add_theme_font_size_override("font_size", int(size * (l.size.x - 4.0) / wide))
+
+
 static func button(box: Node, value: String, at: Vector2, size: Vector2, color: Color) -> Button:
 	var b := Button.new()
 	b.text = value
@@ -135,7 +143,7 @@ func _ready() -> void:
 	add_to_group("story_cards")
 	get_tree().paused = true
 	_view = get_viewport().get_visible_rect().size
-	var k := _view.y / 720.0
+	var k := UI.fit(_view)
 	var back := ColorRect.new()
 	back.color = Color(0.015, 0.025, 0.05, 0.98)
 	back.size = _view

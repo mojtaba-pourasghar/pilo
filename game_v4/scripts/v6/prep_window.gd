@@ -36,8 +36,17 @@ func _ready() -> void:
 	add_to_group("prep_window")
 	get_tree().paused = true
 	_data = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels/%s.json" % level_id))
+	_frame()
+	get_viewport().size_changed.connect(_frame)
+
+
+## the dim ground and the frame, in the size of the window as it is now
+func _frame() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
 	var view := get_viewport().get_visible_rect().size
-	_k = view.y / 720.0
+	_k = UI.fit(view)
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.05, 0.08, 0.82)
 	dim.size = view
@@ -187,8 +196,8 @@ func _group_row() -> void:
 				name_text = Strings.t(String(Inventory.aux_def(id).name))
 				role = Strings.t("prep_role_aux")
 				_portrait(id, Vector2(x, r.position.y + 88), 0.62)
-		_say(name_text, Rect2(x - wide * 0.5, r.position.y + 92, wide, 26), 20 if members.size() < 6 else 17)
-		_say(role, Rect2(x - wide * 0.5, r.position.y + 118, wide, 24), 17 if members.size() < 6 else 15, Color("ffd27a"))
+		_say(name_text, Rect2(x - wide * 0.5, r.position.y + 88, wide, 26), 20 if members.size() < 6 else 17)
+		_say(role, Rect2(x - wide * 0.5, r.position.y + 111, wide, 24), 17 if members.size() < 6 else 15, Color("ffd27a"))
 		x -= step
 	change_button = Cards.button(_box, Strings.t("prep_change"), Vector2(r.position.x + 24, r.position.y + 52) * _k, Vector2(150, 44) * _k, Color("2f7d4f"))
 	change_button.disabled = in_level                  # (the group is chosen before the part, not in the middle of it)
@@ -261,6 +270,7 @@ func _build_choice() -> void:
 				Strings.t("prep_no_aux") if id == "" else Strings.t(String(d.name)), "" if id == "" else _after(String(d.get("open_after", ""))), 0.6)
 	var line := _say(_info, Rect2(30, 572, SIZE.x - 60, 46), 20, Color("bcd2f0"))
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_theme_font_size_override("font_size", int(20 * _k))
 	var done := Cards.button(_box, Strings.t("prep_choice_done"), Vector2(300, 622) * _k, Vector2(380, 58) * _k, Color("b97a1e"))
 	done.pressed.connect(func():
 		picking = false
@@ -281,12 +291,12 @@ func _choice(id: String, r: Rect2, state: String, coins: int, title: String, whe
 	b.pressed.connect(_tap.bind(id, state, coins))
 	cards[id] = b
 	if id != "":
-		var rig := _portrait(id, Vector2(r.get_center().x, r.position.y + 78), k)
+		var rig := _portrait(id, Vector2(r.get_center().x, r.position.y + 74), k)
 		if state == "locked":
 			rig.modulate = Color(0.32, 0.35, 0.46)
 			V4.pic(_box, "i_lock", Vector2(r.end.x - 24, r.position.y + 24) * _k, 24 * _k)
-	_say(title, Rect2(r.position.x, r.position.y + (82 if id != "" else 48), r.size.x, 26), 19)
-	var foot := Rect2(r.position.x + 4, r.position.y + 110, r.size.x - 8, 26)
+	_say(title, Rect2(r.position.x, r.position.y + (76 if id != "" else 48), r.size.x, 26), 19)
+	var foot := Rect2(r.position.x + 12, r.position.y + 102, r.size.x - 24, 26)
 	match state:
 		"chosen":
 			_say("✓ " + Strings.t("prep_chosen"), foot, 18, Color("9fe68a"))
@@ -449,6 +459,7 @@ func _say(value: String, r: Rect2, size: int, color := Color("fff6dc"), align :=
 	l.size = r.size * _k
 	l.horizontal_alignment = align
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	Cards.fit_line(l)
 	return l
 
 

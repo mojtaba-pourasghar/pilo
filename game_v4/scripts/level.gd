@@ -175,6 +175,7 @@ func _load_level() -> void:
 		return
 	data = JSON.parse_string(f.get_as_text())
 	level_id = id
+	BowShot.painted = not bool(data.get("l1", false))      # (step 131: the painted soft light, from level 2 on)
 	var arr := {"ground": "GROUND", "trunks": "TRUNKS", "branches": "BRANCHES", "vines": "VINES", "mushrooms": "MUSHROOMS",
 		"ponds": "PONDS", "leaves": "LEAVES", "winds": "WINDS", "bushes": "BUSHES", "dew_paths": "DEW_PATHS",
 		"enemies": "ENEMIES", "cages": "CAGES", "checkpoints": "CHECKPOINTS", "sections": "SECTIONS", "gold_dew": "GOLD_DEW",
@@ -1137,7 +1138,7 @@ func _show_banner(text: String, dur: float) -> void:
 
 ## where a line of words stands: in V6 levels under the goal chip (Q136), elsewhere where it always was
 func _line_top(view: Vector2) -> float:
-	return 182.0 * view.y / 720.0 if v6 != null else 160.0
+	return 182.0 * UI.fit(view) if v6 != null else 160.0
 
 
 func _count_dew() -> void:

@@ -122,10 +122,11 @@ func _medal(id: String, at: Vector2, shine: float) -> void:
 	var its_name := name_of(id)
 	UI.text(_s, its_name, Rect2(at + Vector2(-92, 72), Vector2(184, 38)), 21 if its_name.length() > 14 else 26, Color("fff3d0"), 7)
 	if not open:
-		var sign_text := UI.text(_s, where(id), Rect2(at + Vector2(-86, 106), Vector2(172, 62)), 23, Color("ffd27a"), 6)
+		var sign_text := UI.text(_s, "", Rect2(at + Vector2(-79, 106), Vector2(158, 62)), 18, Color("ffd27a"), 6)
 		sign_text.add_theme_constant_override("line_spacing", -8)
 		sign_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 		sign_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sign_text.text = where(id)                              # (after the wrapping: else it grows to the width of the unbroken line, over its neighbour)
 	slots[id] = {"at": at, "open": open, "where": "" if open else where(id)}
 
 

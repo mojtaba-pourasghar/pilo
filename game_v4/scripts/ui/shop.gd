@@ -71,7 +71,7 @@ func _ready() -> void:
 		var y := TAB_Y0 + TAB_STEP * i
 		V4.plate(_s, Rect2(TAB_X - 110, y - 52, 220, 104))
 		V4.fit(_s, TAB_ICONS[i], Rect2(TAB_X + 40, y - 30, 60, 60))
-		UI.text(_s, Strings.t("shop_tab_" + TABS[i]), Rect2(TAB_X - 102, y - 30, 142, 60), 24, Color("fff3d0"), 8)
+		UI.text(_s, Strings.t("shop_tab_" + TABS[i]), Rect2(TAB_X - 92, y - 30, 134, 60), 22, Color("fff3d0"), 8)
 		UI.hot(_s, Rect2(TAB_X - 110, y - 52, 220, 104), _pick.bind(i))
 		_spots["tab_" + TABS[i]] = Vector2(TAB_X, y)
 	_page = _layer(_s)
@@ -243,14 +243,14 @@ func _lock(at: Vector2, width: float) -> void:
 func _world_chips() -> void:
 	for i in 2:
 		var w: String = ["old", "new"][i]
-		var at := Vector2(210, 290 + 150 * i)
+		var at := Vector2(210, 270 + 136 * i)
 		if w == _world:
 			V4.glow(_page, at, 230.0, 0.7)
 		var m := V4.fit(_page, "medal_" + w, Rect2(at - Vector2(48, 48), Vector2(96, 96)))
 		if w != _world:
 			m.modulate = Color(0.62, 0.66, 0.78)
-		_text(Strings.t("ld_world_" + w), Rect2(at.x - 110, at.y + 46, 220, 38), 24, Color("ffe9a8") if w == _world else Color("bcd2f0"))
-		_hot("world_" + w, Rect2(at - Vector2(90, 60), Vector2(180, 140)), func():
+		_text(Strings.t("ld_world_" + w), Rect2(at.x - 110, at.y + 40, 220, 38), 24, Color("ffe9a8") if w == _world else Color("bcd2f0"))
+		_hot("world_" + w, Rect2(at - Vector2(90, 56), Vector2(180, 134)), func():
 			_world = w
 			_redraw())
 
@@ -313,7 +313,7 @@ func _companion_info() -> void:
 		_power = String(powers[0])
 	for i in powers.size():
 		var p := String(powers[i])
-		var r := Rect2(120, 556 + 56 * i, 690, 52)
+		var r := Rect2(120, 556 + (56 if powers.size() < 4 else 51) * i, 690, 52 if powers.size() < 4 else 49)
 		V4.plate(_page, r)
 		if p == _power:
 			V4.glow(_page, r.get_center(), 560.0, 0.22)
@@ -325,7 +325,7 @@ func _companion_info() -> void:
 		_hot("power_" + p, r, func():
 			_power = p
 			_redraw())
-	_text(Strings.t("shop_companion_fx"), Rect2(150, 730, 640, 44), 21, Color("bcd2f0"))
+	_text(Strings.t("shop_companion_fx"), Rect2(150, 728 if powers.size() < 4 else 754, 640, 34), 20, Color("bcd2f0"))
 	# experience towards the next form
 	var rule: Dictionary = Inventory.companions().growth.get(str(maxi(stage, 1) + 1), {})
 	if not rule.is_empty():
@@ -427,7 +427,9 @@ func _helper_info() -> void:
 		_buy("helper_buy", Vector2(275, 890), 250.0, Strings.t("shop_hire"), int(h.coins), func(): return Inventory.buy_helper(id))
 	else:
 		_lock(Vector2(275, 750), 90.0)
-		_text(Loadout.where(_helper), Rect2(100, 820, 350, 90), 26).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var note := _text("", Rect2(140, 820, 270, 90), 26)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.text = Loadout.where(_helper)
 
 
 ## The left column of the helper card: the level (1..3), what the next one gives, its price (V6_01 §1.8).
@@ -554,8 +556,8 @@ func _page_tools() -> void:
 		if lv == 0:
 			ic.modulate = DIM
 		_text(Strings.t("item_" + id), Rect2(r.position.x + 12, r.position.y + 134, 266, 42), 26)
-		_dots(Vector2(r.position.x + 179, r.position.y + 202), lv)
-		var at := r.position + Vector2(145, 268)
+		_dots(Vector2(r.position.x + 179, r.position.y + 194), lv)
+		var at := r.position + Vector2(145, 254)
 		if lv == 0:
 			_buy("buy_" + id, at, 196.0, Strings.t("shop_buy"), int(Inventory.shop().tools[id].coins), func(): return Inventory.buy_tool(id))
 		elif lv < int(Inventory.shop().tool_max_level):
