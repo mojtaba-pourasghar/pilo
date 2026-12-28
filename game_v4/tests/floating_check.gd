@@ -9,7 +9,7 @@ extends SceneTree
 const GAP := 40.0
 const TOUCH := 6.0
 const SKIP_TYPES := ["l1_guard", "l1_chaser", "l1_fish", "l1_water", "l1_smoke", "l1_light", "l1_trail", "l1_night", "l1_algae",
-	"l1_lshroom", "pickup", "l1_gate", "l1_sign", "l1_ckey"]
+	"l1_lshroom", "pickup", "l1_gate", "l1_sign", "l1_ckey", "v6_crow"]      # (v6_crow: the smoke crow hovers on beating wings)
 
 
 func _init() -> void:

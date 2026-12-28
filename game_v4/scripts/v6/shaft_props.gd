@@ -183,15 +183,19 @@ class Knots extends V6.Base:
 				_glyph(cv + Vector2(-54 + j * 54, 0), String(shapes[int(ord[j])]), 14.0, Color("ffd890"))
 
 	func _glyph(c: Vector2, shape: String, r: float, col: Color) -> void:
+		var pts := PackedVector2Array()
 		match shape:
 			"circle":
-				draw_circle(c, r, col)
+				for i in 20:
+					pts.append(c + Vector2.from_angle(i * TAU / 20.0) * r)
 			"tri":
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, r * 0.8), c + Vector2(-r, r * 0.8)]), col)
+				pts = PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, r * 0.8), c + Vector2(-r, r * 0.8)])
 			"square":
-				draw_rect(Rect2(c - Vector2(r, r) * 0.8, Vector2(r, r) * 1.6), col)
+				var s := r * 0.8
+				pts = PackedVector2Array([c + Vector2(-s, -s), c + Vector2(s, -s), c + Vector2(s, s), c + Vector2(-s, s)])
 			_:
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
+				pts = PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+		KitArt.gold(self, pts, col.lerp(Color.WHITE, 0.6))
 
 
 ## one knot: an arrow target (the bow aims at what is tapped)

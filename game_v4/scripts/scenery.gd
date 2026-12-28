@@ -55,19 +55,27 @@ class MossTerrain extends Node2D:
 		var rock: Texture2D = load("res://art/ground/%s_rock.png" % era)
 		var lip_t: Texture2D = load("res://art/ground/%s_lip.png" % era)
 		# the painted ground: the stone body (seamless both ways), darker deeper down; the mossy lip follows the curve
-		var poly := top.duplicate()
+		var core := top                                 # (the soil keeps inside the round corners of the grass)
+		var turns := side_grass and caps and not no_lip and era.begins_with("l1")
+		if turns and under.is_empty():
+			var inset := minf(lip_t.get_height() * 1.45, maxf(30.0, (top[top.size() - 1].x - top[0].x) * 0.4)) * 0.36
+			if cap_l and not _under_water(top[0]):
+				core = _trim(core, top[0].x + inset, true)
+			if cap_r and not _under_water(top[top.size() - 1]):
+				core = _trim(core, top[top.size() - 1].x - inset, false)
+		var poly := core.duplicate()
 		if not under.is_empty():
 			for i in range(under.size() - 1, -1, -1):
 				poly.append(under[i])
 		elif ledge > 0.0:
-			for i in range(top.size() - 1, -1, -1):
-				poly.append(top[i] + Vector2(0, ledge + 30.0 + 18.0 * sin(top[i].x * 0.02)))
+			for i in range(core.size() - 1, -1, -1):
+				poly.append(core[i] + Vector2(0, ledge + 30.0 + 18.0 * sin(core[i].x * 0.02)))
 		else:
-			poly.append(Vector2(top[top.size() - 1].x, depth))
-			poly.append(Vector2(top[0].x, depth))
+			poly.append(Vector2(core[core.size() - 1].x, depth))
+			poly.append(Vector2(core[0].x, depth))
 		var body := Polygon2D.new()
 		# the grass / rock lip has a ragged top: the earth starts under it, not at the walking line (else a ruled line shows above)
-		for i in top.size():
+		for i in core.size():
 			poly[i] += Vector2(0, 14.0)
 		body.polygon = poly
 		body.texture = rock
@@ -85,7 +93,7 @@ class MossTerrain extends Node2D:
 			var shade := Shade.new()
 			shade.fog = fog
 			shade.fog_soft = fog_soft
-			shade.top = top
+			shade.top = core
 			shade.mottle = mottle
 			shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
 			add_child(shade)
@@ -117,13 +125,26 @@ class MossTerrain extends Node2D:
 			else:
 				stretches[stretches.size() - 1].append(q + Vector2(0, lip_dy))
 		pts = stretches[0]
-		if side_grass and caps and not no_lip and era.begins_with("l1"):
+		if turns:
 			for side in [0, 1]:
 				if (side == 0 and not cap_l) or (side == 1 and not cap_r):
 					continue
 				var q0: Vector2 = top[0] if side == 0 else top[top.size() - 1]
-				if not _under_water(q0):
-					_corner(lip_t, q0, lip_dy, lw, side == 0)
+				if _under_water(q0):
+					continue
+				var rx := minf(lw, maxf(30.0, (top[top.size() - 1].x - top[0].x) * 0.4))
+				var at_x := q0.x + (rx - 10.0) * (1.0 if side == 0 else -1.0)
+				var k: int = 0 if side == 0 else stretches.size() - 1
+				stretches[k] = _trim(stretches[k], at_x, side == 0)
+				var u0 := 0.0
+				if side == 1:
+					var len_ := 0.0
+					for i in stretches[k].size() - 1:
+						len_ += (stretches[k][i] as Vector2).distance_to(stretches[k][i + 1])
+					u0 = len_ / (lw * lip_t.get_width() / lip_t.get_height())
+				var qe: Vector2 = stretches[k][0] if side == 0 else stretches[k][stretches[k].size() - 1]
+				_corner(lip_t, Vector2(q0.x, qe.y - lip_dy), lip_dy, lw, side == 0, rx, u0)
+			pts = stretches[0]
 		lip.points = pts
 		lip.width = lw
 		lip.texture = lip_t
@@ -181,32 +202,67 @@ class MossTerrain extends Node2D:
 							add_child(more)
 							move_child(more, sp.get_index())
 
-	func _corner(tex: Texture2D, q: Vector2, dy: float, lw: float, left: bool) -> void:
+	## the end of the grass band: it turns a round corner on one pivot (its soil side) and hangs down the face, one unbroken picture
+	func _corner(tex: Texture2D, q: Vector2, dy: float, lw: float, left: bool, rx: float, u0: float) -> void:
 		var s := -1.0 if left else 1.0
-		var r := 14.0
-		var room := (top[top.size() - 1].x - top[0].x) * 0.5
-		var down := (ledge + 6.0) if ledge > 0.0 else 620.0
-		var c := q + Vector2(s * (12.0 - dy - r), dy + r)
-		var line := PackedVector2Array([Vector2(q.x - s * minf(room, 150.0), q.y + dy)])
-		for i in 6:
-			var a := PI * 0.5 * i / 5.0
-			line.append(c + Vector2(s * sin(a) * r, -cos(a) * r))
-		var y := c.y + 40.0
+		var pivot := Vector2(q.x + s * (10.0 - rx), q.y + dy + lw * 0.5)
+		var down := (ledge + 62.0) if ledge > 0.0 else 620.0
+		var per := lw * tex.get_width() / tex.get_height()          # one picture's length along the band
+		var rows: Array = []                                         # [outer, inner, u, alpha]
+		var u := u0
+		for i in 13:
+			var a := PI * 0.5 * i / 12.0
+			rows.append([pivot + Vector2(s * sin(a) * rx, -cos(a) * lw), pivot, u, 1.0])
+			u += (rx + lw) * 0.5 * PI * 0.5 / 12.0 * 0.8 / per * (-1.0 if left else 1.0)
+		var bottom := q.y + down
+		var y := pivot.y
 		var k := 0
-		while y < q.y + down:                       # (the face is not a ruled line either)
-			line.append(Vector2(c.x + s * (r + 5.0 * sin(k * 1.7 + q.x)), y))
-			y += 46.0
+		while y < bottom:
+			y = minf(y + 40.0, bottom)
+			u += 40.0 / per * (-1.0 if left else 1.0)
 			k += 1
-		if left:
-			line.reverse()
-		var l := Line2D.new()
-		l.points = line
-		l.width = lw
-		l.texture = tex
-		l.texture_mode = Line2D.LINE_TEXTURE_TILE
-		l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		l.joint_mode = Line2D.LINE_JOINT_ROUND
-		add_child(l)
+			var wob := 6.0 * sin(k * 1.7 + q.x) * minf(1.0, k * 0.5)       # (the face is not a ruled line either)
+			var al := clampf((bottom - y) / 90.0, 0.0, 1.0)
+			rows.append([Vector2(pivot.x + s * (rx + wob), y), Vector2(pivot.x, y), u, al])
+		var verts := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		for i in rows.size() - 1:
+			var m: Array = rows[i]
+			var n: Array = rows[i + 1]
+			for c in [[m[0], m[2], 0.0, m[3]], [n[0], n[2], 0.0, n[3]], [n[1], n[2], 1.0, n[3]], [m[0], m[2], 0.0, m[3]], [n[1], n[2], 1.0, n[3]], [m[1], m[2], 1.0, m[3]]]:
+				verts.append(c[0])
+				uvs.append(Vector2(c[1], c[2]))
+				cols.append(Color(1, 1, 1, c[3]))
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		arrays[Mesh.ARRAY_COLOR] = cols
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance2D.new()
+		mi.mesh = mesh
+		mi.texture = tex
+		mi.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		add_child(mi)
+
+	## the band shortened to where its corner begins
+	static func _trim(line: PackedVector2Array, x: float, left: bool) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in line.size():
+			var p := line[i]
+			if (p.x >= x) if left else (p.x <= x):
+				out.append(p)
+		if line.size() > 1:
+			for i in line.size() - 1:
+				if line[i].x <= x and line[i + 1].x > x:
+					var at := line[i].lerp(line[i + 1], (x - line[i].x) / (line[i + 1].x - line[i].x))
+					if left:
+						out.insert(0, at)
+					else:
+						out.append(at)
+		return out
 
 	static func _subdivide(line: PackedVector2Array, step: float) -> PackedVector2Array:
 		var out := PackedVector2Array()

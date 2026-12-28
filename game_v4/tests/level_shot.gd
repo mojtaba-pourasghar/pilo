@@ -86,7 +86,10 @@ func _run() -> void:
 		if args.has("hold"):                       # a finger resting on the screen (climb a vine)
 			await create_timer(0.5, true, false, true).timeout
 			level.control.holding = true
+		if args.has("fixclock"):               # (nothing looks at the frames of this wait: not drawn, the photo is the same and comes many times sooner)
+			RenderingServer.render_loop_enabled = false
 		await create_timer(float(args.get("wait", "2.0")), true, false, true).timeout
+		RenderingServer.render_loop_enabled = true
 		if paused:          # (step 116: a way-back window or an arena the hero was put beside paused the game: shut it, look again)
 			for w in get_nodes_in_group("trace_window"):
 				w.call("close")

@@ -963,16 +963,13 @@ class Pickup extends Area2D:
 			draw_texture_rect(_tex, Rect2(-aw * 0.5, -ah * 0.5, aw, ah), false)
 			draw_set_transform(Vector2.ZERO)
 			return
-		if k == "wedge" or k == "rope":       # Q141 PLACEHOLDER (code shapes, art list): a wooden wedge / a coiled rope lying on the board
+		if k == "wedge" or k == "rope":       # (Q177: a wedge cut from the painted board / the painted knot of rope, lying on the board)
 			Props.contact(self, Vector2(0, 2), 70.0)
-			var gl2 := 0.5 + 0.5 * sin(_t * 3.0)
-			draw_circle(Vector2(0, -22), 34.0, Color(1.0, 0.82, 0.48, 0.12 + 0.1 * gl2))
+			KitArt.glow(self, Vector2(0, -22), 46.0, Color(1.0, 0.82, 0.48, 0.3 + 0.15 * sin(_t * 3.0)))
 			if k == "wedge":
-				draw_colored_polygon(PackedVector2Array([Vector2(-26, 0), Vector2(26, 0), Vector2(26, -30)]), Color("8a5a2b"))
-				draw_line(Vector2(-20, -2), Vector2(22, -26), Color("a9794a"), 3.0)
+				KitArt.wedge(self, "old", Vector2(0, 0), Vector2(64, 40))
 			else:
-				for i in 3:
-					draw_arc(Vector2(0, -16), 20.0 - i * 6.0, 0, TAU, 20, Color("c8a15a").darkened(0.1 * i), 5.0)
+				KitArt.put(self, "kit_v6/old/rope_knot", Vector2(8, 2), 66.0, Color.WHITE, false, 0.35)
 			return
 		var bob := sin(_t * 3.0) * 6.0
 		var h := 84.0 if k == "heart" else 70.0
@@ -1705,7 +1702,7 @@ class PitHurt extends Area2D:
 		if bool(d.get("warn", false)):         # TASK_48 (L5-A OB53): the thorn root's red line over it (seen before it hurts)
 			for i in int(w / 30.0):
 				var wy: float = level.call("snap_y", float(d.x0) + i * 30.0 + 15.0, float(d.y)) - float(d.y)
-				draw_line(Vector2(i * 30.0 + 4.0, wy - 60.0), Vector2(i * 30.0 + 22.0, wy - 60.0), Color(0.85, 0.22, 0.18, 0.55 + 0.3 * sin(_t * 4.0)), 4.0)
+				KitArt.glow(self, Vector2(i * 30.0 + 13.0, wy - 60.0), 24.0, Color(0.95, 0.25, 0.18, 0.6 + 0.3 * sin(_t * 4.0)))
 		var tt := Props.ap("thorn_l" if w > 760.0 else ("thorn_m" if w > 300.0 else "thorn_s"))
 		if tt != null:
 			var tw := w * 1.12

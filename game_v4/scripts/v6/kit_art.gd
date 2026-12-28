@@ -104,16 +104,29 @@ static func wedge(ci: CanvasItem, w: String, at: Vector2, size: Vector2, sign_of
 		mark(ci, at + Vector2(-size.x * 0.24, -size.y * 0.5), size.y * 0.22, sign_of == "sun")
 
 
-## the sun / moon sign burnt into wood or stone
+## the sun / moon sign: the round heart of the painted rune stones
 static func mark(ci: CanvasItem, at: Vector2, r: float, sun: bool) -> void:
-	ci.draw_circle(at, r * 1.45, Color(0.13, 0.09, 0.06, 0.85))
-	ci.draw_circle(at, r, Color("ffc861") if sun else Color("bcd2f0"))
-	if sun:
-		for i in 8:
-			var v := Vector2.from_angle(i * TAU / 8.0)
-			ci.draw_line(at + v * r * 1.08, at + v * r * 1.38, Color("ffc861"), maxf(1.5, r * 0.18))
-	else:
-		ci.draw_circle(at + Vector2(r * 0.45, -r * 0.22), r * 0.82, Color(0.13, 0.09, 0.06))
+	var t := pic("rune_sun" if sun else "rune_moon")
+	glow(ci, at, r * 2.4, Color(1.0, 0.8, 0.4, 0.35) if sun else Color(0.6, 0.8, 1.0, 0.35))
+	var pts := PackedVector2Array()
+	var uv := PackedVector2Array()
+	for i in 24:
+		var v := Vector2.from_angle(i * TAU / 24.0)
+		pts.append(at + v * r * 1.45)
+		uv.append(Vector2(0.5, 0.415) + v * Vector2(0.36, 0.36 * t.get_width() / t.get_height()))
+	ci.draw_colored_polygon(pts, Color.WHITE, uv, t)
+
+
+## a shape cut out of painted gold (the four signs of the knots; their outline IS the riddle)
+static func gold(ci: CanvasItem, pts: PackedVector2Array, mod := Color.WHITE) -> void:
+	var box := Rect2(pts[0], Vector2.ZERO)
+	for q in pts:
+		box = box.expand(q)
+	var uv := PackedVector2Array()
+	for q in pts:
+		uv.append(Vector2(0.24, 0.2) + (q - box.position) / box.size * Vector2(0.52, 0.52))
+	glow(ci, box.get_center(), box.size.x * 0.95, Color(1.0, 0.8, 0.4, 0.4))
+	ci.draw_colored_polygon(pts, mod, uv, pic("ui/v4/i_coin"))
 
 
 ## ------------------------------------------------------------------------------------------------ step 130 (Q177 row 3)
@@ -127,7 +140,7 @@ const PIC := {
 	"curtain": "art_pass/named/water_curtain", "splash": "art_pass/named/water_splash", "sea": "v3/ground_tiles_v3/08", "waves": "v3/ground_tiles_v3/07",
 	"board": "v3/l1_food_home_v3/06", "scroll": "ui/v4/c_scroll", "ripple": "props/envC/p08", "root_log": "ch01_items/giant_tree/log_straight",
 	"braid": "v3/cage_cave_kit_v3/20", "braid_up": "v3/cage_cave_kit_v3/11", "root_foot": "v3/dawn_kit_v3/26", "branch": "v3/long_branches_v4/02",
-	"trunk": "v3/garden_kit_v3/19", "trunk_grey": "v3/grey_kit_v3/12", "lattice": "ch01_items/guardian_lair_side/thorn_wall",
+	"trunk": "v3/garden_kit_v3/19", "trunk_grey": "v3/grey_kit_v3/12", "lattice": "kit_v6/thorn_wall",
 	"mud": "ch01_items/hazards/mud_slick", "slab": "ch01_items/hazards/stone_slab", "stones": "ch01_items/guardian_lair_side/stone_a",
 	"stone_lit": "ch01_items/guardian_lair_side/obelisk_lit", "stone_dim": "ch01_items/guardian_lair_side/obelisk_dim",
 	"soil": "art_pass/named/soil", "soil_wet": "art_pass/named/mud_a", "nest_egg": "art_pass/named/nest", "nest": "ch01_items/fox_egg/nest_empty",
@@ -139,6 +152,7 @@ const PIC := {
 	"wheel": "v3/l1_set_pieces_v3/04", "crystal": "ch01_items/rootcave/crystal_a", "brazier": "ch01_items/rootcave/lamp_mushroom", "flowers": "v3/garden_kit_v3/43",
 	"heart": "ui/v4/i_heart", "potion": "v3/l1_pickups_v3/07", "vine": "ch01_items/giant_tree/vine_thick", "petal": "ch01_items/giant_tree/petal_b", "petal_b": "ch01_items/giant_tree/petal_c",
 	"wind": "ch01_items/weather/wind_l", "boulder": "ch01_items/hazards/boulder_a", "spring": "ch01_items/waterfall/fall_low", "fountain": "ch01_items/hidden_garden/fountain",
+	"rune_sun": "ch01_items/hidden_garden/rune_sun", "rune_moon": "ch01_items/hidden_garden/rune_moon",
 	"tablet": "ch01_items/guardian_lair_side/platform_runes", "arrow_up": "ui/v4/g_arrow_up", "arrow_right": "ui/v4/g_arrow_right", "thorn_arch": "v3/cage_cave_kit_v3/08",
 }
 
@@ -234,16 +248,31 @@ static func water(ci: CanvasItem, r: Rect2, t: float, a := 0.8) -> void:
 ## a falling sheet of water, its streaks running down
 static func fall(ci: CanvasItem, r: Rect2, t: float, a := 0.9) -> void:
 	var c := pic("curtain")
-	var src := Rect2(24, 40, c.get_width() - 48.0, c.get_height() - 110.0)
+	var sz := c.get_size()
+	var src := Rect2(24, 40, sz.x - 48.0, sz.y - 110.0)
 	var piece := maxf(60.0, r.size.x * src.size.y / src.size.x)
-	var y := r.position.y - piece + fposmod(t * 320.0, piece)
+	var step := piece * 0.74                                    # (the lengths melt into one another: no line where one ends)
+	var side := minf(r.size.x * 0.14, 14.0)                     # (and its two edges are soft)
+	var xs := [0.0, side, r.size.x - side, r.size.x]
+	var ax := [0.0, 1.0, 1.0, 0.0]
+	var y := r.position.y - piece + fposmod(t * 320.0, step)
 	while y < r.end.y:
-		var top := maxf(y, r.position.y)
-		var bot := minf(y + piece, r.end.y)
-		if bot > top:
-			ci.draw_texture_rect_region(c, Rect2(r.position.x, top, r.size.x, bot - top),
-					Rect2(src.position.x, src.position.y + (top - y) / piece * src.size.y, src.size.x, (bot - top) / piece * src.size.y), Color(1, 1, 1, a))
-		y += piece
+		var ys := [y, y + piece - step, y + step, y + piece]
+		var ay := [0.0, 1.0, 1.0, 0.0]
+		for j in 3:
+			var y0 := maxf(ys[j], r.position.y)
+			var y1 := minf(ys[j + 1], r.end.y)
+			if y1 - y0 < 0.5:
+				continue
+			var a0 := lerpf(ay[j], ay[j + 1], (y0 - ys[j]) / (ys[j + 1] - ys[j])) * a
+			var a1 := lerpf(ay[j], ay[j + 1], (y1 - ys[j]) / (ys[j + 1] - ys[j])) * a
+			for i in 3:
+				var pts := PackedVector2Array([Vector2(r.position.x + xs[i], y0), Vector2(r.position.x + xs[i + 1], y0), Vector2(r.position.x + xs[i + 1], y1), Vector2(r.position.x + xs[i], y1)])
+				var uv := PackedVector2Array()
+				for q in pts:
+					uv.append((src.position + Vector2((q.x - r.position.x) / r.size.x * src.size.x, (q.y - y) / piece * src.size.y)) / sz)
+				ci.draw_polygon(pts, PackedColorArray([Color(0.9, 0.95, 0.97, a0 * ax[i]), Color(0.9, 0.95, 0.97, a0 * ax[i + 1]), Color(0.9, 0.95, 0.97, a1 * ax[i + 1]), Color(0.9, 0.95, 0.97, a1 * ax[i])]), uv, c)
+		y += step
 
 
 ## drops running along a path of water (a thin rill): from a to b

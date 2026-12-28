@@ -11,6 +11,18 @@ const SCENES := {
 const V6_SCENES := {       # TASK_45: level 2; its own markers, people and HUD are hidden, only the WORLD may count
 	"ch01_l2_a": [["bank", 600.0], ["ravine", 2850.0], ["pool", 4000.0], ["weights", 5150.0], ["far_bank", 7600.0]],
 	"ch01_l2_b": [["bank", 600.0], ["spans", 2700.0], ["channel", 5350.0], ["guardian", 5700.0], ["escape", 8300.0]],
+	"ch01_l3_a": [["cp1", 120.0, 2680.0], ["cp2", 2760.0, 980.0], ["cp3", 4150.0, 980.0], ["cp4", 5320.0, 980.0]],
+	"ch01_l3_b": [["cp1", 120.0, 880.0], ["cp2", 3150.0, 1210.0], ["cp3", 5700.0, 1330.0], ["cp4", 6900.0, 1330.0]],
+	"ch01_l4_a": [["cp1", -500.0, 980.0], ["cp2", 1400.0, 1680.0], ["cp3", 3050.0, 1680.0]],
+	"ch01_l4_b": [["cp1", 200.0, 3980.0], ["cp2", 1300.0, 2780.0], ["cp3", 3150.0, 1980.0], ["cp4", 3960.0, 1380.0]],
+	"ch01_l5_a": [["cp1", 100.0, 780.0], ["cp2", 1300.0, 980.0], ["cp3", 3500.0, 1680.0], ["cp4", 5720.0, 1980.0], ["cp5", 6950.0, 1980.0]],
+	"ch01_l5_b": [["cp1", 100.0, 4580.0], ["cp2", 1300.0, 3380.0], ["cp3", 4300.0, 2780.0], ["cp4", 5560.0, 1580.0], ["cp5", 6500.0, 1580.0]],
+	"ch01_l6_a": [["cp1", 100.0, 980.0], ["cp2", 1300.0, 980.0], ["cp3", 4500.0, 980.0], ["cp4", 6050.0, 980.0], ["cp5", 7300.0, 980.0]],
+	"ch01_l6_b": [["cp1", 100.0, 1980.0], ["cp2", 1450.0, 1980.0], ["cp3", 4500.0, 1980.0], ["cp4", 7230.0, 1980.0], ["cp5", 8200.0, 1980.0]],
+	"ch01_l7_a": [["cp1", 1520.0, 2880.0], ["cp2", 2500.0, 2880.0], ["cp3", 2760.0, 1980.0]],
+	"ch01_l7_b": [["cp1", 1520.0, 2880.0], ["cp2", 2500.0, 2880.0], ["cp3", 2760.0, 1980.0]],
+	"ch01_l8_a": [["cp1", 150.0, 1520.0], ["cp2", 1600.0, 1580.0], ["cp3", 3520.0, 2280.0], ["cp4", 4200.0, 2280.0]],
+	"ch01_l8_b": [["cp1", 170.0, 1300.0], ["cp2", 1880.0, 1480.0], ["cp3", 2620.0, 1480.0], ["cp4", 3640.0, 1480.0]],
 }
 const COLS := 6
 const ROWS := 4
@@ -29,9 +41,13 @@ func _init() -> void:
 
 func _wait(sec: float) -> void:
 	var t := 0.0
+	RenderingServer.render_loop_enabled = false          # (nobody looks at the frames in between)
 	while t < sec:
 		await process_frame
 		t += get_root().get_process_delta_time()
+	RenderingServer.render_loop_enabled = true
+	await process_frame
+	await process_frame
 
 
 func _grab() -> Image:
@@ -76,6 +92,8 @@ func _run() -> void:
 				if absf(float(cp[0]) - x) < best:
 					best = absf(float(cp[0]) - x)
 					y = float(cp[1])
+			if sc.size() > 2:                          # (levels on several storeys name the height too)
+				y = float(sc[2])
 			hero.global_position = Vector2(x, float(level.call("snap_y", x, y)) - 4.0)
 			hero.velocity = Vector2.ZERO
 			await _wait(2.5)

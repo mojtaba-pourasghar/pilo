@@ -153,7 +153,7 @@ func _build_creature(d: Dictionary) -> bool:
 			s.centered = false
 			s.offset = Vector2(-t.get_width() * 0.5, -t.get_height())
 			s.scale = Vector2.ONE * (height * 1.15 / maxf(t.get_height(), t.get_width() * 0.8))
-			s.visible = _frames.is_empty()
+			s.visible = _frames.is_empty() != (who == "smoke_crow")
 			_art.add_child(s)
 			_frames.append(s)
 		return true
@@ -197,7 +197,7 @@ func _drive_creature(delta: float, k: float) -> void:
 	_art.rotation = lean
 	_art.scale = Vector2(1.0 - br * 0.012, 1.0 + br * 0.018)         # breath
 	if not _frames.is_empty():
-		var moving := k > 0.08 or busy or pose == "jump"
+		var moving := k > 0.08 or busy or pose == "jump" or who == "smoke_crow"      # (the smoke crows hang on their wings: nothing hangs in the air unsupported)
 		var on := 1 if moving and (who != "dustwing" or fmod(_t, 0.24) < 0.12) else 0
 		if who == "dustwing" and not moving:
 			on = 1 if fmod(_t, 1.6) < 0.16 else 0

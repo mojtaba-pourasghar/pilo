@@ -61,12 +61,16 @@ func _ready() -> void:
 			s.steady = steady
 			s.mirror = String(env).begins_with("l1_k2_")       # (one painting per layer, not seamless: every other repeat is mirrored so no seam shows)
 			s.sway = env == "l1_pond" and key == "L3"
-			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey", "l1_k2_canopy", "l1_k2_fall", "l1_k2_hollow"]
+			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey", "l1_k2_canopy", "l1_k2_fall", "l1_k2_hollow"] or (steady and env == "l1_night" and (key == "L3" or key == "L1"))
 			s.modulate.a = 0.0
 			if DIM.has(env) and (key == "L1" or key == "L3"):
 				s.dim = DIM[env]
 			canvases[key].add_child(s)
 			_strips[env][key] = s
+		if steady and env == "l1_night":                 # (rule 22: the night garden breathes too)
+			var fl := Fireflies.new()
+			canvases["L3"].add_child(fl)
+			_strips[env]["flies"] = fl
 	var vl := CanvasLayer.new()
 	vl.layer = 5
 	add_child(vl)
@@ -151,6 +155,27 @@ func _update() -> void:
 	_dip.color = Color(0.2, 0.11, 0.03, dip * 0.2) if wood else Color(0.01, 0.02, 0.04, dip * 0.38)
 
 
+## Painted fireflies wandering through the night between the trees and the path, each breathing its own light.
+class Fireflies extends Node2D:
+	var cam := Vector2.ZERO
+	var _t := 0.0
+
+	func _process(delta: float) -> void:
+		_t += delta
+
+	func _draw() -> void:
+		var view := get_viewport_rect().size
+		var span := view.x + 200.0
+		for i in 30:
+			var a := float(i) * 2.399
+			var x := fposmod(i * 173.0 - cam.x * 0.45 + 46.0 * sin(_t * 0.37 + a) + 14.0 * sin(_t * 1.3 + a * 2.0), span) - 100.0
+			var y := view.y * (0.2 + 0.52 * fposmod(i * 0.618, 1.0)) + 26.0 * sin(_t * 0.53 + a * 1.7)
+			var lit := 0.35 + 0.65 * pow(0.5 + 0.5 * sin(_t * (0.9 + 0.1 * (i % 5)) + a * 3.0), 2.0)
+			var r := 40.0 + 16.0 * (i % 3)
+			KitArt.glow(self, Vector2(x, y), r, Color(0.95, 0.9, 0.45, 0.5 * lit))
+			KitArt.mid(self, "bee_a" if i % 2 == 0 else "bee_b", Vector2(x, y), 20.0 + 4.0 * (i % 3), Color(1, 1, 1, 0.5 + 0.5 * lit), 0.0, i % 4 < 2)
+
+
 ## One painted layer drawn across the screen, repeated with every second copy mirrored.
 class Strip extends Node2D:
 	var tex: Texture2D
@@ -204,6 +229,11 @@ class Strip extends Node2D:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			else:
 				draw_texture_rect(tex, Rect2(x - 0.5, bottom - h, w + 1.0, h), false)
+			if steady and bottom - h > 0.0:               # (its upper edge has come into view: the picture goes on, reflected - no ruled line across the sky)
+				var gap := bottom - h + 1.0
+				draw_set_transform(Vector2(x + w * 0.5, bottom - h + 0.5), 0.0, Vector2(-1.0 if mirror and (tile & 1) == 1 else 1.0, -1.0))
+				draw_texture_rect_region(tex, Rect2(-w * 0.5 - 0.5, 0.0, w + 1.0, gap), Rect2(0, 0, tex.get_width(), gap / s))
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			x += w
 			tile += 1
 
