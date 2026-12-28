@@ -222,13 +222,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _puff > 0.0 and String(def.power.id) == "double_jump":
 		var h: HeroBody = level.v6.actor()
-		var at := to_local(h.global_position + Vector2(0, 10))
-		for i in 5:
-			draw_circle(at + Vector2((i - 2) * 20.0, sin(i * 1.7) * 6.0), 18.0 * _puff, Color(0.72, 0.82, 0.9, 0.55 * _puff))
+		KitArt.mid(self, "cloud", to_local(h.global_position + Vector2(0, 14)), 60.0 * _puff, Color(0.8, 0.88, 0.98, 0.85 * _puff))
 	elif _puff > 0.0 and String(def.power.id) == "roll":      # the roll: a dusty earth-brown trail behind him (never white)
 		var h: HeroBody = level.v6.actor()
 		var at := to_local(h.global_position + Vector2(-30.0 * h.facing, -10))
 		for i in 4:
-			draw_circle(at + Vector2(-i * 22.0 * h.facing, -i * 4.0), 14.0 - i * 2.0, Color(0.55, 0.4, 0.26, 0.45 * _puff))
+			KitArt.mid(self, "ui/v4/cloud_c", at + Vector2(-i * 22.0 * h.facing, -i * 4.0), 34.0 - i * 4.0, Color(0.72, 0.55, 0.38, 0.75 * _puff))
 	elif _puff > 0.0:                                         # the lantern: warm amber, never white (H6, rule 18)
-		draw_circle(Vector2(0, -30), 60.0 * _puff, Color(1.0, 0.72, 0.29, 0.25 * _puff))
+		KitArt.glow(self, Vector2(0, -30), 90.0 * _puff, Color(1.0, 0.72, 0.29, 0.6 * _puff))

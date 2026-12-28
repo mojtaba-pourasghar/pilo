@@ -87,7 +87,7 @@ func play_l4b() -> void:
 	print("  hits by: ", level.hits_by)
 	ok(Pieces.has("Q4"), "Q4 (the talisman leaf) was found in the drum room")
 	var kn := prop("v6_knots")
-	ok(kn.done and (kn.by.arrow >= 3 and kn.by.arrow > kn.by.pad if way == "arrows" else kn.by.pad >= 4 and kn.by.arrow == 0), "the knots by the %s way (arrows %d, pads %d, wrong %d)" % [way, kn.by.arrow, kn.by.pad, kn.wrongs])
+	ok(kn.done and (kn.by.arrow >= 3 and kn.by.arrow > kn.by.pad if way == "arrows" else kn.by.pad >= 4 and kn.by.arrow <= 1), "the knots by the %s way (arrows %d, pads %d, wrong %d)" % [way, kn.by.arrow, kn.by.pad, kn.wrongs])          # (an arrow shot at the moth on the way in may graze a knot)
 	var slow: float = prop("v6_beat").slow()
 	ok((slow < 1.0) == (not args.has("nodeed")), "the roots beat %s (x%.1f)" % ["20 %% slower with the deed" if slow < 1.0 else "at the full beat", slow])
 

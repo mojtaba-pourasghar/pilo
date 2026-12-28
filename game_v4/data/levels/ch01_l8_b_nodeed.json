@@ -45,15 +45,15 @@
  "zones": [
   [
    -100000,
-   "envE"
+   "l1_dusk"
   ],
   [
    1850,
-   "envB"
+   "l1_cage"
   ],
   [
    3550,
-   "envD"
+   "l1_k2_hollow"
   ]
  ],
  "ground": [

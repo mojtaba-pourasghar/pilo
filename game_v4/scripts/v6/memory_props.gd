@@ -167,18 +167,20 @@ class Night extends V6.Base:
 			for s in w.get("shelters", []):
 				var x0 := float(s[0]) - global_position.x
 				var x1 := float(s[1]) - global_position.x
-				draw_colored_polygon(PackedVector2Array([Vector2(x0, gy), Vector2(x0 + 8, gy - 110), Vector2((x0 + x1) * 0.5, gy - 132), Vector2(x1 - 8, gy - 108), Vector2(x1, gy)]), Color(0.32, 0.34, 0.45, 0.85))
+				var n := maxi(1, int((x1 - x0) / 74.0))
+				for i in n:
+					KitArt.put(self, ["stones", "ch01_items/guardian_lair_side/stone_c", "ch01_items/guardian_lair_side/stone_d"][i % 3], Vector2(lerpf(x0, x1, (i + 0.5) / n), gy + 8), 136.0 + 12.0 * (i % 2), Color(0.8, 0.84, 1.0))
 			for i in 6:
 				var k := fposmod(_t * 0.45 + i * 0.17, 1.0)
 				var from := Vector2(lerpf(float(w.x1), float(w.x0), k), float(w.y1) - 40.0 - i * 34.0) - global_position
-				draw_line(from, from + Vector2(46, -5), Color(0.56, 0.62, 0.8, 0.5 * sin(k * PI)), 2.5)
+				KitArt.mid(self, "wind", from, 40.0, Color(0.72, 0.78, 1.0, 0.6 * sin(k * PI)), 0.0, true)
 		var a: HeroBody = st().actor()
 		if a == null or not dark_now():
 			return
-		var p := a.global_position - global_position + Vector2(-32, -196)
-		draw_rect(Rect2(p, Vector2(64, 9)), Color(0.05, 0.08, 0.14, 0.9))
-		draw_rect(Rect2(p + Vector2(1, 1), Vector2(62.0 * oil, 7)), Color(String(d.get("gauge", "#f7b955"))) if oil > 0.3 else Color("c0392b"))
-		draw_circle(p + Vector2(-10, 4), 8.0 + sin(_t * 9.0), Color("f7b955", 0.95 if oil > V6Memory.DARK_OIL else 0.35))
+		var p := a.global_position - global_position + Vector2(-40, -196)      # the oil left: a painted lamp and six drops
+		KitArt.mid(self, "ch01_items/hidden_garden/lantern", p + Vector2(-8, 4), 40.0, Color(1, 1, 1, 1.0 if oil > V6Memory.DARK_OIL else 0.45))
+		for i in 6:
+			KitArt.mid(self, "gold_drop", p + Vector2(14 + i * 15, 4), 24.0, (Color.WHITE if oil > 0.3 else Color(1.0, 0.5, 0.4)) if i < oil * 6.0 else Color(0.3, 0.34, 0.45, 0.6))
 
 
 ## ------------------------------------------------------------------------------------------------ a standing light
@@ -221,14 +223,14 @@ class Ember extends V6.Base:
 		if d.has("blink"):                                    # fire sparks in the air
 			for i in 7:
 				var ang := _t * (1.3 + i * 0.17) + i * 2.1
-				draw_circle(Vector2(cos(ang) * (26.0 + i * 5.0), -60.0 + sin(ang * 1.4) * 30.0), 4.0, Color(1.0, 0.83, 0.42, 0.25 + 0.75 * _k))
+				KitArt.mid(self, "spark", Vector2(cos(ang) * (26.0 + i * 5.0), -60.0 + sin(ang * 1.4) * 30.0), 20.0, Color(1, 1, 1, 0.25 + 0.75 * _k))
 			return
-		draw_line(Vector2(-20, 0), Vector2(-8, -34), Color("6a6e86"), 8.0)
-		draw_line(Vector2(20, 0), Vector2(8, -34), Color("6a6e86"), 8.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-30, -48), Vector2(30, -48), Vector2(18, -30), Vector2(-18, -30)]), Color("565a70"))
-		for i in 3:
-			var h := (20.0 + 8.0 * sin(_t * 7.0 + i * 2.0)) * _k
-			draw_colored_polygon(PackedVector2Array([Vector2(-16 + i * 16, -48), Vector2(-6 + i * 12, -48 - h), Vector2(-2 + i * 16, -48)]), Color(1.0, 0.72, 0.3, 0.9 * _k))
+		KitArt.put(self, "v3/dawn_kit_v3/28", Vector2(0, 8), 34.0, KitArt.tone(KitArt.world(level)))      # a stone bowl on its root feet
+		KitArt.mid(self, "v3/l1_food_home_v3/04", Vector2(0, -36), 42.0, Color(0.8, 0.78, 0.86))
+		if _k > 0.02:
+			KitArt.glow(self, Vector2(0, -60), 100.0 * _k, Color(1.0, 0.68, 0.28, 0.75 * _k))
+			for i in 3:
+				KitArt.put(self, "v3/murkling_fx_v3/03", Vector2(-12 + i * 12, -44), (34.0 + 10.0 * sin(_t * 7.0 + i * 2.0)) * _k, Color(1.0, 0.72, 0.36, 0.95 * _k), i % 2 == 1)
 
 
 ## ------------------------------------------------------------------------------------------------ the three role sockets
@@ -334,30 +336,29 @@ class Emblems extends V6.Base:
 				progress[role] = 0.0
 
 	static func icon(ci: CanvasItem, role: String, at: Vector2, col: Color, k := 1.0) -> void:
+		var c := Color(1, 1, 1, col.a)
 		match role:
 			"strike":                                      # a hammer
-				ci.draw_line(at + Vector2(-8, 14) * k, at + Vector2(6, -6) * k, col, 6.0 * k)
-				ci.draw_line(at + Vector2(-3, -14) * k, at + Vector2(15, 0) * k, col, 10.0 * k)
+				KitArt.mid(ci, "hammer", at, 44.0 * k, c)
 			"grow":                                        # a leaf on its stem
-				ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -16) * k, at + Vector2(12, -2) * k, at + Vector2(0, 10) * k, at + Vector2(-12, -2) * k]), col)
-				ci.draw_line(at + Vector2(0, 8) * k, at + Vector2(0, 17) * k, col, 4.0 * k)
+				KitArt.mid(ci, "leaf", at, 40.0 * k, c)
 			"small":                                       # a little paw
-				ci.draw_circle(at + Vector2(0, 6) * k, 8.0 * k, col)
-				for p in [Vector2(-11, -5), Vector2(-4, -11), Vector2(5, -11), Vector2(11, -5)]:
-					ci.draw_circle(at + p * k, 3.6 * k, col)
+				KitArt.mid(ci, "paw", at, 46.0 * k, c)
 
 	func _draw() -> void:
+		var wd := KitArt.world(level)
 		for s in d.sockets:
 			var role := String(s.role)
 			var p := at_of(s) - global_position
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-34, 0), p + Vector2(34, 0), p + Vector2(24, -52), p + Vector2(-24, -52)]), Color("6a6e86"))
-			draw_circle(p + Vector2(0, -78), 27.0, Color("2a2d40"))
-			draw_arc(p + Vector2(0, -78), 27.0, 0, TAU, 24, Color("ffd27a") if placed.has(role) else Color("8a8fa8"), 3.0)
-			V6Memory.Emblems.icon(self, role, p + Vector2(0, -78), Color("ffd27a") if placed.has(role) else Color(0.55, 0.58, 0.7, 0.85 if ready_for(role) else 0.35))
+			if placed.has(role):
+				KitArt.glow(self, p + Vector2(0, -80), 96.0, Color(1.0, 0.76, 0.35, 0.8))
+			KitArt.box(self, wd, "pillar", Rect2(p + Vector2(-34, -62), Vector2(68, 70)))
+			KitArt.mid(self, "v3/l1_pond_v3/05", p + Vector2(0, -82), 74.0, Color(1.2, 1.05, 0.8) if placed.has(role) else Color(0.7, 0.72, 0.84))
+			V6Memory.Emblems.icon(self, role, p + Vector2(0, -82), Color(1, 1, 1, 1.0 if placed.has(role) else (0.85 if ready_for(role) else 0.4)))
 			if float(progress.get(role, 0.0)) > 0.0:
-				draw_arc(p + Vector2(0, -78), 34.0, -PI * 0.5, -PI * 0.5 + TAU * float(progress[role]), 24, Color("9fe6c8"), 5.0)
+				KitArt.progress(self, p + Vector2(0, -82), 48.0, float(progress[role]))
 			elif ready_for(role) and near(role, 200.0):
-				V6.marker(self, p + Vector2(0, -130), _t)
+				V6.marker(self, p + Vector2(0, -146), _t)
 
 
 ## ------------------------------------------------------------------------------------------------ the ceiling painting
@@ -373,14 +374,14 @@ class Painting extends V6.Base:
 			return
 		var read := st().has(String(d.get("read", "order_read")))
 		var shown := read or V6Memory.lit(self, global_position, 260.0)
-		draw_colored_polygon(PackedVector2Array([Vector2(-150, -46), Vector2(150, -46), Vector2(166, 0), Vector2(150, 46), Vector2(-150, 46), Vector2(-166, 0)]), Color(0.25, 0.22, 0.3, 0.9 if shown else 0.35))
+		KitArt.fill(self, "board", Rect2(-176, -66, 352, 132), Color(0.86, 0.8, 0.82) if shown else Color(0.3, 0.3, 0.4, 0.75))
 		if not shown:
 			return
 		for i in 3:
 			var a := 1.0 if read else clampf(0.2 + 0.5 * sin(_t * 1.6 + i * 2.1), 0.05, 0.7)    # fragments, one after another
-			V6Memory.Emblems.icon(self, String(em[0].order[i]), Vector2(-90.0 + i * 90.0, 0), Color(1.0, 0.82, 0.48, a), 1.3)
+			V6Memory.Emblems.icon(self, String(em[0].order[i]), Vector2(-100.0 + i * 100.0, 0), Color(1, 1, 1, a), 1.4)
 			if read and i < 2:
-				draw_line(Vector2(-58.0 + i * 90.0, 0), Vector2(-34.0 + i * 90.0, 0), Color(1.0, 0.82, 0.48, 0.8), 4.0)
+				KitArt.mid(self, "arrow_right", Vector2(-50.0 + i * 100.0, 0), 26.0)
 
 
 ## ------------------------------------------------------------------------------------------------ the echo waves
@@ -643,7 +644,8 @@ class Waves extends V6.Base:
 
 	func _draw() -> void:
 		if _ring_t > 0.0:
-			draw_arc(_ring_at - global_position, 420.0 * (1.0 - _ring_t / 0.5), 0, TAU, 48, Color(0.97, 0.73, 0.33, _ring_t), 8.0)
+			var r := 420.0 * (1.0 - _ring_t / 0.5)
+			KitArt.mid(self, "swirl", _ring_at - global_position, r * 2.0 + 20.0, Color(1.0, 0.8, 0.45, minf(1.0, _ring_t * 2.0)), _t)
 		var cam: HeroBody = st().actor()
 		if cam != null:                                  # the sight cue: two purple eyes on the side they will come from
 			var sides: Array = []
@@ -653,15 +655,16 @@ class Waves extends V6.Base:
 				sides = [_flank_side]
 			for side in sides:
 				var c := cam.global_position - global_position + Vector2(float(side) * 260.0, -130.0 if int(side) != 0 else -330.0)
-				var glow := 0.55 + 0.35 * sin(_t * 6.0)
-				for dx in [-12.0, 12.0]:
-					draw_circle(c + Vector2(dx, 0), 8.0, Color(0.65, 0.48, 0.88, glow))
+				var g := 0.65 + 0.35 * sin(_t * 6.0)
+				KitArt.mid(self, "smoke_low", c, 74.0, Color(1, 1, 1, g))
+				for dx in [-14.0, 14.0]:
+					KitArt.mid(self, "octo/eye_angry", c + Vector2(dx, 0), 20.0, Color(1.0, 0.75, 1.2, g), 0.0, dx > 0.0)
 		if state == "wave" or state == "rest":
 			var a: HeroBody = st().actor()
 			if a != null:
 				var at := a.global_position - global_position + Vector2(0, -224)
 				for i in count():
-					draw_circle(at + Vector2((i - 1) * 22.0, 0), 7.0, Color("ffd27a") if i < k else Color(0.2, 0.22, 0.34, 0.9))
+					KitArt.mid(self, "ui/v4/i_star", at + Vector2((i - 1) * 26.0, 0), 24.0, Color.WHITE if i < k else Color(0.3, 0.32, 0.45, 0.85))
 
 
 ## ------------------------------------------------------------------------------------------------ simultaneous notes
@@ -718,8 +721,7 @@ class Chord extends V6.Base:
 		var stones: Array = d.stones
 		for i in stones.size():
 			var p := Vector2(float(stones[i].x), float(stones[i].y)) - global_position
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-30, 0), p + Vector2(30, 0), p + Vector2(20, -40), p + Vector2(-20, -40)]), Color("6a6e86"))
-			draw_circle(p + Vector2(0, -56), 14.0, Color("ffd27a") if sounded.has(i) or st().has(String(d.set)) else Color("3b4058"))
+			KitArt.rune(self, p + Vector2(0, 8), 96.0, sounded.has(i) or st().has(String(d.set)), KitArt.world(level))
 
 
 ## ------------------------------------------------------------------------------------------------ the memory show
@@ -749,36 +751,20 @@ class Memory extends V6.Base:
 		var page := int(t / (float(d.get("secs", 8.0)) / 4.0))
 		var a := clampf(minf(t, float(d.get("secs", 8.0)) - t) * 1.5, 0.0, 1.0)
 		var c := Vector2(0, -330)
-		var frame := PackedVector2Array()
-		for i in 24:
-			var ang := TAU * i / 24.0
-			frame.append(c + Vector2(cos(ang) * 190.0, sin(ang) * 122.0) * (1.0 + 0.04 * sin(ang * 5.0)))
-		if String(d.get("scene", "")) == "silver":                # L7-B: the young forest guardian beside the grandfather
-			draw_colored_polygon(frame, Color(0.84, 0.87, 0.91, 0.95 * a))
-			var ink := Color(0.2, 0.24, 0.32, a)
-			var man := c + Vector2(-62, 42)
-			draw_circle(man + Vector2(0, -26), 20.0, ink)
-			draw_line(man + Vector2(0, -8), man + Vector2(0, 36), ink, 18.0)
-			var beast := c + Vector2(52.0 - 7.0 * page, 40)              # it comes nearer picture by picture
-			draw_circle(beast + Vector2(0, 8), 34.0, ink)
-			draw_circle(beast + Vector2(-26, -20), 19.0, ink)
-			for side in [-1.0, 1.0]:
-				var root := beast + Vector2(-26 + 9.0 * side, -34)
-				draw_line(root, root + Vector2(20 * side, -30), ink, 5.0)
-				draw_line(root + Vector2(10 * side, -15), root + Vector2(30 * side, -16), ink, 4.0)
+		V6Lull.vision(self, c, 420.0, _t, a)
+		var ink := Color(0.92, 0.84, 0.72, a)
+		if String(d.get("scene", "")) == "silver":                # L7-B: the young forest guardian comes nearer, picture by picture
+			KitArt.put(self, "art_pass/named/antlerion", c + Vector2(84.0 - 26.0 * page, 96), 130.0 + 12.0 * page, Color(0.82, 0.9, 1.1, a), true)
+			KitArt.put(self, "v3/l1_set_pieces_v3/00", c + Vector2(-104, 98), 150.0, Color(0.82, 0.88, 1.0, a))
 			if page >= 2:
-				draw_circle(c + Vector2(-8, 4), 8.0 + 3.0 * (page - 2), Color(0.45, 0.62, 0.75, a))
+				KitArt.mid(self, "heart", c + Vector2(-10, -20), 30.0 + 10.0 * (page - 2), Color(1, 1, 1, a))
 			return
-		draw_colored_polygon(frame, Color(0.84, 0.72, 0.52, 0.94 * a))
-		draw_circle(c + Vector2(-60, 30), 22.0, Color(0.3, 0.22, 0.2, a))          # the grandfather, young
-		draw_line(c + Vector2(-60, 50), c + Vector2(-60, 88), Color(0.3, 0.22, 0.2, a), 20.0)
-		var heart := c + Vector2(40, 30.0 - 14.0 * page)
-		draw_circle(heart, 10.0 + 6.0 * page, Color(0.75, 0.22, 0.17, a))            # the first heart set in its place
-		if page >= 1:
-			draw_line(c + Vector2(14, 92), c + Vector2(14, 92 - 26.0 * page), Color(0.18, 0.35, 0.29, a), 12.0)
+		KitArt.put(self, "ch01_items/giant_tree/tree_door", c + Vector2(-96, 100), 176.0, ink)
+		KitArt.put(self, "ch01_items/giant_tree/sapling_leafy", c + Vector2(70, 100), 50.0 + 34.0 * page, ink)     # the first heart set in its place, a tree grows
+		var heart := c + Vector2(70, 40.0 - 22.0 * page)
 		if page >= 3:
-			for i in 8:
-				draw_line(heart, heart + Vector2.from_angle(TAU * i / 8.0) * 60.0, Color(0.97, 0.73, 0.33, 0.8 * a), 5.0)
+			KitArt.mid(self, "burst", heart, 130.0, Color(1.0, 0.85, 0.5, 0.9 * a), _t * 0.3)
+		KitArt.mid(self, "heart", heart, 30.0 + 10.0 * page, Color(1, 1, 1, a))
 
 
 ## ------------------------------------------------------------------------------------------------ a flask of lamp oil
@@ -803,9 +789,8 @@ class Oil extends V6.Base:
 			return
 		var y := -26.0 + sin(_t * 2.0) * 4.0
 		if bool(d.get("spark", false)):                  # L7-B: a time spark (the new part's light), not a flask
-			draw_circle(Vector2(0, y), 24.0, Color(0.6, 0.83, 0.9, 0.2))
-			V6Lull.note_icon(self, "spark", Vector2(0, y), Color("9ad3e6"), 1.1 + 0.1 * sin(_t * 4.0))
+			KitArt.glow(self, Vector2(0, y), 44.0, Color(0.6, 0.83, 0.9, 0.6))
+			V6Lull.note_icon(self, "spark", Vector2(0, y), Color.WHITE, 1.1 + 0.1 * sin(_t * 4.0))
 			return
-		draw_circle(Vector2(0, y), 24.0, Color(0.97, 0.73, 0.33, 0.16))
-		draw_colored_polygon(PackedVector2Array([Vector2(-13, y + 14), Vector2(13, y + 14), Vector2(11, y - 6), Vector2(4, y - 12), Vector2(-4, y - 12), Vector2(-11, y - 6)]), Color("c9932e"))
-		draw_rect(Rect2(-4, y - 20, 8, 8), Color("8a5a2b"))
+		KitArt.glow(self, Vector2(0, y), 44.0, Color(0.97, 0.73, 0.33, 0.6))
+		KitArt.mid(self, "potion", Vector2(0, y), 48.0, Color(1.0, 1.15, 0.28))

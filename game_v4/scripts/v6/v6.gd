@@ -227,9 +227,9 @@ class Labels extends Node2D:
 
 ## a soft pulsing gold marker: "something can be done here" (rule 16)
 static func marker(ci: CanvasItem, at: Vector2, t: float, color := Color(1.0, 0.82, 0.38)) -> void:
-	var r := 17.0 + 3.0 * sin(t * 4.0)
-	ci.draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(34, 34), Vector2(68, 68)), false, Color(color.r, color.g, color.b, 0.4 + 0.15 * sin(t * 4.0)))
-	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, r), at + Vector2(-r * 0.62, -r * 0.2), at + Vector2(0, -r * 0.6), at + Vector2(r * 0.62, -r * 0.2)]), color)
+	KitArt.glow(ci, at, 40.0, Color(color.r, color.g, color.b, 0.45 + 0.15 * sin(t * 4.0)))
+	var cool := color.b > color.r                      # (the sign is a painted drop that points down: gold; blue for the glowing soil; red for a danger)
+	KitArt.mid(ci, "drop" if cool else "gold_drop", at + Vector2(0, 3.0 * sin(t * 4.0)), 34.0 if cool else 50.0, Color.WHITE if color.g > 0.7 else Color(1.0, 0.5, 0.36), PI)
 
 
 class Base extends Node2D:
@@ -501,9 +501,7 @@ class Task extends Base:
 		if d.has("alt_for") and not sunk() and not done:
 			return
 		if _spark > 0.0:
-			for i in 7:
-				var v := Vector2.from_angle(i * 0.9 + _t * 6.0) * (26.0 + 40.0 * (1.0 - _spark))
-				draw_line(Vector2(0, -40) + v * 0.5, Vector2(0, -40) + v, Color(1.0, 0.25, 0.15, _spark), 5.0)
+			KitArt.mid(self, "burst", Vector2(0, -40), 60.0 + 80.0 * (1.0 - _spark), Color(1.0, 0.42, 0.3, _spark), _t)
 		var look := String(d.get("look", "beam"))
 		var wood := Color("8a5a2b")
 		var stone := Color("6f7f6a")
@@ -520,16 +518,13 @@ class Task extends Base:
 					for i in 4:
 						KitArt.box(self, kit(), "slab", Rect2(-52 + i * 5, -116 - i * 30, 104 - i * 10, 40))
 			"wedge":                                   # a standing stone with a mossy head, its sign and the slot for the wedge
-				var rock: Texture2D = L1.tex("stone_b")
+				var rock: Texture2D = KitArt.pic("boulder")
 				Props.draw_at(self, rock, Vector2(0, 8), 56.0)
 				Props.draw_at(self, rock, Vector2(3, -26), 52.0, true)
 				Props.draw_at(self, rock, Vector2(-2, -58), 42.0)
 				var sun := String(d.get("mark", "sun")) == "sun"
-				draw_circle(Vector2(0, -44), 14.0, Color(0.16, 0.13, 0.1, 0.9))
-				draw_circle(Vector2(0, -44), 9.0, Color("ffd27a") if sun else Color("bcd2f0"))
-				if not sun:
-					draw_circle(Vector2(5, -47), 8.0, Color(0.16, 0.13, 0.1))
-				draw_colored_polygon(PackedVector2Array([Vector2(-12, -18), Vector2(12, -18), Vector2(8, -4), Vector2(-8, -4)]), Color("17120d"))
+				KitArt.mark(self, Vector2(0, -44), 9.0, sun)
+				KitArt.glow(self, Vector2(0, -11), 16.0, Color(0.05, 0.04, 0.03, 1.0))
 				if done:
 					KitArt.wedge(self, kit(), Vector2(0, 0), Vector2(62, 26))
 			"rope":
@@ -544,23 +539,24 @@ class Task extends Base:
 				KitArt.box(self, kit(), "slab", Rect2(-42, -34, 84, 42))
 			"pawplate":                                # step 129: the plate that Pilo locks: up, then pressed home and glowing
 				KitArt.box(self, kit(), "slab", Rect2(-52, -26.0 if not done else -15.0, 104, 40))
-				for i in 4:                            # a paw print in the stone
-					draw_circle(Vector2(-12 + i * 8, (-22.0 if not done else -11.0) - (3.0 if i in [1, 2] else 0.0)), 2.6, Color("ffb648") if done else Color(0.16, 0.13, 0.12, 0.8))
-				draw_circle(Vector2(0, -15.0 if not done else -4.0), 5.0, Color("ffb648") if done else Color(0.16, 0.13, 0.12, 0.8))
+				if done:
+					KitArt.glow(self, Vector2(0, -8), 56.0, Color(1.0, 0.72, 0.29, 0.6))
+				KitArt.fill(self, "paw", Rect2(-20, (-30.0 if not done else -19.0), 40, 26), Color.WHITE if done else Color(0.5, 0.48, 0.46))      # a paw print in the stone
 			"crack":                                   # a crack in a rock: only a small body goes in
-				var rk: Texture2D = L1.tex("stone_b")
+				var rk: Texture2D = KitArt.pic("boulder")
 				Props.draw_at(self, rk, Vector2(-30, 6), 110.0)
 				Props.draw_at(self, rk, Vector2(34, 8), 96.0, true)
-				draw_colored_polygon(PackedVector2Array([Vector2(-10, 0), Vector2(-4, -52), Vector2(3, -34), Vector2(12, -56), Vector2(10, 0)]), Color("15110d"))
+				draw_texture_rect(BowShot._soft_dot(), Rect2(-20, -64, 42, 80), false, Color(0.05, 0.04, 0.03))
+				draw_texture_rect(BowShot._soft_dot(), Rect2(-14, -54, 30, 66), false, Color(0.05, 0.04, 0.03))
 				if not done:
-					draw_circle(Vector2(1, -12), 7.0, Color("8a978a"))
+					KitArt.mid(self, "paw", Vector2(1, -14), 26.0)
 			"hook":                                    # a rope from a forked stick, down into the water
 				KitArt.along(self, kit(), "fork", Vector2(30, 6), Vector2(-30, -118), 66.0)
 				KitArt.rope(self, kit(), Vector2(-30, -112), Vector2(-60.0, -10.0 if done else 70.0), 7.0)
 				if done:
-					draw_circle(Vector2(-60, -10), 11.0, Color("c9932e"))
+					KitArt.mid(self, "hook", Vector2(-60, 6), 40.0)
 			"wheel", "hatch", "latch", "channel":     # TASK_46 placeholders: a sluice wheel, the side hatch, a small latch, the channel stone
-				var rk2: Texture2D = L1.tex("stone_b")
+				var rk2: Texture2D = KitArt.pic("boulder")
 				if look == "wheel":
 					KitArt.post(self, kit(), 0, -96, 4, 22.0)
 					var a2 := _t * (3.0 if progress > 0.0 else 0.0) + (1.2 if done else 0.0)
@@ -571,31 +567,29 @@ class Task extends Base:
 					KitArt.box(self, kit(), "sluice_open" if done else "sluice_shut", Rect2(-56, -150, 112, 158))
 				elif look == "latch":
 					Props.draw_at(self, rk2, Vector2(0, 6), 90.0)
-					draw_circle(Vector2(0, -40), 10.0, Color("15110d"))
-					draw_rect(Rect2(-4, -60, 8, 18), Color("c9932e") if not done else Color("5a4a36"))
+					KitArt.mid(self, "ui/v4/i_lock", Vector2(0, -44), 40.0, Color.WHITE if not done else Color(0.45, 0.42, 0.42))
 				else:
 					Props.draw_at(self, rk2, Vector2(0, 8), 84.0)
 					KitArt.box(self, kit(), "slab", Rect2(-66, -30, 132, 40))
 					if done:
-						draw_rect(Rect2(-40, -26, 80, 8), Color("3fa7b5", 0.8))
+						KitArt.rill(self, Vector2(-56, -20), Vector2(56, -20), _t, 12.0)
 			"pipe":                                    # TASK_46 part B: a narrow stone pipe into the lock (only Pilo's small form fits)
 				KitArt.box(self, kit(), "log", Rect2(-70, -84, 140, 92))
-				draw_circle(Vector2(-42, -26), 15.0, Color("120f0c"))
 			"plate":                                   # a stone plate in the floor and the block that has to be pushed onto it
 				KitArt.box(self, kit(), "slab", Rect2(-52, -12 if done else -22, 104, 36))
-				var rk3: Texture2D = L1.tex("stone_b")
+				var rk3: Texture2D = KitArt.pic("boulder")
 				Props.draw_at(self, rk3, Vector2(0 if done else -110, 4), 70.0)
 			"lamp":
 				KitArt.post(self, kit(), 0, -96, 4, 18.0)
 				KitArt.along(self, kit(), "stick", Vector2(-4, -88), Vector2(46, -96), 14.0)
 				if done:
-					draw_circle(Vector2(38, -58), 46.0 + 3.0 * sin(_t * 5.0), Color(1.0, 0.72, 0.29, 0.16))
+					KitArt.glow(self, Vector2(38, -58), 74.0 + 4.0 * sin(_t * 5.0), Color(1.0, 0.72, 0.29, 0.55))
 				KitArt.box(self, "old", "lantern", Rect2(20, -94, 36, 74), Color.WHITE if done else Color(0.34, 0.38, 0.5))
 		if done:
 			return
 		V6.marker(self, Vector2(0, -130), _t)
 		if progress > 0.0:
-			draw_arc(Vector2(0, -130), 30.0, -PI / 2, -PI / 2 + TAU * progress, 32, Color("fff6dc"), 7.0, true)
+			KitArt.progress(self, Vector2(0, -130), 32.0, progress)
 
 
 	func labels() -> Array:
@@ -669,33 +663,41 @@ class Gate extends Base:
 		if d.has("look"):
 			_draw_growth()
 			return
-		var rock: Texture2D = L1.tex("stone_b")
 		var sink := (1.0 - _fade) * 90.0
-		for i in int(ceil(float(d.get("draw_h", 1040.0)) / 52.0)):      # a tumble of rock as tall as the view (L4-A "draw_h": a low tunnel)
-			var at := Vector2((i % 2) * 22.0 - 11.0, -i * 52.0 + sink)
-			Props.draw_at(self, rock, at, 130.0 - float(i % 3) * 10.0, i % 2 == 1, Color(1, 1, 1, _fade))
+		var tone := KitArt.tone(kit(), _fade)
+		var names := ["ch01_items/hazards/boulder_a", "ch01_items/hazards/boulder_b", "ch01_items/hazards/boulder_c"]
+		for i in range(int(ceil(float(d.get("draw_h", 1040.0)) / 62.0)) - 1, -1, -1):      # a tumble of rock as tall as the view (L4-A "draw_h": a low tunnel)
+			var at := Vector2((i % 2) * 26.0 - 13.0 + 5.0 * sin(i * 2.3), 8.0 - i * 62.0 + sink)
+			KitArt.put(self, names[(i * 2 + i / 3) % 3], at, 112.0 - float(i % 3) * 8.0, tone, i % 2 == 1, 0.25 * sin(i * 1.7))
 
 	## Q155 (L6-A): a wall of old roots ("roots"), or a root net and, once it is pulled away, a spore cloud ("net"). No ruled
 	## edge (rules 16 / 25): every strand waves.
 	func _draw_growth() -> void:
 		var hh := float(d.get("draw_h", 600.0))
 		var netted := d.has("net") and not st().has(String(d.net))
+		var tone := KitArt.tone(kit(), _fade)
 		if String(d.look) == "roots" or netted:
-			var n := 7 if String(d.look) == "roots" else 5
-			for r in n:
-				var line := PackedVector2Array()
-				for q in 25:
-					var u := q / 24.0
-					line.append(Vector2((r - n * 0.5) * 13.0 + sin(u * 11.0 + r * 1.7) * 15.0, -hh * u * (0.92 + 0.08 * sin(r * 2.3))))
-				draw_polyline(line, Color("5b4a36" if r % 2 == 0 else "6d5a3e", _fade), 15.0 - (r % 3) * 3.0, true)
+			var n := 5 if String(d.look) == "roots" else 4
+			var up := KitArt.pic("braid_up")
+			for r in n:                                          # living roots, twisted: each a painted root repeated upwards
+				var y := 10.0
+				var i := 0
+				while y > -hh:
+					var h := 150.0
+					var c := Vector2((r - (n - 1) * 0.5) * 19.0 + 5.0 * sin(i * 1.9 + r), y - h * 0.5)
+					draw_set_transform(c, 0.06 * sin(i * 2.1 + r * 1.3), Vector2(-1.0 if (i + r) % 2 == 0 else 1.0, 1.0))
+					draw_texture_rect(up, Rect2(-24, -h * 0.5 - 8.0, 48, h + 16.0), false, tone)
+					draw_set_transform(Vector2.ZERO)
+					y -= h
+					i += 1
 			if netted:
-				for r in 6:
-					var y := -hh * (r + 0.5) / 6.5
-					draw_polyline(PackedVector2Array([Vector2(-40, y + 14), Vector2(-8, y - 6), Vector2(14, y + 10), Vector2(40, y - 12)]), Color("7d6a48", _fade), 7.0, true)
+				for r in 5:
+					KitArt.mid(self, "lattice", Vector2(0, -hh * (r + 0.5) / 5.5), 58.0, tone)
+			KitArt.put(self, "root_foot", Vector2(0, 16), 66.0, tone)
 		else:
-			for i in 16:
+			for i in 9:
 				var u := fposmod(i * 0.137 + _t * 0.06, 1.0)
-				draw_circle(Vector2(sin(i * 2.4 + _t) * 34.0, -hh * u), 20.0 + 9.0 * sin(i * 1.3 + _t * 2.0), Color(0.55, 0.34, 0.75, 0.32 * _fade))
+				KitArt.mid(self, "spores" if i % 2 == 0 else "smoke", Vector2(sin(i * 2.4 + _t) * 30.0, -hh * u), 100.0 + 16.0 * sin(i * 1.3 + _t * 2.0), Color(1, 1, 1, 0.8 * _fade * minf(1.0, 6.0 * minf(u + 0.05, 1.0 - u))))
 
 	func labels() -> Array:                      # rule 16: the way is closed for a reason that can be read
 		if not open and level != null and near_actor(float(d.get("why_r", 420.0)), 400.0):
@@ -818,7 +820,7 @@ class Item extends Base:
 			"hollow", "open":
 				KitArt.box(self, kit(), "log", Rect2(-72, -88, 132, 92))
 				if knock > 0.0 and look == "hollow":
-					draw_arc(Vector2(0, -30), 60.0 + 30.0 * fmod(_t * 2.0, 1.0), -2.6, -0.5, 14, Color(1.0, 0.85, 0.5, 0.7), 4.0)
+					KitArt.mid(self, "ring", Vector2(0, -40), 120.0 + 60.0 * fmod(_t * 2.0, 1.0), Color(1.0, 0.86, 0.5, 0.8))
 			"branch":                                  # a fallen bough
 				KitArt.box(self, kit(), "bough_fallen", Rect2(-66, -84, 132, 94))
 			"nest":
@@ -826,8 +828,7 @@ class Item extends Base:
 		if look != "":                                 # footprints that lead to it (the hint of the secret)
 			for i in 5:
 				var p := Vector2(-96.0 - i * 40.0, -3.0 - (i % 2) * 4.0)
-				draw_circle(p, 5.0, Color(0.16, 0.11, 0.06, 0.55))
-				draw_circle(p + Vector2(8, -1), 3.0, Color(0.16, 0.11, 0.06, 0.55))
+				KitArt.mid(self, "leaf_long", p, 9.0, Color(0.35, 0.26, 0.16, 0.75), 0.2 * (1 - 2 * (i % 2)))
 
 	func _draw() -> void:
 		var kind := String(d.kind)
@@ -845,7 +846,7 @@ class Item extends Base:
 		elif kind == "pierstone":
 			KitArt.box(self, kit(), "slab", Rect2(-40, -40, 80, 46))
 		else:
-			draw_circle(Vector2(0, -18), 16.0, Color("c8a15a"))
+			KitArt.put(self, "props/items/p12", Vector2(0, 2), 46.0)
 		V6.marker(self, Vector2(0, -74), _t)
 
 
@@ -903,7 +904,7 @@ class Basket extends Base:
 		var sun := String(d.mark) == "sun"
 		KitArt.mark(self, Vector2(0, -258), 15.0, sun)
 		for i in int(d.need):                      # the grooves: how many stones it wants
-			draw_rect(Rect2(-int(d.need) * 9 + i * 18 + 3, -230, 12, 9), Color("1d130b"))
+			KitArt.stand(self, kit(), "rock", Vector2(-int(d.need) * 9 + i * 18 + 9, -218), 15.0, Color.WHITE if i < count else Color(0.3, 0.27, 0.26))
 
 
 ## A flag set by simply arriving (the end of a stretch, the bridge test).
@@ -1025,7 +1026,7 @@ class Span extends Base:
 			KitArt.along(self, kit(), "beam", Vector2(x + off.x - 4.0, off.y + 26.0), Vector2(x + off.x + seg + 2.0, off.y + 26.0), 18.0, Color(1, 1, 1, a))
 			KitArt.plank(self, kit(), i, Rect2(x + off.x - 3.0, off.y - 3.0, seg + 4.0, 25.0), Color(1, 1, 1, a))
 			if shake > 0.0:                            # the warning: dust sifts down from the joints
-				draw_circle(Vector2(x + 8.0, 34.0 + fmod(_t * 90.0 + i * 23.0, 70.0)), 5.0, Color(0.55, 0.45, 0.32, 0.6))
+				KitArt.stand(self, kit(), "rock", Vector2(x + 8.0, 40.0 + fmod(_t * 90.0 + i * 23.0, 70.0)), 9.0, Color(1, 1, 1, 0.8))
 			x += 70.0
 			i += 1
 		if d.has("plate") and not (d.has("plate_flag") and st().party is PartyCall):      # (step 129: the plate is a job of its own)
@@ -1094,11 +1095,9 @@ class Trace extends Base:
 	func _draw() -> void:
 		if open:
 			return
-		var ghost := Color(0.6, 0.82, 0.95, 0.28 + 0.1 * sin(_t * 2.4))
-		for k in 20:
-			draw_circle(Vector2((k % 2) * 16.0 - 8.0, -30 - k * 52), 32.0, ghost)
-		draw_colored_polygon(PackedVector2Array([Vector2(-18, -268), Vector2(18, -268), Vector2(0, -248)]), Color("ffd27a"))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -248), Vector2(18, -228), Vector2(-18, -228)]), Color("ffd27a"))
+		for k in 9:                                         # a pale breath of time where the way is shut
+			KitArt.mid(self, "swirl", Vector2((k % 2) * 16.0 - 8.0, -50 - k * 116), 120.0, Color(0.6, 0.85, 1.0, 0.42 + 0.12 * sin(_t * 2.4 + k)), _t * 0.3 * (1.0 if k % 2 == 0 else -1.0))
+		KitArt.mid(self, "ui/v4/i_hero", Vector2(0, -248), 84.0, Color(1, 1, 1, 0.95))
 
 	func labels() -> Array:
 		if not open and level != null and near_actor(520.0, 500.0):
@@ -1327,7 +1326,7 @@ class ArenaGate extends Base:
 	func _draw() -> void:
 		if rigs.has(chosen):
 			var p: Vector2 = (rigs[chosen] as Node2D).position
-			draw_arc(p + Vector2(0, -6), 46.0, 0.0, TAU, 32, Color(1.0, 0.82, 0.38, 0.8), 4.0)
+			KitArt.fill(self, "ring", Rect2(p + Vector2(-60, -24), Vector2(120, 40)), Color(1.0, 0.86, 0.5))
 			V6.marker(self, p + Vector2(0, -200), _t)
 
 
@@ -1390,22 +1389,18 @@ class Loose extends Base:
 			a = 1.0 if fallen < 3.0 else 1.0
 		var off := Vector2(0, drop + (sin(_t * 44.0) * 3.5 if shake > 0.0 else 0.0))
 		var tilt := drop * 0.0016
-		var horn: Array = ["b08a55", "f2c46b", "c9a46a"] if String(d.get("look", "")) == "horn" else ["7a5130", "a9794a", "8a5f34"]
 		draw_set_transform(off + Vector2(0, 0), tilt, Vector2.ONE)
 		if String(d.get("look", "")) != "horn":
 			draw_texture_rect(KitArt.tex(kit(), "beam"), Rect2(-34, -5, w + 68.0, 38), false, Color(1, 1, 1, a))
 		else:
-			draw_rect(Rect2(-22, 0, w + 44.0, 26), Color(horn[0], a))
-			draw_rect(Rect2(-22, 0, w + 44.0, 7), Color(horn[1], a))
-			draw_circle(Vector2(-22, 13), 13.0, Color(horn[2], a))
-			draw_circle(Vector2(w + 22.0, 13), 13.0, Color(horn[2], a))
+			draw_texture_rect(KitArt.pic("v3/long_branches_v4/01"), Rect2(-34, -5, w + 68.0, 40), false, Color(1.35, 1.12, 0.78, a))
 		for i in 3:                                   # the cracks that give it away (rule 16)
 			var x := w * (0.3 + 0.2 * i)
-			draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x + 9, 12), Vector2(x + 3, 24)]), Color("2a1d12", a), 3.0)
+			draw_texture_rect(BowShot._soft_dot(), Rect2(x - 7, -2, 15, 32), false, Color(0.09, 0.05, 0.03, a))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if shake > 0.0:
 			for i in 6:
-				draw_circle(Vector2(w * (i + 0.5) / 6.0, 30.0 + fmod(_t * 80.0 + i * 31.0, 64.0)), 4.5, Color(0.55, 0.45, 0.32, 0.6))
+				KitArt.stand(self, kit(), "rock", Vector2(w * (i + 0.5) / 6.0, 34.0 + fmod(_t * 80.0 + i * 31.0, 64.0)), 9.0, Color(1, 1, 1, 0.8))
 
 
 ## RANGED role (ROLE_SWAP §1): a weight rope only an arrow reaches; cutting it drops the counterweight and the flag is set.
@@ -1454,13 +1449,13 @@ class Target extends Base:
 		KitArt.along(self, kit(), "beam", Vector2(-112, -104), Vector2(26, -104), 22.0)
 		if not done:
 			KitArt.rope(self, kit(), Vector2(4, -96), Vector2(0, 12), 8.0)
-			draw_circle(Vector2(0, 0), 13.0, Color("c0533f"))
-			draw_arc(Vector2(0, 0), 22.0 + 3.0 * sin(_t * 4.0), 0, TAU, 28, Color(1.0, 0.82, 0.38, 0.9), 4.0)
+			KitArt.mid(self, "v3/vines_v3/12", Vector2(0, 0), 26.0, Color(1.0, 0.72, 0.6), PI * 0.5)
+			KitArt.mid(self, "ring", Vector2(0, 0), 62.0 + 6.0 * sin(_t * 4.0), Color(1.0, 0.86, 0.5), _t * 0.5)
 		else:
 			KitArt.rope(self, kit(), Vector2(4, -96), Vector2(2, -70), 8.0)
 		var under: float = level.floor_below(global_position.x, global_position.y)
 		var wy: float = lerpf(30.0, (under - global_position.y if under < 1e8 else fy) - 22.0, _fall * _fall)
-		var rk: Texture2D = L1.tex("stone_b")
+		var rk: Texture2D = KitArt.pic("boulder")
 		Props.draw_at(self, rk, Vector2(0, wy + 22.0), 54.0)
 
 	func labels() -> Array:
@@ -1490,7 +1485,7 @@ class Wall extends Base:
 		var w := float(d.get("w", 54.0))
 		var h := float(d.get("h", 240.0))
 		KitArt.column(self, kit(), "stone_wall", 0.0, -h + 8.0, 0.0, w)
-		var rk: Texture2D = L1.tex("stone_b")
+		var rk: Texture2D = KitArt.pic("boulder")
 		var y := 0.0
 		var i := 0
 		while y < h - 20.0:
@@ -1521,7 +1516,7 @@ class Secret extends Base:
 		draw_texture_rect(BowShot._soft_dot(), Rect2(-34, y - 34, 68, 68), false, Color(1.0, 0.82, 0.35, 0.5))
 		var flap := sin(_t * 12.0) * 7.0
 		for s in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([Vector2(s * 12.0, y), Vector2(s * 30.0, y - 9.0 - flap), Vector2(s * 26.0, y + 4.0)]), Color("e8b94a"))
+			KitArt.mid(self, "v3/atmosphere_v3/07", Vector2(s * 23.0, y - 5.0 - flap * 0.4), 32.0, Color.WHITE, s * (1.2 + flap * 0.04), s < 0.0)
 		KitArt.box(self, "old", "clock", Rect2(-17, y - 17, 34, 34))
 
 
@@ -1588,7 +1583,7 @@ class DewStore extends Base:
 			if drop:
 				Props.draw_at(self, drop, at, 34.0 if i == 1 else 28.0, false, Color(1.15, 0.92, 0.6, 0.85))
 			else:
-				draw_circle(at + Vector2(0, -12), 10.0, Color(1.0, 0.78, 0.3, 0.85))
+				KitArt.mid(self, "gold_drop", at + Vector2(0, -12), 30.0)
 
 
 class Treasure extends Base:
@@ -1686,68 +1681,36 @@ class Treasure extends Base:
 	func _draw() -> void:
 		var h := float(d.get("h", 260.0))
 		var room := float(d.get("room", 160.0))
-		# the room behind: a dark hollow in the rock with the chest
+		var wd := KitArt.world(level) if level != null else "old"
+		var tone := KitArt.tone(wd)
+		# the room behind: a dark hollow in the rock with the chest (it dissolves into the rock: no edge anywhere)
 		if bool(d.get("wall", true)):
-			if d.get("soft", false):                             # (TASK_49: a root hollow with a ragged edge, no ruled lines: rules 16 / 25)
-				var hole := PackedVector2Array([Vector2(10, 0)])
-				for i in 25:
-					var a := PI - PI * i / 24.0
-					var k := 1.0 + 0.10 * sin(i * 2.7) + 0.05 * sin(i * 7.3)
-					hole.append(Vector2(10.0 + (room + 60.0) * 0.5 + cos(a) * (room + 60.0) * 0.5 * k, -sin(a) * h * k))
-				hole.append(Vector2(room + 70.0, 0))
-				for r in 3:                                       # (three rings, each lighter: it dissolves into the rock)
-					var ring := PackedVector2Array()
-					var mid := Vector2(10.0 + (room + 60.0) * 0.5, 0)
-					for q in hole:
-						ring.append(mid + (q - mid) * (1.0 + 0.09 * (2 - r)))
-					draw_colored_polygon(ring, Color(0.11, 0.16, 0.17, [0.18, 0.4, 0.92][r]))
-			else:
-				draw_rect(Rect2(10, -h, room + 60.0, h), Color("1d2a2c"))
+			KitArt.hollow_dark(self, Rect2(0, -h, room + 80.0, h))
 		if d.has("wall_h") and not open:                  # (Q155: what bars the way under water is seen: a curtain of old roots)
 			var wh := float(d.wall_h)
-			for r in 5:
-				var line := PackedVector2Array()
-				for q in 17:
-					var u := q / 16.0
-					line.append(Vector2(-24.0 + r * 12.0 + sin(u * 9.0 + r * 1.9) * 9.0 + sin(_t * 1.1 + r + u * 3.0) * 3.0, -wh * u))
-				draw_polyline(line, Color("5b4a36") if r % 2 == 0 else Color("6d5a3e"), 11.0 - (r % 3) * 2.0, true)
+			for r in 3:
+				KitArt.fill(self, "braid_up", Rect2(-42.0 + r * 24.0 + 3.0 * sin(_t * 1.1 + r), -wh - 10.0, 40.0, wh + 20.0), tone)
 		if not taken:
 			var c := Vector2(room, 0)
-			draw_rect(Rect2(c.x - 34, -40, 68, 40), Color("7a5230"))
-			draw_rect(Rect2(c.x - 34, -48, 68, 12), Color("a9794a"))
-			draw_circle(c + Vector2(0, -26), 6.0, Color("ffd27a"))
+			KitArt.glow(self, c + Vector2(0, -30), 90.0, Color(1.0, 0.76, 0.35, 0.4 + 0.1 * sin(_t * 2.0)))
+			KitArt.put(self, "chest", c + Vector2(0, 5), 72.0)
 			if open:
 				V6.marker(self, c + Vector2(0, -110), _t)
 		if open and not bool(d.get("wall", true)):
 			return
 		if open:
 			for i in 6:                                       # the broken stones lie at its foot
-				Props.draw_at(self, L1.tex("stone_b"), Vector2(-30 + i * 14.0, 4.0), 30.0 + (i % 3) * 8.0, i % 2 == 1)
+				KitArt.put(self, "boulder", Vector2(-30 + i * 14.0, 8.0), 24.0 + (i % 3) * 7.0, tone, i % 2 == 1)
 			return
 		if String(d.aux) == "nimbeak":                    # L3-B: the cloud nest's door: a puffed cloud bank (blue-grey, never white: H6)
-			for j in 7:
-				var cy := -h + 30.0 + j * (h - 40.0) / 6.0
-				draw_circle(Vector2(sin(j * 1.7 + _t) * 6.0, cy), 30.0 + (j % 3) * 6.0, Color("7d93a3"))
-				draw_circle(Vector2(sin(j * 1.7 + _t) * 6.0 - 6.0, cy - 6.0), 18.0, Color("9fb2bf"))
-			var pc := Vector2(0, -h * 0.55)
-			draw_circle(pc, 20.0, Color(0.1, 0.14, 0.16, 0.85))
-			draw_arc(pc, 20.0, 0, TAU, 24, Color("c9d9d6"), 3.0)
-			draw_colored_polygon(PackedVector2Array([pc + Vector2(-12, 2), pc + Vector2(0, -10), pc + Vector2(12, 2)]), Color("c9d9d6"))
-			return
-		# the cracked wall: stones with a glowing crack shaped like the creature that opens it
-		var rk: Texture2D = L1.tex("stone_b")
-		var y := 0.0
-		var i := 0
-		while y < h - 20.0:
-			Props.draw_at(self, rk, Vector2((i % 2) * 10.0 - 5.0, -y + 8.0), 74.0, i % 2 == 1)
-			y += 46.0
-			i += 1
-		var glow := Color(0.56, 0.78, 0.79, 0.55 + 0.25 * sin(_t * 3.0))
-		draw_polyline(PackedVector2Array([Vector2(-4, -h + 30), Vector2(8, -h * 0.7), Vector2(-6, -h * 0.5), Vector2(10, -h * 0.3), Vector2(0, -20)]), glow, 4.0)
-		var pic := Vector2(0, -h * 0.55)                    # the sign: the creature's outline (placeholder shape)
-		draw_circle(pic, 22.0, Color(0.1, 0.14, 0.16, 0.85))
-		draw_arc(pic, 22.0, 0, TAU, 24, Color("8fc6c9"), 3.0)
-		draw_circle(pic + Vector2(4, -2), 9.0, Color("8fc6c9"))
+			for j in 6:
+				KitArt.mid(self, "cloud", Vector2(sin(j * 1.7 + _t) * 8.0, -h + 34.0 + j * (h - 50.0) / 5.0), 66.0, Color(0.72, 0.82, 0.96), 0.0, j % 2 == 1)
+		else:                                              # the cracked wall: stones that only the right friend can move
+			for i in range(int(ceil((h - 20.0) / 50.0)) - 1, -1, -1):
+				KitArt.put(self, "ch01_items/hazards/boulder_b" if i % 2 == 0 else "boulder", Vector2((i % 2) * 14.0 - 7.0, 8.0 - i * 50.0), 82.0, tone, i % 2 == 1)
+		var pic := Vector2(0, -h * 0.55)                    # the sign: whose door it is
+		KitArt.glow(self, pic, 62.0, Color(0.56, 0.88, 0.9, 0.55 + 0.25 * sin(_t * 3.0)))
+		KitArt.mid(self, "paw", pic, 58.0)
 
 	func labels() -> Array:
 		if open or level == null or not near_actor(340.0, 300.0):
@@ -1781,8 +1744,11 @@ class Golden extends Base:
 		if not on:
 			return
 		var end := Vector2(float(d.x1) - float(d.x0), float(d.get("y1", d.y)) - float(d.y))
-		draw_line(Vector2.ZERO, end, Color("c9932e"), 14.0)
-		draw_line(Vector2(0, -5), end + Vector2(0, -5), Color("ffd27a", 0.8 + 0.2 * sin(_t * 3.0)), 4.0)
+		var n := maxi(1, int(end.length() / 260.0))
+		for i in n:
+			KitArt.span(self, "branch", end * (float(i) / n) - Vector2(8, 0), end * (float(i + 1) / n) + Vector2(8, 0), 52.0, Color(1.35, 1.15, 0.7))
+		for i in n * 3:
+			KitArt.mid(self, "spark", end * ((i + 0.5) / (n * 3.0)) + Vector2(0, -12 - 4.0 * sin(_t * 3.0 + i)), 19.0, Color(1, 1, 1, 0.75))
 
 
 ## Q143: a rope slide from a marked rope peg ("needs": the flag of the job that tied the grandfather's rope there). Standing at
@@ -1834,17 +1800,17 @@ class Zip extends Base:
 	func _draw() -> void:
 		var e := _ends()
 		var o := global_position
-		# the peg: a stake with a red-ochre band (the mark), always seen; the rope only once it is tied
-		draw_rect(Rect2(-7, -70, 14, 70), Color("6b4a2e"))
-		draw_rect(Rect2(-9, -58, 18, 10), Color("b5523b"))
+		var wd := KitArt.world(level)
+		# the peg: a stake with its rope collar, always seen; the rope only once it is tied
+		KitArt.post(self, wd, 0.0, -78.0, 6.0, 24.0)
 		if tied():
 			var sag := Vector2(0, 26)
 			var e0: Vector2 = e[0]
 			var e1: Vector2 = e[1]
 			var prev: Vector2 = e[0] - o
-			for i in range(1, 13):
-				var k := i / 12.0
+			KitArt.post(self, wd, e1.x - o.x, e1.y - o.y - 12.0, e1.y - o.y + HANG, 24.0)
+			for i in range(1, 9):
+				var k := i / 8.0
 				var p2: Vector2 = e0.lerp(e1, k) - o + sag * sin(k * PI)
-				draw_line(prev, p2, Color("8a6a3a"), 4.0)
+				KitArt.rope(self, wd, prev, p2, 8.0)
 				prev = p2
-			draw_rect(Rect2(e1 - o + Vector2(-7, 0), Vector2(14, HANG)), Color("6b4a2e"))

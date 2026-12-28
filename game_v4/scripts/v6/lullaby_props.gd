@@ -16,17 +16,31 @@ const PITCH := {"spark": 1.25, "grow": 1.0, "arrow": 0.8}
 
 
 static func note_icon(ci: CanvasItem, note: String, at: Vector2, col: Color, k := 1.0) -> void:
+	var c := Color(1, 1, 1, col.a)
 	match note:
 		"spark":                                     # a four-pointed spark
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -16) * k, at + Vector2(4, -4) * k, at + Vector2(16, 0) * k, at + Vector2(4, 4) * k,
-				at + Vector2(0, 16) * k, at + Vector2(-4, 4) * k, at + Vector2(-16, 0) * k, at + Vector2(-4, -4) * k]), col)
+			KitArt.mid(ci, "spark", at, 44.0 * k, c)
 		"grow":                                      # a flower
-			for i in 5:
-				ci.draw_circle(at + Vector2.from_angle(TAU * i / 5.0 - PI / 2) * 9.0 * k, 6.0 * k, col)
-			ci.draw_circle(at, 5.0 * k, Color("fff6dc", col.a))
+			KitArt.mid(ci, "bloom", at, 34.0 * k, c)
 		_:                                           # an arrow
-			ci.draw_line(at + Vector2(-13, 13) * k, at + Vector2(9, -9) * k, col, 5.0 * k)
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(15, -15) * k, at + Vector2(1, -13) * k, at + Vector2(13, -1) * k]), col)
+			KitArt.mid(ci, "bow/arrow", at, 8.0 * k, c, -PI * 0.25)
+
+
+## the memory picture that hangs in the air: the painted dawn meadow in a ring of light, soft at its rim (never a flat oval)
+static func vision(ci: CanvasItem, c: Vector2, w: float, t: float, a: float) -> void:
+	KitArt.glow(ci, c, w * 0.74, Color(1.0, 0.82, 0.5, 0.8 * a))
+	var pic := KitArt.pic("world/l1_mdawn_L0")
+	var n := 40
+	var pts := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var cols := PackedColorArray()
+	for i in n:
+		var v := Vector2.from_angle(TAU * i / n)
+		pts.append(c + v * Vector2(w * 0.5, w * 0.33))
+		uv.append(Vector2(0.5, 0.52) + v * Vector2(0.42, 0.42))
+		cols.append(Color(1.0, 0.93, 0.8, a))
+	ci.draw_polygon(pts, cols, uv, pic)
+	ci.draw_texture_rect(KitArt.pic("swirl"), Rect2(c - Vector2(w * 0.61, w * 0.42), Vector2(w * 1.22, w * 0.84)), false, Color(1.0, 0.86, 0.6, a * (0.9 + 0.1 * sin(t * 2.0))))
 
 
 ## the bell of the third note: a thing only an arrow reaches (and no creature)
@@ -212,76 +226,52 @@ class Lullaby extends V6.Base:
 
 	func _draw() -> void:
 		var o := global_position
+		var wd := KitArt.world(level)
+		var tone := KitArt.tone(wd)
 		var live := st().has(String(d.set)) and not encore_open()
 		for note in d.stones:
 			var p := stone(note) - o
 			var lit: bool = live or float(flash.get(note, 0.0)) > 0.0
 			var col: Color = V6Lull.COL[note]
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-40, 0), p + Vector2(40, 0), p + Vector2(26, -34), p + Vector2(-26, -34)]), Color("5e6b5a"))
-			draw_circle(p + Vector2(0, -52), 22.0, Color(col, 0.35 if not lit else 0.95))
-			V6Lull.note_icon(self, note, p + Vector2(0, -52), Color(col.lightened(0.3), 1.0 if lit else 0.7))
+			if lit:
+				KitArt.glow(self, p + Vector2(0, -56), 100.0, Color(col.r, col.g, col.b, 0.8))
+			KitArt.box(self, wd, "slab", Rect2(p + Vector2(-54, -34), Vector2(108, 44)), tone)
+			KitArt.mid(self, "v3/l1_pond_v3/05", p + Vector2(0, -56), 62.0, col.lerp(Color.WHITE, 0.45) if lit else tone * Color(0.8, 0.8, 0.86))
+			V6Lull.note_icon(self, note, p + Vector2(0, -56), Color(1, 1, 1, 1.0 if lit else 0.75), 1.2)
 			if seated.has(note) and not (st().party is PartyCall):
 				var c: Companion = level.companion
 				if c == null or String(c.kind_id) != String(V6Lull.WHO[note]):    # it waits there while the other walks
-					var b := p + Vector2(46, 0)
-					var fur := Color("c2703a") if note == "spark" else Color("6f8f4a")
-					draw_circle(b + Vector2(0, -20), 20.0, fur)
-					draw_circle(b + Vector2(12, -46), 14.0, fur.lightened(0.1))
-					draw_circle(b + Vector2(17, -48), 3.0, Color("241a14"))
+					KitArt.put(self, "art_pass/named/fox_face" if note == "spark" else "art_pass/named/verdlin", p + Vector2(58, 2), 62.0)
 		# the bell over the arrow stone hangs on its frame, which stands on the floor
 		var bp := chime.position
-		var wood := Color("5f4126")
-		draw_rect(Rect2(bp.x - 70, bp.y - 44, 14, -bp.y + 44), wood)
-		draw_rect(Rect2(bp.x - 70, bp.y - 44, 92, 12), wood.lightened(0.12))
-		draw_line(Vector2(bp.x, bp.y - 34), Vector2(bp.x, bp.y - 18), Color("c8a15a"), 4.0)
-		var gold := Color("c9963e") if float(flash.get("arrow", 0.0)) <= 0.0 and not live else Color("ffd27a")
-		draw_colored_polygon(PackedVector2Array([bp + Vector2(-24, 18), bp + Vector2(24, 18), bp + Vector2(14, -14), bp + Vector2(-14, -14)]), gold)
-		draw_circle(bp + Vector2(0, 22), 6.0, wood)
+		KitArt.post(self, wd, bp.x - 63, bp.y - 52, 6.0, 20.0)
+		KitArt.along(self, wd, "beam", bp + Vector2(-80, -42), bp + Vector2(34, -42), 20.0)
+		KitArt.rope(self, wd, bp + Vector2(0, -36), bp + Vector2(0, -16), 6.0)
+		if float(flash.get("arrow", 0.0)) > 0.0 or live:
+			KitArt.glow(self, bp, 74.0, Color(1.0, 0.8, 0.42, 0.8))
+		KitArt.mid(self, "bell", bp + Vector2(0, 4), 66.0, Color.WHITE, sin(_t * 18.0) * 0.2 if float(flash.get("arrow", 0.0)) > 0.0 else 0.0)
 		# the tablet: the order, once it is known
 		var tab := Vector2(float(d.tablet) - o.x, -150.0)
-		draw_rect(Rect2(tab.x - 8, tab.y + 40, 16, 110), wood)
-		draw_rect(Rect2(tab.x - 80, tab.y - 34, 160, 74), Color("6a6e86"))
+		KitArt.post(self, wd, tab.x, tab.y + 30, 6.0, 20.0)
+		KitArt.fill(self, "board", Rect2(tab + Vector2(-92, -46), Vector2(184, 100)), tone)
 		for i in 3:
 			var q := tab + Vector2(-48.0 + 48.0 * i, 4)
 			if st().has("order_read") and not (verse > 0 and memory_t >= 0.0):
-				var note := String(order[i])
-				V6Lull.note_icon(self, note, q, Color(V6Lull.COL[note], 1.0 if i >= at else 0.35))
+				V6Lull.note_icon(self, String(order[i]), q, Color(1, 1, 1, 1.0 if i >= at else 0.35), 1.1)
 			else:
-				draw_circle(q, 9.0, Color(0.2, 0.22, 0.3, 0.8))
+				KitArt.mid(self, "swirl", q, 24.0, Color(0.6, 0.62, 0.75, 0.8))
 		if not Pieces.has_all(["W7"]) and not st().has("order_read"):       # the trace of time: the lantern of the past is dark
-			var g := tab + Vector2(0, -78.0 + 4.0 * sin(_t * 2.0))
-			var ghost := Color(0.6, 0.82, 0.95, 0.55)
-			draw_colored_polygon(PackedVector2Array([g + Vector2(-14, -22), g + Vector2(14, -22), g]), ghost)
-			draw_colored_polygon(PackedVector2Array([g + Vector2(-14, 22), g + Vector2(14, 22), g]), ghost)
+			KitArt.mid(self, "ui/v4/i_hero", tab + Vector2(0, -84.0 + 4.0 * sin(_t * 2.0)), 58.0, Color(0.7, 0.9, 1.0, 0.6))
 		if memory_t >= 0.0:                                                  # grandfather's lantern shows the three notes in turn
 			var k := int(memory_t / (float(d.get("memory_secs", 6.0)) / 3.0))
 			var c := Vector2(0, -285)                                               # (under the HUD's goal card)
-			var frame := PackedVector2Array()
-			for n in 28:
-				var ang := TAU * n / 28.0
-				frame.append(c + Vector2(cos(ang) * 150.0, sin(ang) * 100.0) * (1.0 + 0.03 * sin(ang * 5.0)))
-			draw_colored_polygon(frame, Color(0.84, 0.72, 0.52, 0.93))
-			var ink := Color("4a3528")
-			var man := c + Vector2(-92, 4)                                      # the grandfather, standing, with his lantern
-			draw_circle(man, 14.0, ink)
-			draw_colored_polygon(PackedVector2Array([man + Vector2(-16, 56), man + Vector2(-8, 14), man + Vector2(8, 14), man + Vector2(16, 56)]), ink)
-			draw_line(man + Vector2(6, 22), man + Vector2(30, 34), ink, 5.0)
-			draw_circle(man + Vector2(33, 40), 8.0, Color("f7b955"))
-			var deer := c + Vector2(84, 26)                                     # the young guardian, antlers up
-			draw_colored_polygon(PackedVector2Array([deer + Vector2(-30, 6), deer + Vector2(-12, -10), deer + Vector2(28, -6), deer + Vector2(30, 14), deer + Vector2(-24, 18)]), ink)
-			for lx in [-22.0, -10.0, 16.0, 26.0]:
-				draw_line(deer + Vector2(lx, 12), deer + Vector2(lx, 36), ink, 5.0)
-			var head := deer + Vector2(-34, -20)
-			draw_line(deer + Vector2(-22, -4), head, ink, 11.0)
-			draw_circle(head, 11.0, ink)
-			for side in [-1.0, 1.0]:
-				var tip: Vector2 = head + Vector2(12.0 * side - 2.0, -30)
-				draw_line(head + Vector2(3.0 * side, -8), tip, ink, 4.0)
-				draw_line(head.lerp(tip, 0.6), head.lerp(tip, 0.6) + Vector2(11.0 * side, -8), ink, 3.0)
+			V6Lull.vision(self, c, 330.0, _t, 1.0)
+			KitArt.put(self, "art_pass/named/antlerion", c + Vector2(76, 74), 118.0, Color(0.92, 0.84, 0.72), true)      # the young guardian
 			var note := String(order[mini(k, 2)])
-			V6Lull.note_icon(self, note, c + Vector2(0, -34), V6Lull.COL[note].darkened(0.3), 2.0)
+			KitArt.glow(self, c + Vector2(-58, -8), 70.0, Color(1.0, 0.8, 0.42, 0.7))
+			V6Lull.note_icon(self, note, c + Vector2(-58, -8), Color.WHITE, 2.2)
 			for i in 3:
-				draw_circle(c + Vector2(-22 + 22 * i, 72), 6.0, Color("4a3528") if i <= k else Color(0.29, 0.21, 0.16, 0.28))
+				KitArt.mid(self, "gold_drop", c + Vector2(-88 + 30 * i, 66), 26.0, Color.WHITE if i <= k else Color(0.5, 0.45, 0.42, 0.5))
 
 
 class Bloom extends V6.Base:
@@ -297,49 +287,41 @@ class Bloom extends V6.Base:
 			awake = minf(1.0, awake + delta * 0.7)
 
 	func _draw() -> void:
-		var grey := Color("8c8f91")
 		var w := float(d.get("w", 240.0))
+		var wd := KitArt.world(level)
+		var grey := Color(0.66, 0.68, 0.74)
 		match String(d.kind):
 			"flowers":                                  # the silent garden: colour comes back with the first note
-				var cols := [Color("e58fb0"), Color("f2c14e"), Color("9ad3e6"), Color("c58bd8")]
-				for i in int(w / 46.0):
-					var x := -w * 0.5 + 46.0 * i + 12.0 * sin(i * 2.7)
-					var h := 30.0 + 18.0 * absf(sin(i * 1.7))
-					var c: Color = grey.lerp(cols[i % 4], awake)
-					draw_line(Vector2(x, 0), Vector2(x + 3, -h), grey.lerp(Color("3f6b4a"), awake), 4.0)
-					for j in 5:
-						draw_circle(Vector2(x + 3, -h) + Vector2.from_angle(TAU * j / 5.0) * 8.0, 6.0, c)
-					draw_circle(Vector2(x + 3, -h), 4.0, grey.lerp(Color("fff6dc"), awake))
+				var plain := ["v3/grey_kit_v3/27", "v3/grey_kit_v3/17", "props/envA_new/p09"]
+				var full := ["v3/dawn_kit_v3/35", "v3/dawn_kit_v3/37", "v3/garden_kit_v3/44", "v3/dawn_kit_v3/36"]
+				for i in int(w / 56.0):
+					var x := -w * 0.5 + 56.0 * i + 12.0 * sin(i * 2.7)
+					var h := 54.0 + 22.0 * absf(sin(i * 1.7))
+					if awake < 1.0:
+						KitArt.put(self, plain[i % 3], Vector2(x, 6), h, Color(1, 1, 1, 1.0 - awake))
+					if awake > 0.0:
+						KitArt.put(self, full[i % 4], Vector2(x, 6), h * (0.8 + 0.3 * awake), Color(1, 1, 1, awake), false, sin(_t * 1.3 + i) * 0.04)
 			"big_flower":
-				draw_line(Vector2.ZERO, Vector2(0, -110), Color("3f6b4a"), 14.0)
-				var open := 0.25 + 0.75 * awake
-				for j in 7:
-					var a := -PI / 2 + (j - 3) * 0.5 * open
-					draw_circle(Vector2(0, -120) + Vector2.from_angle(a) * 52.0 * open, 24.0, grey.lerp(Color("e58fb0"), 0.35 + 0.65 * awake))
-				draw_circle(Vector2(0, -122), 18.0, Color("f2c14e"))
+				KitArt.put(self, "v3/env_moving_v3/01", Vector2(0, 4), 130.0, grey.lerp(Color.WHITE, awake))
+				KitArt.put(self, "v3/dawn_kit_v3/29", Vector2(0, 6), 64.0, grey.lerp(Color.WHITE, awake))
+				KitArt.mid(self, "bloom" if awake > 0.35 else "ch01_items/giant_tree/bud_half", Vector2(0, -132), 84.0 + 66.0 * awake, grey.lerp(Color.WHITE, awake), sin(_t) * 0.04)
 			"crystal":
 				if awake > 0.0:
-					draw_circle(Vector2(0, -44), 80.0, Color(0.6, 0.83, 0.9, 0.16 * awake * (0.8 + 0.2 * sin(_t * 5.0))))
-				for s in [[-30, 62, -0.25], [0, 96, 0.05], [28, 54, 0.3]]:
-					var base := Vector2(float(s[0]), 0)
-					var tip := base + Vector2(float(s[2]) * float(s[1]), -float(s[1]))
-					draw_colored_polygon(PackedVector2Array([base + Vector2(-15, 0), tip + Vector2(-9, 16), tip, tip + Vector2(11, 14), base + Vector2(15, 0)]),
-						Color("5d7480").lerp(Color("9ad3e6"), awake))
+					KitArt.glow(self, Vector2(0, -44), 130.0, Color(0.6, 0.83, 0.95, 0.6 * awake * (0.8 + 0.2 * sin(_t * 5.0))))
+				KitArt.put(self, "crystal", Vector2(0, 8), 116.0, Color(0.5, 0.55, 0.66).lerp(Color(1.1, 1.1, 1.1), awake))
 			"bells":                                     # bells on a frame that stands on the floor
-				var wood := Color("5f4126")
-				draw_rect(Rect2(-w * 0.5, -250, 16, 250), wood)
-				draw_rect(Rect2(w * 0.5 - 16, -250, 16, 250), wood)
-				draw_rect(Rect2(-w * 0.5, -262, w, 16), wood.lightened(0.12))
+				KitArt.post(self, wd, -w * 0.5 + 8, -254, 6.0, 24.0)
+				KitArt.post(self, wd, w * 0.5 - 8, -254, 6.0, 24.0)
+				KitArt.along(self, wd, "beam", Vector2(-w * 0.5 - 14, -254), Vector2(w * 0.5 + 14, -254), 26.0)
 				for i in 3:
 					var x := -w * 0.25 + w * 0.25 * i
-					var sway := 7.0 * sin(_t * 2.0 + i) * awake
-					var p := Vector2(x + sway, -198.0 + 16.0 * (i % 2))
-					draw_line(Vector2(x, -246), p, Color("c8a15a"), 3.0)
-					draw_colored_polygon(PackedVector2Array([p + Vector2(-20, 34), p + Vector2(20, 34), p + Vector2(11, 2), p + Vector2(-11, 2)]), Color("c9963e"))
+					var len := 48.0 + 16.0 * (i % 2)
+					var sw := 0.12 * sin(_t * 2.0 + i) * awake
+					var p := Vector2(x, -246) + Vector2(0, len + 24.0).rotated(-sw)
+					KitArt.rope(self, wd, Vector2(x, -246), Vector2(x, -246) + Vector2(0, len).rotated(-sw), 6.0)
+					KitArt.mid(self, "bell", p, 62.0, grey.lerp(Color(1.1, 1.05, 0.95), awake), -sw)
 			"keepsake":                                   # the memory bell of the old part (its deed): rung silver over a low board
-				var wood2 := Color("5f4126")
-				draw_rect(Rect2(-60, -170, 14, 170), wood2)
-				draw_rect(Rect2(46, -170, 14, 170), wood2)
-				draw_rect(Rect2(-66, -182, 132, 14), wood2.lightened(0.12))
-				draw_colored_polygon(PackedVector2Array([Vector2(-28, -108), Vector2(28, -108), Vector2(16, -156), Vector2(-16, -156)]), Color("d7dee8"))
-				draw_circle(Vector2(0, -102), 7.0, Color("8a93a6"))
+				KitArt.post(self, wd, -53, -178, 6.0, 20.0)
+				KitArt.post(self, wd, 53, -178, 6.0, 20.0)
+				KitArt.along(self, wd, "beam", Vector2(-74, -178), Vector2(74, -178), 22.0)
+				KitArt.mid(self, "bell", Vector2(0, -130), 78.0, Color(0.95, 1.1, 1.4), 0.05 * sin(_t * 1.6))

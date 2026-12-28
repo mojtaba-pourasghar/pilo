@@ -48,15 +48,15 @@
  "zones": [
   [
    -100000,
-   "envA_new"
+   "l1_grey"
   ],
   [
    4300,
-   "envB"
+   "l1_cage"
   ],
   [
    5900,
-   "envA_new"
+   "l1_dusk"
   ]
  ],
  "ground": [

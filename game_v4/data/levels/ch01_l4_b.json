@@ -37,19 +37,19 @@
  "zones": [
   [
    -100000,
-   "envB"
+   "l1_cage"
   ],
   [
    1640,
-   "envD"
+   "l1_k2_hollow"
   ],
   [
    3200,
-   "envB"
+   "l1_trunk"
   ],
   [
    4500,
-   "envA_new"
+   "l1_dusk"
   ]
  ],
  "ground": [

@@ -353,6 +353,8 @@ class Gutters extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.w)
 		var h := float(d.h)
+		var wd := KitArt.world(level)
+		var tone := KitArt.tone(wd)
 		# the supports (rule 17): posts from each gutter place down to the ground, once there is a reason for them
 		for r in cells.size():
 			for c in cols():
@@ -361,33 +363,30 @@ class Gutters extends V6.Base:
 				if is_slot(c, r):
 					if supported():
 						var y: float = level.floor_below(global_position.x + p.x, global_position.y + p.y + 20.0) - global_position.y if level != null else p.y + 200.0
-						var len := clampf(y - p.y - 14.0, 0.0, 900.0)
+						var y1 := p.y + 14.0 + clampf(y - p.y - 14.0, 0.0, 900.0)
 						for x in [-w * 0.3, w * 0.3]:
-							draw_rect(Rect2(p + Vector2(x - 7.0, 14.0), Vector2(14.0, len)), WOOD_D)
-							draw_rect(Rect2(p + Vector2(x - 7.0, 14.0), Vector2(4.0, len)), WOOD)
-						draw_line(p + Vector2(-w * 0.3, 40.0), p + Vector2(w * 0.3, minf(len, 90.0)), WOOD_D, 5.0)
+							KitArt.post(self, wd, p.x + x, p.y + 10.0, y1, 17.0)
+						KitArt.along(self, wd, "stick", p + Vector2(-w * 0.3, 40.0), p + Vector2(w * 0.3, minf(y1 - p.y - 14.0, 90.0)), 12.0)
 					else:
-						for x in [-w * 0.3, w * 0.3]:                 # where the posts will stand: dashed (Tamrel's job)
-							for i in 5:
-								draw_rect(Rect2(p + Vector2(x - 5.0, 20.0 + i * 26.0), Vector2(10.0, 14.0)), Color(0.6, 0.45, 0.3, 0.45))
+						for x in [-w * 0.3, w * 0.3]:                 # where the posts will stand: their pale shadow (Tamrel's job)
+							KitArt.post(self, wd, p.x + x, p.y + 14.0, p.y + 144.0, 17.0, Color(1, 1, 1, 0.32))
 					if bool(placed[r][c]):
-						_piece(p, V6Gutter.sides_of(k, int(rots[r][c])), WOOD, WOOD_D, w, h)
+						_piece(p, V6Gutter.sides_of(k, int(rots[r][c])), false, Color.WHITE, w, h)
 					else:
-						draw_arc(p, 26.0 + 3.0 * sin(_t * 4.0), 0.0, TAU, 24, Color(1.0, 0.82, 0.48, 0.6), 4.0)
+						KitArt.mid(self, "ring", p, 70.0 + 5.0 * sin(_t * 4.0), Color(1.0, 0.85, 0.55, 0.9), _t * 0.4)
 				elif k == "#":                                      # a rock or a root knot in the way
-					draw_circle(p + Vector2(0, 6), w * 0.26, Color("5d5a52"))
-					draw_circle(p + Vector2(-8, -2), w * 0.18, Color("6e6a60"))
+					KitArt.stand(self, wd, "rocks", p + Vector2(0, w * 0.26), w * 0.5)
 				elif k != ".":
-					_piece(p, V6Gutter.sides_of(k, 0), STONE, Color("54564e"), w, h)
+					_piece(p, V6Gutter.sides_of(k, 0), true, tone, w, h)
 		# Fenwyl's light trail: the right turn of each gutter glows (5 s)
 		if trail_t > 0.0:
 			var a := clampf(trail_t, 0.0, 1.0)
 			for key in trail_cells:
 				var cr: PackedStringArray = String(key).split(",")
 				var p := at_cell(int(cr[0]), int(cr[1])) - global_position
-				draw_texture_rect(BowShot._soft_dot(), Rect2(p - Vector2(60, 60), Vector2(120, 120)), false, Color(0.55, 0.95, 0.8, 0.45 * a))
+				KitArt.glow(self, p, 78.0, Color(0.55, 0.95, 0.8, 0.6 * a))
 				if trail.has(key):
-					_piece(p, V6Gutter.sides_of(String(cells[int(cr[1])][int(cr[0])]), int(trail[key])), Color(0.55, 0.95, 0.8, 0.7 * a), Color(0.3, 0.6, 0.5, 0.7 * a), w * 0.8, h)
+					_piece(p, V6Gutter.sides_of(String(cells[int(cr[1])][int(cr[0])]), int(trail[key])), false, Color(0.6, 1.3, 1.1, 0.75 * a), w * 0.8, h)
 		# the water: along every wet trough (it moves), and a drip where it is cut
 		for cell in result.cells:
 			var p := at_cell(int(cell[0]), int(cell[1])) - global_position
@@ -395,58 +394,56 @@ class Gutters extends V6.Base:
 			for side in [L, R, U, D]:
 				if s & side:
 					var e := p + Vector2(V6Gutter.step_of(side)) * Vector2(w, h) * 0.5
-					draw_line(p, e, WATER, 9.0)
-					for i in 3:
-						var f := fposmod(_t * 1.6 + i / 3.0, 1.0)
-						var q := (e.lerp(p, f) if side == int(cell[2]) else p.lerp(e, f))
-						draw_circle(q, 3.0, Color("9fd8e6"))
-			draw_circle(p, 6.0, WATER)
+					if side == int(cell[2]):
+						KitArt.rill(self, e, p, _t)
+					else:
+						KitArt.rill(self, p, e, _t)
 		for dr in result.drips:
 			var p := at_cell(int(dr[0]), int(dr[1])) - global_position + Vector2(V6Gutter.step_of(int(dr[2]))) * Vector2(w, h) * 0.5
 			var floor_y: float = (level.floor_below(global_position.x + p.x, global_position.y + p.y + 10.0) - global_position.y) if level != null else p.y + 300.0
 			var fall := clampf(floor_y - p.y, 40.0, 900.0)
 			for i in 4:
 				var f := fposmod(_drip_t * 1.3 + i * 0.25, 1.0)
-				draw_circle(p + Vector2(sin(i * 2.1) * 4.0, f * f * fall), 4.0, WATER)
-			draw_arc(p + Vector2(0, fall), 10.0 + 6.0 * fposmod(_drip_t * 1.3, 1.0), PI, TAU, 12, Color(0.45, 0.75, 0.85, 0.7), 2.0)
+				KitArt.mid(self, "drop", p + Vector2(sin(i * 2.1) * 4.0, f * f * fall), 17.0)
+			KitArt.mid(self, "ripple", p + Vector2(0, fall - 6.0), 26.0 + 10.0 * fposmod(_drip_t * 1.3, 1.0), Color(1, 1, 1, 0.8))
 		for f in falling:
-			_piece(f.at, V6Gutter.sides_of(String(f.kind), int(f.rot)), WOOD, WOOD_D, w * 0.9, h)
+			_piece(f.at, V6Gutter.sides_of(String(f.kind), int(f.rot)), false, Color.WHITE, w * 0.9, h)
 		# "spring": the stone spring at the source (S1); "pour": the fixed open trough the water runs on from the last cell (world
 		# points; on posts to the ground, rule 17), wet only while the water gets through
 		if d.has("spring"):
 			var sp := at_cell(int(d.src[0]), int(d.src[1])) - global_position + Vector2(-w * 0.5 - 60.0, 0)
-			draw_circle(sp + Vector2(0, 30), 70.0, Color("6e6a60"))
-			draw_circle(sp + Vector2(0, 20), 52.0, Color("7d7f74"))
-			draw_circle(sp + Vector2(0, 12), 40.0, WATER)
-			for i in 4:
-				var f := fposmod(_t * 1.2 + i * 0.25, 1.0)
-				draw_circle(sp + Vector2(30.0 + f * 30.0, 6.0 - 4.0 * sin(f * PI)), 4.0, Color("9fd8e6"))
-			draw_line(sp + Vector2(30, 6), sp + Vector2(60, 0), WATER if running() else DRY, 8.0)
+			var fy0: float = level.floor_below(global_position.x + sp.x, global_position.y + sp.y + 20.0) - global_position.y if level != null else sp.y + 100.0
+			KitArt.put(self, "spring" if running() else "ch01_items/waterfall/fall_low", Vector2(sp.x, minf(fy0 + 6.0, sp.y + 190.0)), 230.0, tone if running() else Color(0.72, 0.7, 0.66))
+			KitArt.span(self, "tablet", sp + Vector2(20, 6), sp + Vector2(66, 0), 26.0, tone)
+			if running():
+				KitArt.rill(self, sp + Vector2(20, 6), sp + Vector2(66, 0), _t)
 		var pts: Array = d.get("pour", [])
 		for i in range(pts.size() - 1):
 			var a := Vector2(float(pts[i][0]), float(pts[i][1])) - global_position
 			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1])) - global_position
-			draw_line(a, b, WOOD_D, 20.0)
-			draw_line(a, b, WOOD, 12.0)
-			if result.reached:
-				draw_line(a, b, WATER, 7.0)
-				for k in 3:
-					draw_circle(a.lerp(b, fposmod(_t * 1.2 + k / 3.0, 1.0)), 3.0, Color("9fd8e6"))
 			var mid := a.lerp(b, 0.5)
 			if level != null and absf(b.y - a.y) < 40.0:
 				var fy: float = level.floor_below(global_position.x + mid.x, global_position.y + mid.y + 12.0) - global_position.y
-				var len := clampf(fy - mid.y - 8.0, 0.0, 900.0)
-				draw_rect(Rect2(mid + Vector2(-6.0, 8.0), Vector2(12.0, len)), WOOD_D)
+				KitArt.post(self, wd, mid.x, mid.y + 6.0, mid.y + 8.0 + clampf(fy - mid.y - 8.0, 0.0, 900.0), 17.0)
+			KitArt.along(self, wd, "beam", a, b, 30.0)
+			if result.reached:
+				KitArt.rill(self, a, b, _t)
 
 	## a trough: from the middle to every open side (the U side only reaches the rim: water comes in from above)
-	func _piece(p: Vector2, s: int, col: Color, rim: Color, w: float, h: float) -> void:
+	## one trough: a painted beam (wood) or a runed stone bar along every side it opens to, a rope-bound head in the middle
+	func _piece(p: Vector2, s: int, stone: bool, mod: Color, w: float, h: float) -> void:
 		for side in [L, R, U, D]:
 			if s & side:
 				var e := p + Vector2(V6Gutter.step_of(side)) * Vector2(w, h) * (0.5 if side != U else 0.3)
-				draw_line(p, e, rim, 22.0)
-				draw_line(p, e, col, 14.0)
-		draw_circle(p, 12.0, rim)
-		draw_circle(p, 8.0, col)
+				if stone:
+					KitArt.span(self, "tablet", p, e, 34.0, mod)
+				else:
+					KitArt.along(self, KitArt.world(level), "beam", p, e, 32.0, mod)
+		var r := 21.0
+		if stone:
+			KitArt.mid(self, "v3/l1_pond_v3/04", p, r * 1.9, mod)
+		else:
+			KitArt.box(self, KitArt.world(level), "post_top", Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), mod)
 
 
 ## ------------------------------------------------------------------------------------------------ OB50 the smoke crow
@@ -562,19 +559,19 @@ class Crow extends V6.Base:
 		if state == "gone":
 			return
 		# the branch it sits on, grown out of the trunk / cliff at "root_x" (rule 17)
+		var wd := KitArt.world(level)
 		var bx := float(d.get("root_dx", 90.0))
 		if bool(d.get("trunk", false)) and level != null:          # an old dead tree it sits in, standing on the ground
 			var fy: float = level.floor_below(global_position.x + bx, global_position.y + 30.0) - global_position.y
-			draw_colored_polygon(PackedVector2Array([Vector2(bx - 22, fy + 6), Vector2(bx - 14, -40), Vector2(bx + 12, -60), Vector2(bx + 22, fy + 6)]), Color("4a3a2a"))
-			draw_line(Vector2(bx - 6, -40), Vector2(bx - 2, fy), Color("5a4630"), 4.0)
-		draw_line(Vector2(bx, 18), Vector2(-60, 6), Color("5a4630"), 12.0)
-		draw_line(Vector2(-20, 8), Vector2(-50, -10), Color("5a4630"), 6.0)
+			KitArt.fill(self, "trunk_grey" if wd == "new" else "trunk", Rect2(bx - 30, -76, 60, fy + 82), KitArt.tone(wd))
+			KitArt.box(self, wd, "trunk_base", Rect2(bx - 52, fy - 72, 104, 80))
+		KitArt.span(self, "v3/long_branches_v4/03", Vector2(bx, 20), Vector2(-96, 6), 44.0, KitArt.tone(wd))
 		# its smoke: dark purple wisps, never white (rule 18)
 		for i in 3:
 			var f := fposmod(_t * 0.6 + i / 3.0, 1.0)
-			draw_circle(rig.position + Vector2(-10 - 20 * f, -40 - 50 * f), 10.0 + 8.0 * f, Color(0.25, 0.18, 0.3, 0.35 * (1.0 - f)))
+			KitArt.mid(self, "smoke_low", rig.position + Vector2(-10 - 20 * f, -40 - 50 * f), 34.0 + 16.0 * f, Color(1, 1, 1, 0.7 * (1.0 - f)))
 		if state == "wings":                                     # its warning: the wings open (a red ring, 0.6 s)
-			draw_arc(rig.position + Vector2(0, -30), 50.0, 0.0, TAU, 24, Color(0.9, 0.3, 0.25, 0.8), 4.0)
+			KitArt.mid(self, "swirl", rig.position + Vector2(0, -30), 116.0, Color(1.0, 0.42, 0.32, 0.9), _t * 3.0)
 
 
 ## ------------------------------------------------------------------------------------------------ the water wheel (S3)
@@ -599,26 +596,30 @@ class Wheel extends V6.Base:
 	func _draw() -> void:
 		var r := float(d.get("r", 150.0))
 		var c := Vector2(0, -r - 20.0)
+		var wd := KitArt.world(level)
 		# its frame on the ground (rule 17)
-		draw_line(c, Vector2(-r * 0.7, 0), WOOD_D, 16.0)
-		draw_line(c, Vector2(r * 0.7, 0), WOOD_D, 16.0)
-		draw_rect(Rect2(-r - 30.0, -24.0, 2.0 * r + 60.0, 24.0), Color("54564e"))          # the basin
-		if st().has(String(d.water)):
-			draw_rect(Rect2(-r - 22.0, -20.0, 2.0 * r + 44.0, 14.0), WATER)
-		draw_arc(c, r, 0.0, TAU, 48, WOOD_D, 14.0)
-		draw_arc(c, r - 6.0, 0.0, TAU, 48, WOOD, 6.0)
+		KitArt.along(self, wd, "beam", c, Vector2(-r * 0.7, 0), 30.0)
+		KitArt.along(self, wd, "beam", c, Vector2(r * 0.7, 0), 30.0)
 		for i in 8:
 			var a := angle + TAU * i / 8.0
-			draw_line(c, c + Vector2.from_angle(a) * r, WOOD, 8.0)
+			KitArt.along(self, wd, "stick_thick", c, c + Vector2.from_angle(a) * r, 24.0)
+		for i in 16:                                                # the rim, of short curved boards
+			var a := angle + TAU * i / 16.0
+			var b := angle + TAU * (i + 1) / 16.0
+			KitArt.along(self, wd, "beam", c + Vector2.from_angle(a - 0.03) * r * 0.97, c + Vector2.from_angle(b + 0.03) * r * 0.97, 24.0)
+		for i in 8:
+			var a := angle + TAU * i / 8.0
 			var b := c + Vector2.from_angle(a) * r
-			draw_rect(Rect2(b - Vector2(16, 12), Vector2(32, 24)), WOOD_D)
+			var tan := Vector2.from_angle(a + PI * 0.5)
+			KitArt.along(self, wd, "plank_b", b - tan * 24.0, b + tan * 24.0, 30.0)
 			if turning() and sin(a) < 0.0:
-				draw_rect(Rect2(b - Vector2(12, 8), Vector2(24, 12)), WATER)
-		draw_circle(c, 18.0, WOOD_D)
+				KitArt.mid(self, "drop", b + Vector2(0, -8), 26.0)
+		KitArt.box(self, wd, "post_top", Rect2(c - Vector2(27, 27), Vector2(54, 54)))
+		KitArt.fill(self, "basin_water" if st().has(String(d.water)) else "basin", Rect2(-r - 40.0, -52.0, 2.0 * r + 80.0, 62.0), KitArt.tone(wd))
 		if turning():                                               # the lifted water spills into the channel head above it
 			for i in 4:
 				var f := fposmod(_t * 1.5 + i * 0.25, 1.0)
-				draw_circle(c + Vector2(r * 0.2, -r - 10.0 + f * 30.0), 5.0, WATER)
+				KitArt.mid(self, "drop", c + Vector2(r * 0.2 + 6.0 * sin(i * 2.0), -r - 10.0 + f * 34.0), 20.0)
 
 
 ## ------------------------------------------------------------------------------------------------ the three channels (S3)
@@ -702,29 +703,27 @@ class Channels extends V6.Base:
 
 	func _draw() -> void:
 		var wet := running()
+		var tone := KitArt.tone(KitArt.world(level))
 		for i in 3:
 			var x := float(d.xs[i])
-			# the stone channel and its sluice board (up = open)
-			draw_rect(Rect2(x - 30, -40, 60, 40), Color("54564e"))
-			var up := 70.0 if open_i == i or (i == right and st().has(String(d.flag))) else 0.0
-			draw_rect(Rect2(x - 26, -110 - up, 52, 80), WOOD_D)
-			draw_rect(Rect2(x - 22, -106 - up, 44, 72), WOOD)
-			if wet:
-				draw_rect(Rect2(x - 24, -36, 48, 10), WATER)
-			if up > 0.0 and wet:                                     # the water pours down where this channel goes
-				for k in 5:
-					var f := fposmod(_t * 1.4 + k * 0.2, 1.0)
-					draw_circle(Vector2(x + 10.0 * sin(k), f * float(d.get("pour", 260.0))), 6.0, WATER)
+			var open: bool = open_i == i or (i == right and st().has(String(d.flag)))
+			if open and wet:                                         # the water pours down where this channel goes
+				KitArt.fall(self, Rect2(x - 20, -10, 40, float(d.get("pour", 260.0))), _t, 0.9)
+				KitArt.put(self, "splash", Vector2(x, float(d.get("pour", 260.0)) + 8.0), 46.0)
 			if trail_t > 0.0 and i == right:                          # Fenwyl's reading: the right sluice glows
-				draw_texture_rect(BowShot._soft_dot(), Rect2(Vector2(x - 70, -170), Vector2(140, 140)), false, Color(0.55, 0.95, 0.8, 0.55 * clampf(trail_t, 0.0, 1.0)))
+				KitArt.glow(self, Vector2(x, -90), 110.0, Color(0.55, 0.95, 0.8, 0.8 * clampf(trail_t, 0.0, 1.0)))
+			# the painted sluice in its stone frame (its board up = open)
+			KitArt.fill(self, "gate_open" if open else "gate_shut", Rect2(x - 62, -124 - (20 if open else 0), 124, 128 + (20 if open else 0)), tone)
+			if wet:
+				KitArt.rill(self, Vector2(x - 36, -8), Vector2(x + 36, -8), _t + i, 12.0)
 			if wet and not st().has(String(d.flag)) and open_i < 0:
-				V6.marker(self, Vector2(x, -150), _t + i)
+				V6.marker(self, Vector2(x, -160), _t + i)
 		if d.has("pit"):                                             # OB51 the smoke pit: purple bubbles (never white)
 			var p := Vector2(float(d.pit[0]), float(d.pit[1])) - global_position
-			draw_circle(p + Vector2(0, 10), 70.0, Color(0.2, 0.12, 0.25, 0.6))
+			KitArt.mid(self, "spores", p + Vector2(0, 0), 130.0, Color(0.8, 0.75, 0.9, 0.85))
 			for k in 5:
 				var f := fposmod(_t * 0.7 + k * 0.2, 1.0)
-				draw_circle(p + Vector2(sin(k * 1.7) * 40.0, -f * 60.0), 6.0 + 6.0 * f, Color(0.5, 0.3, 0.6, 0.6 * (1.0 - f)))
+				KitArt.mid(self, "v3/smoke_fish_fx_v3/05", p + Vector2(sin(k * 1.7) * 40.0, -f * 60.0), 16.0 + 14.0 * f, Color(1, 1, 1, 1.0 - f))
 
 
 ## ------------------------------------------------------------------------------------------------ the petal wind (L5-B)
@@ -772,14 +771,16 @@ class Petals extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var x0 := float(d.x0) - global_position.x
+		if phase != "calm":                                          # the gust itself: long painted swirls
+			for i in 4:
+				var x := x0 + fposmod(i * w / 4.0 + _t * (200.0 if phase == "warn" else 620.0) * dir(), w)
+				KitArt.mid(self, "wind", Vector2(x, -90.0 - i * 78.0), 66.0, Color(1.0, 0.9, 0.94, 0.4 if phase == "warn" else 0.7), 0.0, dir() < 0.0)
 		var n := int(w / 70.0)
 		for i in n:
 			var speed := 30.0 if phase == "calm" else (160.0 if phase == "warn" else 520.0)
 			var x := x0 + fposmod(i * 70.0 + _t * speed * dir() + sin(i * 1.3) * 40.0, w)
 			var y := -40.0 - fposmod(i * 53.0, float(d.get("h", 500.0))) + sin(_t * 2.0 + i) * 14.0
-			var c := Color("e58fa8") if i % 2 == 0 else Color("f0b25a")
-			var tilt := 0.4 if phase == "calm" else 1.2
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 9 * dir(), y - 4 * tilt), Vector2(x + 14 * dir(), y + 2), Vector2(x + 6 * dir(), y + 5)]), c)
+			KitArt.mid(self, "petal" if i % 2 == 0 else "petal_b", Vector2(x, y), 17.0, Color.WHITE, sin(_t * (1.5 if phase == "calm" else 7.0) + i) * 1.2)
 
 
 ## ------------------------------------------------------------------------------------------------ the sapling (S7)
@@ -800,27 +801,19 @@ class Sapling extends V6.Base:
 		if d.has("from_x") and grow > 0.0:                         # the water arriving along the yard (a rill in the dry soil)
 			var x0 := float(d.from_x) - global_position.x
 			var reach := minf(grow * 3.0, 1.0)
-			draw_line(Vector2(x0, -3), Vector2(lerpf(x0, 0.0, reach), -3), WATER, 8.0)
-			for i in int(absf(x0) / 60.0):
-				draw_circle(Vector2(lerpf(x0, 0.0, fposmod(i * 0.07 + _t * 0.3, 1.0) * reach), -4), 3.0, Color("9fd8e6"))
-		var soil := DRY.lerp(Color("5f7a3a"), grow)
-		draw_colored_polygon(PackedVector2Array([Vector2(-160, 4), Vector2(-110, -14), Vector2(110, -14), Vector2(160, 4)]), soil)
-		var lean := (1.0 - grow) * 0.5
-		var top := Vector2(sin(lean) * 120.0, -150.0 - 60.0 * grow)
-		draw_line(Vector2.ZERO, top, Color("6a4626"), 10.0 + 4.0 * grow)
-		var leaf := Color("8a8a50").lerp(Color("7faf55"), grow)
-		for i in 5:
-			var a := -PI / 2 + (i - 2) * 0.6 + sin(_t * 1.5 + i) * 0.08
-			draw_circle(top + Vector2.from_angle(a) * (30.0 + 10.0 * grow), 18.0 + 8.0 * grow, leaf)
+			KitArt.rill(self, Vector2(x0, -2), Vector2(lerpf(x0, 0.0, reach), -2), _t, 13.0)
+		KitArt.fill(self, "soil", Rect2(-150, -44, 300, 62), Color(0.95, 0.9, 0.82).lerp(Color(0.78, 0.74, 0.7), grow))
+		var lean := (1.0 - grow) * 0.12 + 0.02 * sin(_t * 1.5)
+		if grow < 0.999:
+			KitArt.put(self, "sap_dry", Vector2(0, -8), 210.0, Color(1, 1, 1, 1.0 - grow), false, lean)
+		if grow > 0.0:
+			KitArt.put(self, "sap_leafy", Vector2(0, -8), 200.0 + 60.0 * grow, Color(1, 1, 1, minf(1.0, grow * 1.6)), false, lean)
 		if d.has("pollen") and st().has(String(d.pollen)):
 			for i in 8:
 				var f := fposmod(_t * 0.4 + i / 8.0, 1.0)
-				draw_circle(Vector2(sin(i * 2.3) * 90.0, -10.0 - 120.0 * f), 3.5, Color(POLLEN.r, POLLEN.g, POLLEN.b, 1.0 - f))
+				KitArt.mid(self, "spark", Vector2(sin(i * 2.3) * 90.0, -10.0 - 120.0 * f), 18.0, Color(1, 1, 1, 1.0 - f))
 		if d.has("fence") and st().has(String(d.fence)):
-			for i in 9:
-				var x := -150.0 + i * 37.5
-				draw_line(Vector2(x, 0), Vector2(x + 6, -70 - 10 * (i % 2)), Color("6a5030"), 8.0)
-			draw_line(Vector2(-150, -40), Vector2(150, -40), Color("5a4026"), 6.0)
+			KitArt.fill(self, "lattice", Rect2(-166, -92, 332, 98))
 
 
 ## ------------------------------------------------------------------------------------------------ the old flower (S5)
@@ -837,12 +830,13 @@ class Flower extends V6.Base:
 		open = move_toward(open, 1.0 if st().has(String(d.water)) else 0.0, delta * 0.5)
 
 	func _draw() -> void:
-		draw_line(Vector2.ZERO, Vector2(0, -170), Color("4f6a34"), 9.0)
-		for i in 8:
-			var a := TAU * i / 8.0 + _t * 0.1
-			draw_circle(Vector2(0, -180) + Vector2.from_angle(a) * (18.0 + 26.0 * open), 16.0 + 6.0 * open, Color("b85a7a").lerp(Color("e58fa8"), open))
-		draw_circle(Vector2(0, -180), 16.0, POLLEN)
+		KitArt.put(self, "v3/env_moving_v3/01", Vector2(0, 4), 176.0)
+		KitArt.put(self, "v3/dawn_kit_v3/29", Vector2(0, 6), 62.0)
+		if open > 0.05:
+			KitArt.mid(self, "bloom", Vector2(0, -184), 60.0 + 66.0 * open, Color(1, 1, 1, minf(1.0, open * 1.5)), sin(_t * 0.9) * 0.06)
+		if open < 0.95:
+			KitArt.mid(self, "bud", Vector2(0, -190), 84.0, Color(1, 1, 1, 1.0 - open))
 		if open > 0.5:                                              # the pollen and the bees' trail toward it
 			for i in 6:
 				var f := fposmod(_t * 0.5 + i / 6.0, 1.0)
-				draw_circle(Vector2(0, -180) + Vector2(sin(i * 2.0 + _t) * 50.0, -f * 90.0), 3.5, Color(POLLEN.r, POLLEN.g, POLLEN.b, 1.0 - f))
+				KitArt.mid(self, "spark", Vector2(0, -180) + Vector2(sin(i * 2.0 + _t) * 50.0, -f * 90.0), 17.0, Color(1, 1, 1, 1.0 - f))

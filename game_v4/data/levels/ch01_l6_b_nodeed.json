@@ -39,11 +39,11 @@
  "zones": [
   [
    -100000,
-   "envA_new"
+   "l1_dusk"
   ],
   [
    1500,
-   "envE"
+   "l1_grey"
   ],
   [
    3300,
@@ -51,11 +51,11 @@
   ],
   [
    4650,
-   "envB"
+   "l1_cage"
   ],
   [
    6700,
-   "envA_new"
+   "l1_night"
   ]
  ],
  "ground": [

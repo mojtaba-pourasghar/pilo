@@ -45,16 +45,20 @@
    "envA_old"
   ],
   [
+   1000,
+   "l1_k2_canopy"
+  ],
+  [
    2000,
-   "envB"
+   "l1_trunk"
   ],
   [
    4000,
-   "envD"
+   "l1_pond"
   ],
   [
    5660,
-   "envA_old"
+   "l1_dawn"
   ]
  ],
  "ground": [

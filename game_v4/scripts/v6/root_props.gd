@@ -109,30 +109,26 @@ class Beat extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var n := now()
-		var root := Color("4f7a3a")
+		var wd := KitArt.world(level)
+		var c := KitArt.tone(wd)
 		if not seen():
 			for i in 3:                                          # (a faint hint where it waits)
-				draw_circle(Vector2(w * (0.2 + 0.3 * i), 8.0 + 4.0 * sin(_t * 2.0 + i)), 3.0, Color(1.0, 0.83, 0.42, 0.35))
+				KitArt.mid(self, "spark", Vector2(w * (0.2 + 0.3 * i), 8.0 + 4.0 * sin(_t * 2.0 + i)), 14.0, Color(1, 1, 1, 0.35))
 			return
 		if asleep():                                            # asleep: curled into the wall, dull (no pulse)
-			draw_rect(Rect2(-18, 2, 40, 18), root.darkened(0.45))
-			draw_rect(Rect2(-18, -6, 20, 34), root.darkened(0.25))
+			KitArt.mid(self, "art_pass/named/root_in", Vector2(4, 14), 74.0, Color(0.62, 0.62, 0.66))
 			return
 		if solid:
-			draw_rect(Rect2(0, 0, w, 22), root)
-			draw_rect(Rect2(0, 0, w, 6), root.lightened(0.2))
-			for i in int(w / 40.0):                             # the root's grain
-				draw_line(Vector2(12 + i * 40, 8), Vector2(28 + i * 40, 16), root.darkened(0.3), 3.0)
-		else:
-			draw_rect(Rect2(0, 0, w, 22), Color(root.r, root.g, root.b, 0.22))
-			draw_rect(Rect2(0, 0, w, 22), Color(root.r, root.g, root.b, 0.5), false, 2.0)
+			KitArt.span(self, "root_log", Vector2(-24, 12), Vector2(w + 22, 12), 48.0, c)
+		else:                                                   # drawn back: its shadow waits where it will come
+			KitArt.span(self, "root_log", Vector2(-24, 12), Vector2(w + 22, 12), 48.0, Color(0.6, 0.85, 0.7, 0.26))
 		if pinned():                                            # the wedge in its joint
-			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.5 - 10, 22), Vector2(w * 0.5 + 10, 22), Vector2(w * 0.5, 44)]), Color("8a5a2b"))
+			KitArt.wedge(self, wd, Vector2(w * 0.5, 34), Vector2(56, 26))
 		elif changing() and n.y > 0.5:                          # the telegraph: the half beat before a change it pulses (amber, never white)
 			var k := (n.y - 0.5) * 2.0
-			draw_rect(Rect2(-4, -4, w + 8, 30), Color(1.0, 0.82, 0.48, 0.35 * k), false, 4.0)
+			draw_texture_rect(BowShot._soft_dot(), Rect2(-30, -30, w + 60, 84), false, Color(1.0, 0.76, 0.35, 0.6 * k))
 		# the stub it grows from (rule 17): it comes out of the wall of roots at its left end
-		draw_rect(Rect2(-18, -6, 20, 34), root.darkened(0.25))
+		KitArt.mid(self, "art_pass/named/root_in", Vector2(-16, 12), 62.0, c)
 
 
 ## The OPTIONAL helpers' own acts in a part (V7 catalog; H11: never needed to go on). Present when bought, or lent ONCE for the
@@ -311,39 +307,38 @@ class HelperZone extends V6.Base:
 		return [[a.global_position - global_position + Vector2(0, -260), Strings.t("treasure_trial") % Strings.t("helper_" + hid()), 22, Color("9fe6c8")]]
 
 	func _draw() -> void:
+		var wd := KitArt.world(level) if level != null else "old"
 		if hid() == "tasho":                                     # the golden hooks on their pegs, and his rope while it pulls
 			for i in (d.get("points", []) as Array).size():
 				var q := Vector2(float(d.points[i][0]), float(d.points[i][1])) - global_position
-				draw_line(q + Vector2(0, -60), q, Color("5a3d22"), 8.0)
-				draw_arc(q + Vector2(0, 10), 14.0, -0.6, PI * 1.1, 14, Color("f3c24d"), 6.0)
 				if i == _hook:
-					draw_line(q + Vector2(0, 16), st().actor().global_position + Vector2(0, -70) - global_position, Color("c8a15a"), 4.0)
+					KitArt.rope(self, wd, q + Vector2(0, 16), st().actor().global_position + Vector2(0, -70) - global_position, 8.0)
+				KitArt.span(self, "v3/long_branches_v4/01", q + Vector2(-46, -62), q + Vector2(46, -62), 22.0, KitArt.tone(wd))
+				KitArt.mid(self, "hook", q + Vector2(0, -14), 92.0, Color(1.1, 0.95, 0.6))
 			return
 		if hid() == "zago":
 			var hx := chest_at().x - global_position.x           # the hive hangs from the branch over the chest (rule 17)
-			draw_line(Vector2(hx, -260), Vector2(hx, -170), Color("5a3d22"), 6.0)
-			draw_circle(Vector2(hx, -140), 34.0, Color("c8902f"))
-			for k in 3:
-				draw_arc(Vector2(hx, -140), 34.0 - k * 9.0, 0.3, PI - 0.3, 12, Color("8a5a1e"), 3.0)
+			KitArt.span(self, "branch", Vector2(hx - 110, -258), Vector2(hx + 110, -258), 58.0)
+			KitArt.rope(self, wd, Vector2(hx, -250), Vector2(hx, -184), 8.0)
+			KitArt.mid(self, "props/setpieces/p25", Vector2(hx, -146), 104.0, Color(1.35, 1.05, 0.6))
 			if not taken:
-				draw_rect(Rect2(hx - 26, -40, 52, 40), Color("7a4e26"))
-				draw_rect(Rect2(hx - 26, -40, 52, 10), Color("9a6b3c"))
+				KitArt.put(self, "chest", Vector2(hx, 4), 62.0)
 			var n := 7 if calm_t <= 0.0 and not taken else 3
 			for i in n:                                          # the bees: fast and in a swarm when angry, slow and few when calm
 				var sp := 4.0 if calm_t <= 0.0 else 1.2
 				var p := Vector2(hx + sin(_t * sp + i * 1.7) * (90.0 + i * 12.0), -140.0 + cos(_t * sp * 1.3 + i) * 60.0)
-				draw_circle(p, 5.0, Color("f3c24d"))
-				draw_line(p + Vector2(-4, 0), p + Vector2(4, 0), Color("1d2b2a"), 2.0)
+				KitArt.mid(self, "bee_a" if int(_t * 14.0 + i) % 2 == 0 else "bee_b", p, 26.0, Color.WHITE, 0.0, cos(_t * sp + i * 1.7) > 0.0)
 			if calm_t > 0.0:                                     # the honey smoke: warm amber puffs (never white, rule 18)
 				for i in 6:
 					var q := Vector2(hx - 40 + i * 18.0, -60.0 - fmod(_t * 40.0 + i * 30.0, 160.0))
-					draw_circle(q, 18.0, Color(0.95, 0.72, 0.3, 0.22))
+					KitArt.mid(self, "ui/v4/cloud_b", q, 44.0, Color(1.0, 0.76, 0.4, 0.4))
 			return
 		if hid() == "kimar" and (absf(float(d.get("current", 0.0))) > 0.0 or d.has("drag")) and not present():
 			var w := float(d.x1) - float(d.x0)               # the current: streaks drifting through the tunnel (west; a negative one east)
 			for i in int(w / 120.0):
+				var east := float(d.get("current", 0.0)) < 0.0
 				var x := fposmod(w - i * 120.0 - _t * (float(d.get("current", 0.0)) if absf(float(d.get("current", 0.0))) > 0.0 else -90.0), w)
-				draw_line(Vector2(x, 40 + (i % 3) * 50), Vector2(x + 50, 40 + (i % 3) * 50), Color(0.55, 0.8, 0.85, 0.35), 3.0)
+				KitArt.mid(self, "wind", Vector2(x, 50 + (i % 3) * 50), 34.0, Color(0.6, 0.9, 1.0, 0.45), 0.0, not east)
 
 
 ## ------------------------------------------------------------------------------------------------ L4-A «تونل ریشه‌ها»
@@ -511,30 +506,39 @@ class Drums extends V6.Base:
 		return out
 
 	func _draw() -> void:
-		var bark := Color("6b4a2e")
+		var wd := KitArt.world(level)
 		var hs := [300.0, 360.0, 420.0, 260.0]
 		for i in 4:
 			var x := trunk_x(i) - global_position.x
 			var h: float = hs[i]
-			var col := bark.lightened(0.25 * float(_flash[i]) * 2.0)
-			draw_rect(Rect2(x - 38, -h, 76, h), col)
-			draw_rect(Rect2(x - 46, -h - 14, 92, 18), bark.darkened(0.2))
-			for r in int(h / 60.0):                         # the carved rings: as many as its note is high (dry: a split)
-				draw_arc(Vector2(x, -40 - r * 60.0), 26.0, PI * 0.15, PI * 0.85, 10, bark.darkened(0.35), 4.0)
-			if i == 3:
-				draw_line(Vector2(x - 6, -h), Vector2(x + 8, -h * 0.4), bark.darkened(0.5), 4.0)
+			var col := KitArt.tone(wd).lerp(Color(1.5, 1.3, 1.0), clampf(float(_flash[i]) * 0.6, 0.0, 1.0))
 			if lit == i:
-				var glow := Color("ffd27a") if by_fenwyl() else Color("9be37a")
+				var warm := Color(1.0, 0.8, 0.42) if by_fenwyl() else Color(0.55, 0.95, 0.5)
 				var k := 0.55 + 0.35 * sin(_t * 8.0)
-				draw_rect(Rect2(x - 44, -h - 6, 88, h + 6), Color(glow.r, glow.g, glow.b, 0.45 * k), false, 6.0)
-				draw_circle(Vector2(x, -h - 40), 14.0, Color(glow.r, glow.g, glow.b, 0.8 * k))
-		# progress: three rows of pips over the hall (one per rhythm), gold when struck
+				draw_texture_rect(BowShot._soft_dot(), Rect2(x - 130, -h - 90, 260, h + 150), false, Color(warm.r, warm.g, warm.b, 0.85 * k))
+			KitArt.fill(self, "trunk" if i != 3 else "trunk_grey", Rect2(x - 56, -h, 112, h + 6), col)
+			KitArt.box(self, wd, "trunk_base", Rect2(x - 82, -88, 164, 100), col)
+			KitArt.fill(self, "slab", Rect2(x - 62, -h - 14, 124, 30), Color(1.0, 0.85, 0.62) * col)
+			for r in i + 1:                                 # the carved rings: as many as its note is high (dry: a split trunk)
+				KitArt.mid(self, "swirl", Vector2(x, -120.0 - r * 48.0), 44.0, Color(1.0, 0.72, 0.36, 0.95 if lit == i else 0.7))
+			if lit == i:
+				KitArt.mid(self, "spark", Vector2(x, -h - 48), 44.0 + 6.0 * sin(_t * 8.0), Color.WHITE if by_fenwyl() else Color(0.6, 1.0, 0.6))
+		# progress: three rows of little lamps on a board over the hall (one row per rhythm), gold when struck
+		var most := 0
+		for r in 3:
+			most = maxi(most, (rhythm(r) as Array).size())
+		var o := Vector2(trunk_x(0) - global_position.x, -560.0)
+		var bw := (most - 1) * 26.0 + 84.0
+		KitArt.fill(self, "board", Rect2(o + Vector2(-42, -34), Vector2(bw, 128)), KitArt.tone(wd))
 		for r in 3:
 			var notes: Array = rhythm(r)
 			for n in notes.size():
-				var c := Vector2(trunk_x(0) - global_position.x + n * 26.0, -560.0 + r * 30.0)
+				var c := o + Vector2(n * 26.0, r * 30.0)
 				var on := r < stage or (r == stage and n < pos)
-				draw_circle(c, 9.0, Color("ffd27a") if on else (Color(0.2, 0.28, 0.2, 0.9) if seen(r) else Color(0.12, 0.14, 0.12, 0.6)))
+				if on:
+					KitArt.mid(self, "spark", c, 28.0)
+				else:
+					KitArt.mid(self, "swirl", c, 20.0, Color(0.7, 0.85, 0.7, 0.9) if seen(r) else Color(0.35, 0.36, 0.4, 0.6))
 
 
 ## a rhythm carved in the root wall at the end of a tunnel: walking up to it the grandfather reads it ("flag" set); the notes show
@@ -557,18 +561,19 @@ class Carving extends V6.Base:
 			level.say_queued(Strings.t(String(d.say)), 3.0, String(d.say))
 
 	func _draw() -> void:
-		draw_rect(Rect2(-90, -330, 180, 300), Color("4f7a3a").darkened(0.35))
-		draw_rect(Rect2(-90, -330, 180, 300), Color("6b4a2e"), false, 6.0)
+		var wd := KitArt.world(level)
+		KitArt.fill(self, "trunk", Rect2(-104, -346, 208, 352), KitArt.tone(wd))            # a flat face cut into the great root
+		KitArt.box(self, wd, "trunk_base", Rect2(-140, -110, 280, 124), KitArt.tone(wd))
+		KitArt.fill(self, "board", Rect2(-88, -322, 176, 250), Color(0.72, 0.66, 0.6) * KitArt.tone(wd))
 		var dr := drums()
 		if dr == null:
 			return
 		var notes: Array = dr.rhythm(int(d.set_i))
 		for n in notes.size():
-			var x := -70.0 + n * (140.0 / maxf(1.0, notes.size() - 1.0))
-			var h := 40.0 + int(notes[n]) * 50.0
-			var c := Color("ffd27a") if read else Color("b5523b")
-			draw_line(Vector2(x, -60), Vector2(x, -60 - h), c, 8.0)
-			draw_circle(Vector2(x, -60 - h), 8.0, c)
+			var x := -62.0 + n * (124.0 / maxf(1.0, notes.size() - 1.0))
+			var h := 24.0 + int(notes[n]) * 46.0
+			KitArt.span(self, "v3/env_moving_v3/02", Vector2(x, -96), Vector2(x, -96 - h), 9.0, Color(1.1, 0.95, 0.7) if read else Color(0.75, 0.42, 0.35))
+			KitArt.mid(self, "gold_drop" if read else "gear", Vector2(x, -96 - h), 34.0 if read else 22.0, Color.WHITE if read else Color(0.8, 0.5, 0.42))
 
 
 ## OB45 the sleeping stump guard: its eye light looks one way for "turn" s, then (telegraph: the light sweeps 0.8 s) the other.
@@ -624,11 +629,24 @@ class Stump extends V6.Base:
 
 	func _draw() -> void:
 		var r := float(d.get("range", 560.0))
-		var c := Color("ffd27a")
-		var k := 0.18 if not turning() else 0.18 + 0.2 * absf(sin(_t * 12.0))
+		var k := 0.34 if not turning() else 0.34 + 0.3 * absf(sin(_t * 12.0))
 		var f := facing()
-		draw_colored_polygon(PackedVector2Array([Vector2(0, -120), Vector2(f * r, -230), Vector2(f * r, 0), Vector2(f * 40, 0)]), Color(c.r, c.g, c.b, k))
-		draw_circle(Vector2(f * 18.0, -130), 9.0, c)
+		# its look: a painted ray of light from the eye, wide at its far end
+		var ray := KitArt.pic("v3/atmosphere_v3/01")
+		var from := Vector2(f * 14.0, -128.0)
+		for i in 2:
+			draw_set_transform_matrix(_ray(f, r * (1.0 - 0.12 * i), 0.16 - 0.2 * i, from, ray))
+			draw_texture(ray, Vector2.ZERO, Color(1.0, 0.86, 0.5, k))
+		draw_set_transform(Vector2.ZERO)
+		KitArt.glow(self, from, 34.0, Color(1.0, 0.8, 0.4, 0.8))
+
+
+	## the painted ray goes from its top left corner to its bottom right one: laid along the eye's line, `r` px long
+	func _ray(f: float, r: float, turn: float, from: Vector2, ray: Texture2D) -> Transform2D:
+		var size := ray.get_size()
+		var k := r / size.length()
+		var m := Transform2D(turn - size.angle(), Vector2(k, k * 1.15), 0.0, Vector2.ZERO)
+		return Transform2D(Vector2(f, 0), Vector2(0, 1), from) * m
 
 
 ## OB43 seed pods on an overhanging branch: each shakes 0.8 s (telegraph) every 4 s, then drops; under it = half a heart. Where a
@@ -673,9 +691,10 @@ class Pods extends V6.Base:
 	func _draw() -> void:
 		var top := float(d.top) - global_position.y
 		var pods: Array = d.pods
-		draw_line(Vector2(float(pods[0]) - global_position.x - 80, top), Vector2(float(pods[pods.size() - 1]) - global_position.x + 80, top), Color("6b4a2e"), 22.0)
+		var wd := KitArt.world(level)
+		KitArt.span(self, "v3/long_branches_v4/00", Vector2(float(pods[0]) - global_position.x - 90, top), Vector2(float(pods[pods.size() - 1]) - global_position.x + 90, top), 48.0, KitArt.tone(wd))
 		for s in d.get("shelters", []):                          # the thick branch under which nothing falls
-			draw_rect(Rect2(float(s[0]) - global_position.x, top + 30, float(s[1]) - float(s[0]), 26), Color("6b4a2e").darkened(0.15))
+			KitArt.span(self, "root_log", Vector2(float(s[0]) - global_position.x - 14.0, top + 44), Vector2(float(s[1]) - global_position.x + 14.0, top + 44), 62.0, KitArt.tone(wd))
 		for i in pods.size():
 			var x := float(pods[i]) - global_position.x
 			var c := cycle(i)
@@ -683,8 +702,7 @@ class Pods extends V6.Base:
 			if c < 0.4:
 				y = lerpf(top + 30.0, 0.0 - 20.0, minf(1.0, c / 0.35))
 			var wob := sin(_t * 40.0) * 5.0 if shaking(i) else 0.0
-			draw_circle(Vector2(x + wob, y), 16.0, Color("8a6a2e"))
-			draw_circle(Vector2(x + wob - 5, y - 5), 6.0, Color("b5523b"))
+			KitArt.mid(self, "props/setpieces/p25", Vector2(x + wob, y + 6.0), 62.0, KitArt.tone(wd), wob * 0.03)
 
 
 ## OB44 the deep dark: x0..x1, y0..y1. The light worms glow "on" s every "every" s; otherwise only their trail of small lights
@@ -707,32 +725,27 @@ class Dark extends V6.Base:
 		var h := float(d.y1) - float(d.y0)
 		var o := Vector2(float(d.x0), float(d.y0)) - global_position
 		var k := 0.25 if lit() else 0.82
-		var col := Color(0.094, 0.133, 0.11, k)
-		var f := minf(float(d.get("feather", 0.0)), minf(w, h) * 0.5)
-		if f <= 0.0:
-			draw_rect(Rect2(o, Vector2(w, h)), col)
-		else:                                             # (step 113, L4-B: the darkness fades out at its edges; never a straight cut)
-			var clear := Color(col.r, col.g, col.b, 0.0)
-			draw_rect(Rect2(o + Vector2(f, f), Vector2(w - 2 * f, h - 2 * f)), col)
-			var a := o
-			var b := o + Vector2(w, 0)
-			var c := o + Vector2(w, h)
-			var e := o + Vector2(0, h)
-			var ia := a + Vector2(f, f)
-			var ib := b + Vector2(-f, f)
-			var ic := c + Vector2(-f, -f)
-			var ie := e + Vector2(f, -f)
-			for q in [[a, b, ib, ia], [b, c, ic, ib], [c, e, ie, ic], [e, a, ia, ie]]:
-				draw_polygon(PackedVector2Array(q), PackedColorArray([clear, clear, col, col]))
-		var worm := Color("9be37a")
-		for p in d.get("trail", []):
+		var col := Color(0.055, 0.075, 0.09, k)
+		var f := minf(maxf(float(d.get("feather", 0.0)), 150.0), minf(w, h) * 0.45)      # (the darkness fades out at its edges; never a straight cut)
+		var clear := Color(col.r, col.g, col.b, 0.0)
+		draw_rect(Rect2(o + Vector2(f, f), Vector2(w - 2 * f, h - 2 * f)), col)
+		var a0 := o
+		var b0 := o + Vector2(w, 0)
+		var c0 := o + Vector2(w, h)
+		var e0 := o + Vector2(0, h)
+		var ia := a0 + Vector2(f, f)
+		var ib := b0 + Vector2(-f, f)
+		var ic := c0 + Vector2(-f, -f)
+		var ie := e0 + Vector2(f, -f)
+		for q in [[a0, b0, ib, ia], [b0, c0, ic, ib], [c0, e0, ie, ic], [e0, a0, ia, ie]]:
+			draw_polygon(PackedVector2Array(q), PackedColorArray([clear, clear, col, col]))
+		for p in d.get("trail", []):                              # the light worms: little glowing creatures on their trail
 			var c := Vector2(float(p[0]), float(p[1])) - global_position
-			draw_circle(c, 7.0 + 2.0 * sin(_t * 3.0 + c.x), Color(worm.r, worm.g, worm.b, 0.9))
-			if lit():
-				draw_circle(c, 60.0, Color(worm.r, worm.g, worm.b, 0.12))
+			KitArt.glow(self, c, 70.0 if lit() else 26.0, Color(0.6, 0.95, 0.5, 0.5 if lit() else 0.6))
+			KitArt.mid(self, "bee_a" if int(_t * 6.0 + c.x) % 2 == 0 else "bee_b", c + Vector2(0, 3.0 * sin(_t * 3.0 + c.x)), 24.0, Color(0.75, 1.1, 0.6))
 		var a: HeroBody = st().actor()
 		if a != null and covers(a.global_position) and not lit():
-			draw_arc(a.global_position - global_position + Vector2(0, -90), 90.0, 0, TAU, 24, Color(worm.r, worm.g, worm.b, 0.25), 3.0)
+			KitArt.glow(self, a.global_position - global_position + Vector2(0, -90), 150.0, Color(0.7, 0.95, 0.6, 0.22))
 
 
 ## the root beetle (new, L4): it flees the light and comes at him in the dark; a rustle (0.6 s) before it nips (half a heart);
@@ -829,8 +842,7 @@ class Beetle extends V6.Base:
 
 	func _draw() -> void:
 		if state == "rustle":
-			for i in 3:
-				draw_arc(Vector2(0, -30), 30.0 + i * 12.0, -PI * 0.8, -PI * 0.2, 8, Color(0.6, 0.85, 0.5, 0.6 - i * 0.15), 3.0)
+			KitArt.mid(self, "enemy_fx/smoke_hit", Vector2(0, -40), 90.0 + 10.0 * sin(_t * 30.0), Color(0.8, 1.0, 0.6, 0.8))
 
 
 ## Q145 (L4-A's flooded tunnel): a lattice of roots over a hollow of the bed (the air pocket in it). Closed, it is solid; it draws
@@ -877,11 +889,10 @@ class Grate extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var h := float(d.get("h", 26.0))
-		for i in int(w / 34.0) + 1:              # roots across the hollow; open, they curl back to the two sides (placeholder art)
-			var x := float(i) * 34.0 + 10.0
-			var side := -1.0 if x < w * 0.5 else 1.0
-			var to := Vector2(x + side * _k * (w * 0.5 - absf(x - w * 0.5)), h * 0.5 - _k * 40.0)
-			draw_line(Vector2(x, h * 0.5), to.lerp(Vector2(x, h * 0.5), 0.0), Color(0.24, 0.35, 0.18), 9.0)
-			draw_line(Vector2(x, -4), Vector2(x, h + 4).lerp(to, _k), Color(0.3, 0.42, 0.2), 6.0)
-		if not open:
-			draw_line(Vector2(0, h * 0.5), Vector2(w, h * 0.5), Color(0.26, 0.38, 0.2), 10.0)
+		var c := KitArt.tone(KitArt.world(level))
+		var half := w * 0.5 * (1.0 - 0.82 * _k)                   # two halves of a lattice of roots; open, they draw back to the sides
+		var t := KitArt.pic("lattice")
+		var hh := h + 34.0
+		var sx := t.get_width() * 0.5
+		draw_texture_rect_region(t, Rect2(-10, h * 0.5 - hh * 0.5, half + 10.0, hh), Rect2(0, 0, sx, t.get_height()), c)
+		draw_texture_rect_region(t, Rect2(w - half, h * 0.5 - hh * 0.5, half + 10.0, hh), Rect2(sx, 0, sx, t.get_height()), c)

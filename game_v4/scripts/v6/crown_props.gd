@@ -30,13 +30,10 @@ class Branch extends V6.Base:
 
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
-		var a := 1.0 if body != null else 0.25
-		draw_rect(Rect2(-20, 0, w + 40, 30), Color(V6Crown.WOOD, a))
-		draw_rect(Rect2(-20, 0, w + 40, 7), Color("8a6440", a))
+		var c := KitArt.tone(KitArt.world(level), 1.0 if body != null else 0.3)
+		KitArt.span(self, "branch", Vector2(-34, 12), Vector2(w + 34, 12), 66.0, c)
 		for i in int(w / 90.0):
-			var x := 40.0 + i * 90.0
-			draw_line(Vector2(x, 26), Vector2(x + 26, 58), Color(V6Crown.WOOD, a), 6.0)
-			draw_circle(Vector2(x + 30, 66), 16.0, Color(0.55, 0.75, 0.35, a))
+			KitArt.put(self, "vine", Vector2(40.0 + i * 90.0 + 2.0 * sin(_t + i), 84.0), 72.0, c)
 
 
 class Bend extends V6.Base:
@@ -80,13 +77,14 @@ class Bend extends V6.Base:
 		var up := (1.0 - _k) * float(d.get("rise", 220.0))          # before the fruit falls it sits high, out of reach
 		var sag := 22.0 * load_t / float(d.get("delay", 2.0))
 		var pts := PackedVector2Array()
-		for i in 9:
-			var u := i / 8.0
+		for i in 7:
+			var u := i / 6.0
 			pts.append(Vector2(u * w, -up * u + sag * u * u + 8.0))
-		draw_polyline(pts, V6Crown.WOOD, 16.0)
-		draw_polyline(pts, Color("8a6440"), 5.0)
+		var c := KitArt.tone(KitArt.world(level))
+		KitArt.along_line(self, "v3/long_branches_v4/00", pts, 34.0, c)
+		KitArt.mid(self, "v3/dawn_kit_v3/22", pts[6] + Vector2(0, -6), 66.0, c)
 		if load_t > 0.0:                                            # the telegraph: it creaks and trembles before it flings
-			draw_arc(Vector2(w * 0.5, -10), 20.0, -PI / 2, -PI / 2 + TAU * load_t / float(d.get("delay", 2.0)), 24, Color("ffd27a"), 5.0)
+			KitArt.progress(self, Vector2(w * 0.5, -34), 26.0, load_t / float(d.get("delay", 2.0)))
 
 
 class Hold extends V6.Base:
@@ -140,15 +138,16 @@ class Hold extends V6.Base:
 
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
+		var wd := KitArt.world(level)
 		var k := Vector2(float(d.knot[0]), float(d.knot[1])) - global_position
-		draw_circle(k + Vector2(0, -8), 20.0, Color("5a5a52"))
-		draw_arc(k + Vector2(0, -8), 26.0, 0.0, TAU, 24, Color("c9932e"), 3.0)
-		draw_line(k + Vector2(0, -20), Vector2(w * 0.5, 14), Color("8a6440", 0.7), 6.0)
-		var a := 1.0 if held_t > 0.0 else 0.22
-		draw_rect(Rect2(0, 0, w, 20), Color(0.31, 0.48, 0.23, a))
-		draw_rect(Rect2(0, 0, w, 20), Color(0.31, 0.48, 0.23, 0.6), false, 2.0)
+		KitArt.rope(self, wd, k + Vector2(0, -20), Vector2(w * 0.5, 14), 8.0)
+		KitArt.box(self, wd, "slab", Rect2(k + Vector2(-48, -16), Vector2(96, 32)))
+		KitArt.mid(self, "v3/vines_v3/12", k + Vector2(0, -20), 32.0)
+		KitArt.span(self, "root_log", Vector2(-22, 12), Vector2(w + 22, 12), 48.0, KitArt.tone(wd) if held_t > 0.0 else Color(0.6, 0.85, 0.7, 0.28))
 		if held_t > 0.0:
-			draw_rect(Rect2(0, -12, w * held_t / float(d.get("secs", 3.0)), 6), Color("ffd27a"))
+			for i in 6:
+				if i < held_t / float(d.get("secs", 3.0)) * 6.0:
+					KitArt.mid(self, "spark", Vector2(w * (i + 0.5) / 6.0, -14), 18.0)
 		elif on_knot() == false:
 			V6.marker(self, k + Vector2(0, -90), _t)
 
@@ -295,50 +294,48 @@ class Gears extends V6.Base:
 	func _draw() -> void:
 		var o := global_position
 		var y := float(d.y)
+		var wd := KitArt.world(level)
 		# the three carved boards the leaf man shows: the water's way, in order (rule 16: the clue is in view)
 		var bx := Vector2(float(d.boards[0]), float(d.boards[1])) - o
 		for k in 3:
 			var c := bx + Vector2(k * 110.0, 0)
-			draw_rect(Rect2(c - Vector2(46, 46), Vector2(92, 92)), Color("8a6440"))
+			KitArt.fill(self, "board", Rect2(c - Vector2(52, 52), Vector2(104, 104)), KitArt.tone(wd))
 			_icon(c, k, 1.0)
 			if k < 2:
-				draw_colored_polygon(PackedVector2Array([c + Vector2(50, -8), c + Vector2(62, 0), c + Vector2(50, 8)]), Color("3fa7b5"))
+				KitArt.mid(self, "arrow_right", c + Vector2(55, 0), 26.0)
 		for i in 3:
 			var g := gear_at(i)
 			var t := tab_at(i) - o
-			var spin := _t * 1.4 if done or g < placed else 0.0
-			var col := Color("ffd27a") if done or g < placed else Color("9a8a6a")
+			var in_place: bool = done or g < placed
+			var spin := _t * 1.4 if in_place else 0.0
+			var col := Color(1.1, 1.0, 0.85) if in_place else Color(0.68, 0.66, 0.66)
 			if lock_t > 0.0:
-				col = Color("7a3a2a")
-			draw_line(t, Vector2(t.x, y - o.y), Color("4a3524"), 8.0)                    # its shaft stands on the floor (rule 17)
-			for j in 8:
-				draw_line(t, t + Vector2.from_angle(spin + j * PI / 4.0) * 44.0, col, 9.0)
-			draw_circle(t, 34.0, col)
-			_icon(t, g, 0.7)
+				col = Color(0.85, 0.42, 0.34)
+			KitArt.post(self, wd, t.x, t.y, y - o.y, 20.0)                    # its shaft stands on the floor (rule 17)
+			if in_place:
+				KitArt.glow(self, t, 84.0, Color(1.0, 0.76, 0.35, 0.6))
+			KitArt.mid(self, "gear", t, 108.0, col, spin)
+			_icon(t, g, 0.72)
 			var s := stand_at(i) - o
-			draw_rect(Rect2(s + Vector2(-42, -10), Vector2(84, 10)), Color("c9932e") if forged() else Color("5a4e3a"))
+			KitArt.box(self, wd, "slab", Rect2(s + Vector2(-52, -14), Vector2(104, 32)), Color.WHITE if forged() else Color(0.6, 0.6, 0.62))
 			if forged() and not done and g >= placed:
-				draw_arc(s + Vector2(0, -40), 16.0, -PI / 2, -PI / 2 + TAU * clampf(_dwell / float(d.get("hold", 0.9)), 0.0, 1.0), 20, Color("fff6dc"), 5.0)
+				KitArt.progress(self, s + Vector2(0, -44), 24.0, clampf(_dwell / float(d.get("hold", 0.9)), 0.0, 1.0))
 		var ax := Vector2(float(d.axle), y) - o                                          # the axle plate (way 2)
-		draw_rect(Rect2(ax + Vector2(-44, -12), Vector2(88, 12)), Color("5a5a52"))
-		draw_arc(ax + Vector2(0, -30), 14.0, 0.0, TAU, 20, Color("c9932e"), 4.0)
+		KitArt.box(self, wd, "slab", Rect2(ax + Vector2(-54, -16), Vector2(108, 34)))
+		KitArt.mid(self, "gear", ax + Vector2(0, -34), 40.0, Color.WHITE, _t * 0.6)
 		if window_t > 0.0:
-			draw_rect(Rect2(tab_at(0) - o + Vector2(-44, -80), Vector2(360.0 * window_t / float(d.get("window", 8.0)), 8)), Color("ffd27a"))
+			for i in 9:
+				if i < window_t / float(d.get("window", 8.0)) * 9.0:
+					KitArt.mid(self, "spark", tab_at(0) - o + Vector2(-30 + i * 44, -84), 22.0)
 
 	func _icon(c: Vector2, g: int, k: float) -> void:
-		var ink := Color("2a1d12")
 		match g:
 			0:                                       # the spring: a drop
-				draw_colored_polygon(PackedVector2Array([c + Vector2(0, -26) * k, c + Vector2(14, 4) * k, c + Vector2(-14, 4) * k]), Color("3fa7b5"))
-				draw_circle(c + Vector2(0, 8) * k, 14.0 * k, Color("3fa7b5"))
+				KitArt.mid(self, "drop", c, 58.0 * k)
 			1:                                       # the water wheel
-				draw_arc(c, 24.0 * k, 0.0, TAU, 20, ink, 5.0 * k)
-				for i in 4:
-					draw_line(c, c + Vector2.from_angle(i * PI / 2.0) * 24.0 * k, ink, 4.0 * k)
+				KitArt.box(self, "old", "wheel", Rect2(c - Vector2(27, 30) * k, Vector2(54, 60) * k))
 			_:                                       # the sapling
-				draw_line(c + Vector2(0, 26) * k, c + Vector2(0, -8) * k, ink, 6.0 * k)
-				draw_circle(c + Vector2(-10, -12) * k, 12.0 * k, Color("5f8f3a"))
-				draw_circle(c + Vector2(10, -18) * k, 12.0 * k, Color("8dbf5a"))
+				KitArt.mid(self, "sap_leafy", c, 66.0 * k)
 
 	## (Q150) the chamber holds several jobs: each of the gears' lines shows only where it is used, and nothing before the leaf man wakes
 	func labels() -> Array:

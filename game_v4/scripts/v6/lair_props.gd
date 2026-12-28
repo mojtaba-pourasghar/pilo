@@ -67,19 +67,18 @@ class Antlet extends V6.Base:
 
 	func _draw() -> void:
 		var r := radius()
-		var c := Color("f2c46b")
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.35))
-		draw_circle(Vector2.ZERO, r, Color(c.r, c.g, c.b, 0.07))
-		draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(c.r, c.g, c.b, 0.22), 6.0)
+		draw_texture_rect(BowShot._soft_dot(), Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(0.95, 0.77, 0.42, 0.3))
+		draw_texture_rect(KitArt.pic("ring"), Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(1.0, 0.85, 0.55, 0.4))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if awake > 0.0:
 			V6.marker(self, Vector2(0, -110), _t, Color(1.0, 0.45, 0.3))
 			return
 		for i in 3:                                              # the sleep bubbles over its head
 			var k := fmod(_t * 0.4 + i * 0.33, 1.0)
-			draw_arc(Vector2(-18 - 26 * k, -78 - 70 * k), 6.0 + 9.0 * k, 0.0, TAU, 14, Color(0.72, 0.86, 0.95, 0.7 * (1.0 - k)), 3.0)
+			KitArt.mid(self, "bubble", Vector2(-18 - 26 * k, -78 - 70 * k), 14.0 + 18.0 * k, Color(1, 1, 1, 0.9 * (1.0 - k)))
 		if alert > 0.01:                                         # how awake it is getting
-			draw_arc(Vector2(0, -130), 20.0, -PI / 2, -PI / 2 + TAU * alert, 24, Color("ff9a5a"), 7.0)
+			KitArt.progress(self, Vector2(0, -130), 24.0, alert, Color(1.0, 0.62, 0.4))
 
 
 ## OB70 horn splinters from the cave's ceiling: a shadow 0.8 s where the hero is, then it falls; under it = half a heart.
@@ -125,20 +124,15 @@ class Splinter extends V6.Base:
 			at = Vector2.INF
 
 	func _draw() -> void:
-		var horn := Color("c9a46a")
 		if at != Vector2.INF:
 			var p := at - global_position
 			var k := 1.0 - clampf(t / 0.8, 0.0, 1.0)
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.3))
-			draw_circle(Vector2.ZERO, 30.0 + 34.0 * k, Color(0.1, 0.07, 0.05, 0.25 + 0.35 * k))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			KitArt.fill(self, "swirl", Rect2(p - Vector2(44.0 + 34.0 * k, 13.0 + 10.0 * k), Vector2(88.0 + 68.0 * k, 26.0 + 20.0 * k)), Color(1.0, 0.45, 0.32, 0.5 + 0.5 * k))
 			var tip := p + Vector2(0, -430.0 * (1.0 - k * k))
-			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-13, -64), tip + Vector2(15, -58)]), horn)
+			KitArt.mid(self, "v3/l1_safe_nest_v3/10", tip + Vector2(0, -34), 84.0, Color(1.35, 1.08, 0.7), PI + 0.15)
 		if _crash > 0.0:
 			var q := _crash_at - global_position
-			for i in 7:
-				var an := PI + PI * i / 6.0
-				draw_circle(q + Vector2.from_angle(an) * (90.0 * (1.0 - _crash / 0.35) + 8.0), 7.0, Color(horn.r, horn.g, horn.b, _crash * 2.4))
+			KitArt.mid(self, "burst", q + Vector2(0, -8), 60.0 + 150.0 * (1.0 - _crash / 0.35), Color(1.0, 0.82, 0.55, clampf(_crash * 2.4, 0.0, 1.0)))
 
 
 ## W8: the two side song stones (2 of 3 seeded places, behind the side horn bridges): standing still by one lights it; both =
@@ -191,18 +185,14 @@ class SideStones extends V6.Base:
 				level.say_queued(Strings.t("l8a_say_side_one"), 2.6, "l8a_say_side_one")
 
 	func _draw() -> void:
-		var amber := Color("e09a3c")
 		for i in (d.spots as Array).size():
 			var p := spot(i) - global_position
 			var on := lit.has(i)
 			if not active.has(i):                                # the empty place: a broken stump of stone
-				draw_colored_polygon(PackedVector2Array([p + Vector2(-26, 0), p + Vector2(-18, -20), p + Vector2(2, -12), p + Vector2(20, -24), p + Vector2(28, 0)]), Color("4a4038"))
+				KitArt.stand(self, "new", "rocks", p + Vector2(0, 8), 34.0)
 				continue
-			var glow := 0.6 if on else 0.2 + 0.08 * sin(_t * 2.0 + i)
-			draw_texture_rect(BowShot._soft_dot(), Rect2(p + Vector2(-90, -150), Vector2(180, 180)), false, Color(amber.r, amber.g, amber.b, glow))
-			draw_colored_polygon(PackedVector2Array([p + Vector2(-30, 0), p + Vector2(-24, -62), p + Vector2(0, -84), p + Vector2(24, -60), p + Vector2(30, 0)]), Color("4a4038"))
-			for k in 3:
-				draw_arc(p + Vector2(0, -44), 9.0 + 7.0 * k, -PI * 0.8, -PI * 0.2, 10, Color("f2c46b") if on else Color(0.42, 0.34, 0.24), 4.0)
+			KitArt.glow(self, p + Vector2(0, -60), 100.0, Color(0.95, 0.65, 0.28, 0.75 if on else 0.28 + 0.08 * sin(_t * 2.0 + i)))
+			KitArt.put(self, "stone_lit" if on else "stone_dim", p + Vector2(0, 8), 112.0)
 
 
 ## S4: the lair lights up: the great horns take their glow, the elder cub grows its third evolution in front of the player
@@ -243,18 +233,13 @@ class Show extends V6.Base:
 			level.call("_banner", Strings.t("l8a_card_antlet"))
 
 	func _draw() -> void:
-		var horn := Color("6b5a44").lerp(Color("f2c46b"), glow)
+		var horn := Color(0.62, 0.56, 0.52).lerp(Color(1.2, 1.05, 0.8), glow)
 		for s in [-1.0, 1.0]:                                    # two great branching horns grown out of the lair's floor
-			var base := Vector2(s * float(d.get("half", 420.0)), 0)
-			var top := base + Vector2(-s * 60.0, -360.0 + sin(_t * 0.9 + s) * 4.0)
-			var mid := base.lerp(top, 0.55) + Vector2(s * 50.0, 0)
-			draw_polyline(PackedVector2Array([base, mid, top]), horn.darkened(0.25), 26.0, true)
-			draw_polyline(PackedVector2Array([base, mid, top]), horn, 14.0, true)
-			for b in [[0.45, 110.0, -130.0], [0.75, -70.0, -120.0], [0.9, 70.0, -70.0]]:
-				var from := base.lerp(top, float(b[0])) + Vector2(s * 30.0, 0)
-				draw_line(from, from + Vector2(s * float(b[1]), float(b[2])), horn, 11.0, true)
+			var base := Vector2(s * float(d.get("half", 420.0)), 10)
 			if glow > 0.0:
-				draw_texture_rect(BowShot._soft_dot(), Rect2(top - Vector2(150, 150), Vector2(300, 300)), false, Color(0.95, 0.77, 0.42, 0.4 * glow))
+				KitArt.glow(self, base + Vector2(-s * 40.0, -330), 240.0, Color(0.95, 0.77, 0.42, 0.55 * glow))
+			KitArt.put(self, "props/envA_old/p22", base, 430.0, horn, s > 0.0, sin(_t * 0.9 + s) * 0.01)
+			KitArt.put(self, "root_foot", base + Vector2(0, 14), 110.0, horn)
 
 
 ## TASK_51 part B (L8-B S1): the horn note-writer (Q7) writes on the ground where the three notes of the lullaby will lie: a
@@ -285,21 +270,19 @@ class NoteShow extends V6.Base:
 		var w := 280.0
 		var h := 160.0
 		var o := Vector2(-w * 0.5, -h - 130.0)
-		draw_rect(Rect2(o, Vector2(w, h)), Color(0.18, 0.15, 0.22, 0.85))
-		draw_rect(Rect2(o, Vector2(w, h)), Color("c9a46a"), false, 5.0)
 		for x in [-w * 0.5 + 24.0, w * 0.5 - 24.0]:                       # it stands on two stakes (nothing floats)
-			draw_line(Vector2(x, 4.0), Vector2(x, -130.0), Color("6a4a2c"), 12.0)
+			KitArt.post(self, "new", x, -150.0, 6.0, 20.0)
+		KitArt.fill(self, "board", Rect2(o - Vector2(18, 16), Vector2(w + 36, h + 32)), Color(0.72, 0.68, 0.74))
 		if t <= 0.0:
-			draw_circle(o + Vector2(w, h) * 0.5, 12.0, Color(0.6, 0.82, 0.95, 0.4))
+			KitArt.mid(self, "bubble", o + Vector2(w, h) * 0.5, 30.0, Color(1, 1, 1, 0.7))
 			return
 		for i in places.size():
 			if t < 0.4 * i:
 				continue
 			var p: Vector2 = o + Vector2((places[i] as Vector2).x / Arena.W * w, (places[i] as Vector2).y / Arena.H * h)
-			draw_circle(p, 13.0 + 2.0 * sin(_t * 4.0 + i), Color("f0a13a"))
-			draw_line(p + Vector2(11, 0), p + Vector2(11, -34), Color("ffd27a"), 5.0)
-			for n in i + 1:
-				draw_line(p + Vector2(11, -34 + 9 * n), p + Vector2(26, -26 + 9 * n), Color("ffd27a"), 5.0)
+			KitArt.mid(self, "orb", p, 38.0 + 4.0 * sin(_t * 4.0 + i))
+			for n in i + 1:                                                # its place in the order: one, two, three little stars
+				KitArt.mid(self, "spark", p + Vector2((n - i * 0.5) * 17.0, -28), 19.0)
 
 
 ## TASK_51 part B (S4): once the guardian is freed the morning light (#FFE2A8) comes over the cleansed lair, slowly (rule 16)
@@ -323,4 +306,4 @@ class Morning extends V6.Base:
 			draw_texture_rect(dot, Rect2(at - Vector2(420, 420), Vector2(840, 840)), false, Color(1.0, 0.886, 0.66, 0.2 * k))
 		for i in 24:                                                       # motes rising in it
 			var p := Vector2(fmod(i * 197.0, 1500.0) - 750.0, -fmod(_t * 34.0 + i * 71.0, 520.0))
-			draw_circle(p, 4.0, Color(0.95, 0.76, 0.42, 0.7 * k))
+			KitArt.mid(self, "spark", p, 18.0, Color(1, 1, 1, 0.8 * k))

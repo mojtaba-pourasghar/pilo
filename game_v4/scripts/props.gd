@@ -334,6 +334,18 @@ class MushPlatform extends Node2D:
 		draw_texture_rect(t, Rect2(-t.get_width() * s * 0.5, -h * 0.06, t.get_width() * s, h), false)
 
 
+## What a hung walkway hangs on: a painted rope that is lost in the shade above (never a cut end).
+class HangRope extends Node2D:
+	var wd := "old"
+	const H := 660.0
+
+	func _draw() -> void:
+		var n := 11
+		for i in n:
+			var a := 1.0 - smoothstep(0.45, 1.0, float(i) / n)
+			KitArt.rope(self, wd, Vector2(0, -H * i / n), Vector2(0, -H * (i + 1) / n - 3.0), 9.0, Color(0.85, 0.85, 0.85, a))
+
+
 ## A walkable plank between two points: the rope bridge (deed), a fallen log, or planks hung from the roof.
 class Plank extends Node2D:
 	var d: Dictionary
@@ -347,8 +359,8 @@ class Plank extends Node2D:
 		# TASK_49: "rests" (on both rims of a pit) or "stalk" (on giant mushroom stems): no hanging roots
 		if String(d.type) == "walkway" and not d.has("rests") and not d.has("stalk"):
 			for x in [x1 * 0.08, x1 * 0.92]:
-				var r := HangRoot.new()
-				r.d = {"h": 1100.0}
+				var r := HangRope.new()
+				r.wd = KitArt.world(level)
 				r.position = Vector2(x, y1 * x / maxf(x1, 1.0) + 4.0)
 				r.z_index = -2
 				add_child(r)
@@ -356,7 +368,7 @@ class Plank extends Node2D:
 	func _draw() -> void:
 		var x1 := float(d.x1) - float(d.x0)
 		var y1 := float(d.get("y1", d.y)) - float(d.y)
-		var name: String = {"bridge": "props/items/p20", "log": "props/items/p19", "walkway": "kit/new_05"}[String(d.type)]
+		var name: String = {"bridge": "props/items/p20", "log": "props/items/p19", "walkway": "kit/%s_05" % KitArt.world(level)}[String(d.type)]
 		if String(d.get("art", "")) != "":
 			var bt := Props.ap(String(d.art))
 			if bt != null:
@@ -369,34 +381,12 @@ class Plank extends Node2D:
 		if d.has("stalk"):                                   # the giant mushrooms that carry a crown's boards down to the ground
 			var foot := float(d.stalk) - float(d.y)
 			for sx in [x1 * 0.2, x1 * 0.8]:
-				# a bent stem, narrow at the neck and swelling to the foot (no ruled vertical lines, rules 16 / 25)
-				var left := PackedVector2Array()
-				var right := PackedVector2Array()
-				for i in 13:
-					var k := i / 12.0
-					var cx: float = sx + sin(k * PI * 1.6 + sx) * 18.0
-					var half := 15.0 + 14.0 * k * k + sin(k * 23.0 + sx) * 2.5
-					left.append(Vector2(cx - half, lerpf(30.0, foot, k)))
-					right.append(Vector2(cx + half, lerpf(30.0, foot, k)))
-				var mid := PackedVector2Array()
-				for i in 13:
-					mid.append(left[i].lerp(right[i], 0.3))
-				right.reverse()
-				left.append_array(right)
-				draw_colored_polygon(left, Color("9c8462"))
-				draw_polyline(mid, Color("b7a17c"), 7.0)
-				for i in 6:
-					draw_circle(mid[i * 2 + 1] + Vector2(9, 0), 4.0 + (i % 3), Color("7d6749"))
-			var cap := PackedVector2Array()
-			for i in 17:
-				var a := PI * i / 16.0
-				cap.append(Vector2(x1 * 0.5 - cos(a) * (x1 * 0.5 + 40.0), 66.0 - sin(a) * 56.0))
-			draw_colored_polygon(cap, Color("a9503c"))
+				KitArt.mushroom(self, "cap_red" if sx < x1 * 0.5 else "cap_amber", sx, 34.0, x1 * 0.62 + 40.0, foot, KitArt.tone(KitArt.world(level)), 0.0, KitArt.world(level))
 		var t := Props.tex(name)
 		if t == null:
 			return
 		var plen := Vector2(x1, y1).length()
-		var thick: float = {"bridge": 150.0, "log": 96.0, "walkway": 88.0}[String(d.type)]
+		var thick: float = {"bridge": 150.0, "log": 96.0, "walkway": 88.0 if KitArt.world(level) == "new" else 74.0}[String(d.type)]
 		var top: float = {"bridge": 0.55, "log": 0.3, "walkway": 0.35}[String(d.type)]
 		draw_set_transform(Vector2.ZERO, atan2(y1, x1), Vector2.ONE)
 		if String(d.type) == "walkway":

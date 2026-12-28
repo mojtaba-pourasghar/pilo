@@ -25,6 +25,7 @@ const DIM := {"envB": [0.78, 0.30]}
 var zones: Array = []                  ## [[x from (world px), env name], ...] sorted by x
 var cam: Camera2D
 var ref_y := 0.0                       ## camera y where the vertical offset is zero (the level's start)
+var steady := false                    ## Q177: a tall part (a shaft, a crown): the paintings never slide off the screen, however high he climbs
 var _strips := {}                      ## env -> {layer: Strip}
 var _vignette: Vignette
 var _dip: ColorRect
@@ -57,6 +58,7 @@ func _ready() -> void:
 			if String(env).begins_with("l1_") and key == "L0":
 				s.cfg = [-30, 0.10, 0.05, 1.12, 1.07]       # level 1's far picture is a whole painted scene: it drifts a little more
 			s.fore = key == "L6"
+			s.steady = steady
 			s.mirror = String(env).begins_with("l1_k2_")       # (one painting per layer, not seamless: every other repeat is mirrored so no seam shows)
 			s.sway = env == "l1_pond" and key == "L3"
 			s.breeze = (key == "L3" or key == "L1") and env in ["l1_dawn", "l1_dusk", "l1_mdawn", "l1_garden", "l1_trunk", "l1_grey", "l1_k2_canopy", "l1_k2_fall", "l1_k2_hollow"]
@@ -158,6 +160,7 @@ class Strip extends Node2D:
 	var mirror := false                     ## TASK_40 row 5: alternate repeats are mirrored (the three painted spaces of key 2)
 	var breeze := false                     ## TASK_38 row 3: the tree tops and plants of an outdoor painting move in the wind
 	var dim: Array = []
+	var steady := false
 	var cam := Vector2.ZERO
 
 	func _ready() -> void:
@@ -185,7 +188,11 @@ class Strip extends Node2D:
 		var s: float = view.y * float(cfg[3]) / tex.get_height()
 		var w: float = tex.get_width() * s
 		var h: float = tex.get_height() * s
-		var bottom: float = view.y * float(cfg[4]) - cam.y * float(cfg[2])
+		var dy: float = cam.y * float(cfg[2])
+		if steady:
+			var room: float = view.y * (float(cfg[4]) - 1.0 if dy > 0.0 else float(cfg[3]) - float(cfg[4])) if float(cfg[2]) < 0.06 else view.y * 0.1
+			dy = room * 0.98 * tanh(dy / maxf(room, 1.0))
+		var bottom: float = view.y * float(cfg[4]) - dy
 		# the pictures are made seamless left-right by tools/build_world.py (cross-faded ends): plain repeat
 		var raw: float = cam.x * float(cfg[1])
 		var x: float = -fposmod(raw, w)

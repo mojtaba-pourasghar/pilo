@@ -37,6 +37,7 @@ class MossTerrain extends Node2D:
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
 	var fog_soft := false
 	var mottle := false                  ## Q150 (L3 on): the deep earth keeps a stony grain instead of one flat colour
+	var side_grass := false              ## (Q177, level 2 on) where a run ends its grass turns the corner and hangs down the face: no straight cut
 	var wet: Array = []                  ## [[x0, x1, water y], ...]: under water the ground has no grass and no cliff columns
 
 	func _under_water(q: Vector2) -> bool:
@@ -116,6 +117,13 @@ class MossTerrain extends Node2D:
 			else:
 				stretches[stretches.size() - 1].append(q + Vector2(0, lip_dy))
 		pts = stretches[0]
+		if side_grass and caps and not no_lip and era.begins_with("l1"):
+			for side in [0, 1]:
+				if (side == 0 and not cap_l) or (side == 1 and not cap_r):
+					continue
+				var q0: Vector2 = top[0] if side == 0 else top[top.size() - 1]
+				if not _under_water(q0):
+					_corner(lip_t, q0, lip_dy, lw, side == 0)
 		lip.points = pts
 		lip.width = lw
 		lip.texture = lip_t
@@ -172,6 +180,33 @@ class MossTerrain extends Node2D:
 								more.offset.x = -col.get_width() * 0.38
 							add_child(more)
 							move_child(more, sp.get_index())
+
+	func _corner(tex: Texture2D, q: Vector2, dy: float, lw: float, left: bool) -> void:
+		var s := -1.0 if left else 1.0
+		var r := 14.0
+		var room := (top[top.size() - 1].x - top[0].x) * 0.5
+		var down := (ledge + 6.0) if ledge > 0.0 else 620.0
+		var c := q + Vector2(s * (12.0 - dy - r), dy + r)
+		var line := PackedVector2Array([Vector2(q.x - s * minf(room, 150.0), q.y + dy)])
+		for i in 6:
+			var a := PI * 0.5 * i / 5.0
+			line.append(c + Vector2(s * sin(a) * r, -cos(a) * r))
+		var y := c.y + 40.0
+		var k := 0
+		while y < q.y + down:                       # (the face is not a ruled line either)
+			line.append(Vector2(c.x + s * (r + 5.0 * sin(k * 1.7 + q.x)), y))
+			y += 46.0
+			k += 1
+		if left:
+			line.reverse()
+		var l := Line2D.new()
+		l.points = line
+		l.width = lw
+		l.texture = tex
+		l.texture_mode = Line2D.LINE_TEXTURE_TILE
+		l.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		l.joint_mode = Line2D.LINE_JOINT_ROUND
+		add_child(l)
 
 	static func _subdivide(line: PackedVector2Array, step: float) -> PackedVector2Array:
 		var out := PackedVector2Array()

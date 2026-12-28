@@ -114,3 +114,187 @@ static func mark(ci: CanvasItem, at: Vector2, r: float, sun: bool) -> void:
 			ci.draw_line(at + v * r * 1.08, at + v * r * 1.38, Color("ffc861"), maxf(1.5, r * 0.18))
 	else:
 		ci.draw_circle(at + Vector2(r * 0.45, -r * 0.22), r * 0.82, Color(0.13, 0.09, 0.06))
+
+
+## ------------------------------------------------------------------------------------------------ step 130 (Q177 row 3)
+## Every other painted piece of the repository, by a short name: nothing in a scene is drawn with flat shapes.
+const PIC := {
+	"drop": "props/items/p00", "gold_drop": "ch01_items/pickups/dew_drop", "spark": "ch01_items/pickups/sparkle", "arrows": "ch01_items/pickups/arrows_bundle",
+	"bloom": "ch01_items/giant_tree/flower_open", "bud": "ch01_items/giant_tree/bud", "leaf": "v3/vines_v3/09", "leaf_long": "v3/branches_leaves_v3/06",
+	"hammer": "ui/v4/i_hammer", "paw": "ui/v4/i_paw", "chest": "ui/v4/i_chest", "chest_open": "ui/v4/i_chest_open", "gear": "ui/v4/i_gear",
+	"ring": "ch01_items/fox_fx/ring_sparks", "swirl": "ch01_items/fox_fx/ring_swirl", "orb": "ch01_items/fox_fx/orb_glow", "burst": "ch01_items/fox_fx/burst_a",
+	"cap_red": "art_pass/named/cap_red", "cap_blue": "art_pass/named/cap_blue", "cap_purple": "art_pass/named/cap_purple", "cap_amber": "v3/env_moving_v3/10",
+	"curtain": "art_pass/named/water_curtain", "splash": "art_pass/named/water_splash", "sea": "v3/ground_tiles_v3/08", "waves": "v3/ground_tiles_v3/07",
+	"board": "v3/l1_food_home_v3/06", "scroll": "ui/v4/c_scroll", "ripple": "props/envC/p08", "root_log": "ch01_items/giant_tree/log_straight",
+	"braid": "v3/cage_cave_kit_v3/20", "braid_up": "v3/cage_cave_kit_v3/11", "root_foot": "v3/dawn_kit_v3/26", "branch": "v3/long_branches_v4/02",
+	"trunk": "v3/garden_kit_v3/19", "trunk_grey": "v3/grey_kit_v3/12", "lattice": "ch01_items/guardian_lair_side/thorn_wall",
+	"mud": "ch01_items/hazards/mud_slick", "slab": "ch01_items/hazards/stone_slab", "stones": "ch01_items/guardian_lair_side/stone_a",
+	"stone_lit": "ch01_items/guardian_lair_side/obelisk_lit", "stone_dim": "ch01_items/guardian_lair_side/obelisk_dim",
+	"soil": "art_pass/named/soil", "soil_wet": "art_pass/named/mud_a", "nest_egg": "art_pass/named/nest", "nest": "ch01_items/fox_egg/nest_empty",
+	"egg": "ch01_items/fox_egg/egg", "egg_open": "ch01_items/fox_egg/egg_halves", "sap_dry": "ch01_items/giant_tree/sapling_dry", "sap_leafy": "ch01_items/giant_tree/sapling_leafy",
+	"bell": "kit_v6/old/bell", "bubble": "ui/v4/air_bubble_0", "smoke": "v3/murkling_fx_v3/01", "smoke_b": "v3/murkling_fx_v3/00", "smoke_low": "enemy_fx/smoke_fade",
+	"spores": "enemy_fx/pollen_cloud", "purple_bubbles": "v3/smoke_fish_fx_v3/07", "cloud": "ch01_items/hazards/cloud_platform",
+	"bee_a": "ch01_items/hidden_garden/firefly_a", "bee_b": "ch01_items/hidden_garden/firefly_e", "hook": "v3/l1_climb_slide_v3/09", "basin": "ch01_items/waterfall_side/basin_dry",
+	"basin_water": "ch01_items/waterfall_side/basin_water", "gate_shut": "ch01_items/waterfall_side/gate_closed", "gate_open": "ch01_items/waterfall_side/gate_open",
+	"wheel": "v3/l1_set_pieces_v3/04", "crystal": "ch01_items/rootcave/crystal_a", "brazier": "ch01_items/rootcave/lamp_mushroom", "flowers": "v3/garden_kit_v3/43",
+	"heart": "ui/v4/i_heart", "potion": "v3/l1_pickups_v3/07", "vine": "ch01_items/giant_tree/vine_thick", "petal": "ch01_items/giant_tree/petal_b", "petal_b": "ch01_items/giant_tree/petal_c",
+	"wind": "ch01_items/weather/wind_l", "boulder": "ch01_items/hazards/boulder_a", "spring": "ch01_items/waterfall/fall_low", "fountain": "ch01_items/hidden_garden/fountain",
+	"tablet": "ch01_items/guardian_lair_side/platform_runes", "arrow_up": "ui/v4/g_arrow_up", "arrow_right": "ui/v4/g_arrow_right", "thorn_arch": "v3/cage_cave_kit_v3/08",
+}
+
+static var _pic := {}
+
+
+static func pic(name: String) -> Texture2D:
+	if not _pic.has(name):
+		_pic[name] = load("res://art/%s.png" % String(PIC.get(name, name)))
+	return _pic[name]
+
+
+## the tint of the withered new world for a piece that has only one painting
+static func tone(w: String, a := 1.0) -> Color:
+	return Color(1, 1, 1, a) if w == "old" else Color(0.76, 0.78, 0.88, a)
+
+
+## standing on `foot`, h px tall
+static func put(ci: CanvasItem, name: String, foot: Vector2, h: float, mod := Color.WHITE, flip := false, rot := 0.0) -> void:
+	var t := pic(name)
+	var k := h / t.get_height()
+	ci.draw_set_transform(foot, rot, Vector2(-k if flip else k, k))
+	ci.draw_texture(t, Vector2(-t.get_width() * 0.5, -t.get_height()), mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## its middle at `at`, h px tall
+static func mid(ci: CanvasItem, name: String, at: Vector2, h: float, mod := Color.WHITE, rot := 0.0, flip := false) -> void:
+	var t := pic(name)
+	var k := h / t.get_height()
+	ci.draw_set_transform(at, rot, Vector2(-k if flip else k, k))
+	ci.draw_texture(t, t.get_size() * -0.5, mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+static func fill(ci: CanvasItem, name: String, r: Rect2, mod := Color.WHITE) -> void:
+	ci.draw_texture_rect(pic(name), r, false, mod)
+
+
+## from a to b (the picture lies left to right)
+static func span(ci: CanvasItem, name: String, a: Vector2, b: Vector2, thick: float, mod := Color.WHITE) -> void:
+	ci.draw_set_transform(a, (b - a).angle(), Vector2.ONE)
+	ci.draw_texture_rect(pic(name), Rect2(0, -thick * 0.5, a.distance_to(b), thick), false, mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## a long piece along a curve, in short overlapping lengths of `piece` px
+static func along_line(ci: CanvasItem, name: String, pts: PackedVector2Array, thick: float, mod := Color.WHITE) -> void:
+	for i in pts.size() - 1:
+		var d := (pts[i + 1] - pts[i]).normalized() * thick * 0.18
+		span(ci, name, pts[i] - d, pts[i + 1] + d, thick, mod)
+
+
+static func glow(ci: CanvasItem, at: Vector2, r: float, col: Color) -> void:
+	ci.draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, col)
+
+
+## how far a piece of work is: little stars that fill a ring round `at`
+static func progress(ci: CanvasItem, at: Vector2, r: float, k: float, col := Color.WHITE) -> void:
+	var n := 12
+	for i in n:
+		var on := float(i) < k * n
+		mid(ci, "spark", at + Vector2.from_angle(-PI * 0.5 + TAU * i / n) * r, 20.0 if on else 11.0, col if on else Color(col.r, col.g, col.b, 0.35))
+
+
+## a body of painted water with a moving surface line; r is its whole box
+static func water(ci: CanvasItem, r: Rect2, t: float, a := 0.8) -> void:
+	var sea := pic("sea")
+	var tile := 240.0
+	var y := r.position.y + 16.0
+	while y < r.end.y - 0.5:
+		var h := minf(tile, r.end.y - y)
+		var x := r.position.x
+		while x < r.end.x - 0.5:
+			var w := minf(tile, r.end.x - x)
+			ci.draw_texture_rect_region(sea, Rect2(x, y, w, h), Rect2(8, 30, (sea.get_width() - 16.0) * w / tile, (sea.get_height() - 60.0) * h / tile), Color(1, 1, 1, a))
+			x += w
+		y += h
+	var wv := pic("waves")
+	var ww := 170.0
+	var wh := minf(46.0, r.size.y + 14.0)
+	var off := fposmod(t * 24.0, ww)
+	var x0 := r.position.x - off
+	while x0 < r.end.x:
+		var from := maxf(x0, r.position.x)
+		var to := minf(x0 + ww, r.end.x)
+		if to > from:
+			ci.draw_texture_rect_region(wv, Rect2(from, r.position.y - 6.0 + sin(t * 1.6) * 1.5, to - from, wh),
+					Rect2(4.0 + (from - x0) / ww * (wv.get_width() - 8.0), 0, (to - from) / ww * (wv.get_width() - 8.0), wv.get_height()), Color(1, 1, 1, minf(1.0, a + 0.15)))
+		x0 += ww
+
+
+## a falling sheet of water, its streaks running down
+static func fall(ci: CanvasItem, r: Rect2, t: float, a := 0.9) -> void:
+	var c := pic("curtain")
+	var src := Rect2(24, 40, c.get_width() - 48.0, c.get_height() - 110.0)
+	var piece := maxf(60.0, r.size.x * src.size.y / src.size.x)
+	var y := r.position.y - piece + fposmod(t * 320.0, piece)
+	while y < r.end.y:
+		var top := maxf(y, r.position.y)
+		var bot := minf(y + piece, r.end.y)
+		if bot > top:
+			ci.draw_texture_rect_region(c, Rect2(r.position.x, top, r.size.x, bot - top),
+					Rect2(src.position.x, src.position.y + (top - y) / piece * src.size.y, src.size.x, (bot - top) / piece * src.size.y), Color(1, 1, 1, a))
+		y += piece
+
+
+## drops running along a path of water (a thin rill): from a to b
+static func rill(ci: CanvasItem, a: Vector2, b: Vector2, t: float, thick := 12.0, al := 0.95) -> void:
+	var wv := pic("sea")
+	ci.draw_set_transform(a, (b - a).angle(), Vector2.ONE)
+	ci.draw_texture_rect_region(wv, Rect2(0, -thick * 0.5, a.distance_to(b), thick), Rect2(10 + fposmod(t * 60.0, 60.0), 60, 180, 24), Color(1.1, 1.25, 1.25, al))
+	ci.draw_set_transform(Vector2.ZERO)
+	var n := maxi(1, int(a.distance_to(b) / 60.0))
+	for i in n:
+		mid(ci, "drop", a.lerp(b, fposmod(t * 1.1 + float(i) / n, 1.0)), 15.0, Color(1, 1, 1, al), (b - a).angle() - PI * 0.5)
+
+
+## a mushroom whose cap's top lies at `y` (w px wide), its stem down to y1
+static func mushroom(ci: CanvasItem, name: String, x: float, y: float, w: float, y1: float, mod := Color.WHITE, squash := 0.0, wd := "old") -> void:
+	var t := pic(name)
+	var tw := float(t.get_width())
+	var th := float(t.get_height())
+	var ch := w * 0.36 - squash
+	var sw := clampf(w * 0.24, 22.0, 46.0)
+	var from := y + ch * 0.62
+	if y1 - from > sw * 3.2:
+		column(ci, wd, "trunk_mid", x, from, y1 - 6.0, sw, Color(1.12, 1.04, 0.94, 1.0) * mod)
+		box(ci, wd, "trunk_base", Rect2(x - sw, y1 - sw * 1.5, sw * 2.0, sw * 1.6), Color(1.1, 1.03, 0.94, 1.0) * mod)
+	else:
+		ci.draw_texture_rect_region(t, Rect2(x - w * 0.24, from, w * 0.48, y1 - from + 4.0), Rect2(tw * 0.24, th * 0.5, tw * 0.52, th * 0.48), mod)
+	ci.draw_texture_rect_region(t, Rect2(x - w * 0.5, y - 7.0 + squash * 0.5, w, ch), Rect2(0, 0, tw, th * 0.52), mod)
+
+
+## a painted standing stone with a light in its heart
+static func rune(ci: CanvasItem, foot: Vector2, h: float, on: bool, wd := "old", a := 1.0) -> void:
+	if on:
+		glow(ci, foot + Vector2(0, -h * 0.55), h * 0.9, Color(1.0, 0.76, 0.35, 0.5 * a))
+	put(ci, "stone_lit" if on else "stone_dim", foot, h, tone(wd, a))
+
+
+## a little painted fish (the pond fish's own parts), `len` px long, swimming to the left
+static func fish(ci: CanvasItem, at: Vector2, length: float, mod := Color.WHITE) -> void:
+	var k := length / 1050.0
+	ci.draw_set_transform(at, 0.0, Vector2(k, k))
+	ci.draw_texture(pic("fish/tail"), Vector2(230, -240), mod)
+	ci.draw_texture(pic("fish/dorsal"), Vector2(-120, -330), mod)
+	ci.draw_texture(pic("fish/body"), Vector2(-500, -160), mod)
+	ci.draw_texture(pic("fish/eye_open"), Vector2(-400, -110), mod)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+## a hollow in the rock: a soft darkness (many layers, no edge anywhere)
+static func hollow_dark(ci: CanvasItem, r: Rect2, col := Color(0.05, 0.07, 0.08), a := 0.9) -> void:
+	var dot := BowShot._soft_dot()
+	var c := r.get_center()
+	for i in 3:
+		var k := 1.25 - i * 0.2
+		ci.draw_texture_rect(dot, Rect2(c - r.size * 0.72 * k, r.size * 1.44 * k), false, Color(col.r, col.g, col.b, a))

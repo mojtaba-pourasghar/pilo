@@ -53,23 +53,23 @@
  "zones": [
   [
    -100000,
-   "envB"
+   "l1_cage"
   ],
   [
    1700,
-   "envA_new"
+   "l1_grey"
   ],
   [
    3300,
-   "envB"
+   "l1_k2_hollow"
   ],
   [
    4280,
-   "envD"
+   "l1_k2_canopy"
   ],
   [
    5500,
-   "envA_new"
+   "l1_dusk"
   ]
  ],
  "ground": [

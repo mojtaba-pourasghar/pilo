@@ -244,15 +244,16 @@ func _ready() -> void:
 				if a.x <= bx and bx <= b.x:
 					gyv = minf(gyv, a.y + (b.y - a.y) * (bx - a.x) / maxf(b.x - a.x, 0.001))
 		var l1_mouth := has_system("painted_ground")
+		var caves := ["envB", "l1_trunk", "l1_cage"] if l1_mouth else ["envB", "l1_trunk", "l1_cage", "l1_k2_hollow"]      # (Q177: the later parts use level 1's paintings)
 		if l1_mouth and not (String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"] or (String(ZONES[zi][1]) == "l1_dusk" and String(ZONES[zi - 1][1]) == "l1_cage")):
 			continue                       # level 1: a gate only where a real cave / hollow trunk is entered or left (the other borders are soft painted blends)
 		if gyv < INF:
 			var mouth := ZoneMouth.new()
 			mouth.bx = bx
 			mouth.gy = gyv
-			mouth.dark = String(ZONES[zi][1]) == "envB" or String(ZONES[zi][1]) in ["l1_trunk", "l1_cage"]
-			var new_world := String(ZONES[0][1]).ends_with("new") or has_system("painted_ground") and String(data.get("era", "")) == "new"
-			var into_cave: bool = String(ZONES[zi][1]) in ["envB", "l1_trunk", "l1_cage"]
+			mouth.dark = String(ZONES[zi][1]) in caves
+			var new_world := String(ZONES[0][1]).ends_with("new") or String(data.get("era", "")) == "new"
+			var into_cave: bool = String(ZONES[zi][1]) in caves
 			mouth.gate = ("roots" if into_cave else "rock") if new_world else ("tree" if into_cave else "stone")
 			add_child(mouth)
 	for t in TRUNKS:
@@ -1602,6 +1603,8 @@ func l1_show_goal() -> void:
 
 ## TASK_28 ب-3: the name of a scene on a ribbon when the hero walks into it
 func _scene_sign() -> void:
+	if int(data.get("level_id", 0)) != 1:
+		return                                  # (these names belong to level 1's scenes; the later parts only borrow its paintings)
 	var zones: Array = data.get("zones", [])
 	var here := ""
 	for z in zones:
@@ -2364,6 +2367,7 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 			look.fog_soft = true
 	look.deep_caps = bool(data.get("v6", false)) and not look.wet.is_empty()
 	look.mottle = _mottled()
+	look.side_grass = int(data.get("level_id", 0)) != 1
 	add_child(look)
 	if under.is_empty() and _branch_start(top[0]):
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
@@ -2539,6 +2543,24 @@ func _cave_fill(top: PackedVector2Array, depth: float) -> void:
 		lower.append(Vector2(xx, fl + 70.0))
 	if upper.size() < 2:
 		return
+	if int(data.get("level_id", 0)) != 1:             # (Q177) the shade of a hollow has no upright edge: it grows in from both sides
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var x0 := upper[0].x
+		var x1 := upper[upper.size() - 1].x
+		var soft := minf(260.0, (x1 - x0) * 0.42)
+		var tone := func(p: Vector2, low: bool) -> Color:
+			var k := smoothstep(0.0, 1.0, clampf(minf(p.x - x0, x1 - p.x) / maxf(soft, 1.0), 0.0, 1.0))
+			return Color(0.04, 0.05, 0.1, 0.5 * k) if low else Color(0.03, 0.04, 0.09, 0.8 * k)
+		for i in upper.size() - 1:
+			for q in [[upper[i], false], [upper[i + 1], false], [lower[i + 1], true], [upper[i], false], [lower[i + 1], true], [lower[i], true]]:
+				st.set_color(tone.call(q[0], q[1]))
+				st.add_vertex(Vector3(q[0].x, q[0].y, 0.0))
+		var mi := MeshInstance2D.new()
+		mi.mesh = st.commit()
+		mi.z_index = -3
+		add_child(mi)
+		return
 	var poly := PackedVector2Array()
 	var cols := PackedColorArray()
 	for i in upper.size():
@@ -2646,6 +2668,7 @@ func _build_background() -> void:
 	RenderingServer.set_default_clear_color(Color("1d3a36"))
 	world = WorldLayers.new()
 	world.zones = ZONES
+	world.steady = int(data.get("level_id", 0)) != 1
 	add_child(world)
 	var sky := SkyLife.new()                  # TASK_38 row 3 (rule 22): clouds, birds, leaves, seeds, butterflies, stars: always moving
 	sky.level = self

@@ -38,14 +38,13 @@ class Wet extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var shine := 0.0 if dry() else 0.35 + 0.15 * sin(_t * 3.0)
-		var rk: Texture2D = L1.tex("stone_b")
+		var rk: Texture2D = KitArt.pic("boulder")
 		var x := 30.0
 		var i := 0
 		while x < w - 20.0:
 			Props.draw_at(self, rk, Vector2(x, 10), 70.0 + (i % 3) * 12.0, i % 2 == 1, Color(0.8, 0.88, 0.9) if not dry() else Color(1, 1, 1))
 			if shine > 0.0:
-				draw_line(Vector2(x - 16, -38 - (i % 3) * 8.0), Vector2(x + 10, -44 - (i % 3) * 8.0), Color(0.75, 0.9, 0.95, shine), 4.0)
-				draw_circle(Vector2(x + 14, -20 + fmod(_t * 60.0 + i * 17.0, 30.0)), 3.0, Color(0.55, 0.78, 0.85, shine))
+				KitArt.mid(self, "drop", Vector2(x + 14, -20 + fmod(_t * 60.0 + i * 17.0, 30.0)), 14.0, Color(1, 1, 1, shine))
 			x += 90.0
 			i += 1
 
@@ -87,19 +86,15 @@ class Fountain extends V6.Base:
 
 	func _draw() -> void:
 		var h := float(d.get("h", 320.0))
-		draw_rect(Rect2(-22, -10, 44, 14), Color("2c3638"))
-		if blocked():
-			return
-		if is_on():
-			var k := minf(1.0, phase() * 4.0)
-			for i in 10:
-				var y := -h * k * (i / 10.0)
-				draw_circle(Vector2(sin(_t * 20.0 + i) * 6.0, y), 22.0 - i, Color(0.25, 0.65, 0.72, 0.75))
-			for i in 6:                                   # mist at the top
-				draw_circle(Vector2((i - 3) * 16.0, -h * k + sin(_t * 5.0 + i) * 8.0), 20.0, Color(0.79, 0.85, 0.84, 0.35))
-		elif warning():
-			for i in 3:                                   # the warning: it drips and bubbles before it bursts
-				draw_circle(Vector2((i - 1) * 12.0, -14.0 - fmod(_t * 80.0 + i * 11.0, 40.0)), 5.0, Color(0.25, 0.65, 0.72, 0.8))
+		if not blocked():
+			if is_on():
+				var k := minf(1.0, phase() * 4.0)
+				KitArt.fall(self, Rect2(-26, -h * k, 52, h * k - 14.0), -_t, 0.9)
+				KitArt.put(self, "splash", Vector2(0, -h * k + 46.0), 84.0 + 8.0 * sin(_t * 14.0), Color(1, 1, 1, 0.95))
+			elif warning():
+				for i in 3:                                   # the warning: it drips and bubbles before it bursts
+					KitArt.mid(self, "bubble", Vector2((i - 1) * 14.0, -34.0 - fmod(_t * 80.0 + i * 11.0, 40.0)), 13.0 + 3.0 * i)
+		KitArt.box(self, KitArt.world(level), "slab", Rect2(-52, -26, 104, 42))
 
 
 ## OB34: a pool whose level rises when "flag" is set (the sluice G1). A floating log rides on it (a one-way platform). The hero
@@ -171,16 +166,11 @@ class Pool extends V6.Base:
 		var w := float(d.x1) - float(d.x0)
 		var y := level_y - global_position.y
 		var bed := float(d.get("bed", d.low)) - global_position.y + 20.0
-		draw_rect(Rect2(0, y, w, maxf(4.0, bed - y)), Color(0.25, 0.65, 0.71, 0.62))
-		for i in int(w / 60.0):
-			draw_line(Vector2(i * 60.0 + fmod(_t * 30.0, 60.0), y + 3.0), Vector2(i * 60.0 + 26.0 + fmod(_t * 30.0, 60.0), y + 3.0), Color(0.6, 0.85, 0.88, 0.6), 3.0)
+		KitArt.water(self, Rect2(0, y, w, maxf(6.0, bed - y)), _t, 0.7)
 		var lx := log_now - float(d.x0)
 		var lw := float(d.get("log_w", 150.0))
 		var bob := sin(_t * 2.2) * 2.0
-		draw_rect(Rect2(lx - lw * 0.5, y - 18.0 + bob, lw, 26), Color("7a5130"))
-		draw_rect(Rect2(lx - lw * 0.5, y - 18.0 + bob, lw, 7), Color("a9794a"))
-		draw_circle(Vector2(lx - lw * 0.5, y - 5.0 + bob), 13.0, Color("8a5f34"))
-		draw_circle(Vector2(lx + lw * 0.5, y - 5.0 + bob), 13.0, Color("8a5f34"))
+		KitArt.span(self, "v3/long_branches_v4/00", Vector2(lx - lw * 0.5 - 10.0, y - 2.0 + bob), Vector2(lx + lw * 0.5 + 10.0, y - 2.0 + bob), 34.0, KitArt.tone(KitArt.world(level)))
 
 
 ## The three levers of S3 (CH01_L3 §معما): lever flags "flags" must be set in the order the fish on the wall show. The order is
@@ -270,50 +260,32 @@ class Levers extends V6.Base:
 
 	func _draw() -> void:
 		# the mural: three groups of fish swimming from right to left, each group the sign of a lever (1, 2, 3 fish)
+		var wd := KitArt.world(level)
 		var m := Vector2(float(d.mural[0]), float(d.mural[1])) - global_position
 		var lit := not d.has("mural_needs") or st().has(String(d.mural_needs))   # (B: faint in the dark cave until Pilo's spark)
-		if d.has("mural_needs"):                              # (B: the marks are cut in an uneven slab of the cave wall, not a hung board)
-			var slab := PackedVector2Array()
-			for q in 14:
-				var ang := TAU * q / 14.0
-				slab.append(m + Vector2(cos(ang) * (205.0 + sin(q * 2.7) * 14.0), -10.0 + sin(ang) * (78.0 + cos(q * 1.9) * 9.0)))
-			draw_colored_polygon(slab, Color(0.2, 0.25, 0.25, 0.55) if not lit else Color(0.24, 0.31, 0.3, 0.8))
-			if not lit:
-				for k0 in 3:
-					draw_circle(m + Vector2(120 - k0 * 120, -10), 10.0, Color(0.5, 0.45, 0.3, 0.18))
-		elif not lit:
-			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("1c2a2e"))
-		else:
-			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("27393d"))
-			draw_rect(Rect2(m + Vector2(-190, -70), Vector2(380, 120)), Color("4e5b5e"), false, 4.0)
+		KitArt.fill(self, "ch01_items/hidden_garden/ivy_wall" if d.has("mural_needs") else "board", Rect2(m + Vector2(-206, -92), Vector2(412, 164)), KitArt.tone(wd) if lit else Color(0.34, 0.38, 0.45))
+		if d.has("mural_needs"):
+			KitArt.fill(self, "board", Rect2(m + Vector2(-184, -74), Vector2(368, 128)), KitArt.tone(wd) if lit else Color(0.3, 0.33, 0.42))
 		for k in (3 if lit else 0):
 			var c := m + Vector2(120 - k * 120, -10)
 			var n := int(order[k]) + 1
 			for f in n:
-				var at := c + Vector2(-12 + f * 14, -18 + f * 18 - (n - 1) * 9)
-				draw_colored_polygon(PackedVector2Array([at + Vector2(-14, 0), at + Vector2(6, -8), at + Vector2(14, 0), at + Vector2(6, 8)]), Color("c9932e"))
-				draw_colored_polygon(PackedVector2Array([at + Vector2(14, 0), at + Vector2(22, -7), at + Vector2(22, 7)]), Color("c9932e"))
+				KitArt.fish(self, c + Vector2(-2 + (f % 2) * 10, f * 34.0 - (n - 1) * 17.0), 74.0, Color(1.25, 1.0, 0.62))
 			if k < 2:
-				draw_line(c + Vector2(-34, 30), c + Vector2(-84, 30), Color("8fc6c9", 0.7), 3.0)
-				draw_colored_polygon(PackedVector2Array([c + Vector2(-90, 30), c + Vector2(-80, 24), c + Vector2(-80, 36)]), Color("8fc6c9", 0.7))
+				KitArt.mid(self, "arrow_right", c + Vector2(-60, 0), 26.0, Color(1, 1, 1, 0.9), PI)
 		# the sign over each lever: its number of fish (so the mural can be read)
 		for i in (d.flags as Array).size():
 			var t := lever_task(i)
 			if t == null:
 				continue
-			var at2: Vector2 = t.global_position - global_position + Vector2(-50, -60)
+			var at2: Vector2 = t.global_position - global_position + Vector2(-56, -60)
 			for f in i + 1:
-				draw_circle(at2 + Vector2(0, -f * 16), 6.0, Color("c9932e"))
-			# the elder cub sniffs at the next right lever (a clue): small puffs over it
-			var c2: Node2D = level.companion
-			if i == next_index() and c2 != null and c2.global_position.distance_to(t.global_position) < 360.0 and reset_t <= 0.0 and not d.has("mural_needs"):
-				for p in 3:
-					draw_circle(at2 + Vector2(50 + p * 12, -150 - fmod(_t * 40.0 + p * 20.0, 60.0)), 6.0, Color(0.95, 0.82, 0.48, 0.7))
+				KitArt.fish(self, at2 + Vector2(0, -f * 24), 50.0, Color(1.25, 1.0, 0.62))
 		# OB33: the flood rises over the floor (the roar is the warning)
 		if flood > -1.0 and reset_t > 0.0 and String(d.get("mode", "flood")) != "current":
 			var up := clampf((3.0 - flood) / 3.0, 0.0, 1.0) * 70.0
 			var y := float(d.floor) - global_position.y
-			draw_rect(Rect2(float(d.x0) - global_position.x, y - up, float(d.x1) - float(d.x0), up + 30.0), Color(0.25, 0.6, 0.68, 0.7))
+			KitArt.water(self, Rect2(float(d.x0) - global_position.x, y - up, float(d.x1) - float(d.x0), up + 30.0), _t, 0.78)
 
 
 ## OB35: a stone rolls down from the top of the falls every ~8 s inside x0..x1: 1 s of rumble and falling grit where it will
@@ -367,13 +339,13 @@ class Boulder extends V6.Base:
 			return
 		var fx := target - global_position.x
 		var floor_y: float = level.floor_below(target, global_position.y - 700.0) - global_position.y
-		if falling < 1.0:                                  # the warning: grit falls where it will land
+		if falling < 1.0:                                  # the warning: grit falls where it will land, and its shadow grows there
 			for i in 6:
-				draw_circle(Vector2(fx + sin(i * 2.1) * 30.0, floor_y - 500.0 + fmod(_t * 500.0 + i * 70.0, 500.0)), 4.0, Color(0.6, 0.52, 0.4, 0.8))
-			draw_arc(Vector2(fx, floor_y), 60.0, PI, TAU, 16, Color("c0392b", 0.7), 4.0)
+				KitArt.stand(self, KitArt.world(level), "rock", Vector2(fx + sin(i * 2.1) * 30.0, floor_y - 500.0 + fmod(_t * 500.0 + i * 70.0, 500.0)), 12.0)
+			KitArt.fill(self, "ring", Rect2(fx - 66.0, floor_y - 20.0, 132.0, 38.0), Color(1.0, 0.42, 0.3, 0.6 + 0.35 * falling))
 		else:
 			var k := (falling - 1.0) / 0.45
-			Props.draw_at(self, L1.tex("stone_b"), Vector2(fx, floor_y - 600.0 * (1.0 - k)), 70.0)
+			KitArt.put(self, "boulder", Vector2(fx, floor_y - 600.0 * (1.0 - k)), 78.0, KitArt.tone(KitArt.world(level)), false, 0.0)
 
 
 ## OB36: the water curtain before S5: thick 2.5 s, thin 1.5 s (it thins visibly). Walking into it while thick throws him back
@@ -405,11 +377,7 @@ class Curtain extends V6.Base:
 
 	func _draw() -> void:
 		var h := float(d.get("h", 600.0))
-		var w := 26.0 if thin() else 64.0
-		var al := 0.32 if thin() else 0.8
-		draw_rect(Rect2(-w * 0.5, -h, w, h), Color(0.25, 0.65, 0.71, al))
-		for i in 8:
-			var x := -w * 0.5 + fmod(i * 13.0 + _t * 20.0, w)
-			draw_line(Vector2(x, -h), Vector2(x, 0), Color(0.6, 0.85, 0.88, al * 0.6), 2.0)
-		for i in 5:                                        # foam where it hits the ground
-			draw_circle(Vector2((i - 2) * 16.0, -6.0 + sin(_t * 6.0 + i) * 4.0), 14.0, Color(0.79, 0.85, 0.84, 0.5))
+		var w := 34.0 if thin() else 76.0
+		var al := 0.42 if thin() else 0.95
+		KitArt.fall(self, Rect2(-w * 0.5, -h, w, h), _t, al)
+		KitArt.put(self, "splash", Vector2(0, 12), (44.0 if thin() else 78.0) + 6.0 * sin(_t * 9.0), Color(1, 1, 1, maxf(al, 0.6)))

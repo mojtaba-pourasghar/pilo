@@ -43,19 +43,19 @@
  "zones": [
   [
    -100000,
-   "envA_old"
+   "l1_dawn"
   ],
   [
    2600,
-   "envB"
+   "l1_k2_hollow"
   ],
   [
    4150,
-   "envC"
+   "l1_k2_fall"
   ],
   [
    5300,
-   "envD"
+   "l1_garden"
   ],
   [
    6400,

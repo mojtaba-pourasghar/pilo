@@ -69,22 +69,27 @@ class Mud extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var slick := String(d.get("kind", "slick")) == "slick"
-		var x := 0.0
-		while x < w:
-			var gx := float(d.x0) + x
-			var gy: float = level.floor_below(gx, global_position.y - 200.0) - global_position.y
-			var x2 := minf(w, x + 40.0)
-			var gy2: float = level.floor_below(float(d.x0) + x2, global_position.y - 200.0) - global_position.y
-			var col := Color("8a6a46") if slick else Color("6e5238")
-			draw_colored_polygon(PackedVector2Array([Vector2(x, gy - 8), Vector2(x2, gy2 - 8), Vector2(x2, gy2 + 10), Vector2(x, gy + 10)]), col)
+		var t := KitArt.pic("mud" if slick else "soil_wet")
+		var tw := t.get_width() / 3.0                              # the painted puddle in three parts: its left end, its middle, its right end
+		var n := maxi(3, int(round(w / 44.0)))
+		var each := w / n
+		for i in n:
+			var x := i * each
+			var gy: float = level.floor_below(float(d.x0) + x, global_position.y - 200.0) - global_position.y
+			var gy2: float = level.floor_below(float(d.x0) + minf(w, x + each), global_position.y - 200.0) - global_position.y
+			var part := 0 if i == 0 else (2 if i == n - 1 else 1)
+			var src := Rect2(tw * part, 0, tw, t.get_height())
+			if part == 1:                                          # (the middle repeats back and forth: no seam)
+				src = Rect2(tw * (1.0 + 0.25 * float(i % 3)), 0, tw * 0.5, t.get_height())
+			draw_set_transform(Vector2(x, gy), atan2(gy2 - gy, each), Vector2.ONE)
+			draw_texture_rect_region(t, Rect2(-1.0, -15.0, each / maxf(0.2, cos(atan2(gy2 - gy, each))) + 3.0, 36.0), src)
+			draw_set_transform(Vector2.ZERO)
 			if slick:                                    # the shine says «it slides» (amber-cream, never white: rule 18)
-				var sh := 0.3 + 0.2 * sin(_t * 3.0 + x * 0.05)
-				draw_line(Vector2(x + 6, gy - 6), Vector2(x2 - 10, gy2 - 6), Color(0.96, 0.86, 0.66, sh), 3.0)
-			else:                                         # soft mud bubbles
-				if int(x / 40.0) % 3 == 0:
-					var b := fmod(_t * 0.7 + x * 0.013, 1.0)
-					draw_arc(Vector2(x + 20, gy - 6 - b * 6.0), 5.0 + b * 4.0, PI, TAU, 10, Color(0.55, 0.42, 0.3, 1.0 - b), 2.0)
-			x += 40.0
+				if i % 2 == 0:
+					KitArt.mid(self, "spark", Vector2(x + each * 0.5, (gy + gy2) * 0.5 - 6.0), 15.0, Color(1, 1, 1, 0.35 + 0.35 * sin(_t * 3.0 + x * 0.05)))
+			elif i % 3 == 1:                                         # soft mud bubbles
+				var b := fmod(_t * 0.7 + x * 0.013, 1.0)
+				KitArt.mid(self, "bubble", Vector2(x + 20, gy - 8 - b * 6.0), 10.0 + b * 8.0, Color(0.85, 0.6, 0.4, 0.9 * (1.0 - b)))
 
 
 ## OB38 a stone chute down the gorge: on it he runs downhill at its own speed (he cannot stop); "gaps": [[x0, x1], ...] after it
@@ -125,18 +130,20 @@ class Slide extends V6.Base:
 
 	func _draw() -> void:
 		if d.has("needs") and level != null and st().all_of(d.needs):     # (L5-A: the water running down the chute)
-			var n := int((float(d.x1) - float(d.x0)) / 40.0)
+			var n := int((float(d.x1) - float(d.x0)) / 60.0)
 			for i in n:
-				var x := float(d.x0) + fposmod(i * 40.0 + _t * 300.0, float(d.x1) - float(d.x0))
+				var x := lerpf(float(d.x0), float(d.x1), float(i) / n)
+				var x2 := lerpf(float(d.x0), float(d.x1), float(i + 1) / n)
 				var y: float = level.floor_below(x, global_position.y - 400.0)
-				if y < 1e8:
-					draw_circle(Vector2(x, y - 4.0) - global_position, 6.0, Color("4aa8c2"))
-		for g in d.get("gaps", []):                      # the cracked lip and the dust line (the warning: «a gap»)
+				var y2: float = level.floor_below(x2, global_position.y - 400.0)
+				if y < 1e8 and y2 < 1e8 and absf(y2 - y) < 200.0:
+					KitArt.rill(self, Vector2(x, y - 5.0) - global_position, Vector2(x2, y2 - 5.0) - global_position, _t * 2.0, 15.0)
+		for g in d.get("gaps", []):                      # the broken lip and the dust line (the warning: «a gap»)
 			var lip := Vector2(float(g[0]), float(g[2])) - global_position
-			for i in 4:
-				draw_line(lip + Vector2(-8 - i * 10, 2), lip + Vector2(-2 - i * 10, -10 - (i % 2) * 6), Color("3b2a1c"), 3.0)
 			var far := Vector2(float(g[1]), float(g[2])) - global_position
+			KitArt.put(self, "ch01_items/hazards/plank_chunk", lip + Vector2(-16, 8), 40.0, Color.WHITE, false, -0.4)
+			KitArt.put(self, "ch01_items/hazards/plank_chunk", far + Vector2(16, 8), 40.0, Color.WHITE, true, 0.4)
 			var n := int((far.x - lip.x) / 24.0)
 			for i in n:
 				var p := lip + Vector2(i * 24.0 + 12.0, -14.0 - 6.0 * sin(_t * 3.0 + i))
-				draw_circle(p, 4.0, Color(0.72, 0.58, 0.4, 0.45 + 0.2 * sin(_t * 4.0 + i)))
+				KitArt.mid(self, "spark", p, 13.0, Color(1, 1, 1, 0.45 + 0.2 * sin(_t * 4.0 + i)))

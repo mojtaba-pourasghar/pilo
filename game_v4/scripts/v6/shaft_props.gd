@@ -153,33 +153,34 @@ class Knots extends V6.Base:
 
 	func _draw() -> void:
 		var o := Vector2(float(d.x), float(d.y))
+		var wd := KitArt.world(level)
+		var tone := KitArt.tone(wd)
 		var shapes := ["circle", "tri", "square", "diamond"]
 		var cur := current()
 		for i in (d.knots as Array).size():
 			var c := Vector2(float(d.knots[i][0]), float(d.knots[i][1])) - o
 			var on: bool = lit.has(i)
-			var col := Color("ffd27a") if on else (Color("e8a24a") if i == cur and glowing() and not done else Color("4f6a34"))
-			if _flash > 0.0 and not on:
-				col = Color("7a3a2a")
-			draw_line(c + Vector2(0, -90), c + Vector2(0, -26), Color("3e5a2e"), 8.0)         # it hangs from a root (rule 17)
-			draw_circle(c, 26.0, Color("3e5a2e"))
-			_glyph(c, String(shapes[i]), 15.0, col)
+			var hot: bool = i == cur and glowing() and not done
+			KitArt.put(self, "vine", c + Vector2(0, -18), 110.0, tone)                         # it hangs from a root (rule 17)
+			if on or hot:
+				KitArt.glow(self, c, 74.0, Color(1.0, 0.76, 0.35, 0.95 if on else 0.65))
+			KitArt.mid(self, "v3/l1_pond_v3/05", c, 66.0, Color(1.0, 0.62, 0.52) if _flash > 0.0 and not on else (Color(1.25, 1.1, 0.8) if on or hot else tone))
+			_glyph(c, String(shapes[i]), 14.0, Color("ffd27a") if on else (Color("f0b050") if hot else Color(0.16, 0.2, 0.16, 0.9)))
 		for i in (d.pads as Array).size():
 			var p: Array = d.pads[i]
 			var c2 := Vector2(float(p[0]), float(p[1])) - o
-			var pc := Color("6b4a2a") if String(p[2]) == "hero" else Color("5a5a52")
 			if String(p[2]) == "hero":
-				draw_rect(Rect2(c2 + Vector2(-45, 0), Vector2(90, 18)), pc)
-				draw_rect(Rect2(c2 + Vector2(-8, 18), Vector2(16, 60)), pc.darkened(0.3))  # its stem down to the floor
+				KitArt.column(self, wd, "trunk_mid", c2.x, c2.y + 14.0, c2.y + 82.0, 30.0)  # its stem down to the floor
+				KitArt.span(self, "root_log", c2 + Vector2(-62, 8), c2 + Vector2(62, 8), 42.0, tone)
 			else:
-				draw_rect(Rect2(c2 + Vector2(-46, -10), Vector2(92, 12)), pc)
-			_glyph(c2 + Vector2(0, -26), String(shapes[i]), 9.0, Color("c9b27a"))
+				KitArt.box(self, wd, "slab", Rect2(c2 + Vector2(-56, -16), Vector2(112, 34)), tone)
+			_glyph(c2 + Vector2(0, -30), String(shapes[i]), 9.0, Color("e8c98a"))
 		if d.has("carving") and Pieces.has("W4"):           # W4's three marks: the first three of the order (the fourth is the one left)
 			var cv := Vector2(float(d.carving[0]), float(d.carving[1])) - o
-			draw_rect(Rect2(cv + Vector2(-90, -40), Vector2(180, 80)), Color("5a3e28"))
+			KitArt.fill(self, "board", Rect2(cv + Vector2(-104, -54), Vector2(208, 108)), tone)
 			var ord := order()
 			for j in 3:
-				_glyph(cv + Vector2(-54 + j * 54, 0), String(shapes[int(ord[j])]), 14.0, Color("e8c07a"))
+				_glyph(cv + Vector2(-54 + j * 54, 0), String(shapes[int(ord[j])]), 14.0, Color("ffd890"))
 
 	func _glyph(c: Vector2, shape: String, r: float, col: Color) -> void:
 		match shape:
@@ -238,9 +239,9 @@ class Spores extends V6.Base:
 			if cleared(c):
 				continue
 			var p := Vector2(float(c[0]), float(c[1])) - o
-			for k in 9:
+			for k in 5:
 				var q := p + Vector2(sin(_t * 0.7 + k * 1.9), cos(_t * 0.5 + k * 2.3)) * float(c[2]) * 0.5
-				draw_circle(q, float(c[2]) * 0.42, Color(0.49, 0.31, 0.69, 0.16))
+				KitArt.mid(self, "spores" if k % 2 == 0 else "smoke_low", q, float(c[2]) * 1.05, Color(1, 1, 1, 0.72), sin(_t * 0.3 + k) * 0.3, k % 2 == 1)
 
 
 ## ------------------------------------------------------------------------------------------------ S2 a fall down the shaft

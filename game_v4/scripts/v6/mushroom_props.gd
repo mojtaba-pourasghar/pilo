@@ -241,32 +241,35 @@ class Soil extends V6.Base:
 				bounces += 1
 
 	func _draw() -> void:
-		var base := Color(V6Mush.COL[soil])
-		draw_circle(Vector2(-18, -4), 16.0, base)
-		draw_circle(Vector2(0, -8), 22.0, base)
-		draw_circle(Vector2(20, -4), 15.0, base)
+		var wd := KitArt.world(level) if level != null else "old"
 		match soil:                                       # read by colour AND marks: wet = dark, shiny; dry = pale, cracked
 			"wet":
-				draw_circle(Vector2(-8, -14), 4.0, Color(0.55, 0.7, 0.85, 0.8))
-				draw_circle(Vector2(12, -10), 3.0, Color(0.55, 0.7, 0.85, 0.8))
+				KitArt.fill(self, "soil", Rect2(-52, -26, 104, 40), Color(0.62, 0.55, 0.52))
+				KitArt.mid(self, "drop", Vector2(-14, -18), 17.0)
+				KitArt.mid(self, "drop", Vector2(15, -14), 14.0)
 			"dry":
-				draw_polyline(PackedVector2Array([Vector2(-24, -6), Vector2(-10, -16), Vector2(-4, -6), Vector2(8, -18), Vector2(18, -6)]), Color("5a4a30"), 3.0)
+				KitArt.fill(self, "soil", Rect2(-52, -26, 104, 40), Color(1.3, 1.16, 0.9))
+				KitArt.stand(self, wd, "rock", Vector2(26, 6), 15.0)
+				KitArt.stand(self, wd, "rock", Vector2(-24, 8), 12.0, Color.WHITE, true)
 			"glow":
-				draw_circle(Vector2(0, -12), 26.0, Color(0.56, 0.88, 0.82, 0.3 + 0.12 * sin(_t * 3.0)))
+				KitArt.glow(self, Vector2(0, -12), 60.0, Color(0.56, 0.88, 0.82, 0.6 + 0.15 * sin(_t * 3.0)))
+				KitArt.fill(self, "soil", Rect2(-52, -26, 104, 40), Color(0.75, 1.05, 1.0))
 		if st() != null and st().has(String(d.get("colour_flag", "soil_read"))) and state == "bare" and d.has("good"):
 			if bool(d.good):
 				V6.marker(self, Vector2(0, -74), _t, Color(0.56, 0.88, 0.82))
 		if state == "bare":
 			if progress > 0.0:
-				draw_arc(Vector2(0, -60), 18.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 24, Color("ffd27a"), 6.0)
+				KitArt.progress(self, Vector2(0, -60), 24.0, progress)
 			elif near_actor(120.0, 140.0) and (_why == "" or d.has("by")):
 				V6.marker(self, Vector2(0, -74), _t)
 			return
 		if state == "growing":                            # the growing light: how far it is
 			var k := t / V6Mush.GROW
 			var top := cap_at() - global_position
-			draw_line(Vector2(0, -16), Vector2(0, -16).lerp(top, k), Color(0.56, 0.88, 0.82, 0.85), 6.0 + 4.0 * k)
-			draw_circle(Vector2(0, -16).lerp(top, k), 9.0 + 4.0 * sin(_t * 8.0), Color(0.56, 0.88, 0.82, 0.7))
+			var head := Vector2(0, -16).lerp(top, k)
+			KitArt.span(self, "v3/env_moving_v3/02", Vector2(0, -10), head, 10.0 + 5.0 * k, Color(0.6, 1.0, 0.85))
+			KitArt.glow(self, head, 46.0, Color(0.56, 0.88, 0.82, 0.8))
+			KitArt.mid(self, "art_pass/named/sprout", head, 40.0 + 14.0 * k)
 			return
 		var at := cap_at() - global_position
 		var w := cap_w()
@@ -274,22 +277,15 @@ class Soil extends V6.Base:
 		if soil == "wet" and not held and t < V6Mush.BLINK:
 			a = 0.35 + 0.65 * absf(sin(_t * 9.0))
 		var squash := 14.0 * (_press / 0.3) if soil == "dry" else 0.0
-		at.y += squash
-		draw_rect(Rect2(-14.0, at.y + 14.0, 28.0, -at.y - 14.0), Color("e8dcc0", a))
-		var cap := PackedVector2Array()
-		for i in 13:
-			var ang := PI + PI * i / 12.0
-			cap.append(at + Vector2(cos(ang) * w * 0.5, sin(ang) * (26.0 - squash * 0.6) + 14.0))
-		draw_colored_polygon(cap, Color({"wet": "d9643a", "dry": "b38ad9", "glow": "4fa08c"}[soil], a))
-		draw_rect(Rect2(at.x - w * 0.5, at.y, w, 14.0), Color({"wet": "f08a5a", "dry": "cda8ee", "glow": "8fe0d0"}[soil], a))
-		for s in [-0.25, 0.1, 0.3]:
-			draw_circle(at + Vector2(w * s, 7.0), 5.0, Color(1.0, 0.95, 0.75, 0.9 * a))
+		KitArt.mushroom(self, {"wet": "cap_red", "dry": "cap_purple", "glow": "cap_blue"}[soil], at.x, at.y + squash, w, 6.0, Color(1, 1, 1, a), squash, wd)
 		if held:                                          # Tamrel's beams under it
-			draw_line(at + Vector2(-w * 0.45, 16), Vector2(0, -10), Color("7d5932"), 9.0)
-			draw_line(at + Vector2(w * 0.45, 16), Vector2(0, -10), Color("7d5932"), 9.0)
+			KitArt.along(self, wd, "beam", at + Vector2(-w * 0.45, 24), Vector2(-6, -6), 18.0)
+			KitArt.along(self, wd, "beam", at + Vector2(w * 0.45, 24), Vector2(6, -6), 18.0)
 		if soil == "wet" and not held and state == "grown":
 			var frac := clampf(t / (V6Mush.PLATFORM_LIFE + (V6Mush.VERDLIN_EXTRA if quick else 0.0)), 0.0, 1.0)
-			draw_rect(Rect2(at.x - w * 0.4, at.y - 10.0, w * 0.8 * frac, 5.0), Color("ffd27a", 0.9))
+			for i in 6:                                   # how long it still stands: six little stars that go out one by one
+				if i < frac * 6.0:
+					KitArt.mid(self, "spark", at + Vector2(w * ((i + 0.5) / 6.0 - 0.5) * 0.8, -22), 17.0)
 
 
 ## ------------------------------------------------------------------------------------------------ S2 the bridge's bed
@@ -409,15 +405,18 @@ class Rings extends V6.Base:
 
 	func _draw() -> void:
 		var o := global_position
-		var lit := Pieces.has("P5")
+		var has_p5 := Pieces.has("P5")
 		for i in (d.rings as Array).size():
 			var p := ring_at(i) - o
-			var on := good.has(i) and lit
-			var col := Color(0.56, 0.88, 0.82, 0.95) if on else Color(0.5, 0.45, 0.35, 0.6)
-			draw_arc(p + Vector2(0, -6), 30.0, 0.0, TAU, 24, col, 5.0)
+			var on := good.has(i) and has_p5
+			KitArt.fill(self, "soil", Rect2(p + Vector2(-44, -22), Vector2(88, 34)), Color(0.8, 0.95, 0.9) if on else Color(0.72, 0.68, 0.64))
+			for q in 7:                                   # the fairy ring: small caps round the seat
+				var a := TAU * q / 7.0 + 0.2
+				KitArt.put(self, "cap_blue" if on else "props/envA_new/p25", p + Vector2(cos(a) * 42.0, 4.0 + sin(a) * 10.0), 26.0, Color.WHITE if on else Color(0.85, 0.82, 0.8))
+			if on:
+				KitArt.glow(self, p + Vector2(0, -8), 70.0, Color(0.56, 0.88, 0.82, 0.5))
 			if done.has(i):
-				draw_circle(p + Vector2(0, -20), 14.0, Color("d9643a"))
-				draw_rect(Rect2(p + Vector2(-5, -16), Vector2(10, 14)), Color("e8dcc0"))
+				KitArt.put(self, "cap_red", p + Vector2(0, 4), 58.0)
 			elif on and not complete():
 				V6.marker(self, p + Vector2(0, -70), _t, Color(0.56, 0.88, 0.82))
 
@@ -479,23 +478,15 @@ class SporeFall extends V6.Base:
 		var o := global_position
 		for r in d.get("roofs", []):
 			var p := Vector2(float(r[0]), float(r[1])) - o
-			var w := float(r[2])
-			draw_rect(Rect2(p + Vector2(-9, 0), Vector2(18, float(d.y) - float(r[1]))), Color("e8dcc0"))
-			var cap := PackedVector2Array()
-			for i in 13:
-				var ang := PI + PI * i / 12.0
-				cap.append(p + Vector2(cos(ang) * w * 0.5, sin(ang) * 34.0 + 8.0))
-			draw_colored_polygon(cap, Color("4fa08c"))
+			KitArt.mushroom(self, "cap_blue", p.x, p.y - 24.0, float(r[2]), p.y + float(d.y) - float(r[1]) + 6.0, KitArt.tone(KitArt.world(level)), 0.0, KitArt.world(level))
 		if at != Vector2.INF:
 			var p := at - o
-			draw_set_transform(p, 0.0, Vector2(1.0, 0.3))
-			draw_circle(Vector2.ZERO, 90.0, Color(0.55, 0.34, 0.75, 0.3 + 0.3 * (1.0 - t)))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			KitArt.fill(self, "swirl", Rect2(p + Vector2(-96, -26), Vector2(192, 52)), Color(0.72, 0.45, 0.95, 0.5 + 0.4 * (1.0 - t)))
 		if cloud > 0.0:
 			var a: HeroBody = st().actor()
 			var p := (a.global_position if at == Vector2.INF else at) - o
-			for k in 9:
-				draw_circle(p + Vector2(sin(k * 1.9) * 70.0, -40.0 + cos(k * 2.3) * 30.0), 30.0, Color(0.70, 0.54, 0.85, 0.22 * cloud))
+			for k in 4:
+				KitArt.mid(self, "spores", p + Vector2(sin(k * 1.9 + _t) * 60.0, -44.0 + cos(k * 2.3) * 28.0), 110.0, Color(1, 1, 1, 0.75 * cloud), 0.0, k % 2 == 1)
 
 
 ## ------------------------------------------------------------------------------------------------ OB61 the spork
@@ -577,16 +568,18 @@ class Spork extends V6.Base:
 		if state == "gather":
 			squash = 12.0 * minf(t / 0.5, 1.0)
 		var bob := sin(_t * 5.0) * 2.0 if state == "idle" else 0.0
-		var y := -34.0 + squash + bob
-		draw_rect(Rect2(-13, y, 26, -y - 4.0), Color("e8dcc0"))
-		draw_circle(Vector2(-10, -3), 7.0, Color("8a6a4a"))
-		draw_circle(Vector2(10, -3), 7.0, Color("8a6a4a"))
-		var cap := PackedVector2Array()
-		for i in 13:
-			var ang := PI + PI * i / 12.0
-			cap.append(Vector2(cos(ang) * (34.0 + squash), sin(ang) * (30.0 - squash * 0.6) + y + 4.0))
-		draw_colored_polygon(cap, Color("d9643a") if freed else Color("6b4f86"))
-		draw_circle(Vector2(-9, y + 12.0), 4.0, Color("2a1d12"))
-		draw_circle(Vector2(9, y + 12.0), 4.0, Color("2a1d12"))
+		# a little mushroom creature: the painted mushroom, two bead eyes, two twig feet; tainted it is violet and smokes
+		var t2 := KitArt.pic("cap_red" if freed else "cap_purple")
+		var h := 82.0 - squash
+		var wv := 78.0 + squash * 1.4
+		var tint := Color.WHITE if freed else Color(0.72, 0.62, 0.85)
+		for s in [-1.0, 1.0]:
+			KitArt.put(self, "v3/branches_leaves_v3/00", Vector2(s * 13.0, 5), 15.0, tint, s < 0.0)
+		draw_texture_rect(t2, Rect2(-wv * 0.5, -h + bob, wv, h), false, tint)
+		var ey := -h * 0.36 + bob
+		for s in [-1.0, 1.0]:
+			KitArt.mid(self, "octo/eye_open" if freed else "octo/eye_angry", Vector2(s * 10.0, ey), 14.0, Color.WHITE, 0.0, s > 0.0)
+		if not freed:
+			KitArt.mid(self, "smoke_low", Vector2(sin(_t) * 6.0, -h - 6.0), 40.0, Color(1, 1, 1, 0.6))
 		if state == "gather":
 			V6.marker(self, Vector2(0, -100), _t, Color(1.0, 0.45, 0.3))

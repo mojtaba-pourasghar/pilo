@@ -38,15 +38,15 @@
  "zones": [
   [
    -100000,
-   "envE"
+   "l1_grey"
   ],
   [
    1700,
-   "envD"
+   "l1_night"
   ],
   [
    3700,
-   "envB"
+   "l1_cage"
   ]
  ],
  "ground": [

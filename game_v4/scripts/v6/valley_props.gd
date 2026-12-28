@@ -12,24 +12,9 @@ const FLING_V_PRESS := 1620.0
 
 
 ## a giant mushroom's stem from y0 down to y1: it leans and swells a little and carries grain (no ruled white column: rules 16 / 25)
-static func stem(on: CanvasItem, x: float, y0: float, y1: float, top_w: float, seed_n: float) -> void:
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	var grain := PackedVector2Array()
-	var n := maxi(8, int((y1 - y0) / 30.0))
-	for i in n + 1:
-		var u := i / float(n)
-		var y := lerpf(y0, y1, u)
-		var mid := x + sin(u * 5.0 + seed_n) * 14.0 * sin(u * PI) + sin(y * 0.031 + seed_n) * 7.0
-		var half := top_w * (0.8 + 0.55 * u * u + 0.2 * sin(y * 0.047 + seed_n * 3.0))
-		left.append(Vector2(mid - half, y))
-		right.append(Vector2(mid + half, y))
-		grain.append(Vector2(mid + half * 0.35 * sin(u * 9.0 + seed_n), y))
-	right.reverse()
-	on.draw_colored_polygon(left + right, Color("7d6a52"))
-	on.draw_polyline(left, Color(0.42, 0.33, 0.25, 0.6), 6.0, true)
-	on.draw_polyline(right, Color(0.42, 0.33, 0.25, 0.6), 6.0, true)
-	on.draw_polyline(grain, Color(0.42, 0.33, 0.25, 0.55), 4.0, true)
+static func stem(on: CanvasItem, x: float, y0: float, y1: float, top_w: float, _seed_n: float) -> void:
+	KitArt.column(on, "old", "trunk_mid", x, y0, y1 - 10.0, top_w * 2.3, Color(1.12, 1.04, 0.94))
+	KitArt.box(on, "old", "trunk_base", Rect2(x - top_w * 2.3, y1 - top_w * 3.2, top_w * 4.6, top_w * 3.5), Color(1.1, 1.03, 0.94))
 
 
 class Hatch extends V6.Base:
@@ -53,18 +38,9 @@ class Hatch extends V6.Base:
 
 	func _draw() -> void:
 		var broken := st() != null and st().has(String(d.flag))
-		for i in 7:
-			draw_circle(Vector2(-42 + i * 14, -4), 9.0, Color("6f4a26"))
-		if broken:
-			draw_colored_polygon(PackedVector2Array([Vector2(-34, -6), Vector2(-26, -30), Vector2(-14, -14), Vector2(-6, -6)]), Color("7fae58"))
-			draw_colored_polygon(PackedVector2Array([Vector2(8, -6), Vector2(18, -18), Vector2(30, -28), Vector2(34, -6)]), Color("7fae58"))
-		else:
-			draw_set_transform(Vector2(0, -28), 0.0, Vector2(0.8, 1.0))
-			draw_circle(Vector2.ZERO, 28.0, Color("7fae58"))
-			draw_circle(Vector2(-8, -8), 6.0, Color("b9d88a"))
-			draw_circle(Vector2(9, 6), 8.0, Color("5f8f3a"))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-			V6.marker(self, Vector2(0, -90), _t)
+		KitArt.put(self, "egg_open" if broken else "egg", Vector2(0, 14), 78.0 if broken else 96.0, KitArt.tone(KitArt.world(level)))
+		if not broken:
+			V6.marker(self, Vector2(0, -104), _t)
 
 
 ## a spring mushroom that is already there. "x", "y": its cap's top; "base": the floor its stalk stands on; "dir": 0 straight up,
@@ -118,36 +94,18 @@ class Fling extends V6.Base:
 
 	func _draw() -> void:
 		var h := float(d.get("base", d.y)) - float(d.y)
+		var wd := KitArt.world(level)
 		if body == null:                                     # the shadow of the cap that did not come
-			var ghost := Color(0.6, 0.82, 0.95, 0.3 + 0.1 * sin(_t * 2.4))
-			var shade := PackedVector2Array()
-			for i in 13:
-				var ang := PI + PI * i / 12.0
-				shade.append(Vector2(cos(ang) * w() * 0.5, sin(ang) * 26.0 + 16.0))
-			draw_colored_polygon(shade, ghost)
-			draw_rect(Rect2(-14, 16, 28, h - 16), Color(ghost.r, ghost.g, ghost.b, ghost.a * 0.5))
+			KitArt.mushroom(self, "cap_red", 0.0, 0.0, w(), h, Color(0.55, 0.8, 1.0, 0.32 + 0.1 * sin(_t * 2.4)), 0.0, wd)
 			return
 		var sq := 14.0 * clampf(_press / 0.18, 0.0, 1.0)
 		var dir := float(d.get("dir", 0.0))
-		V6Valley.stem(self, 0.0, 14.0 + sq, h, 16.0, global_position.x)
-		var cap := PackedVector2Array()
-		for i in 13:
-			var ang := PI + PI * i / 12.0
-			cap.append(Vector2(cos(ang) * w() * 0.5, sin(ang) * (26.0 - sq * 0.6) + 16.0 + sq + cos(ang) * dir * 8.0))
-		draw_colored_polygon(cap, Color("c8553d"))
-		draw_line(Vector2(-w() * 0.5, sq), Vector2(w() * 0.5, sq), Color("e7a23b"), 12.0)
-		for s in [-0.25, 0.08, 0.3]:
-			draw_circle(Vector2(w() * s, sq + 10.0), 6.0, Color(1.0, 0.86, 0.55))
+		KitArt.mushroom(self, "cap_red", 0.0, sq, w(), h, KitArt.tone(wd), sq, wd)
 		if float(d.get("k", 1.0)) > 1.0:                     # watered in A (deed mushroom_water): it blooms and stands taller
-			for s in [-0.38, -0.12, 0.2, 0.42]:
-				var f := Vector2(w() * s, sq - 4.0)
-				draw_line(f + Vector2(0, 6), f + Vector2(sin(_t * 2.0 + s * 9.0) * 3.0, -12), Color("5f8f3a"), 3.0)
-				draw_circle(f + Vector2(sin(_t * 2.0 + s * 9.0) * 3.0, -14), 6.0, Color("8fe0d0"))
-		if dir != 0.0:                                       # the arrow of light
-			var p := Vector2(dir * 26.0, -60.0 + 4.0 * sin(_t * 4.0))
-			var u := Vector2(dir * 0.6, -0.8)
-			draw_line(p - u * 26.0, p + u * 14.0, Color("8fe0d0"), 7.0)
-			draw_colored_polygon(PackedVector2Array([p + u * 30.0, p + u.orthogonal() * 12.0 + u * 8.0, p - u.orthogonal() * 12.0 + u * 8.0]), Color("8fe0d0"))
+			for s in [-0.38, 0.4]:
+				KitArt.put(self, "v3/garden_kit_v3/44", Vector2(w() * s, sq + 8.0), 34.0, Color.WHITE, s > 0.0, sin(_t * 2.0 + s * 9.0) * 0.08)
+		if dir != 0.0:                                       # the painted arrow: the way it throws
+			KitArt.mid(self, "arrow_right", Vector2(dir * 26.0, -66.0 + 4.0 * sin(_t * 4.0)), 54.0, Color.WHITE, -0.92 if dir > 0.0 else PI + 0.92)
 
 
 class Crumble extends V6.Base:
@@ -188,17 +146,11 @@ class Crumble extends V6.Base:
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
 		var h := float(d.get("base", float(d.y) + 900.0)) - float(d.y)
-		V6Valley.stem(self, w * 0.5, 16.0, h, 17.0, global_position.x)
 		var a := 1.0 if gone < 0.0 else 0.2
 		var dx := sin(_t * 40.0) * 4.0 if shake >= 0.0 else 0.0
-		var cap := PackedVector2Array()
-		for i in 13:
-			var ang := PI + PI * i / 12.0
-			cap.append(Vector2(w * 0.5 + dx + cos(ang) * (w * 0.5 + 8.0), sin(ang) * 22.0 + 20.0))
-		draw_colored_polygon(cap, Color(0.906, 0.635, 0.231, a))
-		draw_rect(Rect2(dx, 0, w, 12), Color(0.95, 0.73, 0.34, a))
-		for s in [0.22, 0.55, 0.8]:                           # the brown spots: the sign that it will not last
-			draw_circle(Vector2(w * s + dx, 10), 8.0, Color(0.36, 0.22, 0.1, a))
+		KitArt.mushroom(self, "cap_amber", w * 0.5 + dx, 0.0, w + 16.0, h, KitArt.tone(KitArt.world(level), a), 0.0, KitArt.world(level))
+		for i in 3:                                           # the wilted leaves on it: the sign that it will not last
+			KitArt.mid(self, "v3/atmosphere_v3/08", Vector2(w * (0.22 + 0.28 * i) + dx, 0.0), 24.0, Color(0.8, 0.62, 0.45, a), 0.9 + i)
 
 
 class Root extends V6.Base:
@@ -220,22 +172,23 @@ class Root extends V6.Base:
 
 	func _draw() -> void:
 		var w := float(d.x1) - float(d.x0)
+		var wd := KitArt.world(level)
 		if body == null:                                      # the root stubs on both banks: where it will grow
-			draw_line(Vector2(-10, 10), Vector2(36, 26), Color("5f7a3a"), 10.0)
-			draw_line(Vector2(w + 10, 10), Vector2(w - 36, 26), Color("5f7a3a"), 10.0)
+			KitArt.mid(self, "art_pass/named/root_in", Vector2(6, 16), 62.0, KitArt.tone(wd))
+			KitArt.mid(self, "art_pass/named/root_in", Vector2(w - 6, 16), 62.0, KitArt.tone(wd), 0.0, true)
 			if near_actor(w + 200.0, 260.0):
 				V6.marker(self, Vector2(w * 0.5, -80), _t, Color(0.56, 0.88, 0.82))
 			return
 		var pts := PackedVector2Array()
-		for i in 17:
-			var u := i / 16.0 * _k
-			pts.append(Vector2(u * w, 10.0 + sin(u * PI) * 14.0))
-		draw_polyline(pts, Color("5f4126"), 22.0)
-		draw_polyline(pts, Color("7fae58"), 6.0)
-		for i in 6:
-			var u := (i + 0.5) / 6.0
+		var n := maxi(4, int(w / 110.0))
+		for i in n + 1:
+			var u := float(i) / n * _k
+			pts.append(Vector2(u * w, 12.0 + sin(u * PI) * 14.0))
+		KitArt.along_line(self, "v3/long_branches_v4/00", pts, 40.0, KitArt.tone(wd))
+		for i in 5:
+			var u := (i + 0.5) / 5.0
 			if u <= _k:
-				draw_circle(Vector2(u * w, 2.0 + sin(u * PI) * 14.0), 9.0, Color("8dbf5a"))
+				KitArt.put(self, "leaf", Vector2(u * w, 6.0 + sin(u * PI) * 14.0), 24.0, KitArt.tone(wd), i % 2 == 1)
 
 
 ## S5 «درِ کلاهی»: three caps on the wall; all three open at once turn the key ("needs": it has to be in the lock).
@@ -320,39 +273,37 @@ class CapDoor extends V6.Base:
 
 	func _draw() -> void:
 		var o := Vector2(float(d.x), float(d.y))
+		var wd := KitArt.world(level)
+		var tone := KitArt.tone(wd)
 		var up := _k * 620.0                                  # the stacked caps draw up into the dark as it opens
-		for i in 9:
+		var t := KitArt.pic("cap_red")
+		var t2 := KitArt.pic("cap_amber")
+		for i in range(8, -1, -1):
 			var y := -40.0 - i * 74.0 - up
 			if y < -700.0:
 				continue
-			var cap := PackedVector2Array()
-			for j in 13:
-				var ang := PI + PI * j / 12.0
-				cap.append(Vector2(cos(ang) * (64.0 - (i % 2) * 12.0), sin(ang) * 44.0 + y + 30.0))
-			draw_colored_polygon(cap, Color("c8553d") if i % 2 == 0 else Color("e7a23b"))
+			var tx: Texture2D = t if i % 2 == 0 else t2
+			var cw := 156.0 - (i % 2) * 22.0
+			draw_texture_rect_region(tx, Rect2(-cw * 0.5, y - 36.0, cw, 96.0), Rect2(0, 0, tx.get_width(), tx.get_height() * 0.52), tone)
 		if done:
 			return
 		var key := Vector2(0, -130)                           # the lock: the key sits in it once it was brought
-		draw_circle(key, 30.0, Color("3a2a1a"))
+		KitArt.mid(self, "ui/v4/i_lock", key, 66.0, Color(0.8, 0.76, 0.76))
 		if armed():
-			draw_circle(key + Vector2(0, -8), 12.0, Color("8fe0d0"))
-			draw_rect(Rect2(key + Vector2(-4, -2), Vector2(8, 24)), Color("8fe0d0"))
+			KitArt.glow(self, key, 60.0, Color(0.56, 0.95, 0.85, 0.8))
+			KitArt.mid(self, "ui/v4/i_key", key, 54.0, Color.WHITE, 0.0)
 		for i in 3:
 			var c := cap_at(i) - o
 			var on := is_cap_open(i)
-			draw_line(c + Vector2(0, 22), Vector2(0, c.y + 40.0), Color("e8dcc0"), 10.0)     # each on its own stalk from the wall
-			draw_set_transform(c, 0.0, Vector2(1.0, 1.0 if not on else 0.5))
-			var cp := PackedVector2Array()
-			for j in 13:
-				var ang := PI + PI * j / 12.0
-				cp.append(Vector2(cos(ang) * 44.0, sin(ang) * 36.0 + 14.0))
-			draw_colored_polygon(cp, Color("8fe0d0") if on else Color("8a3a6a"))
-			draw_circle(Vector2(0, 0), 10.0, Color("fff0c0") if on else Color(1.0, 0.82, 0.38))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			if st() != null and st().has(String(d.two)) and i < 2:
-				draw_line(c, Vector2(c.x - 90.0, 0), Color("5f7a3a"), 8.0)
-			elif open_t[i] > 0.0:
-				draw_arc(c, 54.0, -PI * 0.5, -PI * 0.5 + TAU * open_t[i] / float(d.get("window", 3.0)), 24, Color("ffd27a"), 5.0)
+				KitArt.span(self, "v3/long_branches_v4/02", c, Vector2(c.x - 90.0, 0), 34.0, tone)
+			KitArt.span(self, "v3/plants_v3/13", c + Vector2(0, 22), Vector2(0, c.y + 40.0), 24.0, tone)     # each on its own stalk from the wall
+			if on:
+				KitArt.glow(self, c, 80.0, Color(0.56, 0.95, 0.85, 0.8))
+			KitArt.fill(self, "cap_blue" if on else "cap_purple", Rect2(c + Vector2(-50, -34), Vector2(100, 78 if not on else 60)), tone)
+			KitArt.mid(self, "orb" if on else "ui/v4/g_ring", c + Vector2(0, -8), 30.0)
+			if open_t[i] > 0.0:
+				KitArt.progress(self, c, 60.0, open_t[i] / float(d.get("window", 3.0)))
 
 	func labels() -> Array:
 		if done or level == null or not near_actor(420.0, 500.0):
