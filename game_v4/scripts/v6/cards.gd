@@ -83,12 +83,10 @@ static func open(host: Node, pair: String, part: String, extra_line := "") -> Ca
 	return c
 
 
-static func panel_style() -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.13, 0.24, 0.97)
-	sb.border_color = Color("e8b94a")
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(26)
+static func panel_style() -> StyleBox:
+	var sb := KitArt.style("f_wide", 200.0, 0.24, 0.3)
+	for side in 4:                                    # (the wooden frame lies outside the words)
+		sb.set_expand_margin(side, 13.0)
 	return sb
 
 
@@ -113,16 +111,18 @@ static func button(box: Node, value: String, at: Vector2, size: Vector2, color: 
 	b.text = value
 	b.position = at
 	b.size = size
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.border_color = Color("e8b94a")
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(20)
+	var pill := color.g > color.b * 1.2 and color.g > color.r           # (green in the code = the way forward: the golden pill; "×": the painted close button)
+	var sb: StyleBox = KitArt.style("f_close", size.y, 0.0) if value == "×" else KitArt.style("b_pill_m" if pill else "plate_wide", size.y, 0.3)
 	for s in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(s, sb)
-	var off := sb.duplicate()
-	off.bg_color = Color(0.3, 0.32, 0.36)
+	var off := sb.duplicate() as StyleBoxTexture
+	off.modulate_color = Color(0.5, 0.52, 0.56)
 	b.add_theme_stylebox_override("disabled", off)
+	b.add_theme_constant_override("outline_size", 8)
+	b.add_theme_color_override("font_outline_color", Color("3a2208") if pill else Color("101c36"))
+	if value == "×":
+		for s in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_outline_color"]:
+			b.add_theme_color_override(s, Color(0, 0, 0, 0))
 	b.add_theme_font_size_override("font_size", 30)
 	b.add_theme_font_override("font", GameFont.font("title"))
 	box.add_child(b)
@@ -145,9 +145,7 @@ func _ready() -> void:
 	_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_pic)
 	var box := Panel.new()
-	var look := panel_style()
-	look.bg_color.a = 0.84
-	box.add_theme_stylebox_override("panel", look)
+	box.add_theme_stylebox_override("panel", KitArt.style("plate_wide", 128.0 * k, 0.24, 0.0, Color(1, 1, 1, 0.94)))
 	box.size = Vector2(1060, 120) * k
 	box.position = Vector2((_view.x - box.size.x) * 0.5, 540 * k)          # (over the foot of the picture, clear of the «next» button)
 	add_child(box)
@@ -249,7 +247,7 @@ class Dots extends Node2D:
 			return
 		for i in n:
 			var at := Vector2((i - (n - 1) * 0.5) * -22.0, 0)      # right to left, like the words
-			draw_circle(at, 7.0 if i == cards.index else 5.0, Color("e8b94a") if i <= cards.index else Color("31476e"))
+			KitArt.mid(self, "gold_drop", at, 24.0 if i == cards.index else 17.0, Color.WHITE if i <= cards.index else Color(0.4, 0.45, 0.6))
 
 
 ## The picture of a card (Q176): ONE whole painting of the owner's, edge to edge, with no frame and nothing put upon it (no game sprite, no

@@ -147,12 +147,7 @@ static func text(ci: CanvasItem, at: Vector2, value: String, size := 24, color :
 static func tag(ci: CanvasItem, at: Vector2, value: String, size := 24, color := Color("fff6dc")) -> void:
 	var f := GameFont.font("title")
 	var w := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.05, 0.08, 0.14, 0.86)
-	box.border_color = Color(0.91, 0.72, 0.29, 0.85)
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(int(size * 0.5))
-	ci.draw_style_box(box, Rect2(at + Vector2(-w * 0.5 - 14.0, -size * 1.05), Vector2(w + 28.0, size * 1.5)))
+	KitArt.plate(ci, Rect2(at + Vector2(-w * 0.5 - size * 0.9, -size * 1.3), Vector2(w + size * 1.8, size * 1.95)), "ui/v4/plate_s")
 	text(ci, at, value, size, color)
 
 

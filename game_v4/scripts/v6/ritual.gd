@@ -393,21 +393,16 @@ class Stage extends Node2D:
 			if not r.bell:
 				lit = maxf(lit, 0.9 - r.t)
 		draw_texture_rect(BowShot._soft_dot(), Rect2(Vector2(-120, -170) * k, Vector2(240, 220) * k), false, Color(0.95, 0.77, 0.42, lit))
-		draw_colored_polygon(PackedVector2Array([Vector2(-52, 8) * k, Vector2(-42, -70) * k, Vector2(-6, -104) * k, Vector2(40, -74) * k, Vector2(54, 8) * k]), Color("4a4038"))
-		for i in 3:
-			draw_arc(Vector2(0, -46) * k, (14.0 + 11.0 * i) * k, -PI * 0.8, -PI * 0.2, 12, Color("f2c46b"), 5.0 * k)
+		KitArt.put(self, "stone_lit" if lit > 0.35 else "stone_dim", Vector2(0, 14) * k, 136.0 * k)
 		var bp := a.screen(a.bell_at) - position                  # the bell on its horn frame
 		var sway := sin(t * 3.0) * 0.06
 		for r in a.rings:
 			if r.bell:
 				sway = sin(float(r.t) * 30.0) * 0.35 * (1.0 - float(r.t))
-		draw_line(bp + Vector2(-34, 6) * k, bp + Vector2(-22, -96) * k, Color("6b5a44"), 9.0 * k)
-		draw_line(bp + Vector2(34, 6) * k, bp + Vector2(22, -96) * k, Color("6b5a44"), 9.0 * k)
-		draw_line(bp + Vector2(-26, -96) * k, bp + Vector2(26, -96) * k, Color("6b5a44"), 9.0 * k)
-		draw_set_transform(bp + Vector2(0, -94) * k, sway, Vector2.ONE)
-		draw_colored_polygon(PackedVector2Array([Vector2(-10, 4) * k, Vector2(10, 4) * k, Vector2(22, 46) * k, Vector2(-22, 46) * k]), Color("c9932e"))
-		draw_circle(Vector2(0, 50) * k, 7.0 * k, Color("8a5a2b"))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		KitArt.post(self, "old", bp.x - 32.0 * k, bp.y - 100.0 * k, bp.y + 8.0 * k, 12.0 * k)
+		KitArt.post(self, "old", bp.x + 32.0 * k, bp.y - 100.0 * k, bp.y + 8.0 * k, 12.0 * k)
+		KitArt.along(self, "old", "beam", bp + Vector2(-46, -98) * k, bp + Vector2(46, -98) * k, 15.0 * k)
+		KitArt.mid(self, "bell", bp + Vector2(sin(sway) * -34.0, -58) * k, 62.0 * k, Color.WHITE, sway)
 
 
 ## OB72: the Murk wave (a ring of smoke from the arena's edge toward the stone), the rings of light, the root wall and the
@@ -431,26 +426,22 @@ class Waves extends Node2D:
 				var v := (i + 0.5) * Arena.H / 15.0
 				var bend := 0.35 * sin(PI * v / Arena.H) * (1.0 if s == "l" else -1.0)
 				var c := a.screen(Vector2(u + bend + 0.08 * sin(t * 4.0 + i), v)) + Vector2(0, -20) * k
-				draw_circle(c, (26.0 + 8.0 * sin(t * 3.0 + i * 1.7)) * k, Color(0.36, 0.25, 0.48, 0.42))
-				draw_circle(c + Vector2(-14 if s == "l" else 14, -22) * k, 15.0 * k, Color(0.36, 0.25, 0.48, 0.25))
+				KitArt.mid(self, "spores" if i % 2 == 0 else "smoke", c, (92.0 + 14.0 * sin(t * 3.0 + i * 1.7)) * k, Color(1, 1, 1, 0.8), 0.0, s == "r")
 		if a.wall_left > 0:                                        # elder Verdlin's root wall
 			var u := 0.75 if a.wall_side == "l" else Arena.W - 0.75
 			for i in 9:
 				var b := a.screen(Vector2(u, 0.2 + i * 0.45))
-				draw_line(b, b + Vector2(10 * sin(i * 2.0), -72) * k, Color("6b4a2e"), 13.0 * k)
-				draw_line(b + Vector2(0, -34) * k, b + Vector2(22, -58) * k, Color("5f8f3a"), 7.0 * k)
+				KitArt.put(self, "root_foot" if i % 2 == 0 else "v3/l1_safe_nest_v3/10", b + Vector2(0, 10) * k, (66.0 if i % 2 == 0 else 96.0) * k, Color.WHITE, i % 4 == 1)
 		if a.barricade != "":                                      # Tamrel's barricade of fallen horns
 			var u := lerpf(0.0 if a.barricade == "l" else Arena.W, a.stone_at.x, float(a.d.get("barricade_at", 0.7)))
 			for i in 6:
 				var b := a.screen(Vector2(u, 0.5 + i * 0.6))
-				draw_line(b + Vector2(-26, 0) * k, b + Vector2(20, -52) * k, Color("8a6a4a"), 12.0 * k)
-				draw_line(b + Vector2(26, 0) * k, b + Vector2(-20, -52) * k, Color("a9854f"), 12.0 * k)
+				KitArt.span(self, "v3/long_branches_v4/01", b + Vector2(-30, 4) * k, b + Vector2(24, -56) * k, 26.0 * k)
+				KitArt.span(self, "v3/long_branches_v4/03", b + Vector2(30, 4) * k, b + Vector2(-24, -56) * k, 26.0 * k)
 		for r in a.rings:
 			var c := a.screen(a.bell_at if r.bell else a.stone_at) + Vector2(0, -50) * k
 			var rr: float = (40.0 + 620.0 * float(r.t)) * k
-			draw_set_transform(c, 0.0, Vector2(1.0, 0.45))
-			draw_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(0.95, 0.77, 0.42, 0.85 * (1.0 - r.t / 0.7)), 12.0 * k)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			KitArt.fill(self, "swirl", Rect2(c - Vector2(rr, rr * 0.45), Vector2(rr, rr * 0.45) * 2.0), Color(1.0, 0.86, 0.55, 1.0 - r.t / 0.7))
 		var nb := a.next_beat()
 		if a.state == "play" and not nb.is_empty() and not nb.hit:
 			var left := float(nb.t) - a.clock
@@ -458,9 +449,9 @@ class Waves extends Node2D:
 				var bell: bool = nb.inst == "bell"
 				var c := a.screen(a.bell_at if bell else a.stone_at) + Vector2(0, -52) * k
 				var col := Color("9ad3e6") if bell else Color("ffd27a")
-				draw_arc(c, 46.0 * k, 0.0, TAU, 32, Color(col.r, col.g, col.b, 0.5), 4.0 * k)
 				var on := absf(left) <= float(a.cfg_now().get("window", 0.18))
-				draw_arc(c, (46.0 + 120.0 * maxf(0.0, left)) * k, 0.0, TAU, 40, col, (10.0 if on else 6.0) * k)
+				KitArt.mid(self, "ui/v4/g_ring", c, 104.0 * k, Color(col.r, col.g, col.b, 0.75))
+				KitArt.mid(self, "swirl" if on else "ring", c, (96.0 + 240.0 * maxf(0.0, left)) * k, col, t)
 
 
 ## the words, the round's beats in a row, the hearts, the portraits and buttons
@@ -470,20 +461,27 @@ class Words extends Node2D:
 	func _ready() -> void:
 		z_index = 50
 
+	var _faced := false
+
 	func _process(_delta: float) -> void:
+		if not _faced and a.members.size() > 3:           # painted faces in the rings
+			_faced = true
+			Arena.Front.face(self, String(a.members[0].who), Vector2(24, 14) * a._k, a._k)
+			for n in ["helper", "helper2"]:
+				Arena.Front.face(self, String(a.d[n]), a.button_rect(n).position, a._k)
 		queue_redraw()
 
 	func _t(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
 		V6.text(self, at, value, size, color)
 
-	func _button(name: String, label: String, ready_now: bool, fill: Color) -> void:
+	func _button(name: String, label: String, ready_now: bool, _fill: Color) -> void:
 		var r := a.button_rect(name)
 		var c := r.get_center()
 		var k := a._k
-		draw_circle(c, r.size.x * 0.5, Color("101c36", 0.92))
-		draw_circle(c, r.size.x * 0.5 - 7 * k, fill if ready_now else Color("3c4048"))
-		draw_arc(c, r.size.x * 0.5 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
-		_t(c + Vector2(0, 8 * k), label, int(22 * k))
+		var look: Array = {"attack": ["b_orange", "hammer"], "special": ["b_teal", "bell"], "companion": ["b_purple", "paw"], "swap": ["b_green", "ui/v4/i_star"]}[name]
+		KitArt.knob(self, String(look[0]), c, r.size.x * 0.5, String(look[1]), Color.WHITE if ready_now else Color(0.55, 0.55, 0.6))
+		if label != "":
+			_t(c + Vector2(0, r.size.y * 0.5 + 6 * k), label, int(20 * k))
 
 	func _draw() -> void:
 		var k := a._k
@@ -496,31 +494,21 @@ class Words extends Node2D:
 		for i in n:
 			var b: Dictionary = a.beats[i]
 			var p := Vector2(v.x * 0.5 + ((n - 1) * 0.5 - i) * gap, 82 * k)
-			var col := Color("9ad3e6") if b.inst == "bell" else Color("e8b94a")
-			if b.gone and not b.hit:
-				col = Color("55505e")
-			draw_circle(p, (7.0 if b.hit else 5.0) * k, col if b.hit or not b.gone else col)
-			if b.hit:
-				draw_circle(p, 3.0 * k, Color("fff0c4"))
-			if not nb.is_empty() and int(nb.n) == int(b.n):
-				draw_arc(p, 11.0 * k, 0, TAU, 16, Color("ffd27a"), 2.5)
+			var next: bool = not nb.is_empty() and int(nb.n) == int(b.n)
+			KitArt.mid(self, "drop" if b.inst == "bell" else "gold_drop", p, (26.0 if next else (20.0 if b.hit else 15.0)) * k,
+				Color(0.36, 0.34, 0.42) if b.gone and not b.hit else (Color.WHITE if b.hit or next else Color(0.8, 0.8, 0.8, 0.8)))
+			if next:
+				KitArt.mid(self, "ring", p, 40.0 * k, Color.WHITE, Time.get_ticks_msec() * 0.002)
 		# hearts of the grandfather
 		var h: Dictionary = a.hero()
 		for i in ceili(int(h.max) / 2.0):
-			var halves := clampi(int(h.hp) - i * 2, 0, 2)
-			var p := Vector2(130.0 + i * 34.0, 46.0) * k
-			draw_circle(p, 12 * k, Color("40202a"))
-			if halves > 0:
-				draw_circle(p, (11.0 if halves == 2 else 7.0) * k, Color("e0485a"))
-		draw_circle(Vector2(59, 57) * k, 33 * k, Color("101c36"))
-		draw_circle(Vector2(59, 57) * k, 27 * k, Color("7a5230"))
+			KitArt.heart(self, Vector2(130.0 + i * 38.0, 46.0) * k, 36 * k, int(h.hp) - i * 2)
+		KitArt.knob(self, "b_orange", Vector2(59, 49) * k, 34 * k)
 		var cfg: Dictionary = Party.load_cfg().helpers
 		for pair in [["helper", String(a.d.helper), a.barricade_used], ["helper2", String(a.d.helper2), a.slow_k > 1.0]]:
 			var r := a.button_rect(String(pair[0]))
-			draw_circle(r.get_center(), r.size.x * 0.5, Color("101c36"))
-			draw_circle(r.get_center(), r.size.x * 0.5 - 6 * k, Color("444444") if pair[2] else Color(String(cfg[pair[1]].color)))
-			_t(r.get_center() + Vector2(0, 7 * k), Strings.t("helper_%s_short" % pair[1]), int(20 * k))
-			_t(r.get_center() + Vector2(100 * k, 7 * k), Strings.t("ritual_tag_" + String(pair[1])), int(18 * k), Color("e6dcc4"))
+			KitArt.knob(self, "b_teal" if String(pair[0]) == "helper" else "b_green", r.get_center(), r.size.x * 0.46, "", Color(0.5, 0.5, 0.55) if pair[2] else Color.WHITE)
+			_t(r.get_center() + Vector2(104 * k, 7 * k), Strings.t("ritual_tag_" + String(pair[1])), int(18 * k), Color("e6dcc4"))
 		var two := String(a.cfg_now().get("inst", "s")).contains("b")
 		_button("attack", Strings.t("ritual_btn_stone"), true, Color("8a6a2f"))
 		if two:
@@ -528,13 +516,15 @@ class Words extends Node2D:
 		var pilo_now := String(a.d.companion) == "pilo_elder"
 		_button("companion", Strings.t("ritual_btn_pilo" if pilo_now else "ritual_btn_wall"),
 				not a.pilo_on if pilo_now else (a.wall_left == 0 and a.wall_cool <= 0.0), Color("7a5a9a") if pilo_now else Color("4f7a3a"))
-		_button("swap", "✦", true, Color("5f8f3a"))
+		_button("swap", "", true, Color("5f8f3a"))
 		var stick := Vector2(150 * k, v.y - 140 * k)
-		draw_circle(stick, 72 * k, Color(0.06, 0.11, 0.22, 0.5))
-		draw_circle(stick + a.move.limit_length(1.0) * 40.0 * k, 32 * k, Color(0.9, 0.85, 0.7, 0.75))
+		KitArt.mid(self, "ui/v4/g_ring", stick, 156 * k, Color(1, 1, 1, 0.8))
+		KitArt.mid(self, "ui/v4/b_blue", stick + a.move.limit_length(1.0) * 40.0 * k, 84 * k, Color(1, 1, 1, 0.95))
 		if a.miss_flash > 0.0:                                   # (H6: a purple rim, never a white flash)
-			draw_rect(Rect2(Vector2.ZERO, v), Color(0.36, 0.25, 0.48, a.miss_flash), false, 26.0 * k)
+			for i in 14:
+				var e := Vector2(0.5, 0.5) + Vector2.from_angle(TAU * i / 14.0) * Vector2(0.62, 0.66)
+				draw_texture_rect(BowShot._soft_dot(), Rect2(e * v - Vector2(260, 260) * k, Vector2(520, 520) * k), false, Color(0.36, 0.25, 0.48, a.miss_flash))
 		if a._say_t > 0.0 and a._said != "":
 			var w := GameFont.font("title").get_string_size(a._said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(26 * k)).x + 40 * k
-			draw_rect(Rect2((v.x - w) * 0.5, 108 * k, w, 42 * k), Color(0.03, 0.07, 0.1, 0.72))
+			KitArt.plate(self, Rect2((v.x - w) * 0.5 - 26 * k, 98 * k, w + 52 * k, 62 * k))
 			_t(Vector2(v.x * 0.5, 137 * k), a._said, int(26 * k), Color("ffe9a8"))

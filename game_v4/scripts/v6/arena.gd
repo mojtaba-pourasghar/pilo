@@ -1678,7 +1678,7 @@ class Floor extends Node2D:
 			var at3 := a.screen(Vector2(u, -0.04))
 			var r3 := (15.0 + 9.0 * fmod(i * 0.618, 1.0)) * a._k
 			KitArt.stand(self, kit, "rocks" if i % 3 == 0 else "rock", at3 + Vector2(0, 14) * a._k, r3 * 2.3, Color.WHITE, i % 2 == 1)
-			draw_line(at3 + Vector2(r3, 0), at3 + Vector2(r3 + sin(t * 1.7 + i) * 5.0 * a._k, -22.0 * a._k), Color("7c9a55"), 3.0)
+			KitArt.put(self, "ui/v4/grass", at3 + Vector2(r3, 12.0 * a._k), 40.0 * a._k, KitArt.tone(kit), i % 2 == 0, sin(t * 1.7 + i) * 0.05)
 		for side in [0.0, Arena.W]:
 			for j in 7:
 				var at4 := a.screen(Vector2(side, (j + 0.5) * Arena.H / 7.0))
@@ -1695,27 +1695,22 @@ class Floor extends Node2D:
 				_log(Vector2(high, 186.0 * a._k), 0.8)
 		for s in a.springs:                              # TASK_49: the two planting places (and the spring grown there)
 			var sp := a.screen(s.pos)
-			draw_circle(sp, 22.0 * a._k, Color("a58f66"))
+			KitArt.put(self, "soil", sp + Vector2(0, 14) * a._k, 40.0 * a._k)
 			if float(s.t) < 0.0:
-				draw_arc(sp, 30.0 * a._k, 0.0, TAU, 24, Color("8fe0d0"), 3.0)
+				KitArt.mid(self, "ring", sp, (64.0 + 5.0 * sin(t * 3.0)) * a._k, Color(0.7, 1.0, 0.95), t * 0.4)
 			else:
 				var k := 1.0 - clampf(float(s.t) / 1.5, 0.0, 1.0)
-				draw_rect(Rect2(sp + Vector2(-8, -30 * k) * a._k, Vector2(16, 30 * k) * a._k), Color("e8dcc0"))
-				draw_set_transform(sp + Vector2(0, -30 * k) * a._k, 0.0, Vector2(1.0, 0.5))
-				draw_circle(Vector2.ZERO, (14.0 + 22.0 * k) * a._k, Color("b38ad9"))
-				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				KitArt.put(self, "cap_purple", sp + Vector2(0, 8) * a._k, (30.0 + 56.0 * k) * a._k)
 		for m in a.d.get("trampolines", []):             # TASK_48 (L5-B): the mushroom trampolines (placeholder)
 			var tp := a.screen(Vector2(float(m[0]), float(m[1])))
-			draw_rect(Rect2(tp + Vector2(-14, -18) * a._k, Vector2(28, 18) * a._k), Color("d8c29a"))
-			draw_set_transform(tp + Vector2(0, -22) * a._k, 0.0, Vector2(1.0, 0.42))
-			draw_circle(Vector2.ZERO, float(a.d.get("trampoline_r", 0.7)) * 120.0 * a._k, Color("b0533f"))
-			draw_circle(Vector2.ZERO, float(a.d.get("trampoline_r", 0.7)) * 70.0 * a._k, Color("d98a5a"))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			KitArt.mushroom(self, "cap_red", tp.x, tp.y - 30.0 * a._k, float(a.d.get("trampoline_r", 0.7)) * 230.0 * a._k, tp.y + 8.0 * a._k)
 		for c in a.d.get("columns", []):                 # TASK_46: the lily columns (cover from the glare)
 			var cp := a.screen(Vector2(float(c[0]), float(c[1])))
 			if a.d.get("hills", false):                  # L3-B: mud hills (cover), placeholder
-				draw_colored_polygon(PackedVector2Array([cp + Vector2(-70, 0) * a._k, cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(72, 0) * a._k]), Color("7a5636"))
-				draw_colored_polygon(PackedVector2Array([cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(10, -100) * a._k]), Color("b98a5e"))
+				KitArt.put(self, "soil", cp + Vector2(0, 26) * a._k, 74.0 * a._k)
+				KitArt.put(self, "ch01_items/hazards/boulder_b", cp + Vector2(-22, 8) * a._k, 132.0 * a._k, KitArt.tone(kit))
+				KitArt.put(self, "boulder", cp + Vector2(40, 12) * a._k, 84.0 * a._k, KitArt.tone(kit), true)
+				KitArt.put(self, "ui/v4/grass", cp + Vector2(-58, 14) * a._k, 40.0 * a._k)
 				continue
 			KitArt.stand(self, kit, "pillar", cp + Vector2(0, 8) * a._k, 176.0 * a._k)
 		var secret: Dictionary = a.d.get("secret", {})
@@ -1725,35 +1720,34 @@ class Floor extends Node2D:
 			KitArt.stand(self, kit, "slab", lv + Vector2(0, 8) * a._k, 36.0 * a._k)
 		if secret.has("pipe"):                           # L3-B: the clay pipe on the east hill
 			var pp2 := a.screen(Vector2(secret.pipe[0], secret.pipe[1]))
-			draw_rect(Rect2(pp2 + Vector2(-26, -96) * a._k, Vector2(52, 30) * a._k), Color("8a6a4a"))
-			draw_circle(pp2 + Vector2(-26, -81) * a._k, 13 * a._k, Color("2a1d12"))
+			KitArt.stand(self, kit, "hollow", pp2 + Vector2(0, -60) * a._k, 50.0 * a._k)
 			if a._log_cool > 6.0:
 				for i in 5:
-					draw_circle(pp2 + Vector2(-40 - i * 26, -120 - 30 * sin(i * 0.8)) * a._k, (14 - i) * a._k, Color("6b4a2e"))
+					KitArt.mid(self, "smoke", pp2 + Vector2(-40 - i * 26, -110 - 30 * sin(i * 0.8)) * a._k, (44 - i * 4) * a._k)
 		if secret.has("log"):
 			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
 			KitArt.stand(self, kit, "log", lg + Vector2(0, 8) * a._k, 66.0 * a._k)
 			var bk := a.screen(Vector2(secret.basket[0], secret.basket[1]))
-			draw_arc(bk, 46 * a._k, 0, TAU, 28, Color("c8a15a"), 5.0)
-			draw_circle(bk, 40 * a._k, Color(0.5, 0.38, 0.18, 0.5))
+			KitArt.mid(self, "nest", bk, 78 * a._k)
 		var sec2: Dictionary = a.d.get("secret", {})
 		if sec2.has("hang"):                                 # TASK_47 (L4-B): the root hanging over the middle (falls when shot)
 			var hp2 := a.screen(Vector2(sec2.hang[0], sec2.hang[1]))
 			var drop := 0.0 if a._log_cool <= 0.0 else 150.0
-			draw_line(hp2 + Vector2(0, -330) * a._k, hp2 + Vector2(0, -170 + drop) * a._k, Color("3e5a2e"), 12.0 * a._k)
-			draw_circle(hp2 + Vector2(0, -170 + drop) * a._k, 22 * a._k, Color("4a3524"))
+			KitArt.fill(self, "braid_up", Rect2(hp2 + Vector2(-26, -350 + drop * 0.5) * a._k, Vector2(52, 190 + drop * 0.5) * a._k))
+			KitArt.mid(self, "root_foot", hp2 + Vector2(0, -160 + drop) * a._k, 46 * a._k)
 		if not a.spore.is_empty():                           # TASK_47 (L4-B): the purple spore cloud (#7E4FB0), never white (H6)
-			_oval(a.spore.pos, float(a.spore.r), Color(0.49, 0.31, 0.69, 0.32 + 0.1 * sin(a.glow_t * 3.0)), 0.0)
+			_cloud(a.spore.pos, float(a.spore.r), "spores", 0.8, t)
 		if sec2.has("soft"):                                 # TASK_47 (L4-A): the soft earth patch (darker, crumbly)
-			_oval(Vector2(sec2.soft[0], sec2.soft[1]), float(sec2.get("r", 0.6)), Color(0.42, 0.29, 0.18, 0.55), 0.0)
+			var sf := a.screen(Vector2(sec2.soft[0], sec2.soft[1]))
+			var sr := float(sec2.get("r", 0.6)) * 150.0 * a._k
+			KitArt.fill(self, "soil", Rect2(sf - Vector2(sr, sr * 0.42), Vector2(sr * 2.0, sr * 0.84)))
 		for p in a.pillars:                                  # TASK_51: the horn pillars (broken: a stump that shines)
 			var pp3 := a.screen(p.pos)
 			if p.broken:
 				draw_texture_rect(BowShot._soft_dot(), Rect2(pp3 - Vector2(110, 80) * a._k, Vector2(220, 160) * a._k), false, Color(0.95, 0.76, 0.42, 0.45))
-				draw_rect(Rect2(pp3 + Vector2(-20, -30) * a._k, Vector2(40, 30) * a._k), Color("c9a46a"))
+				KitArt.put(self, "root_foot", pp3 + Vector2(0, 10) * a._k, 46.0 * a._k, Color(1.3, 1.1, 0.75))
 			else:
-				draw_colored_polygon(PackedVector2Array([pp3 + Vector2(-24, 0) * a._k, pp3 + Vector2(-12, -130) * a._k, pp3 + Vector2(-34, -176) * a._k, pp3 + Vector2(-2, -146) * a._k, pp3 + Vector2(12, -188) * a._k, pp3 + Vector2(14, -120) * a._k, pp3 + Vector2(24, 0) * a._k]), Color("c9a46a"))
-				draw_line(pp3 + Vector2(-8, -8) * a._k, pp3 + Vector2(-2, -112) * a._k, Color("8a6a44"), 5.0 * a._k)
+				KitArt.put(self, "v3/l1_safe_nest_v3/10", pp3 + Vector2(0, 12) * a._k, 200.0 * a._k, Color(1.35, 1.12, 0.78), int(p.pos.x * 10.0) % 2 == 0)
 		if a.chasm >= 0.0:                                   # Q166: the opening: ragged rocky edges, dark below
 			var half := float(a.d.lullaby.chasm.half)
 			var left := PackedVector2Array()
@@ -1764,28 +1758,25 @@ class Floor extends Node2D:
 				right.append(a.screen(Vector2(a.chasm + half + 0.09 * sin(i * 3.1 + 1.0), vv)))
 			var back := right.duplicate()
 			back.reverse()
-			draw_colored_polygon(left + back, Color("151a22"))
+			draw_colored_polygon(left + back, Color("151a22"))        # (the dark below; its rim is painted rock)
 			for edge in [left, right]:
 				for q in edge:
-					draw_circle(q, 9.0 * a._k, Color("6b6656"))
+					KitArt.stand(self, kit, "rock", q + Vector2(0, 12) * a._k, 30.0 * a._k)
 			if a.bridged:                                    # Pilo's long warm body across it
 				var bv := float(a.d.lullaby.chasm.v)
-				draw_line(a.screen(Vector2(a.chasm - half - 0.15, bv)), a.screen(Vector2(a.chasm + half + 0.15, bv)), Color("c9682e"), 46.0 * a._k)
-				draw_line(a.screen(Vector2(a.chasm - half - 0.15, bv)) + Vector2(0, -12) * a._k, a.screen(Vector2(a.chasm + half + 0.15, bv)) + Vector2(0, -12) * a._k, Color("f0954a"), 14.0 * a._k)
+				var b0 := a.screen(Vector2(a.chasm - half - 0.15, bv))
+				var b1 := a.screen(Vector2(a.chasm + half + 0.15, bv))
+				KitArt.span(self, "root_log", b0, b1, 58.0 * a._k, Color(1.5, 0.82, 0.42))
+				KitArt.mid(self, "art_pass/named/fox_face", b1 + Vector2(6, -24) * a._k, 64.0 * a._k)
 		for kn in a.knots:                                   # Q166: the root shield's knots, and the roots up to it
 			var kp := a.screen(kn)
-			draw_line(kp, a.screen(a.boss.pos) + Vector2(0, -60) * a._k, Color("4a3524"), 7.0 * a._k)
-			for j in 3:
-				draw_circle(kp + Vector2((j - 1) * 15.0, -12.0 - 9.0 * (j % 2)) * a._k, 15.0 * a._k, Color("6d4a2c"))
-			draw_circle(kp + Vector2(0, -26) * a._k, 6.0 * a._k, Color("9fc46a"))
+			KitArt.span(self, "v3/long_branches_v4/00", kp, a.screen(a.boss.pos) + Vector2(0, -60) * a._k, 26.0 * a._k)
+			KitArt.put(self, "root_foot", kp + Vector2(0, 14) * a._k, 58.0 * a._k)
+			KitArt.put(self, "art_pass/named/sprout", kp + Vector2(0, -30) * a._k, 26.0 * a._k)
 		for f in a.fawns:                                    # Q166: smoke-stricken fawns (placeholder), purple smoke round them
 			var fp := a.screen(f.pos)
-			_oval(f.pos, 0.34, Color(0.36, 0.25, 0.48, 0.35), 0.0)
-			draw_rect(Rect2(fp + Vector2(-22, -44) * a._k, Vector2(40, 24) * a._k), Color("a5794a"))
-			draw_circle(fp + Vector2(24, -50) * a._k, 13.0 * a._k, Color("b98a58"))
-			for lx in [-18.0, -6.0, 6.0, 14.0]:
-				draw_line(fp + Vector2(lx, -22) * a._k, fp + Vector2(lx, 0) * a._k, Color("7a5230"), 5.0 * a._k)
-			draw_circle(fp + Vector2(28, -52) * a._k, 3.0 * a._k, Color("c79be0"))
+			KitArt.put(self, "art_pass/named/antlerion", fp + Vector2(0, 6) * a._k, 78.0 * a._k, Color(1.05, 0.86, 0.72), true)
+			_cloud(f.pos, 0.36, "smoke_low", 0.75, t)
 		if a.in_lullaby():                                   # the three notes: a ring that closes on the beat
 			var period := a.beat_len()
 			var close := 1.0 - fposmod(a.beat_t, period) / period
@@ -1794,18 +1785,16 @@ class Floor extends Node2D:
 				_oval(a.notes[i], 0.5, Color(0.94, 0.63, 0.23, 0.5) if on else Color(0.42, 0.34, 0.55, 0.35), 0.0)
 				_oval(a.notes[i], 0.5 + 0.45 * close, Color(1.0, 0.82, 0.48, 0.06), 1.0)
 				var np := a.screen(a.notes[i]) + Vector2(0, -20) * a._k
-				draw_circle(np, 9.0 * a._k, Color("ffd27a"))
-				draw_line(np + Vector2(8, 0) * a._k, np + Vector2(8, -34) * a._k, Color("ffd27a"), 4.0 * a._k)
-				for n in i + 1:                              # one, two or three flags: which note it is
-					draw_line(np + Vector2(8, -34 + 9 * n) * a._k, np + Vector2(22, -26 + 9 * n) * a._k, Color("ffd27a"), 4.0 * a._k)
+				KitArt.mid(self, "ui/v4/gl_music", np + Vector2(0, -10) * a._k, 46.0 * a._k)
+				for n in i + 1:                              # one, two or three stars: which note it is
+					KitArt.mid(self, "spark", np + Vector2((n - i * 0.5) * 20.0, 22.0) * a._k, 24.0 * a._k)
 		if not a.mist.is_empty():                            # Murk mist (#5B3F7A): it hides what lies under it
 			for sp2 in a.mist.spots:
 				var cleared := false
 				for p in a.pillars:
 					cleared = cleared or (p.broken and (p.pos as Vector2).distance_to(sp2) < 1.6)
 				if not cleared:
-					for ring in 3:
-						_oval(sp2, float(a.mist.r) * (1.0 - 0.22 * ring), Color(0.36, 0.25, 0.48, 0.34), 0.0)
+					_cloud(sp2, float(a.mist.r), "spores", 0.9, t)
 		# telegraphs: where it will hit, filling as the moment comes
 		if String(a.boss.state) == "tele":
 			var at: Dictionary = a.boss.attack
@@ -1824,7 +1813,7 @@ class Floor extends Node2D:
 							x1 = clampf(float(a.boss.pos.x) + float(at.len), 0.0, Arena.W)
 					else:
 						hw = 0.55
-					draw_colored_polygon(PackedVector2Array([a.screen(Vector2(x0, r - hw)), a.screen(Vector2(x1, r - hw)), a.screen(Vector2(x1, r + hw)), a.screen(Vector2(x0, r + hw))]), col)
+					_strip(Vector2(x0, r), Vector2(x1, r), hw, col, k, bool(at.get("both", false)), t)
 				"radius":
 					_oval(a.boss.pos, float(at.r), col, k)
 				"circles":
@@ -1843,6 +1832,9 @@ class Floor extends Node2D:
 						var an := float(at.angle) - half + 2.0 * half * i / 8.0
 						pts.append(a.screen((a.boss.pos as Vector2) + Vector2.from_angle(an) * float(at.get("len", 4.5))))
 					draw_colored_polygon(pts, col)
+					for i in 3:
+						var an2 := float(at.angle) + half * 0.62 * (i - 1)
+						_arrows(a.boss.pos, (a.boss.pos as Vector2) + Vector2.from_angle(an2) * float(at.get("len", 4.5)), k, t)
 				"glow":                                  # the lantern swells and hums (amber, never white: H6)
 					var bp := a.screen(a.boss.pos) + Vector2(0, -150) * a._k
 					var gc := Color(String(a.d.get("glow_color", "ffb84a")))     # (L3-B Murk: purple #7E4FB0)
@@ -1857,20 +1849,19 @@ class Floor extends Node2D:
 				"cracks":
 					for an in at.angles:
 						var f: Vector2 = at.from
-						draw_line(a.screen(f), a.screen(f + Vector2.from_angle(float(an)) * float(at.get("len", 4.5))), col, 2.0 * float(at.get("w", 0.35)) * 60.0 * a._k * (0.5 + 0.5 * k))
+						_strip(f, f + Vector2.from_angle(float(an)) * float(at.get("len", 4.5)), float(at.get("w", 0.35)), col, k, false, t)
 				"rhythm":                                # TASK_47: the raised roots glow one by one (the notes), amber
 					var cols: Array = a.d.get("columns", [])
 					for i in cols.size():
 						var on := k * cols.size() > i
 						_oval(Vector2(cols[i][0], cols[i][1]), 0.5, Color(1.0, 0.82, 0.48, 0.55 if on else 0.08), k)
 				"reflect":
-					draw_arc(a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 40.0, -110.0) * a._k, 90.0 * a._k, -1.3 if a.boss.face > 0 else PI - 1.3, 1.3 if a.boss.face > 0 else PI + 1.3, 24, Color(0.6, 0.85, 1.0, 0.5 + 0.4 * k), 10.0)
+					var rc := a.screen(a.boss.pos) + Vector2(float(a.boss.face) * 100.0, -110.0) * a._k
+					KitArt.fill(self, "swirl", Rect2(rc - Vector2(44, 110) * a._k, Vector2(88, 220) * a._k), Color(0.55, 0.85, 1.25, 0.5 + 0.5 * k))
 		for p in a.heals:                                # a heart lies on the floor: taken only when hurt
 			var at2 := a.screen(p.pos) + Vector2(0, -14.0 - 5.0 * sin(float(p.t) * 4.0)) * a._k
 			draw_texture_rect(BowShot._soft_dot(), Rect2(at2 - Vector2(40, 40) * a._k, Vector2(80, 80) * a._k), false, Color(1.0, 0.45, 0.55, 0.5))
-			draw_circle(at2 + Vector2(-7, -3) * a._k, 9 * a._k, Color("e0485a"))
-			draw_circle(at2 + Vector2(7, -3) * a._k, 9 * a._k, Color("e0485a"))
-			draw_colored_polygon(PackedVector2Array([at2 + Vector2(-15.5, 0) * a._k, at2 + Vector2(15.5, 0) * a._k, at2 + Vector2(0, 17) * a._k]), Color("e0485a"))
+			KitArt.heart(self, at2, 46.0 * a._k, 2)
 		if float(a.boss.get("flash", 0.0)) > 0.0:
 			draw_texture_rect(BowShot._soft_dot(), Rect2(a.screen(a.boss.pos) - Vector2(190, 260) * a._k, Vector2(380, 380) * a._k), false, Color(1.0, 0.92, 0.55, float(a.boss.flash)))
 		if a.giant_t > 0.6:                                  # Pilo's body is the bridge up to the antler
@@ -1878,14 +1869,11 @@ class Floor extends Node2D:
 			var to := a.screen(a.boss.pos) + Vector2(0, -250) * a._k
 			var reach := clampf((a.giant_t - 0.6) / 1.4, 0.0, 1.0)
 			var tip := from.lerp(to, reach)
-			draw_line(from, tip, Color("c9682e"), 30.0 * a._k)
-			draw_line(from + Vector2(0, -8) * a._k, tip + Vector2(0, -8) * a._k, Color("f0954a"), 10.0 * a._k)
+			KitArt.span(self, "root_log", from, tip, 46.0 * a._k, Color(1.5, 0.82, 0.42))
 			if reach >= 1.0:                                 # the amber heart is free
 				var hp3 := to + Vector2(0, -60.0 - 30.0 * sin(a.giant_t * 3.0)) * a._k
 				draw_texture_rect(BowShot._soft_dot(), Rect2(hp3 - Vector2(90, 90) * a._k, Vector2(180, 180) * a._k), false, Color(0.94, 0.63, 0.23, 0.8))
-				draw_circle(hp3 + Vector2(-11, -5) * a._k, 14 * a._k, Color("f0a13a"))
-				draw_circle(hp3 + Vector2(11, -5) * a._k, 14 * a._k, Color("f0a13a"))
-				draw_colored_polygon(PackedVector2Array([hp3 + Vector2(-24, 0) * a._k, hp3 + Vector2(24, 0) * a._k, hp3 + Vector2(0, 26) * a._k]), Color("f0a13a"))
+				KitArt.mid(self, "heart", hp3, 62.0 * a._k, Color(1.0, 1.0, 0.7))
 		for m in a.members:
 			_shadow(a.screen(m.pos), 46.0)
 		_shadow(a.screen(a.boss.pos), 120.0)
@@ -1897,26 +1885,90 @@ class Floor extends Node2D:
 	func _shadow(at: Vector2, w: float) -> void:
 		draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(w, w * 0.28) * a._k, Vector2(w, w * 0.28) * 2.0 * a._k), false, Color(0.02, 0.04, 0.03, 0.55))
 
+	## the mark on the ground: a soft light over exactly the place that is hit, a painted ring at its rim, a second one that closes
 	func _oval(c: Vector2, r: float, col: Color, k: float) -> void:
 		var pts := PackedVector2Array()
+		var uv := PackedVector2Array()
+		var ring := PackedVector2Array()
+		var ring2 := PackedVector2Array()
+		var ruv := PackedVector2Array()
 		for i in 28:
-			var an := TAU * i / 28.0
-			pts.append(a.screen(c + Vector2.from_angle(an) * r))
-		draw_colored_polygon(pts, col)
-		var inner := PackedVector2Array()
-		for i in 29:
-			inner.append(a.screen(c + Vector2.from_angle(TAU * i / 28.0) * r * maxf(0.05, k)))
-		draw_polyline(inner, Color(1.0, 0.8, 0.4, 0.85), 3.0)
+			var v := Vector2.from_angle(TAU * i / 28.0)
+			pts.append(a.screen(c + v * r))
+			uv.append(Vector2(0.5, 0.5) + v * 0.3)
+			ring.append(a.screen(c + v * r * 1.06))
+			ring2.append(a.screen(c + v * r * maxf(0.12, k)))
+			ruv.append(Vector2(0.5, 0.5) + v * 0.5)
+		draw_colored_polygon(pts, Color(col, minf(1.0, col.a * 1.35)), uv, BowShot._soft_dot())
+		draw_colored_polygon(ring, Color(col.r * 0.6 + 0.4, col.g * 0.7 + 0.3, col.b * 0.8 + 0.2, minf(0.7, 0.25 + col.a * 0.7)), ruv, KitArt.pic("swirl"))
+		if k > 0.0 and k < 1.0:
+			draw_colored_polygon(ring2, Color(1.0, 0.82, 0.5, 0.9), ruv, KitArt.pic("ring"))
+
+	## smoke or spores lying over a place
+	func _cloud(c: Vector2, r: float, name: String, al: float, t: float) -> void:
+		for i in 5:
+			var v := Vector2.from_angle(TAU * i / 5.0 + 0.4) * r * (0.55 if i > 0 else 0.0)
+			KitArt.mid(self, name, a.screen(c + v) + Vector2(sin(t * 0.9 + i * 2.0) * 8.0, -14.0) * a._k, r * 150.0 * a._k, Color(1, 1, 1, al), 0.0, i % 2 == 0)
+
+	## a strip that will be hit: soft at both long sides, painted arrows run along it
+	func _strip(p: Vector2, q: Vector2, hw: float, col: Color, k: float, both: bool, t: float) -> void:
+		var n := (q - p).normalized().orthogonal() * hw
+		var no := Color(col, col.a * 0.35)
+		for s in [-1.0, 1.0]:
+			draw_polygon(PackedVector2Array([a.screen(p), a.screen(q), a.screen(q + n * s), a.screen(p + n * s)]), PackedColorArray([col, col, no, no]))
+		if both:
+			_arrows(p.lerp(q, 0.5), p, k, t)
+			_arrows(p.lerp(q, 0.5), q, k, t)
+		else:
+			_arrows(p, q, k, t)
+
+	func _arrows(p: Vector2, q: Vector2, k: float, t: float) -> void:
+		var n := maxi(1, int(p.distance_to(q) / 0.9))
+		var turn := (a.screen(q) - a.screen(p)).angle()
+		for i in n:
+			var u := (i + fmod(t * 1.6, 1.0)) / n
+			KitArt.mid(self, "arrow_right", a.screen(p.lerp(q, u)), 34.0 * a._k, Color(1.0, 0.62, 0.45, (0.35 + 0.6 * k) * minf(1.0, 5.0 * minf(u, 1.0 - u))), turn)
 
 
 ## the words, bars, hearts, chain icons and buttons
 class Front extends Node2D:
 	var a: Arena
+	const CHAIN_PIC := {"shield": "ui/v4/i_friends", "spark": "spark", "hammer": "hammer", "tool": "gear", "aim": "ui/v4/i_bow", "plank": "ch01_items/hazards/plank", "rope": "v3/vines_v3/12",
+		"bind": "lattice", "hook": "hook", "song": "ui/v4/gl_music", "flash": "ui/v4/i_star", "jump": "arrow_up", "tramp": "cap_red", "horn": "v3/l1_safe_nest_v3/10"}
 
 	func _ready() -> void:
 		z_index = 50
 
+	var _faced := false
+
+	static func face(on: Node, who: String, at: Vector2, k: float) -> void:
+		var rig: Node2D
+		if who == "arsam":
+			rig = ArsamRig.new()
+			(rig as ArsamRig).set_base_scale(170.0 / 750.0)
+		elif who == "grandfather":
+			rig = GrandfatherRig.new()
+			(rig as GrandfatherRig).build("grandfather_v6")
+			(rig as GrandfatherRig).set_base_scale(170.0 / 778.0)
+		else:
+			rig = BlankRig.make(who)
+			(rig as BlankRig).scale *= 170.0 / (rig as BlankRig).height
+			(rig as BlankRig).tick(0.05)
+		var window := Control.new()
+		window.clip_contents = true
+		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		window.size = Vector2(50, 52) * k
+		window.position = at + Vector2(10, 9) * k
+		on.add_child(window)
+		rig.position = Vector2(25, 170) * k
+		rig.scale *= k
+		window.add_child(rig)
+
 	func _process(_delta: float) -> void:
+		if not _faced and a.members.size() > 2:          # the faces of the hero and of the helper, painted (head and chest in the ring)
+			_faced = true
+			face(self, String(a.members[0].who), Vector2(24, 14) * a._k, a._k)
+			face(self, String(a.members[2].who), a.button_rect("helper").position, a._k)
 		queue_redraw()
 
 	func _t(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
@@ -1926,12 +1978,10 @@ class Front extends Node2D:
 		if a.blind > 0.0:                                 # TASK_46 (H6): the glare: dark edges with a teal rim, never a white flash
 			var v := a._view
 			var al := clampf(a.blind / 0.6, 0.0, 1.0)
-			for r in 6:
-				var m := (6 - r) * 46.0 * a._k
-				draw_rect(Rect2(Vector2.ZERO, Vector2(v.x, m)), Color(0.04, 0.09, 0.1, 0.16 * al))
-				draw_rect(Rect2(Vector2(0, v.y - m), Vector2(v.x, m)), Color(0.04, 0.09, 0.1, 0.16 * al))
-				draw_rect(Rect2(Vector2.ZERO, Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
-				draw_rect(Rect2(Vector2(v.x - m * 1.4, 0), Vector2(m * 1.4, v.y)), Color(0.04, 0.09, 0.1, 0.16 * al))
+			for i in 14:
+				var e := Vector2(0.5, 0.5) + Vector2.from_angle(TAU * i / 14.0) * Vector2(0.62, 0.66)
+				var rr := 330.0 * a._k
+				draw_texture_rect(BowShot._soft_dot(), Rect2(e * v - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, Color(0.04, 0.09, 0.1, 0.85 * al))
 		if a.dark_t > 0.0:                                # TASK_46 (L3-B): the dark: only the purple lantern and its bubbles show (no white)
 			var vv := a._view
 			draw_rect(Rect2(Vector2.ZERO, vv), Color(0.03, 0.05, 0.08, 0.88 * clampf(a.dark_t / 0.4, 0.0, 1.0)))
@@ -1939,7 +1989,7 @@ class Front extends Node2D:
 			draw_texture_rect(BowShot._soft_dot(), Rect2(lp - Vector2(60, 60) * a._k, Vector2(120, 120) * a._k), false, Color(String(a.d.get("glow_color", "7e4fb0"))))
 			for i in 4:
 				var bt := fmod(a.dark_t * 1.3 + i * 0.25, 1.0)
-				draw_arc(lp + Vector2(sin(i * 2.1) * 40.0, 60.0 - 140.0 * bt) * a._k, (6.0 + 4.0 * i) * a._k, 0, TAU, 14, Color(0.49, 0.31, 0.69, 0.7 * (1.0 - bt)), 2.0)
+				KitArt.mid(self, "v3/smoke_fish_fx_v3/05", lp + Vector2(sin(i * 2.1) * 40.0, 60.0 - 140.0 * bt) * a._k, (18.0 + 8.0 * i) * a._k, Color(1, 1, 1, 1.0 - bt))
 		var k := a._k
 		var v := a._view
 		if a.fall_t > 0.0:
@@ -1948,46 +1998,40 @@ class Front extends Node2D:
 			var at5 := Vector2(to.x, lerpf(186.0 * k, to.y, f * f))
 			KitArt.stand(self, "new", "log", at5, 96.0 * k, Color(1, 1, 1, minf(1.0, a.fall_t * 2.0)))
 		var bar := Rect2(v.x * 0.5 - 260 * k, 26 * k, 520 * k, 26 * k)
-		draw_rect(bar.grow(4), Color("101c36"))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(a.boss.hp) / 100.0, bar.size.y)), Color("c0533f"))
-		draw_rect(bar.grow(4), Color("e8b94a"), false, 3.0)
+		var ft := KitArt.pic("ui/v4/f_bar_fill")
+		KitArt.plate(self, Rect2(bar.position - Vector2(64, 25) * k, bar.size + Vector2(128, 50) * k), "ui/v4/f_bar")
+		draw_texture_rect_region(ft, Rect2(bar.position, Vector2(bar.size.x * float(a.boss.hp) / 100.0, bar.size.y)), Rect2(90, 20, 130, 45), Color(1.0, 0.42, 0.3))
 		_t(Vector2(v.x * 0.5, 80 * k), Strings.t(String(a.d.boss.name)), int(26 * k), Color("ffe9a8"))
 		# the chain: the icons of the roles in their order (the next one lit)
 		var chain: Array = a.d.chain
 		for i in chain.size():
 			var c := Vector2(v.x * 0.5 + (i - (chain.size() - 1) * 0.5) * 96.0 * k, 118 * k)
 			var lit: bool = i == a.chain_i and a.window_t <= 0.0 and not a.resting() and not a.gated()
-			draw_circle(c, (26.0 if lit else 21.0) * k, Color("e8b94a") if i < a.chain_i or a.window_t > 0.0 else (Color("2f7d4f") if lit else Color("26334f")))
-			_t(c + Vector2(0, 7 * k), Strings.t("chain_" + String(chain[i].icon)), int(18 * k))
+			var done: bool = i < a.chain_i or a.window_t > 0.0
+			KitArt.knob(self, "b_orange" if done else ("b_green" if lit else "b_blue"), c, (27.0 + 2.0 * sin(Time.get_ticks_msec() * 0.006) if lit else 21.0) * k,
+				String(CHAIN_PIC.get(String(chain[i].icon), "ui/v4/i_star")), Color.WHITE if done or lit else Color(0.6, 0.62, 0.7), 1.2)
+			_t(c + Vector2(0, 42 * k), Strings.t("chain_" + String(chain[i].icon)), int(17 * k), Color("fff6dc") if done or lit else Color("b8b4a4"))
 		if a.in_lullaby():                                   # three notes of this lullaby, three lullabies
 			for i in 3:
-				draw_circle(Vector2(v.x * 0.5 + (i - 1) * 56.0 * k, 118 * k), 16.0 * k, Color("e8b94a") if i < a.song_step * 3 / int(a.d.lullaby.get("steps", 3)) else Color("26334f"))
-				draw_circle(Vector2(v.x * 0.5 + (i - 1) * 30.0 * k, 156 * k), 8.0 * k, Color("9fe6c8") if i < a.lullabies else Color("26334f"))
+				KitArt.mid(self, "ui/v4/gl_music", Vector2(v.x * 0.5 + (i - 1) * 56.0 * k, 118 * k), 42.0 * k, Color.WHITE if i < a.song_step * 3 / int(a.d.lullaby.get("steps", 3)) else Color(0.4, 0.42, 0.5))
+				KitArt.mid(self, "ui/v4/i_star", Vector2(v.x * 0.5 + (i - 1) * 34.0 * k, 158 * k), 26.0 * k, Color.WHITE if i < a.lullabies else Color(0.35, 0.37, 0.45))
 		if a.window_t > 0.0:
-			_t(Vector2(v.x * 0.5, 166 * k), Strings.t("arena_window"), int(28 * k), Color("9fe6c8"))
+			_t(Vector2(v.x * 0.5, 188 * k), Strings.t("arena_window"), int(28 * k), Color("9fe6c8"))
 		# portraits and hearts (rule 20): every member 3
 		for i in a.members.size():
 			var m: Dictionary = a.members[i]
 			var at := Vector2(24, 14 + i * 78) * k
 			if i > 0:
 				at = a.button_rect("companion" if i == 1 else "helper").position
-			var col := Color("7a5230") if i == 0 else (Color("c9932e") if i == 1 else Color(String(Party.load_cfg().helpers[String(a.d.helper)].color)))
 			if i != 1 and i != 3:
-				draw_circle(at + Vector2(35, 35) * k, 33 * k, Color("101c36"))
-				draw_circle(at + Vector2(35, 35) * k, 27 * k, col if not m.downed else Color("444444"))
-				if i == 2:
-					_t(at + Vector2(35, 43) * k, Strings.t("helper_%s_short" % a.d.helper), int(20 * k))
-					if m.cool > 0.0:
-						draw_arc(at + Vector2(35, 35) * k, 33 * k, -PI / 2, -PI / 2 + TAU * clampf(m.cool / 10.0, 0.0, 1.0), 32, Color("101c36"), 9.0)
-			var hx := 130.0 * k
-			var hy := (22.0 + i * 30.0) * k
-			draw_circle(Vector2(108.0 * k, hy + 8 * k), 8 * k, col)          # whose row it is (the colour of the portrait)
+				KitArt.knob(self, "b_teal" if i == 2 else "b_orange", at + Vector2(35, 35) * k, 34 * k, "", Color.WHITE if not m.downed else Color(0.45, 0.45, 0.5))
+				if i == 2 and m.cool > 0.0:
+					KitArt.progress(self, at + Vector2(35, 35) * k, 42 * k, 1.0 - clampf(m.cool / 10.0, 0.0, 1.0))
+			var hx := 138.0 * k
+			var hy := (30.0 + i * 32.0) * k
+			KitArt.mid(self, ["ui/v4/i_hero", "paw", "ui/v4/i_friends", "ui/v4/i_friends"][mini(i, 3)], Vector2(110.0 * k, hy), 27 * k)      # whose row it is
 			for h in ceili(int(m.max) / 2.0):
-				var halves := clampi(int(m.hp) - h * 2, 0, 2)
-				var p := Vector2(hx + h * 34.0 * k, hy + 8 * k)
-				draw_circle(p, 12 * k, Color("40202a"))
-				if halves > 0:
-					draw_circle(p, (11.0 if halves == 2 else 7.0) * k, Color("e0485a"))
+				KitArt.heart(self, Vector2(hx + h * 33.0 * k, hy), 31 * k, int(m.hp) - h * 2)
 			if m.downed and i > 0:
 				_t(a.screen(m.pos) + Vector2(0, -130 * k), Strings.t("arena_revive"), int(20 * k), Color("ffd27a"))
 		for n in ["attack", "dodge", "special", "companion"]:
@@ -2000,25 +2044,23 @@ class Front extends Node2D:
 				ready_now = a.dodge_cool <= 0.0
 			elif n == "companion":
 				ready_now = a.companion().cool <= 0.0
-			draw_circle(c, r.size.x * 0.5, Color("101c36", 0.92))
-			draw_circle(c, r.size.x * 0.5 - 7 * k, Color("2f5a7d") if ready_now else Color("3c4048"))
-			draw_arc(c, r.size.x * 0.5 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
-			if n == "special":
-				draw_arc(c, r.size.x * 0.5 + 6 * k, -PI / 2, -PI / 2 + TAU * a.special, 32, Color("9fe6c8"), 6.0)
-			_t(c + Vector2(0, 8 * k), Strings.t("btn_bridge" if n == "companion" and a.chasm >= 0.0 and not a.bridged else ("order_stay" if n == "companion" and a.in_lullaby() else "btn_" + n)), int(24 * k))
+			var pic: Array = {"attack": ["b_red", "ui/v4/i_bow" if String(a.members[0].who) == "arsam" else "hammer"], "dodge": ["b_teal", "wind"], "special": ["b_purple", "ui/v4/i_star"], "companion": ["b_orange", "paw"]}[n]
+			KitArt.knob(self, String(pic[0]), c, r.size.x * 0.5, String(pic[1]), Color.WHITE if ready_now else Color(0.55, 0.55, 0.6))
+			if n == "special" and a.special < 1.0:
+				KitArt.progress(self, c, r.size.x * 0.5 + 8 * k, a.special)
+			_t(c + Vector2(0, r.size.y * 0.5 + 4 * k), Strings.t("btn_bridge" if n == "companion" and a.chasm >= 0.0 and not a.bridged else ("order_stay" if n == "companion" and a.in_lullaby() else "btn_" + n)), int(20 * k))
 		if a.swap_t > 0.0:                                  # TASK_49: ✦ call the other companion (between the phases)
 			var sr := a.button_rect("swap")
-			draw_circle(sr.get_center(), sr.size.x * 0.5, Color("101c36", 0.92))
-			draw_circle(sr.get_center(), sr.size.x * 0.5 - 7 * k, Color("5f8f3a"))
-			draw_arc(sr.get_center(), sr.size.x * 0.5 - 3 * k, -PI / 2, -PI / 2 + TAU * a.swap_t / float(a.d.get("swap_secs", 6.0)), 40, Color("ffd27a"), 6.0)
-			_t(sr.get_center() + Vector2(0, 8 * k), "✦", int(30 * k))
+			KitArt.knob(self, "b_green", sr.get_center(), sr.size.x * 0.5, "ui/v4/i_friends")
+			KitArt.progress(self, sr.get_center(), sr.size.x * 0.5 + 8 * k, a.swap_t / float(a.d.get("swap_secs", 6.0)))
 		var stick := Vector2(150 * k, v.y - 140 * k)
-		draw_circle(stick, 72 * k, Color(0.06, 0.11, 0.22, 0.5))
-		draw_circle(stick + a.move.limit_length(1.0) * 40.0 * k, 32 * k, Color(0.9, 0.85, 0.7, 0.75))
+		KitArt.mid(self, "ui/v4/g_ring", stick, 156 * k, Color(1, 1, 1, 0.8))
+		KitArt.mid(self, "ui/v4/b_blue", stick + a.move.limit_length(1.0) * 40.0 * k, 84 * k, Color(1, 1, 1, 0.95))
 		for s in a.shots:
 			var p := a.screen(s.pos) + Vector2(0, -80 * k)
-			draw_line(p - (s.vel as Vector2).normalized() * 34.0 * k, p, Color("ffe9a8") if not s.get("back_to_hero", false) else Color("ff8a7a"), 6.0)
+			var back := bool(s.get("back_to_hero", false))
+			KitArt.mid(self, "bow/arrow", p, 13.0 * k, Color(1.0, 0.6, 0.5) if back else Color.WHITE, (s.vel as Vector2).angle())
 		if a._say_t > 0.0 and a._said != "":
 			var w := GameFont.font("title").get_string_size(a._said, HORIZONTAL_ALIGNMENT_LEFT, -1, int(26 * k)).x + 40 * k
-			draw_rect(Rect2((v.x - w) * 0.5, 190 * k, w, 42 * k), Color(0.03, 0.07, 0.1, 0.7))
-			_t(Vector2(v.x * 0.5, 219 * k), a._said, int(26 * k), Color("ffe9a8"))
+			KitArt.plate(self, Rect2((v.x - w) * 0.5 - 26 * k, 200 * k, w + 52 * k, 62 * k))
+			_t(Vector2(v.x * 0.5, 240 * k), a._said, int(26 * k), Color("ffe9a8"))

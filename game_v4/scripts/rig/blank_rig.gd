@@ -9,8 +9,17 @@ extends Node2D
 ## heroes' own parts in other hair, clothes and colours (tools/build_helper_rigs.py: a PLACEHOLDER until their own sheets), with the
 ## heroes' own rig code (walk cycle, breath, jump, work); Verdlin its own art (data/rig_verdlin.json). The caller sees no difference.
 
-const PAINT := {"tamrel": "tamrel", "fenwyl": "fenwyl", "kimar": "kimar", "zago": "zago", "dravo": "dravo", "quorin": "quorin",
+const PAINT := {"leaf_man": "perin", "tamrel": "tamrel", "fenwyl": "fenwyl", "kimar": "kimar", "zago": "zago", "dravo": "dravo", "quorin": "quorin",
 	"perin": "perin", "tasho": "tasho", "verdlin_elder": "verdlin"}
+## Step 130 (Q177 row 3): every creature that has no sheet of its own yet wears the nearest painted one in another colour (until its own
+## art comes): a cut-out rig ("rig"), or the two painted pictures of an ambient animal ("frames": resting / moving).
+const CREATURE := {
+	"nimbeak": {"frames": ["bird_sit", "bird_fly"], "mod": [0.72, 0.9, 1.15], "fly": true}, "smoke_crow": {"frames": ["bird_sit", "bird_fly"], "mod": [0.42, 0.38, 0.75], "fly": true},
+	"dustwing": {"frames": ["butterfly_a", "butterfly_b"], "mod": [1.0, 0.92, 0.78], "fly": true}, "rootstomp": {"rig": "en02_barkshield_freed", "mod": [1.0, 0.95, 0.85]},
+	"shardling": {"rig": "en02_barkshield_freed", "mod": [0.62, 0.95, 1.3]}, "brinelet": {"rig": "smoke_fish", "mod": [0.6, 1.1, 1.15]},
+	"burrling": {"rig": "en06_spinroot_freed", "mod": [1.05, 0.95, 0.8]}, "root_beetle": {"rig": "en06_spinroot_murk", "mod": [0.85, 0.75, 0.95]},
+	"capling": {"rig": "en01_murkling_freed", "mod": [0.95, 0.8, 0.62], "cap": true}, "antlet": {"rig": "antlerion_calm", "mod": [1.05, 0.98, 0.9]},
+	"echo": {"rig": "en01_murkling_murk", "mod": [0.62, 0.85, 1.35, 0.85]}}
 const STRIDE := {"grandfather": [1.12, 1.62], "arsam": [0.95, 1.42]}      ## ground covered in one cycle of the legs, in heights: walk, run
 const TALL := {"grandfather": 778.0, "arsam": 750.0, "verdlin": 860.0}      ## crown to sole, rig px
 static var _db := {}
@@ -56,6 +65,9 @@ func build(who_name: String) -> bool:
 	if PAINT.has(who):
 		_t = randf() * 7.0
 		return _build_paint(String(PAINT[who]))
+	if CREATURE.has(who):
+		_t = randf() * 7.0
+		return _build_creature(CREATURE[who])
 	var pending: Array = parts.keys()
 	while not pending.is_empty():
 		var progressed := false
@@ -102,10 +114,115 @@ func _build_paint(rig_name: String) -> bool:
 		if paint.bones.has(w):
 			(paint.bones[w] as Node2D).visible = false
 	add_child(paint)
+	if who == "leaf_man":                                  # (until his own sheet: a helper's body in leaf green, crowned with leaves)
+		paint.modulate = Color(0.66, 0.95, 0.52)
+		var head := paint.bones.get("head") as Node2D
+		if head != null:
+			for i in 5:
+				var lf := Sprite2D.new()
+				lf.texture = load("res://art/v3/branches_leaves_v3/06.png")
+				lf.scale = Vector2.ONE * (120.0 / lf.texture.get_width())
+				lf.position = Vector2(-70 + i * 34, -150 - 18 * (2 - absi(i - 2)))
+				lf.rotation = -2.3 + i * 0.36
+				lf.z_index = 60
+				head.add_child(lf)
 	bones = paint.bones
 	base_pos = paint.base_pos
 	parts = paint.data.parts
 	return true
+
+
+var _art: Node2D = null         ## a creature in borrowed painted parts: everything under one node (its feet at 0, 0)
+var _frames: Array = []
+var _made: PartRig = null
+var _fly := false
+
+
+func _build_creature(d: Dictionary) -> bool:
+	_art = Node2D.new()
+	add_child(_art)
+	_fly = bool(d.get("fly", false))
+	var m: Array = d.mod
+	_art.modulate = Color(m[0], m[1], m[2], m[3] if m.size() > 3 else 1.0)
+	if d.has("frames"):
+		for n in d.frames:
+			var t: Texture2D = load("res://art/ch01_items/ambient/%s.png" % n)
+			var s := Sprite2D.new()
+			s.texture = t
+			s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			s.centered = false
+			s.offset = Vector2(-t.get_width() * 0.5, -t.get_height())
+			s.scale = Vector2.ONE * (height * 1.15 / maxf(t.get_height(), t.get_width() * 0.8))
+			s.visible = _frames.is_empty()
+			_art.add_child(s)
+			_frames.append(s)
+		return true
+	_made = PartRig.new()
+	if not _made.build(String(d.rig)):
+		return false
+	_art.add_child(_made)
+	var box := Rect2()                                      # (the picture's own size: scaled to this creature's height, its feet on the ground)
+	for n in _made.sprites:
+		var s := _made.sprites[n] as Sprite2D
+		var x := Transform2D.IDENTITY
+		var node: Node2D = s
+		while node != _made:
+			x = node.transform * x
+			node = node.get_parent()
+		var r := x * s.get_rect()
+		box = r if box.size == Vector2.ZERO else box.merge(r)
+	var k := height * 1.2 / box.size.y
+	_made.scale = Vector2.ONE * k
+	_made.position = Vector2(-box.get_center().x, -box.end.y) * k
+	if d.get("cap", false):
+		V6Mush.attach_cap(_made, Color(0.8, 0.35, 0.25))
+	bones = _made.bones
+	base_pos = _made.base_pos
+	return true
+
+
+func _drive_creature(delta: float, k: float) -> void:
+	scale.x = absf(scale.x) * facing
+	var br := sin(_t * 2.4)
+	var hop := -absf(sin(_phase * 0.9)) * 5.0 * k
+	var lean := 0.05 * k
+	var busy := pose in ["work", "attack", "special"]
+	if pose == "happy":
+		hop = -absf(sin(_t * 7.0)) * 12.0
+	elif pose in ["hurt", "down"]:
+		lean = 0.35
+	elif busy:
+		lean = 0.12 * sin(_t * 9.0)
+	_art.position.y = hop
+	_art.rotation = lean
+	_art.scale = Vector2(1.0 - br * 0.012, 1.0 + br * 0.018)         # breath
+	if not _frames.is_empty():
+		var moving := k > 0.08 or busy or pose == "jump"
+		var on := 1 if moving and (who != "dustwing" or fmod(_t, 0.24) < 0.12) else 0
+		if who == "dustwing" and not moving:
+			on = 1 if fmod(_t, 1.6) < 0.16 else 0
+		for i in _frames.size():
+			(_frames[i] as Sprite2D).visible = i == on
+		if moving:                                              # the beat of the wings
+			_art.scale = Vector2(1.0, 1.0 + 0.16 * sin(_t * 22.0))
+		return
+	var f := _phase
+	for n in _made.bones:
+		var s := String(n)
+		var a := 0.0
+		if s.begins_with("leg") or s.begins_with("foot"):
+			a = 0.55 * k * sin(f + (0.0 if s.ends_with("near") != s.contains("_b_") else PI))
+		elif s.begins_with("wing"):
+			a = (0.12 + 0.35 * k) * sin(_t * (5.0 + 12.0 * k)) * (1.0 if s.ends_with("near") else -1.0)
+		elif s in ["tail", "tuft", "dorsal", "belly", "fin"]:
+			a = (0.1 + 0.14 * k) * sin(_t * (2.3 + 5.0 * k) - 0.8)
+		elif s in ["head", "neck"]:
+			a = 0.03 * br + (0.12 * sin(_t * 9.0) if busy else 0.0)
+		else:
+			continue
+		_made.set_angle(s, a)
+	if _made.bones.has("eye"):
+		(_made.bones["eye"] as Node2D).scale.y = 0.12 if (_blink < 0.0 or pose == "down") else 1.0
 
 
 ## the pose names of this class, as the inputs of the heroes' rigs
@@ -245,6 +362,9 @@ func tick(delta: float, speed := 0.0) -> void:
 		_blink = randf_range(1.8, 4.5)
 	if paint != null:
 		_drive_paint(delta, speed)
+		return
+	if _art != null:
+		_drive_creature(delta, k)
 		return
 	if bones.has("eye"):
 		(bones["eye"] as Node2D).scale.y = 0.12 if (_blink < 0.0 or pose == "down") else 1.0

@@ -275,12 +275,9 @@ func _after(part: String) -> String:
 ## one card. state: chosen / free (tap = pick) / with (goes along, nothing to pick) / sold (its price) / locked (where it opens)
 func _choice(id: String, r: Rect2, state: String, coins: int, title: String, where: String, k: float) -> void:
 	var b := Cards.button(_box, "", r.position * _k, r.size * _k, Color("2c4f7c") if state == "chosen" else Color(0.1, 0.19, 0.34, 0.95))
-	if state != "chosen":
-		var sb: StyleBoxFlat = (b.get_theme_stylebox("normal") as StyleBoxFlat).duplicate()
-		sb.border_color = Color(0.91, 0.72, 0.29, 0.35)
-		sb.set_border_width_all(2)
-		for st in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(st, sb)
+	var sb := KitArt.style("f_square", 120.0, 0.24, 0.24, Color(1.15, 1.12, 1.0) if state == "chosen" else Color(0.62, 0.66, 0.74))
+	for st in ["normal", "hover", "pressed", "focus"]:
+		b.add_theme_stylebox_override(st, sb)
 	b.pressed.connect(_tap.bind(id, state, coins))
 	cards[id] = b
 	if id != "":
@@ -440,12 +437,7 @@ func _heading(value: String, y: float) -> void:
 
 func _card(r: Rect2, on := false) -> void:
 	var p := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.1, 0.19, 0.34, 0.9)
-	sb.border_color = Color(0.91, 0.72, 0.29, 0.6) if not on else Color("9fe68a")
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(14)
-	p.add_theme_stylebox_override("panel", sb)
+	p.add_theme_stylebox_override("panel", KitArt.style("f_square", 90.0, 0.24, 0.24, Color(0.75, 0.78, 0.85) if not on else Color(0.95, 1.15, 0.85)))
 	p.position = r.position * _k
 	p.size = r.size * _k
 	_box.add_child(p)

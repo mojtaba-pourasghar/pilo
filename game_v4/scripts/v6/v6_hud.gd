@@ -230,10 +230,11 @@ class Pad extends Control:
 				value = value.get_slice("صدا بزن؛ ", 1)          # (he is here already: only what is to be done)
 			var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, int((24 if ask == "" else 32) * k)).x + 40 * k
 			var r := Rect2((view.x - w) * 0.5, 124 * k, w, (40 if ask == "" else 52) * k)
-			draw_rect(r, Color(0.06, 0.12, 0.3, 0.86))
-			if ask != "":
-				draw_rect(r, Color(0.55, 0.34, 0.08, 0.92))
-			draw_rect(r, Color("e8b94a"), false, 2.0 if ask == "" else 3.0 + 1.5 * sin(_t * 5.0))
+			if ask != "":                                    # (the call: a golden plate that breathes)
+				var gr := (8.0 + 3.0 * sin(_t * 5.0)) * k
+				KitArt.plate(self, r.grow_individual(40 * k, 14 * k + gr, 40 * k, 14 * k + gr), "ui/v4/b_pill_m", Color.WHITE, 0.3)
+			else:
+				KitArt.plate(self, r.grow_individual(24 * k, 10 * k, 24 * k, 10 * k))
 			_text(r.get_center() + Vector2(0, (8 if ask == "" else 11) * k), value, int((24 if ask == "" else 32) * k))
 			if level.cam != null:
 				var at: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)) - 90.0)
@@ -243,13 +244,8 @@ class Pad extends Control:
 		# the lamp: a hint for the goal of now
 		var hc := hud.hint_rect.get_center()
 		var hr := hud.hint_rect.size.x * 0.5
-		draw_circle(hc, hr, Color("101c36", 0.92))
-		draw_arc(hc, hr - 3 * k, 0, TAU, 32, Color("e8b94a"), 3.0)
-		draw_circle(hc + Vector2(0, -7) * k, 15 * k, Color("ffd27a") if hud.hint_t > 0.0 else Color("c9a85a"))
-		draw_rect(Rect2(hc + Vector2(-8, 7) * k, Vector2(16, 13) * k), Color("8a7040"))
-		for i in 5:
-			var v := Vector2.from_angle(PI + i * PI / 4.0)
-			draw_line(hc + Vector2(0, -7) * k + v * 19 * k, hc + Vector2(0, -7) * k + v * 25 * k, Color("ffe9a8", 0.5 + 0.4 * sin(_t * 3.0)), 3.0)
+		KitArt.knob(self, "b_orange" if hud.hint_t > 0.0 else "b_blue", hc, hr, "ch01_items/hidden_garden/lantern", Color.WHITE, 1.25)
+		KitArt.mid(self, "spark", hc + Vector2(12, -18) * k, (15.0 + 5.0 * sin(_t * 3.0)) * k)
 		if hud.hint_t > 0.0 and not g.is_empty() and level.cam != null:
 			var at6: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)))
 			if at6.x > 0.0 and at6.x < view.x:
@@ -257,8 +253,7 @@ class Pad extends Control:
 		for who in hud._faces:                                    # step 129: the companions of this part (their sign only: nobody follows)
 			var at7: Vector2 = hud._faces[who].at
 			var on: bool = st.actor_id() == String(who)
-			draw_circle(at7, 36 * k, Color(0.06, 0.12, 0.3, 0.86) if not on else Color("8a5a1a"))
-			draw_arc(at7, 36 * k, 0, TAU, 32, Color("e8b94a"), 3.0)
+			KitArt.knob(self, "b_orange" if on else "b_blue", at7, 37 * k)
 		# what is carried
 		var x := 24.0 * k
 		for kind in st.carry:
@@ -266,12 +261,8 @@ class Pad extends Control:
 			if n <= 0:
 				continue
 			var r := Rect2(x, 250 * k, 108 * k, 44 * k)
-			draw_rect(r, Color(0.06, 0.12, 0.3, 0.86))
-			draw_rect(r, Color("e8b94a"), false, 2.0)
-			if String(kind) == "stone":
-				draw_circle(r.position + Vector2(24, 22) * k, 12 * k, Color("8a978a"))
-			else:
-				draw_colored_polygon(PackedVector2Array([r.position + Vector2(10, 32) * k, r.position + Vector2(40, 22) * k, r.position + Vector2(10, 12) * k]), Color("b98a52"))
+			KitArt.plate(self, r.grow(6 * k), "ui/v4/plate_s")
+			KitArt.mid(self, {"stone": "boulder", "wedge": "ch01_items/hazards/plank_chunk", "rope": "v3/vines_v3/12"}.get(String(kind), "ch01_items/hazards/plank_chunk"), r.position + Vector2(30, 22) * k, 32 * k)
 			_text(r.position + Vector2(76, 31) * k, "×" + UI.fa(n), int(26 * k))
 			x += 116.0 * k
 		# the hourglass: the works and pieces this level holds (gold = done)
@@ -281,45 +272,40 @@ class Pad extends Control:
 				mine.append(id)
 		if not mine.is_empty():
 			var o := Vector2(view.x - 190 * k, 150 * k)
-			draw_colored_polygon(PackedVector2Array([o, o + Vector2(24, 0) * k, o + Vector2(12, 16) * k]), Color("ffd27a"))
-			draw_colored_polygon(PackedVector2Array([o + Vector2(12, 16) * k, o + Vector2(24, 32) * k, o + Vector2(0, 32) * k]), Color("ffd27a"))
+			KitArt.mid(self, "ui/v4/i_hero", o + Vector2(12, 16) * k, 46 * k)
 			var i := 0
 			for id in mine:
 				var c := o + Vector2(50 + i * 46, 16) * k
-				draw_circle(c, 18 * k, Color("c9932e") if Pieces.has(id) else Color(0.1, 0.16, 0.3, 0.9))
-				draw_arc(c, 18 * k, 0, TAU, 24, Color("e8b94a"), 2.0)
-				_text(c + Vector2(0, 7) * k, "✓" if Pieces.has(id) else "؟", int(18 * k))
+				if Pieces.has(id):
+					KitArt.mid(self, "ui/v4/g_check", c, 42 * k)
+				else:
+					KitArt.knob(self, "b_blue", c, 17 * k)
+					_text(c + Vector2(0, 7) * k, "؟", int(18 * k))
 				i += 1
 		# the switch button: only where it can be used, or while the helper works
 		if st.party != null and (st.party.is_switched() or st.party.can_switch()):
 			var p: Dictionary = st.party.active if st.party.is_switched() else st.party.near_post()
 			var c := hud.switch_rect.get_center()
 			var rad := hud.switch_rect.size.x * 0.5
-			draw_circle(c, rad, Color("101c36"))
-			draw_circle(c, rad - 7 * k, Color(String(p.h.color)))
-			draw_arc(c, rad - 3 * k, 0, TAU, 40, Color("e8b94a"), 5.0)
+			if hud.calls() != null and (not hud.calls().is_switched() or hud.calls().finished(hud.calls().active)):
+				KitArt.mid(self, "ring", c, rad * 3.0 + 10 * k * sin(_t * 5.0), Color.WHITE, _t * 0.8)
+			KitArt.knob(self, "b_green" if not st.party.is_switched() else "b_orange", c, rad)
 			for s in [-1.0, 1.0]:                        # ⇄
-				var y: float = c.y - 8 * k + float(s) * 12 * k
-				draw_line(Vector2(c.x - 24 * k, y), Vector2(c.x + 24 * k, y), Color("fff6dc"), 6.0 * k)
-				var tip := Vector2(c.x - float(s) * 24 * k, y)
-				draw_colored_polygon(PackedVector2Array([tip + Vector2(-float(s) * 14 * k, 0), tip + Vector2(0, -10 * k), tip + Vector2(0, 10 * k)]), Color("fff6dc"))
+				KitArt.mid(self, "arrow_right", c + Vector2(float(s) * 10, -10 + float(s) * 13) * k, 30 * k, Color.WHITE, 0.0 if s > 0.0 else PI)
 			var pc := hud.calls()
 			if pc != null:                                   # step 129: the button says what it does, the tag to whom
 				var to_hero := pc.is_switched()
 				_text(c + Vector2(0, 34 * k), Strings.t("call_btn_back" if to_hero else "call_btn"), int(18 * k))
 				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), pc.hero_name() if to_hero else Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
-				if not to_hero or pc.finished(pc.active):
-					draw_arc(c, rad + 8 * k + 3 * k * sin(_t * 5.0), 0, TAU, 40, Color("ffd27a"), 6.0)
 			else:
 				_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
 				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
 			if st.party.is_switched() and pc == null:
-				draw_arc(c, rad + 8 * k, -PI / 2, -PI / 2 + TAU * clampf(st.party.work_left / st.party.work_total, 0.0, 1.0), 40, Color("9fe6c8"), 7.0)
+				KitArt.progress(self, c, rad + 10 * k, clampf(st.party.work_left / st.party.work_total, 0.0, 1.0))
 		if hud.has_order_button():
 			var r := hud.order_rect
 			var stay: bool = level.companion.order_stay
-			draw_rect(r, Color("2f5a7d") if not stay else Color("8a5a2b"))
-			draw_rect(r, Color("e8b94a"), false, 3.0)
+			KitArt.plate(self, r.grow(8 * k), "ui/v4/plate_wide" if not stay else "ui/v4/b_pill_m", Color.WHITE, 0.3)
 			_text(r.get_center() + Vector2(0, 9 * k), Strings.t("order_come" if stay else "order_stay"), int(28 * k))
 		# TASK_46 (H10): the aux companion's power (its colour, a cooldown ring); at a treasure door: the free trial
 		if hud.has_aux_button():
@@ -327,48 +313,40 @@ class Pad extends Control:
 			var rad2 := hud.aux_rect.size.x * 0.5
 			var mate := AuxMate.of(level)
 			var door := hud.trial_door()
-			draw_circle(c2, rad2, Color("101c36"))
-			draw_circle(c2, rad2 - 6 * k, Color("2f7f8a") if door != null else Color("5f6b6d"))
-			draw_arc(c2, rad2 - 3 * k, 0, TAU, 40, Color("e8b94a"), 4.0)
+			KitArt.knob(self, "b_teal" if door != null else "b_purple", c2, rad2, "ui/v4/i_star")
 			if mate != null and mate.cool > 0.0:
-				draw_arc(c2, rad2 + 7 * k, -PI / 2, -PI / 2 + TAU * (1.0 - mate.cool / maxf(0.1, mate.cooldown())), 40, Color("9fe6c8"), 6.0)
+				KitArt.progress(self, c2, rad2 + 9 * k, 1.0 - mate.cool / maxf(0.1, mate.cooldown()))
 			var label := Strings.t("aux_try") if door != null and (mate == null or String(mate.id) != String(door.call("trial_id"))) else Strings.t(String(mate.def.power.name))
 			V6.tag(self, Vector2(c2.x, c2.y - rad2 - 12 * k), label, int(20 * k), Color("ffe9a8"))
-			for i in 5:
-				draw_circle(c2 + Vector2.from_angle(i * TAU / 5.0 + _t) * 16 * k, 6 * k, Color("ffd27a"))
 		# TASK_47: the small map of a hub / loop level ("hubmap" in the level's data): the hall in the middle, a spoke for each way
 		# out (west / down / up ...), gold where its find is made, and a ring where the hero is now (placeholder, no design yet)
 		var hm: Dictionary = level.data.get("hubmap", {})
 		if not hm.is_empty():
 			var mc := Vector2(130 * k, 410 * k)      # (left, under the hint bulb: never over the speech line or the right-hand buttons)
-			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color(0.06, 0.12, 0.3, 0.8))
-			draw_rect(Rect2(mc - Vector2(96, 70) * k, Vector2(192, 140) * k), Color("e8b94a"), false, 2.0)
+			KitArt.fill(self, "ui/v4/f_wide", Rect2(mc - Vector2(110, 86) * k, Vector2(220, 172) * k))
 			var me: Vector2 = st.actor().global_position
 			var dirs := {"left": Vector2(-62, 0), "right": Vector2(62, 0), "down": Vector2(0, 44), "up": Vector2(0, -44)}
 			var in_spoke := false
 			for sp in hm.get("spokes", []):
 				var end: Vector2 = mc + (dirs.get(String(sp.dir), Vector2.ZERO) as Vector2) * k
 				var got: bool = st.has(String(sp.flag))
-				draw_line(mc, end, Color("c9932e") if got else Color("5f6b6d"), 6.0 * k)
-				draw_circle(end, 14 * k, Color("ffd27a") if got else Color(0.1, 0.16, 0.3, 0.95))
-				draw_arc(end, 14 * k, 0, TAU, 20, Color("e8b94a"), 2.0)
+				KitArt.span(self, "root_log", mc, end, 13.0 * k, Color(1.2, 1.05, 0.7) if got else Color(0.55, 0.55, 0.6))
+				KitArt.knob(self, "b_orange" if got else "b_blue", end, 14 * k)
 				var ar: Array = sp.get("area", [])
 				if ar.size() == 4 and me.x > float(ar[0]) and me.x < float(ar[2]) and me.y > float(ar[1]) and me.y < float(ar[3]):
 					in_spoke = true
-					draw_arc(end, 20 * k + sin(_t * 5.0) * 2.0 * k, 0, TAU, 24, Color("9fe6c8"), 3.0)
+					KitArt.mid(self, "ring", end, (54 + sin(_t * 5.0) * 4.0) * k, Color.WHITE, _t)
 			var hall: Array = hm.get("hall", [])
 			var in_hall: bool = hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1]) and not in_spoke
-			draw_circle(mc, 20 * k, Color("8a5a2b"))
-			draw_arc(mc, 20 * k, 0, TAU, 24, Color("e8b94a"), 3.0)
+			KitArt.knob(self, "b_green", mc, 20 * k)
 			if hm.has("door_flag"):
 				_text(mc + Vector2(0, 7) * k, "✓" if st.has(String(hm.door_flag)) else UI.fa(_found(hm)), int(18 * k))
 			if in_hall:
-				draw_arc(mc, 26 * k + sin(_t * 5.0) * 2.0 * k, 0, TAU, 24, Color("9fe6c8"), 3.0)
+				KitArt.mid(self, "ring", mc, (70 + sin(_t * 5.0) * 4.0) * k, Color.WHITE, _t)
 		# TASK_46 (H4): ✦ the form of Pilo (and which one now)
 		if hud.has_form_button():
 			var r2 := hud.form_rect
-			draw_rect(r2, Color("3a2f5a"))
-			draw_rect(r2, Color("e8b94a"), false, 3.0)
+			KitArt.plate(self, r2.grow(8 * k))
 			if (level.companion.get("others") as Array).is_empty():
 				_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))
 			else:                                          # TASK_49: which companion walks with him now

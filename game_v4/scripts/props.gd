@@ -253,6 +253,22 @@ class HangRoot extends Node2D:
 		queue_redraw()
 
 	func _draw() -> void:
+		if level != null and int(level.data.get("level_id", 0)) != 1:      # (Q177: three painted roots twisted together, lost in the shade above)
+			var up := KitArt.pic("braid_up")
+			var hh := float(d.get("h", 900.0))
+			var sway := sin(_t * 0.9 + position.x) * 5.0
+			for r in 3:
+				var y := 0.0
+				var i := 0
+				while y < hh:
+					var a := 1.0 - smoothstep(0.55, 1.0, y / hh)
+					var c := Vector2((r - 1) * (7.0 + 16.0 * y / hh) + 5.0 * sin(i * 1.9 + r) + sway * (1.0 - y / hh), -y - 55.0)
+					draw_set_transform(c, 0.07 * sin(i * 2.1 + r * 1.3), Vector2(-1.0 if (i + r) % 2 == 0 else 1.0, 1.0))
+					draw_texture_rect(up, Rect2(-15, -66, 30, 132), false, Color(1, 1, 1, a) * KitArt.tone(KitArt.world(level)))
+					draw_set_transform(Vector2.ZERO)
+					y += 116.0
+					i += 1
+			return
 		var t := Props.tex("props/envB/p%02d" % [12 + int(absf(position.x)) % 3])
 		if t == null:
 			return
@@ -337,13 +353,13 @@ class MushPlatform extends Node2D:
 ## What a hung walkway hangs on: a painted rope that is lost in the shade above (never a cut end).
 class HangRope extends Node2D:
 	var wd := "old"
-	const H := 660.0
+	const H := 460.0
 
 	func _draw() -> void:
 		var n := 11
 		for i in n:
 			var a := 1.0 - smoothstep(0.45, 1.0, float(i) / n)
-			KitArt.rope(self, wd, Vector2(0, -H * i / n), Vector2(0, -H * (i + 1) / n - 3.0), 9.0, Color(0.85, 0.85, 0.85, a))
+			KitArt.rope(self, "old", Vector2(0, -H * i / n), Vector2(0, -H * (i + 1) / n - 3.0), 9.0, Color(0.85, 0.85, 0.85, a))
 
 
 ## A walkable plank between two points: the rope bridge (deed), a fallen log, or planks hung from the roof.
@@ -380,6 +396,8 @@ class Plank extends Node2D:
 				return
 		if d.has("stalk"):                                   # the giant mushrooms that carry a crown's boards down to the ground
 			var foot := float(d.stalk) - float(d.y)
+			if level != null and foot <= 0.0:                 # (L8-A writes a length: the stems go down to the ground that is really there)
+				foot = level.floor_below(float(d.x0) + x1 * 0.5, float(d.y) + 60.0) - float(d.y)
 			for sx in [x1 * 0.2, x1 * 0.8]:
 				KitArt.mushroom(self, "cap_red" if sx < x1 * 0.5 else "cap_amber", sx, 34.0, x1 * 0.62 + 40.0, foot, KitArt.tone(KitArt.world(level)), 0.0, KitArt.world(level))
 		var t := Props.tex(name)

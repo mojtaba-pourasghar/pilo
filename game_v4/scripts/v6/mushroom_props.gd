@@ -58,25 +58,14 @@ static func cap_shape(col: Color) -> Node2D:
 	var n := Node2D.new()
 	n.name = "cap"
 	n.z_index = 20
-	var poly := Polygon2D.new()
-	var pts := PackedVector2Array()
-	for i in 17:
-		var ang := PI + PI * i / 16.0
-		pts.append(Vector2(cos(ang) * 190.0, sin(ang) * 130.0))
-	for i in range(1, 8):                                  # the underside hugs the crown of the head (no ruled line)
-		var u := i / 8.0
-		pts.append(Vector2(190.0 - 380.0 * u, 34.0 * sin(u * PI)))
-	poly.polygon = pts
-	poly.color = col
-	n.add_child(poly)
-	for s in [[-95.0, -50.0, 22.0], [6.0, -92.0, 28.0], [104.0, -46.0, 18.0]]:
-		var dot := Polygon2D.new()
-		var dp := PackedVector2Array()
-		for i in 12:
-			dp.append(Vector2(s[0], s[1]) + Vector2.from_angle(TAU * i / 12.0) * s[2])
-		dot.polygon = dp
-		dot.color = Color(1.0, 0.86, 0.55)
-		n.add_child(dot)
+	var t := KitArt.pic("cap_purple" if col.b > col.g * 1.15 else "cap_red")
+	var sp := Sprite2D.new()                               # (the painted cap only: the upper half of the painted mushroom)
+	sp.texture = t
+	sp.region_enabled = true
+	sp.region_rect = Rect2(0, 0, t.get_width(), t.get_height() * 0.54)
+	sp.scale = Vector2.ONE * (430.0 / t.get_width())
+	sp.position = Vector2(0, 40.0 - sp.region_rect.size.y * sp.scale.y * 0.5)
+	n.add_child(sp)
 	return n
 
 

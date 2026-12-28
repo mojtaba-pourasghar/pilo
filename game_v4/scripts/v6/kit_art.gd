@@ -298,3 +298,52 @@ static func hollow_dark(ci: CanvasItem, r: Rect2, col := Color(0.05, 0.07, 0.08)
 	for i in 3:
 		var k := 1.25 - i * 0.2
 		ci.draw_texture_rect(dot, Rect2(c - r.size * 0.72 * k, r.size * 1.44 * k), false, Color(col.r, col.g, col.b, a))
+
+
+## ------------------------------------------------------------------------------------------------ the painted interface (art/ui/v4)
+## a painted plate as wide as wanted: both ends keep their shape, only the middle is stretched
+static func plate(ci: CanvasItem, r: Rect2, name := "ui/v4/plate_wide", mod := Color.WHITE, cap := 0.24) -> void:
+	var t := pic(name)
+	var s := t.get_size()
+	var cw := minf(s.x * cap * r.size.y / s.y, r.size.x * 0.5)
+	ci.draw_texture_rect_region(t, Rect2(r.position, Vector2(cw, r.size.y)), Rect2(0, 0, s.x * cap, s.y), mod)
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(cw, 0), Vector2(r.size.x - 2.0 * cw, r.size.y)), Rect2(s.x * cap, 0, s.x * (1.0 - 2.0 * cap), s.y), mod)
+	ci.draw_texture_rect_region(t, Rect2(r.position + Vector2(r.size.x - cw, 0), Vector2(cw, r.size.y)), Rect2(s.x * (1.0 - cap), 0, s.x * cap, s.y), mod)
+
+
+## a painted round button (its gold ring has the radius r) with a painted sign on it
+static func knob(ci: CanvasItem, name: String, c: Vector2, r: float, icon := "", mod := Color.WHITE, icon_k := 1.15) -> void:
+	mid(ci, "ui/v4/" + name, c, r * 2.36, mod)
+	if icon != "":
+		mid(ci, icon, c, r * icon_k, mod)
+
+
+## a heart of the interface: 2 = full, 1 = half, 0 = empty
+static func heart(ci: CanvasItem, at: Vector2, h: float, halves: int) -> void:
+	mid(ci, ["ui/v4/hud_heart_empty", "ui/v4/hud_heart_half", "ui/v4/hud_heart_full"][clampi(halves, 0, 2)], at, h)
+
+
+static var _style := {}
+
+
+## a painted frame as a style box: the picture is scaled to `h` px high first, so its corners keep their right size
+## (h = the height of the control for a plate or a pill: side = the part of its width that is an end; top = 0: not cut upwards)
+static func style(name: String, h: float, side := 0.27, top := 0.0, mod := Color.WHITE) -> StyleBoxTexture:
+	var key := "%s/%d/%.2f/%.2f/%s" % [name, int(h), side, top, mod.to_html()]
+	if _style.has(key):
+		return _style[key]
+	var img := pic("ui/v4/" + name).get_image().duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	var w := maxi(8, int(img.get_width() * h / img.get_height()))
+	img.resize(w, maxi(8, int(h)), Image.INTERPOLATE_LANCZOS if h < img.get_height() else Image.INTERPOLATE_CUBIC)
+	var sb := StyleBoxTexture.new()
+	sb.texture = ImageTexture.create_from_image(img)
+	sb.texture_margin_left = w * side
+	sb.texture_margin_right = w * side
+	sb.texture_margin_top = h * top
+	sb.texture_margin_bottom = h * top
+	sb.modulate_color = mod
+	_style[key] = sb
+	return sb
