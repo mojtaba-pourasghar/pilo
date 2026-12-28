@@ -591,6 +591,8 @@ func surface_under() -> String:
 				if words.contains(w):
 					return String(sw[0])
 		n = n.get_parent()
+	if int(data.get("level_id", 0)) != 1 and zone_env(hp.x) in ["l1_trunk", "l1_k2_canopy", "l1_k2_hollow", "l1_k2_fall"]:
+		return "grass"                          # (Q177: from level 2 on the bare ground of these scenes is painted with grass)
 	return String(GROUND_SURF.get(zone_env(hp.x), "grass"))
 
 
@@ -2213,7 +2215,13 @@ func _ground(run: Array, depth := 0.0, floating := false) -> void:
 	if depth <= 0.0 and has_system("painted_ground"):
 		_to_draw.append(top)                  # level 1: runs that continue each other are painted as ONE strip (no hairline seam)
 		return
+	if depth > 0.0 and int(data.get("level_id", 0)) != 1:
+		_late_looks.append([top, depth])      # (Q177: a ledge is painted over the plain ground it grows out of)
+		return
 	_ground_look(top, depth)
+
+
+var _late_looks: Array = []
 
 
 func _ground_looks() -> void:
@@ -2230,6 +2238,8 @@ func _ground_looks() -> void:
 		chain = top.duplicate()
 	if not chain.is_empty():
 		_ground_look(chain, 0.0)
+	for l in _late_looks:
+		_ground_look(l[0], l[1])
 	for st_ in data.get("soft_steps", []):
 		_soft_step(st_)
 
@@ -2375,9 +2385,37 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	look.deep_caps = bool(data.get("v6", false)) and not look.wet.is_empty()
 	look.mottle = _mottled()
 	look.side_grass = int(data.get("level_id", 0)) != 1
+	# (Q177: a run shorter than the fade would stay a ghost to its end: it starts whole, hidden by the run it leaves)
+	var short := int(data.get("level_id", 0)) != 1 and top[top.size() - 1].x - top[0].x < BRANCH_FADE * 1.5
+	var branch := under.is_empty() and _branch_start(top[0])
+	if branch and short:
+		look.cap_l = false
+		look.top = look.top.duplicate()
+		look.top.insert(0, top[0] - Vector2(110, 0))          # (it begins under the grass of the run it leaves, before that one turns its corner)
+	var lap := 0.0
+	if depth > 0.0 and int(data.get("level_id", 0)) != 1:
+		if not look.cap_r and _level_plain(top[top.size() - 1], 90.0):      # (the plain ground goes on level: the ledge's grass runs over its edge and melts)
+			look.top = look.top.duplicate()
+			look.top.append(top[top.size() - 1] + Vector2(90, 0))
+			lap = 90.0
 	add_child(look)
-	if under.is_empty() and _branch_start(top[0]):
+	if lap > 0.0:
+		_fade_in(look, top[top.size() - 1].x + lap, top[top.size() - 1].x + 10.0)
+	elif branch and short:
+		_fade_in(look, top[0].x - 110.0, top[0].x - 20.0)
+	if branch and not short:
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
+
+
+func _level_plain(p: Vector2, dx: float) -> bool:
+	for run in GROUND:
+		if run is Dictionary and float(run.get("depth", 0.0)) > 0.0:
+			continue
+		var pts: Array = run.pts if run is Dictionary else run
+		for i in pts.size() - 1:
+			if float(pts[i][0]) <= p.x + dx and float(pts[i + 1][0]) >= p.x + dx and absf(float(pts[i][1]) - p.y) < 8.0 and absf(float(pts[i + 1][1]) - p.y) < 8.0:
+				return true
+	return false
 
 
 func _on_plain(p: Vector2) -> bool:
