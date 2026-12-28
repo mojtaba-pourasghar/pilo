@@ -51,7 +51,7 @@ static func rope(ci: CanvasItem, w: String, a: Vector2, b: Vector2, thick := 9.0
 
 
 ## a round post from y0 down to y1, a rope collar at its head
-static func post(ci: CanvasItem, w: String, x: float, y0: float, y1: float, thick := 26.0, mod := Color.WHITE) -> void:
+static func post(ci: CanvasItem, w: String, x: float, y0: float, y1: float, thick := 22.0, mod := Color.WHITE) -> void:
 	column(ci, w, "post_mid", x, y0 + 8.0, y1, thick * 0.94, mod)
 	var t := tex(w, "post_top")
 	var h := minf(thick * t.get_height() / t.get_width(), y1 - y0)

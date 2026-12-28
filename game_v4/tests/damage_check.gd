@@ -60,9 +60,10 @@ func _v6(id: String) -> void:
 	await _frames(3)
 	# the helper's turn: the hero is safe
 	if l.v6.party != null and not l.v6.party.posts.is_empty():
-		var post: Node2D = l.v6.party.posts[0].node
+		var p: Dictionary = l.v6.party.posts[0]
+		var at: Vector2 = l.v6.party.place(p) if l.v6.party is PartyCall else (p.node as Node2D).global_position      # step 129: a work place, nobody waits there
 		var was: Vector2 = h.global_position
-		h.global_position = post.global_position + Vector2(0, -4)
+		h.global_position = Vector2(at.x, float(l.floor_below(at.x, at.y - 120.0)) - 4.0)
 		h.velocity = Vector2.ZERO
 		h.invuln = 0.0
 		await _frames(60)

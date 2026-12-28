@@ -3,11 +3,17 @@ extends "res://tests/v6_base.gd"
 ##   godot --headless --path game_v4 --fixed-fps 60 -s res://tests/helper_upgrade_check.gd
 
 
+func _init() -> void:
+	grant_crew = false
+	super()
+
+
 func run() -> void:
 	Economy.add_coins(1000)
 	var c0 := Economy.coins()
-	ok(not Inventory.upgrade_helper("tamrel") and Economy.coins() == c0, "a helper the story has not met cannot be upgraded")
+	ok(not Inventory.upgrade_helper("tamrel") and Economy.coins() == c0, "a helper the player has not bought cannot be upgraded")
 	Flow.complete("ch01_l1_a", 1, 0)
+	Inventory.grant_helper("tamrel")                  # step 129 (Q174): he is bought first
 	var host := Node2D.new()
 	root.add_child(host)
 	var spent: Array = []
@@ -36,13 +42,13 @@ func run() -> void:
 	ok(spent == [80, 160, 300], "prices 80 / 160 / 300 (%s)" % str(spent))
 	c0 = Economy.coins()
 	ok(not Inventory.upgrade_helper("tamrel") and Economy.coins() == c0, "no fourth level")
-	# the switch in the level itself takes the extra seconds
+	# the levels still on the posts model (L3 and on) give the extra seconds; a called companion (L2) has no limit at all
 	Economy.add_coins(1000)
-	Inventory.buy_tool("wedge_rope_kit")
-	Inventory.awaken("pilo_elder")
-	await load_level("ch01_l2_a")
+	await load_level("ch01_l3_a")
 	var party: Party = level.v6.party
-	put(880.0)
+	var mine: Array = party.posts.filter(func(q): return String(q.d.helper) == "tamrel")
+	var base := float(mine[0].d.get("seconds", mine[0].h.get("work_seconds", 12.0)))
+	put((mine[0].node as Node2D).global_position.x, (mine[0].node as Node2D).global_position.y - 60.0)
 	await secs(1.0)
-	ok(party.switch_to_near() and is_equal_approx(party.work_total, 15.0) and party.work_left > 14.5, "level 2+: a switch in L2-A lasts 15 s (was 12), %.1f left" % party.work_left)
+	ok(party.switch_to_near() and is_equal_approx(party.work_total, base + 3.0), "level 2+: a switch in L3-A lasts %.0f s (was %.0f)" % [party.work_total, base])
 	await unload()
