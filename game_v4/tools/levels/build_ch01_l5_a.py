@@ -149,7 +149,7 @@ props = [
     *[{"type": "hang_root", "x": 5420, "y": yy, "h": 520} for yy in (1500, 2000)],
     {"type": "l1_climb", "x": 4045, "y": MID + 20, "y0": MID + 20, "y1": SURF + 10, "exit_dir": -1},
     {"type": "v6_sound", "x": 4800, "y": 2300, "sound": "underwater_amb_loop", "r": 900, "db": -14},
-    {"type": "l1_water", "x0": 4016, "x1": 5615, "y": SURF, "tight": True, "floor": BED + 5, "bed_tint": [0.28, 0.4, 0.38]},
+    {"type": "l1_water", "x0": 4016, "x1": 5615, "y": SURF, "tight": True, "rim": True, "floor": BED + 5, "bed_tint": [0.28, 0.4, 0.38]},
     {"type": "v6_piece", "id": "P5", "spots": [[4450, BED], [4820, BED], [4380, 2010]]},
     {"type": "l1_fish", "x0": 4600, "x1": 5150, "y": 2380, "speed": 70, "guard": True, "cone_clip": True, "standoff": True, "size": 0.6},
     {"type": "pickup", "kind": "wedge", "x": 4330, "y": 1990},        # side: the air niche (wedge, rope, clocket 2)

@@ -142,8 +142,21 @@ class MossTerrain extends Node2D:
 					for i in stretches[k].size() - 1:
 						len_ += (stretches[k][i] as Vector2).distance_to(stretches[k][i + 1])
 					u0 = len_ / (lw * lip_t.get_width() / lip_t.get_height())
-				var qe: Vector2 = stretches[k][0] if side == 0 else stretches[k][stretches[k].size() - 1]
-				_corner(lip_t, Vector2(q0.x, qe.y - lip_dy), lip_dy, lw, side == 0, rx, u0)
+				if stretches[k].size() < 2:
+					continue
+				var last: int = stretches[k].size() - 1
+				var qe: Vector2 = stretches[k][0] if side == 0 else stretches[k][last]
+				var qi: Vector2 = stretches[k][1] if side == 0 else stretches[k][last - 1]
+				_corner(lip_t, qe, (qe - qi).normalized(), lw, side == 0, rx, u0)
+			for side in [0, 1]:                          # (where the next run goes on: the band reaches under it, no notch between the two)
+				var k: int = 0 if side == 0 else stretches.size() - 1
+				if (cap_l if side == 0 else cap_r) or stretches[k].size() < 2 or _under_water(top[0] if side == 0 else top[top.size() - 1]):
+					continue
+				var last: int = stretches[k].size() - 1
+				if side == 0:
+					stretches[k].insert(0, (stretches[k][0] as Vector2) + ((stretches[k][0] as Vector2) - stretches[k][1]).normalized() * 16.0)
+				else:
+					stretches[k].append((stretches[k][last] as Vector2) + ((stretches[k][last] as Vector2) - stretches[k][last - 1]).normalized() * 16.0)
 			pts = stretches[0]
 		lip.points = pts
 		lip.width = lw
@@ -203,25 +216,25 @@ class MossTerrain extends Node2D:
 							move_child(more, sp.get_index())
 
 	## the end of the grass band: it turns a round corner on one pivot (its soil side) and hangs down the face, one unbroken picture
-	func _corner(tex: Texture2D, q: Vector2, dy: float, lw: float, left: bool, rx: float, u0: float) -> void:
+	func _corner(tex: Texture2D, e: Vector2, dir: Vector2, lw: float, left: bool, rx: float, u0: float) -> void:
 		var s := -1.0 if left else 1.0
-		var pivot := Vector2(q.x + s * (10.0 - rx), q.y + dy + lw * 0.5)
-		var down := (ledge + 62.0) if ledge > 0.0 else 620.0
+		var slope := clampf(atan2(dir.y, absf(dir.x)), -0.9, 0.9)     # the band's own fall where it ends: the turn starts from there
+		var pivot := e + Vector2(-s * sin(slope), cos(slope)) * lw * 0.5
 		var per := lw * tex.get_width() / tex.get_height()          # one picture's length along the band
 		var rows: Array = []                                         # [outer, inner, u, alpha]
 		var u := u0
 		for i in 13:
-			var a := PI * 0.5 * i / 12.0
-			rows.append([pivot + Vector2(s * sin(a) * rx, -cos(a) * lw), pivot, u, 1.0])
-			u += (rx + lw) * 0.5 * PI * 0.5 / 12.0 * 0.8 / per * (-1.0 if left else 1.0)
-		var bottom := q.y + down
+			var a := lerpf(slope, PI * 0.5, i / 12.0)
+			rows.append([pivot + Vector2(s * sin(a) * lerpf(lw, rx, i / 12.0), -cos(a) * lw), pivot, u, 1.0])
+			u += (rx + lw) * 0.5 * (PI * 0.5 - slope) / 12.0 * 0.8 / per * (-1.0 if left else 1.0)
+		var bottom := (e.y + ledge + 62.0) if ledge > 0.0 else maxf(depth, e.y + 620.0)
 		var y := pivot.y
 		var k := 0
 		while y < bottom:
 			y = minf(y + 40.0, bottom)
 			u += 40.0 / per * (-1.0 if left else 1.0)
 			k += 1
-			var wob := 6.0 * sin(k * 1.7 + q.x) * minf(1.0, k * 0.5)       # (the face is not a ruled line either)
+			var wob := 6.0 * sin(k * 1.7 + e.x) * minf(1.0, k * 0.5)       # (the face is not a ruled line either)
 			var al := clampf((bottom - y) / 90.0, 0.0, 1.0)
 			rows.append([Vector2(pivot.x + s * (rx + wob), y), Vector2(pivot.x, y), u, al])
 		var verts := PackedVector2Array()

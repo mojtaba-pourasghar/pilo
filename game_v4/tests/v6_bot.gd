@@ -349,6 +349,7 @@ func call_job(id: String, flags: Array) -> void:
 	var stood: Vector2 = level.hero.global_position
 	level.v6.get_meta("hud").press_switch()
 	await until(func(): return p.phase == "work", 4.0, "%s came in and has the game" % String(c.d.who))
+	await secs(0.4)                       # (he comes to a stand first: where he stands is measured after his last step)
 	for flag in flags:
 		var n := task(String(flag))
 		var r := float(n.d.get("r", 95.0))

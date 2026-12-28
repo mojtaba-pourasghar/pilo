@@ -956,6 +956,7 @@
    "x1": 5615,
    "y": 2050,
    "tight": true,
+   "rim": true,
    "floor": 2555,
    "bed_tint": [
     0.28,

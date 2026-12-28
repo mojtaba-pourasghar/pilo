@@ -220,29 +220,47 @@ static func progress(ci: CanvasItem, at: Vector2, r: float, k: float, col := Col
 
 ## a body of painted water with a moving surface line; r is its whole box
 static func water(ci: CanvasItem, r: Rect2, t: float, a := 0.8) -> void:
-	var sea := pic("sea")
-	var tile := 240.0
 	var y := r.position.y + 16.0
+	var row := 0
 	while y < r.end.y - 0.5:
-		var h := minf(tile, r.end.y - y)
-		var x := r.position.x
-		while x < r.end.x - 0.5:
-			var w := minf(tile, r.end.x - x)
-			ci.draw_texture_rect_region(sea, Rect2(x, y, w, h), Rect2(8, 30, (sea.get_width() - 16.0) * w / tile, (sea.get_height() - 60.0) * h / tile), Color(1, 1, 1, a))
-			x += w
+		var h := minf(240.0, r.end.y - y)
+		_ribbon(ci, pic("sea"), Rect2(r.position.x, y, r.size.x, h), 240.0, 0.0, Rect2(8, 30, pic("sea").get_width() - 16.0, (pic("sea").get_height() - 60.0) * h / 240.0), a, row % 2 == 1)
 		y += h
+		row += 1
 	var wv := pic("waves")
-	var ww := 170.0
-	var wh := minf(46.0, r.size.y + 14.0)
-	var off := fposmod(t * 24.0, ww)
-	var x0 := r.position.x - off
-	while x0 < r.end.x:
-		var from := maxf(x0, r.position.x)
-		var to := minf(x0 + ww, r.end.x)
-		if to > from:
-			ci.draw_texture_rect_region(wv, Rect2(from, r.position.y - 6.0 + sin(t * 1.6) * 1.5, to - from, wh),
-					Rect2(4.0 + (from - x0) / ww * (wv.get_width() - 8.0), 0, (to - from) / ww * (wv.get_width() - 8.0), wv.get_height()), Color(1, 1, 1, minf(1.0, a + 0.15)))
-		x0 += ww
+	_ribbon(ci, wv, Rect2(r.position.x, r.position.y - 6.0 + sin(t * 1.6) * 1.5, r.size.x, minf(46.0, r.size.y + 14.0)), 170.0, t * 24.0,
+			Rect2(4, 0, wv.get_width() - 8.0, wv.get_height()), minf(1.0, a + 0.15), false)
+
+
+## a picture repeated along a band, every other copy mirrored (no line where two meet), melting away at both ends; `shift` px: it drifts to the left
+static func _ribbon(ci: CanvasItem, tex_: Texture2D, r: Rect2, tile: float, shift: float, src: Rect2, a: float, flip: bool) -> void:
+	var fade := minf(26.0, r.size.x * 0.25)
+	var cuts := [0.0, fade, r.size.x - fade, r.size.x]
+	var c := tile - fposmod(shift, tile)
+	while c < r.size.x:
+		cuts.append(c)
+		c += tile
+	cuts.sort()
+	var sz := tex_.get_size()
+	for i in cuts.size() - 1:
+		var x0: float = cuts[i]
+		var x1: float = cuts[i + 1]
+		if x1 - x0 < 0.5:
+			continue
+		var n := int(floor(((x0 + x1) * 0.5 + shift) / tile))
+		var u0 := clampf((x0 + shift) / tile - n, 0.0, 1.0)
+		var u1 := clampf((x1 + shift) / tile - n, 0.0, 1.0)
+		if (n % 2 != 0) != flip:
+			u0 = 1.0 - u0
+			u1 = 1.0 - u1
+		var c0 := Color(1, 1, 1, a * clampf(minf(x0, r.size.x - x0) / fade, 0.0, 1.0))
+		var c1 := Color(1, 1, 1, a * clampf(minf(x1, r.size.x - x1) / fade, 0.0, 1.0))
+		var ua := (src.position.x + u0 * src.size.x) / sz.x
+		var ub := (src.position.x + u1 * src.size.x) / sz.x
+		var va := src.position.y / sz.y
+		var vb := src.end.y / sz.y
+		ci.draw_polygon(PackedVector2Array([r.position + Vector2(x0, 0), r.position + Vector2(x1, 0), r.position + Vector2(x1, r.size.y), r.position + Vector2(x0, r.size.y)]),
+				PackedColorArray([c0, c1, c1, c0]), PackedVector2Array([Vector2(ua, va), Vector2(ub, va), Vector2(ub, vb), Vector2(ua, vb)]), tex_)
 
 
 ## a falling sheet of water, its streaks running down
