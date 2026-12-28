@@ -260,7 +260,7 @@ func use_power() -> bool:
 	var best: Node2D = null
 	var bd := 520.0
 	for e in get_tree().get_nodes_in_group("strikeable"):
-		if e is Enemy and e.released:
+		if (e is Enemy and e.released) or e.is_in_group("arrow_only"):      # (the knots are for the hero's arrows: a light never breaks their row)
 			continue
 		var dd: float = (e as Node2D).global_position.distance_to(body.global_position)
 		if dd < bd:

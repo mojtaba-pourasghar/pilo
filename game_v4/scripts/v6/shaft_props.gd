@@ -205,6 +205,7 @@ class KnotTarget extends Node2D:
 
 	func _ready() -> void:
 		add_to_group("strikeable")
+		add_to_group("arrow_only")
 
 	func hit_center() -> Vector2:
 		return global_position

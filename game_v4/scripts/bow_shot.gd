@@ -86,6 +86,7 @@ static var _dot: GradientTexture2D      ## kept: a texture freed right after dra
 
 ## step 131 (Q179): from level 2 on the soft lights and shadows have the fall-off of the owner's painted glow (art/ui/v4/orb.png) and not of a
 ## gradient made in code. The painting is gold on black: how bright it is becomes how much of it is there, the colour comes from who draws it.
+## (the MEAN of the three channels: the strongest channel alone is full over a third of the radius and burned the picture to white)
 ## art/fx has no soft light and no shadow (only the hammer's sparks, streaks and ring: hammer_hit.gd). Level 1 keeps the old dot (rule 28).
 static var painted := false
 static var _orbs := {}
@@ -102,7 +103,7 @@ static func soft_orb(top: float) -> Texture2D:
 			for x in 128:
 				var c := im.get_pixel(x, y)
 				var far := Vector2(x - 63.5, y - 63.5).length() / 64.0
-				var a := clampf((maxf(c.r, maxf(c.g, c.b)) * c.a - 0.04) / 0.94, 0.0, 1.0) * smoothstep(1.0, 0.8, far)
+				var a := clampf(((c.r + c.g + c.b) / 3.0 * c.a - 0.04) / 0.9, 0.0, 1.0) * smoothstep(1.0, 0.8, far)
 				im.set_pixel(x, y, Color(1, 1, 1, a * top))
 		im.generate_mipmaps()                                       # (the small copies too: else a small light shows as a box)
 		_orbs[top] = ImageTexture.create_from_image(im)
