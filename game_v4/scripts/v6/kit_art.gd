@@ -18,6 +18,13 @@ static func world(level: Node) -> String:
 
 
 static func box(ci: CanvasItem, w: String, name: String, r: Rect2, mod := Color.WHITE) -> void:
+	if name == "trunk_base":                      # (its painting is cut straight on top: it melts into the trunk that stands on it)
+		var m := r.position.y + r.size.y * 0.34
+		for part in [[r.position.y, m, 0.0, 0.34, 0.0], [m, r.end.y, 0.34, 1.0, 1.0]]:
+			ci.draw_polygon(PackedVector2Array([Vector2(r.position.x, part[0]), Vector2(r.end.x, part[0]), Vector2(r.end.x, part[1]), Vector2(r.position.x, part[1])]),
+					PackedColorArray([Color(mod, mod.a * float(part[4])), Color(mod, mod.a * float(part[4])), mod, mod]),
+					PackedVector2Array([Vector2(0, part[2]), Vector2(1, part[2]), Vector2(1, part[3]), Vector2(0, part[3])]), tex(w, name))
+		return
 	ci.draw_texture_rect(tex(w, name), r, false, mod)
 
 

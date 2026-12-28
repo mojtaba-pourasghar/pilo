@@ -2348,6 +2348,13 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
 	look.cap_l = not _run_continues(top[0], true, depth)
 	look.cap_r = not _run_continues(top[top.size() - 1], false, depth)
+	if depth > 0.0 and int(data.get("level_id", 0)) != 1:
+		# (Q177) a ledge that grows out of the wall of the plain ground has no cliff of its own there; one that goes on from a thicker one tapers from it
+		look.cap_l = look.cap_l and not _on_plain(top[0])
+		look.cap_r = look.cap_r and not _on_plain(top[top.size() - 1])
+		for run in GROUND:
+			if run is Dictionary and float(run.get("depth", 0.0)) > depth and Vector2(run.pts[run.pts.size() - 1][0], run.pts[run.pts.size() - 1][1]).distance_to(top[0]) < 30.0:
+				look.ledge_l = float(run.depth)
 	look.cap_soft = absf(top[top.size() - 1].x - EXIT.x) < 900.0
 	look.era = ground_era((top[0].x + top[top.size() - 1].x) * 0.5)        # the zone most of the run lies in
 	look.depth = BOTTOM + 400.0
@@ -2371,6 +2378,17 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	add_child(look)
 	if under.is_empty() and _branch_start(top[0]):
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
+
+
+func _on_plain(p: Vector2) -> bool:
+	for run in GROUND:
+		if run is Dictionary and float(run.get("depth", 0.0)) > 0.0:
+			continue
+		var pts: Array = run.pts if run is Dictionary else run
+		for i in pts.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, Vector2(pts[i][0], pts[i][1]), Vector2(pts[i + 1][0], pts[i + 1][1])).distance_to(p) < 30.0:
+				return true
+	return false
 
 
 ## Q150: the smoothed line of a tall wall can loop back under itself; the dark of the deep earth then hangs over open air as

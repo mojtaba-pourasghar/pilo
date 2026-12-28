@@ -222,8 +222,12 @@ class Strip extends Node2D:
 		var raw: float = cam.x * float(cfg[1])
 		var x: float = -fposmod(raw, w)
 		var tile: int = int(floor(raw / w)) if mirror else 0
+		var foot: float = _foot() if steady and not fore and float(cfg[2]) >= 0.06 else 1.0
+		var soft: float = view.y * 0.09 if steady and not fore and float(cfg[2]) >= 0.06 and bottom - h * (1.0 - foot) < view.y - 1.0 else 0.0        # (its lower edge is in view: it melts into the layer behind)
 		while x < view.x:
-			if mirror and (tile & 1) == 1:
+			if soft > 0.0:
+				_soft_tile(Rect2(x - 0.5, bottom - h, w + 1.0, h), foot, soft, mirror and (tile & 1) == 1)
+			elif mirror and (tile & 1) == 1:
 				draw_set_transform(Vector2(x + w + 0.5, 0.0), 0.0, Vector2(-1.0, 1.0))
 				draw_texture_rect(tex, Rect2(0.0, bottom - h, w + 1.0, h), false)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -236,6 +240,32 @@ class Strip extends Node2D:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			x += w
 			tile += 1
+
+
+	static var _feet := {}
+
+	## where the painting really ends below (part of its height): under that line it is empty
+	func _foot() -> float:
+		var key := tex.resource_path
+		if not _feet.has(key):
+			var im := tex.get_image()
+			if im == null:
+				return 1.0
+			if im.is_compressed():
+				im.decompress()
+			_feet[key] = float(im.get_used_rect().end.y) / im.get_height()
+		return _feet[key]
+
+	func _soft_tile(r: Rect2, foot: float, soft: float, flip: bool) -> void:
+		var k := foot - soft / r.size.y
+		var u := [1.0, 0.0] if flip else [0.0, 1.0]
+		var clear := Color(1, 1, 1, 0)
+		for part in [[0.0, k, Color.WHITE], [k, foot, clear]]:
+			var y0: float = r.position.y + r.size.y * float(part[0])
+			var y1: float = r.position.y + r.size.y * float(part[1])
+			draw_polygon(PackedVector2Array([Vector2(r.position.x, y0), Vector2(r.end.x, y0), Vector2(r.end.x, y1), Vector2(r.position.x, y1)]),
+					PackedColorArray([Color.WHITE, Color.WHITE, part[2], part[2]]),
+					PackedVector2Array([Vector2(u[0], part[0]), Vector2(u[1], part[0]), Vector2(u[1], part[1]), Vector2(u[0], part[1])]), tex)
 
 
 static var _sway_shader: Shader

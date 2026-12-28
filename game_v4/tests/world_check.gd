@@ -26,7 +26,7 @@ func run() -> void:
 		for p in d.get("props", []):
 			if p.has("arena"):
 				_names(JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % p.arena)) if FileAccess.file_exists("res://data/%s.json" % p.arena) else {}, who)
-		var wrong := who.keys().filter(func(w): return world(w) != "" and world(w) != want and not (w == "pilo"))      # ("pilo" in a job = whichever cub)
+		var wrong := who.keys().filter(func(w): return world(w) != "" and world(w) != want and not (w in ["pilo", "verdlin"] and who.has("pilo_elder" if w == "pilo" else "verdlin_elder")) and not (w == "pilo"))      # ("pilo" / "verdlin" in a job or a call = whichever of the two lives in this world)
 		ok(wrong.is_empty(), "%s (%s world): %s %s" % [f.get_basename(), want, " ".join(who.keys().filter(func(w): return world(w) != "")), wrong])
 	for n in range(2, 9):
 		for part in ["a", "b"]:

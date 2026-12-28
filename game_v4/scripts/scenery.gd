@@ -32,6 +32,7 @@ class MossTerrain extends Node2D:
 	var cap_r := true
 	var deep_caps := false               ## V6 pond parts: a second column under the first one
 	var cap_soft := false                ## the run ends at the exit gate: its column is lower, rounder and fades out downward (no dark block under the gate)
+	var ledge_l := 0.0                   ## > ledge: a thicker ledge ends where this one begins: the soil tapers from that (no cut between them)
 	var ledge := 0.0                     ## > 0: a ledge this thick (its underside is drawn as the hanging rock edge)
 	var under := PackedVector2Array()    ## a floating rock: its own underside line (left to right)
 	var fog := Color(0.06, 0.12, 0.1)    ## the colour the stone melts into with depth (per environment)
@@ -69,7 +70,7 @@ class MossTerrain extends Node2D:
 				poly.append(under[i])
 		elif ledge > 0.0:
 			for i in range(core.size() - 1, -1, -1):
-				poly.append(core[i] + Vector2(0, ledge + 30.0 + 18.0 * sin(core[i].x * 0.02)))
+				poly.append(core[i] + Vector2(0, ledge + maxf(0.0, ledge_l - ledge) * (1.0 - smoothstep(0.0, 190.0, core[i].x - core[0].x)) + 30.0 + 18.0 * sin(core[i].x * 0.02)))
 		else:
 			poly.append(Vector2(core[core.size() - 1].x, depth))
 			poly.append(Vector2(core[0].x, depth))
@@ -95,6 +96,8 @@ class MossTerrain extends Node2D:
 			shade.fog_soft = fog_soft
 			shade.top = core
 			shade.mottle = mottle
+			shade.thick_l = maxf(0.0, ledge_l - ledge) if ledge > 0.0 else 0.0
+			shade.near = side_grass and ledge <= 0.0
 			shade.max_d = ledge + 50.0 if ledge > 0.0 else 3000.0
 			add_child(shade)
 		else:
@@ -124,6 +127,9 @@ class MossTerrain extends Node2D:
 					stretches.append(PackedVector2Array())
 			else:
 				stretches[stretches.size() - 1].append(q + Vector2(0, lip_dy))
+		if side_grass:
+			for i in stretches.size():
+				stretches[i] = _rounded(stretches[i])
 		pts = stretches[0]
 		if turns:
 			for side in [0, 1]:
@@ -275,6 +281,20 @@ class MossTerrain extends Node2D:
 						out.insert(0, at)
 					else:
 						out.append(at)
+		return out
+
+	## the band's own line, its sharp bends rounded (a wide band breaks into steps on a sharp bend); both ends stay where they are
+	static func _rounded(line: PackedVector2Array) -> PackedVector2Array:
+		if line.size() < 3:
+			return line
+		var fine := _subdivide(line, 16.0)
+		var out := PackedVector2Array()
+		for i in fine.size():
+			var r := mini(4, mini(i, fine.size() - 1 - i))
+			var sum := Vector2.ZERO
+			for k in range(-r, r + 1):
+				sum += fine[i + k]
+			out.append(sum / (2.0 * r + 1.0))
 		return out
 
 	static func _subdivide(line: PackedVector2Array, step: float) -> PackedVector2Array:
@@ -467,12 +487,15 @@ void fragment() {
 		var bands := ([[30.0, 0.0], [110.0, 0.5], [230.0, 0.9], [3000.0, 0.96]] if fog.v < 0.3 else [[40.0, 0.0], [170.0, 0.32], [330.0, 0.74], [3000.0, 0.88]]) if fog_soft else [[60.0, 0.0], [220.0, 0.55], [460.0, 0.92], [3000.0, 0.96]]
 		var verts := PackedVector2Array()
 		var cols := PackedColorArray()
-		for i in top.size() - 1:
+		if near:
+			_by_distance(bands, verts, cols)
+		for i in (0 if near else top.size() - 1):
 			var a: Vector2 = top[i]
 			var b: Vector2 = top[i + 1]
 			for k in bands.size() - 1:
-				var y0: float = minf(float(bands[k][0]), max_d)
-				var y1: float = minf(float(bands[k + 1][0]), max_d)
+				var deep := max_d + thick_l * (1.0 - smoothstep(0.0, 190.0, (a.x + b.x) * 0.5 - top[0].x))
+				var y0: float = minf(float(bands[k][0]), deep)
+				var y1: float = minf(float(bands[k + 1][0]), deep)
 				if y1 <= y0:
 					continue
 				var c0 := Color(dark, float(bands[k][1]))
@@ -491,6 +514,45 @@ void fragment() {
 		mesh = m
 		if mottle and not use_parent_material:
 			material = _grain_material()
+
+
+	var thick_l := 0.0          ## how much thicker the ledge is where it begins (MossTerrain.ledge_l)
+	var near := false           ## (Q177) the dark follows the distance to the nearest surface, walls too: no straight step of light under the foot of a wall
+
+	func _by_distance(bands: Array, verts: PackedVector2Array, cols: PackedColorArray) -> void:
+		const ROWS := 15
+		var full: float = bands[bands.size() - 2][0]
+		var line := MossTerrain._subdivide(top, 48.0)
+		var table: Array = []
+		var j0 := 0
+		for p in line:
+			while j0 < line.size() - 1 and line[j0].x < p.x - full:
+				j0 += 1
+			var j1 := j0
+			var low := p.y
+			while j1 < line.size() and line[j1].x <= p.x + full:
+				low = maxf(low, line[j1].y)
+				j1 += 1
+			var reach := low - p.y + full
+			var col: Array = []
+			for k in ROWS + 1:
+				var q := p + Vector2(0, reach * k / ROWS)
+				var d := INF
+				for j in range(maxi(0, j0 - 1), mini(j1, line.size() - 1)):
+					d = minf(d, q.distance_squared_to(Geometry2D.get_closest_point_to_segment(q, line[j], line[j + 1])))
+				d = sqrt(d)
+				var a := 0.0
+				for b in bands.size() - 1:
+					if d >= float(bands[b][0]):
+						a = lerpf(float(bands[b][1]), float(bands[b + 1][1]), clampf((d - float(bands[b][0])) / (float(bands[b + 1][0]) - float(bands[b][0])), 0.0, 1.0))
+				col.append([q, Color(fog, a)])
+			col.append([Vector2(p.x, p.y + max_d), Color(fog, float(bands[bands.size() - 1][1]))])
+			table.append(col)
+		for i in table.size() - 1:
+			for k in ROWS + 1:
+				for c in [table[i][k], table[i + 1][k], table[i + 1][k + 1], table[i][k], table[i + 1][k + 1], table[i][k + 1]]:
+					verts.append(c[0])
+					cols.append(c[1])
 
 
 ## A background layer of the forest (drawn over a strip `width` wide, repeated by its ParallaxLayer).

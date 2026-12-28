@@ -24,6 +24,8 @@ func _ready() -> void:
 ## rule 27 (level 2): the placeholder people and Pilo the elder are real joint trees that move, not one sliding picture
 func _placeholder_rigs() -> void:
 	for who in BlankRig.db():
+		if BlankRig.CREATURE.has(String(who)):            # (borrowed painted art: tests/party_check.gd looks at them)
+			continue
 		var r := BlankRig.make(String(who))
 		add_child(r)
 		var turned := {}

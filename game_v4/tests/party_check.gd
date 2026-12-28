@@ -15,6 +15,9 @@ func _rigs() -> void:
 	for who in BlankRig.db():
 		var r := BlankRig.make(who)
 		root.add_child(r)
+		if BlankRig.CREATURE.has(who):                     # step 130 (Q177): borrowed painted art: a joint rig of its own, or painted frames
+			_creature(who, r)
+			continue
 		var parts: int = BlankRig.db()[who].parts.size()
 		var moving := {}
 		var rest := {}
@@ -34,3 +37,25 @@ func _rigs() -> void:
 			parts = r.bones.size()
 		ok(r.bones.size() == parts and parts >= (8 if who == "verdlin_elder" else 12) and moving.size() >= (4 if who == "verdlin_elder" else 6), "rig %s: %d jointed parts, %d of them turn across 10 poses" % [who, r.bones.size(), moving.size()])
 		r.queue_free()
+
+
+## a creature in borrowed art: only painted pictures, never still, its feet / wings / tail move (or its painted frames change), and it stands on its feet
+func _creature(who: String, r: BlankRig) -> void:
+	var seen := {}
+	var body := {}
+	var turned := {}
+	var pics := r.find_children("*", "Sprite2D", true, false)
+	for pose in ["idle", "walk", "run", "work", "happy"]:
+		r.pose = pose
+		for i in 40:
+			r.tick(1.0 / 60.0, 320.0 if pose in ["walk", "run"] else 0.0)
+			body[(r._art.position.y + r._art.scale.y * 100.0) as int] = true
+			for s in pics:
+				if s.is_visible_in_tree():
+					seen[s.texture.resource_path] = true
+			for n in r.bones:
+				if absf((r.bones[n] as Node2D).rotation - float(r._made.rest[n])) > 0.05:
+					turned[n] = true
+	ok(not pics.is_empty() and body.size() >= 4 and (turned.size() >= 2 or (r.bones.is_empty() and (seen.size() >= 2 or who == "smoke_crow"))),
+			"creature %s: %d painted pieces, %d joints turn, body moves" % [who, pics.size(), turned.size()])
+	r.queue_free()

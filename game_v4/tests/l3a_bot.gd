@@ -180,7 +180,13 @@ func hammer_job(flag: String) -> void:
 	await walk(n.global_position.x - 150.0, 20.0, "beside " + flag)
 	await walk(n.global_position.x - 70.0, 20.0, "facing " + flag)
 	var time := 0.0
-	while not n.done and time < 8.0:
+	while not n.done and time < 16.0:
+		var a: HeroBody = level.v6.actor()
+		if a.is_on_floor() and absf(a.global_position.x - n.global_position.x) > 100.0:     # (knocked away by a murkling: he goes back to his work)
+			if a.global_position.y > n.global_position.y + 60.0:
+				await climb_to(2780.0, 1000.0)
+			await walk(n.global_position.x - 70.0, 20.0, "back at " + flag)
+			time += 2.0
 		if int(time * 60.0) % 24 == 0:
 			level.control.fire = true
 		await tick()
