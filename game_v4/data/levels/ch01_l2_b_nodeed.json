@@ -151,26 +151,89 @@
   "hero": "arsam",
   "companion": "companion_fox",
   "helper": "quorin",
-  "posts": [
+  "calls": [
    {
     "id": "b1",
-    "helper": "quorin",
-    "x": 1100,
-    "y": 940,
+    "who": "quorin",
+    "x": 1220,
+    "y": 950,
+    "zone": 230,
+    "jobs": [
+     "b_rope"
+    ],
     "line": "l2b_help_b1"
    },
    {
+    "id": "p1",
+    "who": "pilo",
+    "x": 1800,
+    "y": 900,
+    "zone": 170,
+    "jobs": [
+     "b_plate1"
+    ],
+    "line": "l2b_help_p1"
+   },
+   {
+    "id": "p2",
+    "who": "pilo",
+    "x": 2680,
+    "y": 900,
+    "zone": 170,
+    "jobs": [
+     "b_pipe"
+    ],
+    "line": "l2b_help_p2"
+   },
+   {
+    "id": "p2b",
+    "who": "pilo",
+    "x": 2870,
+    "y": 900,
+    "zone": 130,
+    "jobs": [
+     "b_plate2"
+    ],
+    "needs": [
+     "b_pipe"
+    ],
+    "unless_deed": "bridge_wedges"
+   },
+   {
+    "id": "p3",
+    "who": "pilo",
+    "x": 3680,
+    "y": 900,
+    "zone": 170,
+    "jobs": [
+     "b_knot",
+     "b_plate3"
+    ],
+    "line": "l2b_help_p3"
+   },
+   {
     "id": "b3",
-    "helper": "quorin",
-    "x": 5300,
-    "y": 1080,
+    "who": "quorin",
+    "x": 5290,
+    "y": 1090,
+    "zone": 190,
+    "jobs": [
+     "b_light"
+    ],
     "line": "l2b_help_b3"
    },
    {
     "id": "b6",
-    "helper": "quorin",
-    "x": 6750,
-    "y": 900,
+    "who": "quorin",
+    "x": 6640,
+    "y": 910,
+    "zone": 190,
+    "jobs": [
+     "b_sling"
+    ],
+    "needs": [
+     "boss_free"
+    ],
     "line": "l2b_help_b6"
    }
   ]
@@ -243,12 +306,24 @@
    "key": "l2b_say_logs"
   },
   {
+   "type": "v6_task",
+   "x": 1860,
+   "y": 900,
+   "who": "pilo",
+   "flag": "b_plate1",
+   "look": "pawplate",
+   "hold": 0.8,
+   "r": 80,
+   "say": "l2b_say_plate1"
+  },
+  {
    "type": "v6_span",
    "x0": 1950,
    "x1": 2450,
    "x": 1950,
    "y": 900,
-   "plate": 1860
+   "plate": 1860,
+   "plate_flag": "b_plate1"
   },
   {
    "type": "v6_say",
@@ -275,6 +350,21 @@
    ]
   },
   {
+   "type": "v6_task",
+   "x": 2870,
+   "y": 900,
+   "who": "pilo",
+   "flag": "b_plate2",
+   "look": "pawplate",
+   "hold": 0.8,
+   "r": 80,
+   "say": "l2b_say_plate2",
+   "needs": [
+    "b_pipe"
+   ],
+   "unless_deed": "bridge_wedges"
+  },
+  {
    "type": "v6_span",
    "x0": 2980,
    "x1": 3480,
@@ -282,7 +372,8 @@
    "y": 900,
    "plate": 2870,
    "deed": "bridge_wedges",
-   "needs_flag": "b_pipe"
+   "needs_flag": "b_pipe",
+   "plate_flag": "b_plate2"
   },
   {
    "type": "v6_solid",
@@ -317,12 +408,27 @@
    "why": "why_knot"
   },
   {
+   "type": "v6_task",
+   "x": 3930,
+   "y": 900,
+   "who": "pilo",
+   "flag": "b_plate3",
+   "look": "pawplate",
+   "hold": 0.8,
+   "r": 80,
+   "say": "l2b_say_plate3",
+   "needs": [
+    "b_knot"
+   ]
+  },
+  {
    "type": "v6_span",
    "x0": 3980,
    "x1": 4420,
    "x": 3980,
    "y": 900,
-   "plate": 3930
+   "plate": 3930,
+   "plate_flag": "b_plate3"
   },
   {
    "type": "v6_target",
@@ -601,14 +707,29 @@
    "until": "b_rope"
   },
   {
+   "key": "l2b_goal_plate",
+   "x": 1860,
+   "until": "b_plate1"
+  },
+  {
    "key": "l2b_goal_pipe",
    "x": 2720,
    "until": "b_pipe"
   },
   {
+   "key": "l2b_goal_plate",
+   "x": 2870,
+   "until": "b_plate2"
+  },
+  {
    "key": "l2b_goal_knot",
    "x": 3760,
    "until": "b_knot"
+  },
+  {
+   "key": "l2b_goal_plate",
+   "x": 3930,
+   "until": "b_plate3"
   },
   {
    "key": "l2b_goal_weight",
@@ -759,5 +880,6 @@
    ],
    110
   ]
- ]
+ ],
+ "party_model": "call"
 }

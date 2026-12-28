@@ -70,6 +70,7 @@ func _jolt(p: Dictionary, arm: String) -> void:
 
 var t := 0.0
 var phase := 0.0
+var cadence := -1.0               ## step 129: strides a second set by the caller (a companion's feet do not slide); < 0: from the speed
 var state := "idle"
 
 var w_run := 0.0
@@ -200,7 +201,7 @@ func _process(delta: float) -> void:
 	w_act = lerpf(w_act, 1.0 if (act != "" and ActPose.is_act(act)) else 0.0, 1.0 - exp(-14.0 * delta))
 	if on_floor and not sliding:
 		# cycles per second: a walk is slow, a full run is a 0.5 s cycle
-		phase += delta * lerpf(1.0, 2.0, sp) * w_run
+		phase += delta * (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run
 	var idle_w := maxf(0.0, 1.0 - w_run - w_air - w_vine - w_slide)
 	if on_floor and not sliding and not on_vine and sp_x < 15.0 and _anticipating <= 0.0 and _land_t <= 0.0:
 		_still_t += delta

@@ -7,6 +7,7 @@ extends RefCounted
 static var _shop: Dictionary = {}
 static var _comp: Dictionary = {}
 static var _party: Dictionary = {}
+static var _crew: Dictionary = {}
 
 
 static func shop() -> Dictionary:
@@ -53,34 +54,67 @@ static func helper_level(id: String) -> int:
 	return int(_st().helpers.get(id, 0))
 
 
-## the card opens (free) once the story has reached the meeting
+## Step 129 (Q174): every helper is bought: those of the story too (needed in the parts that name them), the optional ones as before.
 static func helper_open(id: String) -> bool:
-	var h := helper_def(id)
-	if bool(h.get("optional", false)):                     # TASK_46: an optional helper is the player's once bought
-		return owns_helper(id)
-	var join := String(h.get("join_after", ""))
-	return join == "" or Flow.stars(join) > 0
+	return owns_helper(id)
 
 
 # ------------------------------------------------------------ TASK_46: optional helpers (V7 catalog: Kimar, Perin, ...)
 ## its card is in the shop once the story reached card_after (then it can be bought; it is never needed to finish: H11)
 static func helper_card_open(id: String) -> bool:
-	var after := String(helper_def(id).get("card_after", ""))
+	var after := String(helper_def(id).get("card_after", helper_def(id).get("join_after", "")))
 	return after == "" or Flow.stars(after) > 0
 
 
 static func owns_helper(id: String) -> bool:
-	return bool(_st().get("own_helpers", {}).get(id, false))
+	if bool(_st().get("own_helpers", {}).get(id, false)):
+		return true
+	# (a save from before step 129: whoever has finished a part that needs this story helper has him)
+	return not bool(helper_def(id).get("optional", false)) and helper_def(id).size() > 0 and _worked_with(id)
 
 
-static func buy_helper(id: String) -> bool:
-	var h := helper_def(id)
-	if not bool(h.get("optional", false)) or owns_helper(id) or not helper_card_open(id) or not _pay(int(h.coins)):
-		return false
+static func _worked_with(id: String) -> bool:
+	for pair in Flow.LEVELS:
+		for part in pair:
+			if Flow.stars(String(part)) > 0 and helpers_of(String(part)).has(id):
+				return true
+	return false
+
+
+## who works in a part: the helpers of its posts (or calls), without the one who is only met there (Dravo in L5-B: Q151)
+static func helpers_of(level_id: String) -> Array:
+	if not _crew.has(level_id):
+		var out := []
+		var path := "res://data/levels/%s.json" % level_id
+		if FileAccess.file_exists(path):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+			_crew[level_id + ":data"] = {"companion": String(d.get("companion_id", "")), "companions": d.get("companions", [])}
+			for p in d.get("party", {}).get("posts", []) + d.get("party", {}).get("calls", []):
+				var who := String(p.get("helper", p.get("who", "")))
+				if helper_def(who).is_empty() or String(helper_def(who).get("met_in", "")) == level_id or out.has(who):
+					continue
+				out.append(who)
+		_crew[level_id] = out
+	return _crew[level_id]
+
+
+static func world_of(level_id: String) -> String:
+	return "old" if level_id.ends_with("_a") else "new"
+
+
+## tests and the owner's test menu: a helper without paying
+static func grant_helper(id: String) -> void:
 	if not _st().has("own_helpers"):
 		_st()["own_helpers"] = {}
 	_st().own_helpers[id] = true
 	Economy._save()
+
+
+static func buy_helper(id: String) -> bool:
+	var h := helper_def(id)
+	if h.is_empty() or owns_helper(id) or not helper_card_open(id) or not _pay(int(h.coins)):
+		return false
+	grant_helper(id)
 	return true
 
 
@@ -420,15 +454,50 @@ static func upgrade_self(kind: String) -> bool:
 
 
 # ------------------------------------------------------------ the preparation window of a level (Q113)
-## What the level's role gates need and the player does not have yet: [{"kind": "tool"|"companion", "id", "coins"}].
-## It never blocks entering the level.
-static func missing(level_id: String) -> Array:
+## Step 129 (Q174 row 2): everything a part needs, owned or not: [{"kind": "tool"|"companion"|"helper", "id", "coins", "owned"}]:
+## its tools, its companions (Pilo: always owned), its helpers and `fighter` (the arena's helper, "" = none).
+static func needs(level_id: String, fighter := "") -> Array:
 	var need: Dictionary = shop().required.get(level_id, {})
 	var out := []
 	for t in need.get("tools", []):
-		if tool_level(t) == 0:
-			out.append({"kind": "tool", "id": t, "coins": int(shop().tools[t].coins)})
+		out.append({"kind": "tool", "id": String(t), "coins": int(shop().tools[t].coins), "owned": tool_level(t) > 0})
+	var helpers := helpers_of(level_id).duplicate()
+	var data: Dictionary = _crew.get(level_id + ":data", {})
+	var comps: Array = []
+	if String(data.get("companion", "")) != "":
+		comps.append("pilo" if String(data.companion) == "companion_fox" else String(data.companion))
 	for c in need.get("companions", []):
-		if not has_companion(c):
-			out.append({"kind": "companion", "id": c, "coins": int(_def(c).awaken_coins)})
+		if not comps.has(String(c)):
+			comps.append(String(c))
+	for c in data.get("companions", []):
+		var id := "pilo" if String(c) == "companion_fox" else String(c)
+		if not comps.has(id) and has_companion(id):
+			comps.append(id)
+	for c in comps:
+		out.append({"kind": "companion", "id": c, "coins": int(_def(c).awaken_coins), "owned": has_companion(c)})
+	if fighter != "" and not helpers.has(fighter):
+		helpers.append(fighter)
+	for h in helpers:
+		out.append({"kind": "helper", "id": h, "coins": int(helper_def(h).coins), "owned": owns_helper(h)})
 	return out
+
+
+## what of that is not owned yet
+static func missing(level_id: String) -> Array:
+	return needs(level_id).filter(func(n): return not bool(n.owned))
+
+
+## who (and what) the player picked to bring along to a part; kept, so a replay asks nothing again
+static func picked(level_id: String) -> Array:
+	return _st().get("picks", {}).get(level_id, [])
+
+
+static func pick(level_id: String, id: String, on := true) -> void:
+	if not _st().has("picks"):
+		_st()["picks"] = {}
+	var list: Array = picked(level_id).duplicate()
+	list.erase(id)
+	if on:
+		list.append(id)
+	_st().picks[level_id] = list
+	Economy._save()

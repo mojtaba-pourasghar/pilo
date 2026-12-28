@@ -1,10 +1,10 @@
 class_name PrepWindow
 extends CanvasLayer
 ## S3 (docs/design_sheets/SCREENS_V6_SHOP_PREP.md), before an A part: the level's name and three rows - «what is needed»
-## (tool, companion, helper: a tick if owned, a lock and its price if not), «my group», «works for the future» (the W and P of
-## this part) - then «start» and «back». A missing TOOL does not close «start» (a warning; the job inside offers it again); a
-## missing companion does (Q113: it has to be woken, and nothing inside the level could offer it). Also opened inside a level by
-## a job that asks for a tool that is not owned.
+## (tools, companions, helpers: a lock and the price, then «pick», then a tick), «my group», «works for the future» (the W and P of
+## this part) - then «start» and «back». Step 129 (Q174 row 2): «you need X to solve this part»: X is bought here if it is not owned,
+## then picked to come along; «start» is closed until everything needed is owned and picked. Also opened inside a level by a job that
+## asks for a tool that is not owned (there it can always be closed with «go on»).
 ## Q171: before B parts too (row 3: what the past left). «change» in «my group» opens the choice, in this same window: the helper who
 ## fights (parts with an arena gate, H8: from L5; elsewhere the story's helpers are fixed) and the aux companion of the one slot
 ## (H10). Whoever is sold can be bought here, coins only. The level reads the choice when the window closes (level.gd _v6_group).
@@ -19,6 +19,8 @@ var in_level := false                ## opened from inside the level: "start" re
 var start_button: Button
 var warning: Label                   ## shown while a needed tool is not owned (null = none)
 var buy_buttons := {}                ## id -> Button
+var pick_buttons := {}               ## id -> Button (owned: a tap brings it along or leaves it)
+var need_line: Label
 var _box: Panel
 var _k := 1.0
 var _data: Dictionary
@@ -53,6 +55,7 @@ func _build() -> void:
 		_box.remove_child(c)
 		c.queue_free()
 	buy_buttons.clear()
+	pick_buttons.clear()
 	cards.clear()
 	warning = null
 	if picking:
@@ -61,62 +64,80 @@ func _build() -> void:
 	_say(Strings.t("prep_title"), Rect2(0, 8, SIZE.x, 46), 36, Color("ffe9a8"))
 	_say(Strings.t("lvname_" + level_id), Rect2(0, 52, SIZE.x, 32), 24, Color("bcd2f0"))
 	_say(Strings.t("prep_coins") % UI.fa(Economy.coins()), Rect2(24, 20, 260, 32), 22, Color("ffd27a"))
-	var missing := Inventory.missing(level_id)
-	_needed_row(missing)
+	_needed_row()
 	_group_row()
 	_future_row()
-	var no_tool := missing.any(func(n): return n.kind == "tool")
-	var no_companion := missing.any(func(n): return n.kind == "companion")
-	if no_tool and not no_companion:
-		warning = _say(Strings.t("prep_gate_warning"), Rect2(0, 580, SIZE.x, 30), 22, Color("ffb070"))
+	if not ready_to_go() and not in_level:
+		warning = _say(Strings.t("prep_all_first"), Rect2(0, 580, SIZE.x, 30), 21, Color("ffb070"))
 	start_button = Cards.button(_box, Strings.t("prep_go_on" if in_level else "prep_start"), Vector2(300, 614) * _k,
 			Vector2(380, 62) * _k, Color("b97a1e"))
-	start_button.disabled = no_companion and not in_level
+	start_button.disabled = not ready_to_go() and not in_level
 	start_button.pressed.connect(_close.bind(true))
 	var back := Cards.button(_box, Strings.t("prep_back"), Vector2(40, 614) * _k, Vector2(200, 62) * _k, Color("31476e"))
 	back.pressed.connect(_close.bind(false))
 
 
 # ------------------------------------------------------------ row 1: what is needed
-func _needed_row(missing: Array) -> void:
-	_heading(Strings.t("prep_needed"), 90)
-	var need: Dictionary = Inventory.shop().required.get(level_id, {})
-	var slots := [["tool", need.get("tools", [])], ["companion", need.get("companions", [])], ["helper", _helpers()]]
-	for i in 3:
-		var r := Rect2(SIZE.x - 40 - 290 - i * 305, 122, 290, 150)        # right to left
-		_card(r)
-		var kind := String(slots[i][0])
-		var ids: Array = slots[i][1]
-		_say(Strings.t("prep_slot_" + kind), Rect2(r.position.x, r.position.y + 6, r.size.x, 28), 20, Color("bcd2f0"))
-		if ids.is_empty():
-			_say(Strings.t("prep_slot_none"), Rect2(r.position.x, r.position.y + 62, r.size.x, 30), 20, Color("8fa4c8"))
-			continue
-		var id := String(ids[0])
-		var lack: Dictionary = {}
-		for n in missing:
-			if n.id == id:
-				lack = n
-		var name_text := ""
-		match kind:
-			"tool":
-				name_text = Strings.t("item_" + id)
-				V4.pic(_box, "i_hammer", Vector2(r.get_center().x, r.position.y + 62) * _k, 46 * _k)
-			"companion":
-				name_text = _companion_name(id)
-				_portrait(id, Vector2(r.get_center().x, r.position.y + 89), 0.55)
-			"helper":
-				name_text = Strings.t(String(Inventory.helper_def(id).name))
-				_portrait(id, Vector2(r.get_center().x, r.position.y + 89), 0.28)
-		_say(name_text, Rect2(r.position.x, r.position.y + 90, r.size.x, 28), 21)
-		if lack.is_empty():
-			_say("✓ " + Strings.t("prep_owned"), Rect2(r.position.x, r.position.y + 116, r.size.x, 28), 21, Color("9fe68a"))
+func needs() -> Array:
+	return Inventory.needs(level_id, fighter())
+
+
+func ready_to_go() -> bool:
+	var with := Inventory.picked(level_id)
+	return needs().all(func(n): return bool(n.owned) and with.has(String(n.id)))
+
+
+func _name(kind: String, id: String) -> String:
+	match kind:
+		"tool":
+			return Strings.t("item_" + id)
+		"companion":
+			return _companion_name(id)
+	return Strings.t(String(Inventory.helper_def(id).name))
+
+
+func _needed_row() -> void:
+	var all := needs()
+	var names := all.map(func(n): return _name(String(n.kind), String(n.id)))
+	var words := ""
+	for i in names.size():
+		words += (("" if i == 0 else (Strings.t("prep_and") if i == names.size() - 1 else "، ")) + String(names[i]))
+	need_line = _say(Strings.t("prep_need_line") % words, Rect2(40, 86, SIZE.x - 80, 32), 22 if all.size() < 5 else 19, Color("ffe9a8"))
+	var gap := 14.0
+	var w := minf(290.0, (SIZE.x - 80.0 - gap * (all.size() - 1)) / maxf(all.size(), 1.0))
+	var x0 := (SIZE.x + all.size() * w + (all.size() - 1) * gap) * 0.5
+	var with := Inventory.picked(level_id)
+	for i in all.size():
+		var n: Dictionary = all[i]
+		var id := String(n.id)
+		var kind := String(n.kind)
+		var r := Rect2(x0 - w - i * (w + gap), 122, w, 150)              # right to left, in the middle
+		var on: bool = bool(n.owned) and with.has(id)
+		_card(r, on)
+		if kind == "tool":
+			V4.pic(_box, "i_hammer", Vector2(r.get_center().x, r.position.y + 48) * _k, 56 * _k)
 		else:
-			V4.pic(_box, "i_lock", Vector2(r.end.x - 34, r.position.y + 128) * _k, 26 * _k)
-			var b := Cards.button(_box, Strings.t("prep_buy") % UI.fa(int(lack.coins)),
-					Vector2(r.position.x + 40, r.position.y + 114) * _k, Vector2(200, 32) * _k, Color("8a3a2b"))
-			b.disabled = Economy.coins() < int(lack.coins)
-			b.pressed.connect(_buy_needed.bind(String(lack.kind), id))
+			var rig := _portrait(id, Vector2(r.get_center().x, r.position.y + 84), 0.62 if kind == "companion" else 0.42)
+			if not bool(n.owned):
+				rig.modulate = rig.modulate * Color(0.42, 0.46, 0.6)
+		_say(_name(kind, id), Rect2(r.position.x, r.position.y + 84, r.size.x, 28), 20 if w > 200.0 else 17)
+		var at := Rect2(r.position.x + 10, r.position.y + 113, r.size.x - 20, 32)
+		if not bool(n.owned):
+			V4.pic(_box, "i_lock", Vector2(r.end.x - 26, r.position.y + 28) * _k, 26 * _k)
+			var b := Cards.button(_box, Strings.t("prep_buy") % UI.fa(int(n.coins)), at.position * _k, at.size * _k, Color("2d6a8f"))
+			b.disabled = Economy.coins() < int(n.coins)
+			b.add_theme_font_size_override("font_size", int((18 if w > 200.0 else 15) * _k))
+			b.pressed.connect(_buy_needed.bind(kind, id))
 			buy_buttons[id] = b
+		else:
+			var b := Cards.button(_box, ("✓ " + Strings.t("prep_picked")) if on else Strings.t("prep_pick_it"), at.position * _k, at.size * _k,
+					Color("2f7d4f") if on else Color("b97a1e"))
+			b.add_theme_font_size_override("font_size", int((18 if w > 200.0 else 15) * _k))
+			b.pressed.connect(func():
+				Inventory.pick(level_id, id, not on)
+				Snd.play("switch_role", -6.0)
+				_build())
+			pick_buttons[id] = b
 
 
 ## the old levels name the fox "companion_fox": its own string (no "_short" key)
@@ -132,13 +153,10 @@ func _group_row() -> void:
 	var party: Dictionary = _data.get("party", {})
 	var x := r.end.x - 130.0
 	var members: Array = [["hero", String(party.get("hero", _data.get("hero_id", "")))]]
-	if String(_data.get("companion_id", "")) != "":
-		members.append(["companion", String(_data.companion_id)])
-	for other in _data.get("companions", []):                 # TASK_49: the second companion, when he has it
-		if String(other) != String(_data.get("companion_id", "")) and Inventory.has_companion(String(other)):
-			members.append(["companion", String(other)])
-	for h in _helpers():
-		members.append(["helper", h])
+	var with := Inventory.picked(level_id)
+	for n in needs():
+		if String(n.kind) != "tool" and bool(n.owned) and with.has(String(n.id)):      # (step 129: who was picked comes along)
+			members.append([n.kind, n.id])
 	if Inventory.aux() != "":
 		members.append(["aux", Inventory.aux()])
 	# (Q150) four members do not fit at 220 apart beside the «change» button: they share the room right of it
@@ -205,7 +223,12 @@ func fighter() -> String:
 	if gate().is_empty():
 		return ""
 	var id := Inventory.fight_helper(_world())
-	return id if id != "" and _may_fight(id) else String(gate().helpers[0])
+	if id != "" and _may_fight(id):
+		return id
+	for h in gate().helpers:                                 # (the first one owned)
+		if Inventory.owns_helper(String(h)):
+			return String(h)
+	return String(gate().helpers[0])
 
 
 func _build_choice() -> void:
@@ -223,7 +246,7 @@ func _build_choice() -> void:
 		var optional := bool(Inventory.helper_def(id).get("optional", false))
 		var state := "with" if not fight else ("chosen" if id == fighter() else "free")
 		if not Inventory.helper_open(id):
-			state = "sold" if optional and Inventory.helper_card_open(id) else "locked"
+			state = "sold" if Inventory.helper_card_open(id) else "locked"
 		_choice(id, Rect2(SIZE.x - 40 - 172 - i * 182.0, 92, 172, 142), state, int(Inventory.helper_def(id).get("coins", 0)),
 				Strings.t(String(Inventory.helper_def(id).name)), _after(String(Inventory.helper_def(id).card_after)) if optional else Loadout.where(id), 0.34)
 	_heading(Strings.t("prep_pick_aux"), 240)
@@ -364,11 +387,7 @@ func _to_past(need: Array) -> void:
 
 
 func _helpers() -> Array:
-	var out := []
-	for p in (_data.get("party", {}) as Dictionary).get("posts", []):
-		var h := Inventory.helper_def(String(p.helper))
-		if not out.has(p.helper) and not (h.has("met_in") and not Inventory.helper_open(String(p.helper))):     # (Q151: not met yet)
-			out.append(p.helper)
+	var out := Inventory.helpers_of(level_id).duplicate()
 	if fighter() != "" and not out.has(fighter()):
 		out.append(fighter())
 	return out
@@ -390,9 +409,11 @@ func _portrait(id: String, feet: Vector2, scale: float) -> Node2D:
 		v.scale = Vector2.ONE * 1.3 * scale * _k
 		rig = v
 	elif id == "grandfather":
-		var g := PartRig.new()
-		g.build("grandfather")
+		var g := GrandfatherRig.new()
+		g.build("grandfather_v6")                            # (step 129: red cape and scarf: never taken for Arsam)
+		g.set_base_scale(0.5 * scale * _k)
 		g.scale = Vector2.ONE * 0.5 * scale * _k
+		g.on_floor = true
 		rig = g
 	elif id == "arsam":
 		var h := ArsamRig.new()
@@ -417,11 +438,11 @@ func _heading(value: String, y: float) -> void:
 	_say(value, Rect2(40, y, SIZE.x - 80, 30), 23, Color("ffe9a8"), HORIZONTAL_ALIGNMENT_RIGHT)
 
 
-func _card(r: Rect2) -> void:
+func _card(r: Rect2, on := false) -> void:
 	var p := Panel.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.1, 0.19, 0.34, 0.9)
-	sb.border_color = Color(0.91, 0.72, 0.29, 0.6)
+	sb.border_color = Color(0.91, 0.72, 0.29, 0.6) if not on else Color("9fe68a")
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(14)
 	p.add_theme_stylebox_override("panel", sb)
@@ -440,7 +461,7 @@ func _say(value: String, r: Rect2, size: int, color := Color("fff6dc"), align :=
 
 
 func _buy_needed(kind: String, id: String) -> void:
-	var ok := Inventory.buy_tool(id) if kind == "tool" else Inventory.awaken(id)
+	var ok := Inventory.buy_tool(id) if kind == "tool" else (Inventory.buy_helper(id) if kind == "helper" else Inventory.awaken(id))
 	if ok:
 		Snd.play("heart", -4.0, 1.2)
 		_build()

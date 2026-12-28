@@ -26,7 +26,7 @@
   "carry": {"hero": "grandfather", "coins": [200, 400]}
  },
  "required": {
-  "ch01_l2_a": {"tools": ["wedge_rope_kit"], "companions": ["pilo_elder"]},
+  "ch01_l2_a": {"tools": ["wedge_rope_kit"], "companions": []},
   "ch01_l3_a": {"tools": ["lever_hook"]},
   "ch01_l4_a": {"tools": ["rhythm_hammer"]},
   "ch01_l5_a": {"tools": ["gutter_kit"]},

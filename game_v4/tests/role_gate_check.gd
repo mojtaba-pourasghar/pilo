@@ -14,10 +14,14 @@ func run() -> void:
 	ok(gate.body != null and not gate.open, "the gate is closed until it is done")
 	put(880.0)
 	await secs(0.4)
-	p.switch_to_near()
+	p.switch_to_near()                       # step 129: he is called, comes in, and works with his own power button
+	await _at_work(p)
 	put(1060.0)
+	await secs(1.6)
+	ok(not beam.done, "Tamrel beside his job, his power not pressed: nothing is done yet")
+	level.control.fire = true
 	await secs(2.6)
-	ok(beam.done and gate.open, "Tamrel does it and the gate opens")
+	ok(beam.done and gate.open, "Tamrel does it with his power and the gate opens")
 	p.switch_back("button")
 	# the hero's own job: needs the tool from the shop and the wedge in his bag
 	var wedge := task("wedge_a")
@@ -31,17 +35,24 @@ func run() -> void:
 	level.v6.give("wedge_sun")
 	await secs(2.0)
 	ok(wedge.done and level.v6.has("wedge_a"), "with tool and wedge the hero drives it in")
+	Pieces.grant("W2")                       # (without it the «trace of time» window opens beside the pipe)
 	await load_level("ch01_l2_b")
 	var pipe := task("b_pipe")
-	level.companion.order_stay = true
-	level.companion.global_position = Vector2(300.0, 940.0)
-	put(2720.0)
+	for f in ["b_rope", "b_plate1"]:
+		level.v6.set_flag(f)
+	put(pipe.global_position.x - 40.0, pipe.global_position.y - 120.0)
 	await secs(3.0)
-	ok(not pipe.done, "the pipe waits for Pilo: it does nothing while Pilo stays far behind")
-	level.companion.order_stay = false
-	level.companion.global_position = level.hero.global_position + Vector2(-80, 0)
-	await secs(2.4)
-	ok(pipe.done, "with Pilo beside him the pipe is used")
+	ok(not pipe.done, "the pipe waits for Pilo: it does nothing for Arsam alone")
+	var pb: Party = level.v6.party
+	ok(pb.switch_to_near() and pb.actor_id() == "pilo", "Pilo is called to the pipe")
+	await _at_work(pb)
+	put(pipe.global_position.x - 40.0, pipe.global_position.y - 120.0)
+	await secs(0.7)
+	level.control.fire = true
+	await secs(2.6)
+	ok(pipe.done, "Pilo's power: he goes through the pipe")
+	pb.switch_back("button")
+	level.v6.flags.erase("b_rope")
 	var rope := task("b_rope")
 	put(1420.0)
 	await secs(2.0)
@@ -356,3 +367,11 @@ func l6b_gates() -> void:
 	await secs(2.0)
 	ok(whole.done and g2.open, "L8-A: with it bought the stone is whole and the way opens")
 	await unload()
+
+
+## the called companion has walked in and the player holds him
+func _at_work(p: Party) -> void:
+	for i in 200:
+		if String(p.get("phase")) == "work":
+			return
+		await process_frame

@@ -45,16 +45,16 @@ func run() -> void:
 func play_a() -> void:
 	print("=== L2-A (seed %s)" % OS.get_environment("KEY_SEED"))
 	await start("ch01_l2_a")
-	await helper_job("a1", "s1_beam")
+	await call_job("a1", ["s1_beam"])
 	await gather(1960.0)
-	await helper_job("a2", "s2_platform")
+	await call_job("a2", ["s2_platform"])
 	await gather(3900.0)
-	await helper_job("a3", "w2_stones")
+	await call_job("a3", ["w2_stones"])
 	await job("w2_done")
 	await gather(4900.0)
-	await helper_job("a5", "s5_pan")
+	await call_job("a5", ["s5_pan"])
 	await gather(5590.0)
-	await job("a_crack")
+	await call_job("ap", ["a_crack"])
 	for spec in [["sun", 5130.0], ["moon", 5420.0]]:
 		var basket := prop("v6_basket", func(d): return String(d.mark) == String(spec[0]))
 		for i in 6:
@@ -79,11 +79,12 @@ func play_b() -> void:
 	print("=== L2-B (seed %s, deed %s, W2 %s)" % [OS.get_environment("KEY_SEED"), Deeds.has("bridge_wedges"), Pieces.has("W2")])
 	await start("ch01_l2_b")
 	var falls_before: int = level.lives_lost
-	await helper_job("b1", "b_rope")
+	await call_job("b1", ["b_rope"])
 	var reed := prop("l1_reed")
 	await walk(reed.position.x, 30.0, "the reed")
-	await cross(1860.0, 2520.0)
-	await job("b_pipe")
+	await call_job("p1", ["b_plate1"])
+	await walk(2520.0, 40.0, "over the span Pilo locked")
+	await call_job("p2", ["b_pipe"])
 	if not Pieces.has("W2"):
 		var time := 0.0
 		while time < 8.0 and get_nodes_in_group("trace_window").is_empty():
@@ -95,15 +96,17 @@ func play_b() -> void:
 		var w := get_nodes_in_group("trace_window")
 		ok(w.size() == 1 and level.hero.global_position.x < 2910.0, "without W2 B stops at the middle span and offers the way to the past")
 		return
-	await cross(2870.0, 3550.0)
-	await job("b_knot")
-	await cross(3930.0, 4470.0)
+	if not Deeds.has("bridge_wedges"):
+		await call_job("p2b", ["b_plate2"])
+	await walk(3550.0, 40.0, "over the middle span")
+	await call_job("p3", ["b_knot", "b_plate3"])
+	await walk(4470.0, 40.0, "over the last span")
 	await weight_rope()
 	await walk(4640.0, 40.0, "past the fallen weight")
 	await gather_b()
-	await helper_job("b3", "b_light")
+	await call_job("b3", ["b_light"])
 	await guardian()
-	await helper_job("b6", "b_sling")
+	await call_job("b6", ["b_sling"])
 	var piece := prop("v6_item", func(d): return String(d.id) == "clockpiece")
 	await walk(piece.global_position.x, 30.0, "the clock piece")
 	check(level.v6.has("got_piece"), "the clock piece is taken: the bridge starts to fall")
@@ -284,6 +287,36 @@ func job(flag: String) -> void:
 	var n := task(flag)
 	await walk(n.global_position.x, 30.0, "job " + flag)
 	await until(func(): return n.done, 8.0, "done: " + flag)
+
+
+## step 129 (Q174): walk to the work place, call the companion of that work, play him (walk, his power button), switch back
+func call_job(id: String, flags: Array) -> void:
+	if dead:
+		return
+	var p: PartyCall = level.v6.party
+	var c: Dictionary = {}
+	for q in p.posts:
+		if String(q.d.id) == id:
+			c = q
+	await walk(p.place(c).x, 40.0, "the work place " + id)
+	await until(func(): return p.can_switch() and String(p.near_post().d.id) == id, 8.0, "%s is asked for (%s)" % [String(c.d.who), id])
+	if dead:
+		return
+	var stood: Vector2 = level.hero.global_position
+	level.v6.get_meta("hud").press_switch()
+	await until(func(): return p.phase == "work", 4.0, "%s came in and has the game" % String(c.d.who))
+	for flag in flags:
+		var n := task(String(flag))
+		var r := float(n.d.get("r", 95.0))
+		if absf(n.global_position.x - level.v6.actor().global_position.x) > r - 25.0:
+			await walk(n.global_position.x + signf(level.v6.actor().global_position.x - n.global_position.x) * minf(r - 40.0, 60.0), 24.0, "%s to %s" % [String(c.d.who), flag], 14.0)
+		await secs(0.3)
+		level.control.fire = true
+		await until(func(): return n.done, 6.0, "done: " + String(flag))
+	check(p.finished(c) and p.prompt() == Strings.t("call_back") % p.hero_name(), "the message says: switch to the hero")
+	check(level.hero.global_position.distance_to(stood) < 12.0, "the hero stood safe where he was")
+	level.v6.get_meta("hud").press_switch()
+	await until(func(): return level.v6.actor() == level.hero and p.leaving.is_empty(), 4.0, "%s left the scene" % String(c.d.who))
 
 
 func helper_job(post_id: String, flag: String) -> void:

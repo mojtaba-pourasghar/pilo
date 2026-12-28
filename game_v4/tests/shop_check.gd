@@ -34,7 +34,7 @@ func _ready() -> void:
 	var sh := Inventory.shop()
 	ok(Inventory.tool_level("hammer") == 1 and Inventory.tool_level("wedge_rope_kit") == 0, "story tools are owned, the kit is not")
 	var miss := Inventory.missing("ch01_l2_a")
-	ok(miss.size() == 2, "L2 A asks for the kit and the old-world cub (%d)" % miss.size())
+	ok(miss.size() == 2 and miss[1].id == "tamrel", "L2 A asks for the kit and Tamrel (%d)" % miss.size())
 	Economy.state.coins = 10
 	ok(not Inventory.buy_tool("wedge_rope_kit") and Economy.coins() == 10, "too few coins: nothing bought, nothing taken")
 	# the fairness rule: every forced purchase up to a level is covered by plain play of the sections before it
@@ -44,9 +44,9 @@ func _ready() -> void:
 		cost += int(m.coins)
 	ok(cost <= wallet, "L2 A forced purchases %d <= coins from plain play of L1 %d" % [cost, wallet])
 	Economy.state.coins = wallet
-	ok(Inventory.buy_tool("wedge_rope_kit") and Inventory.awaken("pilo_elder"), "both bought with those coins")
+	ok(Inventory.helper_card_open("tamrel") == false and Inventory.buy_tool("wedge_rope_kit") and _after_l1() and Inventory.buy_helper("tamrel"), "both bought with those coins")
 	ok(Inventory.missing("ch01_l2_a").is_empty() and Economy.coins() == wallet - cost, "nothing missing, the price was taken once")
-	ok(not Inventory.buy_tool("wedge_rope_kit") and not Inventory.awaken("pilo_elder"), "no double buying")
+	ok(not Inventory.buy_tool("wedge_rope_kit") and not Inventory.buy_helper("tamrel"), "no double buying")
 	Economy.state.coins = 100000
 	ok(Inventory.upgrade_tool("hammer") and Inventory.upgrade_tool("hammer") and not Inventory.upgrade_tool("hammer"), "a tool goes to level 3 and stops")
 	ok(not Inventory.upgrade_tool("lever_hook"), "a tool not owned cannot be upgraded")
@@ -70,3 +70,11 @@ func _ready() -> void:
 			ok(sh.tools.has(t), "%s: the required tool %s is sold" % [id, t])
 	print("shop_check: %d checks, %d failed" % [checks, fails])
 	get_tree().quit(1 if fails > 0 else 0)
+
+
+## Tamrel's card opens when the old part of level 1 is finished (the coins of that finish are not counted here)
+func _after_l1() -> bool:
+	var c := Economy.coins()
+	Flow.complete("ch01_l1_a", 1, 0)
+	Economy.state.coins = c
+	return true

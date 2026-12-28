@@ -351,7 +351,7 @@ func _draw() -> void:
 	_blit("coin_frame")
 	_blit("dew_frame")
 	# bottom left: the companion button (only when there is one) with its cooldown, the ammo bar
-	if level.companion != null:
+	if _has_companion():
 		var cm: Color = Color.WHITE if level.companion != null else dark
 		_blit("companion_btn", cm, Vector2.INF, 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0)
 		# TASK_26: the fox's painted round face (art_in/ui_v4/companion_portrait_fox_v1.png) replaces the green leaf portrait inside the gold ring
@@ -377,8 +377,12 @@ func _draw() -> void:
 	var weapon: Texture2D = _tex["i_bow" if hero != null and hero.ranged else "i_hammer"]
 	var side := fr.size.x * 0.74 * fire_scale
 	var wsize := weapon.get_size() * (side / maxf(weapon.get_width(), weapon.get_height()))
-	draw_texture_rect(weapon, Rect2(fr.get_center() - wsize * 0.5, wsize), false,
-		Color.WHITE if hero == null or not hero.ranged or hero.ammo >= 1.0 else Color(1, 1, 1, 0.45))
+	var pc := called()
+	if pc != null and pc.is_switched():
+		_draw_power(pc, fr, fire_scale)
+	else:
+		draw_texture_rect(weapon, Rect2(fr.get_center() - wsize * 0.5, wsize), false,
+			Color.WHITE if hero == null or not hero.ranged or hero.ammo >= 1.0 else Color(1, 1, 1, 0.45))
 	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
 	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
 	if level != null and bool(level.data.get("cloak", false)):      # TASK_30 row 7: his skill is the cloak - the cloak itself, no figure
@@ -450,6 +454,37 @@ func _ring(n: String, frac: float) -> void:
 	draw_arc(r.get_center(), r.size.x * 0.46, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - frac), 40, Color(1, 0.9, 0.5, 0.9), 5.0)
 
 
+## step 129 (Q174): the companion called into the scene (null: the hero plays, or the level has no calls)
+func called() -> PartyCall:
+	var v6: Variant = level.get("v6") if level != null else null
+	if v6 == null:
+		return null
+	var pc := (v6 as V6State).party as PartyCall
+	return pc
+
+
+func _has_companion() -> bool:
+	return level.companion != null and called() == null
+
+
+## his power on the fire button: the hammer of Tamrel, the sling of Quorin, the spark of Pilo
+func _draw_power(pc: PartyCall, r: Rect2, k: float) -> void:
+	var c := r.get_center()
+	var who := pc.actor_id()
+	var glow := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)
+	draw_circle(c, r.size.x * 0.36 * k, Color(String(pc.active.h.color)).darkened(0.25))
+	draw_arc(c, r.size.x * 0.36 * k, 0, TAU, 40, Color(1.0, 0.85, 0.45, 0.6 + 0.4 * glow), 5.0)
+	if who == "pilo":
+		var ff: Texture2D = Props.ap("fox_face")
+		var rr := r.size.x * 0.28 * k
+		draw_texture_rect(ff, Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2.0), false, Companion.ELDER_TINT.lightened(0.12) if String(level.companion.get("kind_id")) == "pilo_elder" else Color.WHITE)
+		return
+	var ic: Texture2D = _tex["i_bow" if who == "quorin" else "i_hammer"]
+	var side := r.size.x * 0.56 * k
+	var sz := ic.get_size() * (side / maxf(ic.get_width(), ic.get_height()))
+	draw_texture_rect(ic, Rect2(c - sz * 0.5, sz), false)
+
+
 # ---------------------------------------------------------------- input
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or level == null or level.get("_finished"):
@@ -469,7 +504,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if down:
 		for n in _rects:
-			if n == "companion_btn" and level.companion == null:
+			if n == "companion_btn" and not _has_companion():
 				continue
 			if n == "blade_btn" and not _has_blade():
 				continue
@@ -542,7 +577,7 @@ func use_skill() -> bool:
 ## The companion button: the fox runs at the nearest creature / cage and frees it (Companion.command_attack). Without one
 ## in reach nothing happens (the cooldown is not spent).
 func call_companion() -> bool:
-	if level.companion == null:
+	if not _has_companion():
 		return false
 	if level.companion.call("command_attack"):
 		_comp_cd = float(level.companion.get("cooldown"))

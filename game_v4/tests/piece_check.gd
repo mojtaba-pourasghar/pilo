@@ -73,8 +73,14 @@ func run() -> void:
 	var p: Party = level.v6.party
 	put(3960.0, 900.0)
 	await secs(0.5)
-	p.switch_to_near()
+	p.switch_to_near()                       # (step 129: Tamrel is called, walks in, works with his own power button)
+	for i in 200:
+		if String(p.get("phase")) == "work":
+			break
+		await process_frame
 	put(4080.0, 900.0)
+	await secs(0.6)
+	level.control.fire = true
 	await secs(3.0)
 	p.switch_back("button")
 	put(4200.0, 900.0)

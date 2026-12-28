@@ -1,0 +1,820 @@
+{
+ "who": "grandfather_v6",
+ "facing": "right",
+ "units": "rig px = V3 piece px * part scale; ground y=0, up is negative",
+ "parts": {
+  "hips": {
+   "parent": null,
+   "at": [
+    0,
+    -520
+   ],
+   "pivot": [
+    128,
+    30
+   ],
+   "size": [
+    255,
+    302
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather_v6/pelvis.png"
+  },
+  "thigh_f": {
+   "parent": "hips",
+   "at": [
+    185,
+    235
+   ],
+   "pivot": [
+    85,
+    40
+   ],
+   "size": [
+    170,
+    407
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather_v6/thigh.png",
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ]
+  },
+  "shin_f": {
+   "parent": "thigh_f",
+   "at": [
+    85,
+    372
+   ],
+   "pivot": [
+    75,
+    35
+   ],
+   "size": [
+    149,
+    406
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather_v6/shin.png",
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ]
+  },
+  "boot_f": {
+   "parent": "shin_f",
+   "at": [
+    75,
+    372
+   ],
+   "pivot": [
+    105,
+    70
+   ],
+   "size": [
+    225,
+    278
+   ],
+   "z": 5,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/boot.png",
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ]
+  },
+  "thigh_n": {
+   "parent": "hips",
+   "at": [
+    105,
+    235
+   ],
+   "pivot": [
+    85,
+    40
+   ],
+   "size": [
+    170,
+    407
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather_v6/thigh.png"
+  },
+  "shin_n": {
+   "parent": "thigh_n",
+   "at": [
+    85,
+    372
+   ],
+   "pivot": [
+    75,
+    35
+   ],
+   "size": [
+    149,
+    406
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather_v6/shin.png"
+  },
+  "boot_n": {
+   "parent": "shin_n",
+   "at": [
+    75,
+    372
+   ],
+   "pivot": [
+    105,
+    70
+   ],
+   "size": [
+    225,
+    278
+   ],
+   "z": 13,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/boot.png"
+  },
+  "torso": {
+   "parent": "hips",
+   "at": [
+    128,
+    40
+   ],
+   "pivot": [
+    120,
+    360
+   ],
+   "size": [
+    247,
+    394
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/torso.png"
+  },
+  "arm_f": {
+   "parent": "torso",
+   "at": [
+    140,
+    100
+   ],
+   "pivot": [
+    85,
+    45
+   ],
+   "size": [
+    172,
+    354
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/upper.png",
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ]
+  },
+  "forearm_f": {
+   "parent": "arm_f",
+   "at": [
+    82,
+    300
+   ],
+   "pivot": [
+    80,
+    30
+   ],
+   "size": [
+    160,
+    335
+   ],
+   "z": 7,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/fore.png",
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ]
+  },
+  "hand_f": {
+   "parent": "forearm_f",
+   "at": [
+    82,
+    318
+   ],
+   "pivot": [
+    92,
+    100
+   ],
+   "size": [
+    300,
+    186
+   ],
+   "z": 6,
+   "rest_rot": 1.5708,
+   "scale": 0.5,
+   "tint": [
+    0.8,
+    0.78,
+    0.76,
+    1.0
+   ],
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/grandfather/hand_relaxed.png",
+     "pivot": [
+      92,
+      102.30000000000001
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/grandfather/hand_fist.png",
+     "pivot": [
+      92,
+      97.9
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/grandfather/hand_fist_tight.png",
+     "pivot": [
+      92,
+      113.30000000000001
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/grandfather/hand_point.png",
+     "pivot": [
+      92,
+      90.75000000000001
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/grandfather/hand_palm.png",
+     "pivot": [
+      60,
+      268.32
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/grandfather/hand_vine.png",
+     "pivot": [
+      92,
+      120.45
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/grandfather/hand_spread.png",
+     "pivot": [
+      92,
+      132.55
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/grandfather/hand_ledge.png",
+     "pivot": [
+      92,
+      113.85000000000001
+     ]
+    },
+    "hammer": {
+     "file": "res://art/rig3/grandfather/hand_hammer.png",
+     "pivot": [
+      92,
+      113.30000000000001
+     ]
+    },
+    "tool": {
+     "file": "res://art/rig3/grandfather/hand_tool.png",
+     "pivot": [
+      92,
+      113.85000000000001
+     ]
+    }
+   },
+   "default": "relaxed",
+   "file": "res://art/rig3/grandfather/hand_relaxed.png"
+  },
+  "arm_n": {
+   "parent": "torso",
+   "at": [
+    90,
+    100
+   ],
+   "pivot": [
+    85,
+    45
+   ],
+   "size": [
+    172,
+    354
+   ],
+   "z": 50,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/upper.png"
+  },
+  "forearm_n": {
+   "parent": "arm_n",
+   "at": [
+    82,
+    300
+   ],
+   "pivot": [
+    80,
+    30
+   ],
+   "size": [
+    160,
+    335
+   ],
+   "z": 49,
+   "rest_rot": 0.0,
+   "scale": 0.48,
+   "file": "res://art/rig3/grandfather/fore.png"
+  },
+  "hand_n": {
+   "parent": "forearm_n",
+   "at": [
+    82,
+    318
+   ],
+   "pivot": [
+    92,
+    100
+   ],
+   "size": [
+    300,
+    186
+   ],
+   "z": 52,
+   "rest_rot": 1.5708,
+   "scale": 0.5,
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/grandfather/hand_relaxed.png",
+     "pivot": [
+      92,
+      102.30000000000001
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/grandfather/hand_fist.png",
+     "pivot": [
+      92,
+      97.9
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/grandfather/hand_fist_tight.png",
+     "pivot": [
+      92,
+      113.30000000000001
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/grandfather/hand_point.png",
+     "pivot": [
+      92,
+      90.75000000000001
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/grandfather/hand_palm.png",
+     "pivot": [
+      60,
+      268.32
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/grandfather/hand_vine.png",
+     "pivot": [
+      92,
+      120.45
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/grandfather/hand_spread.png",
+     "pivot": [
+      92,
+      132.55
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/grandfather/hand_ledge.png",
+     "pivot": [
+      92,
+      113.85000000000001
+     ]
+    },
+    "hammer": {
+     "file": "res://art/rig3/grandfather/hand_hammer.png",
+     "pivot": [
+      92,
+      113.30000000000001
+     ]
+    },
+    "tool": {
+     "file": "res://art/rig3/grandfather/hand_tool.png",
+     "pivot": [
+      92,
+      113.85000000000001
+     ]
+    }
+   },
+   "default": "relaxed",
+   "file": "res://art/rig3/grandfather/hand_relaxed.png"
+  },
+  "head": {
+   "parent": "torso",
+   "at": [
+    150,
+    45
+   ],
+   "pivot": [
+    125,
+    230
+   ],
+   "size": [
+    231,
+    269
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "variants": {
+    "calm": {
+     "file": "res://art/rig3/grandfather_v6/head.png",
+     "pivot": [
+      125,
+      230
+     ]
+    },
+    "tq": {
+     "file": "res://art/rig3/grandfather_v6/head.png",
+     "pivot": [
+      125,
+      230
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/grandfather_v6/head.png",
+     "pivot": [
+      125,
+      230
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/grandfather_v6/head.png",
+     "pivot": [
+      125,
+      230
+     ]
+    },
+    "gog": {
+     "file": "res://art/rig3/grandfather_v6/head.png",
+     "pivot": [
+      125,
+      230
+     ]
+    }
+   },
+   "default": "calm",
+   "file": "res://art/rig3/grandfather_v6/head.png"
+  },
+  "pony": {
+   "parent": "head",
+   "at": [
+    60,
+    125
+   ],
+   "pivot": [
+    116,
+    125
+   ],
+   "size": [
+    233,
+    250
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/grandfather_v6/pony.png"
+  },
+  "strand_1": {
+   "parent": "head",
+   "at": [
+    100,
+    60
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/grandfather/empty.png"
+  },
+  "strand_2": {
+   "parent": "head",
+   "at": [
+    90,
+    90
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/grandfather/empty.png"
+  },
+  "strand_3": {
+   "parent": "head",
+   "at": [
+    120,
+    50
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/grandfather/empty.png"
+  },
+  "strand_4": {
+   "parent": "head",
+   "at": [
+    100,
+    120
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/grandfather/empty.png"
+  },
+  "eye": {
+   "parent": "head",
+   "at": [
+    160,
+    108
+   ],
+   "pivot": [
+    72,
+    66
+   ],
+   "size": [
+    145,
+    130
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.275,
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/grandfather/eye_open.png",
+     "pivot": [
+      72,
+      66
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/grandfather/eye_half.png",
+     "pivot": [
+      72,
+      66
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/grandfather/eye_closed.png",
+     "pivot": [
+      72,
+      66
+     ]
+    }
+   },
+   "default": "open",
+   "file": "res://art/rig3/grandfather/eye_open.png"
+  },
+  "mouth": {
+   "parent": "head",
+   "at": [
+    166,
+    183
+   ],
+   "pivot": [
+    68,
+    48
+   ],
+   "size": [
+    135,
+    95
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.275,
+   "variants": {
+    "calm": {
+     "file": "res://art/rig3/grandfather/mouth_calm.png",
+     "pivot": [
+      52,
+      30
+     ]
+    },
+    "smile": {
+     "file": "res://art/rig3/grandfather/mouth_smile.png",
+     "pivot": [
+      55,
+      30
+     ]
+    },
+    "talk": {
+     "file": "res://art/rig3/grandfather/mouth_talk.png",
+     "pivot": [
+      43,
+      30
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/grandfather/mouth_shout.png",
+     "pivot": [
+      55,
+      30
+     ]
+    },
+    "open": {
+     "file": "res://art/rig3/grandfather/mouth_open.png",
+     "pivot": [
+      49,
+      30
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/grandfather/mouth_oh.png",
+     "pivot": [
+      36,
+      30
+     ]
+    },
+    "grit": {
+     "file": "res://art/rig3/grandfather/mouth_grit.png",
+     "pivot": [
+      47,
+      30
+     ]
+    },
+    "puff": {
+     "file": "res://art/rig3/grandfather/mouth_puff.png",
+     "pivot": [
+      52,
+      30
+     ]
+    },
+    "reed": {
+     "file": "res://art/rig3/grandfather/mouth_reed.png",
+     "pivot": [
+      37,
+      30
+     ]
+    }
+   },
+   "default": "smile",
+   "file": "res://art/rig3/grandfather/mouth_calm.png"
+  },
+  "cape": {
+   "parent": "torso",
+   "at": [
+    60,
+    60
+   ],
+   "pivot": [
+    110,
+    14
+   ],
+   "size": [
+    220,
+    372
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.6,
+   "variants": {
+    "hang": {
+     "file": "res://art/rig3/grandfather_v6/cape_3.png",
+     "pivot": [
+      110,
+      14
+     ]
+    },
+    "c2": {
+     "file": "res://art/rig3/grandfather_v6/cape_3.png",
+     "pivot": [
+      110,
+      14
+     ]
+    },
+    "c3": {
+     "file": "res://art/rig3/grandfather_v6/cape_4.png",
+     "pivot": [
+      118,
+      14
+     ]
+    },
+    "wind1": {
+     "file": "res://art/rig3/grandfather_v6/cape_4.png",
+     "pivot": [
+      118,
+      14
+     ]
+    },
+    "wind2": {
+     "file": "res://art/rig3/grandfather_v6/cape_4.png",
+     "pivot": [
+      118,
+      14
+     ]
+    },
+    "wind3": {
+     "file": "res://art/rig3/grandfather_v6/cape_4.png",
+     "pivot": [
+      118,
+      14
+     ]
+    }
+   },
+   "default": "hang",
+   "file": "res://art/rig3/grandfather_v6/cape_3.png"
+  },
+  "neck_scarf": {
+   "parent": "torso",
+   "at": [
+    146,
+    44
+   ],
+   "pivot": [
+    92,
+    84
+   ],
+   "size": [
+    185,
+    150
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/grandfather_v6/neck_scarf.png"
+  }
+ },
+ "base": "grandfather",
+ "note": "PLACEHOLDER (rule 10), step 129: made by tools/build_helper_rigs.py from the parts of grandfather"
+}

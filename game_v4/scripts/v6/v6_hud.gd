@@ -15,6 +15,7 @@ var _goal_seen := ""
 var _idle := 0.0                  ## seconds on the same goal: after two minutes the hint comes by itself
 var _pad: Pad
 var _k := 1.0
+var _faces := {}                  ## who -> {"rig", "at"}
 var _view := Vector2.ZERO
 
 
@@ -39,8 +40,13 @@ func map_rect() -> Rect2:
 	return Rect2(Vector2(130 - 96, 410 - 70) * _k, Vector2(192, 140) * _k)
 
 
+## step 129 (Q174): the "call" model of the level (null in a level that still has the posts)
+func calls() -> PartyCall:
+	return st.party as PartyCall
+
+
 func has_order_button() -> bool:
-	return String(level.data.get("companion_id", "")) == "companion_fox" and level.companion != null
+	return calls() == null and String(level.data.get("companion_id", "")) == "companion_fox" and level.companion != null
 
 
 func press_switch() -> bool:
@@ -81,7 +87,7 @@ func press_aux() -> bool:
 
 ## TASK_46 (H4): ✦ shows while the companion has more than one form to choose
 func has_form_button() -> bool:
-	return level.companion != null and level.companion.has_method("form_count") and int(level.companion.call("form_count")) > 1
+	return calls() == null and level.companion != null and level.companion.has_method("form_count") and int(level.companion.call("form_count")) > 1
 
 
 func press_form() -> void:
@@ -99,7 +105,38 @@ func press_hint() -> void:
 	level.say_queued(Strings.t(String(g.key) + "_hint"), 5.0, String(g.key) + "_hint")
 
 
+## step 129: who the player brought: a face each under the lamp (lit while he is in the scene)
+func _add_crew() -> void:
+	var pc := calls()
+	if pc == null or not _faces.is_empty():
+		return
+	var i := 0
+	for who in pc.crew():
+		var at := Vector2(_view.x - (64.0 + i * 82.0) * _k, 236.0 * _k)
+		var rig := pc.make_rig(String(who))
+		var tall := 66.0 if rig is FoxRig else (rig as BlankRig).height
+		var window := Control.new()                     # a person shows head and chest; the fox fits whole
+		window.clip_contents = true
+		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		window.size = Vector2(56, 58) * _k
+		window.position = at - Vector2(28, 30) * _k
+		add_child(window)
+		rig.scale = rig.scale * ((56.0 if rig is FoxRig else 158.0) * _k / tall)
+		rig.position = Vector2(28, 56 if rig is FoxRig else 162) * _k
+		window.add_child(rig)
+		if rig is BlankRig:
+			(rig as BlankRig).tick(0.05)
+		else:
+			(rig as FoxRig).anim("idle", 0.0)
+		_faces[who] = {"rig": rig, "at": at}
+		i += 1
+
+
 func _process(delta: float) -> void:
+	_add_crew()
+	for who in _faces:
+		var here: bool = st.actor_id() == String(who)
+		(_faces[who].rig as Node2D).modulate.a = 1.0 if here else 0.8
 	hint_t = maxf(0.0, hint_t - delta)
 	var g := st.goal()
 	var key := String(g.get("key", ""))
@@ -187,12 +224,17 @@ class Pad extends Control:
 		# the goal chip (rule 19): what to do now, under the progress bar, and an arrow toward it when it is out of sight
 		var g := st.goal()
 		if not g.is_empty():
-			var value := Strings.t(String(g.key))
-			var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, int(24 * k)).x + 40 * k
-			var r := Rect2((view.x - w) * 0.5, 124 * k, w, 40 * k)
+			var ask := hud.calls().prompt() if hud.calls() != null else ""      # step 129: «… را صدا بزن» / «سوییچ کن روی …»
+			var value := ask if ask != "" else Strings.t(String(g.key))
+			if ask == "" and hud.calls() != null and hud.calls().is_switched() and value.contains("صدا بزن؛ "):
+				value = value.get_slice("صدا بزن؛ ", 1)          # (he is here already: only what is to be done)
+			var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, int((24 if ask == "" else 32) * k)).x + 40 * k
+			var r := Rect2((view.x - w) * 0.5, 124 * k, w, (40 if ask == "" else 52) * k)
 			draw_rect(r, Color(0.06, 0.12, 0.3, 0.86))
-			draw_rect(r, Color("e8b94a"), false, 2.0)
-			_text(r.get_center() + Vector2(0, 8 * k), value, int(24 * k))
+			if ask != "":
+				draw_rect(r, Color(0.55, 0.34, 0.08, 0.92))
+			draw_rect(r, Color("e8b94a"), false, 2.0 if ask == "" else 3.0 + 1.5 * sin(_t * 5.0))
+			_text(r.get_center() + Vector2(0, (8 if ask == "" else 11) * k), value, int((24 if ask == "" else 32) * k))
 			if level.cam != null:
 				var at: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)) - 90.0)
 				if at.x < 0.0 or at.x > view.x:
@@ -212,6 +254,11 @@ class Pad extends Control:
 			var at6: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)))
 			if at6.x > 0.0 and at6.x < view.x:
 				GuideArt.arrow(self, Vector2(at6.x, clampf(at6.y - (270.0 + 14.0 * sin(_t * 6.0)) * k, 190.0 * k, view.y - 250.0 * k)), PI * 0.5, 64.0 * k, 1.0, _t)
+		for who in hud._faces:                                    # step 129: the companions of this part (their sign only: nobody follows)
+			var at7: Vector2 = hud._faces[who].at
+			var on: bool = st.actor_id() == String(who)
+			draw_circle(at7, 36 * k, Color(0.06, 0.12, 0.3, 0.86) if not on else Color("8a5a1a"))
+			draw_arc(at7, 36 * k, 0, TAU, 32, Color("e8b94a"), 3.0)
 		# what is carried
 		var x := 24.0 * k
 		for kind in st.carry:
@@ -241,7 +288,7 @@ class Pad extends Control:
 				var c := o + Vector2(50 + i * 46, 16) * k
 				draw_circle(c, 18 * k, Color("c9932e") if Pieces.has(id) else Color(0.1, 0.16, 0.3, 0.9))
 				draw_arc(c, 18 * k, 0, TAU, 24, Color("e8b94a"), 2.0)
-				_text(c + Vector2(0, 7) * k, String(id).left(1), int(18 * k))
+				_text(c + Vector2(0, 7) * k, "✓" if Pieces.has(id) else "؟", int(18 * k))
 				i += 1
 		# the switch button: only where it can be used, or while the helper works
 		if st.party != null and (st.party.is_switched() or st.party.can_switch()):
@@ -256,9 +303,17 @@ class Pad extends Control:
 				draw_line(Vector2(c.x - 24 * k, y), Vector2(c.x + 24 * k, y), Color("fff6dc"), 6.0 * k)
 				var tip := Vector2(c.x - float(s) * 24 * k, y)
 				draw_colored_polygon(PackedVector2Array([tip + Vector2(-float(s) * 14 * k, 0), tip + Vector2(0, -10 * k), tip + Vector2(0, 10 * k)]), Color("fff6dc"))
-			_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
-			V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
-			if st.party.is_switched():
+			var pc := hud.calls()
+			if pc != null:                                   # step 129: the button says what it does, the tag to whom
+				var to_hero := pc.is_switched()
+				_text(c + Vector2(0, 34 * k), Strings.t("call_btn_back" if to_hero else "call_btn"), int(18 * k))
+				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), pc.hero_name() if to_hero else Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
+				if not to_hero or pc.finished(pc.active):
+					draw_arc(c, rad + 8 * k + 3 * k * sin(_t * 5.0), 0, TAU, 40, Color("ffd27a"), 6.0)
+			else:
+				_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
+				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
+			if st.party.is_switched() and pc == null:
 				draw_arc(c, rad + 8 * k, -PI / 2, -PI / 2 + TAU * clampf(st.party.work_left / st.party.work_total, 0.0, 1.0), 40, Color("9fe6c8"), 7.0)
 		if hud.has_order_button():
 			var r := hud.order_rect

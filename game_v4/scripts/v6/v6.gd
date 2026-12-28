@@ -204,6 +204,10 @@ class Labels extends Node2D:
 	func _process(_delta: float) -> void:
 		queue_redraw()
 
+	func level_calls() -> bool:
+		var l: Variant = of.get("level")
+		return l != null and l.v6 != null and l.v6.party is PartyCall
+
 	func _draw() -> void:
 		var to_screen := get_global_transform_with_canvas()
 		var zoom := to_screen.get_scale().y
@@ -213,7 +217,10 @@ class Labels extends Node2D:
 			var w := GameFont.font("title").get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 28.0
 			var box := Rect2(at + Vector2(-w * 0.5, -size * 1.05), Vector2(w, size * 1.5))
 			var on: Rect2 = to_screen * box
-			if on.end.x > 0.0 and on.position.x < get_viewport_rect().size.x:
+			var view := get_viewport_rect().size
+			if on.end.x > view.x - 190.0 * view.y / 720.0 and on.position.x < view.x and level_calls():
+				continue                                  # (step 129: never under the faces and the buttons at the right edge)
+			if on.end.x > 0.0 and on.position.x < view.x:
 				at.y += V6.clear_of(of.get("level"), on) / zoom
 			V6.tag(self, at, l[1], size, l[3])
 
@@ -255,6 +262,8 @@ class Base extends Node2D:
 			return false
 		if absf(a.velocity.x) > 40.0 or (level.control != null and absf(level.control.run) > 0.05):
 			return false
+		if s.party is PartyCall and who != "hero":              # step 129: he was called, and his power button started this job
+			return s.actor_id() == who and (s.party as PartyCall).works_on(self)
 		if who == "pilo":
 			var c: Node2D = level.companion
 			return s.actor_id() == "hero" and c != null and absf(c.global_position.x - global_position.x) < 260.0
@@ -265,8 +274,11 @@ class Base extends Node2D:
 		for x in xs:
 			var y: float = level.floor_below(global_position.x + float(x), global_position.y + 4.0)
 			var len := minf(y - global_position.y, 900.0)
-			draw_rect(Rect2(float(x) - 9.0, 18.0, 18.0, len - 14.0), Color("5f4126"))
-			draw_rect(Rect2(float(x) - 9.0, 18.0, 5.0, len - 14.0), Color("7d5932"))
+			KitArt.post(self, kit(), float(x), 14.0, len + 4.0)
+
+	## which world's wood and stone this prop is made of
+	func kit() -> String:
+		return KitArt.world(level)
 
 	func drop_to_floor() -> void:
 		var y: float = level.floor_below(global_position.x, global_position.y - 160.0)
@@ -294,6 +306,9 @@ class Task extends Base:
 		if d.has("spots"):
 			position = V6.spot_of(d)
 		if d.has("alt_for"):
+			visible = false
+		if d.has("unless_deed") and Deeds.has(String(d.unless_deed)):      # (step 129: the past has done it already)
+			done = true
 			visible = false
 		drop_to_floor.call_deferred()
 		if d.has("strike"):
@@ -341,7 +356,7 @@ class Task extends Base:
 		_spark = maxf(0.0, _spark - delta)
 		var who := String(d.get("who", "hero"))
 		var a: HeroBody = st().actor()
-		var mine: bool = st().actor_id() == ("hero" if who == "pilo" else who)
+		var mine: bool = st().actor_id() == ("hero" if who == "pilo" and not (st().party is PartyCall) else who)
 		var other := ""
 		if String(d.get("carry", "")).begins_with("wedge") and why == "carry":
 			for k in ["wedge_sun", "wedge_moon"]:
@@ -362,7 +377,13 @@ class Task extends Base:
 		elif not mine and who != "hero":
 			_wrong_said = true
 			Snd.play("deny", -6.0)
-			level.say_queued(Strings.t("v6_not_yours") % Strings.t("helper_%s_short" % who), 2.8)
+			var pc := st().party as PartyCall
+			if pc != null and (pc.is_switched() or not pc.near_post().is_empty()):
+				pass                                   # (the goal chip already says whom to call or what to press)
+			elif pc != null:                           # step 129: whose job it is, called by name
+				level.say_queued(Strings.t("v6_not_yours_call") % (pc.hero_name() if who == "hero" else Strings.t(String(pc.def_of(who).name))), 2.8)
+			else:
+				level.say_queued(Strings.t("v6_not_yours") % Strings.t("helper_%s_short" % who), 2.8)
 
 	func missing() -> String:
 		if not st().all_of(d.get("needs", [])):
@@ -477,13 +498,17 @@ class Task extends Base:
 		var wood := Color("8a5a2b")
 		var stone := Color("6f7f6a")
 		match look:
-			"beam", "pier":
-				draw_rect(Rect2(-46, -34, 92, 22), wood)
-				draw_rect(Rect2(-40, -14, 12, 14), wood.darkened(0.3))
-				draw_rect(Rect2(28, -14, 12, 14), wood.darkened(0.3))
-				if done and look == "pier":
+			"beam":                                    # a log fallen across the way / what the builder works on
+				if not done:
+					KitArt.stand(self, kit(), "rock", Vector2(-34, 6), 34.0)
+					KitArt.along(self, kit(), "beam_moss", Vector2(-74, -40), Vector2(72, -12), 30.0)
+				else:
+					KitArt.box(self, kit(), "bench", Rect2(-56, -74, 112, 80))
+			"pier":                                    # the props under the bridge, then the stones on them
+				KitArt.box(self, kit(), "bench", Rect2(-66, -88, 132, 94))
+				if done:
 					for i in 4:
-						draw_circle(Vector2(0, -12 - i * 30), 24 - i * 2, stone.darkened(0.08 * i))
+						KitArt.box(self, kit(), "slab", Rect2(-52 + i * 5, -116 - i * 30, 104 - i * 10, 40))
 			"wedge":                                   # a standing stone with a mossy head, its sign and the slot for the wedge
 				var rock: Texture2D = L1.tex("stone_b")
 				Props.draw_at(self, rock, Vector2(0, 8), 56.0)
@@ -494,14 +519,24 @@ class Task extends Base:
 				draw_circle(Vector2(0, -44), 9.0, Color("ffd27a") if sun else Color("bcd2f0"))
 				if not sun:
 					draw_circle(Vector2(5, -47), 8.0, Color(0.16, 0.13, 0.1))
-				draw_colored_polygon(PackedVector2Array([Vector2(-12, -18), Vector2(12, -18), Vector2(8, -4), Vector2(-8, -4)]), wood if done else Color("2a241c"))
+				draw_colored_polygon(PackedVector2Array([Vector2(-12, -18), Vector2(12, -18), Vector2(8, -4), Vector2(-8, -4)]), Color("17120d"))
+				if done:
+					KitArt.wedge(self, kit(), Vector2(0, 0), Vector2(62, 26))
 			"rope":
-				draw_line(Vector2(0, -200), Vector2(0, -8), Color("c8a15a") if not done else Color("c8a15a", 0.25), 6.0)
-				draw_circle(Vector2(0, -8), 12, wood)
+				if not done:
+					KitArt.rope(self, kit(), Vector2(0, -210), Vector2(0, -56), 10.0)
+					KitArt.box(self, kit(), "rope_knot", Rect2(-13, -72, 26, 73))
+				else:                                  # the cut end, swinging a little
+					KitArt.rope(self, kit(), Vector2(0, -210), Vector2(sin(_t * 2.0) * 7.0, -168), 10.0)
 			"lever":
-				draw_rect(Rect2(-22, -20, 44, 20), stone.darkened(0.2))
 				var a := -0.6 if not done else 0.6
-				draw_line(Vector2(0, -16), Vector2(0, -16) + Vector2(sin(a), -cos(a)) * 60.0, Color("c8a15a"), 9.0)
+				KitArt.along(self, kit(), "stick", Vector2(0, -14), Vector2(0, -14) + Vector2(sin(a), -cos(a)) * 92.0, 24.0)
+				KitArt.box(self, kit(), "slab", Rect2(-42, -34, 84, 42))
+			"pawplate":                                # step 129: the plate that Pilo locks: up, then pressed home and glowing
+				KitArt.box(self, kit(), "slab", Rect2(-52, -26.0 if not done else -15.0, 104, 40))
+				for i in 4:                            # a paw print in the stone
+					draw_circle(Vector2(-12 + i * 8, (-22.0 if not done else -11.0) - (3.0 if i in [1, 2] else 0.0)), 2.6, Color("ffb648") if done else Color(0.16, 0.13, 0.12, 0.8))
+				draw_circle(Vector2(0, -15.0 if not done else -4.0), 5.0, Color("ffb648") if done else Color(0.16, 0.13, 0.12, 0.8))
 			"crack":                                   # a crack in a rock: only a small body goes in
 				var rk: Texture2D = L1.tex("stone_b")
 				Props.draw_at(self, rk, Vector2(-30, 6), 110.0)
@@ -510,41 +545,42 @@ class Task extends Base:
 				if not done:
 					draw_circle(Vector2(1, -12), 7.0, Color("8a978a"))
 			"hook":                                    # a rope from a forked stick, down into the water
-				draw_line(Vector2(26, 0), Vector2(8, -96), wood, 9.0)
-				draw_line(Vector2(8, -96), Vector2(-28, -112), wood, 7.0)
-				draw_line(Vector2(-28, -112), Vector2(-60.0, -10.0 if done else 70.0), Color("c8a15a"), 4.0)
+				KitArt.along(self, kit(), "fork", Vector2(30, 6), Vector2(-30, -118), 66.0)
+				KitArt.rope(self, kit(), Vector2(-30, -112), Vector2(-60.0, -10.0 if done else 70.0), 7.0)
 				if done:
 					draw_circle(Vector2(-60, -10), 11.0, Color("c9932e"))
 			"wheel", "hatch", "latch", "channel":     # TASK_46 placeholders: a sluice wheel, the side hatch, a small latch, the channel stone
 				var rk2: Texture2D = L1.tex("stone_b")
 				if look == "wheel":
-					draw_rect(Rect2(-8, -90, 16, 90), wood.darkened(0.2))
+					KitArt.post(self, kit(), 0, -96, 4, 22.0)
 					var a2 := _t * (3.0 if progress > 0.0 else 0.0) + (1.2 if done else 0.0)
-					draw_arc(Vector2(0, -96), 34.0, 0, TAU, 24, wood, 8.0)
-					for i in 4:
-						draw_line(Vector2(0, -96), Vector2(0, -96) + Vector2.from_angle(a2 + i * PI / 2.0) * 34.0, wood, 5.0)
+					for i in 3:
+						var v2 := Vector2.from_angle(a2 + i * PI / 3.0) * 44.0
+						KitArt.along(self, kit(), "stick_thick", Vector2(0, -96) - v2, Vector2(0, -96) + v2, 16.0)
 				elif look == "hatch":
-					draw_rect(Rect2(-44, -96, 88, 96), Color("4e5b5e"))
-					draw_rect(Rect2(-36, -88, 72, 80), Color("2c3638") if not done else Color("15201f"))
-					draw_circle(Vector2(26, -48), 8.0, Color("c9932e") if done or Pieces.has("P2") else Color("2a1d12"))
+					KitArt.box(self, kit(), "sluice_open" if done else "sluice_shut", Rect2(-56, -150, 112, 158))
 				elif look == "latch":
 					Props.draw_at(self, rk2, Vector2(0, 6), 90.0)
 					draw_circle(Vector2(0, -40), 10.0, Color("15110d"))
 					draw_rect(Rect2(-4, -60, 8, 18), Color("c9932e") if not done else Color("5a4a36"))
 				else:
 					Props.draw_at(self, rk2, Vector2(0, 8), 84.0)
-					draw_rect(Rect2(-60, -6, 120, 10), Color("3fa7b5") if done else Color("2a241c"))
+					KitArt.box(self, kit(), "slab", Rect2(-66, -30, 132, 40))
+					if done:
+						draw_rect(Rect2(-40, -26, 80, 8), Color("3fa7b5", 0.8))
 			"pipe":                                    # TASK_46 part B: a narrow stone pipe into the lock (only Pilo's small form fits)
-				draw_rect(Rect2(-50, -60, 100, 44), Color("4e5b5e"))
-				draw_circle(Vector2(-50, -38), 22.0, Color("4e5b5e"))
-				draw_circle(Vector2(-50, -38), 14.0, Color("15201f"))
+				KitArt.box(self, kit(), "log", Rect2(-70, -84, 140, 92))
+				draw_circle(Vector2(-42, -26), 15.0, Color("120f0c"))
 			"plate":                                   # a stone plate in the floor and the block that has to be pushed onto it
-				draw_rect(Rect2(-40, -8, 80, 8), Color("8a7a5a") if done else Color("5a4e3a"))
+				KitArt.box(self, kit(), "slab", Rect2(-52, -12 if done else -22, 104, 36))
 				var rk3: Texture2D = L1.tex("stone_b")
 				Props.draw_at(self, rk3, Vector2(0 if done else -110, 4), 70.0)
 			"lamp":
-				draw_rect(Rect2(-4, -60, 8, 60), wood)
-				draw_circle(Vector2(0, -72), 14, Color("ffd27a") if done else Color("3a4a55"))
+				KitArt.post(self, kit(), 0, -96, 4, 18.0)
+				KitArt.along(self, kit(), "stick", Vector2(-4, -88), Vector2(46, -96), 14.0)
+				if done:
+					draw_circle(Vector2(38, -58), 46.0 + 3.0 * sin(_t * 5.0), Color(1.0, 0.72, 0.29, 0.16))
+				KitArt.box(self, "old", "lantern", Rect2(20, -94, 36, 74), Color.WHITE if done else Color(0.34, 0.38, 0.5))
 		if done:
 			return
 		V6.marker(self, Vector2(0, -130), _t)
@@ -555,6 +591,10 @@ class Task extends Base:
 	func labels() -> Array:
 		var out := []
 		if done or (d.has("alt_for") and not sunk()):
+			return out
+		var pc := st().party as PartyCall if level != null else null
+		if pc != null and pc.is_switched() and pc.actor_id() == String(d.get("who", "hero")) and why == "" and pc.phase == "work" and near_actor(float(d.get("r", 95.0))) and progress <= 0.0:
+			out.append([Vector2(0, -214), Strings.t("call_power") % Strings.t(String(pc.active.h.utility.name)), 24, Color("ffd27a")])
 			return out
 		var who := String(d.get("who", "hero"))
 		if who == "pilo" and level != null and String(level.data.get("companion_id", "")) == "pilo_elder":
@@ -701,26 +741,17 @@ class Solid extends Base:
 		var w := float(d.x1) - float(d.x0)
 		if not up:
 			for p in [0.0, w]:                       # the two empty seats show where it will lie
-				draw_rect(Rect2(p - 14, -4, 28, 14), Color("5a4a36"))
+				KitArt.stand(self, kit(), "stump", Vector2(p, 12), 26.0)
 			return
 		if d.has("trunk"):                           # a high bough: one thick tree holds it, down into the ground
 			var tx: float = float(d.trunk)
 			var fy: float = level.floor_below(global_position.x + tx, global_position.y + 30.0)
 			var h: float = minf((fy - global_position.y if fy < 1e8 else 900.0) + 10.0, 900.0)
-			draw_colored_polygon(PackedVector2Array([Vector2(tx - 30, -30), Vector2(tx + 30, -30), Vector2(tx + 44, h - 40), Vector2(tx + 70, h), Vector2(tx - 66, h), Vector2(tx - 42, h - 40)]), Color("4a3220"))
-			for i in 4:
-				draw_line(Vector2(tx - 20 + i * 13, -20), Vector2(tx - 30 + i * 18, h - 20), Color("6b4a2c"), 4.0)
-			for i in 7:
-				var at := Vector2(tx + (i - 3) * 26.0, -38.0 - 16.0 * (3 - absi(i - 3)) + sin(_t * 1.4 + i) * 3.0)
-				draw_circle(at, 30.0, Color("2f5a34") if i % 2 else Color("3d6e3c"))
-		else:
-			posts([14.0, w - 14.0])
-		var x := 0.0
-		while x < w - 1.0:
-			var seg := minf(64.0, w - x)
-			draw_rect(Rect2(x, (1.0 - _k) * -60.0, seg - 3.0, 26.0), Color("8a5a2b", _k))
-			draw_rect(Rect2(x, (1.0 - _k) * -60.0, seg - 3.0, 6.0), Color("b98a52", _k))
-			x += 64.0
+			KitArt.tree(self, kit(), tx, -26.0, h, 74.0, _t)
+			KitArt.along(self, kit(), "beam_moss", Vector2(-26, 13), Vector2(w + 26, 13), 36.0)
+			return
+		posts([14.0, w - 14.0])
+		KitArt.deck(self, kit(), 0.0, w, (1.0 - _k) * -60.0, Color(1, 1, 1, _k))
 
 
 ## Something to pick up and carry (stones, a wedge): walking over it takes it.
@@ -770,24 +801,15 @@ class Item extends Base:
 			queue_redraw()
 
 	func _container() -> void:
-		var wood := Color("6f4a26")
 		match look:
 			"hollow", "open":
-				draw_rect(Rect2(-64, -40, 116, 40), wood)
-				draw_circle(Vector2(52, -20), 20.0, Color("8a5f34"))
-				draw_circle(Vector2(52, -20), 12.0, Color("17110b"))
-				draw_circle(Vector2(-64, -20), 20.0, wood.darkened(0.2))
-				draw_line(Vector2(-30, -40), Vector2(-18, -22), Color("3a2716"), 3.0)
+				KitArt.box(self, kit(), "log", Rect2(-72, -88, 132, 92))
 				if knock > 0.0 and look == "hollow":
-					draw_arc(Vector2(0, -20), 56.0 + 30.0 * fmod(_t * 2.0, 1.0), -2.6, -0.5, 14, Color(1.0, 0.85, 0.5, 0.7), 4.0)
-			"branch":                                  # a fallen bough leaning on its own stump
-				draw_rect(Rect2(-58, -34, 24, 34), wood.darkened(0.15))
-				draw_line(Vector2(-46, -32), Vector2(58, -4), wood, 14.0)
-				draw_line(Vector2(6, -18), Vector2(34, -46), wood, 8.0)
+					draw_arc(Vector2(0, -30), 60.0 + 30.0 * fmod(_t * 2.0, 1.0), -2.6, -0.5, 14, Color(1.0, 0.85, 0.5, 0.7), 4.0)
+			"branch":                                  # a fallen bough
+				KitArt.box(self, kit(), "bough_fallen", Rect2(-66, -84, 132, 94))
 			"nest":
-				for i in 9:
-					var a := PI * i / 8.0
-					draw_line(Vector2(cos(a) * 46.0, -sin(a) * 6.0 - 6.0), Vector2(cos(a + 0.7) * 30.0, -16.0), wood.lightened(0.1), 5.0)
+				KitArt.box(self, kit(), "nest", Rect2(-48, -76, 96, 82))
 		if look != "":                                 # footprints that lead to it (the hint of the secret)
 			for i in 5:
 				var p := Vector2(-96.0 - i * 40.0, -3.0 - (i % 2) * 4.0)
@@ -802,9 +824,13 @@ class Item extends Base:
 			return
 		if kind == "stone":
 			for i in n:
-				draw_circle(Vector2(i * 22 - 11 * (n - 1), -14), 14.0, Color("8a978a").darkened(0.08 * i))
+				KitArt.stand(self, kit(), "rock", Vector2(i * 26 - 13 * (n - 1), 3 - (i % 2) * 2 - (52 if look == "nest" else 0)), 28.0, Color.WHITE, i % 2 == 1)
 		elif kind.begins_with("wedge"):
-			draw_colored_polygon(PackedVector2Array([Vector2(-22, -4), Vector2(24, -18), Vector2(-22, -32)]), Color("b98a52"))
+			KitArt.wedge(self, kit(), Vector2(0, 2), Vector2(66, 40), "sun" if kind.contains("sun") else ("moon" if kind.contains("moon") else ""))
+		elif kind == "clockpiece":
+			KitArt.box(self, "old", "clock", Rect2(-26, -58 + sin(_t * 2.0) * 3.0, 52, 52))
+		elif kind == "pierstone":
+			KitArt.box(self, kit(), "slab", Rect2(-40, -40, 80, 46))
 		else:
 			draw_circle(Vector2(0, -18), 16.0, Color("c8a15a"))
 		V6.marker(self, Vector2(0, -74), _t)
@@ -853,20 +879,18 @@ class Basket extends Base:
 
 	func _draw() -> void:
 		var drop := 14.0 * float(count) / maxf(1.0, float(d.need))
-		for side in [-64.0, 52.0]:                  # its frame stands on the ground
-			draw_rect(Rect2(side, -222, 12, 222), Color("5f4126"))
-		draw_rect(Rect2(-70, -232, 140, 14), Color("7d5932"))
-		draw_line(Vector2(-30, -218), Vector2(-34, -40 + drop), Color("c8a15a"), 5.0)
-		draw_line(Vector2(30, -218), Vector2(34, -40 + drop), Color("c8a15a"), 5.0)
-		draw_rect(Rect2(-44, -40 + drop, 88, 26), Color("7a5230"))
+		for side in [-62.0, 62.0]:                  # its frame stands on the ground
+			KitArt.post(self, kit(), side, -226, 6, 24.0)
+		KitArt.along(self, kit(), "beam", Vector2(-88, -226), Vector2(88, -226), 26.0)
+		KitArt.rope(self, kit(), Vector2(-32, -216), Vector2(-38, -44 + drop), 7.0)
+		KitArt.rope(self, kit(), Vector2(32, -216), Vector2(38, -44 + drop), 7.0)
 		for i in count:
-			draw_circle(Vector2(-26 + i * 24, -48 + drop), 13.0, Color("8a978a"))
+			KitArt.stand(self, kit(), "rock", Vector2(-25 + i * 25, -30 + drop), 28.0, Color.WHITE, i % 2 == 1)
+		KitArt.plank(self, kit(), 1, Rect2(-52, -42 + drop, 104, 26))
 		var sun := String(d.mark) == "sun"
-		draw_circle(Vector2(0, -252), 16.0, Color("ffd27a") if sun else Color("bcd2f0"))
-		if not sun:
-			draw_circle(Vector2(8, -258), 14.0, Color("2a3a40"))
+		KitArt.mark(self, Vector2(0, -258), 15.0, sun)
 		for i in int(d.need):                      # the grooves: how many stones it wants
-			draw_rect(Rect2(-int(d.need) * 9 + i * 18 + 3, -206, 12, 6), Color("2a1d12"))
+			draw_rect(Rect2(-int(d.need) * 9 + i * 18 + 3, -230, 12, 9), Color("1d130b"))
 
 
 ## A flag set by simply arriving (the end of a stretch, the bridge test).
@@ -932,6 +956,8 @@ class Span extends Base:
 
 	## Pilo sits on the plate (told to stay)
 	func weighted() -> bool:
+		if d.has("plate_flag") and st().party is PartyCall:      # step 129: Pilo's paw pressed the plate home; it stays down when he goes
+			return st().has(String(d.plate_flag))
 		if not d.has("plate") or (d.has("needs_flag") and not st().has(String(d.needs_flag))):
 			return false
 		var c: Companion = level.companion
@@ -983,16 +1009,16 @@ class Span extends Base:
 			if fallen > 0.0:
 				off = Vector2(0, (3.0 - fallen) * (3.0 - fallen) * 380.0 + i * 6.0)
 				a = clampf(fallen - 1.8, 0.0, 1.0)
-			draw_rect(Rect2(x + off.x, off.y, seg - 4.0, 26.0), Color("8a5a2b", a))
-			draw_rect(Rect2(x + off.x, off.y, seg - 4.0, 6.0), Color("b98a52", a))
+			KitArt.along(self, kit(), "beam", Vector2(x + off.x - 4.0, off.y + 26.0), Vector2(x + off.x + seg + 2.0, off.y + 26.0), 18.0, Color(1, 1, 1, a))
+			KitArt.plank(self, kit(), i, Rect2(x + off.x - 3.0, off.y - 3.0, seg + 4.0, 25.0), Color(1, 1, 1, a))
 			if shake > 0.0:                            # the warning: dust sifts down from the joints
 				draw_circle(Vector2(x + 8.0, 34.0 + fmod(_t * 90.0 + i * 23.0, 70.0)), 5.0, Color(0.55, 0.45, 0.32, 0.6))
 			x += 70.0
 			i += 1
-		if d.has("plate"):
+		if d.has("plate") and not (d.has("plate_flag") and st().party is PartyCall):      # (step 129: the plate is a job of its own)
 			var px := float(d.plate) - float(d.x0)
 			var down := 8.0 if weighted() else 0.0
-			draw_rect(Rect2(px - 40, -10 + down, 80, 12), Color("c8a15a"))
+			KitArt.box(self, kit(), "slab", Rect2(px - 52, -26 + down, 104, 38))
 			if not firm():
 				V6.marker(self, Vector2(px, -96), _t)
 
@@ -1099,8 +1125,7 @@ class Piece extends Base:
 
 	func _draw() -> void:
 		draw_texture_rect(BowShot._soft_dot(), Rect2(-44, -70, 88, 88), false, Color(1.0, 0.82, 0.35, 0.45 + 0.2 * sin(_t * 3.0)))
-		draw_arc(Vector2(0, -26), 17.0, 0.0, TAU, 24, Color("c9932e"), 7.0)
-		draw_line(Vector2(0, -44), Vector2(0, -64), Color("c9932e"), 7.0)
+		KitArt.box(self, "old", "clock", Rect2(-25, -52, 50, 50))          # a piece of the clock
 		V6.marker(self, Vector2(0, -112), _t)
 
 
@@ -1354,10 +1379,13 @@ class Loose extends Base:
 		var tilt := drop * 0.0016
 		var horn: Array = ["b08a55", "f2c46b", "c9a46a"] if String(d.get("look", "")) == "horn" else ["7a5130", "a9794a", "8a5f34"]
 		draw_set_transform(off + Vector2(0, 0), tilt, Vector2.ONE)
-		draw_rect(Rect2(-22, 0, w + 44.0, 26), Color(horn[0], a))
-		draw_rect(Rect2(-22, 0, w + 44.0, 7), Color(horn[1], a))
-		draw_circle(Vector2(-22, 13), 13.0, Color(horn[2], a))
-		draw_circle(Vector2(w + 22.0, 13), 13.0, Color(horn[2], a))
+		if String(d.get("look", "")) != "horn":
+			draw_texture_rect(KitArt.tex(kit(), "beam"), Rect2(-34, -5, w + 68.0, 38), false, Color(1, 1, 1, a))
+		else:
+			draw_rect(Rect2(-22, 0, w + 44.0, 26), Color(horn[0], a))
+			draw_rect(Rect2(-22, 0, w + 44.0, 7), Color(horn[1], a))
+			draw_circle(Vector2(-22, 13), 13.0, Color(horn[2], a))
+			draw_circle(Vector2(w + 22.0, 13), 13.0, Color(horn[2], a))
 		for i in 3:                                   # the cracks that give it away (rule 16)
 			var x := w * (0.3 + 0.2 * i)
 			draw_polyline(PackedVector2Array([Vector2(x, 2), Vector2(x + 9, 12), Vector2(x + 3, 24)]), Color("2a1d12", a), 3.0)
@@ -1409,15 +1437,14 @@ class Target extends Base:
 
 	func _draw() -> void:
 		var fy := _floor()
-		var wood := Color("5f4126")
-		draw_rect(Rect2(-102, -110, 18, fy + 110.0), wood)          # the post stands on the ground, its arm holds the rope
-		draw_rect(Rect2(-102, -110, 120, 14), wood.lightened(0.12))
+		KitArt.post(self, kit(), -93, -112, fy + 6.0, 24.0)          # the post stands on the ground, its arm holds the rope
+		KitArt.along(self, kit(), "beam", Vector2(-112, -104), Vector2(26, -104), 22.0)
 		if not done:
-			draw_line(Vector2(6, -100), Vector2(0, 10), Color("c8a15a"), 5.0)
+			KitArt.rope(self, kit(), Vector2(4, -96), Vector2(0, 12), 8.0)
 			draw_circle(Vector2(0, 0), 13.0, Color("c0533f"))
 			draw_arc(Vector2(0, 0), 22.0 + 3.0 * sin(_t * 4.0), 0, TAU, 28, Color(1.0, 0.82, 0.38, 0.9), 4.0)
 		else:
-			draw_line(Vector2(6, -100), Vector2(4, -74), Color("c8a15a"), 5.0)
+			KitArt.rope(self, kit(), Vector2(4, -96), Vector2(2, -70), 8.0)
 		var under: float = level.floor_below(global_position.x, global_position.y)
 		var wy: float = lerpf(30.0, (under - global_position.y if under < 1e8 else fy) - 22.0, _fall * _fall)
 		var rk: Texture2D = L1.tex("stone_b")
@@ -1449,7 +1476,7 @@ class Wall extends Base:
 	func _draw() -> void:
 		var w := float(d.get("w", 54.0))
 		var h := float(d.get("h", 240.0))
-		draw_rect(Rect2(-w * 0.5, -h, w, h), Color("5d6658"))
+		KitArt.column(self, kit(), "stone_wall", 0.0, -h + 8.0, 0.0, w)
 		var rk: Texture2D = L1.tex("stone_b")
 		var y := 0.0
 		var i := 0
@@ -1479,13 +1506,10 @@ class Secret extends Base:
 			return
 		var y := -30.0 + sin(_t * 2.6) * 5.0
 		draw_texture_rect(BowShot._soft_dot(), Rect2(-34, y - 34, 68, 68), false, Color(1.0, 0.82, 0.35, 0.5))
-		draw_circle(Vector2(0, y), 15.0, Color("b97a1e"))
-		draw_circle(Vector2(0, y), 9.0, Color("ffd27a"))
-		var a := _t * 3.0
-		draw_line(Vector2(0, y), Vector2(0, y) + Vector2.from_angle(a) * 8.0, Color("3a2716"), 2.5)
 		var flap := sin(_t * 12.0) * 7.0
 		for s in [-1.0, 1.0]:
 			draw_colored_polygon(PackedVector2Array([Vector2(s * 12.0, y), Vector2(s * 30.0, y - 9.0 - flap), Vector2(s * 26.0, y + 4.0)]), Color("e8b94a"))
+		KitArt.box(self, "old", "clock", Rect2(-17, y - 17, 34, 34))
 
 
 ## The sound of running water near it (rule 17): louder the nearer; silent far away.

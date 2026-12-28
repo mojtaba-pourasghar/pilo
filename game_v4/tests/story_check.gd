@@ -6,10 +6,20 @@ extends "res://tests/v6_base.gd"
 func run() -> void:
 	var missing: Array = []
 	for pair in Cards.data():
+		if pair == "art":                       # step 129: the pictures: every card has a painted scene that exists
+			continue
 		for part in ["in", "mid", "mid_partial", "out"]:
 			for key in Cards.data()[pair][part]:
 				if Strings.t(key) == key:
 					missing.append(key)
+	var art: Dictionary = Cards.data().art
+	var no_art: Array = []
+	for pair in Cards.data():
+		for part in ["in", "mid", "mid_partial", "out"]:
+			for key in (Cards.data()[pair] as Dictionary).get(part, []):
+				if not art.has(key) or not ResourceLoader.exists("res://art/cards/%s.jpg" % String(art[key].bg)):
+					no_art.append(key)
+	ok(no_art.is_empty(), "every story card has its painted scene %s" % str(no_art))
 	ok(missing.is_empty(), "every story card has its text %s" % str(missing))
 	ok(Cards.keys_of("ch01_l2", "in").size() == 3 and Cards.keys_of("ch01_l2", "out").size() == 2, "3 entry cards, 2 end cards")
 	ok(Cards.keys_of("ch01_l2", "mid")[1] == "story_ch01_l2_mid_partial_2", "without W2 the middle card is the partial one")

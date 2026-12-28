@@ -151,33 +151,59 @@
   "hero": "grandfather",
   "companion": "pilo_elder",
   "helper": "tamrel",
-  "posts": [
+  "calls": [
    {
     "id": "a1",
-    "helper": "tamrel",
-    "x": 880,
-    "y": 940,
+    "who": "tamrel",
+    "x": 940,
+    "y": 950,
+    "zone": 190,
+    "jobs": [
+     "s1_beam"
+    ],
     "line": "l2a_help_a1"
    },
    {
+    "id": "ap",
+    "who": "pilo",
+    "at_task": "a_crack",
+    "zone": 170,
+    "jobs": [
+     "a_crack"
+    ],
+    "line": "l2a_help_ap"
+   },
+   {
     "id": "a2",
-    "helper": "tamrel",
-    "x": 1780,
-    "y": 840,
+    "who": "tamrel",
+    "x": 1840,
+    "y": 850,
+    "zone": 160,
+    "jobs": [
+     "s2_platform"
+    ],
     "line": "l2a_help_a2"
    },
    {
     "id": "a3",
-    "helper": "tamrel",
-    "x": 3960,
-    "y": 1080,
+    "who": "tamrel",
+    "x": 3980,
+    "y": 1090,
+    "zone": 190,
+    "jobs": [
+     "w2_stones"
+    ],
     "line": "l2a_help_a3"
    },
    {
     "id": "a5",
-    "helper": "tamrel",
-    "x": 4700,
-    "y": 880,
+    "who": "tamrel",
+    "x": 4760,
+    "y": 890,
+    "zone": 190,
+    "jobs": [
+     "s5_pan"
+    ],
     "line": "l2a_help_a5"
    }
   ]
@@ -877,5 +903,6 @@
    90
   ]
  ],
- "cloak": true
+ "cloak": true,
+ "party_model": "call"
 }

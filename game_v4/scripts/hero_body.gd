@@ -37,6 +37,7 @@ const BOW_RANGE := 1000.0        ## how far the light arrow is asked to fly (a t
 const LAYER_ONEWAY := 2
 
 var control: TouchControl
+var power := Callable()            ## step 129: what the power button does for a called companion's body (true = done)
 var facing := 1.0
 var state := "idle"              ## idle, run, skid, jump, fall, glide, wall, strike
 var gliding := false
@@ -166,7 +167,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = maxf(velocity.y, 900.0)
 	if req.strike != Vector2.INF:
 		_strike(req.strike)
-	elif bool(req.fire):
+	elif bool(req.fire) and not (power.is_valid() and bool(power.call())):      # (step 129: a called companion's own power first)
 		_fire()
 	_vine_cool = maxf(0.0, _vine_cool - delta)
 	mantle_t = maxf(0.0, mantle_t - delta)

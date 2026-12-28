@@ -77,6 +77,7 @@ var measure := 0.0
 
 var t := 0.0
 var phase := 0.0
+var cadence := -1.0               ## step 129: strides a second set by the caller (a companion's feet do not slide); < 0: from the speed
 var state := "idle"
 var w_run := 0.0
 var w_air := 0.0
@@ -200,7 +201,7 @@ func _process(delta: float) -> void:
 		egg_sp.visible = carry and swim == ""
 		egg_sp.position = ActPose.egg_at(act, act_t, EGG_AT) + Vector2(0.0, 5.0 * sin(phase * TAU * 2.0 - 0.8) * w_run)    # it rides a moment late (and goes down with the hands when set down)
 	if on_floor and not sliding:
-		phase += delta * lerpf(1.0, 2.0, sp) * w_run
+		phase += delta * (lerpf(1.0, 2.0, sp) if cadence < 0.0 else cadence) * w_run
 	if on_floor and not sliding and not on_vine and vel.length() < 15.0 and w_work < 0.1 and w_measure < 0.1:
 		_still_t += delta
 	else:

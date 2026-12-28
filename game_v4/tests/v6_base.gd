@@ -5,6 +5,7 @@ extends SceneTree
 var checks := 0
 var fails := 0
 var level: Node2D
+var grant_crew := true         ## false in a check that buys them itself (set it in _init before super())
 
 
 func _init() -> void:
@@ -23,6 +24,10 @@ func _init() -> void:
 
 func _start() -> void:
 	await process_frame
+	if OS.get_environment("KEEP_SAVE") == "" and grant_crew:      # step 129 (Q174): the story helpers are bought; the robots have them
+		for h in Inventory.party().helpers:
+			if not bool(Inventory.helper_def(h).get("optional", false)):
+				Inventory.grant_helper(h)
 	await run()
 	print("\n%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

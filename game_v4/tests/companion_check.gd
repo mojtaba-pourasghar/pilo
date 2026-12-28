@@ -43,7 +43,7 @@ func _ready() -> void:
 	c.update(3.0)
 	c.collect_spark()
 	ok(c.can_use("hold_platform") and not c.can_use("small_gap"), "stage 2: holds a platform, no longer fits the small gap")
-	ok(Inventory.stage("pilo") == 1 and Inventory.stage("pilo_elder") == 0, "Pilo comes with the story; the old-world cub must be woken")
+	ok(Inventory.stage("pilo") == 1 and Inventory.stage("pilo_elder") == 1, "Pilo is the player's from the start, in both worlds (Q174)")
 	Flow.complete("ch01_l2_b", 1, 0)
 	ok(Inventory.stage("pilo") == 2, "stage 2 is the free gift at the end of L2B")
 	# Q157: spore_ease, the general companion ability: every spore cloud slows 30 % less with it, and exactly as before without

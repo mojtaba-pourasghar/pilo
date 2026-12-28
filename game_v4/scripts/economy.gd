@@ -295,7 +295,7 @@ static func finish_reward(lid: String, part: String) -> int:
 
 static func guardian_reward(lid: String) -> int:
 	_ensure()
-	return int(cfg.get("guardian_reward_from_l3", 0)) if level_no(lid) >= 3 else 0
+	return int(cfg.get("guardian_reward", 0)) if level_no(lid) >= int(cfg.get("guardian_reward_from", 3)) else 0
 
 
 ## stats: {level_id, part ("a"|"b"), dew, dew_total, clockets, deaths}. Returns {stars, coins, dew, clockets, diamonds, repeat}.

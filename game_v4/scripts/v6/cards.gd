@@ -250,33 +250,111 @@ class Dots extends Node2D:
 			draw_circle(at, 7.0 if i == cards.index else 5.0, Color("e8b94a") if i <= cards.index else Color("31476e"))
 
 
-## PLACEHOLDER picture: sky, hills, river, bridge and a small figure, tinted by the card's key; things move (rule 22).
-class CardArt extends Node2D:
-	var seed_key := ""
+## The picture of a card (step 129, Q174 row 7): one of the owner's painted scenes (art/cards, cropped), the people of the story with their
+## own rigs and the kit pieces the line speaks of, in a painted frame. data/story_cards.json "art": {key: {"bg", "crop": [centre x, centre y,
+## width] in parts of the picture, "who": [[id, x, foot y, height, faces]], "put": [[world, piece, x, foot y, height]], "bridge": "whole" |
+## "loose" | "gap", "smoke", "tint"}}. It drifts slowly and they breathe (rule 22).
+class CardArt extends Control:
+	const W := 900.0
+	const H := 500.0
+	var seed_key := "":
+		set(v):
+			seed_key = v
+			_build()
 	var t := 0.0
+	var _art := {}
+	var _bg: Texture2D
+	var _rigs: Array = []
+
+	func _build() -> void:
+		size = Vector2(W, H)
+		clip_contents = true
+		for c in get_children():
+			c.queue_free()
+		_rigs.clear()
+		_art = (Cards.data().get("art", {}) as Dictionary).get(seed_key, {"bg": "forest_new"})
+		_bg = load("res://art/cards/%s.jpg" % String(_art.bg))
+		for w in _art.get("who", []):
+			var rig := figure(self, String(w[0]), float(w[3]))
+			rig.position = Vector2(float(w[1]), float(w[2]))
+			rig.scale.x *= float(w[4]) if w.size() > 4 else 1.0
+			_rigs.append(rig)
+		V4.frame(self, Rect2(-16, -16, W + 32, H + 32), "f_wide", 0.62).draw_center = false
+
+	## a member of the story, `h` px tall, feet at its origin
+	static func figure(parent: Node, id: String, h: float) -> Node2D:
+		var rig: Node2D
+		if id.begins_with("pilo"):
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json"))
+			var f := FoxRig.new()
+			f.build(d.stages[0].rig)
+			f.scale = Vector2.ONE * h * 0.00088
+			if id == "pilo_elder":
+				f.modulate = Companion.ELDER_TINT
+			rig = f
+			parent.add_child(rig)
+		elif id == "arsam" or id == "grandfather":
+			rig = ArsamRig.new() if id == "arsam" else GrandfatherRig.new()
+			if id == "grandfather":
+				(rig as GrandfatherRig).build("grandfather_v6")
+			rig.call("set_base_scale", h / 747.0)
+			rig.scale = Vector2.ONE * h / 747.0
+			rig.set("on_floor", true)
+			parent.add_child(rig)
+			if id == "arsam":
+				for p in ["wing_c", "wing_l", "wing_r"]:
+					if (rig as ArsamRig).bones.has(p):
+						((rig as ArsamRig).bones[p] as Node2D).visible = false
+		else:
+			var b := BlankRig.make(id)
+			b.scale = Vector2.ONE * h / b.height
+			rig = b
+			parent.add_child(rig)
+		return rig
+
+	func _process(delta: float) -> void:
+		for r in _rigs:
+			if r.has_method("anim"):                     # (the heroes breathe by themselves)
+				r.anim("idle", t, delta)
 
 	func _draw() -> void:
-		var old := seed_key.contains("_in_")
+		if _bg == null:
+			return
+		var c: Array = _art.get("crop", [0.5, 0.5, 0.9])
+		var full := _bg.get_size()
+		var cw := minf(float(c[2]) * full.x, full.y * W / H)
+		var part := Vector2(cw, cw * H / W)
+		var at := Vector2(float(c[0]) * full.x + sin(t * 0.16) * 14.0, float(c[1]) * full.y) - part * 0.5
+		at = at.clamp(Vector2.ZERO, full - part)
+		draw_texture_rect_region(_bg, Rect2(0, 0, W, H), Rect2(at, part), Color(String(_art.get("tint", "ffffff"))))
 		var sad := seed_key.contains("partial")
-		var sky := Color("d9a86a") if old else (Color("56708a") if sad else Color("7fb3c8"))
-		draw_rect(Rect2(0, 0, 900, 500), sky)
-		for i in 3:
-			var x := fmod(i * 340.0 + t * (8.0 + i * 4.0), 1000.0) - 60.0
-			draw_circle(Vector2(x, 70 + i * 34), 30, Color(sky.lightened(0.22), 0.8))
-		draw_colored_polygon(PackedVector2Array([Vector2(0, 300), Vector2(180, 190), Vector2(420, 300), Vector2(640, 170), Vector2(900, 290), Vector2(900, 500), Vector2(0, 500)]), Color("4d7a5c") if not sad else Color("46585a"))
-		var wave := PackedVector2Array([Vector2(0, 500)])
-		for i in 19:
-			wave.append(Vector2(i * 50.0, 420 + sin(i * 0.9 + t * 1.6) * 6.0))
-		wave.append(Vector2(900, 500))
-		draw_colored_polygon(wave, Color("2f6d86"))
-		for x in [190.0, 450.0, 710.0]:
-			if sad and x == 450.0:
+		if _art.has("bridge"):
+			_bridge(String(_art.bridge), "old" if seed_key.contains("_in_") else "new", sad)
+		for p in _art.get("put", []):
+			var foot := Vector2(float(p[2]), float(p[3]))
+			var glow := ["lantern", "egg_nest", "crystal", "sign_sun", "clock"].has(String(p[1])) and String(p[0]) == "old"
+			if glow:
+				for i in 4:
+					draw_circle(foot - Vector2(0, float(p[4]) * 0.5), float(p[4]) * (0.45 + 0.16 * i) + sin(t * 2.0) * 3.0, Color(1.0, 0.8, 0.4, 0.09))
+			KitArt.stand(self, String(p[0]), String(p[1]), foot, float(p[4]))
+		if _art.has("smoke"):
+			for i in 5:
+				var puff: Texture2D = L1.tex(["smoke_puff_a", "smoke_puff_b", "smoke_puff_c"][i % 3])
+				Props.draw_at(self, puff, Vector2(120.0 + i * 170.0 + sin(t * 0.5 + i) * 24.0, 470.0 - (i % 2) * 60.0), 190.0, i % 2 == 1, Color(0.72, 0.55, 0.95, 0.62))
+
+	## the log bridge of L2 on its stone legs; "loose": its middle boards shake; "gap": the middle leg was never laid
+	func _bridge(how: String, w: String, _sad: bool) -> void:
+		for x in [210.0, 450.0, 690.0]:
+			if how == "gap" and x == 450.0:
 				continue
-			draw_rect(Rect2(x - 22, 350, 44, 110), Color("6f7f6a"))
-		for i in 13:
-			var shake := sin(t * 9.0 + i) * 3.0 if sad and i >= 5 and i <= 7 else 0.0
-			draw_rect(Rect2(90 + i * 56.0, 330 + shake, 50, 22), Color("8a5a2b"))
-		var px := 260.0 + sin(t * 0.7) * 10.0
-		draw_circle(Vector2(px, 268), 18, Color("e2b48c"))
-		draw_rect(Rect2(px - 16, 284, 32, 46), Color("7a5230") if old else Color("3f5a7a"))
-		draw_rect(Rect2(0, 0, 900, 500), Color("e8b94a"), false, 8.0)
+			for i in 3:
+				KitArt.box(self, w, "slab", Rect2(x - 52.0 + i * 3.0, 452.0 - i * 40.0, 104.0 - i * 6.0, 56.0))
+		for i in 12:
+			var mid := i >= 5 and i <= 6
+			if how == "gap" and mid:
+				continue
+			var shake := sin(t * 9.0 + i) * 3.0 if how != "whole" and i >= 4 and i <= 7 else 0.0
+			KitArt.plank(self, w, i, Rect2(60.0 + i * 65.0, 356.0 + shake, 69.0, 26.0))
+		KitArt.along(self, w, "beam", Vector2(40, 392), Vector2(860 if how != "gap" else 385, 392), 22.0)
+		if how == "gap":
+			KitArt.along(self, w, "beam", Vector2(515, 392), Vector2(860, 392), 22.0)

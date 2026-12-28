@@ -8,7 +8,15 @@ func run() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
-	for spec in [["ch01_l2_a", 4000.0, 3720.0, 3200.0], ["ch01_l2_b", 4520.0, 4800.0, 5330.0], ["ch01_l3_a", 4240.0, 4620.0, 5250.0], ["ch01_l3_b", 5700.0, 6100.0, 6700.0]]:
+	# step 129 (Q174): in the levels of the new model nobody follows, so nobody waits at the water either: the companion is out of sight
+	for id in ["ch01_l2_a", "ch01_l2_b"]:
+		Economy._ensure()
+		Inventory.awaken("pilo_elder")
+		await load_level(String(id))
+		put(4000.0 if id == "ch01_l2_a" else 4520.0, 700.0)
+		await secs(1.0)
+		ok(level.companion.parked and not level.companion.visible, "%s: no companion follows the hero (parked, not drawn)" % id)
+	for spec in [["ch01_l3_a", 4240.0, 4620.0, 5250.0], ["ch01_l3_b", 5700.0, 6100.0, 6700.0]]:
 		Economy._ensure()
 		Inventory.awaken("pilo_elder")
 		await load_level(String(spec[0]))

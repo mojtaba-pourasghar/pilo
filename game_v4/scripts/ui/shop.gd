@@ -36,8 +36,9 @@ var _data: Dictionary
 var _rigs: Array = []                ## the creature previews of the open page
 var _spots := {}
 var _t := 0.0
+var _world := "new"                 ## step 129 (Q174 row 5): companions and helpers are shown world by world, never together
 var _who := "pilo"                   ## the chosen companion
-var _helper := "tamrel"
+var _helper := "quorin"
 var _first := 0                      ## first helper card shown
 var _power := ""                     ## the chosen power of the companion
 
@@ -238,9 +239,30 @@ func _lock(at: Vector2, width: float) -> void:
 	V4.pic(_page, "i_lock", at, width)
 
 
+## the two worlds: a tap shows only who lives in that one
+func _world_chips() -> void:
+	for i in 2:
+		var w: String = ["old", "new"][i]
+		var at := Vector2(210, 290 + 150 * i)
+		if w == _world:
+			V4.glow(_page, at, 230.0, 0.7)
+		var m := V4.fit(_page, "medal_" + w, Rect2(at - Vector2(48, 48), Vector2(96, 96)))
+		if w != _world:
+			m.modulate = Color(0.62, 0.66, 0.78)
+		_text(Strings.t("ld_world_" + w), Rect2(at.x - 110, at.y + 46, 220, 38), 24, Color("ffe9a8") if w == _world else Color("bcd2f0"))
+		_hot("world_" + w, Rect2(at - Vector2(90, 60), Vector2(180, 140)), func():
+			_world = w
+			_redraw())
+
+
 # ------------------------------------------------------------ tab: companions (S1)
 func _page_companions() -> void:
-	var ids: Array = Inventory.companions().companions.keys()
+	var all: Dictionary = Inventory.companions().companions
+	var ids: Array = all.keys().filter(func(c): return all[c].hero == Loadout.HERO[_world])
+	if not ids.has(_who):
+		_who = String(ids[0])
+		_power = ""
+	_world_chips()
 	for i in ids.size():
 		var id := String(ids[i])
 		var r := Rect2(1270.0 - 330.0 * i, 232, 310, 230)
@@ -347,7 +369,11 @@ func _companion_info() -> void:
 
 # ------------------------------------------------------------ tab: helpers (no upgrade data yet: show only)
 func _page_helpers() -> void:
-	var ids: Array = Inventory.party().helpers.keys()
+	var ids: Array = Inventory.party().helpers.keys().filter(func(h): return Inventory.helper_def(h).world == _world)
+	if not ids.has(_helper):
+		_helper = String(ids[0])
+		_first = 0
+	_world_chips()
 	_first = clampi(_first, 0, maxi(ids.size() - 3, 0))
 	for k in mini(3, ids.size()):
 		var id := String(ids[_first + k])
@@ -395,9 +421,13 @@ func _helper_info() -> void:
 		_text(Strings.t("shop_power_" + kinds[i]), Rect2(r.position.x + 30, r.position.y + 20, 150, 44), 22, Color("ffd98a"))
 	if open:
 		_helper_upgrade()
+	elif Inventory.helper_card_open(_helper):                 # step 129: story and optional helpers are bought (coins only)
+		_lock(Vector2(275, 740), 90.0)
+		var id := _helper
+		_buy("helper_buy", Vector2(275, 890), 250.0, Strings.t("shop_hire"), int(h.coins), func(): return Inventory.buy_helper(id))
 	else:
 		_lock(Vector2(275, 750), 90.0)
-		_text(Loadout.where(_helper) if bool(h.get("optional", false)) else Strings.t("shop_locked_" + _helper), Rect2(100, 820, 350, 90), 26).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_text(Loadout.where(_helper), Rect2(100, 820, 350, 90), 26).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## The left column of the helper card: the level (1..3), what the next one gives, its price (V6_01 §1.8).
@@ -431,6 +461,7 @@ func _needed() -> Array:
 func _page_hero() -> void:
 	_frame(Rect2(1270, 232, 320, 350), 0.8, true)
 	var g := GrandfatherRig.new()
+	g.build("grandfather_v6")
 	g.set_base_scale(0.36)
 	g.position = Vector2(1430, 540)
 	_page.add_child(g)
@@ -505,6 +536,7 @@ func _elder_row() -> void:
 		V4.button(_page, "b_pill_m", Vector2(720, 944), 240.0, "", Callable(), Strings.t("shop_upgrade"), 28)
 		_hot("elder_open", Rect2(600, 872, 240, 144), func():
 			_who = id
+			_world = "old"
 			_power = ""
 			_pick(0))
 

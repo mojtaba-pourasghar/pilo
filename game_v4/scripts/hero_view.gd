@@ -14,6 +14,7 @@ const CLIMB_STRIDE := 170.0        ## height gained in one full left-right cycle
 const VINE_HANDS := 120.0           ## the vine's grip_point puts the hands this high above the feet
 
 const GF_SCALE := 1.07             ## the grandfather is a little taller on the screen (~174 px): his face and goggles must be readable
+const GF_TALL := 1.13              ## step 129: from level 2 on he is a head taller than the child (told apart at a glance)
 var who := "arsam"                  ## "arsam" (the bow) or "grandfather" (the hammer): which puppet this body wears
 var rig: PartRig
 var bow: BowShot
@@ -41,7 +42,9 @@ func _ready() -> void:
 	rig = GrandfatherRig.new() if who == "grandfather" else ArsamRig.new()
 	_level = body.get_parent()
 	var big := L1_SIZE if _level != null and _level.get("data") != null and bool(_level.data.get("l1", false)) else 1.0
-	rig.call("set_base_scale", HERO_SCALE * (GF_SCALE if who == "grandfather" else (L1_ARSAM if big > 1.0 else 1.0)) * big)
+	if who == "grandfather" and big == 1.0:      # step 129 (Q174 row 5): from level 2 on he wears the red cape and scarf (level 1 is closed)
+		rig.build("grandfather_v6")
+	rig.call("set_base_scale", HERO_SCALE * ((GF_SCALE if big > 1.0 else GF_TALL) if who == "grandfather" else (L1_ARSAM if big > 1.0 else 1.0)) * big)
 	add_child(rig)
 	# the hero's own light (Add): a soft warm pool around him, stronger in the dark
 	_light = Sprite2D.new()

@@ -27,7 +27,9 @@
   "a": 60,
   "b": 90
  },
- "guardian_reward_from_l3": 25,
+ "guardian_reward": 25,
+ "guardian_reward_from": 2,
+ "_note5": "Step 129 (Q174): the guardians of level 2 pay as well, so that the helpers (now bought) stay within a plain play (NEEDS_OWNER_APPROVAL)",
  "_note4": "Q139: from level 3 on the finish rewards are larger and freeing the guardian of each part pays 25 coins (NEEDS_OWNER_APPROVAL)",
  "star_rewards": {
   "1": 10,

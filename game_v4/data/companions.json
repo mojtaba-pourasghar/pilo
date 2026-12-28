@@ -263,8 +263,9 @@
   },
   "pilo_elder": {
    "hero": "grandfather",
-   "from_story": false,
-   "awaken_coins": 70,
+   "_note": "Step 129 (Q174): Pilo is the player's from level 1 on, in both worlds: nothing to pay.",
+   "from_story": true,
+   "awaken_coins": 0,
    "names": [
     "companion_elder_1",
     "companion_elder_2",

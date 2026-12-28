@@ -5,6 +5,14 @@ extends Node2D
 ## NOT final art (rule 10): painted part sheets replace the shapes joint for joint. Faces right; origin = between the feet.
 ##   pose: idle, walk, run, jump, work, attack, special, hurt, down, happy
 
+## Step 129 (Q174 row 7): no stick figures. Whoever is in PAINT wears painted parts instead of the flat shapes: the human helpers the
+## heroes' own parts in other hair, clothes and colours (tools/build_helper_rigs.py: a PLACEHOLDER until their own sheets), with the
+## heroes' own rig code (walk cycle, breath, jump, work); Verdlin its own art (data/rig_verdlin.json). The caller sees no difference.
+
+const PAINT := {"tamrel": "tamrel", "fenwyl": "fenwyl", "kimar": "kimar", "zago": "zago", "dravo": "dravo", "quorin": "quorin",
+	"perin": "perin", "tasho": "tasho", "verdlin_elder": "verdlin"}
+const STRIDE := {"grandfather": [1.12, 1.62], "arsam": [0.95, 1.42]}      ## ground covered in one cycle of the legs, in heights: walk, run
+const TALL := {"grandfather": 778.0, "arsam": 750.0, "verdlin": 860.0}      ## crown to sole, rig px
 static var _db := {}
 
 var who := ""
@@ -19,6 +27,8 @@ var _t := 0.0
 var _phase := 0.0
 var _blink := 2.0
 var _lag := 0.0
+var paint: PartRig = null       ## the painted body (null: the flat shapes)
+var _vel := 0.0
 
 
 static func db() -> Dictionary:
@@ -43,6 +53,9 @@ func build(who_name: String) -> bool:
 	kind = String(d.kind)
 	height = float(d.height)
 	parts = d.parts
+	if PAINT.has(who):
+		_t = randf() * 7.0
+		return _build_paint(String(PAINT[who]))
 	var pending: Array = parts.keys()
 	while not pending.is_empty():
 		var progressed := false
@@ -67,6 +80,107 @@ func build(who_name: String) -> bool:
 			return false
 	_t = randf() * 7.0
 	return true
+
+
+func _build_paint(rig_name: String) -> bool:
+	var base := rig_name
+	if rig_name == "verdlin":
+		paint = PartRig.new()
+	else:
+		base = String((JSON.parse_string(FileAccess.get_file_as_string("res://data/rig_%s.json" % rig_name)) as Dictionary).base)
+		paint = ArsamRig.new() if base == "arsam" else GrandfatherRig.new()
+	if not paint.build(rig_name):
+		return false
+	var k := height / float(TALL[base])
+	if rig_name == "verdlin":
+		paint.scale = Vector2.ONE * k
+	else:
+		paint.call("set_base_scale", k)
+		paint.scale = Vector2.ONE * k
+		paint.set("on_floor", true)
+	for w in ["wing_c", "wing_l", "wing_r"]:
+		if paint.bones.has(w):
+			(paint.bones[w] as Node2D).visible = false
+	add_child(paint)
+	bones = paint.bones
+	base_pos = paint.base_pos
+	parts = paint.data.parts
+	return true
+
+
+## the pose names of this class, as the inputs of the heroes' rigs
+func _drive_paint(delta: float, speed: float) -> void:
+	if kind == "beast":
+		_golem(delta, clampf(absf(_lag) / 300.0, 0.0, 1.0))
+		return
+	var air := pose == "jump"
+	paint.set("facing", facing)
+	paint.set("on_floor", not air)
+	var run := clampf(absf(speed) / 560.0, 0.0, 1.0)
+	var step: Array = STRIDE["grandfather" if paint is GrandfatherRig else "arsam"]
+	paint.set("cadence", absf(speed) / (height * lerpf(float(step[0]), float(step[1]), run)) if absf(speed) > 20.0 else -1.0)      # (one cycle = two steps of his own legs)
+	paint.set("vel", Vector2(speed, -300.0) if air else Vector2(speed, 0.0))
+	var old_man := paint is GrandfatherRig
+	var a := ""
+	match pose:
+		"work":
+			a = "" if old_man else "tap"
+		"attack":
+			a = "" if old_man else ("slash" if fmod(_t, 0.62) < 0.36 else "")
+		"special":
+			a = "show"
+		"hurt", "down":
+			a = "down"
+		"happy":
+			a = "cheer"
+	paint.set("act", a)
+	if old_man:
+		var on := pose == "work" or pose == "attack"
+		paint.set("work", 1.0 if on else 0.0)
+		paint.set("work_swing", (sin(_t * 11.0) * 0.4 if pose == "work" else -0.9 + 1.4 * smoothstep(0.1, 0.45, fmod(_t, 0.62))) if on else 0.0)
+
+
+## Verdlin, the moss golem: heavy steps, the arms swing against them, the vine tail trails, the eye blinks
+func _golem(delta: float, k: float) -> void:
+	paint.scale.x = absf(paint.scale.x) * facing
+	var br := sin(_t * 2.0)
+	var f := _phase * 0.8
+	var step := sin(f) * 0.42 * k
+	var arm := -sin(f) * 0.5 * k
+	var lean := 0.05 * k
+	var hop := -absf(sin(f)) * 16.0 * k
+	var near := arm + br * 0.03
+	var far := -arm - br * 0.03
+	match pose:
+		"jump":
+			step = 0.5
+			near = -1.1
+			far = -0.9
+		"work", "special":
+			near = -1.5 + 0.35 * sin(_t * 7.0)
+			far = -1.3 - 0.35 * sin(_t * 7.0)
+			lean = 0.12
+		"attack":
+			near = lerpf(-2.4, 0.3, smoothstep(0.1, 0.4, fmod(_t, 0.62)))
+			lean = 0.16
+		"hurt", "down":
+			lean = 0.3
+			hop = 34.0
+		"happy":
+			near = -2.4
+			far = -2.2
+			hop = -absf(sin(_t * 6.0)) * 40.0
+	var torso := paint.bones["torso"] as Node2D
+	torso.position = (paint.base_pos["torso"] as Vector2) + Vector2(0, hop + br * 3.0)
+	(paint.bones["vine_tail"] as Node2D).position = (paint.base_pos["vine_tail"] as Vector2) + Vector2(0, hop)
+	paint.set_angle("torso", lean + br * 0.01)
+	paint.set_angle("head", -lean * 0.7 + br * 0.03)
+	paint.set_angle("arm_near", near)
+	paint.set_angle("arm_far", far)
+	paint.set_angle("foot_near", step - lean)
+	paint.set_angle("foot_far", -step - lean)
+	paint.set_angle("vine_tail", 0.1 * sin(_t * 1.7) - 0.25 * k)
+	paint.set_variant("eye", "closed" if _blink < 0.0 or pose == "down" else "open")
 
 
 ## one flat shape with a darker rim; absolute z so a child can sit behind its parent
@@ -115,6 +229,8 @@ func _rot(n: String, a: float) -> void:
 
 
 func angle_of(n: String) -> float:
+	if paint != null:
+		return paint.angle_of(n) if bones.has(n) else 0.0
 	return (bones[n] as Node2D).rotation if bones.has(n) else 0.0
 
 
@@ -127,6 +243,9 @@ func tick(delta: float, speed := 0.0) -> void:
 	_blink -= delta
 	if _blink < -0.12:
 		_blink = randf_range(1.8, 4.5)
+	if paint != null:
+		_drive_paint(delta, speed)
+		return
 	if bones.has("eye"):
 		(bones["eye"] as Node2D).scale.y = 0.12 if (_blink < 0.0 or pose == "down") else 1.0
 	scale.x = absf(scale.x) * facing
@@ -247,5 +366,5 @@ func anim(st: String, _time: float, delta := 0.016) -> void:
 		sp = 180.0
 	elif st == "run":
 		sp = 380.0
-	facing = -1.0 if scale.x < 0.0 else 1.0   # (the owner flips it)
+	facing = -1.0 if scale.x < 0.0 and paint == null else 1.0   # (the owner flips it: painted bodies turn with him)
 	tick(delta, sp)

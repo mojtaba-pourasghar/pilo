@@ -28,15 +28,18 @@ func _placeholder_rigs() -> void:
 		add_child(r)
 		var turned := {}
 		var rest := {}
-		for i in 90:
+		for i in 180:                        # (a run starts at a random moment of the breath: long enough for every part to show its turn)
 			r.anim("run", float(i) / 60.0, 1.0 / 60.0)
+			if r.paint != null and r.paint.has_method("_process"):        # (a painted person moves in his own _process)
+				r.paint._process(1.0 / 60.0)
 			for n in r.bones:
 				var a: float = (r.bones[n] as Node2D).rotation
 				if not rest.has(n):
 					rest[n] = a
 				elif absf(a - float(rest[n])) > 0.05:
 					turned[n] = true
-		ok(r.bones.size() >= 12 and turned.size() >= 5, "placeholder rig %s: %d joints, %d of them turn while running" % [who, r.bones.size(), turned.size()])
+		var golem := String(who) == "verdlin_elder"       # (step 129: his own art: 8 pieces)
+		ok(r.bones.size() >= (8 if golem else 12) and turned.size() >= (4 if golem else 5), "placeholder rig %s: %d joints, %d of them turn while running" % [who, r.bones.size(), turned.size()])
 		r.queue_free()
 
 

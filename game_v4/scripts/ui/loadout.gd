@@ -59,11 +59,12 @@ static func is_open(id: String) -> bool:
 
 ## the sign under a locked place: where this one is found
 static func where(id: String) -> String:
-	if not bool(Inventory.helper_def(id).get("optional", false)):
+	if Inventory.helper_def(id).is_empty():
 		return Strings.t("ld_at_" + id)
 	if Inventory.helper_card_open(id):
 		return Strings.t("ld_at_shop")
-	return Strings.t("ld_at_shop_after").replace("{n}", UI.fa(int(String(Inventory.helper_def(id).card_after).substr(6, 1))))
+	var after := String(Inventory.helper_def(id).get("card_after", Inventory.helper_def(id).get("join_after", "")))      # (step 129: all are bought)
+	return Strings.t("ld_at_shop_after").replace("{n}", UI.fa(int(after.substr(6, 1))))
 
 
 static func name_of(id: String) -> String:
@@ -89,7 +90,9 @@ func _half(world: String) -> void:
 	V4.frame(_s, card, "f_arch", 0.68)
 	V4.glow(_s, card.get_center(), 330.0, 0.35)
 	var rig: Node2D = ArsamRig.new() if hero == "arsam" else GrandfatherRig.new()
-	rig.call("set_base_scale", 0.36)
+	if hero == "grandfather":
+		(rig as GrandfatherRig).build("grandfather_v6")
+	rig.call("set_base_scale", 0.36 if hero == "arsam" else 0.38)
 	rig.set("on_floor", true)
 	rig.position = Vector2(card.get_center().x, card.end.y - 42)
 	_s.add_child(rig)

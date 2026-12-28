@@ -419,7 +419,36 @@ func _snap_ground() -> void:
 		global_position.y = g
 
 
+## step 129 (Q174): in a "call" level the companion does not follow: it is out of the scene (only its dew magnet stays with the
+## hero, its bubbles become the level's lines) until the player calls it (scripts/v6/party_call.gd).
+var parked := false:
+	set(v):
+		parked = v
+		visible = not v
+
+
+## it comes into the scene beside the hero (the gift at the end of L2-B)
+func step_in() -> void:
+	if not parked:
+		return
+	global_position = hero.global_position + Vector2(-420.0 * hero.facing, -10.0)
+	_snap_ground()
+	if absf(global_position.y - hero.global_position.y) > 200.0:
+		global_position = hero.global_position + Vector2(-90.0 * hero.facing, -10.0)
+	parked = false
+
+
+func _magnet() -> void:
+	for d in get_tree().get_nodes_in_group("dew"):
+		if d.global_position.distance_to(hero.global_position + Vector2(0, -70)) < MAGNET:
+			d.call("attract", hero)
+
+
 func _physics_process(delta: float) -> void:
+	if parked and hero != null:
+		global_position = hero.global_position
+		_magnet()
+		return
 	if hero == null or not visible:
 		return
 	_t += delta
@@ -524,9 +553,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_face = hero.facing if absf(dx) < 60.0 else _face
 	# dew magnet
-	for d in get_tree().get_nodes_in_group("dew"):
-		if d.global_position.distance_to(hero.global_position + Vector2(0, -70)) < MAGNET:
-			d.call("attract", hero)
+	_magnet()
 	# the animation state
 	var st := "idle"
 	if act == "attack":

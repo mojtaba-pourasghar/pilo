@@ -242,7 +242,8 @@ func _add_member(kind: String, who: String, pos: Vector2, face: float) -> void:
 			rig = r
 		"grandfather":
 			var r := GrandfatherRig.new()
-			r.set_base_scale(0.214)
+			r.build("grandfather_v6")
+			r.set_base_scale(0.226)
 			rig = r
 		"verdlin":
 			rig = BlankRig.make("verdlin_elder")
@@ -1512,7 +1513,7 @@ func _place() -> void:
 		elif rig is FoxRig:
 			rig.scale = Vector2.ONE * float(m.scale) * persp * _k
 		else:
-			(rig as PartRig).call("set_base_scale", (0.2 if m.who == "arsam" else 0.214) * persp * _k)
+			(rig as PartRig).call("set_base_scale", (0.2 if m.who == "arsam" else 0.226) * persp * _k)
 		rig.modulate.a = 1.0 if m.invuln <= 0.0 else 0.45 + 0.55 * absf(sin(m.invuln * 20.0))
 	var b: PartRig = boss.rig
 	var bp: float = (0.9 + 0.18 * boss.pos.y / H) * float(d.boss.get("scale", 0.62)) * _k
@@ -1626,46 +1627,71 @@ func _input(event: InputEvent) -> void:
 class Floor extends Node2D:
 	var a: Arena
 
+	## step 129 (Q174 row 7): behind the arena stands one of the owner's painted scenes, and its ground is painted stone
+	const BACK := {"l2_a": "river_old", "l2_b": "valley_new", "l3": "wheels", "l4": "roots", "l5": "canopy", "l6": "mushrooms", "l7": "garden", "l8": "heart"}
+
+	func _ready() -> void:
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+
+	var _far: Texture2D                                  ## (held: a texture nobody holds is gone before it is drawn)
+	var _wave: Texture2D = load("res://art/kit_v6/wave.png")
+
+	func _scene() -> Texture2D:
+		var id := a.arena_id
+		for k in BACK:
+			if id.contains(String(k)):
+				return load("res://art/cards/%s.jpg" % BACK[k])
+		return load("res://art/cards/%s.jpg" % ("river_old" if String(a.d.get("era", "old")) == "old" else "valley_new"))
+
 	func _draw() -> void:
 		var v := a._view
 		var t := Time.get_ticks_msec() / 1000.0
 		var old := String(a.d.get("era", "old")) == "old"
-		draw_rect(Rect2(Vector2.ZERO, v), Color("2f4a44") if old else Color("26333f"))
-		for i in 5:                                     # far hills and slow clouds (rule 22)
-			var x := fmod(i * 330.0 + t * 9.0, v.x + 260.0) - 130.0
-			draw_circle(Vector2(x, 60.0 * a._k + i * 8.0), 44.0 * a._k, Color(0.75, 0.82, 0.8, 0.16))
-			draw_circle(Vector2(i * v.x / 4.0, 232.0 * a._k), 130.0 * a._k, Color("3f6350") if old else Color("3a4a55"))
-		draw_rect(Rect2(0, 232.0 * a._k, v.x, v.y - 232.0 * a._k), Color("4a5a36") if old else Color("39443c"))
+		var kit := "old" if old else "new"
+		if _far == null:
+			_far = _scene()
+		var far := _far                                  # the painted scene, drifting a little (rule 22)
+		var fk := (v.x + 60.0) / far.get_width()
+		var fh := far.get_height() * fk
+		draw_texture_rect(far, Rect2(-30.0 + sin(t * 0.12) * 28.0, 330.0 * a._k - fh * 0.78, v.x + 60.0, fh), false, Color(0.86, 0.88, 0.9))
+		var low := 330.0 * a._k + fh * 0.2               # the near ground outside the ring, in the scene's own dark
+		var dark := Color("2c3a22") if old else Color("252b38")
+		draw_polygon(PackedVector2Array([Vector2(0, 236.0 * a._k), Vector2(v.x, 236.0 * a._k), Vector2(v.x, low), Vector2(0, low)]), PackedColorArray([Color(dark, 0.0), Color(dark, 0.0), dark, dark]))
+		draw_rect(Rect2(0, low - 1.0, v.x, maxf(0.0, v.y - low) + 1.0), dark)
 		var corners := PackedVector2Array([a.screen(Vector2(0, 0)), a.screen(Vector2(Arena.W, 0)), a.screen(Vector2(Arena.W, Arena.H)), a.screen(Vector2(0, Arena.H))])
-		draw_colored_polygon(corners, Color("8a7a50") if old else Color("5d5a4c"))
-		for i in 8:
-			draw_line(a.screen(Vector2(i, 0)), a.screen(Vector2(i, Arena.H)), Color(0, 0, 0, 0.16), 2.0)
-		for j in 5:
-			draw_line(a.screen(Vector2(0, j)), a.screen(Vector2(Arena.W, j)), Color(0, 0, 0, 0.16), 2.0)
+		var stone := KitArt.tex(kit, "floor")
+		for i in 8:                                      # (in strips, so the stones follow the slant of the ground)
+			for j in 5:
+				var u0 := Arena.W * i / 8.0
+				var u1 := Arena.W * (i + 1) / 8.0
+				var v0 := Arena.H * j / 5.0
+				var v1 := Arena.H * (j + 1) / 5.0
+				draw_colored_polygon(PackedVector2Array([a.screen(Vector2(u0, v0)), a.screen(Vector2(u1, v0)), a.screen(Vector2(u1, v1)), a.screen(Vector2(u0, v1))]), Color.WHITE,
+					PackedVector2Array([Vector2(u0, v0) / 3.4, Vector2(u1, v0) / 3.4, Vector2(u1, v1) / 3.4, Vector2(u0, v1) / 3.4]), stone)
+		draw_polygon(corners, PackedColorArray([Color(dark, 0.55), Color(dark, 0.55), Color(dark, 0.1), Color(dark, 0.1)]))
 		if a.d.has("water"):                            # a water edge along the near side
 			var w := PackedVector2Array([a.screen(Vector2(0, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H - 0.25)), a.screen(Vector2(Arena.W, Arena.H + 0.4)), a.screen(Vector2(0, Arena.H + 0.4))])
-			draw_colored_polygon(w, Color(0.2, 0.55, 0.7, 0.75 + 0.1 * sin(t * 2.0)))
+			draw_colored_polygon(w, Color(0.75, 0.85, 0.95), PackedVector2Array([Vector2(t * 0.05, 0.06 + 0.02 * sin(t * 2.0)), Vector2(3.0 + t * 0.05, 0.06 + 0.02 * sin(t * 2.0)), Vector2(3.0 + t * 0.05, 0.95), Vector2(t * 0.05, 0.95)]), _wave)
 		# the edge of the ground: rocks and grass, so it never ends in a ruled line (rules 16, 25)
 		for i in 26:
 			var u := (i + 0.5) * Arena.W / 26.0
 			var at3 := a.screen(Vector2(u, -0.04))
 			var r3 := (15.0 + 9.0 * fmod(i * 0.618, 1.0)) * a._k
-			draw_circle(at3 + Vector2(0, 2) * a._k, r3, Color("55624a") if i % 3 else Color("6b6656"))
+			KitArt.stand(self, kit, "rocks" if i % 3 == 0 else "rock", at3 + Vector2(0, 14) * a._k, r3 * 2.3, Color.WHITE, i % 2 == 1)
 			draw_line(at3 + Vector2(r3, 0), at3 + Vector2(r3 + sin(t * 1.7 + i) * 5.0 * a._k, -22.0 * a._k), Color("7c9a55"), 3.0)
 		for side in [0.0, Arena.W]:
 			for j in 7:
 				var at4 := a.screen(Vector2(side, (j + 0.5) * Arena.H / 7.0))
-				draw_circle(at4, (13.0 + 7.0 * fmod(j * 0.618, 1.0)) * a._k, Color("55624a") if j % 2 else Color("6b6656"))
+				KitArt.stand(self, kit, "rock" if j % 2 else "rocks", at4 + Vector2(0, 16) * a._k, (36.0 + 18.0 * fmod(j * 0.618, 1.0)) * a._k, Color.WHITE, side > 0.0)
 		if a.d.has("logs"):                             # A: the two logs of the bridge bank
 			for l in a.d.logs:
 				_log(a.screen(Vector2(l[0], l[1])), 1.0)
 		if a.d.has("pipe"):                             # B: the hollow pipe and the rope that holds the log up
 			var pp := a.screen(Vector2(a.d.pipe[0], a.d.pipe[1]))
-			draw_rect(Rect2(pp + Vector2(-34, -20) * a._k, Vector2(68, 20) * a._k), Color("6d6a5c"))
-			draw_circle(pp + Vector2(34, -10) * a._k, 10 * a._k, Color("1c1a16"))
+			KitArt.stand(self, kit, "hollow", pp + Vector2(0, 8) * a._k, 74.0 * a._k)
 			var high := a.screen(a.boss.pos).x
 			if a.fall_t <= 0.0:
-				draw_line(pp + Vector2(0, -20 * a._k), Vector2(high, 168.0 * a._k), Color("c8a15a"), 3.0)
+				KitArt.rope(self, kit, Vector2(high, 168.0 * a._k), pp + Vector2(0, -50 * a._k), 6.0 * a._k)
 				_log(Vector2(high, 186.0 * a._k), 0.8)
 		for s in a.springs:                              # TASK_49: the two planting places (and the spring grown there)
 			var sp := a.screen(s.pos)
@@ -1691,14 +1717,12 @@ class Floor extends Node2D:
 				draw_colored_polygon(PackedVector2Array([cp + Vector2(-70, 0) * a._k, cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(72, 0) * a._k]), Color("7a5636"))
 				draw_colored_polygon(PackedVector2Array([cp + Vector2(-30, -120) * a._k, cp + Vector2(30, -130) * a._k, cp + Vector2(10, -100) * a._k]), Color("b98a5e"))
 				continue
-			draw_rect(Rect2(cp + Vector2(-20, -150) * a._k, Vector2(40, 150) * a._k), Color("5f8f4e"))
-			draw_circle(cp + Vector2(0, -150) * a._k, 34 * a._k, Color("3fa7b5"))
-			draw_circle(cp + Vector2(0, -156) * a._k, 18 * a._k, Color("d98fa8"))
+			KitArt.stand(self, kit, "pillar", cp + Vector2(0, 8) * a._k, 176.0 * a._k)
 		var secret: Dictionary = a.d.get("secret", {})
 		if secret.has("lever"):                          # the drain lever by the pond
 			var lv := a.screen(Vector2(secret.lever[0], secret.lever[1]))
-			draw_rect(Rect2(lv + Vector2(-20, -18) * a._k, Vector2(40, 18) * a._k), Color("4e5b5e"))
-			draw_line(lv + Vector2(0, -16) * a._k, lv + Vector2(-26 if a._log_cool > 0.0 else 26, -70) * a._k, Color("c8a15a"), 7.0)
+			KitArt.along(self, kit, "stick", lv + Vector2(0, -12) * a._k, lv + Vector2(-34 if a._log_cool > 0.0 else 34, -84) * a._k, 20.0 * a._k)
+			KitArt.stand(self, kit, "slab", lv + Vector2(0, 8) * a._k, 36.0 * a._k)
 		if secret.has("pipe"):                           # L3-B: the clay pipe on the east hill
 			var pp2 := a.screen(Vector2(secret.pipe[0], secret.pipe[1]))
 			draw_rect(Rect2(pp2 + Vector2(-26, -96) * a._k, Vector2(52, 30) * a._k), Color("8a6a4a"))
@@ -1708,8 +1732,7 @@ class Floor extends Node2D:
 					draw_circle(pp2 + Vector2(-40 - i * 26, -120 - 30 * sin(i * 0.8)) * a._k, (14 - i) * a._k, Color("6b4a2e"))
 		if secret.has("log"):
 			var lg := a.screen(Vector2(secret.log[0], secret.log[1]))
-			draw_rect(Rect2(lg + Vector2(-42, -34) * a._k, Vector2(84, 34) * a._k), Color("7a5230"))
-			draw_circle(lg + Vector2(42, -17) * a._k, 17 * a._k, Color("2a1d12"))
+			KitArt.stand(self, kit, "log", lg + Vector2(0, 8) * a._k, 66.0 * a._k)
 			var bk := a.screen(Vector2(secret.basket[0], secret.basket[1]))
 			draw_arc(bk, 46 * a._k, 0, TAU, 28, Color("c8a15a"), 5.0)
 			draw_circle(bk, 40 * a._k, Color(0.5, 0.38, 0.18, 0.5))
@@ -1869,10 +1892,7 @@ class Floor extends Node2D:
 
 	func _log(at: Vector2, s: float) -> void:
 		var k := a._k * s
-		draw_rect(Rect2(at + Vector2(-48, -26) * k, Vector2(96, 26) * k), Color("7a5230"))
-		draw_rect(Rect2(at + Vector2(-48, -26) * k, Vector2(96, 7) * k), Color("93693f"))
-		draw_circle(at + Vector2(48, -13) * k, 13 * k, Color("b08a55"))
-		draw_arc(at + Vector2(48, -13) * k, 7 * k, 0, TAU, 16, Color("7a5230"), 2.0)
+		KitArt.stand(self, "old" if String(a.d.get("era", "old")) == "old" else "new", "log", at + Vector2(0, 8) * k, 66.0 * k)
 
 	func _shadow(at: Vector2, w: float) -> void:
 		draw_texture_rect(BowShot._soft_dot(), Rect2(at - Vector2(w, w * 0.28) * a._k, Vector2(w, w * 0.28) * 2.0 * a._k), false, Color(0.02, 0.04, 0.03, 0.55))
@@ -1926,8 +1946,7 @@ class Front extends Node2D:
 			var to := a.screen(a.boss.pos) + Vector2(0, -150 * k)
 			var f := clampf((1.4 - a.fall_t) / 0.35, 0.0, 1.0)
 			var at5 := Vector2(to.x, lerpf(186.0 * k, to.y, f * f))
-			draw_rect(Rect2(at5 + Vector2(-72, -34) * k, Vector2(144, 34) * k), Color("7a5230", minf(1.0, a.fall_t * 2.0)))
-			draw_circle(at5 + Vector2(72, -17) * k, 17 * k, Color("b08a55", minf(1.0, a.fall_t * 2.0)))
+			KitArt.stand(self, "new", "log", at5, 96.0 * k, Color(1, 1, 1, minf(1.0, a.fall_t * 2.0)))
 		var bar := Rect2(v.x * 0.5 - 260 * k, 26 * k, 520 * k, 26 * k)
 		draw_rect(bar.grow(4), Color("101c36"))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(a.boss.hp) / 100.0, bar.size.y)), Color("c0533f"))

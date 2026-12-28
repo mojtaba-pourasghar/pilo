@@ -16,6 +16,8 @@ var _t := 0.0
 var _puff := 0.0
 var _lamp: Sprite2D
 var _leave := -1.0
+var called := false             ## step 129 (Q174): in a "call" level it does not follow: it comes for its power and goes again
+var _shown := 0.0
 
 
 ## rule 5 / Q161: a perk that changes the hearts is for the campaign only: never in a race, a duel or a split time (those modes
@@ -63,6 +65,8 @@ func _ready() -> void:
 		_lamp.modulate = Color(0.45, 0.85, 0.9, 0.0)
 		_lamp.scale = Vector2.ONE * 7.0
 		add_child(_lamp)
+	called = not trial and String((level.get("data") if level.get("data") is Dictionary else {}).get("party_model", "")) == "call"
+	modulate.a = 0.0 if called else 1.0
 	var h: HeroBody = level.hero
 	position = h.global_position + Vector2(-90.0 * h.facing, -40.0)
 	if not trial:                                             # the small permanent perk (V7 catalog)
@@ -153,6 +157,9 @@ func use() -> bool:
 				did = true
 	if did:
 		cool = cooldown()
+		if called:
+			_shown = maxf(1.6, _puff + 0.6)
+			global_position = h.global_position + Vector2(-70.0 * h.facing, -20.0)
 		used += 1
 		Snd.play("dew", -4.0, 0.8)
 	else:
@@ -197,7 +204,12 @@ func _process(delta: float) -> void:
 				level.remove_meta("aux")
 			queue_free()
 		return
+	if called:                                                    # (step 129: there only while its power works, then off and up)
+		_shown = maxf(0.0, _shown - delta)
+		modulate.a = move_toward(modulate.a, 1.0 if _shown > 0.45 else 0.0, delta * 4.0)
 	var want := h.global_position + Vector2(-95.0 * h.facing, -54.0 + sin(_t * 2.4) * 8.0)
+	if called and _shown < 0.45:
+		want += Vector2(-160.0 * h.facing, -120.0)
 	var before := position
 	position = position.lerp(want, 1.0 - exp(-delta * 4.0))
 	var v := (position - before) / maxf(delta, 0.001)

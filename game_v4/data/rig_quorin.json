@@ -1,0 +1,1420 @@
+{
+ "who": "quorin",
+ "facing": "right",
+ "units": "rig px = V3 piece px * part scale; ground y=0, up is negative",
+ "parts": {
+  "hips": {
+   "parent": null,
+   "at": [
+    0,
+    -520
+   ],
+   "pivot": [
+    92,
+    24
+   ],
+   "size": [
+    184,
+    190
+   ],
+   "z": 20,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/quorin/hips.png"
+  },
+  "thigh_f": {
+   "parent": "hips",
+   "at": [
+    108,
+    104
+   ],
+   "pivot": [
+    80,
+    40
+   ],
+   "size": [
+    152,
+    246
+   ],
+   "z": 4,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/quorin/thigh.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "shin_f": {
+   "parent": "thigh_f",
+   "at": [
+    62,
+    206
+   ],
+   "pivot": [
+    64,
+    40
+   ],
+   "size": [
+    133,
+    356
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/shin.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "boot_f": {
+   "parent": "shin_f",
+   "at": [
+    66,
+    308
+   ],
+   "pivot": [
+    74,
+    172
+   ],
+   "size": [
+    253,
+    283
+   ],
+   "z": 6,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/boot.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "thigh_n": {
+   "parent": "hips",
+   "at": [
+    80,
+    104
+   ],
+   "pivot": [
+    80,
+    40
+   ],
+   "size": [
+    152,
+    246
+   ],
+   "z": 12,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/quorin/thigh.png"
+  },
+  "shin_n": {
+   "parent": "thigh_n",
+   "at": [
+    62,
+    206
+   ],
+   "pivot": [
+    64,
+    40
+   ],
+   "size": [
+    133,
+    356
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "scale": 0.68,
+   "file": "res://art/rig3/arsam/shin.png"
+  },
+  "boot_n": {
+   "parent": "shin_n",
+   "at": [
+    66,
+    308
+   ],
+   "pivot": [
+    74,
+    172
+   ],
+   "size": [
+    253,
+    283
+   ],
+   "z": 14,
+   "rest_rot": 0.0,
+   "scale": 0.55,
+   "file": "res://art/rig3/arsam/boot.png"
+  },
+  "torso": {
+   "parent": "hips",
+   "at": [
+    92,
+    46
+   ],
+   "pivot": [
+    96,
+    352
+   ],
+   "size": [
+    198,
+    374
+   ],
+   "z": 30,
+   "rest_rot": 0.0,
+   "scale": 0.72,
+   "file": "res://art/rig3/quorin/torso.png"
+  },
+  "torso34": {
+   "parent": "hips",
+   "at": [
+    92,
+    46
+   ],
+   "pivot": [
+    96,
+    352
+   ],
+   "size": [
+    198,
+    374
+   ],
+   "z": 31,
+   "rest_rot": 0.0,
+   "scale": 0.72,
+   "file": "res://art/rig3/quorin/torso.png"
+  },
+  "neck": {
+   "parent": "torso",
+   "at": [
+    92,
+    66
+   ],
+   "pivot": [
+    58,
+    118
+   ],
+   "size": [
+    119,
+    134
+   ],
+   "z": 29,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/arsam/neck.png"
+  },
+  "head": {
+   "parent": "neck",
+   "at": [
+    62,
+    86
+   ],
+   "pivot": [
+    158,
+    300
+   ],
+   "size": [
+    301,
+    322
+   ],
+   "z": 40,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/quorin/head.png",
+   "variants": {
+    "calm": {
+     "file": "res://art/rig3/quorin/head.png",
+     "pivot": [
+      158,
+      300
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/quorin/head.png",
+     "pivot": [
+      158,
+      300
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/quorin/head.png",
+     "pivot": [
+      158,
+      300
+     ]
+    }
+   },
+   "default": "calm"
+  },
+  "eye": {
+   "parent": "head",
+   "at": [
+    226,
+    202
+   ],
+   "pivot": [
+    63.5,
+    71.0
+   ],
+   "size": [
+    127,
+    142
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.145,
+   "file": "res://art/rig3/arsam/eye_open.png",
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
+     "pivot": [
+      63.5,
+      71.0
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
+     "pivot": [
+      59.5,
+      72.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
+     "pivot": [
+      65.0,
+      58.5
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
+     "pivot": [
+      68.0,
+      52.5
+     ]
+    },
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
+     "pivot": [
+      69.0,
+      43.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "brow": {
+   "parent": "head",
+   "at": [
+    232,
+    172
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.15,
+   "file": "res://art/rig3/quorin/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/quorin/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/quorin/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/quorin/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "eye_up": {
+   "parent": "head",
+   "at": [
+    236,
+    192
+   ],
+   "pivot": [
+    63.5,
+    71.0
+   ],
+   "size": [
+    127,
+    142
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.215,
+   "file": "res://art/rig3/arsam/eye_open.png",
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
+     "pivot": [
+      63.5,
+      71.0
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
+     "pivot": [
+      59.5,
+      72.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
+     "pivot": [
+      65.0,
+      58.5
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
+     "pivot": [
+      68.0,
+      52.5
+     ]
+    },
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
+     "pivot": [
+      69.0,
+      43.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "brow_up": {
+   "parent": "head",
+   "at": [
+    240,
+    158
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.18,
+   "file": "res://art/rig3/quorin/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/quorin/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/quorin/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/quorin/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth_up": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "eye_dn": {
+   "parent": "head",
+   "at": [
+    236,
+    192
+   ],
+   "pivot": [
+    63.5,
+    71.0
+   ],
+   "size": [
+    127,
+    142
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.215,
+   "file": "res://art/rig3/arsam/eye_open.png",
+   "variants": {
+    "open": {
+     "file": "res://art/rig3/arsam/eye_open.png",
+     "pivot": [
+      63.5,
+      71.0
+     ]
+    },
+    "wide": {
+     "file": "res://art/rig3/arsam/eye_wide.png",
+     "pivot": [
+      59.5,
+      72.5
+     ]
+    },
+    "half": {
+     "file": "res://art/rig3/arsam/eye_half.png",
+     "pivot": [
+      65.0,
+      58.5
+     ]
+    },
+    "closed": {
+     "file": "res://art/rig3/arsam/eye_closed.png",
+     "pivot": [
+      68.0,
+      52.5
+     ]
+    },
+    "wink": {
+     "file": "res://art/rig3/arsam/eye_wink.png",
+     "pivot": [
+      69.0,
+      43.5
+     ]
+    }
+   },
+   "default": "open"
+  },
+  "brow_dn": {
+   "parent": "head",
+   "at": [
+    240,
+    158
+   ],
+   "pivot": [
+    84.0,
+    38.5
+   ],
+   "size": [
+    168,
+    77
+   ],
+   "z": 43,
+   "rest_rot": 0.0,
+   "scale": 0.18,
+   "file": "res://art/rig3/quorin/brow_normal.png",
+   "variants": {
+    "normal": {
+     "file": "res://art/rig3/quorin/brow_normal.png",
+     "pivot": [
+      84.0,
+      38.5
+     ]
+    },
+    "up": {
+     "file": "res://art/rig3/quorin/brow_up.png",
+     "pivot": [
+      82.0,
+      45.5
+     ]
+    },
+    "down": {
+     "file": "res://art/rig3/quorin/brow_down.png",
+     "pivot": [
+      90.5,
+      28.5
+     ]
+    }
+   },
+   "default": "normal"
+  },
+  "mouth_dn": {
+   "parent": "head",
+   "at": [
+    240,
+    249
+   ],
+   "pivot": [
+    71.5,
+    29.0
+   ],
+   "size": [
+    143,
+    58
+   ],
+   "z": 44,
+   "rest_rot": 0.0,
+   "scale": 0.17,
+   "file": "res://art/rig3/arsam/mouth_smile.png",
+   "variants": {
+    "smile": {
+     "file": "res://art/rig3/arsam/mouth_smile.png",
+     "pivot": [
+      71.5,
+      29.0
+     ]
+    },
+    "grin": {
+     "file": "res://art/rig3/arsam/mouth_grin.png",
+     "pivot": [
+      80.5,
+      43.5
+     ]
+    },
+    "oh": {
+     "file": "res://art/rig3/arsam/mouth_oh.png",
+     "pivot": [
+      44.5,
+      54.0
+     ]
+    },
+    "shout": {
+     "file": "res://art/rig3/arsam/mouth_shout.png",
+     "pivot": [
+      79.0,
+      59.5
+     ]
+    },
+    "firm": {
+     "file": "res://art/rig3/arsam/mouth_firm.png",
+     "pivot": [
+      69.5,
+      24.0
+     ]
+    }
+   },
+   "default": "smile"
+  },
+  "head34": {
+   "parent": "neck",
+   "at": [
+    62,
+    86
+   ],
+   "pivot": [
+    158,
+    300
+   ],
+   "size": [
+    301,
+    322
+   ],
+   "z": 41,
+   "rest_rot": 0.0,
+   "scale": 0.5,
+   "file": "res://art/rig3/quorin/head34.png"
+  },
+  "curl_1": {
+   "parent": "head",
+   "at": [
+    110,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_2": {
+   "parent": "head",
+   "at": [
+    160,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_3": {
+   "parent": "head",
+   "at": [
+    210,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "curl_4": {
+   "parent": "head",
+   "at": [
+    260,
+    70
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 39,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "sleeve_f": {
+   "parent": "torso",
+   "at": [
+    108,
+    118
+   ],
+   "pivot": [
+    78,
+    52
+   ],
+   "size": [
+    155,
+    262
+   ],
+   "z": 10,
+   "rest_rot": 0.0,
+   "scale": 0.52,
+   "file": "res://art/rig3/quorin/upper.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "shirt_f": {
+   "parent": "sleeve_f",
+   "at": [
+    78,
+    30
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 9,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "forearm_f": {
+   "parent": "sleeve_f",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    48,
+    34
+   ],
+   "size": [
+    94,
+    302
+   ],
+   "z": 8,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/arsam/fore.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "elbow_cap_f": {
+   "parent": "sleeve_f",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 11,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ]
+  },
+  "hand_f": {
+   "parent": "forearm_f",
+   "at": [
+    48,
+    276
+   ],
+   "pivot": [
+    34,
+    62.41430745814308
+   ],
+   "size": [
+    296,
+    145
+   ],
+   "z": 9,
+   "rest_rot": 1.5708,
+   "scale": 0.27,
+   "file": "res://art/rig3/arsam/hand_relaxed.png",
+   "tint": [
+    0.8,
+    0.76,
+    0.74,
+    1.0
+   ],
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/arsam/hand_relaxed.png",
+     "pivot": [
+      34,
+      62.41430745814308
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/arsam/hand_fist.png",
+     "pivot": [
+      34,
+      83.49350649350649
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/arsam/hand_spread.png",
+     "pivot": [
+      34,
+      144.8304361085697
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/arsam/hand_point.png",
+     "pivot": [
+      34,
+      94.20494923857868
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/arsam/hand_palm.png",
+     "pivot": [
+      34,
+      194.46670720583765
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/arsam/hand_ledge.png",
+     "pivot": [
+      34,
+      68.73679628554846
+     ]
+    },
+    "string": {
+     "file": "res://art/rig3/arsam/hand_string.png",
+     "pivot": [
+      34,
+      106.98715651135007
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/arsam/hand_fist_tight.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/arsam/hand_vine.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "bow": {
+     "file": "res://art/rig3/arsam/hand_bow.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    }
+   },
+   "default": "relaxed"
+  },
+  "sleeve_n": {
+   "parent": "torso",
+   "at": [
+    84,
+    118
+   ],
+   "pivot": [
+    78,
+    52
+   ],
+   "size": [
+    155,
+    262
+   ],
+   "z": 53,
+   "rest_rot": 0.0,
+   "scale": 0.52,
+   "file": "res://art/rig3/quorin/upper.png"
+  },
+  "shirt_n": {
+   "parent": "sleeve_n",
+   "at": [
+    78,
+    30
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 52,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "forearm_n": {
+   "parent": "sleeve_n",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    48,
+    34
+   ],
+   "size": [
+    94,
+    302
+   ],
+   "z": 51,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/arsam/fore.png"
+  },
+  "elbow_cap_n": {
+   "parent": "sleeve_n",
+   "at": [
+    80,
+    226
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 54,
+   "rest_rot": 0.0,
+   "scale": 0.1,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "hand_n": {
+   "parent": "forearm_n",
+   "at": [
+    48,
+    276
+   ],
+   "pivot": [
+    34,
+    62.41430745814308
+   ],
+   "size": [
+    296,
+    145
+   ],
+   "z": 52,
+   "rest_rot": 1.5708,
+   "scale": 0.27,
+   "file": "res://art/rig3/arsam/hand_relaxed.png",
+   "variants": {
+    "relaxed": {
+     "file": "res://art/rig3/arsam/hand_relaxed.png",
+     "pivot": [
+      34,
+      62.41430745814308
+     ]
+    },
+    "fist": {
+     "file": "res://art/rig3/arsam/hand_fist.png",
+     "pivot": [
+      34,
+      83.49350649350649
+     ]
+    },
+    "spread": {
+     "file": "res://art/rig3/arsam/hand_spread.png",
+     "pivot": [
+      34,
+      144.8304361085697
+     ]
+    },
+    "point": {
+     "file": "res://art/rig3/arsam/hand_point.png",
+     "pivot": [
+      34,
+      94.20494923857868
+     ]
+    },
+    "palm": {
+     "file": "res://art/rig3/arsam/hand_palm.png",
+     "pivot": [
+      34,
+      194.46670720583765
+     ]
+    },
+    "ledge": {
+     "file": "res://art/rig3/arsam/hand_ledge.png",
+     "pivot": [
+      34,
+      68.73679628554846
+     ]
+    },
+    "string": {
+     "file": "res://art/rig3/arsam/hand_string.png",
+     "pivot": [
+      34,
+      106.98715651135007
+     ]
+    },
+    "fist_tight": {
+     "file": "res://art/rig3/arsam/hand_fist_tight.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "vine": {
+     "file": "res://art/rig3/arsam/hand_vine.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    },
+    "bow": {
+     "file": "res://art/rig3/arsam/hand_bow.png",
+     "pivot": [
+      34,
+      109.15176470588236
+     ]
+    }
+   },
+   "default": "relaxed"
+  },
+  "strap": {
+   "parent": "torso",
+   "at": [
+    100,
+    80
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 33,
+   "rest_rot": 0.0,
+   "scale": 0.4,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "bag": {
+   "parent": "strap",
+   "at": [
+    2,
+    2
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 47,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "hourglass": {
+   "parent": "torso",
+   "at": [
+    160,
+    150
+   ],
+   "pivot": [
+    2,
+    2
+   ],
+   "size": [
+    4,
+    4
+   ],
+   "z": 54,
+   "rest_rot": 0.0,
+   "scale": 0.3,
+   "file": "res://art/rig3/arsam/empty.png"
+  },
+  "scarf_knot": {
+   "parent": "neck",
+   "at": [
+    60,
+    122
+   ],
+   "pivot": [
+    92.5,
+    84
+   ],
+   "size": [
+    185,
+    150
+   ],
+   "z": 45,
+   "rest_rot": 0.0,
+   "scale": 0.42,
+   "file": "res://art/rig3/quorin/scarf_knot.png"
+  },
+  "scarf_1": {
+   "parent": "scarf_knot",
+   "at": [
+    55.5,
+    96
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.33,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/quorin/scarf_1.png"
+  },
+  "scarf_2": {
+   "parent": "scarf_1",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/quorin/scarf_2.png"
+  },
+  "scarf_3": {
+   "parent": "scarf_2",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    51.5,
+    14
+   ],
+   "size": [
+    103,
+    120
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.49500000000000005,
+   "file": "res://art/rig3/quorin/scarf_3.png"
+  },
+  "scarf_4": {
+   "parent": "scarf_3",
+   "at": [
+    51.5,
+    98
+   ],
+   "pivot": [
+    60.5,
+    14
+   ],
+   "size": [
+    121,
+    344
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.44000000000000006,
+   "file": "res://art/rig3/quorin/scarf_4.png"
+  },
+  "wing_c": {
+   "parent": "torso",
+   "at": [
+    66,
+    96
+   ],
+   "pivot": [
+    162.0,
+    52
+   ],
+   "size": [
+    324,
+    222
+   ],
+   "z": 3,
+   "rest_rot": 0.0,
+   "scale": 0.9,
+   "file": "res://art/rig3/arsam/wing_c.png"
+  },
+  "wing_l": {
+   "parent": "wing_c",
+   "at": [
+    12,
+    52
+   ],
+   "pivot": [
+    343,
+    132
+   ],
+   "size": [
+    353,
+    258
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.9,
+   "file": "res://art/rig3/arsam/wing_l.png"
+  },
+  "wing_r": {
+   "parent": "wing_c",
+   "at": [
+    312,
+    52
+   ],
+   "pivot": [
+    10,
+    132
+   ],
+   "size": [
+    321,
+    265
+   ],
+   "z": 2,
+   "rest_rot": 0.0,
+   "scale": 0.9,
+   "file": "res://art/rig3/arsam/wing_r.png"
+  },
+  "wing_tl": {
+   "parent": "wing_l",
+   "at": [
+    24,
+    48
+   ],
+   "pivot": [
+    85.5,
+    10
+   ],
+   "size": [
+    171,
+    343
+   ],
+   "z": 4,
+   "rest_rot": 1.15,
+   "scale": 0.558,
+   "file": "res://art/rig3/arsam/wing_tail.png"
+  }
+ },
+ "base": "arsam",
+ "note": "PLACEHOLDER (rule 10), step 129: made by tools/build_helper_rigs.py from the parts of arsam"
+}

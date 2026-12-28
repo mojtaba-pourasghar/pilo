@@ -46,6 +46,8 @@ func _ready() -> void:
 	holder.position = Vector2(330, 845)
 	s.add_child(holder)
 	var rig: Node2D = GrandfatherRig.new() if is_old else ArsamRig.new()
+	if is_old and not id.begins_with("ch01_l1"):              # (step 129: his look from level 2 on)
+		(rig as GrandfatherRig).build("grandfather_v6")
 	rig.call("set_base_scale", 0.62)
 	rig.set("on_floor", true)
 	holder.add_child(rig)

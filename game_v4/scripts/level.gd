@@ -434,6 +434,7 @@ func _ready() -> void:
 		companion.hero = hero
 		companion.level = self
 		_second_companion()
+		companion.parked = String(data.get("party_model", "")) == "call"      # step 129: nobody follows the hero
 		add_child(companion)
 	if bool(data.get("l1", false)):
 		_l1_setup()
@@ -1198,6 +1199,8 @@ func finish() -> void:
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
 		if level_id == "ch01_l2_b" and companion != null and companion.stage < 2:
+			companion.step_in()                             # (step 129: he comes into the scene for it)
+			await get_tree().create_timer(0.7).timeout
 			companion.evolve(2)                             # V6: the free gift of the end of level 2
 			_banner(Strings.t("l2b_say_pilo_grew"))
 			await get_tree().create_timer(2.6).timeout
@@ -1263,7 +1266,7 @@ func _v6_group() -> void:
 
 func _v6_setup() -> void:
 	if data.has("party"):
-		var party := Party.new()
+		var party: Party = PartyCall.new() if String(data.get("party_model", "")) == "call" else Party.new()      # step 129 (Q174)
 		party.level = self
 		add_child(party)
 		v6.party = party

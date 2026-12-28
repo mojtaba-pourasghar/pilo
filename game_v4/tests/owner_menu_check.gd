@@ -51,8 +51,8 @@ func _ready() -> void:
 
 ## what the player holds on arrival at a part: [tools], {companion: stage}, [story helpers open], [still dark]
 const ARRIVE := {
-	"ch01_l1_a": [[], {"pilo": 1}, [], ["pilo_elder", "verdlin_elder", "verdlin", "tamrel", "quorin", "fenwyl", "dravo"]],
-	"ch01_l2_a": [[], {"pilo": 1}, ["tamrel", "quorin"], ["pilo_elder", "fenwyl", "dravo", "kimar", "perin"]],
+	"ch01_l1_a": [[], {"pilo": 1, "pilo_elder": 1}, [], ["verdlin_elder", "verdlin", "tamrel", "quorin", "fenwyl", "dravo"]],
+	"ch01_l2_a": [[], {"pilo": 1, "pilo_elder": 1}, [], ["tamrel", "quorin", "fenwyl", "dravo", "kimar", "perin"]],
 	"ch01_l3_a": [["wedge_rope_kit"], {"pilo": 2, "pilo_elder": 1}, ["tamrel", "quorin"], ["fenwyl", "dravo", "verdlin_elder"]],
 	"ch01_l5_b": [["wedge_rope_kit", "lever_hook", "rhythm_hammer", "gutter_kit"], {"pilo": 2, "pilo_elder": 2}, ["tamrel", "fenwyl", "quorin"], ["dravo", "verdlin_elder", "zago"]],
 	"ch01_l7_a": [["seed_pouch"], {"pilo": 2, "pilo_elder": 2, "verdlin_elder": 1, "verdlin": 1}, ["tamrel", "fenwyl", "quorin", "dravo"], ["tasho", "kimar"]],
@@ -102,7 +102,7 @@ func _rewards(m: CanvasLayer) -> void:
 	var l := await _screen()
 	ok(l.slots.size() == 14 and l.slots.has("grandfather") and l.slots.has("arsam"), "the hero screen has both heroes and 12 places (%d)" % l.slots.size())
 	var dark: Array = l.slots.keys().filter(func(k): return not l.slots[k].open)
-	ok(dark.size() == 11 and dark.all(func(k): return String(l.slots[k].where).length() > 4), "a new player: 11 dark places, each with its sign (%d)" % dark.size())
+	ok(dark.size() == 10 and dark.all(func(k): return String(l.slots[k].where).length() > 4), "a new player: 10 dark places, each with its sign (%d)" % dark.size())
 	l._pick("kimar")
 	ok(l._desc.text.contains(String(l.slots.kimar.where)), "a dark place tells it in the frame: " + l._desc.text)
 	l.free()
