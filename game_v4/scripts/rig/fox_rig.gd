@@ -11,6 +11,8 @@ var state := "idle"
 var _t := 0.0
 var _blink := 0.0
 var _blink_in := 2.0
+const LEG := 312.0                    ## shoulder to sole, rig px
+var stride: Array = [0.5, 0.5, 1.0]  ## step 132: PartRig.paw_gait of "go" (a walk / run whose paws do not slide)
 var lift := 0.0                      ## px the whole fox is above its feet line (jump)
 
 
@@ -74,6 +76,33 @@ func anim(st: String, t: float, delta := 0.016) -> void:
 			tail_wave = 0.14 * sin(f - 0.9)
 			ear = 0.1 * k
 			wing = 0.25 * sin(f * 2.0)
+		"go":                                # step 132 (Q180): t = the cycle; the paws go back exactly as fast as the ground
+			var am := float(stride[0])
+			var run := smoothstep(0.42, 0.95, am)
+			for q in [["leg_f_near", 0.0], ["leg_b_far", 0.08 * run], ["leg_f_far", 0.5 - 0.3 * run], ["leg_b_near", 0.5 + 0.08 * run]]:
+				legs[q[0]] = PartRig.paw_angle(t + float(q[1]), am, float(stride[1]))
+			dy = LEG * (1.0 - cos(am * 0.62)) - 14.0 * run * absf(sin(t * TAU))
+			body = 0.07 * run * sin(t * TAU + 0.5)
+			head = -0.06 * run * sin(t * TAU + 1.1)
+			neck = 0.04 * sin(t * TAU + 0.6)
+			tail = 0.18 + 0.14 * run
+			tail_wave = 0.14 * sin(t * TAU - 0.9)
+			ear = 0.1 + 0.2 * run
+			wing = 0.25 * sin(t * TAU)
+		"swim":                              # the head and the back out of the water, the legs paddle
+			var sw := sin(t * TAU * 1.3)
+			legs = {"leg_f_near": -0.5 + 0.55 * sw, "leg_f_far": -0.5 - 0.55 * sw, "leg_b_near": 0.5 - 0.45 * sw, "leg_b_far": 0.5 + 0.45 * sw}
+			body = -0.10 + 0.03 * sw
+			head = -0.10
+			tail = 0.55 + 0.1 * sw
+			tail_wave = 0.2 * sin(t * TAU * 1.3 - 0.9)
+			ear = 0.3
+		"climb":                             # up a vine: the paws take hold in turn
+			var cl := sin(t * TAU)
+			legs = {"leg_f_near": -0.75 + 0.35 * cl, "leg_f_far": -0.75 - 0.35 * cl, "leg_b_near": 0.35 - 0.3 * cl, "leg_b_far": 0.35 + 0.3 * cl}
+			head = -0.2
+			tail = 0.5 + 0.06 * cl
+			ear = 0.2
 		"jump":
 			legs = {"leg_f_near": -0.9, "leg_f_far": -0.7, "leg_b_near": 0.9, "leg_b_far": 0.7}
 			body = -0.08

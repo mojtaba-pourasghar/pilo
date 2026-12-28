@@ -20,7 +20,12 @@ func run() -> void:
 	Economy.state.coins = 0
 	var w := await window("ch01_l2_a")
 	ok(paused and w.start_button.disabled and w.buy_buttons.tamrel.disabled and w.buy_buttons.wedge_rope_kit.disabled, "no coins: start closed, buying closed")
-	ok(w.need_line.text.contains(Strings.t("helper_tamrel")) and w.need_line.text.contains(Strings.t("companion_pilo_elder_short")), "it says who is needed: " + w.need_line.text)
+	ok(w.buy_buttons.size() + w.pick_buttons.size() == w.needs().size() and w.big_button.disabled, "step 132: one row «you need» and one big button (closed without coins): " + w.need_line.text)
+	w.more = true
+	w._build()
+	ok(w.need_line.text.contains(Strings.t("helper_tamrel")) and w.need_line.text.contains(Strings.t("companion_pilo_elder_short")), "«more» says who is needed: " + w.need_line.text)
+	w.more = false
+	w._build()
 	Economy.state.coins = 150
 	w._build()
 	w.buy_buttons.wedge_rope_kit.pressed.emit()

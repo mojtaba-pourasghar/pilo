@@ -27,6 +27,9 @@ var _data: Dictionary
 var picking := false                 ## the choice of the group is open
 var cards := {}                      ## id -> Button of the choice ("" = no aux companion)
 var change_button: Button
+var more := false                    ## step 132 (Q180): the rest of it (group, works of the future or the past) is behind «more»
+var big_button: Button               ## the one big button of the simple page: «buy», «choose», then it is `start_button`
+var more_button: Button
 var _info := ""                      ## the line under the choice
 
 
@@ -70,6 +73,9 @@ func _build() -> void:
 	if picking:
 		_build_choice()
 		return
+	if not more:
+		_build_simple()
+		return
 	_say(Strings.t("prep_title"), Rect2(0, 8, SIZE.x, 46), 36, Color("ffe9a8"))
 	_say(Strings.t("lvname_" + level_id), Rect2(0, 52, SIZE.x, 32), 24, Color("bcd2f0"))
 	_say(Strings.t("prep_coins") % UI.fa(Economy.coins()), Rect2(24, 20, 260, 32), 22, Color("ffd27a"))
@@ -83,7 +89,93 @@ func _build() -> void:
 	start_button.disabled = not ready_to_go() and not in_level
 	start_button.pressed.connect(_close.bind(true))
 	var back := Cards.button(_box, Strings.t("prep_back"), Vector2(40, 614) * _k, Vector2(200, 62) * _k, Color("31476e"))
-	back.pressed.connect(_close.bind(false))
+	back.pressed.connect(func():                             # (back to the simple page)
+		more = false
+		_build())
+
+
+## step 132 (Q180 row 3 ح): one row «you need» with pictures and ONE big button: buy, then choose, then start. A tap on a picture does the
+## same for that one. All the rest is behind «more».
+func _build_simple() -> void:
+	_say(Strings.t("lvname_" + level_id), Rect2(0, 22, SIZE.x, 40), 28, Color("bcd2f0"))
+	V4.pic(_box, "i_coin", Vector2(60, 44) * _k, 40 * _k)
+	_say(UI.fa(Economy.coins()), Rect2(86, 26, 150, 36), 26, Color("ffd27a"), HORIZONTAL_ALIGNMENT_LEFT)
+	need_line = _say(Strings.t("prep_you_need"), Rect2(0, 78, SIZE.x, 56), 42, Color("ffe9a8"))
+	var all := needs()
+	var with := Inventory.picked(level_id)
+	var gap := 18.0
+	var w := minf(270.0, (SIZE.x - 80.0 - gap * (all.size() - 1)) / maxf(all.size(), 1.0))
+	var x0 := (SIZE.x + all.size() * w + (all.size() - 1) * gap) * 0.5
+	var next := {}                                            # the first thing that is not done yet
+	for i in all.size():
+		var n: Dictionary = all[i]
+		var id := String(n.id)
+		var kind := String(n.kind)
+		var on: bool = bool(n.owned) and with.has(id)
+		if not on and next.is_empty():
+			next = n
+		var r := Rect2(x0 - w - i * (w + gap), 156, w, 270)
+		_card(r, on)
+		var c := r.get_center().x
+		if kind == "tool":
+			V4.pic(_box, "i_hammer", Vector2(c, r.position.y + 104) * _k, 120 * _k)
+		else:
+			var rig := _portrait(id, Vector2(c, r.position.y + 176), minf(w / 270.0 + 0.2, 1.0) * (1.25 if kind == "companion" else 0.84))
+			if not bool(n.owned):
+				rig.modulate = rig.modulate * Color(0.42, 0.46, 0.6)
+		_say(_name(kind, id), Rect2(r.position.x + 6, r.position.y + 180, w - 12, 34), 25 if w > 200.0 else 19)
+		if on:
+			_say("✓", Rect2(r.position.x, r.position.y + 214, w, 42), 34, Color("9fe68a"))
+		elif not bool(n.owned):
+			V4.pic(_box, "i_lock", Vector2(r.end.x - 34, r.position.y + 38) * _k, 36 * _k)
+			V4.pic(_box, "i_coin", Vector2(c + 34, r.position.y + 236) * _k, 30 * _k)
+			_say(UI.fa(int(n.coins)), Rect2(c - 74, r.position.y + 218, 88, 36), 25, Color("ffd27a"), HORIZONTAL_ALIGNMENT_RIGHT)
+		var b := Button.new()                                 # the picture itself is a button too
+		b.flat = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.position = r.position * _k
+		b.size = r.size * _k
+		_box.add_child(b)
+		if not bool(n.owned):
+			b.disabled = Economy.coins() < int(n.coins)
+			b.pressed.connect(_buy_needed.bind(kind, id))
+			buy_buttons[id] = b
+		else:
+			b.pressed.connect(_pick.bind(id, not on))
+			pick_buttons[id] = b
+	var at := Vector2(270, 484) * _k
+	var size := Vector2(440, 100) * _k
+	start_button = Cards.button(_box, Strings.t("prep_go_on" if in_level else "prep_start"), at, size, Color("2f7d4f"))
+	start_button.pressed.connect(_close.bind(true))
+	start_button.add_theme_font_size_override("font_size", int(42 * _k))
+	start_button.disabled = not next.is_empty() and not in_level
+	big_button = start_button
+	if not next.is_empty():
+		var id := String(next.id)
+		start_button.visible = false
+		if bool(next.owned):
+			big_button = Cards.button(_box, Strings.t("prep_big_pick"), at, size, Color("b97a1e"))
+			big_button.pressed.connect(_pick.bind(id, true))
+		else:
+			big_button = Cards.button(_box, Strings.t("prep_big_buy"), at, size, Color("2d6a8f"))
+			big_button.pressed.connect(_buy_needed.bind(String(next.kind), id))
+			if Economy.coins() < int(next.coins):
+				big_button.disabled = true
+				warning = _say(Strings.t("prep_short") % UI.fa(int(next.coins) - Economy.coins()), Rect2(0, 440, SIZE.x, 34), 24, Color("ffb070"))
+		big_button.add_theme_font_size_override("font_size", int(42 * _k))
+	var back := Cards.button(_box, Strings.t("prep_go_on" if in_level else "prep_back"), Vector2(40, 612) * _k, Vector2(190, 56) * _k, Color("31476e"))
+	back.pressed.connect(_close.bind(in_level))
+	back.visible = not (in_level and next.is_empty())
+	more_button = Cards.button(_box, Strings.t("prep_more"), Vector2(SIZE.x - 230, 612) * _k, Vector2(190, 56) * _k, Color("31476e"))
+	more_button.pressed.connect(func():
+		more = true
+		_build())
+
+
+func _pick(id: String, on: bool) -> void:
+	Inventory.pick(level_id, id, on)
+	Snd.play("switch_role", -6.0)
+	_build()
 
 
 # ------------------------------------------------------------ row 1: what is needed
@@ -207,6 +299,7 @@ func _group_row() -> void:
 # ------------------------------------------------------------ the choice (Q171)
 func _open_choice() -> void:
 	picking = true
+	more = true
 	_info = ""
 	_build()
 

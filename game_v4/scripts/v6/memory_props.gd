@@ -286,7 +286,7 @@ class Emblems extends V6.Base:
 	func call_open(key: String) -> bool:
 		return ready_for(key)
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	func power_by(who: String, body: Node2D) -> bool:
 		var role: String = {"verdlin": "grow", "pilo": "small"}.get(who, "")
 		if role == "" or not ready_for(role) or body.global_position.distance_to(at_of(socket(role))) > 130.0:
 			return false

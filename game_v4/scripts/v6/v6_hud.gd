@@ -1,54 +1,53 @@
 class_name V6Hud
 extends CanvasLayer
-## TASK_44/45 HUD of a V6 level: the goal chip with a guide arrow, the ⇄ switch button (the helper's colour and role), Pilo's
-## "stay / come" button, what is carried, and the hourglass of W / P / Q pieces. Placeholder look in the V4 colours.
+## The HUD of a V6 level. Step 132 (Q180 row 3): for children: hearts, arrows, coins, the companion button and pause (hud_v4.gd) and here
+## only what is needed at the moment: ONE line of words at the top, the ONE glowing mark on the thing to go to (or one arrow at the edge),
+## the big round button of a human helper ("call" with his face; back with the hero's face) and the guide's painted hand. The technical
+## signs (hourglass of W / P / Q, what is carried, the hub map, the goal's text) are drawn only when the owner's test menu asks for them.
+
+static var technical := false             ## the owner's test menu (Dev builds)
 
 var level: Node2D
 var st: V6State
+var guide: KidGuide
 var switch_rect := Rect2()
-var order_rect := Rect2()
-var hint_rect := Rect2()
-var aux_rect := Rect2()           ## TASK_46 (H10): the aux companion's own power button
-var form_rect := Rect2()          ## TASK_46 (H4): ✦ Pilo's form
-var hint_t := 0.0                 ## > 0: the arrow and marker of the goal are shown large
-var _goal_seen := ""
-var _idle := 0.0                  ## seconds on the same goal: after two minutes the hint comes by itself
+var companion_rect := Rect2()
+var fire_rect := Rect2()
+var hint_t := 0.0
+var line := {}                    ## the words on the screen: {"text", "icon", "t", "dur"}
+var mark := ""                    ## "" | "mark" | "arrow": how the goal is shown in this frame (tests)
+var mark_at := Vector2.INF        ## ... and where on the screen
 var _pad: Pad
 var _k := 1.0
-var _faces := {}                  ## who -> {"rig", "at"}
 var _view := Vector2.ZERO
+var _faces := {}                  ## slot -> {"who", "box"}
 
 
 func _ready() -> void:
 	layer = 22
 	_view = get_viewport().get_visible_rect().size
 	_k = UI.fit(_view)
-	switch_rect = Rect2(Vector2(_view.x - 470.0 * _k, _view.y - 262.0 * _k), Vector2(108, 108) * _k)
-	order_rect = Rect2(Vector2(190.0 * _k, _view.y - 86.0 * _k), Vector2(124, 64) * _k)
-	hint_rect = Rect2(Vector2(24.0, 164.0) * _k, Vector2(72, 72) * _k)
-	aux_rect = Rect2(Vector2(_view.x - 600.0 * _k, _view.y - 214.0 * _k), Vector2(84, 84) * _k)
-	form_rect = Rect2(Vector2(330.0 * _k, _view.y - 86.0 * _k), Vector2(72 if level.data.get("companions", []).is_empty() else 132, 64) * _k)
+	switch_rect = Rect2(Vector2(_view.x * 0.5 - 74.0 * _k, _view.y - 178.0 * _k), Vector2(148, 148) * _k)
+	guide = KidGuide.new()
+	guide.level = level
+	guide.st = st
+	add_child(guide)
 	_pad = Pad.new()
 	_pad.hud = self
 	add_child(_pad)
 
 
-## the screen rectangle of the small hub map (empty where the level has none)
 func map_rect() -> Rect2:
-	if level == null or (level.data.get("hubmap", {}) as Dictionary).is_empty():
+	if not technical or level == null or (level.data.get("hubmap", {}) as Dictionary).is_empty():
 		return Rect2()
 	return Rect2(Vector2(130 - 96, 410 - 70) * _k, Vector2(192, 140) * _k)
 
 
-## step 129 (Q174): the "call" model of the level (null in a level that still has the posts)
 func calls() -> PartyCall:
 	return st.party as PartyCall
 
 
-func has_order_button() -> bool:
-	return calls() == null and String(level.data.get("companion_id", "")) == "companion_fox" and level.companion != null
-
-
+# ------------------------------------------------------------------------------------------------ the buttons
 func press_switch() -> bool:
 	if st.party == null:
 		return false
@@ -58,19 +57,14 @@ func press_switch() -> bool:
 	return st.party.switch_to_near()
 
 
-func press_order() -> void:
-	if not has_order_button():
-		return
-	level.companion.order_stay = not level.companion.order_stay
-	Snd.play("dew", -6.0, 1.4 if level.companion.order_stay else 1.0)
+## the companion button: one button for everything an animal can do here (scripts/v6/pal_work.gd)
+func press_companion() -> bool:
+	return calls() != null and calls().pal.press()
 
 
-## TASK_46: the aux button: the lent trial at a treasure door, else the aux companion's power
+## a treasure door that lends its animal once
 func trial_door() -> Node:
-	for t in level.get_tree().get_nodes_in_group("v6_treasure"):
-		if bool(t.call("offers_trial")):
-			return t
-	return null
+	return calls().pal.door() if calls() != null else null
 
 
 func has_aux_button() -> bool:
@@ -85,89 +79,18 @@ func press_aux() -> bool:
 	return a != null and a.use()
 
 
-## TASK_46 (H4): ✦ shows while the companion has more than one form to choose
-func has_form_button() -> bool:
-	return calls() == null and level.companion != null and level.companion.has_method("form_count") and int(level.companion.call("form_count")) > 1
-
-
-func press_form() -> void:
-	if has_form_button():
-		level.companion.call("next_form")
-
-
 func press_hint() -> void:
-	var g := st.goal()
-	if g.is_empty():
-		return
-	_idle = 0.0
-	hint_t = 6.0
-	Snd.play("dew", -5.0, 0.8)
-	level.say_queued(Strings.t(String(g.key) + "_hint"), 5.0, String(g.key) + "_hint")
+	guide._more()
 
 
-## step 129: who the player brought: a face each under the lamp (lit while he is in the scene)
-func _add_crew() -> void:
-	var pc := calls()
-	if pc == null or not _faces.is_empty():
-		return
-	var i := 0
-	for who in pc.crew():
-		var at := Vector2(_view.x - (64.0 + i * 82.0) * _k, 236.0 * _k)
-		var rig := pc.make_rig(String(who))
-		var tall := 66.0 if rig is FoxRig else (rig as BlankRig).height
-		var window := Control.new()                     # a person shows head and chest; the fox fits whole
-		window.clip_contents = true
-		window.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		window.size = Vector2(56, 58) * _k
-		window.position = at - Vector2(28, 30) * _k
-		add_child(window)
-		rig.scale = rig.scale * ((56.0 if rig is FoxRig else 158.0) * _k / tall)
-		rig.position = Vector2(28, 56 if rig is FoxRig else 162) * _k
-		window.add_child(rig)
-		if rig is BlankRig:
-			(rig as BlankRig).tick(0.05)
-		else:
-			(rig as FoxRig).anim("idle", 0.0)
-		_faces[who] = {"rig": rig, "at": at}
-		i += 1
-
-
-func _process(delta: float) -> void:
-	_add_crew()
-	for who in _faces:
-		var here: bool = st.actor_id() == String(who)
-		(_faces[who].rig as Node2D).modulate.a = 1.0 if here else 0.8
-	hint_t = maxf(0.0, hint_t - delta)
-	var g := st.goal()
-	var key := String(g.get("key", ""))
-	if key != _goal_seen:
-		_goal_seen = key
-		_idle = 0.0
-		hint_t = 0.0
-	_idle += delta
-	if _idle > 120.0 and key != "":
-		press_hint()
+func switch_shown() -> bool:
+	return st.party != null and (st.party.is_switched() or st.party.can_switch())
 
 
 ## a finger on one of these buttons is not a finger of the walking control
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventScreenTouch and event.pressed):
-		return
-	var shown := st.party != null and (st.party.is_switched() or st.party.can_switch())
-	if shown and switch_rect.has_point(event.position):
+	if event is InputEventScreenTouch and event.pressed and switch_shown() and switch_rect.grow(10.0 * _k).has_point(event.position):
 		press_switch()
-		get_viewport().set_input_as_handled()
-	elif hint_rect.has_point(event.position):
-		press_hint()
-		get_viewport().set_input_as_handled()
-	elif has_order_button() and order_rect.has_point(event.position):
-		press_order()
-		get_viewport().set_input_as_handled()
-	elif has_aux_button() and aux_rect.has_point(event.position):
-		press_aux()
-		get_viewport().set_input_as_handled()
-	elif has_form_button() and form_rect.has_point(event.position):
-		press_form()
 		get_viewport().set_input_as_handled()
 
 
@@ -175,19 +98,132 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_Q:
 			press_switch()
-		elif event.physical_keycode == KEY_E:
-			press_order()
+		elif event.physical_keycode in [KEY_E, KEY_R]:
+			press_companion()
 		elif event.physical_keycode == KEY_H:
 			press_hint()
-		elif event.physical_keycode == KEY_R:
-			press_aux()
-		elif event.physical_keycode == KEY_F:
-			press_form()
+
+
+# ------------------------------------------------------------------------------------------------ the words
+func say_line(text: String, dur: float, icon: String) -> void:
+	line = {"text": text, "icon": icon, "t": 0.0, "dur": dur}
+
+
+## the words now on the screen ("" = none)
+func words() -> String:
+	return String(line.text) if not line.is_empty() else ""
+
+
+# ------------------------------------------------------------------------------------------------ faces
+## a round window with somebody's own rig in it: the head and the shoulders
+func face(slot: String, who: String, c: Vector2, r: float, alpha := 1.0) -> void:
+	var f: Dictionary = _faces.get(slot, {})
+	if f.is_empty() or String(f.who) != who:
+		if not f.is_empty():
+			(f.box as Node).queue_free()
+		if who == "":
+			_faces.erase(slot)
+			return
+		var box := Disc.new()
+		box.r = r
+		add_child(box)
+		box.show_in_window(_portrait(who))
+		f = {"who": who, "box": box}
+		_faces[slot] = f
+	var b := f.box as Disc
+	b.visible = alpha > 0.0
+	b.position = c
+	b.scale = Vector2.ONE * (r / b.r)
+	b.modulate = Color(alpha, alpha, alpha)                  # (resting: darker, never see-through)
+
+
+func hide_face(slot: String) -> void:
+	if _faces.has(slot):
+		(_faces[slot].box as Node2D).visible = false
+
+
+func _portrait(who: String) -> Node2D:
+	if who in ["pilo", "pilo_elder", "companion_fox"]:
+		var f := FoxRig.new()
+		f.build((JSON.parse_string(FileAccess.get_file_as_string("res://data/companion_fox.json")) as Dictionary).stages[0].rig)
+		if who == "pilo_elder" or (who == "pilo" and String(level.data.get("companion_id", "")) == "pilo_elder"):
+			f.modulate = Companion.ELDER_TINT
+		f.scale = Vector2.ONE * 0.1
+		f.set_meta("tall", 78.0)
+		f.anim("idle", 0.0)
+		return f
+	if who == "hero":
+		var old := String(level.data.get("hero_id", "")) == "grandfather"
+		var g: PartRig
+		if old:
+			var gr := GrandfatherRig.new()
+			gr.build("grandfather_v6")
+			gr.on_floor = true
+			g = gr
+		else:
+			var ar := ArsamRig.new()
+			ar.on_floor = true
+			g = ar
+		g.scale = Vector2.ONE * 0.2
+		g.set_meta("tall", 165.0)
+		return g
+	var b := BlankRig.make("verdlin_elder" if who.begins_with("verdlin") else who)
+	b.set_meta("tall", b.height)
+	b.tick(0.05)
+	return b
+
+
+func _process(delta: float) -> void:
+	if not line.is_empty():
+		line.t = float(line.t) + delta
+		if float(line.t) > float(line.dur):
+			line = {}
+	hint_t = 1.0 if guide.stage > 0 else 0.0
+	if level.hud != null and companion_rect.size.x == 0.0:
+		companion_rect = level.hud._rect("companion_btn")
+		fire_rect = level.hud._rect("fire_btn")
+
+
+## a round window: the figure stands in its own small viewport (its parts have layers of their own, so a clip would not hold them)
+class Disc extends Node2D:
+	const W := 192
+	const ROUND := "shader_type canvas_item; varying vec4 m; void vertex(){ m = COLOR; } void fragment(){ vec4 c = texture(TEXTURE, UV); vec3 g = mix(vec3(0.2, 0.42, 0.66), vec3(0.1, 0.2, 0.42), UV.y); float d = distance(UV, vec2(0.5)); COLOR = vec4(mix(g, c.rgb / max(c.a, 0.001), c.a) * m.rgb, (1.0 - smoothstep(0.485, 0.5, d)) * m.a); }"
+	var r := 40.0
+	var _pic: Sprite2D
+
+	func show_in_window(rig: Node2D) -> void:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(W, W)
+		vp.transparent_bg = true
+		vp.disable_3d = true
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(vp)
+		vp.add_child(rig)
+		var tall := float(rig.get_meta("tall", 60.0))          # (its height at the scale it has now)
+		var person: bool = tall > 100.0
+		var fox := rig is FoxRig                             # (his face, not the whole of him: a small round button)
+		rig.scale *= W * (2.15 if person else (1.75 if fox else 0.95)) / tall
+		if rig is ArsamRig or rig is GrandfatherRig:
+			rig.call("set_base_scale", rig.scale.y)
+		rig.position = Vector2(W * (-0.12 if fox else 0.47), W * (2.24 if person else (1.92 if fox else 0.95)))
+		_pic = Sprite2D.new()
+		_pic.texture = vp.get_texture()
+		_pic.scale = Vector2.ONE * r * 2.0 / W
+		var sh := Shader.new()
+		sh.code = ROUND
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		_pic.material = mat
+		add_child(_pic)
+		await get_tree().create_timer(0.5, true).timeout         # (a still picture is enough)
+		if is_instance_valid(vp):
+			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 class Pad extends Control:
 	var hud: V6Hud
 	var _t := 0.0
+	var _hand_a := 0.0
 
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -196,6 +232,7 @@ class Pad extends Control:
 	func _process(delta: float) -> void:
 		_t += delta
 		queue_redraw()
+		_buttons()
 
 	## (also read by tests/hubmap_check.gd)
 	func where(hm: Dictionary, me: Vector2) -> String:
@@ -206,150 +243,191 @@ class Pad extends Control:
 		var hall: Array = hm.get("hall", [])
 		return "hall" if hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1]) else ""
 
-	func _found(hm: Dictionary) -> int:
-		var n := 0
-		for sp in hm.get("spokes", []):
-			if hud.st.has(String(sp.flag)):
-				n += 1
-		return n
-
 	func _text(at: Vector2, value: String, size: int, color := Color("fff6dc")) -> void:
 		V6.text(self, at, value, size, color)
 
+	## the faces in the buttons (they are rigs, not drawings)
+	func _buttons() -> void:
+		if hud.level.hero == null:
+			return
+		if hud.switch_shown() and not bool(hud.level.get("_finished")):
+			var p: Dictionary = hud.st.party.active if hud.st.party.is_switched() else hud.st.party.near_post()
+			var c := hud.switch_rect.get_center()
+			hud.face("switch", "hero" if hud.st.party.is_switched() else String(p.d.who), c + Vector2(0, -8) * hud._k, hud.switch_rect.size.x * 0.36)
+		else:
+			hud.hide_face("switch")
+
 	func _draw() -> void:
 		var k := hud._k
-		var st := hud.st
 		var level := hud.level
 		var view := hud._view
-		# the goal chip (rule 19): what to do now, under the progress bar, and an arrow toward it when it is out of sight
-		var g := st.goal()
-		if not g.is_empty():
-			var ask := hud.calls().prompt() if hud.calls() != null else ""      # step 129: «… را صدا بزن» / «سوییچ کن روی …»
-			var value := ask if ask != "" else Strings.t(String(g.key))
-			if ask == "" and hud.calls() != null and hud.calls().is_switched() and value.contains("صدا بزن؛ "):
-				value = value.get_slice("صدا بزن؛ ", 1)          # (he is here already: only what is to be done)
-			var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, int((24 if ask == "" else 32) * k)).x + 40 * k
-			var r := Rect2((view.x - w) * 0.5, 124 * k, w, (40 if ask == "" else 52) * k)
-			if ask != "":                                    # (the call: a golden plate that breathes)
-				var gr := (8.0 + 3.0 * sin(_t * 5.0)) * k
-				KitArt.plate(self, r.grow_individual(40 * k, 14 * k + gr, 40 * k, 14 * k + gr), "ui/v4/b_pill_m", Color.WHITE, 0.3)
+		hud.mark = ""
+		hud.mark_at = Vector2.INF
+		if level.hero == null or bool(level.get("_finished")):
+			return
+		_goal(k, view, level)
+		_switch(k)
+		_line(k, view)
+		if hud.guide.demo != "":
+			_demo(k, view, hud.guide.demo)
+		_vitals(k, level)
+		if V6Hud.technical:
+			_technical(k, view, level)
+
+	## where to go: the one mark on the thing, or the one arrow at the edge
+	func _goal(k: float, view: Vector2, level: Node2D) -> void:
+		var g := hud.guide.target
+		if g.is_empty():
+			return
+		var ct := get_viewport().get_canvas_transform()
+		var at: Vector2 = ct * (g.at as Vector2)
+		var big := hud.guide.stage > 0
+		var room := Rect2(26 * k, 96 * k, view.x - 52 * k, view.y - 122 * k)
+		if room.has_point(at):
+			hud.mark = "mark"
+			hud.mark_at = at
+			if String(g.kind) in ["back", "wait"]:
+				return                                        # (his own face is on the button / the animal is at it)
+			var beat := 0.5 + 0.5 * sin(_t * 4.0)
+			KitArt.glow(self, at, (64.0 + 14.0 * beat) * k * (1.5 if big else 1.0), Color(1.0, 0.82, 0.38, 0.55 + 0.25 * beat))
+			KitArt.mid(self, "gold_drop", at + Vector2(0, 5.0 * sin(_t * 4.0)) * k, (56.0 if not big else 72.0) * k, Color.WHITE, PI)
+			if big:
+				GuideArt.arrow(self, at + Vector2(0, -(74.0 + 12.0 * sin(_t * 6.0)) * k), PI * 0.5, 76.0 * k, 1.0, _t)
+			return
+		hud.mark = "arrow"
+		var c: Vector2 = level.get_viewport().get_canvas_transform() * (hud.st.actor().global_position + Vector2(0, -80))
+		var v := at - c
+		var edge := Rect2(70 * k, 190 * k, view.x - 140 * k, 130 * k)          # (over the round buttons at the bottom)
+		var p := c + v
+		if v.length() > 1.0:
+			var f := 1.0
+			if v.x != 0.0:
+				f = minf(f, ((edge.end.x if v.x > 0.0 else edge.position.x) - c.x) / v.x)
+			if v.y != 0.0:
+				var fy := ((edge.end.y if v.y > 0.0 else edge.position.y) - c.y) / v.y
+				f = minf(f, fy) if fy > 0.0 else f
+			p = c + v * maxf(f, 0.0)
+		p = p.clamp(edge.position, edge.end)
+		hud.mark_at = p
+		GuideArt.arrow(self, p + v.normalized() * 6.0 * sin(_t * 5.0) * k, snappedf(v.angle(), PI * 0.25), (92.0 if big else 66.0) * k, 1.0, _t)
+
+	## the human helper: one big button that beats
+	func _switch(k: float) -> void:
+		if not hud.switch_shown():
+			return
+		var sw: bool = hud.st.party.is_switched()
+		var c := hud.switch_rect.get_center()
+		var ready: bool = not sw or hud.calls().finished(hud.calls().active)
+		var beat := (0.5 + 0.5 * sin(_t * 5.0)) if ready else 0.0
+		var rad := hud.switch_rect.size.x * (0.47 + 0.035 * beat)
+		if ready:
+			KitArt.glow(self, c, rad * (1.5 + 0.2 * beat), Color(1.0, 0.8, 0.35, 0.5 + 0.3 * beat))
+		KitArt.mid(self, "ui/v4/g_ring", c + Vector2(0, -8) * k, rad * 2.0)
+		var word := Strings.t("call_btn_back" if sw else "call_btn")
+		var w := GameFont.font("title").get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, int(26 * k)).x + 44 * k
+		KitArt.plate(self, Rect2(c.x - w * 0.5, c.y + rad * 0.62, w, 46 * k), "ui/v4/b_pill_m", Color.WHITE, 0.3)
+		_text(Vector2(c.x, c.y + rad * 0.62 + 32 * k), word, int(26 * k))
+
+	## the one line of words, with its picture
+	func _line(k: float, view: Vector2) -> void:
+		if hud.line.is_empty():
+			return
+		var t := float(hud.line.t)
+		var a := clampf(t * 5.0, 0.0, 1.0) * clampf((float(hud.line.dur) - t) * 3.0, 0.0, 1.0)
+		var value := String(hud.line.text)
+		var size := int(28 * k)
+		var room := view.x * 0.46
+		var w := GameFont.font("title").get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		if w > room:
+			size = int(size * room / w)
+			w = room
+		draw_set_transform(Vector2(0, (1.0 - a) * -30.0 * k))
+		var r := Rect2(view.x * 0.5 - w * 0.5 - 26 * k, 108 * k, w + 92 * k, 56 * k)
+		KitArt.plate(self, r.grow_individual(18 * k, 6 * k, 18 * k, 6 * k), "ui/v4/plate_wide", Color(1, 1, 1, a))
+		KitArt.mid(self, String(hud.line.icon), Vector2(r.end.x - 30 * k, r.get_center().y), 46 * k, Color(1, 1, 1, a))
+		var f := GameFont.font("title")
+		var p := Vector2(r.position.x + 26 * k, r.get_center().y + size * 0.36)
+		draw_string_outline(f, p, value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0.16, 0.11, 0.07, a))
+		draw_string(f, p, value, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1.0, 0.96, 0.86, a))
+		draw_set_transform(Vector2.ZERO)
+
+	## the painted hand shows the action: on the button it needs, or at the place
+	func _demo(k: float, view: Vector2, kind: String) -> void:
+		var g := hud.guide.target
+		if g.is_empty():
+			return
+		var ct := get_viewport().get_canvas_transform()
+		var foot: Vector2 = ct * (g.foot as Vector2)
+		var u := fmod(_t, 1.4) / 1.4
+		var m := smoothstep(0.0, 0.62, u)
+		var fade := 1.0 - smoothstep(0.78, 1.0, u)
+		var press := absf(sin(_t * 3.6))
+		var btn := Rect2()
+		match kind:
+			"call", "back":
+				btn = hud.switch_rect
+			"pal":
+				btn = hud.companion_rect
+			"power", "strike", "shoot":
+				btn = hud.fire_rect
+		if btn.size.x > 0.0:
+			var c := btn.get_center()
+			KitArt.mid(self, "ui/v4/g_ring", c, btn.size.x * (1.25 + 0.12 * press), Color.WHITE, _t * 0.8)
+			KitArt.mid(self, "ui/v4/g_hand_tap", c + Vector2(20, -70.0 + 26.0 * press) * k, 130 * k)
+			return
+		var rest := Vector2(view.x * 0.2, view.y * 0.7)
+		if kind == "go":
+			var a: Vector2 = ct * hud.st.actor().global_position
+			var dir := signf(foot.x - a.x + 0.01)
+			if absf(foot.x - a.x) < 150.0 * k and foot.y < a.y - 90.0 * k:      # it is above him: a flick up
+				KitArt.mid(self, "ui/v4/g_hand_up", rest + Vector2(40, 40.0 - 150.0 * m) * k, 130 * k, Color(1, 1, 1, fade))
 			else:
-				KitArt.plate(self, r.grow_individual(24 * k, 10 * k, 24 * k, 10 * k))
-			_text(r.get_center() + Vector2(0, (8 if ask == "" else 11) * k), value, int((24 if ask == "" else 32) * k))
-			if level.cam != null:
-				var at: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)) - 90.0)
-				if at.x < 0.0 or at.x > view.x:
-					var side := 1.0 if at.x > view.x else -1.0
-					GuideArt.arrow(self, Vector2(view.x * 0.5 + side * (w * 0.5 + 56 * k), r.get_center().y), 0.0 if side > 0.0 else PI, 56.0 * k, 1.0, _t)
-		# the lamp: a hint for the goal of now
-		var hc := hud.hint_rect.get_center()
-		var hr := hud.hint_rect.size.x * 0.5
-		KitArt.knob(self, "b_orange" if hud.hint_t > 0.0 else "b_blue", hc, hr, "ch01_items/hidden_garden/lantern", Color.WHITE, 1.25)
-		KitArt.mid(self, "spark", hc + Vector2(12, -18) * k, (15.0 + 5.0 * sin(_t * 3.0)) * k)
-		if hud.hint_t > 0.0 and not g.is_empty() and level.cam != null:
-			var at6: Vector2 = level.get_viewport().get_canvas_transform() * Vector2(float(g.x), float(g.get("y", st.actor().global_position.y)))
-			if at6.x > 0.0 and at6.x < view.x:
-				GuideArt.arrow(self, Vector2(at6.x, clampf(at6.y - (270.0 + 14.0 * sin(_t * 6.0)) * k, 190.0 * k, view.y - 250.0 * k)), PI * 0.5, 64.0 * k, 1.0, _t)
-		for who in hud._faces:                                    # step 129: the companions of this part (their sign only: nobody follows)
-			var at7: Vector2 = hud._faces[who].at
-			var on: bool = st.actor_id() == String(who)
-			KitArt.knob(self, "b_orange" if on else "b_blue", at7, 37 * k)
-		# what is carried
+				KitArt.mid(self, "ui/v4/g_stick_base", rest + Vector2(0, 34) * k, 190 * k, Color(1, 1, 1, 0.9))
+				KitArt.mid(self, "ui/v4/g_stick_knob", rest + Vector2(dir * 66.0 * m, -14) * k, 74 * k)
+				KitArt.mid(self, "ui/v4/g_hand_right", rest + Vector2(dir * (-70.0 + 66.0 * m), 44) * k, 130 * k, Color(1, 1, 1, fade), 0.0, dir < 0.0)
+		elif kind == "dive":
+			KitArt.mid(self, "ui/v4/g_hand_up", rest + Vector2(40, -110.0 + 150.0 * m) * k, 130 * k, Color(1, 1, 1, fade))
+		else:                                                    # hold: come here and stand still
+			var at := foot.clamp(Vector2(120, 200) * k, view - Vector2(120, 160) * k)
+			KitArt.mid(self, "ui/v4/g_ring", at + Vector2(0, -50) * k, (110.0 + 10.0 * press) * k, Color.WHITE, _t * 0.8)
+			KitArt.progress(self, at + Vector2(0, -50) * k, 62 * k, u)
+			KitArt.mid(self, "ui/v4/g_hold", at + Vector2(16, 10) * k, 96 * k)
+
+	## his breath under water and whether he is seen: beside him, only while it matters
+	func _vitals(k: float, level: Node2D) -> void:
+		var a: HeroBody = hud.st.actor()
+		if a == null:
+			return
+		var c: Vector2 = get_viewport().get_canvas_transform() * (a.global_position + Vector2(0, -180))
+		if a == level.hero and a.swimming and a.breath < HeroBody.BREATH_MAX - 0.05:
+			var share := a.breath / HeroBody.BREATH_MAX
+			var beat := 1.0 + (0.12 * maxf(0.0, sin(_t * 9.0)) if share < 0.5 else 0.0)
+			KitArt.mid(self, "ui/v4/air_full" if share > 0.5 else ("ui/v4/air_low" if share > 0.001 else "ui/v4/air_empty"), c, 62 * k * beat)
+			KitArt.progress(self, c, 40 * k, share)
+		elif a.unseen:
+			KitArt.mid(self, "ui/v4/i_hidden", c, 40 * k)
+
+	## the owner's test signs
+	func _technical(k: float, view: Vector2, level: Node2D) -> void:
 		var x := 24.0 * k
-		for kind in st.carry:
-			var n := int(st.carry[kind])
-			if n <= 0:
-				continue
-			var r := Rect2(x, 250 * k, 108 * k, 44 * k)
-			KitArt.plate(self, r.grow(6 * k), "ui/v4/plate_s")
-			KitArt.mid(self, {"stone": "boulder", "wedge": "ch01_items/hazards/plank_chunk", "rope": "v3/vines_v3/12"}.get(String(kind), "ch01_items/hazards/plank_chunk"), r.position + Vector2(30, 22) * k, 32 * k)
-			_text(r.position + Vector2(76, 31) * k, "×" + UI.fa(n), int(26 * k))
-			x += 116.0 * k
-		# the hourglass: the works and pieces this level holds (gold = done)
-		var mine: Array = []
+		for kind in hud.st.carry:
+			if int(hud.st.carry[kind]) > 0:
+				V6.tag(self, Vector2(x + 60 * k, 230 * k), "×" + UI.fa(int(hud.st.carry[kind])), int(22 * k))
+				x += 116.0 * k
+		var i := 0
 		for id in Pieces.table():
 			if String(Pieces.table()[id].made_in) == String(level.level_id):
-				mine.append(id)
-		if not mine.is_empty():
-			var o := Vector2(view.x - 190 * k, 150 * k)
-			KitArt.mid(self, "ui/v4/i_hero", o + Vector2(12, 16) * k, 46 * k)
-			var i := 0
-			for id in mine:
-				var c := o + Vector2(50 + i * 46, 16) * k
-				if Pieces.has(id):
-					KitArt.mid(self, "ui/v4/g_check", c, 42 * k)
-				else:
-					KitArt.knob(self, "b_blue", c, 17 * k)
-					_text(c + Vector2(0, 7) * k, "؟", int(18 * k))
+				var c := Vector2(view.x - (60 + i * 46) * k, 200 * k)
+				KitArt.knob(self, "b_orange" if Pieces.has(id) else "b_blue", c, 17 * k)
 				i += 1
-		# the switch button: only where it can be used, or while the helper works
-		if st.party != null and (st.party.is_switched() or st.party.can_switch()):
-			var p: Dictionary = st.party.active if st.party.is_switched() else st.party.near_post()
-			var c := hud.switch_rect.get_center()
-			var rad := hud.switch_rect.size.x * 0.5
-			if hud.calls() != null and (not hud.calls().is_switched() or hud.calls().finished(hud.calls().active)):
-				KitArt.mid(self, "ring", c, rad * 3.0 + 10 * k * sin(_t * 5.0), Color.WHITE, _t * 0.8)
-			KitArt.knob(self, "b_green" if not st.party.is_switched() else "b_orange", c, rad)
-			for s in [-1.0, 1.0]:                        # ⇄
-				KitArt.mid(self, "arrow_right", c + Vector2(float(s) * 10, -10 + float(s) * 13) * k, 30 * k, Color.WHITE, 0.0 if s > 0.0 else PI)
-			var pc := hud.calls()
-			if pc != null:                                   # step 129: the button says what it does, the tag to whom
-				var to_hero := pc.is_switched()
-				_text(c + Vector2(0, 34 * k), Strings.t("call_btn_back" if to_hero else "call_btn"), int(18 * k))
-				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), pc.hero_name() if to_hero else Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
-			else:
-				_text(c + Vector2(0, 34 * k), Strings.t("role_" + String(p.h.roles[0])), int(20 * k))
-				V6.tag(self, Vector2(c.x, c.y - rad - 14 * k), Strings.t(String(p.h.name)), int(22 * k), Color("ffe9a8"))
-			if st.party.is_switched() and pc == null:
-				KitArt.progress(self, c, rad + 10 * k, clampf(st.party.work_left / st.party.work_total, 0.0, 1.0))
-		if hud.has_order_button():
-			var r := hud.order_rect
-			var stay: bool = level.companion.order_stay
-			KitArt.plate(self, r.grow(8 * k), "ui/v4/plate_wide" if not stay else "ui/v4/b_pill_m", Color.WHITE, 0.3)
-			_text(r.get_center() + Vector2(0, 9 * k), Strings.t("order_come" if stay else "order_stay"), int(28 * k))
-		# TASK_46 (H10): the aux companion's power (its colour, a cooldown ring); at a treasure door: the free trial
-		if hud.has_aux_button():
-			var c2 := hud.aux_rect.get_center()
-			var rad2 := hud.aux_rect.size.x * 0.5
-			var mate := AuxMate.of(level)
-			var door := hud.trial_door()
-			KitArt.knob(self, "b_teal" if door != null else "b_purple", c2, rad2, "ui/v4/i_star")
-			if mate != null and mate.cool > 0.0:
-				KitArt.progress(self, c2, rad2 + 9 * k, 1.0 - mate.cool / maxf(0.1, mate.cooldown()))
-			var label := Strings.t("aux_try") if door != null and (mate == null or String(mate.id) != String(door.call("trial_id"))) else Strings.t(String(mate.def.power.name))
-			V6.tag(self, Vector2(c2.x, c2.y - rad2 - 12 * k), label, int(20 * k), Color("ffe9a8"))
-		# TASK_47: the small map of a hub / loop level ("hubmap" in the level's data): the hall in the middle, a spoke for each way
-		# out (west / down / up ...), gold where its find is made, and a ring where the hero is now (placeholder, no design yet)
 		var hm: Dictionary = level.data.get("hubmap", {})
-		if not hm.is_empty():
-			var mc := Vector2(130 * k, 410 * k)      # (left, under the hint bulb: never over the speech line or the right-hand buttons)
-			KitArt.fill(self, "ui/v4/f_wide", Rect2(mc - Vector2(110, 86) * k, Vector2(220, 172) * k))
-			var me: Vector2 = st.actor().global_position
-			var dirs := {"left": Vector2(-62, 0), "right": Vector2(62, 0), "down": Vector2(0, 44), "up": Vector2(0, -44)}
-			var in_spoke := false
-			for sp in hm.get("spokes", []):
-				var end: Vector2 = mc + (dirs.get(String(sp.dir), Vector2.ZERO) as Vector2) * k
-				var got: bool = st.has(String(sp.flag))
-				KitArt.span(self, "root_log", mc, end, 13.0 * k, Color(1.2, 1.05, 0.7) if got else Color(0.55, 0.55, 0.6))
-				KitArt.knob(self, "b_orange" if got else "b_blue", end, 14 * k)
-				var ar: Array = sp.get("area", [])
-				if ar.size() == 4 and me.x > float(ar[0]) and me.x < float(ar[2]) and me.y > float(ar[1]) and me.y < float(ar[3]):
-					in_spoke = true
-					KitArt.mid(self, "ring", end, (54 + sin(_t * 5.0) * 4.0) * k, Color.WHITE, _t)
-			var hall: Array = hm.get("hall", [])
-			var in_hall: bool = hall.size() == 2 and me.x > float(hall[0]) and me.x < float(hall[1]) and not in_spoke
-			KitArt.knob(self, "b_green", mc, 20 * k)
-			if hm.has("door_flag"):
-				_text(mc + Vector2(0, 7) * k, "✓" if st.has(String(hm.door_flag)) else UI.fa(_found(hm)), int(18 * k))
-			if in_hall:
-				KitArt.mid(self, "ring", mc, (70 + sin(_t * 5.0) * 4.0) * k, Color.WHITE, _t)
-		# TASK_46 (H4): ✦ the form of Pilo (and which one now)
-		if hud.has_form_button():
-			var r2 := hud.form_rect
-			KitArt.plate(self, r2.grow(8 * k))
-			if (level.companion.get("others") as Array).is_empty():
-				_text(r2.get_center() + Vector2(0, 10 * k), "✦" + UI.fa(int(level.companion.get("form"))), int(28 * k))
-			else:                                          # TASK_49: which companion walks with him now
-				var who := String(level.companion.get("kind_id"))
-				var tag := Strings.t("form_verdlin") if who.begins_with("verdlin") else Strings.t("form_pilo") + UI.fa(int(level.companion.call("current_form")))
-				_text(r2.get_center() + Vector2(0, 8 * k), "✦ " + tag, int(19 * k))
+		if hm.is_empty():
+			return
+		var mc := Vector2(130, 410) * k
+		var dirs := {"left": Vector2(-62, 0), "right": Vector2(62, 0), "down": Vector2(0, 44), "up": Vector2(0, -44)}
+		var now := where(hm, hud.st.actor().global_position)
+		for sp in hm.get("spokes", []):
+			var end: Vector2 = mc + (dirs.get(String(sp.dir), Vector2.ZERO) as Vector2) * k
+			KitArt.span(self, "root_log", mc, end, 13.0 * k)
+			KitArt.knob(self, "b_orange" if hud.st.has(String(sp.flag)) else "b_blue", end, (18 if now == String(sp.dir) else 13) * k)
+		KitArt.knob(self, "b_green", mc, (24 if now == "hall" else 19) * k)

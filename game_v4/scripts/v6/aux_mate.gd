@@ -18,6 +18,38 @@ var _lamp: Sprite2D
 var _leave := -1.0
 var called := false             ## step 129 (Q174): in a "call" level it does not follow: it comes for its power and goes again
 var _shown := 0.0
+var follow: Follow = null       ## step 132: how it walks (null: it flies, or comes only for its power)
+var _errand: Node2D = null      ## the door it is on its way to
+
+
+## step 132: is its power of use right here (the companion button then wears its face)
+func wanted() -> bool:
+	if cool > 0.0 or _leave >= 0.0 or _errand != null:
+		return false
+	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
+	if h != level.hero:
+		return false
+	if String(def.power.id) != "double_jump" and _door_near(h, float(def.power.get("reach", 320.0))) != null:
+		return true
+	match String(def.power.id):
+		"double_jump":
+			return not h.is_on_floor() and not h.swimming and h.vine == null and not h.climbing
+		"water_lamp":
+			return h.swimming and h.breath < HeroBody.BREATH_MAX * 0.75
+		"pollen_light":
+			return get_tree().get_nodes_in_group("v6_night").any(func(n): return n.has_method("dark_now") and bool(n.call("dark_now"))) and _puff <= 0.0
+		"horn_calm":
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if String(e.get("id")) == "murkling" and e.get("released") != true and (e as Node2D).global_position.distance_to(h.global_position) < float(def.power.get("radius", 520.0)):
+					return true
+	return false
+
+
+func _door_near(h: HeroBody, reach: float) -> Node2D:
+	for c in get_tree().get_nodes_in_group("v6_crack"):
+		if (c as Node2D).global_position.distance_to(h.global_position) < reach and bool(c.call("can_open", id)):
+			return c
+	return null
 
 
 ## rule 5 / Q161: a perk that changes the hearts is for the campaign only: never in a race, a duel or a split time (those modes
@@ -32,6 +64,11 @@ static func attach(lvl: Node2D) -> AuxMate:
 	if which == "" or OS.get_environment("NO_AUX") != "":
 		return null
 	return spawn(lvl, which, false)
+
+
+## step 132: a part whose work asks for Verdlin has him as the second animal
+static func needs_second(data: Dictionary) -> bool:
+	return (data.get("party", {}) as Dictionary).get("calls", []).any(func(c): return String(c.who) == "verdlin")
 
 
 static func spawn(lvl: Node2D, which: String, lent: bool) -> AuxMate:
@@ -65,10 +102,17 @@ func _ready() -> void:
 		_lamp.modulate = Color(0.45, 0.85, 0.9, 0.0)
 		_lamp.scale = Vector2.ONE * 7.0
 		add_child(_lamp)
-	called = not trial and String((level.get("data") if level.get("data") is Dictionary else {}).get("party_model", "")) == "call"
+	var data: Dictionary = level.get("data") if level.get("data") is Dictionary else {}
+	# step 132 (Q180 row 2): beside the hero all the time, over his trail; where Verdlin walks with them too (at most Pilo + one animal)
+	# it only comes for its own power
+	called = not trial and String(data.get("party_model", "")) == "call" and needs_second(data)
+	if not trial and not called and String(data.get("party_model", "")) == "call" and not rig._fly:
+		rig.follows = true
+		follow = Follow.new(level, level.hero, 205.0)
+		follow.start_at(follow.beside())
 	modulate.a = 0.0 if called else 1.0
 	var h: HeroBody = level.hero
-	position = h.global_position + Vector2(-90.0 * h.facing, -40.0)
+	position = follow.pos if follow != null else h.global_position + Vector2(-90.0 * h.facing, -40.0)
 	if not trial:                                             # the small permanent perk (V7 catalog)
 		var perk: Dictionary = def.get("perk", {})
 		match String(perk.get("id", "")):
@@ -99,6 +143,12 @@ func use() -> bool:
 		return false
 	var h: HeroBody = level.v6.actor() if level.get("v6") != null else level.hero
 	var did := false
+	var way := _door_near(h, float(def.power.get("reach", 320.0)))
+	if follow != null and way != null and _errand == null and not h.swimming:      # it goes to its door itself and opens it there
+		_errand = way
+		follow.go(Vector2(way.global_position.x + 46.0 * signf(global_position.x - way.global_position.x + 0.01), way.global_position.y))
+		Snd.play("dew", -4.0, 1.2)
+		return true
 	match String(def.power.id):
 		"double_jump":                                        # Nimbeak: a puff of cloud under the feet in the air
 			if not h.is_on_floor() and not h.swimming:
@@ -135,7 +185,7 @@ func use() -> bool:
 			_open_near(h, float(def.power.get("reach", 320.0)))   # TASK_51 (L8-A): its light also shows the dark nook's gift
 		"horn_calm":                                          # TASK_51 (Antlet): its horn's light calms the dudaks near it: no fight
 			for e in get_tree().get_nodes_in_group("enemy"):
-				if String(e.get("id")) == "murkling" and not bool(e.get("released")) and (e as Node2D).global_position.distance_to(h.global_position) < float(def.power.get("radius", 520.0)):
+				if String(e.get("id")) == "murkling" and e.get("released") != true and (e as Node2D).global_position.distance_to(h.global_position) < float(def.power.get("radius", 520.0)):
 					e.call("release")
 					did = true
 			if did:
@@ -204,6 +254,9 @@ func _process(delta: float) -> void:
 				level.remove_meta("aux")
 			queue_free()
 		return
+	if follow != null:
+		_walk(delta)
+		return
 	if called:                                                    # (step 129: there only while its power works, then off and up)
 		_shown = maxf(0.0, _shown - delta)
 		modulate.a = move_toward(modulate.a, 1.0 if _shown > 0.45 else 0.0, delta * 4.0)
@@ -217,6 +270,29 @@ func _process(delta: float) -> void:
 	rig.pose = "special" if _puff > 0.0 else ("run" if absf(v.x) > 120.0 else "idle")
 	rig.tick(delta, v.x)
 	queue_redraw()
+
+
+## step 132: over the hero's trail; at its door it uses its power
+func _walk(delta: float) -> void:
+	if _errand != null and (not is_instance_valid(_errand) or follow.arrived()):
+		if is_instance_valid(_errand) and bool(_errand.call("can_open", id)):
+			_errand.call("open_by", self)
+			_puff = 0.7
+			cool = cooldown()
+			used += 1
+		_errand = null
+		follow.release()
+	var v := follow.vel
+	rig.facing = follow.face
+	rig.pose = "special" if _puff > 0.0 else ("jump" if follow.mode in ["air", "climb"] else ("run" if absf(v.x) > 260.0 else ("walk" if absf(v.x) > 14.0 else "idle")))
+	rig.tick(delta, v.x if follow.mode in ["ground", "swim"] else 0.0)
+	queue_redraw()
+
+
+func _physics_process(delta: float) -> void:
+	if follow != null and _leave < 0.0:
+		follow.step(delta)
+		position = follow.pos
 
 
 func _draw() -> void:

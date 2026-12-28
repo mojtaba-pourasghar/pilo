@@ -58,6 +58,13 @@ func _ready() -> void:
 	var gifts := _grid(col, 2)
 	_button(gifts, _t.unlock_all, _unlock_all).name = "UnlockAll"
 	_button(gifts, _t.money, _give).name = "Money"
+	var tech := _button(gifts, "", func(): pass)                # step 132 (Q180): the technical signs, off for players
+	tech.name = "Technical"
+	var show := func(): tech.text = _t.tech_on if V6Hud.technical else _t.tech_off
+	tech.pressed.connect(func():
+		V6Hud.technical = not V6Hud.technical
+		show.call())
+	show.call()
 	col.add_child(_label(_t.deeds, 26))
 	var deeds := _grid(col, 4)
 	for n in DEEDS.size():

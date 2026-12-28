@@ -119,7 +119,7 @@ class Soil extends V6.Base:
 			return String(d.get("by", "")) != "verdlin" and soil == "wet" and not V6Mush.verdlin_here(level, global_position)
 		return state == "bare" and st().all_of(d.get("needs", []))
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	func power_by(who: String, body: Node2D) -> bool:
 		var by_it := String(d.get("by", "")) == "verdlin"
 		if who != "verdlin" or absf(body.global_position.x - global_position.x) > (float(d.get("r", 160.0)) + 30.0 if by_it else 460.0) \
 				or absf(body.global_position.y - global_position.y) > (260.0 if by_it else 460.0) or not st().all_of(d.get("needs", [])):

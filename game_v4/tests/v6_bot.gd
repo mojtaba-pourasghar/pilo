@@ -300,7 +300,7 @@ func job(flag: String) -> void:
 
 ## step 130: the call that has this job ("letter": only a call whose id begins so: two of them may know the same job)
 func call_flag(flag: String, letter := "") -> void:
-	for q in level.v6.party.posts:
+	for q in level.v6.party.posts + level.v6.party.pal.posts:
 		if (q.d.get("jobs", []) as Array).has(flag) and (letter == "" or String(q.d.id).begins_with(letter)):
 			await call_job(String(q.d.id), q.d.jobs)
 			return
@@ -313,9 +313,12 @@ func call_ask(id: String, at := INF, when := Callable()) -> void:
 		return
 	var p: PartyCall = level.v6.party
 	var c: Dictionary = {}
-	for q in p.posts:
+	for q in p.posts + p.pal.posts:
 		if String(q.d.id) == id:
 			c = q
+	if p.pal.posts.has(c):
+		await pal_job(c, when)
+		return
 	if absf(level.v6.actor().global_position.x - p.place(c).x) > float(c.d.zone) - 20.0:
 		await walk(p.place(c).x, 40.0, "the work place " + id)
 	await until(func(): return p.can_switch() and String(p.near_post().d.id) == id, 8.0, "%s can be called (%s)" % [String(c.d.who), id])
@@ -339,9 +342,12 @@ func call_job(id: String, flags: Array) -> void:
 		return
 	var p: PartyCall = level.v6.party
 	var c: Dictionary = {}
-	for q in p.posts:
+	for q in p.posts + p.pal.posts:
 		if String(q.d.id) == id:
 			c = q
+	if p.pal.posts.has(c):
+		await pal_job(c)
+		return
 	await walk(p.place(c).x, 40.0, "the work place " + id)
 	await until(func(): return p.can_switch() and String(p.near_post().d.id) == id, 8.0, "%s is asked for (%s)" % [String(c.d.who), id])
 	if dead:
@@ -362,6 +368,25 @@ func call_job(id: String, flags: Array) -> void:
 	check(level.hero.global_position.distance_to(stood) < 12.0, "the hero stood safe where he was")
 	level.v6.get_meta("hud").press_switch()
 	await until(func(): return level.v6.actor() == level.hero and p.leaving.is_empty(), 4.0, "%s left the scene" % String(c.d.who))
+
+
+## step 132 (Q180 row 2): the work of an animal: the hero walks to the place, the companion button glows, one press; it goes there itself,
+## does the job and comes back, and the player keeps the hero all the time
+func pal_job(c: Dictionary, when := Callable()) -> void:
+	var p: PartyCall = level.v6.party
+	var id := String(c.d.id)
+	if absf(level.v6.actor().global_position.x - p.place(c).x) > 60.0 or absf(level.v6.actor().global_position.y - p.place(c).y) > 150.0:
+		await walk(p.place(c).x, 50.0, "the work place " + id)
+	await until(func(): return String(p.pal.near().get("d", {}).get("id", "")) == id and p.pal.glows(), 8.0, "the button of %s glows (%s)" % [String(c.d.who), id])
+	if when.is_valid():
+		await until(when, 4.0, "", true)
+	if dead:
+		return
+	level.v6.get_meta("hud").press_companion()
+	check(level.v6.actor() == level.hero and not p.is_switched(), "the player keeps the hero")
+	await until(func(): return p.pal.at_work.is_empty(), 12.0, "%s did its work by itself (%s)" % [String(c.d.who), id])
+	if not c.d.has("ask"):
+		check(p.finished(c), "the work of %s is done (%s)" % [String(c.d.who), id])
 
 
 func helper_job(post_id: String, flag: String) -> void:

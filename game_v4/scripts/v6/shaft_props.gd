@@ -62,7 +62,12 @@ class Knots extends V6.Base:
 	func call_open(_key: String) -> bool:
 		return not done and st().all_of(d.get("needs", [])) and String(d.pads[current()][2]) == "heavy"
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	## the heavy root that is next (step 132: Pilo goes to it by itself)
+	func call_place(_key: String) -> Vector2:
+		var p: Array = d.pads[current()] if current() >= 0 else d.pads[1]
+		return Vector2(float(p[0]), float(p[1]))
+
+	func power_by(who: String, body: Node2D) -> bool:
 		if who != "pilo" or done:
 			return false
 		var i := pad_at(body.global_position, "heavy")

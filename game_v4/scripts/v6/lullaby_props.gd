@@ -190,7 +190,7 @@ class Lullaby extends V6.Base:
 	func call_open(key: String) -> bool:
 		return ready_now() and not seated.has(key)
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	func power_by(who: String, body: Node2D) -> bool:
 		for note in V6Lull.WHO:
 			if String(V6Lull.WHO[note]) == who and call_open(note) and body.global_position.distance_to(stone(note)) < 150.0:
 				seated[note] = true

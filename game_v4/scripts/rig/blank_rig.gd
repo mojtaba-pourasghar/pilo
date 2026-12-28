@@ -35,6 +35,9 @@ var _t := 0.0
 var _phase := 0.0
 var _blink := 2.0
 var _lag := 0.0
+var follows := false              ## step 132 (Q180): an animal that walks with the hero: its paws do not slide over the ground
+var _cyc := 0.0
+var _gait: Array = [0.0, 0.5, 0.0]
 var paint: PartRig = null       ## the painted body (null: the flat shapes)
 var _vel := 0.0
 
@@ -212,6 +215,8 @@ func _drive_creature(delta: float, k: float) -> void:
 		var a := 0.0
 		if s.begins_with("leg") or s.begins_with("foot"):
 			a = 0.55 * k * sin(f + (0.0 if s.ends_with("near") != s.contains("_b_") else PI))
+			if follows and pose != "jump":
+				a = paw(0.0 if s.ends_with("near") != s.contains("_b_") else 0.5)
 		elif s.begins_with("wing"):
 			a = (0.12 + 0.35 * k) * sin(_t * (5.0 + 12.0 * k)) * (1.0 if s.ends_with("near") else -1.0)
 		elif s in ["tail", "tuft", "dorsal", "belly", "fin"]:
@@ -284,6 +289,11 @@ func _golem(delta: float, k: float) -> void:
 			near = -2.4
 			far = -2.2
 			hop = -absf(sin(_t * 6.0)) * 40.0
+	var foot_n := step - lean
+	var foot_f := -step - lean
+	if follows and pose != "jump":
+		foot_n = paw(0.0) - lean
+		foot_f = paw(0.5) - lean
 	var torso := paint.bones["torso"] as Node2D
 	torso.position = (paint.base_pos["torso"] as Vector2) + Vector2(0, hop + br * 3.0)
 	(paint.bones["vine_tail"] as Node2D).position = (paint.base_pos["vine_tail"] as Vector2) + Vector2(0, hop)
@@ -291,8 +301,8 @@ func _golem(delta: float, k: float) -> void:
 	paint.set_angle("head", -lean * 0.7 + br * 0.03)
 	paint.set_angle("arm_near", near)
 	paint.set_angle("arm_far", far)
-	paint.set_angle("foot_near", step - lean)
-	paint.set_angle("foot_far", -step - lean)
+	paint.set_angle("foot_near", foot_n)
+	paint.set_angle("foot_far", foot_f)
 	paint.set_angle("vine_tail", 0.1 * sin(_t * 1.7) - 0.25 * k)
 	paint.set_variant("eye", "closed" if _blink < 0.0 or pose == "down" else "open")
 
@@ -354,6 +364,9 @@ func tick(delta: float, speed := 0.0) -> void:
 	_lag = lerpf(_lag, clampf(speed, -600.0, 600.0), 1.0 - exp(-delta * 5.0))
 	var k := clampf(absf(_lag) / 300.0, 0.0, 1.0)
 	_phase += delta * (4.0 + absf(_lag) * 0.028)
+	if follows:
+		_gait = PartRig.paw_gait(speed if pose != "jump" else 0.0, leg_len())
+		_cyc = fposmod(_cyc + float(_gait[2]) * delta, 1.0)
 	_blink -= delta
 	if _blink < -0.12:
 		_blink = randf_range(1.8, 4.5)
@@ -370,6 +383,23 @@ func tick(delta: float, speed := 0.0) -> void:
 		_beast(delta, k)
 	else:
 		_person(delta, k)
+
+
+## step 132: how long a leg of an animal is, on the screen's scale of the world
+func leg_len() -> float:
+	var r: PartRig = paint if paint != null else _made
+	if r == null:
+		return 20.0
+	for n in ["foot_near", "leg_f_near"]:
+		if r.bones.has(n):
+			var p: Dictionary = r.data.parts[n]
+			return (float(p.size[1]) - float(p.pivot[1])) * float(p.get("scale", 1.0)) * absf(r.global_transform.y.length())
+	return 20.0
+
+
+## the angle of a one-piece leg now ("off": where it is in the cycle)
+func paw(off: float) -> float:
+	return PartRig.paw_angle(_cyc + off, float(_gait[0]), float(_gait[1])) if absf(_lag) > 14.0 else 0.0
 
 
 func _person(_delta: float, k: float) -> void:

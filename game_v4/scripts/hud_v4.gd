@@ -325,6 +325,16 @@ func _draw() -> void:
 	var dark := Color(0.5, 0.5, 0.55, 0.8)
 	_blit("pause", Color.WHITE, Vector2.INF, 1.0 - 0.06 * float(_press.get("pause", 0.0)) * 4.0)
 	_draw_health()
+	if _simple():                             # step 132 (Q180 row 3د): hearts, arrows, coins, the companion button, pause
+		hud_dew.visible = false
+		_blit("coin_frame")
+		_draw_companion()
+		if hero != null and hero.ranged and not (called() != null and called().is_switched()):
+			_draw_quiver()
+		elif _quiver_lbl != null:
+			_quiver_lbl.text = ""
+		_draw_actions()
+		return
 	_draw_eye()
 	_draw_air()
 	# the progress: a gold fill and the marker
@@ -370,7 +380,54 @@ func _draw() -> void:
 		_ring("companion_btn", ccd / maxf(_comp_cd, 0.01) if ccd > 0.0 else 0.0)
 	if hero != null and hero.ranged:               # the arrows belong to the bow (the grandfather has none: no quiver)
 		_draw_quiver()
-	# bottom right: fire, jump, skill
+	_draw_actions()
+	if _rects.has("hint_btn"):
+		_draw_lamp()
+	if _rects.has("blade_btn"):
+		_draw_blade()
+
+
+## step 132: the levels children play with one companion button and nothing technical on the screen
+func _simple() -> bool:
+	return called() != null
+
+
+func _hud6() -> V6Hud:
+	return level.v6.get_meta("hud") if _simple() and level.v6.has_meta("hud") else null
+
+
+## the ONE companion button: the face of the animal whose work is here (else the one beside him); it glows when there is work
+func _draw_companion() -> void:
+	var h6 := _hud6()
+	if h6 == null:
+		return
+	var pal := called().pal
+	var who := pal.face()
+	var r := _rect("companion_btn")
+	if who == "":
+		h6.hide_face("pal")
+		return
+	var away: bool = called().is_switched()
+	var press := 1.0 - 0.08 * float(_press.get("companion_btn", 0.0)) * 4.0
+	var t := Time.get_ticks_msec() / 1000.0
+	if pal.glows():
+		var beat := 0.5 + 0.5 * sin(t * 5.0)
+		KitArt.glow(self, r.get_center(), r.size.x * (0.78 + 0.12 * beat), Color(1.0, 0.8, 0.35, 0.6 + 0.3 * beat))
+		press *= 1.0 + 0.07 * beat
+	_blit("companion_btn", Color.WHITE if not away else Color(0.55, 0.55, 0.6), Vector2.INF, press)
+	h6.face("pal", who, r.get_center() + Vector2(-r.size.x * 0.03, 0.0), r.size.x * 0.375 * press, 1.0 if not away else 0.55)
+	var left := 0.0
+	var aux := AuxMate.of(level)
+	if aux != null and aux.id == who:
+		left = aux.cool / maxf(0.1, aux.cooldown())
+	elif pal.pal(who) != null and not pal.glows() and _comp_cd > 0.0:
+		left = float(pal.pal(who).cooldown) / maxf(_comp_cd, 0.01)
+	if left > 0.0:
+		KitArt.progress(self, r.get_center(), r.size.x * 0.46, 1.0 - clampf(left, 0.0, 1.0))
+
+
+## bottom right: fire, jump, skill
+func _draw_actions() -> void:
 	var fire_scale := 1.0 - 0.08 * float(_press.get("fire_btn", 0.0)) * 4.0
 	_blit("fire_btn", Color.WHITE, Vector2.INF, fire_scale)
 	var fr := _rect("fire_btn")
@@ -384,6 +441,8 @@ func _draw() -> void:
 		draw_texture_rect(weapon, Rect2(fr.get_center() - wsize * 0.5, wsize), false,
 			Color.WHITE if hero == null or not hero.ranged or hero.ammo >= 1.0 else Color(1, 1, 1, 0.45))
 	_blit("jump_btn", Color.WHITE, Vector2.INF, 1.0 - 0.08 * float(_press.get("jump_btn", 0.0)) * 4.0)
+	if not _has_skill():
+		return
 	_blit("skill_btn", Color.WHITE if _skill_cd <= 0.0 else Color(0.8, 0.8, 0.85), Vector2.INF, 1.0 - 0.08 * float(_press.get("skill_btn", 0.0)) * 4.0)
 	if level != null and bool(level.data.get("cloak", false)):      # TASK_30 row 7: his skill is the cloak - the cloak itself, no figure
 		var sr := _rect("skill_btn")
@@ -394,10 +453,11 @@ func _draw() -> void:
 		draw_texture_rect(cloak, Rect2(sr.get_center() - csize * 0.5, csize), false)
 		draw_circle(sr.get_center() + Vector2(0.0, -csize.y * 0.46), hole * 0.14, Color(1.0, 0.8, 0.35))   # the clasp
 	_ring("skill_btn", _skill_cd / SKILL_CD)
-	if _rects.has("hint_btn"):
-		_draw_lamp()
-	if _rects.has("blade_btn"):
-		_draw_blade()
+
+
+## step 132: the third button only where he has a third power (the cloak)
+func _has_skill() -> bool:
+	return not _simple() or bool(level.data.get("cloak", false))
 
 
 ## TASK_40 row 3: the «ببُر» button (the blade icon of the V5 kit with its own brass ring); it shows once he has the blade
@@ -464,7 +524,9 @@ func called() -> PartyCall:
 
 
 func _has_companion() -> bool:
-	return level.companion != null and called() == null
+	if called() != null:
+		return called().pal.face() != ""
+	return level.companion != null
 
 
 ## his power on the fire button: the hammer of Tamrel, the sling of Quorin, the spark of Pilo
@@ -505,6 +567,8 @@ func _input(event: InputEvent) -> void:
 	if down:
 		for n in _rects:
 			if n == "companion_btn" and not _has_companion():
+				continue
+			if n == "skill_btn" and not _has_skill():
 				continue
 			if n == "blade_btn" and not _has_blade():
 				continue
@@ -579,6 +643,11 @@ func use_skill() -> bool:
 func call_companion() -> bool:
 	if not _has_companion():
 		return false
+	if _simple():
+		var did: bool = _hud6() != null and _hud6().press_companion()
+		if level.companion != null:
+			_comp_cd = maxf(float(level.companion.get("cooldown")), 0.01)
+		return did
 	if level.companion.call("command_attack"):
 		_comp_cd = float(level.companion.get("cooldown"))
 		return true

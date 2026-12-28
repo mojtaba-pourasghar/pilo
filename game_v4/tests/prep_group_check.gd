@@ -10,15 +10,15 @@ func run() -> void:
 		OS.unset_environment(k)
 	# a new player of L2-A: nothing sold yet, the choice opens and gives nothing away
 	var w := await enter("ch01_l2_a", 0)
-	w.change_button.pressed.emit()
-	ok(w.picking and w.cards.has("nimbeak") and w.cards.has("tamrel"), "L2-A: «change» opens the choice")
+	w._open_choice()
+	ok(w.picking and w.cards.has("nimbeak") and w.cards.has("tamrel"), "L2-A: «more», «change» opens the choice")
 	for id in ["nimbeak", "kimar", "tamrel"]:
 		w.cards[id].pressed.emit()
 	ok(Inventory.aux() == "" and not Inventory.owns_helper("kimar") and Inventory.fight_helper("old") == "", "L2-A: what is locked stays locked")
 	await leave(w)
 	# L4-A: both story helpers are fixed; an aux companion is bought and chosen here
 	w = await enter("ch01_l4_a", 2000)
-	w.change_button.pressed.emit()
+	w._open_choice()
 	ok(w.fighter() == "", "L4-A: its arena takes both story helpers (no choice)")
 	w.cards["shardling"].pressed.emit()
 	ok(Inventory.has_aux("shardling") and Inventory.aux() == "shardling" and Economy.coins() == 1600, "L4-A: Shardling bought in the window (400 coins) and in the slot")
@@ -41,23 +41,23 @@ func run() -> void:
 	# the choice stays for the next part, and "nobody" is a choice
 	w = await enter("ch01_l4_b", 0)
 	ok(Inventory.aux() == "brinelet", "L4-B has the window too; the slot is kept")
-	w.change_button.pressed.emit()
+	w._open_choice()
 	w.cards[""].pressed.emit()
 	await go(w)
 	ok(AuxMate.of(level) == null and is_equal_approx(level.hero.air_k, 1.0), "L4-B: «nobody»: no one follows, no perk")
 	# a companion woken in the window is with him at once
 	w = await enter("ch01_l6_a", 2000)
-	ok(level.companion.others.is_empty(), "L6-A: the elder Verdlin is not awake yet")
+	ok(level.second == null, "L6-A: the elder Verdlin is not awake yet")
 	w.buy_buttons["verdlin_elder"].pressed.emit()
 	await go(w)
-	ok(level.companion.others == ["verdlin_elder"], "L6-A: woken in the window, she is with him in the level")
+	ok(level.second != null and String(level.second.kind_id) == "verdlin_elder", "L6-A: woken in the window, she is with him in the level")
 	# the fighter, in every arena with a gate
 	for c in [["ch01_l5_a", "fenwyl"], ["ch01_l5_b", "perin"], ["ch01_l6_a", "zago"], ["ch01_l6_b", "tasho"], ["ch01_l8_b", "dravo"], ["ch01_l8_b", "tasho"]]:
 		var id := String(c[0])
 		var who := String(c[1])
 		w = await enter(id, 3000)
 		var first: String = w.fighter()
-		w.change_button.pressed.emit()
+		w._open_choice()
 		w.cards[who].pressed.emit()
 		w.cards["antlet" if Inventory.aux_card_open("antlet") else "shardling"].pressed.emit()
 		if id == "ch01_l8_b" and who == "dravo":
@@ -100,13 +100,17 @@ func run() -> void:
 			var x := PrepWindow.new()
 			x.level_id = "ch01_l%d_%s" % [n, p]
 			root.add_child(x)
-			for turn in 2:
+			for turn in 3:
 				for l in x.find_children("*", "Label", true, false) + x.find_children("*", "Button", true, false):
 					for ch in String(l.text):
 						if (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or ch == "{":
 							raw.append("%s: %s" % [x.level_id, l.text])
 							break
-				x._open_choice()
+				if turn == 0:
+					x.more = true
+					x._build()
+				else:
+					x._open_choice()
 			x.free()
 	paused = false
 	ok(raw.is_empty(), "all 14 windows and choices: no raw key or Latin word %s" % [raw])

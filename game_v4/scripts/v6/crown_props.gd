@@ -107,7 +107,7 @@ class Hold extends V6.Base:
 	func call_open(_key: String) -> bool:
 		return not st().has("hold_tied")
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	func power_by(who: String, body: Node2D) -> bool:
 		if who != "pilo" or st().has("hold_tied") or absf(body.global_position.x - float(d.knot[0])) > 90.0 or absf(body.global_position.y - float(d.knot[1])) > 110.0:
 			return false
 		st().set_flag("hold_tied")
@@ -215,7 +215,7 @@ class Gears extends V6.Base:
 	func call_open(_key: String) -> bool:
 		return not done and awake() and not st().has("axle_held")
 
-	func power_by(who: String, body: HeroBody) -> bool:
+	func power_by(who: String, body: Node2D) -> bool:
 		if who != "pilo" or not call_open("") or absf(body.global_position.x - float(d.axle)) > 80.0 or absf(body.global_position.y - float(d.y)) > 140.0:
 			return false
 		st().set_flag("axle_held")

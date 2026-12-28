@@ -32,7 +32,9 @@ class Hatch extends V6.Base:
 		var id := String(d.get("companion", "verdlin"))
 		Inventory.awaken(id)                                  # free: the egg of Q5 (from L5-B)
 		var c: Companion = level.companion
-		if c != null and Inventory.has_companion(id) and String(c.kind_id) != id and not c.others.has(id):
+		if c != null and c.trail:                              # step 132: it comes out of its egg and walks with them
+			level.walk_along(id, global_position)
+		elif c != null and Inventory.has_companion(id) and String(c.kind_id) != id and not c.others.has(id):
 			c.others.append(id)
 		Snd.play("boss_free", -10.0, 1.6)
 

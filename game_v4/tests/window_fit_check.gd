@@ -41,6 +41,11 @@ func run() -> void:
 			var w := PrepWindow.new()
 			w.level_id = "ch01_" + p
 			return w, p in ["l6_b", "l8_a"])
+		await _look("prep more " + p, func():
+			var w := PrepWindow.new()
+			w.level_id = "ch01_" + p
+			w.more = true
+			return w, p in ["l6_b"])
 		await _look("prep choice " + p, func():
 			var w := PrepWindow.new()
 			w.level_id = "ch01_" + p

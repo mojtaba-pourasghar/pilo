@@ -243,6 +243,24 @@ func gait_legs(ph0: float, sp: float) -> Dictionary:
 	return out
 
 
+## Step 132 (Q180 row 2): the same for a leg of ONE piece (the animals): [swing, share of the cycle on the ground, cycles a second] so that
+## a paw that is down goes back under the body as fast as the body goes on. `leg`: its length in world px, `v`: px/s.
+static func paw_gait(v: float, leg: float) -> Array:
+	var sp := absf(v)
+	var u := smoothstep(120.0, 380.0, sp)
+	var amp := lerpf(0.42, 0.95, u) * lerpf(0.45, 1.0, clampf(sp / 90.0, 0.0, 1.0))
+	var duty := lerpf(0.55, 0.3, u)
+	return [amp, duty, sp * duty / maxf(2.0 * leg * sin(amp), 0.5)]
+
+
+## the leg's angle at `ph` (cycles): down from in front to behind at an even speed over the ground, then forward again
+static func paw_angle(ph: float, amp: float, duty: float) -> float:
+	var u := fposmod(ph, 1.0)
+	if u < duty:
+		return asin(clampf(-1.0 + 2.0 * u / duty, -1.0, 1.0) * sin(amp))
+	return lerpf(amp, -amp, smoothstep(0.0, 1.0, (u - duty) / (1.0 - duty)))
+
+
 func set_angle(part: String, angle: float) -> void:
 	if bones.has(part):
 		(bones[part] as Node2D).rotation = rest[part] + angle

@@ -54,11 +54,22 @@ func load_level(id: String) -> Node2D:
 	root.add_child(level)
 	await frames(12)
 	level.control.set_process(false)            # no finger: the test sets run / jump itself
+	if OS.get_environment("KID_WATCH") != "" and level.v6 != null:      # step 132 (Q180): every frame of this run is looked at
+		watch = load("res://tests/kid_watch.gd").new()
+		watch.level = level
+		root.add_child(watch)
 	return level
+
+
+var watch: Node = null
 
 
 func unload() -> void:
 	paused = false
+	if watch != null:
+		watch.report(ok)
+		watch.queue_free()
+		watch = null
 	if level != null and is_instance_valid(level):
 		level.queue_free()
 		level = null
@@ -252,9 +263,17 @@ func arena_drive(a: Arena, mode: String) -> void:
 ## job, his power button, back to the hero. True = the message then says to switch back / the thing asks for nobody any more.
 func do_call(id: String) -> bool:
 	var p := level.v6.party as PartyCall
-	var c: Dictionary = p.posts.filter(func(q): return String(q.d.id) == id)[0]
+	var c: Dictionary = (p.posts + p.pal.posts).filter(func(q): return String(q.d.id) == id)[0]
 	put(p.place(c).x, p.place(c).y - 100.0)
 	await secs(0.7)
+	if p.pal.posts.has(c):                             # step 132 (Q180): an animal: the companion button, and it does the rest
+		if String(p.pal.near().get("d", {}).get("id", "")) != id or not p.pal.press():
+			return false
+		for i in 1000:
+			if p.pal.at_work.is_empty():
+				break
+			await process_frame
+		return p.finished(c)
 	if not p.can_switch() or String(p.near_post().d.id) != id or not p.switch_to_near():
 		return false
 	for i in 240:

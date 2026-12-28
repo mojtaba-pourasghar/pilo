@@ -14,6 +14,7 @@ const STEP_IN := 360.0          ## he comes in from this far beside the hero
 const ENTER_MAX := 2.4          ## seconds at most until he is there
 const LEAVE_MAX := 2.2          ## seconds he walks away before he is gone
 
+var pal: PalWork                ## step 132: the animals beside the hero and their one button
 var phase := ""                 ## "" | "enter" | "work"
 var leaving: Array = []         ## {body, rig, ctl, dir, t}
 var pressed: Node = null        ## the job his power button started
@@ -32,12 +33,17 @@ func _ready() -> void:
 	z_index = 4
 	cfg = load_cfg()
 	add_to_group("party")
+	pal = PalWork.new()
+	pal.level = level
+	pal.party = self
 	for c in (level.data.get("party", {}) as Dictionary).get("calls", []):
 		if c.has("unless_deed") and Deeds.has(String(c.unless_deed)):      # (the past has done it already)
 			continue
 		var d: Dictionary = (c as Dictionary).duplicate()
 		d["helper"] = String(c.who)
-		posts.append({"d": d, "h": def_of(String(c.who))})
+		# step 132 (Q180): only a human is switched to; the animals' work is done with the companion button (PalWork)
+		(pal.posts if PalWork.ANIMALS.has(String(c.who)) else posts).append({"d": d, "h": def_of(String(c.who))})
+	add_child(pal)
 
 
 func _exit_tree() -> void:
@@ -76,6 +82,11 @@ func hero_name() -> String:
 
 ## where the work is (a seeded job: where it really lies)
 func place(p: Dictionary) -> Vector2:
+	if p.d.has("ask"):                                         # (a thing that knows itself where the next one is to stand)
+		var ask := String(p.d.ask).split(":")
+		for n in get_tree().get_nodes_in_group(ask[0]):
+			if n.has_method("call_place"):
+				return n.call("call_place", ask[1])
 	if p.d.has("at_task"):
 		for n in get_tree().get_nodes_in_group("v6_task"):
 			if String(n.d.flag) == String(p.d.at_task):
@@ -100,7 +111,7 @@ func _asked_for(p: Dictionary) -> bool:
 
 
 ## his job can be done now (a job that still waits for a piece or another flag asks for nobody)
-func _ripe(p: Dictionary) -> bool:
+func ripe(p: Dictionary) -> bool:
 	var any := false
 	for n in get_tree().get_nodes_in_group("v6_task"):
 		if (p.d.get("jobs", []) as Array).has(String(n.d.flag)) and String(n.d.get("who", "hero")) == String(p.d.who) and not bool(n.done):
@@ -117,7 +128,7 @@ func near_post() -> Dictionary:
 	var best: Dictionary = {}
 	var bd := INF
 	for p in posts:
-		if finished(p) or not level.v6.all_of(p.d.get("needs", [])) or not _ripe(p):
+		if finished(p) or not level.v6.all_of(p.d.get("needs", [])) or not ripe(p):
 			continue
 		var at := place(p)
 		var dx := absf(hero.global_position.x - at.x)
@@ -129,6 +140,8 @@ func near_post() -> Dictionary:
 
 func can_switch() -> bool:
 	var hero: HeroBody = level.hero
+	if not pal.at_work.is_empty():
+		return false
 	if body != null or hero.pose != "" or hero.frozen:
 		return false
 	var p := near_post()

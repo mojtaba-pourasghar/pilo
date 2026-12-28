@@ -144,7 +144,13 @@ static func text(ci: CanvasItem, at: Vector2, value: String, size := 24, color :
 
 
 ## the same words on a dark plate with a gold rim: they read over anything
+static var drawn: Array = [-1, []]      ## [frame, the words of every label drawn in it] (tests/kid_watch.gd counts them)
+
+
 static func tag(ci: CanvasItem, at: Vector2, value: String, size := 24, color := Color("fff6dc")) -> void:
+	if int(drawn[0]) != Engine.get_process_frames():
+		drawn = [Engine.get_process_frames(), []]
+	(drawn[1] as Array).append(value)
 	var f := GameFont.font("title")
 	var w := f.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	KitArt.plate(ci, Rect2(at + Vector2(-w * 0.5 - size * 0.9, -size * 1.3), Vector2(w + size * 1.8, size * 1.95)), "ui/v4/plate_s")
@@ -198,6 +204,38 @@ class Labels extends Node2D:
 
 	func _process(_delta: float) -> void:
 		queue_redraw()
+		if V6.kid and of.is_visible_in_tree():
+			_offer()
+
+	## step 132: of all the labels in the picture ONE is shown: the nearest to the hero
+	static var _best: Labels
+	static var _best_l: Array = []
+	static var _best_d := INF
+	static var _frame := -1
+
+	func _offer() -> void:
+		var f := Engine.get_process_frames()
+		if f != _frame:
+			_frame = f
+			_best = null
+			_best_l = []
+			_best_d = INF
+		var l: Variant = of.get("level")
+		if l == null or l.hero == null or l.v6 == null or not l.v6.has_meta("hud"):
+			return
+		var a: HeroBody = l.v6.actor()
+		if (of as Node2D).global_position.distance_to(a.global_position) > 700.0:
+			return
+		for q in of.call("labels"):
+			var d: float = to_global(q[0]).distance_to(a.global_position)
+			if d < _best_d:
+				_best_d = d
+				_best = self
+				_best_l = q
+
+	## the words of the one label of this frame (tests)
+	static func shown() -> String:
+		return String(_best_l[1]) if is_instance_valid(_best) and not _best_l.is_empty() and _frame >= Engine.get_process_frames() - 1 else ""
 
 	func level_calls() -> bool:
 		var l: Variant = of.get("level")
@@ -206,7 +244,7 @@ class Labels extends Node2D:
 	func _draw() -> void:
 		var to_screen := get_global_transform_with_canvas()
 		var zoom := to_screen.get_scale().y
-		for l in of.call("labels"):
+		for l in ([_best_l] if V6.kid and _best == self and not _best_l.is_empty() else ([] if V6.kid else of.call("labels"))):
 			var size := int(l[2])
 			var at: Vector2 = l[0]
 			var w := GameFont.font("title").get_string_size(l[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 28.0
@@ -221,7 +259,15 @@ class Labels extends Node2D:
 
 
 ## a soft pulsing gold marker: "something can be done here" (rule 16)
+static var kid := false                 ## step 132 (Q180 row 3): a level where only ONE thing carries the glowing mark (guide.gd draws it)
+static var goal_at := Vector2.INF
+
+
 static func marker(ci: CanvasItem, at: Vector2, t: float, color := Color(1.0, 0.82, 0.38)) -> void:
+	if kid:
+		if (ci as Node2D).to_global(at).distance_to(goal_at) > 60.0:
+			KitArt.glow(ci, at, 26.0, Color(color.r, color.g, color.b, 0.16 + 0.06 * sin(t * 3.0)))
+		return
 	KitArt.glow(ci, at, 40.0, Color(color.r, color.g, color.b, 0.45 + 0.15 * sin(t * 4.0)))
 	var cool := color.b > color.r                      # (the sign is a painted drop that points down: gold; blue for the glowing soil; red for a danger)
 	KitArt.mid(ci, "drop" if cool else "gold_drop", at + Vector2(0, 3.0 * sin(t * 4.0)), 34.0 if cool else 50.0, Color.WHITE if color.g > 0.7 else Color(1.0, 0.5, 0.36), PI)
@@ -253,6 +299,8 @@ class Base extends Node2D:
 	func ready_hands(who: String, r: float) -> bool:
 		var s := st()
 		var a: HeroBody = s.actor()
+		if s.party is PartyCall and PalWork.ANIMALS.has(who):   # step 132: the animal goes there and does it (the companion button)
+			return (s.party as PartyCall).pal.works_on(self)
 		if a == null or not near_actor(r) or not a.is_on_floor() or a.frozen:
 			return false
 		if absf(a.velocity.x) > 40.0 or (level.control != null and absf(level.control.run) > 0.05):
@@ -372,7 +420,7 @@ class Task extends Base:
 			_spark = 1.0
 			Snd.play("wrong_wedge", -3.0)
 			level.say_queued(Strings.t("v6_wrong_wedge"), 2.8, "v6_wrong_wedge")
-		elif not mine and who != "hero":
+		elif not mine and who != "hero" and not PalWork.ANIMALS.has(who):
 			_wrong_said = true
 			Snd.play("deny", -6.0)
 			var pc := st().party as PartyCall
@@ -409,6 +457,8 @@ class Task extends Base:
 		return 1.0 if who in ["hero", "pilo", "verdlin"] else float(Inventory.helper_fx(who).work_k)
 
 	func _working(on: bool) -> void:
+		if PalWork.ANIMALS.has(String(d.get("who", "hero"))):
+			return                                     # (the animal's own body works, not the hero's)
 		var a: HeroBody = st().actor()
 		if a != null:
 			a.set_meta("working", on)
@@ -452,6 +502,8 @@ class Task extends Base:
 
 	## TASK_46: a job under water ("swim": true): the swimming hero holds still beside it
 	func _swim_hands() -> bool:
+		if PalWork.ANIMALS.has(String(d.get("who", "hero"))):
+			return false
 		var who := String(d.get("who", "hero")) if st().party is PartyCall else "hero"
 		if not bool(d.get("swim", false)) or st().actor_id() != who or (who != "hero" and not (st().party as PartyCall).works_on(self)):
 			return false
@@ -591,15 +643,17 @@ class Task extends Base:
 		var out := []
 		if done or (d.has("alt_for") and not sunk()):
 			return out
+		if V6.kid and why in ["", "needs"] and not d.has("tag") and not d.has("supply"):
+			return out                                  # (step 132: the mark and the buttons say it; no names over the jobs)
 		var pc := st().party as PartyCall if level != null else null
-		if pc != null and pc.is_switched() and pc.actor_id() == String(d.get("who", "hero")) and why == "" and pc.phase == "work" and near_actor(float(d.get("r", 95.0))) and progress <= 0.0:
+		if not V6.kid and pc != null and pc.is_switched() and pc.actor_id() == String(d.get("who", "hero")) and why == "" and pc.phase == "work" and near_actor(float(d.get("r", 95.0))) and progress <= 0.0:
 			out.append([Vector2(0, -214), Strings.t("call_power") % Strings.t(String(pc.active.h.utility.name)), 24, Color("ffd27a")])
 			return out
 		var who := String(d.get("who", "hero"))
 		var elder: bool = level != null and String(level.data.get("companion_id", "")) == "pilo_elder"
 		var p: Variant = st().party if level != null else null
 		var offered: bool = p != null and ((p.is_switched() and String(p.active.d.helper) == who) or (p.can_switch() and String(p.near_post().d.helper) == who))
-		if who != "hero" and not offered and st().all_of(d.get("needs", [])):     # (a job that has to wait names nobody yet)
+		if not V6.kid and who != "hero" and not offered and st().all_of(d.get("needs", [])):     # (a job that has to wait names nobody yet)
 			if who in ["pilo", "verdlin"]:
 				who = "companion_" + who + ("_elder" if elder else "")
 			else:

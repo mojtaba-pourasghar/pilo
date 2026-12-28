@@ -66,13 +66,18 @@ func _ready() -> void:
 		cub.build(d.stages[0].rig)
 		cub.modulate = ELDER_TINT
 		_rig = cub
+	elif kind_id.begins_with("verdlin"):               # step 132: Verdlin walks along as the second animal
+		_build_rig()
+		(_rig as BlankRig).follows = true
 	else:
 		var fox := FoxRig.new()
 		fox.build(d.stages[stage - 1].rig)
 		_rig = fox
 	_rig.scale = Vector2.ONE * float(_cfg.scale)
 	add_child(_rig)
-	if hero:
+	if trail:
+		_trail_start()
+	elif hero:
 		global_position = hero.global_position + Vector2(-110, 0)
 		_snap_ground()
 	call_deferred("_hook_enemies")
@@ -334,6 +339,10 @@ func command_attack() -> bool:
 	act = "attack"
 	_act_t = 0.0
 	cooldown = float(_cfg.attack_cooldown)
+	if trail:
+		_hits_left = 1
+		var side := signf(_target.global_position.x - global_position.x + 0.01)
+		follow.go(Vector2(_target.global_position.x - side * 62.0, _target.global_position.y))
 	return true
 
 
@@ -419,23 +428,134 @@ func _snap_ground() -> void:
 		global_position.y = g
 
 
-## step 129 (Q174): in a "call" level the companion does not follow: it is out of the scene (only its dew magnet stays with the
-## hero, its bubbles become the level's lines) until the player calls it (scripts/v6/party_call.gd).
-var parked := false:
-	set(v):
-		parked = v
-		visible = not v
+# ------------------------------------------------------------------------------------------------ step 132 (Q180 row 2)
+## In the levels of the party model the animal is beside the hero from the start of the part to its end: it goes over his own trail
+## (scripts/v6/follow.gd). Its work is asked for with the ONE companion button (scripts/v6/pal_work.gd).
+var trail := false
+var follow: Follow
+var lag := 115.0
+var busy := ""                         ## "" | "work": what its body does at a work place
+var worn := 0                          ## the form it wears for a job (0 = its own)
+var _climb_k := 0.0
 
 
-## it comes into the scene beside the hero (the gift at the end of L2-B)
-func step_in() -> void:
-	if not parked:
+func _trail_start() -> void:
+	follow = Follow.new(level, hero, lag)
+	follow.start_at(follow.beside())
+	global_position = follow.pos
+
+
+## it comes into the scene at `at` (an egg that opens, a gift) and follows from there
+func enter_at(at: Vector2) -> void:
+	follow.start_at(at)
+	global_position = at
+
+
+## the form a job asks for (0: its own again); a glimmer, no button
+func wear(to: int) -> void:
+	if to == worn or kind_id.begins_with("verdlin"):
 		return
-	global_position = hero.global_position + Vector2(-420.0 * hero.facing, -10.0)
-	_snap_ground()
-	if absf(global_position.y - hero.global_position.y) > 200.0:
-		global_position = hero.global_position + Vector2(-90.0 * hero.facing, -10.0)
-	parked = false
+	worn = to
+	var k := float(_cfg.scale)
+	if kind_id == "pilo_elder":
+		k = _elder_base() * (ELDER_FORM2 if to == 2 else (ELDER_FORM3 if to >= 3 else 1.0)) if to > 0 else float(_cfg.scale)
+	else:
+		var f := to if to > 0 else current_form()
+		if f != _worn_rig(current_form()):
+			var fox := FoxRig.new()
+			fox.build(d_fox().stages[f - 1].rig)
+			_rig.queue_free()
+			_rig = fox
+			add_child(_rig)
+			_rig.set_meta("form", f)
+		k = float(d_fox().stage_rules[str(f)].scale)
+	_worn_scale = k if to > 0 else 0.0
+	Snd.play("dew", -8.0, 1.6 if to == 1 else 0.9)
+
+
+var _worn_scale := 0.0                 ## (0: its own size)
+var _k_now := 0.0
+
+
+func _worn_rig(own: int) -> int:
+	return int(_rig.get_meta("form", own))
+
+
+func _trail_process(delta: float) -> void:
+	_t += delta
+	cooldown = maxf(0.0, cooldown - delta)
+	_act_t += delta
+	if act == "attack" and (_target == null or not is_instance_valid(_target) or (_target is Enemy and _target.released)):
+		act = "follow"
+		follow.release()
+	follow.step(delta)
+	if act == "attack" and follow.arrived():
+		if not _atk_hit_done:
+			_atk_hit_done = true
+			_act_t = 0.0
+		elif _act_t > 0.25 and _hits_left > 0:
+			_hits_left = 0
+			_target.call("hit", self)
+		elif _act_t > 0.6:
+			act = "follow"
+			follow.release()
+	elif act == "happy" and _act_t > 1.4:
+		act = "follow"
+	elif act == "hurt" and _act_t > 0.7:
+		act = "follow"
+	global_position = follow.pos
+	_magnet()
+	var v := follow.vel
+	var sp := absf(v.x)
+	_face = follow.face
+	if act == "attack" and follow.arrived() and is_instance_valid(_target):
+		_face = signf(_target.global_position.x - global_position.x + 0.01)
+	var st := "idle"
+	if busy != "":
+		st = "attack"
+	elif act == "attack" and follow.arrived():
+		st = "attack"
+	elif follow.mode == "climb":
+		st = "climb"
+	elif follow.mode == "swim":
+		st = "swim"
+	elif follow.mode == "air":
+		st = "jump" if v.y < 0.0 else "fall"
+	elif sp > 14.0:
+		st = "go"
+	elif act == "happy":
+		st = "happy"
+	elif act == "hurt":
+		st = "hit"
+	if st != _anim:
+		_anim = st
+		_anim_t = 0.0
+	_anim_t += delta
+	var k_to := _worn_scale if _worn_scale > 0.0 else float(_cfg.scale)
+	_k_now = k_to if _k_now <= 0.0 else lerpf(_k_now, k_to, 1.0 - exp(-9.0 * delta))
+	var k := _k_now
+	_climb_k = move_toward(_climb_k, 1.0 if st == "climb" else 0.0, delta * 6.0)
+	if _rig is BlankRig:
+		var b := _rig as BlankRig
+		b.scale = Vector2.ONE * k
+		b.facing = _face
+		b.pose = {"go": "run" if sp > 260.0 else "walk", "attack": "special" if busy != "" else "attack", "jump": "jump", "fall": "jump", "happy": "happy", "hit": "hurt"}.get(st, "idle")
+		b.rotation = -_face * 0.9 * _climb_k
+		b.tick(delta, v.x if follow.mode in ["ground", "swim"] else 0.0)
+	else:
+		var fox := _rig as FoxRig
+		if st == "go":
+			fox.stride = PartRig.paw_gait(sp, FoxRig.LEG * k)
+			_phase += delta * float(fox.stride[2])
+		elif st == "climb":
+			_phase += delta * minf(absf(v.y) / 90.0, 3.0)
+		else:
+			_phase += delta
+		fox.scale = Vector2(_face * k, k)
+		fox.rotation = -_face * 1.15 * _climb_k
+		fox.position = Vector2(0, 26.0 if st == "swim" else 0.0)
+		fox.anim(st, fmod(_anim_t, 0.55) if st == "attack" else (_anim_t if st == "hit" else _phase), delta)
+	_update_bubble(delta)
 
 
 func _magnet() -> void:
@@ -445,9 +565,8 @@ func _magnet() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if parked and hero != null:
-		global_position = hero.global_position
-		_magnet()
+	if trail and hero != null:
+		_trail_process(delta)
 		return
 	if hero == null or not visible:
 		return

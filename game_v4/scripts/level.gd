@@ -215,6 +215,7 @@ func _due(p: float) -> bool:
 
 
 func _ready() -> void:
+	V6.kid = false
 	_slice = Time.get_ticks_usec()
 	_load_level()
 	if _due(0.02): await get_tree().process_frame
@@ -436,7 +437,7 @@ func _ready() -> void:
 		companion.hero = hero
 		companion.level = self
 		_second_companion()
-		companion.parked = String(data.get("party_model", "")) == "call"      # step 129: nobody follows the hero
+		companion.trail = String(data.get("party_model", "")) == "call"       # step 132 (Q180): the animal is beside him from start to end
 		add_child(companion)
 	if bool(data.get("l1", false)):
 		_l1_setup()
@@ -667,6 +668,8 @@ func _process(_delta: float) -> void:
 		_l1_tick(_delta)
 	elif v6 != null:
 		_v6_hide()
+		if kid():
+			_kid_tick(_delta)
 	golden_t = maxf(0.0, golden_t - _delta)
 	_combo_t -= _delta
 	if _combo_t <= 0.0:
@@ -677,7 +680,7 @@ func _process(_delta: float) -> void:
 		if int(l1.get("k2_at", -1)) >= 0:
 			break                                    # (inside a space of key 2 the main path's sections do not run)
 		if hero.global_position.x >= float(SECTIONS[i][0]):
-			if i > _section:
+			if i > _section and not kid():
 				_section = i
 				_banner(Strings.t(String(SECTIONS[i][1])))
 			break
@@ -807,6 +810,8 @@ func _lose(halves: int) -> void:
 	if halves <= 0:
 		return
 	lives_lost += 1
+	if kid() and health - halves > 0 and v6.has_meta("hud") and hero != null:
+		v6.get_meta("hud").guide.fail(hero.global_position)
 	health = maxi(0, health - halves)
 	health_flash = 0.6
 
@@ -826,6 +831,7 @@ func _defeat(then_kind: String) -> void:
 		return
 	_defeated = true
 	defeats += 1
+	_kid_fail_t = 0.0
 	var land_t := 0.0
 	while not hero.is_on_floor() and land_t < 1.0 and not hero.swimming and hero.vine == null:      # the knock-back lands first: never frozen in the air
 		await get_tree().physics_frame
@@ -836,12 +842,13 @@ func _defeat(then_kind: String) -> void:
 	Snd.play("hurt", -2.0, 0.8)
 	var dz := DizzyMotes.new()
 	hero.add_child(dz)
-	await get_tree().create_timer(1.4, false).timeout
+	await get_tree().create_timer(0.9 if kid() else 1.4, false).timeout
 	if is_instance_valid(dz):
 		dz.queue_free()
 	if hero == null or _finished:
 		return
-	if death_window_on():                     # TASK_41 row 4: he stays on his knees behind the window until a way to go on is chosen
+	if death_window_on() and not (kid() and Economy.hearts() > int(Economy.cfg.death_hearts)):      # (step 132: with hearts left he goes on at once)
+		# TASK_41 row 4: he stays on his knees behind the window until a way to go on is chosen
 		var dw := DeathWindow.new()
 		dw.level_id = level_id
 		add_child(dw)
@@ -906,6 +913,8 @@ func _on_ammo_empty() -> void:
 
 
 func _float_text(t: String, at: Vector2) -> void:
+	if kid():
+		return                                    # (step 132: the number at the top says it)
 	var l := _label(t, 40)
 	l.add_theme_color_override("font_color", Color("ffe9a8"))
 	var sp: Vector2 = cam.get_canvas_transform() * (at + Vector2(-40, -90))
@@ -955,6 +964,8 @@ class DizzyMotes extends Node2D:
 
 
 func _banner_ouch() -> void:
+	if kid():
+		return
 	var l := _label(Strings.t("ouch"), 44)
 	l.add_theme_color_override("font_color", Color("ffe9a8"))
 	var sp: Vector2 = cam.get_canvas_transform() * (hero.global_position + Vector2(-20, -230))
@@ -965,7 +976,76 @@ func _banner_ouch() -> void:
 	tw.tween_callback(l.queue_free)
 
 
+## step 132 (Q180 row 3ز): close save points: the last firm, quiet ground he stood on, taken again every time he got on (a job done, or
+## some way gone). A retry starts at most a few steps before the place he failed at, and under two seconds later.
+var _kid_goal := ""
+var _kid_safe := Vector2.INF
+var _kid_flags := -1
+var _kid_quiet := 0.0
+var kid_retry := 0.0                 ## seconds from the failure to having the game again (tests)
+var _kid_fail_t := -1.0
+
+
+var _kid_clock := 0.0
+
+
+func _kid_tick(delta: float) -> void:
+	_kid_clock += delta
+	if _kid_fail_t >= 0.0:
+		_kid_fail_t += delta
+		if not hero.frozen and not _defeated:
+			kid_retry = maxf(kid_retry, _kid_fail_t)
+			_kid_fail_t = -1.0
+	var g: Dictionary = v6.goal()
+	var key := String(g.get("key", "")) + ":" + String(g.get("until", ""))
+	if key != _kid_goal and not g.is_empty() and v6.has_meta("hud"):
+		_kid_goal = key
+		kid_say(Strings.t(String(g.key)), 3.4, String(g.key), "goal")
+	_kid_quiet = _kid_quiet + delta if hero.is_on_floor() and absf(hero.velocity.y) < 5.0 and hero.invuln <= 0.0 and not _defeated else 0.0
+	if _kid_quiet < 0.25 or hero.swimming or hero.frozen or v6.party.is_switched():
+		return
+	var n: int = v6.flags.size()
+	var at := hero.global_position
+	if _kid_safe != Vector2.INF and n == _kid_flags and at.distance_to(_kid_safe) < 240.0:
+		return
+	if not _kid_firm(at):
+		return
+	_kid_flags = n
+	_kid_safe = at
+
+
+## ground to come back to: still, wide enough, not on a span that falls, nobody near who hurts
+func _kid_firm(at: Vector2) -> bool:
+	if hero.get_platform_velocity().length() > 1.0:
+		return false
+	for dx in [-46.0, 46.0]:
+		if absf(floor_below(at.x + dx, at.y - 60.0) - at.y) > 30.0:
+			return false
+	for i in hero.get_slide_collision_count():
+		var k := hero.get_slide_collision(i)
+		if k.get_normal().y < -0.5 and (k.get_collider() is AnimatableBody2D or (k.get_collider() as Node).get_parent() is V6.Span or (k.get_collider() as Node).has_meta("unsure")):
+			return false
+	for s in get_tree().get_nodes_in_group("v6_span"):             # (a bridge that is falling behind him: he starts before it again)
+		if float(s.chain_t) >= 0.0 and at.x > float(s.d.x0) - 60.0:
+			return false
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if not bool(e.get("released")) and (e as Node2D).global_position.distance_to(at) < 300.0:
+			return false
+	return true
+
+
 func _to_checkpoint() -> void:
+	if kid() and _kid_safe != Vector2.INF:
+		hero.global_position = _kid_safe + Vector2(0, -4)
+		hero.velocity = Vector2.ZERO
+		hero.invuln = maxf(hero.invuln, 2.0)
+		if v6.has_meta("hud"):
+			v6.get_meta("hud").guide.fail(_kid_safe)
+		if hero.vine:
+			hero.vine.call("let_go")
+			hero.vine = null
+		cam.call("snap")
+		return
 	var c: Array = CHECKPOINTS[_checkpoint]
 	hero.global_position = Vector2(c[0], c[1])
 	if l1.has("cp_override") and l1.has("k2_at") and int(l1["k2_at"]) >= 0:        # TASK_40 row 5: defeated inside a space of key 2: back at its entrance
@@ -1010,7 +1090,7 @@ func add_dew(n := 1) -> void:
 	hud_dew.text = _fa(dew)
 	combo += 1
 	_combo_t = 0.7
-	if combo >= 3:
+	if combo >= 3 and not kid():
 		if _combo_label == null:
 			_combo_label = _label("", 34)
 		_combo_label.text = "×" + _fa(combo)
@@ -1060,12 +1140,49 @@ func text_busy() -> bool:
 	return _text_t > 0.0 or not _text_q.is_empty()
 
 
+## step 132 (Q180 row 3): the levels of the party model are read by children: one line at a time in one place, short, with a picture
+func kid() -> bool:
+	return v6 != null and v6.party is PartyCall
+
+
+## the mark of who speaks is a picture, not a name before the words
+const KID_SHORT := ["reed_seen", "reed_got", "reed_short", "fish_warn", "glyph_done", "air_pocket_seen", "air_pocket_in"]
+const SPEAKERS := {"پدربزرگ:": "ui/v4/i_hero", "تامرل:": "ui/v4/i_friends", "کورین:": "ui/v4/i_friends", "فنویل:": "ui/v4/i_friends", "درآوو:": "ui/v4/i_friends"}
+
+
+## the goal's line never waits behind another goal's, and it is told once ("icon": goal / guide / said)
+func kid_say(text: String, dur: float, vid := "", icon := "said") -> void:
+	for it in _text_q.duplicate():
+		if it.text == text or (icon == "goal" and String(it.get("icon", "")) == "goal"):
+			_text_q.erase(it)
+	_text_q.append({"kind": "banner", "text": text, "dur": dur, "vid": vid, "icon": icon, "at": _kid_clock})
+	while _text_q.size() > 2:
+		_text_q.pop_front()
+	if _text_t <= 0.0:
+		_next_text()
+
+
+func _kid_line(it: Dictionary) -> void:
+	var text := String(it.text)
+	var icon: String = {"goal": "ui/v4/gl_goal", "guide": "props/items/p06"}.get(String(it.get("icon", "")), "ui/v4/i_paw" if it.kind == "bubble" and companion != null else "ui/v4/i_hero")
+	for who in SPEAKERS:
+		if text.begins_with(who):
+			text = text.trim_prefix(who).strip_edges()
+			icon = SPEAKERS[who]
+	for key in KID_SHORT:                        # (lines shared with level 1, which stays as it is: their short form here)
+		if text == Strings.t(key):
+			text = Strings.t("kid_" + key)
+	v6.get_meta("hud").say_line(text, float(it.dur), icon)
+
+
 func _enqueue_text(kind: String, text: String, dur: float, vid := "") -> void:
+	if kid():
+		dur = minf(dur, 2.8)
 	for it in _text_q:
 		if it.text == text:
 			return
-	_text_q.append({"kind": kind, "text": text, "dur": dur, "vid": vid})
-	while _text_q.size() > 3:
+	_text_q.append({"kind": kind, "text": text, "dur": dur, "vid": vid, "at": _kid_clock})
+	while _text_q.size() > (2 if kid() else 3):
 		_text_q.pop_front()
 	if _text_t <= 0.0:
 		_next_text()
@@ -1078,10 +1195,14 @@ func _next_text() -> void:
 		_text_t = _sign_t + 0.1
 		return
 	var it: Dictionary = _text_q.pop_front()
+	while kid() and _kid_clock - float(it.get("at", _kid_clock)) > 2.6 and not _text_q.is_empty():
+		it = _text_q.pop_front()                  # (it waited too long: what it was about is over)
 	_text_t = float(it.dur) + 0.35
 	if String(it.get("vid", "")) != "":
 		Snd.voice(String(it.vid))
-	if it.kind == "bubble" and companion != null and companion.visible:
+	if kid():
+		_kid_line(it)
+	elif it.kind == "bubble" and companion != null and companion.visible:
 		companion.say(String(it.text), float(it.dur))
 	else:
 		_show_banner(String(it.text), float(it.dur))
@@ -1203,7 +1324,6 @@ func finish() -> void:
 		Flow.complete(level_id, shown, dew)
 		await get_tree().create_timer(0.8).timeout
 		if level_id == "ch01_l2_b" and companion != null and companion.stage < 2:
-			companion.step_in()                             # (step 129: he comes into the scene for it)
 			await get_tree().create_timer(0.7).timeout
 			companion.evolve(2)                             # V6: the free gift of the end of level 2
 			_banner(Strings.t("l2b_say_pilo_grew"))
@@ -1250,11 +1370,36 @@ var _cloak_t := 0.0
 
 
 ## TASK_49: the second companion, when he has it (✦ changes)
+var second: Companion = null            ## step 132 (Q180 row 2): the second animal beside him (Verdlin, where the part has it)
+
+
 func _second_companion() -> void:
+	if companion.trail:
+		if not AuxMate.needs_second(data):
+			return
+		for other in data.get("companions", []):
+			if String(other) != companion.kind_id and String(other) != String(data.get("hatch", "")) and Inventory.has_companion(String(other)):
+				walk_along(String(other))
+		return
 	for other in data.get("companions", []):
 		if String(other) != companion.kind_id and String(other) != String(data.get("hatch", "")) and Inventory.has_companion(String(other)) \
 				and not companion.others.has(String(other)):
 			companion.others.append(String(other))
+
+
+## step 132: another animal goes with him from now on (from `at`: the egg it came out of; else beside him)
+func walk_along(id: String, at := Vector2.INF) -> void:
+	if second != null:
+		return
+	second = Companion.new()
+	second.kind_id = id
+	second.hero = hero
+	second.level = self
+	second.trail = true
+	second.lag = 205.0
+	add_child(second)
+	if at != Vector2.INF:
+		second.enter_at(at)
 
 
 ## Q171: the group chosen (and what was bought) in the preparation window takes its places: the aux companion, a companion just
@@ -1279,6 +1424,7 @@ func _v6_setup() -> void:
 	hud6.st = v6
 	add_child(hud6)
 	v6.set_meta("hud", hud6)
+	V6.kid = kid()
 	var x := Pieces.take_resume(level_id)
 	if x != INF:                              # back from the past: from where he was stopped
 		for f in data.get("resume_flags", []):
