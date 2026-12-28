@@ -110,5 +110,19 @@
  {"level": "ch01_l7_a", "x0": 3535, "x1": 3585, "y0": 1925, "y1": 1970, "why": "the painted glint on the hub heart pickup (designed highlight)"},
  {"level": "ch01_l7_a", "x0": 3700, "x1": 4500, "y0": 2025, "y1": 2060, "why": "the surface light line of the spring water (the same water as L1)", "until_final_art": true},
  {"level": "ch01_l8_a", "x0": 3460, "x1": 3560, "y0": 2210, "y1": 2300, "why": "the painted catch-light of the heart pickup (the same heart picture as every level; designed, under 80 px)"},
- {"level": "ch01_l8_b", "x0": 3600, "x1": 3690, "y0": 1425, "y1": 1495, "why": "the specular highlight of the heart pickup (designed, under 80 px; the same heart as in the other levels) [TASK_51 B, asked in Q162; until the final art comes]", "until_final_art": true}
+ {"level": "ch01_l8_b", "x0": 3600, "x1": 3690, "y0": 1425, "y1": 1495, "why": "the specular highlight of the heart pickup (designed, under 80 px; the same heart as in the other levels) [TASK_51 B, asked in Q162; until the final art comes]", "until_final_art": true},
+ {"level": "ch01_l2_a", "x0": 5358, "x1": 5478, "y0": 578, "y1": 698, "why": "the light lines of the painted moon rune (looked at 28 Dec)"},
+ {"level": "ch01_l2_a", "x0": 3337, "x1": 3457, "y0": 986, "y1": 1106, "why": "a painted white water lily (looked at 28 Dec)"},
+ {"level": "ch01_l2_a", "x0": 7296, "x1": 7416, "y0": 796, "y1": 916, "why": "the light lines of the painted moon rune (looked at 28 Dec)"},
+ {"level": "ch01_l2_a", "x0": 6681, "x1": 6801, "y0": 824, "y1": 944, "why": "the light lines of the painted moon rune (looked at 28 Dec)"},
+ {"level": "ch01_l3_a", "x0": 4134, "x1": 4254, "y0": 923, "y1": 1043, "why": "the foam of the painted waterfall (looked at 28 Dec)"},
+ {"level": "ch01_l3_a", "x0": 4241, "x1": 4361, "y0": 509, "y1": 629, "why": "the light streaks of the painted waterfall (looked at 28 Dec)"},
+ {"level": "ch01_l3_a", "x0": 1823, "x1": 1943, "y0": 2465, "y1": 2585, "why": "the drops of the painted spring (looked at 28 Dec)"},
+ {"level": "ch01_l4_a", "x0": 1669, "x1": 1789, "y0": 2305, "y1": 2425, "why": "a letter on the blue text plate, not the scene (looked at 28 Dec)"},
+ {"level": "ch01_l4_b", "x0": 1476, "x1": 1596, "y0": 3710, "y1": 3830, "why": "the shine of a painted dew drop (looked at 28 Dec)"},
+ {"level": "ch01_l4_b", "x0": 538, "x1": 658, "y0": 3900, "y1": 4020, "why": "the flame of a painted lantern (looked at 28 Dec)"},
+ {"level": "ch01_l5_a", "x0": 3404, "x1": 3524, "y0": 1530, "y1": 1650, "why": "the shine of a painted gold drop (looked at 28 Dec)"},
+ {"level": "ch01_l5_b", "x0": 1488, "x1": 1608, "y0": 4478, "y1": 4598, "why": "the light of the painted magic mist (cave backdrop of level 1) under the light mark (looked at 28 Dec)"},
+ {"level": "ch01_l5_b", "x0": 2579, "x1": 2699, "y0": 3431, "y1": 3551, "why": "the highlight of the heart pickup (designed glow, Q124)"},
+ {"level": "ch01_l7_b", "x0": 2638, "x1": 2758, "y0": 1641, "y1": 1761, "why": "the painted gold star (designed light, looked at 28 Dec)"}
 ]

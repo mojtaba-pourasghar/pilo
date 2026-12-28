@@ -2358,10 +2358,16 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	# the cliff-end columns only where the run really ends (not where the next run continues it)
 	look.cap_l = not _run_continues(top[0], true, depth)
 	look.cap_r = not _run_continues(top[top.size() - 1], false, depth)
+	var sunk_l := false
+	var sunk_r := false
 	if depth > 0.0 and int(data.get("level_id", 0)) != 1:
 		# (Q177) a ledge that grows out of the wall of the plain ground has no cliff of its own there; one that goes on from a thicker one tapers from it
 		look.cap_l = look.cap_l and not _on_plain(top[0])
 		look.cap_r = look.cap_r and not _on_plain(top[top.size() - 1])
+		sunk_l = _buried(top[0])
+		sunk_r = _buried(top[top.size() - 1])
+		look.cap_l = look.cap_l and not sunk_l
+		look.cap_r = look.cap_r and not sunk_r
 		for run in GROUND:
 			if run is Dictionary and float(run.get("depth", 0.0)) > depth and Vector2(run.pts[run.pts.size() - 1][0], run.pts[run.pts.size() - 1][1]).distance_to(top[0]) < 30.0:
 				look.ledge_l = float(run.depth)
@@ -2401,10 +2407,27 @@ func _ground_look(top: PackedVector2Array, depth: float, under := PackedVector2A
 	add_child(look)
 	if lap > 0.0:
 		_fade_in(look, top[top.size() - 1].x + lap, top[top.size() - 1].x + 10.0)
+	elif sunk_r and not sunk_l:
+		_fade_in(look, top[top.size() - 1].x + 20.0, top[top.size() - 1].x - 40.0)
+	elif sunk_l and not sunk_r:
+		_fade_in(look, top[0].x - 20.0, top[0].x + 40.0)
 	elif branch and short:
 		_fade_in(look, top[0].x - 110.0, top[0].x - 20.0)
 	if branch and not short:
 		_fade_in(look, top[0].x, top[0].x + BRANCH_FADE)
+
+
+## the end of a ledge lies inside the plain ground (it sticks out of a wall)
+func _buried(p: Vector2) -> bool:
+	for run in GROUND:
+		if run is Dictionary and float(run.get("depth", 0.0)) > 0.0:
+			continue
+		var pts: Array = run.pts if run is Dictionary else run
+		for i in pts.size() - 1:
+			if float(pts[i][0]) <= p.x and float(pts[i + 1][0]) >= p.x and float(pts[i + 1][0]) > float(pts[i][0]):
+				if lerpf(float(pts[i][1]), float(pts[i + 1][1]), (p.x - float(pts[i][0])) / (float(pts[i + 1][0]) - float(pts[i][0]))) < p.y - 40.0:
+					return true
+	return false
 
 
 func _level_plain(p: Vector2, dx: float) -> bool:
